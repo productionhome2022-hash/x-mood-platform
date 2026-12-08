@@ -49,3 +49,16 @@ test('README links the canonical administrative terminology source', () => {
   const readme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
   assert.ok(readme.includes('docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md'));
 });
+
+
+test('README and canonical governance record link the verification reward policy', () => {
+  const readme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+  const policyPath = 'docs/governance/VERIFICATION_REWARD_POLICY_2026-12-08.md';
+  assert.ok(readme.includes(policyPath));
+  const policy = fs.readFileSync(path.join(repoRoot, policyPath), 'utf8');
+  assert.match(policy, /500 BetaCoins immediately/);
+  assert.match(policy, /90 days/);
+  assert.match(policy, /1,500 BetaCoins immediately/);
+  assert.match(policy, /30 days/);
+  assert.match(policy, /Super Owner/);
+});
