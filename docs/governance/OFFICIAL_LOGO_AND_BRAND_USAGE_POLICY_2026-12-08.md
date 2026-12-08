@@ -57,3 +57,14 @@ Before a screen, document template, contract template, export, application packa
 6. The asset paths and actual files have been verified in the relevant repository and build output.
 
 Any exception, redesign, alternate logo, or change to this policy requires explicit, documented approval from Super Owner. A technical icon derivative does not create an exception to the adjacent-name rule.
+
+## 7. Verified implementation references
+
+The primary repository implementation currently uses these exact paths:
+- Complete approved artwork: `assets/Xmodule platform logo web.webp`
+- Symbol derivative for technical construction only: `assets/Xmodule platform symbol web.webp`
+- Shared Flutter logo/name component: `lib/widgets/platform_brand_lockup.dart`
+- PWA icon artwork derived from the complete logo: `web/icons/x-mood-192.svg` and `web/icons/x-mood-512.svg`
+- Official Arabic type family: `IBM Plex Sans Arabic`, registered in `pubspec.yaml` and stored under `assets/fonts/`; the upstream OFL license is retained at `assets/fonts/OFL-1.1.txt`.
+
+The shared component must continue to render the complete approved logo next to the exact full name. It must not substitute an unrelated icon if the artwork fails to load. A failed load is surfaced as an asset error, not silently replaced by a different mark.
