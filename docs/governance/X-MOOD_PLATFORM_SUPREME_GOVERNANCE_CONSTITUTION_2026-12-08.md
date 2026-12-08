@@ -763,7 +763,7 @@ Super Owner يملك الوصول الكامل.
 
 تُفرض الصلاحيات خادمياً.
 
-## المادة 48 — Digital Technology & Software Services
+## المادة 48 — Digital Technology &amp; Software Services
 
 قسم مستقل يقدم:
 
