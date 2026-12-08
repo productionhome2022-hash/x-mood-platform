@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../services/coin_system_service.dart';
 import '../services/member_media_upload_service.dart';
 import '../services/auth_service.dart';
-import '../services/local_biometric_service.dart';
 import 'direct_chat_screen.dart';
 import 'stories_screen.dart';
 import 'profile_gallery_screen.dart';
@@ -34,7 +33,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final MemberMediaUploadService _memberMedia = MemberMediaUploadService();
   bool _changingProfileMedia = false;
-  bool _checkingLocalBiometrics = false;
   bool _targetBlockedByMe = false;
   bool _loadingTargetBlock = false;
   bool _checkingEmailRenewal = false;
@@ -124,54 +122,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _checkLocalBiometrics() async {
-    if (_checkingLocalBiometrics) return;
-    final consent = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('موافقة مستقلة على المصادقة البيومترية'),
-        content: const Text(
-          'تفتح هذه الخطوة نافذة المصادقة المحلية في Android أو Apple فقط. لا تلتقط X-Mood-Platform البصمة أو الوجه '
-          'ولا ترسل بيانات بيومترية إلى الخادم. تنبيه: المصادقة المحلية وحدها ليست إثباتاً تشفيرياً موثوقاً لدى الخادم؛ '
-          'لذلك فإن مكافأة 1500 بيتا بيتا كوينز وصلاحيات التوثيق البيومتري معلّقة حتى اكتمال التحقق الآمن المرتبط بالجهاز. '
-          'لن يُخصم أو يُضاف أي رصيد بسبب هذا الاختبار المحلي.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('ليس الآن'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('أوافق وأتابع'),
-          ),
-        ],
-      ),
+  Future<void> _openBiometricVerification() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const BiometricVerificationScreen()),
     );
-    if (consent != true || !mounted) return;
-    setState(() => _checkingLocalBiometrics = true);
-    final result = await LocalBiometricService().authenticate();
-    if (!mounted) return;
-
-    final message = switch (result.status) {
-      LocalBiometricStatus.authenticated =>
-        'نجحت المصادقة المحلية على هذا الجهاز فقط. لم يتم اعتماد توثيق خادمي ولم تُمنح مكافأة؛ ستُتاح المكافأة بعد تفعيل إثبات تشفيري موثوق.',
-      LocalBiometricStatus.unavailable =>
-        'هذا الجهاز أو النظام لا يتيح المصادقة البيومترية حالياً.',
-      LocalBiometricStatus.notEnrolled =>
-        'لم تُسجل بصمة أو وسيلة بيومترية على هذا الجهاز.',
-      LocalBiometricStatus.cancelled =>
-        'ألغيت المصادقة؛ لم يتم اعتماد أي تحقق أو منح مكافأة.',
-      LocalBiometricStatus.failed =>
-        'تعذر إكمال المصادقة البيومترية. حاول لاحقاً أو تحقق من إعدادات الجهاز.',
-    };
-    if (!mounted) return;
-    setState(() => _checkingLocalBiometrics = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 6)),
-    );
+    if (mounted) setState(() => _profileFuture = _loadProfile());
   }
-
   Future<void> _renewEmailVerification() async {
     if (_checkingEmailRenewal) return;
     setState(() => _checkingEmailRenewal = true);
@@ -196,7 +152,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'تم تجديد التحقق من البريد وإضافة 500 بيتا بيتا كوينز إلى محفظتك${balance == null ? '' : '؛ رصيدك الجديد $balance'}.',
+              'تم تجديد التحقق من البريد وإضافة 500 BetaCoins إلى محفظتك${balance == null ? '' : '؛ رصيدك الجديد $balance'}.',
             ),
             duration: const Duration(seconds: 6),
           ),
@@ -206,7 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا واضغط الزر نفسه لاعتماد مكافأة 500 بيتا بيتا كوينز.'),
+            content: Text('أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا لإكمال التحقق واستلام مكافأة 500 BetaCoins المستحقة.'),
             duration: Duration(seconds: 8),
           ),
         );
@@ -1455,7 +1411,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           }).toList(growable: false),
                         ),
                       ),
-                    if (username.isNotEmpty) Text('@$username'),                    if (data['coinBalanceLocked'] == true)
+                    if (username.isNotEmpty) Text('@$username'),
+                    if (data['biometricVerificationBadgeActive'] == true)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Chip(
+                          avatar: Icon(Icons.verified, size: 18),
+                          label: Text('موثّق بيومترياً'),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    if (data['coinBalanceLocked'] == true)
                       const Padding(
                         padding: EdgeInsets.only(top: 8),
                         child: Chip(
@@ -1702,15 +1668,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   child: OutlinedButton.icon(
-                    onPressed: _checkingLocalBiometrics ? null : _checkLocalBiometrics,
-                    icon: _checkingLocalBiometrics
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.fingerprint),
-                    label: const Text('اختبار المصادقة البيومترية على هذا الجهاز'),
+                    onPressed: _openBiometricVerification,
+                    icon: const Icon(Icons.verified_user_outlined),
+                    label: const Text('التوثيق البيومتري — 1,500 BetaCoins عند قبول Super Owner'),
                   ),
                 ),
               if (isMyProfile && !canManageSocialLinks)
