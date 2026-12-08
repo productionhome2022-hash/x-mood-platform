@@ -299,7 +299,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
       final data = Map<String, dynamic>.from(result.data as Map);
       if (data['rewardGranted'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('اكتمل ملفك! أضيفت 500 كوين إلى محفظتك.')),
+          const SnackBar(content: Text('اكتمل ملفك. تبدأ دورة التحقق الدورية للبريد، ولا تُمنح مكافأة فورية عند إنشاء الملف.')),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -350,7 +350,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
                 const Icon(Icons.favorite, size: 58, color: Color(0xFFE8A0B5)),
                 const SizedBox(height: 12),
-                const Text('أهلاً بك في X-Mood-Platform', textAlign: TextAlign.center,
+                const Text('أهلاً بك في X-MOOD PLATFORM', textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 const Text('أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.',
@@ -473,7 +473,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : const Text('إكمال العضوية'),
                 ),
                 const SizedBox(height: 8),
-                const Text('تُمنح مكافأة 500 كوين بعد نجاح التحقق وإكمال العضوية وفق سياسة العمر المعتمدة.',
+                const Text('تُمنح مكافأة البريد البالغة 500 BetaCoins بعد إكمال دورة تحقق مؤهلة مدتها ثلاثة أشهر، وفق التحقق الخادمي ومنع تكرار الصرف.',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
@@ -502,7 +502,7 @@ class _CompletedProfilePanel extends StatelessWidget {
             children: [
               const Icon(Icons.favorite, size: 72, color: Color(0xFFE8A0B5)),
               const SizedBox(height: 16),
-              const Text('اكتملت عضويتك في X-Mood-Platform',
+              const Text('اكتملت عضويتك في X-MOOD PLATFORM',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
