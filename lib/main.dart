@@ -22,7 +22,7 @@ FirebaseOptions _firebaseOptionsForBuild() {
       return nonproduction_firebase.DefaultFirebaseOptions.currentPlatform;
     default:
       throw UnsupportedError(
-        'Unsupported X-Mood-Platform Firebase environment. Use nonprod or production.',
+        'Unsupported X-MOOD PLATFORM Firebase environment. Use nonprod or production.',
       );
   }
 }
@@ -153,7 +153,7 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
             children: [
               CircularProgressIndicator(),
               SizedBox(height: 16),
-              Text('جارٍ تهيئة خدمات X-Mood-Platform بأمان...'),
+              Text('جارٍ تهيئة خدمات X-MOOD PLATFORM بأمان...'),
             ],
           ),
         ),
