@@ -1,6 +1,7 @@
 import '../widgets/language_switcher_button.dart';
 import 'package:flutter/material.dart';
 import '../privacy_policy.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class PrivacyAcknowledgementScreen extends StatefulWidget {
   const PrivacyAcknowledgementScreen({
@@ -25,7 +26,7 @@ class _PrivacyAcknowledgementScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('إشعار خصوصية X-Mood-Platform')),
+        appBar: AppBar(title: const Text('إشعار خصوصية X-MOOD PLATFORM')),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -35,6 +36,7 @@ class _PrivacyAcknowledgementScreenState
                 child: Column(
                   children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+                    const PlatformBrandLockup(compact: true),
                     const Text(
                       'قبل متابعة استخدام X-Mood-Platform، يرجى قراءة إشعار الخصوصية الحالي.',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
