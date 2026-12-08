@@ -338,10 +338,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final heroAsset = isLight
-        ? 'assets/landing_cinematic_hero.webp'
-        : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
+    // The constitutional System appearance uses the approved night scene,
+    // even when the operating system's Material brightness is light.
+    const heroAsset = 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
 
     return Scaffold(
       backgroundColor: const Color(0xFF071A2B),
