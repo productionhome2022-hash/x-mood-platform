@@ -40,6 +40,7 @@ import { validateFeaturedAdFinancialEvent, applyFeaturedAdFinancialEvent, featur
 import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, type FeaturedAdRewardPolicy } from "./featured-ad-rewards";
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
@@ -864,10 +865,9 @@ export const getPrivacyAcknowledgementStatus = onCall(async (request) => {
 
 /**
  * Completes a verified member's X-MOOD PLATFORM profile.
- * Profile creation and the initial three-calendar-month email verification
- * cycle are committed atomically. Profile completion itself never grants a
- * BetaCoins reward; the email reward is issued only after an eligible cycle
- * is completed through the trusted renewal flow.
+ * Profile creation, first email-verification reward and the initial 90-day
+ * renewal cycle are committed atomically. The first successful email
+ * verification immediately credits 500 BetaCoins exactly once.
  * Registration remains closed until the owner explicitly configures
  * minimumAge at platformSettings/registration.
  */
@@ -887,6 +887,10 @@ export const completeMemberProfile = onCall(async (request) => {
   });
   const emailCycleRef = db.collection("emailVerificationCycles")
     .doc(uid + "_" + initialEmailCycle.cycleId);
+  const initialEmailLedgerRef = userRef.collection("walletLedger")
+    .doc(emailVerificationRewardLedgerId(initialEmailCycle.cycleId));
+  const initialEmailAuditRef = db.collection("verificationAuditLogs")
+    .doc(emailVerificationRewardLedgerId(initialEmailCycle.cycleId));
   const privacyAcknowledgementRef = db.collection("privacyAcknowledgements")
     .doc(`${uid}_${PRIVACY_POLICY_VERSION}`);
 
@@ -894,10 +898,11 @@ export const completeMemberProfile = onCall(async (request) => {
     // Read the registration gate in the same transaction as member creation.
     // If the owner changes the policy concurrently, Firestore retries this
     // transaction and the new policy is enforced before any profile/reward write.
-    const [userSnapshot, registrationSettings, privacyAcknowledgement] = await Promise.all([
+    const [userSnapshot, registrationSettings, privacyAcknowledgement, initialEmailLedgerSnapshot] = await Promise.all([
       transaction.get(userRef),
       transaction.get(registrationSettingsRef),
       transaction.get(privacyAcknowledgementRef),
+      transaction.get(initialEmailLedgerRef),
     ]);
     const privacyData = privacyAcknowledgement.data() ?? {};
     if (!privacyAcknowledgement.exists || privacyData.uid !== uid ||
@@ -963,6 +968,9 @@ export const completeMemberProfile = onCall(async (request) => {
     if (usernameSnapshot.exists) {
       throw new HttpsError("already-exists", "اسم المستخدم محجوز بالفعل. اختر اسماً آخر.");
     }
+    if (initialEmailLedgerSnapshot.exists) {
+      throw new HttpsError("already-exists", "سجل مكافأة التحقق الأولي موجود مسبقاً؛ أوقفنا إنشاء العضوية لمنع التكرار.");
+    }
 
     const createdAt = FieldValue.serverTimestamp();
     transaction.create(userRef, {
@@ -991,7 +999,8 @@ export const completeMemberProfile = onCall(async (request) => {
       interests: profile.interests,
       goals: profile.goals,
       profileVisibility: "private",
-      coins: 0,
+      coins: EMAIL_VERIFICATION_REWARD_COINS,
+      walletUpdatedAt: cycleStart,
       profileCompleted: true,
       createdAt,
       updatedAt: createdAt,
@@ -1003,21 +1012,46 @@ export const completeMemberProfile = onCall(async (request) => {
     });
     transaction.create(emailCycleRef, {
       ...initialEmailCycle,
-      status: "pending",
+      status: "rewarded",
       startedAt: cycleStart,
       expiresAt: Timestamp.fromMillis(initialEmailCycle.expiresAtMs),
       verifiedAt: cycleStart,
+      rewardedAt: cycleStart,
       createdAt: cycleStart,
       updatedAt: cycleStart,
+    });
+    transaction.create(initialEmailLedgerRef, {
+      type: "email_verification_reward",
+      direction: "credit",
+      amount: EMAIL_VERIFICATION_REWARD_COINS,
+      reason: "verified_email_initial_cycle",
+      requestId: initialEmailCycle.cycleId,
+      cycleId: initialEmailCycle.cycleId,
+      cycleSequence: initialEmailCycle.sequence,
+      idempotencyKey: initialEmailCycle.cycleId,
+      balanceBefore: 0,
+      balanceAfter: EMAIL_VERIFICATION_REWARD_COINS,
+      createdAt: cycleStart,
+    });
+    transaction.create(initialEmailAuditRef, {
+      actorUid: uid,
+      action: "email_verification_initial_rewarded",
+      cycleId: initialEmailCycle.cycleId,
+      cycleSequence: initialEmailCycle.sequence,
+      rewardCoins: EMAIL_VERIFICATION_REWARD_COINS,
+      verifiedEmailHash: createHash("sha256").update(authUser.email.trim().toLowerCase()).digest("hex"),
+      createdAt: cycleStart,
     });
 
     return {
       memberId: uid,
       username: profile.username,
       profileCompleted: true,
-      rewardGranted: false,
-      rewardAmount: 0,
-      rewardPendingUntil: initialEmailCycle.expiresAtMs,
+      rewardGranted: true,
+      rewardAmount: EMAIL_VERIFICATION_REWARD_COINS,
+      newBalance: EMAIL_VERIFICATION_REWARD_COINS,
+      rewardCycleId: initialEmailCycle.cycleId,
+      nextRenewalAtMs: initialEmailCycle.expiresAtMs,
       alreadyCompleted: false,
     };
   });
