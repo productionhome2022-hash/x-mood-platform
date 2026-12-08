@@ -24,6 +24,9 @@ import 'featured_ads_screen.dart';
 import 'ad_viewing_screen.dart';
 import 'direct_chat_screen.dart';
 import 'chat_room_screen.dart';
+import 'advertising_intake_screen.dart';
+import 'my_contracts_screen.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class MainUserScreen extends StatefulWidget {
   final String userId;
@@ -187,14 +190,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                   ),
                   child: Align(
                     alignment: AlignmentDirectional.bottomStart,
-                    child: Text(
-                      'X-MOOD PLATFORM',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: PlatformBrandLockup(compact: true, lightForeground: true),
                   ),
                 ),
                 ListTile(
@@ -229,6 +225,20 @@ class _MainUserScreenState extends State<MainUserScreen> {
                   leading: const Icon(Icons.campaign_outlined),
                   title: const Text('Watch Ads'),
                   onTap: () => _openDrawerPage(const AdViewingScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.campaign_outlined),
+                  title: const Text('Ads'),
+                  subtitle: const Text('طلب إعلان مباشر'),
+                  onTap: () => _openDrawerPage(
+                    const AdvertisingIntakeScreen(kind: 'direct_advertiser'),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: const Text('Contracts'),
+                  subtitle: const Text('عقودي واتفاقياتي'),
+                  onTap: () => _openDrawerPage(const MyContractsScreen()),
                 ),
                 ListTile(
                   leading: const Icon(Icons.video_library_outlined),
@@ -332,7 +342,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
-        title: const Text('X-MOOD PLATFORM'),
+        title: const PlatformBrandLockup(compact: true),
         actions: [
           IconButton(
             tooltip: 'الإشعارات',
