@@ -27,6 +27,7 @@ import 'chat_room_screen.dart';
 import 'advertising_intake_screen.dart';
 import 'my_contracts_screen.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/theme_switcher_button.dart';
 
 class MainUserScreen extends StatefulWidget {
   final String userId;
@@ -344,6 +345,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
         ),
         title: const PlatformBrandLockup(compact: true),
         actions: [
+          const ThemeSwitcherButton(compact: true),
           IconButton(
             tooltip: 'الإشعارات',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
