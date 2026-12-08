@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart' as production_firebase;
 import 'firebase_options_nonprod.dart' as nonproduction_firebase;
 import 'screens/auth_gate.dart';
+import 'services/app_language_service.dart';
 
 FirebaseOptions _firebaseOptionsForBuild() {
   // Safe default for development/emulators. Production release workflows must
@@ -28,6 +29,7 @@ FirebaseOptions _firebaseOptionsForBuild() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppLanguageService.initFromDeviceLocale(WidgetsBinding.instance.platformDispatcher.locale);
   runApp(const x_moodPlatformApp());
 }
 
@@ -35,18 +37,38 @@ class x_moodPlatformApp extends StatelessWidget {
   const x_moodPlatformApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'X-Mood-Platform | X-Mood-Platform 2026',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF56B4E9),
-            brightness: Brightness.dark,
+  Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
+        valueListenable: AppLanguageService.currentLocale,
+        builder: (context, locale, _) => MaterialApp(
+          title: 'X-MOOD PLATFORM',
+          debugShowCheckedModeBanner: false,
+          locale: locale,
+          supportedLocales: AppLanguageService.supportedLocales,
+          builder: (context, child) => Directionality(
+            textDirection: AppLanguageService.isRtl(locale)
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
           ),
-          scaffoldBackgroundColor: const Color(0xFF071A2B),
-          useMaterial3: true,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF56B4E9),
+              brightness: Brightness.light,
+            ),
+            scaffoldBackgroundColor: const Color(0xFFF4F7FB),
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF56B4E9),
+              brightness: Brightness.dark,
+            ),
+            scaffoldBackgroundColor: const Color(0xFF071A2B),
+            useMaterial3: true,
+          ),
+          themeMode: ThemeMode.system,
+          home: const _FirebaseBootstrapScreen(),
         ),
-        home: const _FirebaseBootstrapScreen(),
       );
 }
 
