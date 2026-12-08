@@ -301,10 +301,20 @@ class _MainUserScreenState extends State<MainUserScreen> {
       bottomNavigationBar: FutureBuilder<bool>(
         future: _profileFuture,
         builder: (context, snapshot) {
-          if (snapshot.data != true) return const SizedBox.shrink();
+          final profileComplete = snapshot.data == true;
           return NavigationBar(
-            selectedIndex: _selectedNavigationIndex,
-            onDestinationSelected: _navigateToTab,
+            selectedIndex: profileComplete ? _selectedNavigationIndex : 0,
+            onDestinationSelected: (index) {
+              if (!profileComplete && index != 0) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('أكمل ملف العضوية أولاً لفتح هذا القسم.'),
+                  ),
+                );
+                return;
+              }
+              _navigateToTab(index);
+            },
             destinations: const [
               NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
               NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
