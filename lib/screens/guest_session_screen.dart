@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'guest_room_chat_screen.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class GuestSessionScreen extends StatefulWidget {
   const GuestSessionScreen({super.key});
@@ -243,11 +244,12 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
     final active = _status['active'] == true;
     final hasProfile = _status['hasProfile'] == true;
     return Scaffold(
-      appBar: AppBar(title: const Text('بوابة زائر X-Mood-Platform'),
+      appBar: AppBar(title: const Text('بوابة زائر X-MOOD PLATFORM'),
         actions: [IconButton(onPressed: _loading ? null : _loadStatus, icon: const Icon(Icons.refresh))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PlatformBrandLockup(compact: true),
           const Card(child: Padding(
             padding: EdgeInsets.all(14),
             child: Text('الزائر يدخل الغرف العامة المؤهلة فقط، ويرسل ويستقبل النص والصوت فقط. لا رسائل خاصة أو محفظة أو متجر أو هدايا أو مشتريات أو غرف خاصة.'),
@@ -260,7 +262,7 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
           if (hasProfile && active) ...[
             Card(child: ListTile(
               leading: const Icon(Icons.timer_outlined), title: Text(_expiryText()),
-              subtitle: Text('مرحباً ${(_status['profile'] as Map?)?['username'] ?? 'بزائر X-Mood-Platform'}'),
+              subtitle: Text('مرحباً ${(_status['profile'] as Map?)?['username'] ?? 'بزائر X-MOOD PLATFORM'}'),
               trailing: IconButton(onPressed: _busy ? null : _endSession, icon: const Icon(Icons.logout)),
             )),
             Text('الغرف العامة المتاحة للزوار', style: Theme.of(context).textTheme.titleLarge),
