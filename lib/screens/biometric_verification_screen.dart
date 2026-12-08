@@ -302,7 +302,7 @@ class _BiometricVerificationScreenState extends State<BiometricVerificationScree
           const ListTile(
             leading: Icon(Icons.card_giftcard),
             title: Text('مكافأة القبول: 1,500 BetaCoins'),
-            subtitle: Text('تُضاف تلقائياً بعد موافقة المالك الأعلى فقط، مرة واحدة لكل دورة توثيق مقبولة.'),
+            subtitle: Text('تُضاف تلقائياً بعد قبول Super Owner لكل دورة: 1,500 BetaCoins أول مرة، ثم بعد كل إعادة تحقق ناجحة مستحقة كل 30 يوماً.'),
           ),
         ],
       ),
