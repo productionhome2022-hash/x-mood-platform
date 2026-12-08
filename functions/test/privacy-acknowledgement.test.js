@@ -79,6 +79,12 @@ test("Flutter privacy notice version and body hash match the backend policy cons
   const hash = frontendSource.slice(hashStart, hashEnd);
   const body = frontendSource.slice(bodyStart, bodyEnd);
 
+  assert.match(body, /لا يوجد وصول خفي غير موثق إلى Private Chats/);
+  assert.match(body, /20,000 ميلي ثانية/);
+  assert.match(body, /1,500 BetaCoins/);
+  assert.match(body, /500 BetaCoins/);
+  assert.match(body, /لا تستخدم أدلة التوثيق لتدريب النماذج/);
+  assert.doesNotMatch(body, /مراجعة صامتة|المصادقة المحلية|تظل المكافأة غير مفعلة/);
   assert.equal(version, PRIVACY_POLICY_VERSION);
   assert.equal(hash, PRIVACY_POLICY_SHA256);
   assert.equal(
