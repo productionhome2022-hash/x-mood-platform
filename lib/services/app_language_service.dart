@@ -15,7 +15,6 @@ class AppLanguageService {
   static final ValueNotifier<Locale> currentLocale = ValueNotifier<Locale>(
     const Locale('ar'),
   );
-  static bool _hasManualSelection = false;
 
   static String get languageCode => currentLocale.value.languageCode;
 
@@ -30,7 +29,6 @@ class AppLanguageService {
       final saved = preferences.getString(_preferenceKey)?.toLowerCase();
       final savedLocale = supportedLocales.where((l) => l.languageCode == saved);
       if (savedLocale.isNotEmpty) {
-        _hasManualSelection = true;
         currentLocale.value = savedLocale.first;
         return;
       }
@@ -48,7 +46,6 @@ class AppLanguageService {
       (l) => l.languageCode == normalized,
       orElse: () => const Locale('ar'),
     );
-    _hasManualSelection = true;
     currentLocale.value = matched;
     try {
       final preferences = await SharedPreferences.getInstance();
