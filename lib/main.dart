@@ -197,7 +197,7 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PlatformBrandLockup(lightForeground: true),
+              PlatformBrandLockup(),
               SizedBox(height: 20),
               CircularProgressIndicator(),
               SizedBox(height: 16),
