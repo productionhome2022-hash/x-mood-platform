@@ -8,6 +8,7 @@ import 'firebase_options_nonprod.dart' as nonproduction_firebase;
 import 'screens/auth_gate.dart';
 import 'services/app_language_service.dart';
 import 'services/app_theme_service.dart';
+import 'widgets/platform_brand_lockup.dart';
 
 FirebaseOptions _firebaseOptionsForBuild() {
   // Safe default for development/emulators. Production release workflows must
@@ -56,18 +57,58 @@ class x_moodPlatformApp extends StatelessWidget {
           ),
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF56B4E9),
+              seedColor: const Color(0xFF168CFF),
               brightness: Brightness.light,
+            ).copyWith(
+              secondary: const Color(0xFF8B5CF6),
+              tertiary: const Color(0xFFEC4899),
+              surface: const Color(0xFFF7FAFF),
             ),
             scaffoldBackgroundColor: const Color(0xFFF4F7FB),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xE6F7FAFF),
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: false,
+            ),
+            cardTheme: CardThemeData(
+              color: const Color(0xD9FFFFFF),
+              surfaceTintColor: Colors.transparent,
+              elevation: 8,
+              shadowColor: const Color(0x33168CFF),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: Color(0x3356B4E9)),
+              ),
+            ),
             useMaterial3: true,
           ),
           darkTheme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF56B4E9),
+              seedColor: const Color(0xFF168CFF),
               brightness: Brightness.dark,
+            ).copyWith(
+              secondary: const Color(0xFFB18CFF),
+              tertiary: const Color(0xFFFF55C8),
+              surface: const Color(0xFF10132E),
             ),
-            scaffoldBackgroundColor: const Color(0xFF071A2B),
+            scaffoldBackgroundColor: const Color(0xFF05051F),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xE60B0B2A),
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: false,
+            ),
+            cardTheme: CardThemeData(
+              color: const Color(0xD9161638),
+              surfaceTintColor: Colors.transparent,
+              elevation: 10,
+              shadowColor: const Color(0x668B5CF6),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: Color(0x558B5CF6)),
+              ),
+            ),
             useMaterial3: true,
           ),
           themeMode: themeMode,
@@ -156,6 +197,8 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              PlatformBrandLockup(lightForeground: true),
+              SizedBox(height: 20),
               CircularProgressIndicator(),
               SizedBox(height: 16),
               Text('جارٍ تهيئة خدمات X-MOOD PLATFORM بأمان...'),
@@ -175,6 +218,8 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  const PlatformBrandLockup(),
+                  const SizedBox(height: 20),
                   const Icon(Icons.cloud_off_outlined, size: 56),
                   const SizedBox(height: 16),
                   Text(
