@@ -36,6 +36,7 @@ class MainUserScreen extends StatefulWidget {
 class _MainUserScreenState extends State<MainUserScreen> {
   late Future<bool> _profileFuture;
   bool _signingOut = false;
+  int _selectedNavigationIndex = 0;
   final PushNotificationService _pushNotifications = PushNotificationService();
 
   @override
@@ -116,6 +117,160 @@ class _MainUserScreenState extends State<MainUserScreen> {
     }
   }
 
+  void _navigateToTab(int index) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    if (index == 0) {
+      setState(() => _selectedNavigationIndex = 0);
+      return;
+    }
+    final Widget destination;
+    switch (index) {
+      case 1:
+        destination = DiscoveryScreen(currentUserId: user.uid);
+        break;
+      case 2:
+        destination = ConversationsScreen(currentUserId: user.uid);
+        break;
+      case 3:
+        destination = RoomsScreen(userId: user.uid);
+        break;
+      default:
+        return;
+    }
+    setState(() => _selectedNavigationIndex = index);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => destination),
+    ).then((_) {
+      if (mounted) setState(() => _selectedNavigationIndex = 0);
+    });
+  }
+
+  void _openDrawerPage(Widget page) {
+    Navigator.of(context).pop();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
+  }
+
+  Widget _buildSideNavigation() {
+    final user = FirebaseAuth.instance.currentUser;
+    return Drawer(
+      child: SafeArea(
+        child: FutureBuilder<bool>(
+          future: _profileFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.data != true || user == null) {
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: const [
+                  Text(
+                    'X-MOOD PLATFORM',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 16),
+                  Text('أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.'),
+                ],
+              );
+            }
+            return ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                const DrawerHeader(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF102B49), Color(0xFF3A1E4D)],
+                    ),
+                  ),
+                  child: Align(
+                    alignment: Alignment.bottomStart,
+                    child: Text(
+                      'X-MOOD PLATFORM',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.person_outline),
+                  title: const Text('ملفي الشخصي'),
+                  onTap: () => _openDrawerPage(ProfileScreen(
+                    profileUserId: user.uid,
+                    currentUserId: user.uid,
+                  )),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.auto_awesome_motion_outlined),
+                  title: const Text('القصص'),
+                  onTap: () => _openDrawerPage(StoriesScreen(currentUserId: user.uid)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: const Text('المتجر'),
+                  onTap: () => _openDrawerPage(ShopScreen(userId: user.uid)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: const Text('المحفظة'),
+                  onTap: () => _openDrawerPage(WalletScreen(userId: user.uid)),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.card_giftcard_outlined),
+                  title: const Text('مركز المكافآت'),
+                  onTap: () => _openDrawerPage(const RewardCenterScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.campaign_outlined),
+                  title: const Text('Watch Ads'),
+                  onTap: () => _openDrawerPage(const AdViewingScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.video_library_outlined),
+                  title: const Text('Media Workspace'),
+                  onTap: () => _openDrawerPage(const MediaWorkspaceScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.stars_outlined),
+                  title: const Text('الإعلانات المميزة'),
+                  onTap: () => _openDrawerPage(const FeaturedAdsScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('الإشعارات'),
+                  onTap: () => _openDrawerPage(const NotificationCenterScreen()),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.shield_outlined),
+                  title: const Text('مركز الأمان والخصوصية'),
+                  onTap: () => _openDrawerPage(const SafetyCenterScreen()),
+                ),
+                FutureBuilder<IdTokenResult>(
+                  future: user.getIdTokenResult(),
+                  builder: (context, tokenSnapshot) {
+                    if (tokenSnapshot.data?.claims?['platformOwner'] != true) {
+                      return const SizedBox.shrink();
+                    }
+                    return ListTile(
+                      leading: const Icon(Icons.admin_panel_settings_outlined),
+                      title: const Text('لوحة Super Owner'),
+                      onTap: () => _openDrawerPage(const SuperAdminScreen()),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     unawaited(_pushNotifications.dispose());
@@ -142,8 +297,32 @@ class _MainUserScreenState extends State<MainUserScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: _buildSideNavigation(),
+      bottomNavigationBar: FutureBuilder<bool>(
+        future: _profileFuture,
+        builder: (context, snapshot) {
+          if (snapshot.data != true) return const SizedBox.shrink();
+          return NavigationBar(
+            selectedIndex: _selectedNavigationIndex,
+            onDestinationSelected: _navigateToTab,
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
+              NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
+              NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'المحادثات'),
+              NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'الغرف'),
+            ],
+          );
+        },
+      ),
       appBar: AppBar(
-        title: const Text('X-Mood-Platform | X-Mood-Platform 2026'),
+        leading: Builder(
+          builder: (context) => IconButton(
+            tooltip: 'القائمة الجانبية',
+            icon: const Icon(Icons.menu),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+        title: const Text('X-MOOD PLATFORM'),
         actions: [
           IconButton(
             tooltip: 'الإشعارات',
