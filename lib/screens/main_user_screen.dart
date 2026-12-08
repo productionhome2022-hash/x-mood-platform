@@ -473,7 +473,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : const Text('إكمال العضوية'),
                 ),
                 const SizedBox(height: 8),
-                const Text('تُمنح مكافأة البريد البالغة 500 BetaCoins بعد إكمال دورة تحقق مؤهلة مدتها ثلاثة أشهر، وفق التحقق الخادمي ومنع تكرار الصرف.',
+                const Text('تُمنح مكافأة البريد البالغة 500 BetaCoins بعد إكمال دورة تحقق مؤهلة مدتها 90 يوماً، وفق التحقق الخادمي ومنع تكرار الصرف.',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
