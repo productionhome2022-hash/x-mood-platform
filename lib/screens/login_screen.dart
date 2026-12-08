@@ -23,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _register = false;
   bool _busy = false;
   bool _obscure = true;
+  bool _rememberMe = true;
   String? _message;
 
   @override
@@ -38,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إشعار خصوصية X-Mood-Platform'),
+          title: const Text('إشعار خصوصية X-MOOD PLATFORM'),
           content: SizedBox(
             width: 520,
             height: MediaQuery.sizeOf(context).height * 0.58,
@@ -229,6 +230,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() { _busy = true; _message = null; });
     try {
+      if (kIsWeb) {
+        await FirebaseAuth.instance.setPersistence(
+          _rememberMe ? Persistence.LOCAL : Persistence.SESSION,
+        );
+      }
       if (_register) {
         final result = await _auth.signUpWithEmail(email: _email.text, password: _password.text);
         await result.user?.sendEmailVerification();
@@ -258,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // on the verification screen and reloads it when the user returns.
         if (mounted) setState(() {
           _register = false;
-          _message = 'تم إنشاء الحساب وحفظ إقرار الخصوصية. افتح رسالة التحقق ثم ارجع إلى X-Mood-Platform واضغط «لقد تحققت، تحديث الحالة».';
+          _message = 'تم إنشاء الحساب وحفظ إقرار الخصوصية. افتح رسالة التحقق ثم ارجع إلى X-MOOD PLATFORM واضغط «لقد تحققت، تحديث الحالة».';
         });
       } else {
         try {
@@ -288,6 +294,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_busy) return;
     setState(() { _busy = true; _message = null; });
     try {
+      if (kIsWeb) {
+        await FirebaseAuth.instance.setPersistence(Persistence.SESSION);
+      }
       await _auth.signInAsGuest();
     } on FirebaseAuthException catch (error) {
       if (mounted) setState(() => _message = _friendlyError(error));
@@ -336,12 +345,295 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _showPrivacyNotice() async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إشعار خصوصية X-MOOD PLATFORM'),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              'الإصدار $x_moodPrivacyPolicyVersion\\n\\n$x_moodPrivacyNoticeArabic',
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('إغلاق'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeroIntro() {
+    const featureItems = <(IconData, String)>[
+      (Icons.shield_outlined, 'أمان وخصوصية'),
+      (Icons.bolt_outlined, 'تواصل فوري وآمن'),
+      (Icons.groups_2_outlined, 'مجتمع عالمي'),
+      (Icons.account_balance_wallet_outlined, 'اقتصاد رقمي'),
+      (Icons.all_inclusive, 'تجربة استثنائية'),
+    ];
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 20, 12, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Text(
+            'X-MOOD PLATFORM',
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 36,
+              height: 1.15,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w800,
+              shadows: [Shadow(color: Color(0x9900C8FF), blurRadius: 20)],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              height: 1.65,
+              fontWeight: FontWeight.w500,
+              shadows: [Shadow(color: Color(0x99000000), blurRadius: 12)],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: featureItems.map((item) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xA80B1B30),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0x665BCBFF)),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x33004EFF), blurRadius: 14),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(item.$1, color: const Color(0xFF75D9FF), size: 19),
+                    const SizedBox(width: 8),
+                    Text(
+                      item.$2,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoginCard() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xE6101F35),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0x8876D9FF)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x88000000),
+                blurRadius: 34,
+                offset: Offset(0, 18),
+              ),
+              BoxShadow(color: Color(0x33005EFF), blurRadius: 22),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    _register ? 'إنشاء حساب جديد' : 'تسجيل الدخول إلى حسابك',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    style: const TextStyle(color: Colors.white),
+                    decoration: const InputDecoration(
+                      labelText: 'البريد الإلكتروني',
+                      labelStyle: TextStyle(color: Colors.white70),
+                      border: OutlineInputBorder(),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white38),
+                      ),
+                      prefixIcon: Icon(Icons.mail_outline, color: Colors.white70),
+                    ),
+                    validator: (value) {
+                      final email = value?.trim() ?? '';
+                      return email.contains('@') &&
+                              !email.startsWith('@') &&
+                              !email.endsWith('@')
+                          ? null
+                          : 'أدخل بريداً إلكترونياً صحيحاً';
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: _obscure,
+                    autofillHints: _register
+                        ? const [AutofillHints.newPassword]
+                        : const [AutofillHints.password],
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'كلمة المرور',
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      border: const OutlineInputBorder(),
+                      enabledBorder: const OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white38),
+                      ),
+                      prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                      suffixIcon: IconButton(
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                        icon: Icon(
+                          _obscure ? Icons.visibility : Icons.visibility_off,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                    validator: (value) {
+                      final password = value ?? '';
+                      if (_register && password.length < 8) {
+                        return 'استخدم 8 أحرف على الأقل';
+                      }
+                      return password.isEmpty ? 'أدخل كلمة المرور' : null;
+                    },
+                  ),
+                  if (!_register && kIsWeb) ...[
+                    const SizedBox(height: 8),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: _rememberMe,
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() => _rememberMe = value == true),
+                      controlAffinity: ListTileControlAffinity.leading,
+                      activeColor: const Color(0xFF13A9FF),
+                      title: const Text(
+                        'تذكرني على هذا المتصفح',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                    ),
+                  ],
+                  if (!_register && !kIsWeb)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 10),
+                      child: Text(
+                        'تُحفظ جلسة الدخول على Android وiOS تلقائياً وفق سلوك النظام.',
+                        style: TextStyle(color: Colors.white60, fontSize: 12),
+                        textAlign: TextAlign.start,
+                      ),
+                    ),
+                  if (!_register)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        onPressed: _busy ? null : _resetPassword,
+                        child: const Text('نسيت كلمة المرور؟'),
+                      ),
+                    ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _message!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFFFFD6A5)),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: _busy ? null : _submit,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF126CDE),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: _busy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(_register ? 'إنشاء الحساب' : 'تسجيل الدخول'),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() {
+                              _register = !_register;
+                              _message = null;
+                            }),
+                    child: Text(
+                      _register
+                          ? 'لديك حساب؟ تسجيل الدخول'
+                          : 'إنشاء حساب جديد',
+                    ),
+                  ),
+                  if (!_register)
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _continueAsGuest,
+                      icon: const Icon(Icons.person_outline),
+                      label: const Text('الدخول كضيف'),
+                    ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: _showPrivacyNotice,
+                    child: const Text('الخصوصية'),
+                  ),
+                  if (kIsWeb) ...[
+                    const Divider(color: Colors.white24, height: 24),
+                    const MawddaAppDownloads(),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // The constitutional System appearance uses the approved night scene,
-    // even when the operating system's Material brightness is light.
+    // System appearance always retains the approved night scene.
     const heroAsset = 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
-
     return Scaffold(
       backgroundColor: const Color(0xFF071A2B),
       body: Stack(
@@ -353,15 +645,15 @@ class _LoginScreenState extends State<LoginScreen> {
             errorBuilder: (context, error, stackTrace) =>
                 const ColoredBox(color: Color(0xFF071A2B)),
           ),
-          DecoratedBox(
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xD9071020),
-                  const Color(0xA90B1427),
-                  const Color(0xE6071020),
+                  Color(0xD9071020),
+                  Color(0xA90B1427),
+                  Color(0xE6071020),
                 ],
               ),
             ),
@@ -370,11 +662,11 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               children: [
                 Align(
-                  alignment: AlignmentDirectional.topEnd,
+                  alignment: AlignmentDirectional.topStart,
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(
                       top: 8,
-                      end: 16,
+                      start: 16,
                     ),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -390,179 +682,45 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 480),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xD9111E32),
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.24),
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x66000000),
-                                  blurRadius: 32,
-                                  offset: Offset(0, 18),
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(26),
-                              child: Form(
-                                key: _formKey,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= 980;
+                      final hero = _buildHeroIntro();
+                      final login = _buildLoginCard();
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: wide ? 36 : 16,
+                          vertical: 20,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight - 40,
+                          ),
+                          child: wide
+                              ? Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    const Text(
-                                      'X-MOOD PLATFORM',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 28,
-                                        letterSpacing: 1.2,
-                                        fontWeight: FontWeight.w700,
+                                    Expanded(flex: 6, child: hero),
+                                    const SizedBox(width: 28),
+                                    Expanded(
+                                      flex: 4,
+                                      child: Align(
+                                        alignment: AlignmentDirectional.centerEnd,
+                                        child: login,
                                       ),
                                     ),
-                                    const SizedBox(height: 10),
-                                    const Text(
-                                      'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white70,
-                                        height: 1.6,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    Text(
-                                      _register ? 'إنشاء حساب' : 'تسجيل الدخول',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 21,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 22),
-                                    TextFormField(
-                                      controller: _email,
-                                      keyboardType: TextInputType.emailAddress,
-                                      autofillHints: const [AutofillHints.email],
-                                      style: const TextStyle(color: Colors.white),
-                                      decoration: const InputDecoration(
-                                        labelText: 'البريد الإلكتروني',
-                                        labelStyle: TextStyle(color: Colors.white70),
-                                        border: OutlineInputBorder(),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(color: Colors.white38),
-                                        ),
-                                        prefixIcon: Icon(Icons.mail_outline, color: Colors.white70),
-                                      ),
-                                      validator: (value) {
-                                        final email = value?.trim() ?? '';
-                                        return email.contains('@') &&
-                                                !email.startsWith('@') &&
-                                                !email.endsWith('@')
-                                            ? null
-                                            : 'أدخل بريداً إلكترونياً صحيحاً';
-                                      },
-                                    ),
-                                    const SizedBox(height: 16),
-                                    TextFormField(
-                                      controller: _password,
-                                      obscureText: _obscure,
-                                      autofillHints: _register
-                                          ? const [AutofillHints.newPassword]
-                                          : const [AutofillHints.password],
-                                      style: const TextStyle(color: Colors.white),
-                                      decoration: InputDecoration(
-                                        labelText: 'كلمة المرور',
-                                        labelStyle: const TextStyle(color: Colors.white70),
-                                        border: const OutlineInputBorder(),
-                                        enabledBorder: const OutlineInputBorder(
-                                          borderSide: BorderSide(color: Colors.white38),
-                                        ),
-                                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
-                                        suffixIcon: IconButton(
-                                          onPressed: () => setState(() => _obscure = !_obscure),
-                                          icon: Icon(
-                                            _obscure ? Icons.visibility : Icons.visibility_off,
-                                            color: Colors.white70,
-                                          ),
-                                        ),
-                                      ),
-                                      validator: (value) {
-                                        final password = value ?? '';
-                                        if (_register && password.length < 8) {
-                                          return 'استخدم 8 أحرف على الأقل';
-                                        }
-                                        return password.isEmpty ? 'أدخل كلمة المرور' : null;
-                                      },
-                                    ),
-                                    if (!_register)
-                                      Align(
-                                        alignment: AlignmentDirectional.centerStart,
-                                        child: TextButton(
-                                          onPressed: _busy ? null : _resetPassword,
-                                          child: const Text('نسيت كلمة المرور؟'),
-                                        ),
-                                      ),
-                                    if (_message != null) ...[
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        _message!,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(color: Color(0xFFFFD6A5)),
-                                      ),
-                                    ],
-                                    const SizedBox(height: 18),
-                                    FilledButton(
-                                      onPressed: _busy ? null : _submit,
-                                      child: _busy
-                                          ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(strokeWidth: 2),
-                                            )
-                                          : Text(_register ? 'إنشاء الحساب' : 'دخول آمن'),
-                                    ),
-                                    TextButton(
-                                      onPressed: _busy
-                                          ? null
-                                          : () => setState(() {
-                                                _register = !_register;
-                                                _message = null;
-                                              }),
-                                      child: Text(
-                                        _register
-                                            ? 'لديك حساب؟ تسجيل الدخول'
-                                            : 'إنشاء حساب جديد',
-                                      ),
-                                    ),
-                                    if (!_register)
-                                      OutlinedButton.icon(
-                                        onPressed: _busy ? null : _continueAsGuest,
-                                        icon: const Icon(Icons.person_outline),
-                                        label: const Text('Guest Login'),
-                                      ),
-                                    if (kIsWeb) ...[
-                                      const SizedBox(height: 18),
-                                      const MawddaAppDownloads(),
-                                    ],
+                                  ],
+                                )
+                              : Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    hero,
+                                    login,
                                   ],
                                 ),
-                              ),
-                            ),
-                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               ],
