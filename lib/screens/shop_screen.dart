@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/platform_brand_lockup.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -148,7 +149,7 @@ class _ShopScreenState extends State<ShopScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('متجر X-MOOD PLATFORM'),
+        title: const PlatformBrandLockup(compact: true),
         actions: [
           IconButton(
             tooltip: 'سجل الاستحقاقات المجانية',
