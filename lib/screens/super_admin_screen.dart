@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/platform_brand_lockup.dart';
 import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -1404,6 +1405,8 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const PlatformBrandLockup(compact: true),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
