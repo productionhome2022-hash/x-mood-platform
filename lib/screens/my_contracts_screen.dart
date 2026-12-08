@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/platform_brand_lockup.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 
@@ -137,6 +138,7 @@ class _MyContractsScreenState extends State<MyContractsScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+                    const PlatformBrandLockup(compact: true),
                     const Text(
                       'تظهر هنا العقود الموجهة إلى حسابك. راجع النص والإصدار والبصمة قبل التوقيع.',
                     ),
