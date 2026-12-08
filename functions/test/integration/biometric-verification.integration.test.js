@@ -181,6 +181,61 @@ test("approved phrase, ClamAV-approved safe derivatives, owner review and exactl
   }
 });
 
+test("each eligible 30-day biometric renewal requires a fresh Super Owner review and grants 1,500 again", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator required");
+  assert.ok(process.env.FIREBASE_STORAGE_EMULATOR_HOST, "Storage emulator required");
+  const tag = suffix(), uid = "biometric_renewal_" + tag, ownerUid = "biometric_owner_renewal_" + tag;
+  const userRef = db.collection("users").doc(uid), ids = [];
+  await userRef.set({
+    uid, fullName: "Biometric Renewal Member", username: "renew_" + Math.floor(Math.random() * 1000000),
+    gender: "female", profileCompleted: true, accountStatus: "active", coins: 50,
+  });
+  try {
+    const first = await startBiometricVerificationRequest.run(memberRequest(uid));
+    ids.push(first.requestId);
+    let ref = db.collection("biometricVerificationRequests").doc(first.requestId);
+    await attachEvidence(ref, uid, first.requestId, 20000, 4000);
+    await submitBiometricVerificationRequest.run(memberRequest(uid, { requestId: first.requestId }));
+    await getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, { requestId: first.requestId }));
+    const firstDecision = await decideBiometricVerificationRequest.run(ownerRequest(ownerUid, {
+      requestId: first.requestId, decision: "accepted", evidenceReviewed: true,
+    }));
+    assert.equal(firstDecision.rewardCoins, 1500);
+    assert.equal((await userRef.get()).data().coins, 1550);
+
+    const priorAcceptedAt = Date.now() - 31 * 24 * 60 * 60 * 1000;
+    await ref.update({ acceptedAt: Timestamp.fromMillis(priorAcceptedAt) });
+    await userRef.update({
+      "biometricVerification.acceptedAt": Timestamp.fromMillis(priorAcceptedAt),
+      "biometricVerification.expiresAt": Timestamp.fromMillis(priorAcceptedAt + 30 * 24 * 60 * 60 * 1000),
+      biometricVerificationAcceptedAt: Timestamp.fromMillis(priorAcceptedAt),
+      biometricVerificationExpiresAt: Timestamp.fromMillis(priorAcceptedAt + 30 * 24 * 60 * 60 * 1000),
+    });
+
+    const second = await startBiometricVerificationRequest.run(memberRequest(uid));
+    ids.push(second.requestId);
+    assert.equal(second.attemptNumber, 1);
+    ref = db.collection("biometricVerificationRequests").doc(second.requestId);
+    await attachEvidence(ref, uid, second.requestId, 20000, 4000);
+    await submitBiometricVerificationRequest.run(memberRequest(uid, { requestId: second.requestId }));
+    await getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, { requestId: second.requestId }));
+    const secondDecision = await decideBiometricVerificationRequest.run(ownerRequest(ownerUid, {
+      requestId: second.requestId, decision: "accepted", evidenceReviewed: true,
+    }));
+    assert.equal(secondDecision.rewardGranted, true);
+    assert.equal(secondDecision.rewardCoins, 1500);
+    assert.equal((await userRef.get()).data().coins, 3050);
+    const firstLedger = await userRef.collection("walletLedger").doc("biometric_verification_" + first.requestId).get();
+    const secondLedger = await userRef.collection("walletLedger").doc("biometric_verification_" + second.requestId).get();
+    assert.equal(firstLedger.data().amount, 1500);
+    assert.equal(secondLedger.data().amount, 1500);
+    assert.notEqual(firstLedger.id, secondLedger.id);
+    assert.equal(hasActiveBiometricVerification((await userRef.get()).data().biometricVerification, uid), true);
+  } finally {
+    await cleanup(uid, ids);
+  }
+});
+
 test("three rejections require calendar-month waits, close permanently, and never reward", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator required");
   const tag = suffix(), uid = "biometric_retry_" + tag, ownerUid = "biometric_owner_retry_" + tag;
