@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/platform_brand_lockup.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
@@ -18,7 +19,7 @@ class _OwnerContractCenterScreenState extends State<OwnerContractCenterScreen> {
   String? _error;
 
   static const _types = <String, String>{
-    'creator_membership': 'عضوية صُنّاع X-Mood-Platform',
+    'creator_membership': 'عضوية صُنّاع X-MOOD PLATFORM',
     'production_supervisor': 'تكليف مشرف إنتاج',
     'production_general_supervisor': 'تكليف المشرف العام للإنتاج',
     'advertising_general_supervisor': 'تكليف المشرف العام للإعلانات',
@@ -230,7 +231,7 @@ class _OwnerContractCenterScreenState extends State<OwnerContractCenterScreen> {
         add('ready_to_send', 'اعتماد النسخة للإرسال');
         break;
       case 'ready_to_send':
-        add('awaiting_counterparty_signature', 'إتاحة العقد للطرف للتوقيع داخل X-Mood-Platform');
+        add('awaiting_counterparty_signature', 'إتاحة العقد للطرف للتوقيع داخل X-MOOD PLATFORM');
         break;
       case 'awaiting_company_signature':
         actions.add(FilledButton(
@@ -287,6 +288,7 @@ class _OwnerContractCenterScreenState extends State<OwnerContractCenterScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+                    const PlatformBrandLockup(compact: true),
                     const Text(
                       'إدارة مركزية للعقود والإصدارات والتوقيعات. '
                       'لا يصبح العقد نافذاً قبل اكتمال التوقيعات واعتماد النفاذ.',
