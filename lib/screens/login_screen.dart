@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../privacy_policy.dart';
 import '../widgets/x_mood_app_downloads.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -382,18 +383,7 @@ class _LoginScreenState extends State<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            'X-MOOD PLATFORM',
-            textAlign: TextAlign.start,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 36,
-              height: 1.15,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w800,
-              shadows: [Shadow(color: Color(0x9900C8FF), blurRadius: 20)],
-            ),
-          ),
+          const PlatformBrandLockup(lightForeground: true),
           const SizedBox(height: 14),
           const Text(
             'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
