@@ -863,11 +863,13 @@ export const getPrivacyAcknowledgementStatus = onCall(async (request) => {
 
 
 /**
- * Completes a verified member's X-Mood-Platform profile.
- * The profile, unique username reservation, 500-coin email reward and
- * immutable wallet ledger entry are created atomically by the trusted server.
- * Registration is closed until the owner explicitly configures minimumAge at
- * platformSettings/registration; no age threshold is silently assumed.
+ * Completes a verified member's X-MOOD PLATFORM profile.
+ * Profile creation and the initial three-calendar-month email verification
+ * cycle are committed atomically. Profile completion itself never grants a
+ * BetaCoins reward; the email reward is issued only after an eligible cycle
+ * is completed through the trusted renewal flow.
+ * Registration remains closed until the owner explicitly configures
+ * minimumAge at platformSettings/registration.
  */
 export const completeMemberProfile = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
@@ -885,8 +887,6 @@ export const completeMemberProfile = onCall(async (request) => {
   });
   const emailCycleRef = db.collection("emailVerificationCycles")
     .doc(uid + "_" + initialEmailCycle.cycleId);
-  const rewardLedgerRef = userRef.collection("walletLedger")
-    .doc(emailVerificationRewardLedgerId(initialEmailCycle.cycleId));
   const privacyAcknowledgementRef = db.collection("privacyAcknowledgements")
     .doc(`${uid}_${PRIVACY_POLICY_VERSION}`);
 
@@ -991,7 +991,7 @@ export const completeMemberProfile = onCall(async (request) => {
       interests: profile.interests,
       goals: profile.goals,
       profileVisibility: "private",
-      coins: EMAIL_VERIFICATION_REWARD_COINS,
+      coins: 0,
       profileCompleted: true,
       createdAt,
       updatedAt: createdAt,
@@ -1003,31 +1003,21 @@ export const completeMemberProfile = onCall(async (request) => {
     });
     transaction.create(emailCycleRef, {
       ...initialEmailCycle,
-      status: "rewarded",
+      status: "pending",
       startedAt: cycleStart,
       expiresAt: Timestamp.fromMillis(initialEmailCycle.expiresAtMs),
       verifiedAt: cycleStart,
-      rewardedAt: cycleStart,
       createdAt: cycleStart,
       updatedAt: cycleStart,
-    });
-    transaction.create(rewardLedgerRef, {
-      type: "email_verification_reward",
-      direction: "credit",
-      amount: EMAIL_VERIFICATION_REWARD_COINS,
-      reason: "verified_email_initial_cycle",
-      cycleId: initialEmailCycle.cycleId,
-      cycleSequence: initialEmailCycle.sequence,
-      idempotencyKey: initialEmailCycle.cycleId,
-      createdAt: cycleStart,
     });
 
     return {
       memberId: uid,
       username: profile.username,
       profileCompleted: true,
-      rewardGranted: true,
-      rewardAmount: 500,
+      rewardGranted: false,
+      rewardAmount: 0,
+      rewardPendingUntil: initialEmailCycle.expiresAtMs,
       alreadyCompleted: false,
     };
   });
