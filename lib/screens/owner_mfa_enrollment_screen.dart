@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class OwnerMfaEnrollmentScreen extends StatefulWidget {
   const OwnerMfaEnrollmentScreen({super.key});
@@ -49,7 +50,7 @@ class _OwnerMfaEnrollmentScreenState extends State<OwnerMfaEnrollmentScreen> {
       final secret = await TotpMultiFactorGenerator.generateSecret(session);
       final qrUrl = await secret.generateQrCodeUrl(
         accountName: email,
-        issuer: 'X-MOOD PLATFORM 2026',
+        issuer: 'X-MOOD PLATFORM',
       );
       if (!mounted) return;
       setState(() {
@@ -139,6 +140,7 @@ class _OwnerMfaEnrollmentScreenState extends State<OwnerMfaEnrollmentScreen> {
             shrinkWrap: true,
             children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+              const PlatformBrandLockup(compact: true),
               const Icon(Icons.admin_panel_settings_outlined, size: 64),
               const SizedBox(height: 16),
               const Text(
