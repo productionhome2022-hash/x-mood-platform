@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AppLanguageService {
   AppLanguageService._();
@@ -10,11 +11,10 @@ class AppLanguageService {
     Locale('fr'),
   ];
 
+  static const _preferenceKey = 'x_mood_language';
   static final ValueNotifier<Locale> currentLocale = ValueNotifier<Locale>(
     const Locale('ar'),
   );
-
-  // A manual choice takes precedence over device locale for the current app session.
   static bool _hasManualSelection = false;
 
   static String get languageCode => currentLocale.value.languageCode;
@@ -24,7 +24,25 @@ class AppLanguageService {
     return code == 'ar';
   }
 
-  static void setLanguage(String code) {
+  static Future<void> initialize(Locale deviceLocale) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final saved = preferences.getString(_preferenceKey)?.toLowerCase();
+      final savedLocale = supportedLocales.where((l) => l.languageCode == saved);
+      if (savedLocale.isNotEmpty) {
+        _hasManualSelection = true;
+        currentLocale.value = savedLocale.first;
+        return;
+      }
+    } catch (_) {
+      // Device locale remains a safe fallback when local storage is unavailable.
+    }
+    final code = deviceLocale.languageCode.toLowerCase();
+    final supported = supportedLocales.where((l) => l.languageCode == code);
+    currentLocale.value = supported.isEmpty ? const Locale('ar') : supported.first;
+  }
+
+  static Future<void> setLanguage(String code) async {
     final normalized = code.toLowerCase();
     final matched = supportedLocales.firstWhere(
       (l) => l.languageCode == normalized,
@@ -32,14 +50,11 @@ class AppLanguageService {
     );
     _hasManualSelection = true;
     currentLocale.value = matched;
-  }
-
-  static void initFromDeviceLocale(Locale deviceLocale) {
-    if (_hasManualSelection) return;
-    final code = deviceLocale.languageCode.toLowerCase();
-    final isSupported = supportedLocales.any((l) => l.languageCode == code);
-    if (isSupported) {
-      currentLocale.value = Locale(code);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(_preferenceKey, matched.languageCode);
+    } catch (_) {
+      // The current session still honors the user's manual choice.
     }
   }
 
