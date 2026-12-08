@@ -27,6 +27,7 @@ test('entry, member, guest, verification and contract surfaces render the canoni
     'lib/screens/media_workspace_screen.dart',
     'lib/screens/shop_screen.dart',
     'lib/screens/production_application_screen.dart',
+    'lib/screens/stories_screen.dart',
     'lib/main.dart',
   ];
   for (const file of surfaces) {
