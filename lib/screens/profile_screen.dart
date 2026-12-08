@@ -1661,7 +1661,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.mark_email_read_outlined),
-                    label: const Text('تجديد التحقق من البريد (500 بيتا بيتا كوينز كل 90 يوماً)'),
+                    label: const Text('التحقق من البريد وتجديده — 500 BetaCoins أول مرة وكل 90 يوماً'),
                   ),
                 ),
               if (isMyProfile)
