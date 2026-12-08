@@ -877,13 +877,14 @@ export const completeMemberProfile = onCall(async (request) => {
   if (!authUser.email || !authUser.emailVerified) {
     throw new HttpsError("failed-precondition", "يجب التحقق من البريد الإلكتروني قبل إكمال العضوية.");
   }
+  const verifiedEmail = authUser.email.trim().toLowerCase();
 
   const registrationSettingsRef = db.doc("platformSettings/registration");
   const userRef = db.collection("users").doc(uid);
   const cycleStartMs = Date.now();
   const cycleStart = Timestamp.fromMillis(cycleStartMs);
   const initialEmailCycle = createEmailVerificationCycle({
-    uid, email: authUser.email, sequence: 1, serverNowMs: cycleStartMs,
+    uid, email: verifiedEmail, sequence: 1, serverNowMs: cycleStartMs,
   });
   const emailCycleRef = db.collection("emailVerificationCycles")
     .doc(uid + "_" + initialEmailCycle.cycleId);
@@ -976,7 +977,7 @@ export const completeMemberProfile = onCall(async (request) => {
     transaction.create(userRef, {
       uid,
       memberId: uid,
-      email: authUser.email,
+      email: verifiedEmail,
       emailVerified: true,
       emailVerifiedAt: cycleStart,
       emailVerificationSequence: 1,
@@ -1039,7 +1040,7 @@ export const completeMemberProfile = onCall(async (request) => {
       cycleId: initialEmailCycle.cycleId,
       cycleSequence: initialEmailCycle.sequence,
       rewardCoins: EMAIL_VERIFICATION_REWARD_COINS,
-      verifiedEmailHash: createHash("sha256").update(authUser.email.trim().toLowerCase()).digest("hex"),
+      verifiedEmailHash: createHash("sha256").update(verifiedEmail).digest("hex"),
       createdAt: cycleStart,
     });
 
