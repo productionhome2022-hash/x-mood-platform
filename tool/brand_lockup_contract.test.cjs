@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+
+test('brand lockup always pairs the approved complete logo with the exact official name', () => {
+  const widget = read('lib/widgets/platform_brand_lockup.dart');
+  assert.match(widget, /assets\/Xmodule platform logo web\.webp/);
+  assert.match(widget, /X-MOOD PLATFORM/);
+  assert.doesNotMatch(widget, /Icons\.all_inclusive/);
+});
+
+test('entry, member, guest, verification and contract surfaces render the canonical lockup', () => {
+  const surfaces = [
+    'lib/screens/login_screen.dart',
+    'lib/screens/main_user_screen.dart',
+    'lib/screens/guest_session_screen.dart',
+    'lib/screens/privacy_acknowledgement_screen.dart',
+    'lib/screens/biometric_verification_screen.dart',
+    'lib/screens/owner_mfa_enrollment_screen.dart',
+    'lib/screens/my_contracts_screen.dart',
+    'lib/screens/owner_contract_center_screen.dart',
+    'lib/main.dart',
+  ];
+  for (const file of surfaces) {
+    const source = read(file);
+    assert.match(source, /PlatformBrandLockup/, `${file} must include the canonical logo/name lockup`);
+  }
+});
+
+test('web metadata uses only the official platform name and full branded PWA artwork', () => {
+  const html = read('web/index.html');
+  const manifest = JSON.parse(read('web/manifest.json'));
+  assert.match(html, /<title>X-MOOD PLATFORM<\/title>/);
+  assert.doesNotMatch(html, /X-MOOD PLATFORM 2026/);
+  assert.equal(manifest.name, 'X-MOOD PLATFORM');
+  assert.equal(manifest.short_name, 'X-MOOD PLATFORM');
+  assert.ok(manifest.icons.length >= 2);
+  for (const icon of ['web/icons/x-mood-192.svg', 'web/icons/x-mood-512.svg']) {
+    const svg = read(icon);
+    assert.match(svg, /X-MOOD PLATFORM/);
+    assert.match(svg, /Xmodule%20platform%20logo%20web\.webp/);
+  }
+});
