@@ -54,7 +54,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           _openIncomingCallTarget(message.data);
           return;
         }
-        final title = message.notification?.title ?? 'إشعار جديد من X-Mood-Platform';
+        final title = message.notification?.title ?? 'إشعار جديد من X-MOOD PLATFORM';
         final body = message.notification?.body ?? 'لديك تحديث جديد.';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title — $body')));
       },
