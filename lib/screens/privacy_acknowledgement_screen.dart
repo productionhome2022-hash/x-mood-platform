@@ -38,7 +38,7 @@ class _PrivacyAcknowledgementScreenState
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
                     const PlatformBrandLockup(compact: true),
                     const Text(
-                      'قبل متابعة استخدام X-Mood-Platform، يرجى قراءة إشعار الخصوصية الحالي.',
+                      'قبل متابعة استخدام X-MOOD PLATFORM، يرجى قراءة إشعار الخصوصية الحالي.',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                       textAlign: TextAlign.center,
                     ),
