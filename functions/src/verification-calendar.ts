@@ -1,4 +1,4 @@
-/** UTC calendar-month arithmetic shared only as a pure date primitive. */
+/** UTC calendar-month arithmetic for policies that explicitly use calendar months. */
 export function addCalendarMonthsUtc(anchorMs: number, months: number): number {
   if (!Number.isSafeInteger(anchorMs) || anchorMs < 0 ||
       !Number.isSafeInteger(months) || months < 0) {
@@ -21,8 +21,15 @@ export function isCalendarMonthCycleDue(anchorMs: number, nowMs: number, months:
   return nowMs >= addCalendarMonthsUtc(anchorMs, months);
 }
 
+export const EMAIL_VERIFICATION_INTERVAL_MS = 90 * 24 * 60 * 60 * 1000;
+
 export function isEmailVerificationDue(lastVerifiedAtMs: number, nowMs: number): boolean {
-  return isCalendarMonthCycleDue(lastVerifiedAtMs, nowMs, 3);
+  if (!Number.isSafeInteger(lastVerifiedAtMs) || lastVerifiedAtMs < 0 ||
+      !Number.isSafeInteger(nowMs) || nowMs < 0 ||
+      !Number.isSafeInteger(lastVerifiedAtMs + EMAIL_VERIFICATION_INTERVAL_MS)) {
+    throw new Error("INVALID_VERIFICATION_CLOCK");
+  }
+  return nowMs >= lastVerifiedAtMs + EMAIL_VERIFICATION_INTERVAL_MS;
 }
 
 export const BIOMETRIC_VERIFICATION_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
