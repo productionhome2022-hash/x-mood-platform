@@ -2435,39 +2435,40 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
       throw new HttpsError("already-exists", "مكافأة دورة البريد مسجلة مسبقاً.");
     }
 
-    const balance = Number.isSafeInteger(userData.coins) ? userData.coins as number : 0;
-    const newBalance = balance + EMAIL_VERIFICATION_REWARD_COINS;
-    if (!Number.isSafeInteger(newBalance)) {
-      throw new HttpsError("out-of-range", "الرصيد الناتج يتجاوز الحد الرقمي الآمن.");
-    }
     const verifiedAt = Timestamp.fromMillis(nowMs);
+    let walletCredit: { balanceBefore: number; balanceAfter: number };
+    try {
+      walletCredit = creditMemberWalletInTransaction({
+        transaction, userRef, ledgerRef, userSnapshot, ledgerSnapshot,
+        amount: EMAIL_VERIFICATION_REWARD_COINS,
+        type: "email_verification_reward",
+        reason: "verified_email_renewal_cycle",
+        requestId: cycleId, createdAt: verifiedAt,
+        userUpdates: {
+          emailVerified: true, emailVerifiedAt: verifiedAt,
+          emailVerificationCycleId: cycleId,
+          emailVerificationCycleStartedAt: Timestamp.fromMillis(startedAtMs),
+          emailVerificationCycleExpiresAt: Timestamp.fromMillis(expiresAtMs),
+          emailVerificationRenewalPendingCycleId: FieldValue.delete(),
+          emailVerificationRenewalPendingEmail: FieldValue.delete(),
+          emailVerificationRenewalStartedAt: FieldValue.delete(),
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "WALLET_CREDIT_BALANCE_INVALID") {
+        throw new HttpsError("failed-precondition", "رصيد المحفظة غير صالح؛ أوقفنا منح مكافأة البريد حتى إصلاح السجل.");
+      }
+      if (error instanceof Error && error.message === "WALLET_CREDIT_AMOUNT_OUT_OF_RANGE") {
+        throw new HttpsError("out-of-range", "الرصيد الناتج يتجاوز الحد الرقمي الآمن.");
+      }
+      if (error instanceof Error && error.message === "WALLET_CREDIT_IDEMPOTENCY_CONFLICT") {
+        throw new HttpsError("already-exists", "مكافأة دورة البريد مسجلة مسبقاً.");
+      }
+      throw error;
+    }
     transaction.update(cycleRef, {
-      status: "rewarded",
-      verifiedAt,
-      rewardedAt: verifiedAt,
-      updatedAt: verifiedAt,
-    });
-    transaction.update(userRef, {
-      coins: newBalance,
-      emailVerified: true,
-      emailVerifiedAt: verifiedAt,
-      emailVerificationCycleId: cycleId,
-      emailVerificationCycleStartedAt: Timestamp.fromMillis(startedAtMs),
-      emailVerificationCycleExpiresAt: Timestamp.fromMillis(expiresAtMs),
-      emailVerificationRenewalPendingCycleId: FieldValue.delete(),
-      emailVerificationRenewalPendingEmail: FieldValue.delete(),
-      emailVerificationRenewalStartedAt: FieldValue.delete(),
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-    transaction.create(ledgerRef, {
-      type: "email_verification_reward",
-      direction: "credit",
-      amount: EMAIL_VERIFICATION_REWARD_COINS,
-      reason: "verified_email_renewal_cycle",
-      cycleId,
-      cycleSequence: cycle.sequence,
-      idempotencyKey: cycleId,
-      createdAt: verifiedAt,
+      status: "rewarded", verifiedAt, rewardedAt: verifiedAt, updatedAt: verifiedAt,
     });
     transaction.create(db.collection("verificationAuditLogs").doc(ledgerRef.id), {
       actorUid: uid,
@@ -2482,7 +2483,7 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
       verified: true,
       rewardGranted: true,
       rewardAmount: EMAIL_VERIFICATION_REWARD_COINS,
-      newBalance,
+      newBalance: walletCredit.balanceAfter,
       cycleId,
       expiresAtMs,
     };
