@@ -201,7 +201,14 @@ class _OwnerContractCenterScreenState extends State<OwnerContractCenterScreen> {
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(
-            child: SelectableText((contract['body'] as String?) ?? 'لا يوجد نص محفوظ.'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PlatformBrandLockup(compact: true),
+                const SizedBox(height: 16),
+                SelectableText((contract['body'] as String?) ?? 'لا يوجد نص محفوظ.'),
+              ],
+            ),
           ),
         ),
         actions: [
