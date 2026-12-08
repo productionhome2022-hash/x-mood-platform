@@ -55,8 +55,8 @@ test('the approved Arabic font family and licensed weights are bundled globally'
   const main = read('lib/main.dart');
   assert.match(pubspec, /family: IBM Plex Sans Arabic/);
   for (const weight of ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    assert.match(pubspec, new RegExp(`IBMPlexSansArabic-${weight}\\\\.ttf`));
+    assert.ok(fs.existsSync(path.join(root, `assets/fonts/IBMPlexSansArabic-${weight}.ttf`)));
   }
-  assert.match(pubspec, /assets\\/fonts\\/OFL-1\\.1\\.txt|OFL-1\\.1/);
+  assert.ok(fs.existsSync(path.join(root, 'assets/fonts/OFL-1.1.txt')));
   assert.match(main, /fontFamily: 'IBM Plex Sans Arabic'/);
 });
