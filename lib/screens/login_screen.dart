@@ -62,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: SingleChildScrollView(
                     child: SelectableText(
-                      'الإصدار $x_moodPrivacyPolicyVersion\\n\\n$x_moodPrivacyNoticeArabic',
+                      'الإصدار $x_moodPrivacyPolicyVersion\n\n$x_moodPrivacyNoticeArabic',
                     ),
                   ),
                 ),
@@ -354,7 +354,7 @@ class _LoginScreenState extends State<LoginScreen> {
           width: 560,
           child: SingleChildScrollView(
             child: SelectableText(
-              'الإصدار $x_moodPrivacyPolicyVersion\\n\\n$x_moodPrivacyNoticeArabic',
+              'الإصدار $x_moodPrivacyPolicyVersion\n\n$x_moodPrivacyNoticeArabic',
             ),
           ),
         ),
