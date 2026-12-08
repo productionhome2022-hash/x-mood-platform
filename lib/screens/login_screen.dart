@@ -338,70 +338,240 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final heroAsset = isLight
+        ? 'assets/landing_cinematic_hero.webp'
+        : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
+
     return Scaffold(
-      backgroundColor: const Color(0xFF160D1B),
-      body: SafeArea(child: Center(child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440),
-          child: Card(color: const Color(0xFF281A2D), child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Icon(Icons.favorite, color: Color(0xFF56B4E9), size: 64),
-              const SizedBox(height: 12),
-              const Text('X-Mood-Platform | X-Mood-Platform', textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text(_register ? 'إنشاء حساب دخول' : 'تسجيل الدخول',
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 18)),
-              const SizedBox(height: 24),
-              TextFormField(controller: _email, keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email], style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder()),
-                validator: (v) {
-                  final value = v?.trim() ?? '';
-                  return value.contains('@') && !value.startsWith('@') && !value.endsWith('@')
-                      ? null : 'أدخل بريداً إلكترونياً صحيحاً';
-                }),
-              const SizedBox(height: 16),
-              TextFormField(controller: _password, obscureText: _obscure,
-                autofillHints: _register ? const [AutofillHints.newPassword] : const [AutofillHints.password],
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(labelText: 'كلمة المرور', border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(onPressed: () => setState(() => _obscure = !_obscure),
-                    icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off))),
-                validator: (v) {
-                  final value = v ?? '';
-                  if (_register && value.length < 8) return 'استخدم 8 أحرف على الأقل';
-                  return value.isEmpty ? 'أدخل كلمة المرور' : null;
-                }),
-              if (!_register) Align(alignment: Alignment.centerLeft,
-                child: TextButton(onPressed: _busy ? null : _resetPassword, child: const Text('نسيت كلمة المرور؟'))),
-              if (_message != null) ...[
-                const SizedBox(height: 12),
-                Text(_message!, style: const TextStyle(color: Color(0xFFFFD6A5))),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(onPressed: _busy ? null : _submit,
-                child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(_register ? 'إنشاء الحساب وإرسال التحقق' : 'دخول آمن')),
-              TextButton(onPressed: _busy ? null : () => setState(() { _register = !_register; _message = null; }),
-                child: Text(_register ? 'لديك حساب؟ تسجيل الدخول' : 'ليس لديك حساب؟ إنشاء حساب')),
-              if (!_register) OutlinedButton.icon(
-                onPressed: _busy ? null : _continueAsGuest,
-                icon: const Icon(Icons.person_outline),
-                label: const Text('المتابعة كضيف'),
+      backgroundColor: const Color(0xFF071A2B),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            heroAsset,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                const ColoredBox(color: Color(0xFF071A2B)),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xD9071020),
+                  const Color(0xA90B1427),
+                  const Color(0xE6071020),
+                ],
               ),
-              if (kIsWeb) ...[
-                const SizedBox(height: 20),
-                const MawddaAppDownloads(),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.topEnd,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 8,
+                      end: 16,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0xB3122034),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: Colors.white24),
+                      ),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        child: LanguageSwitcherButton(),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xD9111E32),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.24),
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x66000000),
+                                  blurRadius: 32,
+                                  offset: Offset(0, 18),
+                                ),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(26),
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Text(
+                                      'X-MOOD PLATFORM',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 28,
+                                        letterSpacing: 1.2,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        height: 1.6,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 24),
+                                    Text(
+                                      _register ? 'إنشاء حساب' : 'تسجيل الدخول',
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 22),
+                                    TextFormField(
+                                      controller: _email,
+                                      keyboardType: TextInputType.emailAddress,
+                                      autofillHints: const [AutofillHints.email],
+                                      style: const TextStyle(color: Colors.white),
+                                      decoration: const InputDecoration(
+                                        labelText: 'البريد الإلكتروني',
+                                        labelStyle: TextStyle(color: Colors.white70),
+                                        border: OutlineInputBorder(),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderSide: BorderSide(color: Colors.white38),
+                                        ),
+                                        prefixIcon: Icon(Icons.mail_outline, color: Colors.white70),
+                                      ),
+                                      validator: (value) {
+                                        final email = value?.trim() ?? '';
+                                        return email.contains('@') &&
+                                                !email.startsWith('@') &&
+                                                !email.endsWith('@')
+                                            ? null
+                                            : 'أدخل بريداً إلكترونياً صحيحاً';
+                                      },
+                                    ),
+                                    const SizedBox(height: 16),
+                                    TextFormField(
+                                      controller: _password,
+                                      obscureText: _obscure,
+                                      autofillHints: _register
+                                          ? const [AutofillHints.newPassword]
+                                          : const [AutofillHints.password],
+                                      style: const TextStyle(color: Colors.white),
+                                      decoration: InputDecoration(
+                                        labelText: 'كلمة المرور',
+                                        labelStyle: const TextStyle(color: Colors.white70),
+                                        border: const OutlineInputBorder(),
+                                        enabledBorder: const OutlineInputBorder(
+                                          borderSide: BorderSide(color: Colors.white38),
+                                        ),
+                                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
+                                        suffixIcon: IconButton(
+                                          onPressed: () => setState(() => _obscure = !_obscure),
+                                          icon: Icon(
+                                            _obscure ? Icons.visibility : Icons.visibility_off,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (value) {
+                                        final password = value ?? '';
+                                        if (_register && password.length < 8) {
+                                          return 'استخدم 8 أحرف على الأقل';
+                                        }
+                                        return password.isEmpty ? 'أدخل كلمة المرور' : null;
+                                      },
+                                    ),
+                                    if (!_register)
+                                      Align(
+                                        alignment: AlignmentDirectional.centerStart,
+                                        child: TextButton(
+                                          onPressed: _busy ? null : _resetPassword,
+                                          child: const Text('نسيت كلمة المرور؟'),
+                                        ),
+                                      ),
+                                    if (_message != null) ...[
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        _message!,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(color: Color(0xFFFFD6A5)),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 18),
+                                    FilledButton(
+                                      onPressed: _busy ? null : _submit,
+                                      child: _busy
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
+                                            )
+                                          : Text(_register ? 'إنشاء الحساب' : 'دخول آمن'),
+                                    ),
+                                    TextButton(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => setState(() {
+                                                _register = !_register;
+                                                _message = null;
+                                              }),
+                                      child: Text(
+                                        _register
+                                            ? 'لديك حساب؟ تسجيل الدخول'
+                                            : 'إنشاء حساب جديد',
+                                      ),
+                                    ),
+                                    if (!_register)
+                                      OutlinedButton.icon(
+                                        onPressed: _busy ? null : _continueAsGuest,
+                                        icon: const Icon(Icons.person_outline),
+                                        label: const Text('Guest Login'),
+                                      ),
+                                    if (kIsWeb) ...[
+                                      const SizedBox(height: 18),
+                                      const MawddaAppDownloads(),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
-              const SizedBox(height: 8),
-              const Text('إنشاء حساب الدخول لا يعني اكتمال الملف الشخصي؛ ستأتي خطوة استكمال بيانات العضوية لاحقاً.',
-                textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 12)),
-            ])),
-          )),
-        ),
-      ))),
+            ),
+          ),
+        ],
+      ),
     );
   }
+}
 }
