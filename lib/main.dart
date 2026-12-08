@@ -56,6 +56,7 @@ class x_moodPlatformApp extends StatelessWidget {
             child: child ?? const SizedBox.shrink(),
           ),
           theme: ThemeData(
+            fontFamily: 'IBM Plex Sans Arabic',
             colorScheme: ColorScheme.fromSeed(
               seedColor: const Color(0xFF168CFF),
               brightness: Brightness.light,
@@ -84,6 +85,7 @@ class x_moodPlatformApp extends StatelessWidget {
             useMaterial3: true,
           ),
           darkTheme: ThemeData(
+            fontFamily: 'IBM Plex Sans Arabic',
             colorScheme: ColorScheme.fromSeed(
               seedColor: const Color(0xFF168CFF),
               brightness: Brightness.dark,
