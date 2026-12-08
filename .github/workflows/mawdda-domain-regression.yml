@@ -41,6 +41,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Compile and run backend unit tests
         run: npm test
+      - name: Run Super Owner biometric review, 30-day renewal and reward integration tests
+        run: npm run test:biometric-integration
       - name: Run mode-aware chat retention integration tests
         run: npm run test:retention-integration
       - name: Run Firestore and Storage emulator export/restore smoke test
