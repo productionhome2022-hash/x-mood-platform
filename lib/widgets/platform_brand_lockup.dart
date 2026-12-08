@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+/// Canonical lockup: the approved complete artwork is always accompanied by
+/// the exact official platform name. A text fallback keeps the UI readable
+/// until the binary artwork is present in the asset bundle.
+class PlatformBrandLockup extends StatelessWidget {
+  const PlatformBrandLockup({
+    super.key,
+    this.compact = false,
+    this.lightForeground = false,
+    this.alignment = MainAxisAlignment.start,
+  });
+
+  final bool compact;
+  final bool lightForeground;
+  final MainAxisAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = lightForeground ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    final logoWidth = compact ? 48.0 : 156.0;
+    final logoHeight = compact ? 34.0 : 96.0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: alignment,
+      children: [
+        Image.asset(
+          'assets/Xmodule platform logo web.webp',
+          width: logoWidth,
+          height: logoHeight,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => SizedBox(
+            width: logoWidth,
+            height: logoHeight,
+            child: Icon(Icons.all_inclusive, color: foreground, size: compact ? 28 : 54),
+          ),
+        ),
+        SizedBox(width: compact ? 8 : 12),
+        Flexible(
+          child: Text(
+            'X-MOOD PLATFORM',
+            maxLines: compact ? 2 : 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: foreground,
+              fontSize: compact ? 14 : 25,
+              height: 1.1,
+              letterSpacing: compact ? 0 : .6,
+              fontWeight: FontWeight.w800,
+              shadows: lightForeground
+                  ? const [Shadow(color: Color(0x9900C8FF), blurRadius: 14)]
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
