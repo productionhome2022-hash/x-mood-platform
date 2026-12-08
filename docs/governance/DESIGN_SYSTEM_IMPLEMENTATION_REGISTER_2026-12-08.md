@@ -56,13 +56,14 @@ The shared lockup is present in:
 - Guest session.
 - Privacy acknowledgement.
 - Biometric verification and owner MFA enrollment.
-- Member contracts and Super Owner contract center.
+- Member contracts and Super Owner contract center, including the contract-reading preview.
+- Super Owner control center, Media Workspace, shop, creator application and stories surfaces.
 
 The main member shell retains its top-level identity and its bottom navigation; the side drawer remains closed by default. Contract screens include the full lockup in their content surface. This is a verified source-level placement record, not a claim that every route and every generated PDF has already passed visual inspection.
 
 ## 6. Verification evidence
 
-- Flutter CI run `48156824870` on commit `1daa3237562e4574aa6fc568af1a2580795b1988`: Analyze passed, Flutter tests passed, and Web release build completed successfully.
+- Flutter CI run `48158304370` on commit `d5e2ad0ed2b4f6daa62775a2212547a9de448c5f`: Analyze passed, Flutter tests passed, and Web release build completed successfully. The run includes the brand lockup, PWA identity, Arabic font assets, authentication, member, owner, Media Workspace, shop, creator and stories UI changes.
 - Flutter lockfile validation run `48156815517`: committed dependency lockfile validation passed.
 - The brand lockup regression contract checks the shared component, required screen placements, exact web title, PWA manifest identity, and icon source references.
 - No production deployment, Firebase live mutation, real-device test, or 5,000-persona simulation was performed.
