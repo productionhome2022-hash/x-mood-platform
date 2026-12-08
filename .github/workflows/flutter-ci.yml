@@ -11,13 +11,14 @@ on:
       - "web/**"
       - "tool/pwa_install_contract.test.cjs"
       - "tool/web_dom_css_class_contract.test.cjs"
+      - "tool/brand_lockup_contract.test.cjs"
       - "pubspec.yaml"
       - "pubspec.lock"
       - ".github/workflows/flutter-ci.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: x-mood-flutter-ci-${{ github.ref }}
