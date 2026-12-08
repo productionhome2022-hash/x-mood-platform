@@ -90,7 +90,7 @@ test("Flutter privacy notice version and body hash match the backend policy cons
     "utf8",
   );
   assert.ok(publishedNotice.includes(body), "published privacy notice must match the in-app notice exactly");
-  assert.match(publishedNotice, /2026-12-08\\.1/);
+  assert.match(publishedNotice, /2026-12-08[.]1/);
   assert.match(publishedNotice, /cf41fa8256fda0e75b00d7ea86982541b9d3ac7d9fadc378f1f2e28a0e5155df/);
   assert.equal(version, PRIVACY_POLICY_VERSION);
   assert.equal(hash, PRIVACY_POLICY_SHA256);
