@@ -9,6 +9,8 @@ import '../services/auth_service.dart';
 import '../privacy_policy.dart';
 import '../widgets/x_mood_app_downloads.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/theme_switcher_button.dart';
+import '../services/app_theme_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -623,7 +625,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     // System appearance always retains the approved night scene.
-    const heroAsset = 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
+    final heroAsset = AppThemeService.currentMode.value == ThemeMode.light
+        ? 'assets/landing_cinematic_hero.webp'
+        : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
     return Scaffold(
       backgroundColor: const Color(0xFF071A2B),
       body: Stack(
@@ -666,7 +670,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       child: const Padding(
                         padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: LanguageSwitcherButton(),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            LanguageSwitcherButton(),
+                            SizedBox(width: 6),
+                            ThemeSwitcherButton(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
