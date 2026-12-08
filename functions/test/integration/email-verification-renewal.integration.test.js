@@ -16,7 +16,7 @@ const request = (uid) => ({
 });
 const suffix = () => `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-test("fresh email link renewal credits 500 coins once and starts the next three-calendar-month cycle", async () => {
+test("fresh email link renewal credits 500 BetaCoins once and starts the next 90-day cycle", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, "Auth emulator is required");
   const tag = suffix();
