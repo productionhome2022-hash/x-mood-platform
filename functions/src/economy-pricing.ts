@@ -144,6 +144,11 @@ export function validateBilateralCallTariffs(value: unknown): BilateralCallTarif
 }
 
 
+import {
+  EMAIL_VERIFICATION_CYCLE_DAYS,
+  EMAIL_VERIFICATION_REWARD_COINS,
+} from "./verification-reward-policy";
+
 export type EmailVerificationRewardPolicy = {
   enabled: boolean;
   rewardCoins: number;
@@ -151,7 +156,7 @@ export type EmailVerificationRewardPolicy = {
 };
 
 export function defaultEmailVerificationRewardPolicy(): EmailVerificationRewardPolicy {
-  return { enabled: false, rewardCoins: 0, cycleDays: 90 };
+  return { enabled: true, rewardCoins: EMAIL_VERIFICATION_REWARD_COINS, cycleDays: EMAIL_VERIFICATION_CYCLE_DAYS };
 }
 
 export function validateEmailVerificationRewardPolicy(value: unknown): EmailVerificationRewardPolicy {
