@@ -29,7 +29,7 @@ FirebaseOptions _firebaseOptionsForBuild() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppLanguageService.initFromDeviceLocale(WidgetsBinding.instance.platformDispatcher.locale);
+  await AppLanguageService.initialize(WidgetsBinding.instance.platformDispatcher.locale);
   runApp(const x_moodPlatformApp());
 }
 
