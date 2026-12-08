@@ -7,6 +7,7 @@ import 'firebase_options.dart' as production_firebase;
 import 'firebase_options_nonprod.dart' as nonproduction_firebase;
 import 'screens/auth_gate.dart';
 import 'services/app_language_service.dart';
+import 'services/app_theme_service.dart';
 
 FirebaseOptions _firebaseOptionsForBuild() {
   // Safe default for development/emulators. Production release workflows must
@@ -30,6 +31,7 @@ FirebaseOptions _firebaseOptionsForBuild() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLanguageService.initialize(WidgetsBinding.instance.platformDispatcher.locale);
+  await AppThemeService.initialize();
   runApp(const x_moodPlatformApp());
 }
 
@@ -39,7 +41,9 @@ class x_moodPlatformApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Locale>(
         valueListenable: AppLanguageService.currentLocale,
-        builder: (context, locale, _) => MaterialApp(
+        builder: (context, locale, _) => ValueListenableBuilder<ThemeMode>(
+          valueListenable: AppThemeService.currentMode,
+          builder: (context, themeMode, _) => MaterialApp(
           title: 'X-MOOD PLATFORM',
           debugShowCheckedModeBanner: false,
           locale: locale,
@@ -66,8 +70,9 @@ class x_moodPlatformApp extends StatelessWidget {
             scaffoldBackgroundColor: const Color(0xFF071A2B),
             useMaterial3: true,
           ),
-          themeMode: ThemeMode.system,
+          themeMode: themeMode,
           home: const _FirebaseBootstrapScreen(),
+          ),
         ),
       );
 }
