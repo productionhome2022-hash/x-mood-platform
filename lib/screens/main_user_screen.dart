@@ -186,7 +186,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                     ),
                   ),
                   child: Align(
-                    alignment: Alignment.bottomStart,
+                    alignment: AlignmentDirectional.bottomStart,
                     child: Text(
                       'X-MOOD PLATFORM',
                       style: TextStyle(
