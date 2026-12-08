@@ -87,11 +87,11 @@ test("bilateral call tariff validator rejects unknown fields", () => {
 });
 
 
-test("email verification reward policy is disabled until owner configures it", () => {
+test("email verification reward policy defaults to the approved 500 BetaCoins every 90 days", () => {
   const { defaultEmailVerificationRewardPolicy, validateEmailVerificationRewardPolicy } =
     require("../lib/economy-pricing");
   assert.deepEqual(defaultEmailVerificationRewardPolicy(), {
-    enabled: false, rewardCoins: 0, cycleDays: 90,
+    enabled: true, rewardCoins: 500, cycleDays: 90,
   });
   assert.deepEqual(validateEmailVerificationRewardPolicy({
     enabled: true, rewardCoins: 750, cycleDays: 45,
