@@ -14,6 +14,9 @@ class AppLanguageService {
     const Locale('ar'),
   );
 
+  // A manual choice takes precedence over device locale for the current app session.
+  static bool _hasManualSelection = false;
+
   static String get languageCode => currentLocale.value.languageCode;
 
   static bool isRtl([Locale? locale]) {
@@ -27,10 +30,12 @@ class AppLanguageService {
       (l) => l.languageCode == normalized,
       orElse: () => const Locale('ar'),
     );
+    _hasManualSelection = true;
     currentLocale.value = matched;
   }
 
   static void initFromDeviceLocale(Locale deviceLocale) {
+    if (_hasManualSelection) return;
     final code = deviceLocale.languageCode.toLowerCase();
     final isSupported = supportedLocales.any((l) => l.languageCode == code);
     if (isSupported) {
