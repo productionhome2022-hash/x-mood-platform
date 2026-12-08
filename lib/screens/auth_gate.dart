@@ -10,6 +10,7 @@ import 'owner_mfa_enrollment_screen.dart';
 import 'privacy_acknowledgement_screen.dart';
 import '../privacy_policy.dart';
 import '../widgets/member_activity_meter.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class AuthGate extends StatelessWidget {
   AuthGate({super.key});
@@ -20,7 +21,7 @@ class AuthGate extends StatelessWidget {
     stream: _auth.authStateChanges,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return const Scaffold(body: Center(child: PlatformBrandLockup()));
       }
       final user = snapshot.data;
       if (user == null) return const LoginScreen();
@@ -206,6 +207,8 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
     body: Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Icon(Icons.mark_email_unread_outlined, size: 64),
+        const SizedBox(height: 16),
+        const PlatformBrandLockup(),
         const SizedBox(height: 16),
         const Text(
           'تحقق من صندوق الوارد (Inbox) ومجلد الرسائل غير المرغوب فيها (Spam/Junk). إذا وجدت رسالة X-MOOD PLATFORM في Spam، انقلها إلى Inbox أو أضف المرسل إلى جهات الاتصال الموثوقة إن كان مزود بريدك يتيح ذلك، ثم افتح رابط التحقق.',
