@@ -202,10 +202,13 @@ export const getMyBiometricVerificationStatus = onCall(async request => {
     ? user.biometricVerification as Record<string, any> : {};
   const millis = (value: unknown): number | null => value instanceof Timestamp
     ? value.toMillis() : null;
+  const active = verification.status === "verified" && verification.revokedAt == null &&
+    verification.expiresAt instanceof Timestamp && verification.expiresAt.toMillis() > Date.now();
   return {
-    status: verification.status === "verified" && verification.revokedAt == null
-      ? (verification.expiresAt instanceof Timestamp && verification.expiresAt.toMillis() > Date.now() ? "verified" : "expired")
-      : String(latest.status ?? "not_submitted"),
+    status: active ? "verified"
+      : verification.status === "verified" ? "expired" : String(latest.status ?? "not_submitted"),
+    badgeActive: active,
+    biometricBenefitsActive: active,
     attemptNumber: Number.isSafeInteger(latest.attemptNumber) ? latest.attemptNumber : 0,
     nextEligibleAtMs: millis(latest.nextEligibleAt),
     expiresAtMs: millis(verification.expiresAt),
