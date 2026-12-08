@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Canonical lockup: the approved complete artwork is always accompanied by
-/// the exact official platform name. A text fallback keeps the UI readable
-/// until the binary artwork is present in the asset bundle.
+/// the exact official platform name. A failed asset load is surfaced explicitly;
+/// it never substitutes an unrelated symbol for the approved artwork.
 class PlatformBrandLockup extends StatelessWidget {
   const PlatformBrandLockup({
     super.key,
@@ -32,7 +32,13 @@ class PlatformBrandLockup extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => SizedBox(
             width: logoWidth,
             height: logoHeight,
-            child: Icon(Icons.all_inclusive, color: foreground, size: compact ? 28 : 54),
+            child: Center(
+              child: Text(
+                'تعذر تحميل الشعار المعتمد',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: foreground, fontSize: compact ? 8 : 11),
+              ),
+            ),
           ),
         ),
         SizedBox(width: compact ? 8 : 12),
