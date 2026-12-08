@@ -299,7 +299,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
       final data = Map<String, dynamic>.from(result.data as Map);
       if (data['rewardGranted'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('اكتمل ملفك. تبدأ دورة التحقق الدورية للبريد، ولا تُمنح مكافأة فورية عند إنشاء الملف.')),
+          const SnackBar(content: Text('اكتمل ملفك وأُضيفت مكافأة التحقق الأولي من البريد: 500 BetaCoins. يتجدد الاستحقاق بعد 90 يوماً من كل تحقق ناجح.')),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -473,7 +473,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : const Text('إكمال العضوية'),
                 ),
                 const SizedBox(height: 8),
-                const Text('تُمنح مكافأة البريد البالغة 500 BetaCoins بعد إكمال دورة تحقق مؤهلة مدتها 90 يوماً، وفق التحقق الخادمي ومنع تكرار الصرف.',
+                const Text('تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.',
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
