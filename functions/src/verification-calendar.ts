@@ -1,3 +1,8 @@
+import {
+  EMAIL_VERIFICATION_CYCLE_MS,
+  BIOMETRIC_VERIFICATION_CYCLE_MS,
+} from "./verification-reward-policy";
+
 /** UTC calendar-month arithmetic for policies that explicitly use calendar months. */
 export function addCalendarMonthsUtc(anchorMs: number, months: number): number {
   if (!Number.isSafeInteger(anchorMs) || anchorMs < 0 ||
@@ -21,7 +26,7 @@ export function isCalendarMonthCycleDue(anchorMs: number, nowMs: number, months:
   return nowMs >= addCalendarMonthsUtc(anchorMs, months);
 }
 
-export const EMAIL_VERIFICATION_INTERVAL_MS = 90 * 24 * 60 * 60 * 1000;
+export const EMAIL_VERIFICATION_INTERVAL_MS = EMAIL_VERIFICATION_CYCLE_MS;
 
 export function isEmailVerificationDue(lastVerifiedAtMs: number, nowMs: number): boolean {
   if (!Number.isSafeInteger(lastVerifiedAtMs) || lastVerifiedAtMs < 0 ||
@@ -32,7 +37,7 @@ export function isEmailVerificationDue(lastVerifiedAtMs: number, nowMs: number):
   return nowMs >= lastVerifiedAtMs + EMAIL_VERIFICATION_INTERVAL_MS;
 }
 
-export const BIOMETRIC_VERIFICATION_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+export const BIOMETRIC_VERIFICATION_INTERVAL_MS = BIOMETRIC_VERIFICATION_CYCLE_MS;
 
 export function isBiometricVerificationDue(lastApprovedAtMs: number, nowMs: number): boolean {
   if (!Number.isSafeInteger(lastApprovedAtMs) || lastApprovedAtMs < 0 ||
