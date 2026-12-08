@@ -23,6 +23,10 @@ test('entry, member, guest, verification and contract surfaces render the canoni
     'lib/screens/owner_mfa_enrollment_screen.dart',
     'lib/screens/my_contracts_screen.dart',
     'lib/screens/owner_contract_center_screen.dart',
+    'lib/screens/super_admin_screen.dart',
+    'lib/screens/media_workspace_screen.dart',
+    'lib/screens/shop_screen.dart',
+    'lib/screens/production_application_screen.dart',
     'lib/main.dart',
   ];
   for (const file of surfaces) {
@@ -44,4 +48,15 @@ test('web metadata uses only the official platform name and full branded PWA art
     assert.match(svg, /X-MOOD PLATFORM/);
     assert.match(svg, /Xmodule%20platform%20logo%20web\.webp/);
   }
+});
+
+test('the approved Arabic font family and licensed weights are bundled globally', () => {
+  const pubspec = read('pubspec.yaml');
+  const main = read('lib/main.dart');
+  assert.match(pubspec, /family: IBM Plex Sans Arabic/);
+  for (const weight of ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    assert.match(pubspec, new RegExp(`IBMPlexSansArabic-${weight}\\\\.ttf`));
+  }
+  assert.match(pubspec, /assets\\/fonts\\/OFL-1\\.1\\.txt|OFL-1\\.1/);
+  assert.match(main, /fontFamily: 'IBM Plex Sans Arabic'/);
 });
