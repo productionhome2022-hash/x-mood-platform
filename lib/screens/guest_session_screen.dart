@@ -225,7 +225,7 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
   Widget _upgradeCard() => Card(child: Padding(
     padding: const EdgeInsets.all(16),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('الانضمام إلى عضوية X-Mood-Platform', style: Theme.of(context).textTheme.titleLarge),
+      Text('الانضمام إلى عضوية X-MOOD PLATFORM', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
       const Text('عند اختيار العضوية تبدأ خطوات التسجيل المعتادة، بما فيها بيانات العضو والعمر والتحقق والملف الشخصي. لا نضيف عمراً إلى سجل الزائر.'),
       const SizedBox(height: 12),
