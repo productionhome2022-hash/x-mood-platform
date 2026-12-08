@@ -1246,6 +1246,9 @@ export const getMemberProfile = onCall(async (request) => {
     discoveryBoostActive,
     ...(profileAnalytics ? { profileAnalytics } : {}),
   };
+  const biometricVerificationBadgeActive = hasActiveBiometricVerification(
+    memberData.biometricVerification, targetUid,
+  );
   const biometricLinksActive = canExposeMemberSocialLinks(
     memberData.profileCompleted === true,
     targetUid,
@@ -1283,9 +1286,10 @@ export const getMemberProfile = onCall(async (request) => {
         ...economicProfile,
         profileVisibility: memberData.profileVisibility === "public" ? "public" : "private",
         canManageSocialLinks: biometricLinksActive,
+        biometricVerificationBadgeActive,
         hiddenSocialLinks: hiddenProviders,
       }
-    : { ...profile, ...premiumProfileData, ...economicProfile };
+    : { ...profile, ...premiumProfileData, ...economicProfile, biometricVerificationBadgeActive };
 });
 
 /**
