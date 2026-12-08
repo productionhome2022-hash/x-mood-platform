@@ -43,14 +43,16 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Publish resolved dependency lockfile for repository reconciliation
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: resolved-pubspec-lock
-          path: pubspec.lock
-          if-no-files-found: error
-          retention-days: 2
+      - name: Commit refreshed Flutter dependency lockfile
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          if ! git diff --quiet -- pubspec.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pubspec.lock
+            git commit -m "Refresh Flutter dependency lockfile"
+            git push origin HEAD:main
+          fi
 
       - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
         run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs
