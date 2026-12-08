@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 
 import '../services/member_media_upload_service.dart';
+import '../widgets/platform_brand_lockup.dart';
 
 class BiometricVerificationScreen extends StatefulWidget {
   const BiometricVerificationScreen({super.key});
@@ -215,6 +216,7 @@ class _BiometricVerificationScreenState extends State<BiometricVerificationScree
         padding: const EdgeInsets.all(16),
         children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+          const PlatformBrandLockup(compact: true),
           Card(child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
