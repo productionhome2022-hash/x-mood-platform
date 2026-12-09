@@ -2,7 +2,7 @@
 
 **Record ID:** `XMOOD-SUPREME-GOVERNANCE-20261209-INTEGRATED-01`  
 **Integration date:** 2026-12-09  
-**Final constitution seal timestamp (UTC):** 2026-12-09T13:45:58Z
+**Final constitution seal timestamp (UTC):** 2026-12-09T13:46:41Z
 **Core constitution/README publication completion timestamp (UTC):** 2026-12-09T13:44:34Z  
 **Authority:** Super Owner direction in the 2026-12-09 conversation  
 **Branch:** `main` in both repositories
@@ -42,8 +42,8 @@ The two README files remain repository-specific in their descriptions of reposit
 
 ## 3. Constitution parity and asset evidence
 
-- Constitution Git Blob SHA in both repositories: `6659049ed47de94d13160b7de2d0d16ad4265861`.
-- Constitution content length in both repositories at publication: 44,655 characters (final content is byte-identical in both repositories).
+- Constitution Git Blob SHA in both repositories: `1af9abacb38429d8b20634a727eee78b6a6f43b9`.
+- Constitution content length in both repositories at publication: 44,756 characters (final content is byte-identical in both repositories).
 - Byte-for-byte parity: verified by the matching content blob SHA.
 - The former trailing addendum heading is absent from the current constitution.
 - The four logo/symbol/hero assets and their Git Blob SHAs are stated in Article 14 and were previously verified identical across both `main` branches.
@@ -52,8 +52,8 @@ The two README files remain repository-specific in their descriptions of reposit
 
 | Repository | Change | Commit SHA | File Blob SHA |
 |---|---|---|---|
-| Primary | Final integrated constitution and seal registry | `5b5b258c7a95b6b0919e2c90e3dda9fbf39eab0f` | `6659049ed47de94d13160b7de2d0d16ad4265861` |
-| Lab | Mirrored final integrated constitution and seal registry | `5418a553108a5c41578821e645dfc4ea7dc41dfa` | `6659049ed47de94d13160b7de2d0d16ad4265861` |
+| Primary | Final integrated constitution and seal registry | `68a22879522aa7732f8d837dbe0e38b869fb8e0d` | `1af9abacb38429d8b20634a727eee78b6a6f43b9` |
+| Lab | Mirrored final integrated constitution and seal registry | `acac107a07a3276de9d6ea27f1ab1acc7d168008` | `1af9abacb38429d8b20634a727eee78b6a6f43b9` |
 | Primary | README final identity reference | `b47e2fd9d76db6ae57c094f9127fe48cb57847b7` | `6b8de822ffbefd701961cff08edf492fef88fe40` |
 | Lab | README final identity reference | `d810f8ac87da15c6d66483055a5b7e84123b6c52` | `fb8e5b367ad6cec06940b87683c66a3ea74731ac` |
 | Primary | Active execution plan identity correction | `1170aa92e6ed06d3fcaaa2947c9293e36804bdb3` | `489b1c2440a67f52d70dbdb392556280e98c041c` |
