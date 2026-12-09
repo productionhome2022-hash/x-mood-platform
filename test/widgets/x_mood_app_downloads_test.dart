@@ -26,7 +26,17 @@ void main() {
     expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
     expect(find.textContaining('تطبيق iOS الأصلي غير متاح للتنزيل حالياً.'), findsOneWidget);
     expect(find.textContaining('إضافتها إلى الشاشة الرئيسية'), findsOneWidget);
-    expect(find.text('إغلاق والعودة إلى نسخة الويب'), findsOneWidget);
+    expect(find.text('المتابعة إلى نسخة الويب'), findsOneWidget);
+  });
+
+  testWidgets('iOS fallback action reports missing native web URL safely', (tester) async {
+    await tester.pumpWidget(harness());
+    await tester.tap(find.text('iPhone / iPad — معلومات التوفر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المتابعة إلى نسخة الويب'));
+    await tester.pump();
+    expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
+    expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
   });
 
   testWidgets('desktop install option explains native PWA prompt and fallback',
