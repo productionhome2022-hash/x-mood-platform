@@ -402,7 +402,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
             );
           }
           if (snapshot.data == true) {
-            return _CompletedProfilePanel(userId: widget.userId);
+            return _HomeDashboardPanel(userId: widget.userId);
           }
           return _MemberProfileForm(onCompleted: _refreshProfile);
         },
@@ -688,8 +688,8 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
   }
 }
 
-class _CompletedProfilePanel extends StatelessWidget {
-  const _CompletedProfilePanel({required this.userId});
+class _HomeDashboardPanel extends StatelessWidget {
+  const _HomeDashboardPanel({required this.userId});
   final String userId;
 
   @override
@@ -704,14 +704,33 @@ class _CompletedProfilePanel extends StatelessWidget {
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.favorite, size: 72, color: Color(0xFFE8A0B5)),
+              const Icon(Icons.hub_outlined, size: 64),
               const SizedBox(height: 16),
-              Text(_mainText(ar: 'اكتملت عضويتك في X-MOOD PLATFORM', en: 'Your X-MOOD PLATFORM membership is complete', es: 'Tu membresía de X-MOOD PLATFORM está completa', fr: 'Votre adhésion à X-MOOD PLATFORM est terminée'),
+              const Text('X-MOOD PLATFORM',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              Text(user?.email ?? '', textAlign: TextAlign.center),
+              Text(
+                _mainText(
+                  ar: 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+                  en: 'Your world for social discovery and connection, and your gateway to advertising, the economy, and digital technology.',
+                  es: 'Tu mundo para conocer y conectar socialmente, y tu puerta de entrada a la publicidad, la economía y la tecnología digital.',
+                  fr: 'Votre univers de rencontres et de liens sociaux, et votre porte d’entrée vers la publicité, l’économie et la technologie numérique.',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(user?.email ?? '', textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 20),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  _mainText(ar: 'الوصول السريع إلى خدمات المنصة', en: 'Quick access to platform services', es: 'Acceso rápido a los servicios de la plataforma', fr: 'Accès rapide aux services de la plateforme'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: 12),
               if (user != null)
                 Wrap(
                   alignment: WrapAlignment.center,
@@ -839,9 +858,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                   ],
                 ),
-              const SizedBox(height: 16),
-              Text(_mainText(ar: 'تم إنشاء ملفك من خلال الخادم الموثوق. ستُفتح بقية أقسام المنصة بعد اكتمال مراحلها الأمنية والتشغيلية.', en: 'Your profile was created by the trusted server. The remaining platform sections will become available after their security and operational stages are complete.', es: 'Tu perfil fue creado por el servidor de confianza. Las demás secciones de la plataforma estarán disponibles cuando se completen sus etapas de seguridad y operación.', fr: 'Votre profil a été créé par le serveur de confiance. Les autres sections de la plateforme seront disponibles une fois leurs étapes de sécurité et d’exploitation terminées.'),
-                textAlign: TextAlign.center),
+
               ],
             ),
           ),
