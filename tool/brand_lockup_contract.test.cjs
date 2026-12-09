@@ -275,3 +275,28 @@ test('profile gallery copy is localized and the grid adapts to wider screens', (
   assert.ok(gallery.includes('getProfileGalleryItems'));
   assert.ok(gallery.includes("purpose: 'profile_album'"));
 });
+
+test('main navigation and membership onboarding copy is localized in four languages', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  assert.ok(main.includes("import '../services/app_language_service.dart';"));
+  assert.ok(main.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'New notification from X-MOOD PLATFORM', 'Incoming call',
+    'My profile', 'Rewards center', 'Direct advertising request',
+    'My contracts and agreements', 'Safety and privacy center',
+    'Super Owner dashboard', 'Navigation menu', 'Featured commercial ads',
+    'Complete your member profile first to access platform sections.',
+    'Home', 'Discover', 'Chats', 'Rooms', 'Retry',
+    'Complete your membership details to continue.',
+    'Username must be 3 to 20 characters', 'Age must be at least 16',
+    'Select your gender and marital status.', 'Choose at least one interest.',
+    'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
+    '500 BetaCoins are granted after the first successful email verification',
+    'Your X-MOOD PLATFORM membership is complete', 'Discover members',
+    'Watch ads', 'Rooms and communities',
+    'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
+    'Nom complet', 'Objectifs d’adhésion',
+  ]) {
+    assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
+  }
+});
