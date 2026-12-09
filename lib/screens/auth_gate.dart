@@ -291,7 +291,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                         onPressed: () => setState(
                           () => _requireEnrollment = _needsOwnerMfaEnrollment(),
                         ),
-                        child: const Text('إعادة المحاولة'),
+                        child: Text(_authText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                       ),
                       TextButton(
                         onPressed: () => AuthService().signOut(),
