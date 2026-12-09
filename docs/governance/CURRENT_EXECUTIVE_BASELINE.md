@@ -101,3 +101,8 @@ The main-branch code changes are committed. This CI evidence is development vali
 ### Widget-test remediation — 9 December 2026
 
 The first completed Flutter widget-test execution identified three stale expectations in `test/widgets/x_mood_app_downloads_test.dart`: the old Android label, the former iOS notice wording, and the old install-help dialog. The tests were updated to assert the current release-preparation label, the approved iOS “coming soon” notice, and the localized fallback from the separate install button. The non-web install bridge stub now returns the explicit `desktop-menu` state so fallback copy is localized. A new Flutter CI run for commit `597cea132fcd2d72afc78981a5e289b75051d4a7` is in progress; its final test and web-build results remain pending. Do not mark the Flutter test suite passed until that run reports success.
+
+
+### Final test correction in progress — 9 December 2026
+
+The follow-up widget run exposed a stale test import identifier (`MawaddaAppDownloads` versus the actual `MawddaAppDownloads` class). The test reference has been corrected on `main`; the current CI run is `48338770556` for commit `b47d4e3c3ff06b7b991182eb0bed9df821eef3b3`. Its final status is not yet available. Earlier failures remain recorded above and are not erased.
