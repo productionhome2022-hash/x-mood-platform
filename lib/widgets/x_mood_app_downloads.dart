@@ -24,8 +24,14 @@ class MawddaAppDownloads extends StatelessWidget {
   String _tr({required String ar, required String en, required String es, required String fr}) =>
       AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
-  bool get _androidReady =>
-      isApprovedAndroidDownloadUrl(androidUrl, androidAllowedHosts);
+  bool get _androidReady {
+    final officialWebsite = _webFallbackUri;
+    final apkUri = Uri.tryParse(androidUrl.trim());
+    return officialWebsite != null &&
+        apkUri != null &&
+        apkUri.host.toLowerCase() == officialWebsite.host.toLowerCase() &&
+        isApprovedAndroidDownloadUrl(androidUrl, androidAllowedHosts);
+  }
 
   Future<void> _openAndroid(BuildContext context) async {
     final uri = Uri.tryParse(androidUrl.trim());
