@@ -29,7 +29,7 @@ The official X-MOOD PLATFORM website is the sole user-facing distribution and ac
 
 - **Android APK:** the login-screen Android option initiates download of the approved, complete Android release from the official website. The original Android signing identity/key supplied and approved by Super Owner is the canonical signing identity. Preserve and use the existing protected signing configuration; never ask for a replacement merely because a workflow or local environment cannot read a protected secret. Never generate a new signing identity, change the application ID, expose key material, or silently fall back to debug/unsigned APK. Verify release artifact signature/certificate identity, integrity/checksum, package identity and update compatibility before enabling the public download link. If any required artifact or verification is absent, keep the link safely unavailable and report the exact missing evidence; do not describe the product policy as requiring the owner to supply the key again.
 - **iOS native app:** show a short localized notice that the native application will be available soon. Do not offer a nonexistent native download.
-- **PWA option:** open the live web application directly from its official origin; do not replace this option with an installation-help dialog.
+- **PWA option:** on the user's click, request native PWA installation immediately when `beforeinstallprompt` is available; otherwise open the official web application and provide accurate localized browser guidance. Do not replace this option with an installation-help dialog.
 - **Separate install button:** immediately below Android, iOS and PWA, show the independent localized “Install the platform on my device” button. On browsers exposing a valid `beforeinstallprompt`, call the native browser prompt only after this explicit user click. If unavailable, provide accurate browser/OS instructions. On iPhone/iPad Safari, use Share → Add to Home Screen. Detect standalone/already-installed state and never claim a native app was installed when only a web shortcut/PWA was added.
 
 Keep the existing approved login screen and unrelated elements unchanged. Preserve the option order: Android APK, iOS, PWA, then the separate install button. All labels and guidance support Arabic, English, French and Spanish with correct RTL/LTR.
@@ -47,11 +47,12 @@ A policy being approved does not prove a feature is implemented. For every item 
 Current audit observations at baseline creation:
 - The controlling 9 December decision exists in both repositories.
 - The supreme constitution exists at the path linked above in both repositories.
-- The previous `lib/widgets/x_mood_app_downloads.dart` implementation still contains an Android URL/host readiness gate, PWA help-dialog behavior, and an install button that opens help rather than invoking the retained native prompt. Therefore the required interaction is **not yet verified complete**.
-- `web/install-prompt.js` currently creates an automatic install panel and owns a private deferred prompt; it does not expose a safe user-initiated bridge for the separate Flutter login button. The automatic panel conflicts with the approved no-extra-banner experience and requires reconciliation.
-- A PWA contract test exists, but it currently asserts the old panel implementation. It must be updated to test the approved behavior rather than weakening or deleting coverage.
-- APK public availability is not proven by the existence of a signing key alone. The approved signed release artifact, certificate match, integrity evidence, package identity and official-origin URL must be verified before the link is enabled. This is an artifact/release verification obligation, not a request for the owner to resupply the already-approved key.
-- Native iOS availability remains “coming soon”; do not initiate Apple signing or store publication.
+- The login widget now invokes the browser install bridge from the dedicated install button, and the PWA option attempts the native prompt before routing to the web app if no prompt is available. `web/install-prompt.js` now retains the deferred browser event without creating an automatic panel. Static contract tests were rewritten to assert the approved user-initiated behavior; CI outcome is tracked separately.
+- The native icon generator now reads `assets/Xmodule platform logo web.webp`, preserving the complete master logo and wordmark rather than using the standalone symbol. CI regenerates platform icon assets from this source; generated outputs still require CI/test verification.
+- Android APK is not yet a verified public download. The protected signing workflow references the already-approved certificate fingerprint and existing secret names, but is stored as a locked workflow and is not an active `main` release workflow. The key itself was not requested, read, changed or replaced. A verified signed artifact and approved official website URL remain outstanding.
+- No official website hostname or APK URL was verified in the reviewed source; do not invent one or enable an unapproved host.
+- Native iOS availability remains “coming soon”; no native iOS signing or store publication is initiated.
+- Browser installation and physical-device checks have not been run.
 
 Do not mark any item complete until source and test evidence support it. Separate automated/static tests, CI, emulators, browser testing, physical devices and production checks.
 
@@ -73,3 +74,18 @@ Every future agent/developer must:
 9. Never infer approval, invent a URL, report a test not run, or claim deployment/device acceptance without evidence.
 
 This indexed baseline is designed to prevent historical drift. It does not override the constitution or grant permission for separately gated operations.
+
+
+## 6. Implementation status — 9 December 2026 follow-up
+
+The current source now contains a user-initiated browser-install bridge and the automatic install panel has been removed from the web shell. The login PWA option first requests the native PWA installation prompt when the browser exposes it; when it does not, it routes to the official web app and shows browser-specific guidance where needed. The independent install button requests the same native prompt only after the user's click and localizes fallback guidance for Arabic, English, French and Spanish. iOS copy now states that the native app will be available soon and routes to the web app/PWA.
+
+The native Android/iOS/PWA icon generator now uses the complete original logo master, not the standalone symbol. The Flutter CI workflow wording and static contract were aligned to this rule. Generated binary icon assets are not marked verified until the CI generation step completes and its resulting files are inspected by the tests.
+
+**Still not complete / not verified:**
+- Android APK release artifact is not built or publicly available from this change. The existing release workflow is stored as a locked workflow file and its dispatch guard targets a non-approved historical branch, so it is not an active `main` release path. The original owner signing identity is represented in the protected release workflow by certificate fingerprint `21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56` and secret references; secret values are not readable through this review and were not accessed or changed. Do not ask the owner to re-supply the key. A signed build must use the already-approved protected secret configuration, on `main`, and verify that exact certificate before any official download link is enabled.
+- No verified official website hostname or APK distribution URL was found in the reviewed source; do not invent one or enable an unapproved host.
+- No real-browser installation test or physical-device test has been run in this change.
+- CI is pending at the time of this update; its final outcome must be recorded against the exact final commit.
+
+These statements replace the earlier preliminary observations in section 3 where they described the old automatic panel/PWA-help implementation. They do not imply production deployment, device acceptance or public APK release.
