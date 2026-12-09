@@ -108,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(nextBlocked ? _profileText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _profileText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث قائمة الحظر.', en: 'Could not update the block list.', es: 'No se pudo actualizar la lista de bloqueos.', fr: 'Impossible de mettre à jour la liste des blocages.'))),
@@ -171,12 +171,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         );
       }
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر بدء أو إكمال دورة التحقق من البريد.', en: 'Could not start or complete the email verification cycle.', es: 'No se pudo iniciar ni completar el ciclo de verificación del correo.', fr: 'Impossible de démarrer ou de terminer le cycle de vérification de l’e-mail.'))),
       );
-    } on FirebaseAuthException catch (error) {
+    } on FirebaseAuthException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر إرسال رسالة التحقق. حاول لاحقاً.', en: 'Could not send the verification email. Try again later.', es: 'No se pudo enviar el correo de verificación. Inténtalo más tarde.', fr: 'Impossible d’envoyer l’e-mail de vérification. Réessayez plus tard.'))),
@@ -237,7 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم تحديث لقبك المميز.', en: 'Your custom title was updated.', es: 'Tu título personalizado se ha actualizado.', fr: 'Votre titre personnalisé a été mis à jour.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث اللقب.', en: 'Could not update the title.', es: 'No se pudo actualizar el título.', fr: 'Impossible de mettre à jour le titre.'))),
