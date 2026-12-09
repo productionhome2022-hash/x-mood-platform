@@ -296,7 +296,7 @@ test('main navigation and membership onboarding copy is localized in four langua
     'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
     '500 BetaCoins are granted after the first successful email verification',
     'every three calendar months', 'cada tres meses naturales', 'tous les trois mois calendaires',
-    'Your X-MOOD PLATFORM membership is complete', 'Discover members',
+    'X-MOOD PLATFORM', 'Quick access to platform services', 'Discover members',
     'Watch ads', 'Rooms and communities',
     'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
     'Nom complet', 'Objectifs d’adhésion',
@@ -455,4 +455,15 @@ test('privacy, email-verification and owner-MFA gates use four-locale copy', () 
     /[ء-ي]/.test(line) && !line.includes('_authText') && !line.includes('ar:') &&
     !line.trimStart().startsWith('//') && !line.includes('/*'));
   assert.deepEqual(rawArabicUiLines, [], 'authentication gate copy must use the four-locale helper');
+});
+
+
+test('authenticated members land on the home dashboard, not a completion or welcome screen', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  assert.ok(main.includes('return _HomeDashboardPanel(userId: widget.userId);'));
+  assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
+  assert.ok(main.includes('Your world for social discovery and connection'));
+  assert.ok(!main.includes('_CompletedProfilePanel'));
+  assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
+  assert.ok(!main.includes('Your profile was created by the trusted server.'));
 });
