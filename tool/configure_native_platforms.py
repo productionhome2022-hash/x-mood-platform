@@ -117,12 +117,12 @@ def configure_ios() -> None:
         current = match.group(1)
         if current.endswith(".RunnerTests"):
             base = current.removesuffix(".RunnerTests")
-            if base in ("com.example.app", PACKAGE) or not re.fullmatch(r"[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+", base):
+            if base in ("com.example.app", PACKAGE) or not re.fullmatch(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+", base):
                 return f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE}.RunnerTests;"
             raise SystemExit(f"Unexpected iOS test bundle identifier; refusing to overwrite: {current}")
         if current in ("com.example.app", PACKAGE):
             return f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE};"
-        if not re.fullmatch(r"[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+", current):
+        if not re.fullmatch(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+", current):
             return f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE};"
         raise SystemExit(f"Unexpected iOS bundle identifier; refusing to overwrite: {current}")
 
