@@ -34,7 +34,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icons/x-mood-512.png",
+      "src": "/icons/x-mood-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
