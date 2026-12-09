@@ -75,6 +75,13 @@ test("all generated native and PWA icons derive from the complete approved logo"
   assert.ok(exists("assets/Xmodule platform symbol web.webp"));
 });
 
+test("Android APK distribution is restricted to the same official website origin", () => {
+  const downloads = read("lib/widgets/x_mood_app_downloads.dart");
+  assert.ok(downloads.includes("final officialWebsite = _webFallbackUri;"));
+  assert.ok(downloads.includes("apkUri.host.toLowerCase() == officialWebsite.host.toLowerCase()"));
+  assert.ok(downloads.includes("isApprovedAndroidDownloadUrl(androidUrl, androidAllowedHosts)"));
+});
+
 test("iOS distribution remains informational and web fallback accepts HTTPS only", () => {
   const downloads = read("lib/widgets/x_mood_app_downloads.dart");
   assert.ok(downloads.includes("تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين."));
