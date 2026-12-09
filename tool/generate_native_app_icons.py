@@ -25,22 +25,30 @@ def load_symbol() -> Image.Image:
         raise SystemExit(f"Approved brand symbol is missing: {SOURCE}")
     source = Image.open(SOURCE).convert("RGBA")
     alpha = source.getchannel("A")
-    if alpha.getextrema() != (255, 255):
-        bbox = alpha.getbbox()
-    else:
-        rgb = source.convert("RGB")
-        # Remove a flat/dark matte while retaining the luminous artwork.
-        mask = rgb.point(lambda value: 255 if value > 22 else 0)
-        bbox = mask.getbbox()
+    if alpha.getextrema() == (255, 255):
+        # The approved derivative is supplied on a near-black matte. Convert
+        # that matte to transparency so the generated square icon has no
+        # visible rectangular inset against the brand background.
+        pixels = source.load()
+        for y in range(source.height):
+            for x in range(source.width):
+                red, green, blue, opacity = pixels[x, y]
+                level = max(red, green, blue)
+                if level <= 8:
+                    opacity = 0
+                elif level < 36:
+                    opacity = round((level - 8) * 255 / 28)
+                pixels[x, y] = (red, green, blue, opacity)
+    bbox = source.getchannel("A").getbbox()
     if bbox:
         source = source.crop(bbox)
     return source
 
 
-def render_icon(symbol: Image.Image, size: int) -> Image.Image:
+def render_icon(symbol: Image.Image, size: int, width_ratio: float = 0.88, height_ratio: float = 0.56) -> Image.Image:
     canvas = Image.new("RGBA", (size, size), BACKGROUND)
     # Keep comfortable optical padding; preserve the original symbol ratio.
-    target = (int(size * 0.88), int(size * 0.56))
+    target = (int(size * width_ratio), int(size * height_ratio))
     artwork = symbol.copy()
     artwork.thumbnail(target, Image.Resampling.LANCZOS)
     x = (size - artwork.width) // 2
@@ -57,8 +65,13 @@ def main() -> None:
         render_icon(symbol, size).save(output, format="PNG", optimize=True)
 
     WEB_ICONS.mkdir(parents=True, exist_ok=True)
-    for filename, size in (("x-mood-192.png", 192), ("x-mood-512.png", 512), ("apple-touch-icon.png", 180)):
-        render_icon(symbol, size).save(WEB_ICONS / filename, format="PNG", optimize=True)
+    for filename, size, width_ratio, height_ratio in (
+        ("x-mood-192.png", 192, 0.88, 0.56),
+        ("x-mood-512.png", 512, 0.88, 0.56),
+        ("x-mood-512-maskable.png", 512, 0.68, 0.48),
+        ("apple-touch-icon.png", 180, 0.88, 0.56),
+    ):
+        render_icon(symbol, size, width_ratio, height_ratio).save(WEB_ICONS / filename, format="PNG", optimize=True)
 
     catalog_path = IOS_CATALOG / "Contents.json"
     if not catalog_path.is_file():
