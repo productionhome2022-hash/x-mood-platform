@@ -751,7 +751,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),
             title: Text(_profileText(ar: 'اختر باقة لإهدائها إلى هذا العضو', en: 'Choose a package to gift to this member', es: 'Elige un paquete para regalar a este miembro', fr: 'Choisissez un pack à offrir à ce membre')),
-            subtitle: const Text('اختر باقة يحددها المالك، ثم تُستكمل عملية الشراء والتحقق'),
+            subtitle: Text(_profileText(ar: 'اختر باقة يحددها المالك، ثم تُستكمل عملية الشراء والتحقق', en: 'Choose an owner-defined package; purchase and verification follow.', es: 'Elige un paquete definido por el propietario; después se completan la compra y la verificación.', fr: 'Choisissez un pack défini par le propriétaire ; l’achat et la vérification suivent.')),
             onTap: () => Navigator.pop(sheetContext, 'package'),
           ),
           ListTile(
@@ -769,7 +769,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final amount = await showDialog<int>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('إهداء من رصيد BetaCoins'),
+          title: Text(_profileText(ar: 'إهداء من رصيد BetaCoins', en: 'Gift from BetaCoins balance', es: 'Regalar desde el saldo de BetaCoins', fr: 'Offrir depuis le solde BetaCoins')),
           content: TextField(
             controller: amountController,
             autofocus: true,
@@ -787,7 +787,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 final value = int.tryParse(amountController.text.trim());
                 if (value != null && value > 0) Navigator.pop(dialogContext, value);
               },
-              child: const Text('متابعة'),
+              child: Text(_profileText(ar: 'متابعة', en: 'Continue', es: 'Continuar', fr: 'Continuer')),
             ),
           ],
         ),
@@ -836,7 +836,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 ...packages.map((item) => ListTile(
                   leading: const Icon(Icons.card_giftcard_outlined),
-                  title: Text(item['name'] as String? ?? 'باقة BetaCoins'),
+                  title: Text(item['name'] as String? ?? _profileText(ar: 'باقة BetaCoins', en: 'BetaCoins package', es: 'Paquete de BetaCoins', fr: 'Pack BetaCoins')),
                   subtitle: Text(
                     '${item['coins']} BetaCoins • '
                     '${((item['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} ${item['currency'] ?? 'EUR'}',
@@ -1032,13 +1032,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à débiter'), '${quote.grossAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à débiter'), _profileText(ar: '${quote.grossAmount} بيتاكوينز', en: '${quote.grossAmount} BetaCoins', es: '${quote.grossAmount} BetaCoins', fr: '${quote.grossAmount} BetaCoins')),
               _summaryRow(
                 _profileText(ar: 'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)', en: 'Platform commission (${quote.commissionPercent.toStringAsFixed(2)}%)', es: 'Comisión de la plataforma (${quote.commissionPercent.toStringAsFixed(2)}%)', fr: 'Commission de la plateforme (${quote.commissionPercent.toStringAsFixed(2)}%)'),
-                '${quote.commissionAmount} بيتا بيتا كوينز',
+                _profileText(ar: '${quote.commissionAmount} بيتاكوينز', en: '${quote.commissionAmount} BetaCoins', es: '${quote.commissionAmount} BetaCoins', fr: '${quote.commissionAmount} BetaCoins'),
               ),
               const Divider(),
-              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que le membre recevra'), '${quote.netAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que le membre recevra'), _profileText(ar: '${quote.netAmount} بيتاكوينز', en: '${quote.netAmount} BetaCoins', es: '${quote.netAmount} BetaCoins', fr: '${quote.netAmount} BetaCoins')),
             ],
           ),
           actions: [
@@ -1129,7 +1129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً.', en: 'Could not sign out. Check your connection and try again.', es: 'No se pudo cerrar la sesión. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de se déconnecter. Vérifiez votre connexion et réessayez.'))),
       );
     }
   }
@@ -1391,16 +1391,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               .map((feature) {
                             final category = feature['category'] as String? ?? '';
                             final label = switch (category) {
-                              'badge' => feature['itemName'] as String? ?? 'وسام',
+                              'badge' => feature['itemName'] as String? ?? _profileText(ar: 'وسام', en: 'Badge', es: 'Insignia', fr: 'Badge'),
                               'frame' => _profileText(ar: 'إطار مميز', en: 'Premium frame', es: 'Marco prémium', fr: 'Cadre premium'),
                               'username_style' => _profileText(ar: 'نمط اسم', en: 'Username style', es: 'Estilo de nombre de usuario', fr: 'Style du nom d’utilisateur'),
-                              'analytics' => 'تحليلات',
-                              'profile_layout' => 'ملف احترافي',
-                              'boost' => 'ظهور معزز',
-                              'theme' => 'ثيم مميز',
-                              'greeting' => 'ترحيب الزوار',
-                              'privacy' => 'ميزة خصوصية',
-                              _ => feature['itemName'] as String? ?? 'ميزة مميزة',
+                              'analytics' => _profileText(ar: 'تحليلات', en: 'Analytics', es: 'Analítica', fr: 'Analyses'),
+                              'profile_layout' => _profileText(ar: 'ملف احترافي', en: 'Professional profile layout', es: 'Diseño de perfil profesional', fr: 'Mise en page de profil professionnel'),
+                              'boost' => _profileText(ar: 'ظهور معزز', en: 'Profile boost', es: 'Impulso de perfil', fr: 'Mise en avant du profil'),
+                              'theme' => _profileText(ar: 'ثيم مميز', en: 'Premium theme', es: 'Tema prémium', fr: 'Thème premium'),
+                              'greeting' => _profileText(ar: 'ترحيب الزوار', en: 'Visitor greeting', es: 'Saludo para visitantes', fr: 'Message d’accueil des visiteurs'),
+                              'privacy' => _profileText(ar: 'ميزة خصوصية', en: 'Privacy feature', es: 'Función de privacidad', fr: 'Fonctionnalité de confidentialité'),
+                              _ => feature['itemName'] as String? ?? _profileText(ar: 'ميزة مميزة', en: 'Premium feature', es: 'Función prémium', fr: 'Fonctionnalité premium'),
                             };
                             return Chip(
                               avatar: const Icon(Icons.stars_outlined, size: 16),
@@ -1434,7 +1434,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Chip(
                           avatar: const Icon(Icons.monetization_on_outlined, size: 18),
-                          label: Text('الرصيد: ${(data['coins'] as num).toInt()} كوين'),
+                          label: Text(_profileText(ar: 'الرصيد: ${(data['coins'] as num).toInt()} بيتاكوينز', en: 'Balance: ${(data['coins'] as num).toInt()} BetaCoins', es: 'Saldo: ${(data['coins'] as num).toInt()} BetaCoins', fr: 'Solde : ${(data['coins'] as num).toInt()} BetaCoins')),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -1533,7 +1533,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.waving_hand_outlined),
-                    label: const Text('تعديل رسالة ترحيب الزوار'),
+                    label: Text(_profileText(ar: 'تعديل رسالة ترحيب الزوار', en: 'Edit visitor greeting', es: 'Editar saludo para visitantes', fr: 'Modifier le message d’accueil des visiteurs')),
                     onPressed: () => _editVisitorGreeting(visitorGreeting),
                   ),
                 ),
@@ -1542,7 +1542,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.push_pin_outlined),
-                    label: const Text('اختيار القسم المثبت'),
+                    label: Text(_profileText(ar: 'اختيار القسم المثبت', en: 'Choose pinned section', es: 'Elegir sección fijada', fr: 'Choisir la section épinglée')),
                     onPressed: () => _choosePinnedSection(pinnedSection),
                   ),
                 ),
@@ -1565,7 +1565,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('تعديل بيانات الملف الشخصي'),
+                    label: Text(_profileText(ar: 'تعديل بيانات الملف الشخصي', en: 'Edit profile', es: 'Editar perfil', fr: 'Modifier le profil')),
                     onPressed: () => _editProfile(data),
                   ),
                 ),
@@ -1573,7 +1573,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('معرض الصور'),
+                  label: Text(_profileText(ar: 'معرض الصور', en: 'Photo gallery', es: 'Galería de fotos', fr: 'Galerie de photos')),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => ProfileGalleryScreen(
@@ -1593,9 +1593,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'روابط التواصل',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          Text(
+                            _profileText(ar: 'روابط التواصل', en: 'Social links', es: 'Enlaces sociales', fr: 'Liens sociaux'),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                           const SizedBox(height: 8),
                           for (final entry in socialLinks.entries)
@@ -1606,14 +1606,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   Expanded(
                                     child: SelectableText(
                                       '${entry.key}: ${entry.value}'
-                                      '${isMyProfile && hiddenSocialLinks.contains(entry.key) ? ' (مخفي عن الأعضاء)' : ''}',
+                                      '${isMyProfile && hiddenSocialLinks.contains(entry.key) ? ' (${_profileText(ar: 'مخفي عن الأعضاء', en: 'hidden from members', es: 'oculto para los miembros', fr: 'masqué aux membres')})' : ''}',
                                     ),
                                   ),
                                   if (isMyProfile)
                                     IconButton(
                                       tooltip: hiddenSocialLinks.contains(entry.key)
-                                          ? 'إظهار الرابط للأعضاء'
-                                          : 'إخفاء الرابط عن الأعضاء',
+                                          ? _profileText(ar: 'إظهار الرابط للأعضاء', en: 'Show link to members', es: 'Mostrar enlace a los miembros', fr: 'Afficher le lien aux membres')
+                                          : _profileText(ar: 'إخفاء الرابط عن الأعضاء', en: 'Hide link from members', es: 'Ocultar enlace a los miembros', fr: 'Masquer le lien aux membres'),
                                       onPressed: () => _setSocialLinkHidden(
                                         entry.key,
                                         !hiddenSocialLinks.contains(entry.key),
@@ -1683,12 +1683,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               if (isMyProfile && !canManageSocialLinks)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    'إضافة روابط جديدة تتطلب توثيقاً بيومترياً نشطاً. يمكنك حذف الروابط الحالية في أي وقت.',
+                    _profileText(ar: 'إضافة روابط جديدة تتطلب توثيقاً بيومترياً نشطاً. يمكنك حذف الروابط الحالية في أي وقت.', en: 'Adding new social links requires active biometric verification. You can remove existing links at any time.', es: 'Añadir nuevos enlaces sociales requiere verificación biométrica activa. Puedes eliminar los enlaces existentes en cualquier momento.', fr: 'L’ajout de nouveaux liens sociaux nécessite une vérification biométrique active. Vous pouvez supprimer les liens existants à tout moment.'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
+                    style: const TextStyle(color: Colors.grey),
                   ),
                 ),
               Padding(
@@ -1706,7 +1706,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (isMyProfile && activeItemIds.contains('ghost_mode_7d'))
                 SwitchListTile(
                   title: Text(_profileText(ar: 'وضع التخفي', en: 'Ghost mode', es: 'Modo invisible', fr: 'Mode furtif')),
-                  subtitle: const Text('يخفي ملفك من نتائج الاكتشاف أثناء سريان الاستحقاق.'),
+                  subtitle: Text(_profileText(ar: 'يخفي ملفك من نتائج الاكتشاف أثناء سريان الاستحقاق.', en: 'Hides your profile from discovery results while the entitlement is active.', es: 'Oculta tu perfil de los resultados de descubrimiento mientras la prestación esté activa.', fr: 'Masque votre profil des résultats de découverte tant que l’avantage est actif.')),
                   value: ghostModeActive,
                   onChanged: _setGhostMode,
                   secondary: const Icon(Icons.visibility_off_outlined),
@@ -1715,8 +1715,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SwitchListTile(
                   title: Text(_profileText(ar: 'إتاحة ملفي للأعضاء', en: 'Make my profile available to members', es: 'Hacer que mi perfil esté disponible para los miembros', fr: 'Rendre mon profil accessible aux membres')),
                   subtitle: Text(profileVisibility == 'public'
-                      ? 'ملفك ظاهر للأعضاء الآخرين بالمعلومات العامة فقط.'
-                      : 'ملفك خاص ولا يظهر للأعضاء الآخرين.'),
+                      ? _profileText(ar: 'ملفك ظاهر للأعضاء الآخرين بالمعلومات العامة فقط.', en: 'Your profile is visible to other members with public information only.', es: 'Tu perfil es visible para otros miembros solo con información pública.', fr: 'Votre profil est visible aux autres membres avec les seules informations publiques.')
+                      : _profileText(ar: 'ملفك خاص ولا يظهر للأعضاء الآخرين.', en: 'Your profile is private and hidden from other members.', es: 'Tu perfil es privado y no aparece a otros miembros.', fr: 'Votre profil est privé et invisible aux autres membres.')),
                   value: profileVisibility == 'public',
                   onChanged: (visible) => _changeProfileVisibility(visible ? 'public' : 'private'),
                   secondary: const Icon(Icons.privacy_tip_outlined),
@@ -1796,7 +1796,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           MaterialPageRoute<void>(builder: (_) => const BiometricVerificationScreen()),
         ),
         icon: const Icon(Icons.fingerprint),
-        label: const Text('التحقق البيومتري'),
+        label: Text(_profileText(ar: 'التحقق البيومتري', en: 'Biometric verification', es: 'Verificación biométrica', fr: 'Vérification biométrique')),
       ));
   }
 }
