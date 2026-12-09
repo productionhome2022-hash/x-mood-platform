@@ -290,7 +290,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم تحديث رسالة ترحيب الزوار.', en: 'Visitor greeting updated.', es: 'Se actualizó el mensaje de bienvenida.', fr: 'Le message de bienvenue a été mis à jour.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر حفظ رسالة الترحيب.', en: 'Could not save the greeting.', es: 'No se pudo guardar el mensaje de bienvenida.', fr: 'Impossible d’enregistrer le message de bienvenue.'))),
@@ -330,7 +330,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم تحديث القسم المثبت في ملفك.', en: 'Your pinned profile section was updated.', es: 'Se actualizó la sección fijada de tu perfil.', fr: 'La section épinglée de votre profil a été mise à jour.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تثبيت القسم.', en: 'Could not pin the section.', es: 'No se pudo fijar la sección.', fr: 'Impossible d’épingler la section.'))),
@@ -352,7 +352,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ? _profileText(ar: 'تم تفعيل وضع التخفي حتى انتهاء استحقاقه.', en: 'Ghost mode is active until the entitlement expires.', es: 'El modo invisible está activo hasta que caduque el beneficio.', fr: 'Le mode furtif est actif jusqu’à l’expiration de votre avantage.')
             : _profileText(ar: 'تم إيقاف وضع التخفي.', en: 'Ghost mode is now off.', es: 'El modo invisible está desactivado.', fr: 'Le mode furtif est désactivé.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث وضع التخفي.', en: 'Could not update ghost mode.', es: 'No se pudo actualizar el modo invisible.', fr: 'Impossible de mettre à jour le mode furtif.'))),
@@ -371,7 +371,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ? _profileText(ar: 'أصبح ملفك متاحاً للأعضاء وفق المعلومات العامة المعتمدة.', en: 'Your profile is now available to members with approved public information only.', es: 'Tu perfil ya está disponible para los miembros únicamente con la información pública autorizada.', fr: 'Votre profil est désormais accessible aux membres avec les seules informations publiques autorisées.')
             : _profileText(ar: 'تم جعل ملفك خاصاً.', en: 'Your profile is now private.', es: 'Tu perfil ahora es privado.', fr: 'Votre profil est maintenant privé.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث إعداد الخصوصية.', en: 'Could not update the privacy setting.', es: 'No se pudo actualizar la configuración de privacidad.', fr: 'Impossible de mettre à jour le paramètre de confidentialité.'))),
@@ -390,7 +390,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(hidden ? _profileText(ar: 'تم إخفاء الرابط من ملفك.', en: 'The link is hidden on your profile.', es: 'El enlace está oculto en tu perfil.', fr: 'Le lien est masqué sur votre profil.') : _profileText(ar: 'تم إظهار الرابط في ملفك.', en: 'The link is visible on your profile.', es: 'El enlace está visible en tu perfil.', fr: 'Le lien est visible sur votre profil.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث خصوصية الرابط.', en: 'Could not update link visibility.', es: 'No se pudo actualizar la visibilidad del enlace.', fr: 'Impossible de mettre à jour la visibilité du lien.'))),
@@ -474,7 +474,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم تحديث روابط التواصل بأمان.', en: 'Social links were updated securely.', es: 'Los enlaces sociales se actualizaron de forma segura.', fr: 'Les liens sociaux ont été mis à jour en toute sécurité.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تحديث روابط التواصل.', en: 'Could not update social links.', es: 'No se pudieron actualizar los enlaces sociales.', fr: 'Impossible de mettre à jour les liens sociaux.'))),
