@@ -96,3 +96,8 @@ These statements replace the earlier preliminary observations in section 3 where
 On source commit `639ce2e8d125c7dd8ecf435e1f91ce3c21236a6a`, the GitHub Actions Flutter CI run completed the icon-generation step successfully, passed the Node contract suite (**38/38**), and passed `flutter analyze --no-fatal-infos` with **no issues**. The workflow was cancelled before the Flutter test suite and web release build completed; no result is claimed for either. A rerun of the failed workflow job was requested and is currently pending/in progress. Record its final outcome against the exact rerun attempt before marking validation complete.
 
 The main-branch code changes are committed. This CI evidence is development validation only; it is not browser/device acceptance, signed APK production, website publication or deployment.
+
+
+### Widget-test remediation — 9 December 2026
+
+The first completed Flutter widget-test execution identified three stale expectations in `test/widgets/x_mood_app_downloads_test.dart`: the old Android label, the former iOS notice wording, and the old install-help dialog. The tests were updated to assert the current release-preparation label, the approved iOS “coming soon” notice, and the localized fallback from the separate install button. The non-web install bridge stub now returns the explicit `desktop-menu` state so fallback copy is localized. A new Flutter CI run for commit `597cea132fcd2d72afc78981a5e289b75051d4a7` is in progress; its final test and web-build results remain pending. Do not mark the Flutter test suite passed until that run reports success.
