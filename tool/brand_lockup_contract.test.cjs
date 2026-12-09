@@ -462,6 +462,7 @@ test('authenticated members land on the home dashboard, not a completion or welc
   const main = read('lib/screens/main_user_screen.dart');
   assert.ok(main.includes('return _HomeDashboardPanel(userId: widget.userId);'));
   assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
+  assert.ok(main.includes('maxWidth: 920'), 'home dashboard should use a responsive desktop content width');
   assert.ok(main.includes('Your world for social discovery and connection'));
   assert.ok(!main.includes('_CompletedProfilePanel'));
   assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
