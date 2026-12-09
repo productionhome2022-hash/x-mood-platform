@@ -212,3 +212,14 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `4ba88142b9b301b8c2b13584ed3fdbb91a6f7b6b`.
 - This is **tranche 4**, not completion of profile localization. The direct BetaCoins transfer quote/commission/receipt flow, profile screen's sign-out and loading/empty/error states, profile feature labels, profile gallery and safety/report actions remain open. Full four-locale review, RTL/LTR behavior and visual screenshot acceptance are separate gates.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 17. 9 December 2026 — Profile transfer, sign-out and unavailable-state localization tranche 5
+
+- Localized the direct BetaCoins transfer review dialog, gross amount, commission percentage/amount, net amount, confirmation, receipt and failure feedback in Arabic, English, Spanish and French.
+- Corrected the Arabic display term for the internal currency to the approved «بيتاكوينز» rendering instead of the duplicated prior phrase. The internal currency identifier remains exactly `BetaCoins`; no balance arithmetic, commission basis points, quote validation, idempotency key, transfer request, or server transaction behavior was changed.
+- Localized sign-out confirmation, action, toolbar tooltip and failure feedback, plus the profile unavailable/private-state message, retry action and app-bar title. The official platform name is rendered exactly as `X-MOOD PLATFORM`.
+- Exact-head Flutter CI run `48290428803` completed successfully on `a9d141bae438b2ef63f4e4f8fecd192804bf087e`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48290430265` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `8e19cf34d331b3fb2fe40c126bc1aea0671b70dd`.
+- This is **tranche 5**, not completion of profile localization. The main profile presentation still has unlocalized labels for media controls, active-feature names, coin-balance display, pinned biography/interests, analytics, gallery, safety/report, contact actions and profile disclosure text. These remain scheduled for the next tranche. Responsive visual and RTL/LTR acceptance are still separate gates.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
