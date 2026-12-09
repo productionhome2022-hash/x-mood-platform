@@ -750,7 +750,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(
             leading: const Icon(Icons.inventory_2_outlined),
-            title: const Text('إهداء باقة BetaCoins'),
+            title: Text(_profileText(ar: 'اختر باقة لإهدائها إلى هذا العضو', en: 'Choose a package to gift to this member', es: 'Elige un paquete para regalar a este miembro', fr: 'Choisissez un pack à offrir à ce membre')),
             subtitle: const Text('اختر باقة يحددها المالك، ثم تُستكمل عملية الشراء والتحقق'),
             onTap: () => Navigator.pop(sheetContext, 'package'),
           ),
@@ -775,13 +775,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             autofocus: true,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              labelText: 'المبلغ الإجمالي الذي سيُخصم من رصيدك',
+              labelText: _profileText(ar: 'المبلغ الإجمالي الذي سيُخصم من رصيدك', en: 'Total amount to be deducted from your balance', es: 'Importe total que se descontará de tu saldo', fr: 'Montant total à déduire de votre solde'),
               border: OutlineInputBorder(),
             ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء')),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler'))),
             ElevatedButton(
               onPressed: () {
                 final value = int.tryParse(amountController.text.trim());
