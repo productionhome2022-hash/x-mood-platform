@@ -677,7 +677,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : Text(_mainText(ar: 'إكمال العضوية', en: 'Complete membership', es: 'Completar membresía', fr: 'Terminer l’adhésion')),
                 ),
                 const SizedBox(height: 8),
-                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every three calendar months. Rewards are server-issued once per cycle.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins tras cada renovación correcta cada tres meses naturales. Las recompensas se emiten en el servidor una vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les trois mois calendaires. Les récompenses sont émises côté serveur une fois par cycle.'),
+                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد ثلاثة أشهر تقويمية. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every three calendar months. Rewards are server-issued once per cycle.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins tras cada renovación correcta cada tres meses naturales. Las recompensas se emiten en el servidor una vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les trois mois calendaires. Les récompenses sont émises côté serveur une fois par cycle.'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
@@ -720,7 +720,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                   children: [
                     OutlinedButton.icon(
                       icon: const Icon(Icons.person_outline),
-                      label: const Text('ملفي الشخصي'),
+                      label: Text(_mainText(ar: 'ملفي الشخصي', en: 'My profile', es: 'Mi perfil', fr: 'Mon profil')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => ProfileScreen(
@@ -732,7 +732,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.chat_bubble_outline),
-                      label: const Text('الرسائل'),
+                      label: Text(_mainText(ar: 'الرسائل', en: 'Messages', es: 'Mensajes', fr: 'Messages')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => ConversationsScreen(currentUserId: user.uid),
@@ -741,7 +741,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.auto_awesome_motion_outlined),
-                      label: const Text('القصص'),
+                      label: Text(_mainText(ar: 'القصص', en: 'Stories', es: 'Historias', fr: 'Stories')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => StoriesScreen(currentUserId: user.uid),
@@ -789,14 +789,14 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.card_giftcard_outlined),
-                      label: const Text('مركز المكافآت'),
+                      label: Text(_mainText(ar: 'مركز المكافآت', en: 'Rewards center', es: 'Centro de recompensas', fr: 'Centre des récompenses')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(builder: (_) => const RewardCenterScreen()),
                       ),
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: const Text('المحفظة'),
+                      label: Text(_mainText(ar: 'المحفظة', en: 'Wallet', es: 'Cartera', fr: 'Portefeuille')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => WalletScreen(userId: user.uid),
@@ -820,7 +820,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                         }
                         return OutlinedButton.icon(
                           icon: const Icon(Icons.admin_panel_settings_outlined),
-                          label: const Text('لوحة Super Owner'),
+                          label: Text(_mainText(ar: 'لوحة Super Owner', en: 'Super Owner dashboard', es: 'Panel de Super Owner', fr: 'Tableau de bord Super Owner')),
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(builder: (_) => const SuperAdminScreen()),
                           ),
@@ -830,7 +830,7 @@ class _CompletedProfilePanel extends StatelessWidget {
 
                     OutlinedButton.icon(
                       icon: const Icon(Icons.storefront_outlined),
-                      label: const Text('المتجر'),
+                      label: Text(_mainText(ar: 'المتجر', en: 'Shop', es: 'Tienda', fr: 'Boutique')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => ShopScreen(userId: user.uid),
@@ -840,7 +840,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: 16),
-              const Text('تم إنشاء ملفك من خلال الخادم الموثوق. ستُفتح بقية أقسام المنصة بعد اكتمال مراحلها الأمنية والتشغيلية.',
+              Text(_mainText(ar: 'تم إنشاء ملفك من خلال الخادم الموثوق. ستُفتح بقية أقسام المنصة بعد اكتمال مراحلها الأمنية والتشغيلية.', en: 'Your profile was created by the trusted server. The remaining platform sections will become available after their security and operational stages are complete.', es: 'Tu perfil fue creado por el servidor de confianza. Las demás secciones de la plataforma estarán disponibles cuando se completen sus etapas de seguridad y operación.', fr: 'Votre profil a été créé par le serveur de confiance. Les autres sections de la plateforme seront disponibles une fois leurs étapes de sécurité et d’exploitation terminées.'),
                 textAlign: TextAlign.center),
               ],
             ),
