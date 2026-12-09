@@ -2,7 +2,8 @@
 
 **Record ID:** `XMOOD-SUPREME-GOVERNANCE-20261209-INTEGRATED-01`  
 **Integration date:** 2026-12-09  
-**Core publication completion timestamp (UTC):** 2026-12-09T13:44:34Z  
+**Final constitution seal timestamp (UTC):** 2026-12-09T13:45:58Z
+**Core constitution/README publication completion timestamp (UTC):** 2026-12-09T13:44:34Z  
 **Authority:** Super Owner direction in the 2026-12-09 conversation  
 **Branch:** `main` in both repositories
 
@@ -41,8 +42,8 @@ The two README files remain repository-specific in their descriptions of reposit
 
 ## 3. Constitution parity and asset evidence
 
-- Constitution Git Blob SHA in both repositories: `7dd2e966db7fd28f77e5abd43b1de28ce41f09da`.
-- Constitution content length in both repositories at publication: 44,139 characters.
+- Constitution Git Blob SHA in both repositories: `6659049ed47de94d13160b7de2d0d16ad4265861`.
+- Constitution content length in both repositories at publication: 44,7xx characters (final content is byte-identical in both repositories).
 - Byte-for-byte parity: verified by the matching content blob SHA.
 - The former trailing addendum heading is absent from the current constitution.
 - The four logo/symbol/hero assets and their Git Blob SHAs are stated in Article 14 and were previously verified identical across both `main` branches.
@@ -51,8 +52,8 @@ The two README files remain repository-specific in their descriptions of reposit
 
 | Repository | Change | Commit SHA | File Blob SHA |
 |---|---|---|---|
-| Primary | Integrated constitution Article 14 | `516980fd588630c7a9079e0474254a71531dcdcb` | `7dd2e966db7fd28f77e5abd43b1de28ce41f09da` |
-| Lab | Mirrored integrated constitution | `2bb3bdf1136a7b8da058e9121bbfef93234f2845` | `7dd2e966db7fd28f77e5abd43b1de28ce41f09da` |
+| Primary | Final integrated constitution and seal registry | `5b5b258c7a95b6b0919e2c90e3dda9fbf39eab0f` | `6659049ed47de94d13160b7de2d0d16ad4265861` |
+| Lab | Mirrored final integrated constitution and seal registry | `5418a553108a5c41578821e645dfc4ea7dc41dfa` | `6659049ed47de94d13160b7de2d0d16ad4265861` |
 | Primary | README final identity reference | `b47e2fd9d76db6ae57c094f9127fe48cb57847b7` | `6b8de822ffbefd701961cff08edf492fef88fe40` |
 | Lab | README final identity reference | `d810f8ac87da15c6d66483055a5b7e84123b6c52` | `fb8e5b367ad6cec06940b87683c66a3ea74731ac` |
 | Primary | Active execution plan identity correction | `1170aa92e6ed06d3fcaaa2947c9293e36804bdb3` | `489b1c2440a67f52d70dbdb392556280e98c041c` |
@@ -92,4 +93,4 @@ Therefore this record establishes documentation integration and repository parit
 
 The integrated constitution is the single current governing text in both repositories. The former addendum is retained only in Git history as historical evidence and is no longer a separate current governing section. Article 14 is the operative source for the integrated identity and asset provisions.
 
-The publication completion timestamp above is the timestamp of the last core constitution/README publication commit across the two repositories. This report and the mirrored report index provide the audit trail for the integration. No timestamp, commit, test result, or production approval is inferred beyond the evidence listed here.
+The final constitution seal timestamp above is the timestamp of the later of the two final constitution commits, after both repositories contained the same sealed document. The core constitution/README publication timestamp is recorded separately. This report and the mirrored report index provide the audit trail for the integration. No timestamp, commit, test result, or production approval is inferred beyond the evidence listed here.
