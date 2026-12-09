@@ -15,17 +15,17 @@
     !/Chrome|Chromium|Edg/.test(navigator.userAgent);
 
   function instructions() {
-    if (isStandalone()) return "X-MOOD PLATFORM is already installed on this device.";
+    if (isStandalone()) return "already-installed";
     if (isIos()) {
-      return "On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.";
+      return "ios-safari";
     }
     if (isMacSafari()) {
-      return "In Safari on macOS, choose File, then Add to Dock.";
+      return "mac-safari";
     }
     if (/Android/.test(navigator.userAgent)) {
-      return "Use the browser's Install app prompt when available, or open the browser menu and choose Install app / Add to Home screen.";
+      return "android-menu";
     }
-    return "Use the install icon in the browser address bar, or open the browser menu and choose Install app.";
+    return "desktop-menu";
   }
 
   async function requestInstall() {
