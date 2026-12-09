@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/app_language_service.dart';
+
 /// Canonical lockup: the approved complete artwork is always accompanied by
 /// the exact official platform name. A failed asset load is surfaced explicitly;
 /// it never substitutes an unrelated symbol for the approved artwork.
@@ -34,7 +36,7 @@ class PlatformBrandLockup extends StatelessWidget {
             height: logoHeight,
             child: Center(
               child: Text(
-                'تعذر تحميل الشعار المعتمد',
+                AppLanguageService.tr(ar: 'تعذر تحميل الشعار المعتمد', en: 'The approved logo could not be loaded', es: 'No se pudo cargar el logotipo aprobado', fr: 'Le logo approuvé n’a pas pu être chargé'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: foreground, fontSize: compact ? 8 : 11),
               ),

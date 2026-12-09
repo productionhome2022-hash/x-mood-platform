@@ -203,7 +203,7 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
               SizedBox(height: 20),
               CircularProgressIndicator(),
               SizedBox(height: 16),
-              Text('جارٍ تهيئة خدمات X-MOOD PLATFORM بأمان...'),
+              Text(AppLanguageService.tr(ar: 'جارٍ تهيئة خدمات X-MOOD PLATFORM بأمان...', en: 'Securely initializing X-MOOD PLATFORM services...', es: 'Inicializando de forma segura los servicios de X-MOOD PLATFORM...', fr: 'Initialisation sécurisée des services X-MOOD PLATFORM...')),
             ],
           ),
         ),
@@ -225,20 +225,20 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
                   const Icon(Icons.cloud_off_outlined, size: 56),
                   const SizedBox(height: 16),
                   Text(
-                    'تعذر الاتصال بخدمات المنصة وتهيئتها. لم يتم فتح تسجيل الدخول حتى لا تتعطل العمليات أو تُعرض بيانات غير موثوقة.',
+                    AppLanguageService.tr(ar: 'تعذر الاتصال بخدمات المنصة وتهيئتها. لم يتم فتح تسجيل الدخول حتى لا تتعطل العمليات أو تُعرض بيانات غير موثوقة.', en: 'The platform services could not be reached or initialized. Sign-in remains unavailable to prevent interrupted operations or untrusted data from being shown.', es: 'No se pudo conectar ni inicializar los servicios de la plataforma. El inicio de sesión permanece deshabilitado para evitar operaciones interrumpidas o datos no fiables.', fr: 'Impossible de joindre ou d’initialiser les services de la plateforme. La connexion reste indisponible afin d’éviter toute interruption des opérations ou l’affichage de données non fiables.'),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'تحقق من إعداد Firebase واتصال الإنترنت، ثم أعد المحاولة. لا تشارك مفاتيح خاصة أو كلمات مرور.',
+                  Text(
+                    AppLanguageService.tr(ar: 'تحقق من إعداد Firebase واتصال الإنترنت، ثم أعد المحاولة. لا تشارك مفاتيح خاصة أو كلمات مرور.', en: 'Check the Firebase configuration and your internet connection, then try again. Do not share private keys or passwords.', es: 'Comprueba la configuración de Firebase y tu conexión a Internet y vuelve a intentarlo. No compartas claves privadas ni contraseñas.', fr: 'Vérifiez la configuration Firebase et votre connexion Internet, puis réessayez. Ne partagez ni clés privées ni mots de passe.'),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     onPressed: _initializeFirebase,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('إعادة المحاولة'),
+                    label: Text(AppLanguageService.tr(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                   ),
                 ],
               ),

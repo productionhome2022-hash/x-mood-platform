@@ -112,3 +112,26 @@ test('pre-auth Android, iOS and PWA guidance is localized without enabling an un
   assert.match(downloads, /onPressed: androidReady \? \(\) => _openAndroid\(context\) : null/);
   assert.match(downloads, /isApprovedAndroidDownloadUrl\(androidUrl, androidAllowedHosts\)/);
 });
+
+test('Firebase bootstrap and canonical logo fallback follow the selected locale', () {
+  const main = read('lib/main.dart');
+  const lockup = read('lib/widgets/platform_brand_lockup.dart');
+  for (const localizedCopy of [
+    'Securely initializing X-MOOD PLATFORM services...',
+    'The platform services could not be reached or initialized.',
+    'Check the Firebase configuration and your internet connection',
+    "en: 'Retry'",
+    "es: 'Reintentar'",
+    "fr: 'Réessayer'",
+  ]) {
+    assert.ok(main.includes(localizedCopy), `bootstrap localization is missing: ${localizedCopy}`);
+  }
+  for (const localizedCopy of [
+    'The approved logo could not be loaded',
+    'No se pudo cargar el logotipo aprobado',
+    'Le logo approuvé n’a pas pu être chargé',
+  ]) {
+    assert.ok(lockup.includes(localizedCopy), `logo fallback localization is missing: ${localizedCopy}`);
+  }
+  assert.match(lockup, /AppLanguageService\.tr/);
+});
