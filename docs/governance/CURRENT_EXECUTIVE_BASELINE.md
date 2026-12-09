@@ -40,6 +40,18 @@ Do not change Android namespace/applicationId, Kotlin package, iOS Runner bundle
 ### 2.4 Branch and safety controls
 All development, tests, fixes and documentation changes use `main` only in both repositories. No additional branch without explicit prior Super Owner approval. No production deploy, live Firebase mutation, billing/Blaze change, real-member/real-balance operation, retention change, physical-device test, iOS signing identity operation, or 5,000-persona/equivalent load test without its own explicit, specific, prior approval. Development authorization is not approval for these gated actions.
 
+
+### 2.3 Mandatory email and optional biometric verification — current owner ruling
+
+Controlling decision: [Super Owner decision — email and biometric verification cycles and email enforcement, 9 December 2026](OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md). The constitutional text is Articles 38–39.
+
+- Account creation requires email verification. The first successful server-confirmed verification grants **500 BetaCoins**.
+- Renew email verification every **90 complete days** from the latest server-confirmed success. Each successful renewal grants another **500 BetaCoins**, once per unique cycle.
+- At expiry, issue a server-side warning and start a **72-hour** grace period. If renewal is still not successful at the deadline, block the account server-side. A successful renewal lifts this expiry block. This is not account deletion.
+- Biometric verification is optional after email verification and explicit consent. Super Owner manually accepts or rejects each submission. Every separately accepted initial or eligible **30-day** biometric renewal grants **1,500 BetaCoins** once. The recurring renewal reward is mandatory and must not be reduced to a first-time-only reward.
+- Keep both schedules, status and ledger cycles independent. Trusted server time, atomic wallet writes, unique cycle/request IDs, idempotency and audit records are mandatory.
+- These are binding policies, not proof of implementation. Record backend source, tests and CI evidence separately; do not claim live enforcement before verification.
+
 ## 3. Implementation evidence is separate from policy approval
 
 A policy being approved does not prove a feature is implemented. For every item record source paths, commit SHA, blob SHA, automated test command/result, CI run tied to the exact commit, and any unrun or blocked validation.
