@@ -192,7 +192,7 @@ class MawddaAppDownloads extends StatelessWidget {
               icon: const Icon(Icons.android),
               label: Text(androidReady
                   ? _tr(ar: 'تنزيل تطبيق Android (APK)', en: 'Download Android app (APK)', es: 'Descargar aplicación Android (APK)', fr: 'Télécharger l’application Android (APK)')
-                  : _tr(ar: 'Android APK — بانتظار اعتماد النسخة الموقّعة', en: 'Android APK — awaiting signed release approval', es: 'Android APK — pendiente de aprobación de la versión firmada', fr: 'APK Android — en attente de l’approbation de la version signée')), 
+                  : _tr(ar: 'Android APK — جارٍ تجهيز الإصدار الموقّع', en: 'Android APK — verified release being prepared', es: 'Android APK — preparando la versión firmada', fr: 'APK Android — préparation de la version signée')), 
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
