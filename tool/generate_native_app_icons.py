@@ -9,12 +9,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "Xmodule platform symbol web.webp"
 ANDROID_ROOT = ROOT / "android" / "app" / "src" / "main" / "res"
 IOS_CATALOG = ROOT / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
+WEB_ICONS = ROOT / "web" / "icons"
 BACKGROUND = (5, 5, 31, 255)
 ANDROID_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
@@ -54,6 +55,10 @@ def main() -> None:
         output = ANDROID_ROOT / f"mipmap-{density}" / "ic_launcher.png"
         output.parent.mkdir(parents=True, exist_ok=True)
         render_icon(symbol, size).save(output, format="PNG", optimize=True)
+
+    WEB_ICONS.mkdir(parents=True, exist_ok=True)
+    for filename, size in (("x-mood-192.png", 192), ("x-mood-512.png", 512), ("apple-touch-icon.png", 180)):
+        render_icon(symbol, size).save(WEB_ICONS / filename, format="PNG", optimize=True)
 
     catalog_path = IOS_CATALOG / "Contents.json"
     if not catalog_path.is_file():
