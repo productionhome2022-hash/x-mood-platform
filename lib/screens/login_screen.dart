@@ -78,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   value: accepted,
                   onChanged: (value) => setDialogState(() => accepted = value == true),
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: const Text('قرأت إشعار الخصوصية وأقر بالاطلاع على هذا الإصدار.'),
+                  title: Text(_tr(ar: 'قرأت إشعار الخصوصية وأقر بالاطلاع على هذا الإصدار.', en: 'I have read and acknowledge this version of the privacy notice.', es: 'He leído y reconozco esta versión del aviso de privacidad.', fr: 'J’ai lu et pris connaissance de cette version de l’avis de confidentialité.')), 
                 ),
               ],
             ),
@@ -86,11 +86,11 @@ class _LoginScreenState extends State<LoginScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('رفض وإلغاء التسجيل'),
+              child: Text(_tr(ar: 'رفض وإلغاء التسجيل', en: 'Decline and cancel registration', es: 'Rechazar y cancelar el registro', fr: 'Refuser et annuler l’inscription')), 
             ),
             FilledButton(
               onPressed: accepted ? () => Navigator.pop(dialogContext, true) : null,
-              child: const Text('أوافق وأتابع'),
+              child: Text(_tr(ar: 'أوافق وأتابع', en: 'Agree and continue', es: 'Aceptar y continuar', fr: 'Accepter et continuer')), 
             ),
           ],
         ),
@@ -203,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
           instruction: _tr(ar: 'أدخل رمز الرسالة المرسلة إلى $maskedPhone.', en: 'Enter the SMS code sent to $maskedPhone.', es: 'Introduce el código SMS enviado a $maskedPhone.', fr: 'Saisissez le code SMS envoyé à $maskedPhone.'),
         );
         if (code == null || !mounted) {
-          if (mounted) setState(() => _message = 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.');
+          if (mounted) setState(() => _message = _tr(ar: 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.', en: 'Verification was cancelled; sign-in was not completed.', es: 'Se canceló la verificación; no se completó el inicio de sesión.', fr: 'La vérification a été annulée ; la connexion n’a pas été terminée.'));
           return;
         }
         final credential = PhoneAuthProvider.credential(
@@ -263,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
           // the user lose the in-app verification continuation.
           if (mounted) setState(() {
             _register = false;
-            _message = 'تم إنشاء الحساب وإرسال رسالة التحقق، لكن تعذر حفظ إقرار الخصوصية الآن. أكّد بريدك أولاً؛ ستظهر لك خطوة إقرار الخصوصية قبل دخول المنصة.';
+            _message = _tr(ar: 'تم إنشاء الحساب وإرسال رسالة التحقق، لكن تعذر حفظ إقرار الخصوصية الآن. أكّد بريدك أولاً؛ ستظهر لك خطوة إقرار الخصوصية قبل دخول المنصة.', en: 'Your account was created and a verification email was sent, but the privacy acknowledgement could not be saved. Verify your email first; the acknowledgement step will appear before platform access.', es: 'Se creó tu cuenta y se envió un correo de verificación, pero no se pudo guardar el acuse de privacidad. Verifica tu correo primero; el paso de aceptación aparecerá antes de acceder a la plataforma.', fr: 'Votre compte a été créé et un e-mail de vérification a été envoyé, mais l’accusé de confidentialité n’a pas pu être enregistré. Vérifiez d’abord votre adresse ; l’étape de confirmation apparaîtra avant l’accès à la plateforme.');
           });
           return;
         }
@@ -271,7 +271,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // on the verification screen and reloads it when the user returns.
         if (mounted) setState(() {
           _register = false;
-          _message = 'تم إنشاء الحساب وحفظ إقرار الخصوصية. افتح رسالة التحقق ثم ارجع إلى X-MOOD PLATFORM واضغط «لقد تحققت، تحديث الحالة».';
+          _message = _tr(ar: 'تم إنشاء الحساب وحفظ إقرار الخصوصية. افتح رسالة التحقق ثم ارجع إلى X-MOOD PLATFORM واضغط «لقد تحققت، تحديث الحالة».', en: 'Your account was created and the privacy acknowledgement saved. Open the verification email, return to X-MOOD PLATFORM, and select “I have verified; refresh status”.', es: 'Se creó tu cuenta y se guardó el acuse de privacidad. Abre el correo de verificación, vuelve a X-MOOD PLATFORM y selecciona «Ya verifiqué; actualizar estado».', fr: 'Votre compte a été créé et l’accusé de confidentialité enregistré. Ouvrez l’e-mail de vérification, revenez à X-MOOD PLATFORM et sélectionnez « J’ai vérifié ; actualiser le statut ».');
         });
       } else {
         try {
@@ -282,7 +282,7 @@ class _LoginScreenState extends State<LoginScreen> {
             // Keep the authenticated session so AuthGate can offer the
             // in-app resend/refresh verification actions instead of forcing
             // the user through another sign-in attempt.
-            if (mounted) setState(() => _message = 'تم تسجيل الدخول، لكن البريد لم يظهر مؤكداً بعد. افتح رسالة التحقق ثم اضغط «لقد تحققت، تحديث الحالة».');
+            if (mounted) setState(() => _message = _tr(ar: 'تم تسجيل الدخول، لكن البريد لم يظهر مؤكداً بعد. افتح رسالة التحقق ثم اضغط «لقد تحققت، تحديث الحالة».', en: 'You are signed in, but your email is not verified yet. Open the verification email, then select “I have verified; refresh status”.', es: 'Has iniciado sesión, pero tu correo aún no está verificado. Abre el correo de verificación y selecciona «Ya verifiqué; actualizar estado».', fr: 'Vous êtes connecté, mais votre adresse e-mail n’est pas encore vérifiée. Ouvrez l’e-mail de vérification, puis sélectionnez « J’ai vérifié ; actualiser le statut ».'));
           }
         } on FirebaseAuthMultiFactorException catch (error) {
           await _resolveMultiFactorSignIn(error);
@@ -344,7 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() { _busy = true; _message = null; });
     try {
       await _auth.sendPasswordResetEmail(email);
-      if (mounted) setState(() => _message = _tr(ar: _tr(ar: 'إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.', en: 'If the address is registered, you will receive a password reset email.', es: 'Si la dirección está registrada, recibirás un correo para restablecer la contraseña.', fr: 'Si cette adresse est enregistrée, vous recevrez un e-mail de réinitialisation du mot de passe.'), en: 'If the address is registered, you will receive a password reset email.', es: 'Si la dirección está registrada, recibirás un correo para restablecer la contraseña.', fr: 'Si cette adresse est enregistrée, vous recevrez un e-mail de réinitialisation du mot de passe.'));
+      if (mounted) setState(() => _message = _tr(ar: 'إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.', en: 'If the address is registered, you will receive a password reset email.', es: 'Si la dirección está registrada, recibirás un correo para restablecer la contraseña.', fr: 'Si cette adresse est enregistrée, vous recevrez un e-mail de réinitialisation du mot de passe.'));
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _message = _friendlyError(e));
     } finally {
@@ -356,7 +356,7 @@ class _LoginScreenState extends State<LoginScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('إشعار خصوصية X-MOOD PLATFORM'),
+        title: Text(_tr(ar: 'إشعار خصوصية X-MOOD PLATFORM', en: 'X-MOOD PLATFORM privacy notice', es: 'Aviso de privacidad de X-MOOD PLATFORM', fr: 'Avis de confidentialité X-MOOD PLATFORM')), 
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(
