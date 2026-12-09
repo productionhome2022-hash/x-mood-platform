@@ -8,6 +8,14 @@
 - صاحب القرار النهائي: **Super Owner**
 - الدستور الحاكم: [دستور X-MOOD PLATFORM — 8 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-08.md)
 
+## الهوية التقنية والأصول المعتمدة
+
+- معرف Android `namespace` و`applicationId` ومعرف iOS `PRODUCT_BUNDLE_IDENTIFIER` الموحد: `com.mawdda.platform.app`.
+- يجب الحفاظ على Firebase App IDs ومشروعات Production وNon-production منفصلة كما يحدد الدستور؛ لا تستبدل App IDs عند إصلاح معرف الحزمة.
+- أصل الشعار الكامل `assets/Xmodule platform logo web.webp` واصل الرمز `assets/Xmodule platform symbol web.webp` موجودان في المستودعين ومتطابقان في Git Blob SHA، وفق ملحق الدستور الأعلى.
+- أصول Light وDark/System السينمائية موجودة ومتطابقة بين المستودعين وفق الملحق نفسه.
+- المرجع التفصيلي الملزم: [ملحق أصول الهوية والمعرفات الأصلية](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-08.md#ملحق-حاكم-مدمج--تثبيت-أصول-الهوية-والمعرفات-الأصلية-للتطبيقات).
+
 ## المرجعية والحوكمة
 
 الدستور الكامل المرتبط أعلاه هو المرجع الأعلى الحاكم للرؤية والهوية والسياسات والقرارات والصلاحيات والتنفيذ. يجب الرجوع إلى نصه الكامل، ولا يحل هذا README أو أي ملخص محله.
