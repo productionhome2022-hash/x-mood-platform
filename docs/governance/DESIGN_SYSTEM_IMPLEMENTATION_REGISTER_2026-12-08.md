@@ -200,3 +200,15 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `f178ff7006a5ed2336711b0c024b960ef5566943`.
 - This is **tranche 3**, not completion of profile localization. The gift/transfer flows, store feature descriptions, profile gallery, report/safety actions, profile metadata, loading/empty/error states and all remaining user-facing strings still require four-language review. Full RTL/LTR interaction and responsive visual acceptance remain open.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 16. 9 December 2026 — Profile BetaCoins and store gifting localization tranche 4
+
+- Localized the profile gifting choice sheet, BetaCoins package selection and purchase-request confirmation, store-feature selection and entitlement-gift confirmation, and their success/failure feedback in Arabic, English, Spanish and French.
+- Dynamic package names, store item names, recipient names, prices, currencies, BetaCoins amounts and entitlement durations remain data-driven. No price, commission, duration, catalog eligibility, purchase flag, fulfillment condition, request ID, server callable, recipient UID or receipt-validation rule was changed.
+- Preserved the server-side approval boundary: a package gift request does not issue BetaCoins; the recipient receives the package only after owner payment verification and approval. Store entitlement gifting continues to validate the returned recipient, item and gift ID before displaying success.
+- Localized fallback labels use the exact official name `X-MOOD PLATFORM`. The internal currency remains `BetaCoins`; no local payment currency was introduced as a substitute.
+- Exact-head Flutter CI run `48289957028` completed successfully on `9f4c5f7c1e6a518b0acfb07d814ec75eb139d30f`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48289958118` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `4ba88142b9b301b8c2b13584ed3fdbb91a6f7b6b`.
+- This is **tranche 4**, not completion of profile localization. The direct BetaCoins transfer quote/commission/receipt flow, profile screen's sign-out and loading/empty/error states, profile feature labels, profile gallery and safety/report actions remain open. Full four-locale review, RTL/LTR behavior and visual screenshot acceptance are separate gates.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
