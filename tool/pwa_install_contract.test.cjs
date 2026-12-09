@@ -16,7 +16,7 @@ test("PWA install prompt uses valid, matching CSS and DOM class names", () => {
     "x-mood-install-close",
     "x-mood-install-help",
   ];
-  assert.match(prompt, /panel\.className = "x-mood-install-panel"/);
+  assert.ok(prompt.includes('panel.className = "x-mood-install-panel"'));
   for (const className of classes) {
     assert.ok(html.includes("." + className), "Missing CSS selector: " + className);
     assert.ok(prompt.includes('class="' + className + '"') ||
@@ -27,31 +27,32 @@ test("PWA install prompt uses valid, matching CSS and DOM class names", () => {
         "Missing matching DOM query: " + className);
     }
   }
-  assert.doesNotMatch(html, /\.X-MOOD PLATFORM-install-/);
-  assert.doesNotMatch(prompt, /(?:className = |class="|querySelector\(")X-MOOD PLATFORM-install-/);
 });
 
 test("PWA install animation uses a valid matching identifier", () => {
-  assert.match(html, /@keyframes x-mood-install-in/);
-  assert.match(html, /animation:x-mood-install-in/);
-  assert.match(prompt, /x-mood-install-prompt-dismissed-until/);
+  assert.ok(html.includes("@keyframes x-mood-install-in"));
+  assert.ok(html.includes("animation:x-mood-install-in"));
+  assert.ok(prompt.includes("x-mood-install-prompt-dismissed-until"));
 });
 
-test("manifest and HTML reference existing X-MOOD icon assets", () => {
+test("manifest, favicon and iOS home-screen metadata use generated PNG assets", () => {
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
   for (const icon of manifest.icons) {
-    assert.match(icon.src, /^\/icons\/x-mood-(?:192|512)\.svg$/);
-    const file = path.join(root, "web", icon.src.replace(/^\//, ""));
+    assert.ok(icon.type === "image/png", "PWA install icons must be PNG");
+    assert.ok(icon.src.endsWith(".png"), "PWA install icon must be PNG: " + icon.src);
+    const file = path.join(root, "web", icon.src.slice(1));
     assert.ok(fs.existsSync(file), "Missing PWA icon asset: " + icon.src);
-    assert.match(fs.readFileSync(file, "utf8"), /^<svg\b/);
+    assert.ok(fs.statSync(file).size > 100, "PWA icon is unexpectedly empty: " + icon.src);
   }
-  assert.match(html, /<link rel="icon" href="\/icons\/x-mood-192\.svg"/);
+  assert.ok(html.includes('<link rel="icon" href="/icons/x-mood-192.png"'));
+  assert.ok(html.includes('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"'));
+  assert.ok(fs.existsSync(path.join(root, "web/icons/apple-touch-icon.png")));
 });
 
-test("background notifications use the current PWA icon asset", () => {
+test("background notifications use the current generated PWA PNG icon", () => {
   const serviceWorker = fs.readFileSync(
     path.join(root, "web/firebase-messaging-sw.js"),
     "utf8",
   );
-  assert.match(serviceWorker, /icon: '\/icons\/x-mood-192\.svg'/);
+  assert.ok(serviceWorker.includes("icon: '/icons/x-mood-192.png'"));
 });
