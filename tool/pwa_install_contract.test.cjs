@@ -51,7 +51,8 @@ test("PWA option opens the web application directly instead of showing installat
 });
 
 test("iOS guidance and standalone detection are present", () => {
-  assert.ok(prompt.includes("Add to Home Screen"));
+  assert.ok(prompt.includes('return "ios-safari"'));
+  assert.ok(downloads.includes("Add to Home Screen"));
   assert.ok(prompt.includes("isStandalone()"));
   assert.ok(downloads.includes("تطبيق iOS الأصلي قريباً"));
 });
