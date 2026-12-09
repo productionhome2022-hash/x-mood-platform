@@ -286,12 +286,16 @@ test('main navigation and membership onboarding copy is localized in four langua
     'My contracts and agreements', 'Safety and privacy center',
     'Super Owner dashboard', 'Navigation menu', 'Featured commercial ads',
     'Complete your member profile first to access platform sections.',
-    'Home', 'Discover', 'Chats', 'Rooms', 'Retry',
+    'Home', 'Discover', 'Chats', 'Rooms', 'Retry', 'Notifications', 'Sign out',
+    'Shop', 'Wallet', 'Stories', 'Featured ads', 'Complete membership',
     'Complete your membership details to continue.',
     'Username must be 3 to 20 characters', 'Age must be at least 16',
     'Select your gender and marital status.', 'Choose at least one interest.',
+    'Country', 'Profession', 'Region / area', 'About you (up to 500 characters)',
+    'Interests (separate with commas)', 'Single', 'Married', 'Divorced', 'Widowed',
     'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
     '500 BetaCoins are granted after the first successful email verification',
+    'every three calendar months', 'cada tres meses naturales', 'tous les trois mois calendaires',
     'Your X-MOOD PLATFORM membership is complete', 'Discover members',
     'Watch ads', 'Rooms and communities',
     'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
@@ -299,6 +303,10 @@ test('main navigation and membership onboarding copy is localized in four langua
   ]) {
     assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
   }
+  assert.ok(!main.includes('90 يوماً'), 'stale 90-day Arabic reward copy must not return');
+  assert.ok(!main.includes('every 90 days'), 'stale 90-day English reward copy must not return');
+  assert.ok(!main.includes('cada 90 días'), 'stale 90-day Spanish reward copy must not return');
+  assert.ok(!main.includes('tous les 90 jours'), 'stale 90-day French reward copy must not return');
 });
 
 test('wallet labels, ledger types and signed BetaCoins amounts are localized', () => {
