@@ -512,7 +512,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('تعديل الملف الشخصي'),
+          title: Text(_profileText(ar: 'تعديل الملف الشخصي', en: 'Edit profile', es: 'Editar perfil', fr: 'Modifier le profil')),
           content: SizedBox(
             width: 440,
             child: Form(
@@ -521,19 +521,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _editField(fullName, 'الاسم الكامل', maxLength: 80),
-                    _editField(profession, 'المهنة', maxLength: 80),
-                    _editField(country, 'الدولة', maxLength: 80),
-                    _editField(region, 'المنطقة / المدينة', maxLength: 80),
+                    _editField(fullName, _profileText(ar: 'الاسم الكامل', en: 'Full name', es: 'Nombre completo', fr: 'Nom complet'), maxLength: 80),
+                    _editField(profession, _profileText(ar: 'المهنة', en: 'Profession', es: 'Profesión', fr: 'Profession'), maxLength: 80),
+                    _editField(country, _profileText(ar: 'الدولة', en: 'Country', es: 'País', fr: 'Pays'), maxLength: 80),
+                    _editField(region, _profileText(ar: 'المنطقة / المدينة', en: 'Region / city', es: 'Región / ciudad', fr: 'Région / ville'), maxLength: 80),
                     DropdownButtonFormField<String>(
                       initialValue: selectedGender,
-                      decoration: const InputDecoration(
-                        labelText: 'الجنس',
+                      decoration: InputDecoration(
+                        labelText: _profileText(ar: 'الجنس', en: 'Gender', es: 'Género', fr: 'Genre'),
                         border: OutlineInputBorder(),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'male', child: Text('ذكر')),
-                        DropdownMenuItem(value: 'female', child: Text('أنثى')),
+                      items: [
+                        DropdownMenuItem(value: 'male', child: Text(_profileText(ar: 'ذكر', en: 'Male', es: 'Hombre', fr: 'Homme'))),
+                        DropdownMenuItem(value: 'female', child: Text(_profileText(ar: 'أنثى', en: 'Female', es: 'Mujer', fr: 'Femme'))),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -544,15 +544,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: selectedMaritalStatus,
-                      decoration: const InputDecoration(
-                        labelText: 'الحالة الاجتماعية',
+                      decoration: InputDecoration(
+                        labelText: _profileText(ar: 'الحالة الاجتماعية', en: 'Marital status', es: 'Estado civil', fr: 'État civil'),
                         border: OutlineInputBorder(),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'single', child: Text('أعزب / عزباء')),
-                        DropdownMenuItem(value: 'married', child: Text('متزوج / متزوجة')),
-                        DropdownMenuItem(value: 'divorced', child: Text('مطلق / مطلقة')),
-                        DropdownMenuItem(value: 'widowed', child: Text('أرمل / أرملة')),
+                      items: [
+                        DropdownMenuItem(value: 'single', child: Text(_profileText(ar: 'أعزب / عزباء', en: 'Single', es: 'Soltero / soltera', fr: 'Célibataire'))),
+                        DropdownMenuItem(value: 'married', child: Text(_profileText(ar: 'متزوج / متزوجة', en: 'Married', es: 'Casado / casada', fr: 'Marié / mariée'))),
+                        DropdownMenuItem(value: 'divorced', child: Text(_profileText(ar: 'مطلق / مطلقة', en: 'Divorced', es: 'Divorciado / divorciada', fr: 'Divorcé / divorcée'))),
+                        DropdownMenuItem(value: 'widowed', child: Text(_profileText(ar: 'أرمل / أرملة', en: 'Widowed', es: 'Viudo / viuda', fr: 'Veuf / veuve'))),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -561,9 +561,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    _editField(bio, 'نبذة عنك', maxLength: 500, maxLines: 4),
-                    _editField(interests, 'الاهتمامات (اختياري، افصل بينها بفاصلة)', maxLength: 800, required: false),
-                    _editField(goals, 'الأهداف (اختياري): friendship, social_connection, romantic_dating, marriage', maxLength: 400, required: false),
+                    _editField(bio, _profileText(ar: 'نبذة عنك', en: 'About you', es: 'Sobre ti', fr: 'À propos de vous'), maxLength: 500, maxLines: 4, bioField: true),
+                    _editField(interests, _profileText(ar: 'الاهتمامات (اختياري، افصل بينها بفاصلة)', en: 'Interests (optional, separate with commas)', es: 'Intereses (opcional, separados por comas)', fr: 'Centres d’intérêt (facultatif, séparés par des virgules)'), maxLength: 800, required: false),
+                    _editField(goals, _profileText(ar: 'الأهداف (اختياري): friendship, social_connection, romantic_dating, marriage', en: 'Goals (optional): friendship, social connection, dating, marriage', es: 'Objetivos (opcional): amistad, conexión social, citas, matrimonio', fr: 'Objectifs (facultatif) : amitié, lien social, rencontres, mariage'), maxLength: 400, required: false),
                   ],
                 ),
               ),
@@ -572,7 +572,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('إلغاء'),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
             ),
             FilledButton(
               onPressed: () {
@@ -590,7 +590,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   });
                 }
               },
-              child: const Text('حفظ التعديلات'),
+              child: Text(_profileText(ar: 'حفظ التعديلات', en: 'Save changes', es: 'Guardar cambios', fr: 'Enregistrer les modifications')),
             ),
           ],
         ),
@@ -629,12 +629,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ تعديلات الملف الشخصي بنجاح.')),
+        SnackBar(content: Text(_profileText(ar: 'تم حفظ تعديلات الملف الشخصي بنجاح.', en: 'Profile changes saved successfully.', es: 'Los cambios del perfil se guardaron correctamente.', fr: 'Les modifications du profil ont été enregistrées.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر حفظ تعديلات الملف الشخصي.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر حفظ تعديلات الملف الشخصي.', en: 'Could not save profile changes.', es: 'No se pudieron guardar los cambios del perfil.', fr: 'Impossible d’enregistrer les modifications du profil.'))),
       );
     }
   }
@@ -645,6 +645,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     int maxLength = 120,
     int maxLines = 1,
     bool required = true,
+    bool bioField = false,
   }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: TextFormField(
@@ -655,8 +656,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       validator: (value) {
         final text = value?.trim() ?? '';
         if (text.isEmpty && !required) return null;
-        if (label == 'نبذة عنك') return text.length <= 500 ? null : 'الحد الأقصى 500 حرف.';
-        if (text.isEmpty) return 'هذا الحقل مطلوب.';
+        if (bioField) return text.length <= 500 ? null : _profileText(ar: 'الحد الأقصى 500 حرف.', en: 'Maximum 500 characters.', es: 'Máximo 500 caracteres.', fr: '500 caractères maximum.');
+        if (text.isEmpty) return _profileText(ar: 'هذا الحقل مطلوب.', en: 'This field is required.', es: 'Este campo es obligatorio.', fr: 'Ce champ est obligatoire.');
         return null;
       },
     ),
@@ -682,13 +683,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(slot == 'avatar'
-            ? 'تم اعتماد الصورة الشخصية الجديدة بعد اجتياز الفحص.'
-            : 'تم اعتماد صورة الغلاف الجديدة بعد اجتياز الفحص.')),
+            ? _profileText(ar: 'تم اعتماد الصورة الشخصية الجديدة بعد اجتياز الفحص.', en: 'The new profile photo was approved after review.', es: 'La nueva foto de perfil se aprobó tras la revisión.', fr: 'La nouvelle photo de profil a été approuvée après vérification.')
+            : _profileText(ar: 'تم اعتماد صورة الغلاف الجديدة بعد اجتياز الفحص.', en: 'The new cover photo was approved after review.', es: 'La nueva imagen de portada se aprobó tras la revisión.', fr: 'La nouvelle image de couverture a été approuvée après vérification.'))),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('لم يتم تغيير الصورة: $error')),
+        SnackBar(content: Text(_profileText(ar: 'لم يتم تغيير الصورة.', en: 'The image was not changed.', es: 'No se cambió la imagen.', fr: 'L’image n’a pas été modifiée.'))),
       );
     } finally {
       if (mounted) setState(() => _changingProfileMedia = false);
@@ -704,12 +705,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تمت إعادة الصورة إلى تصميم X-Mood-Platform الافتراضي.')),
+        SnackBar(content: Text(_profileText(ar: 'تمت إعادة الصورة إلى تصميم X-MOOD PLATFORM الافتراضي.', en: 'The image was reset to the default X-MOOD PLATFORM design.', es: 'La imagen se restableció al diseño predeterminado de X-MOOD PLATFORM.', fr: 'L’image a été réinitialisée au design par défaut de X-MOOD PLATFORM.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إعادة الصورة الافتراضية.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إعادة الصورة الافتراضية.', en: 'Could not restore the default image.', es: 'No se pudo restaurar la imagen predeterminada.', fr: 'Impossible de restaurer l’image par défaut.'))),
       );
     } finally {
       if (mounted) setState(() => _changingProfileMedia = false);
