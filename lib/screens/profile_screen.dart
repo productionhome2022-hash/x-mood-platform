@@ -859,7 +859,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء')),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler'))),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
               child: Text(_profileText(ar: 'متابعة طلب الهدية', en: 'Continue gift request', es: 'Continuar solicitud de regalo', fr: 'Continuer la demande de cadeau'))),
           ],
@@ -974,7 +974,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -1112,7 +1112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
+            child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -1181,7 +1181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           final data = snapshot.data!;
-          final name = (data['displayName'] as String?) ?? 'X-MOOD PLATFORM Member';
+          final name = (data['displayName'] as String?) ?? _profileText(ar: 'عضو X-MOOD PLATFORM', en: 'X-MOOD PLATFORM member', es: 'Miembro de X-MOOD PLATFORM', fr: 'Membre de X-MOOD PLATFORM');
           final vipActive = data['vipActive'] == true;
           final activeTitle = (data['activeTitle'] as String?)?.trim() ?? '';
           final activeFeatures = (data['activeFeatures'] as List<dynamic>? ?? const [])

@@ -243,3 +243,15 @@ test('profile main presentation, premium features and member actions are localiz
     assert.ok(profile.includes(copy), `profile presentation localization missing: ${copy}`);
   }
 });
+
+test('profile dialog cancel actions and fallback member name follow the selected locale', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  assert.ok(!profile.includes("const Text('إلغاء')"));
+  for (const copy of [
+    "en: 'Cancel'", "es: 'Cancelar'", "fr: 'Annuler'",
+    'X-MOOD PLATFORM member', 'Miembro de X-MOOD PLATFORM',
+    'Membre de X-MOOD PLATFORM',
+  ]) {
+    assert.ok(profile.includes(copy), `profile fallback localization missing: ${copy}`);
+  }
+});
