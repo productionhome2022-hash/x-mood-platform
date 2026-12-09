@@ -175,3 +175,15 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `fd26c2c1164c37e7b322981509fd3364a0035d59`. The brand contract test was updated in the preceding tranche commit and remained part of the tested head.
 - This is **tranche 1**, not completion of profile localization. Remaining visitor greeting, pinned sections, profile editing, social links, privacy/visibility, gifts and transfers, store features, profile gallery, report/safety actions, loading/error states and the final profile screen still require four-language copy review and RTL/LTR interaction/visual validation. The complete route-level localization and visual audit remains open.
 - No native builds, physical-device tests, PWA browser-installation tests, production deployment, Firebase live mutation, or 5,000-persona simulation were performed.
+
+
+## 14. 9 December 2026 — Profile action-flow localization tranche 2
+
+- Extended the existing profile localization helper to the visitor greeting editor, pinned-section selector, ghost-mode feedback, profile visibility feedback, social-link visibility controls and social-link management dialog.
+- The added copy is supplied in Arabic, English, Spanish and French. Existing server callable names, visibility values, pinned-section IDs, biometric eligibility checks and data submission behavior were preserved.
+- The social-link dialog continues to accept only the existing four provider fields and retains the current secure-link/biometric-verification requirement; this tranche changes user-facing copy only.
+- Source commit `f3e922db8e2544400a0f71046bf8cecfe2867aef` was superseded while its Flutter CI run `48288773614` was still in progress; it is recorded as cancelled, not as a failure or pass. The final source correction in `2f03bc4dcb92f90fe69c010b1243cee09df1b9d6` removed unused exception bindings from the new localized flows.
+- Exact-head Flutter CI run `48288840924` completed successfully on `2f03bc4dcb92f90fe69c010b1243cee09df1b9d6`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (`49 tests passed`); Web release build passed (`Built build/web`). CodeQL run `48288840255` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `1af678bc6afef5912dd9c7080237b1efde888109`.
+- This is **tranche 2**, not completion of profile localization. Remaining profile editing fields, gift and transfer flows, store feature descriptions, gallery, report/safety actions, profile metadata, loading/empty/error states and all remaining user-facing strings still require review in all four locales. RTL/LTR layout, responsive breakpoints and visual screenshot acceptance remain separate gates.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
