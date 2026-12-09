@@ -8,6 +8,7 @@ on:
       - "lib/**"
       - "test/**"
       - "assets/**"
+      - "tool/generate_native_app_icons.py"
       - "web/**"
       - "tool/pwa_install_contract.test.cjs"
       - "tool/web_dom_css_class_contract.test.cjs"
@@ -50,6 +51,22 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Generate Android and iOS launcher icons from the approved symbol
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 tool/generate_native_app_icons.py
+
+      - name: Commit generated native launcher icons
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          if ! git diff --quiet -- android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset
+            git commit -m "chore(branding): refresh native app icons from approved symbol"
+            git push origin HEAD:main
+          fi
 
       - name: Commit refreshed Flutter dependency lockfile
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
