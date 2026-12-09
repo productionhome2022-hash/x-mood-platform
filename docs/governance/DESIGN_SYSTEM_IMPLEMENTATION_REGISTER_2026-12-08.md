@@ -223,3 +223,15 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `8e19cf34d331b3fb2fe40c126bc1aea0671b70dd`.
 - This is **tranche 5**, not completion of profile localization. The main profile presentation still has unlocalized labels for media controls, active-feature names, coin-balance display, pinned biography/interests, analytics, gallery, safety/report, contact actions and profile disclosure text. These remain scheduled for the next tranche. Responsive visual and RTL/LTR acceptance are still separate gates.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 18. 9 December 2026 — Main profile presentation and member-action localization tranche 6
+
+- Localized the profile media controls, premium-feature category labels, biometric verification badge, hidden/visible BetaCoins balance labels, pinned biography/interests/gallery headings, profile analytics heading, greeting/pinning/edit/gallery actions, social-link labels and visibility tooltips, safety/report center, email and biometric verification actions, stories entry, ghost-mode and profile-visibility controls, gifting/transfer loading labels, report/block/message actions, profile disclosure and biometric-verification entry point.
+- Dynamic member-provided biography, interests, names, professions, country/region values, social-link URLs and server-supplied catalog item names remain data values and are not machine-translated. Fixed feature-category labels and fallback copy are localized.
+- The balance label now consistently identifies the internal currency as `BetaCoins` (Arabic display «بيتاكوينز»). The exact official name `X-MOOD PLATFORM` is retained in the stories and profile UI.
+- Source changes are in `ef666f1c24fbcf0933c94af0127c3a8e11d1e17c`; the subsequent test-only spelling correction is `601019e5269b94d489579dca9059a3ce6c31e4fd`.
+- Exact-head Flutter CI run `48291053112` completed successfully on `601019e5269b94d489579dca9059a3ce6c31e4fd`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48291054561` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `aad8ad1f95a035599509972aa648ebf15297f388`.
+- This is **tranche 6**, not completion of all profile UX. Remaining profile copy includes some gift-dialog cancel labels, loading/empty/error edge states, raw server/catalog labels where source localization metadata is absent, and the remaining route-level accessibility and responsive checks. Full RTL/LTR visual acceptance, Light/Dark/System screenshot comparison and photographic/cinematic identity verification remain separate gates.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
