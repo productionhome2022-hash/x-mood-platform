@@ -209,7 +209,7 @@ class MawddaAppDownloads extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _requestDeviceInstall(context),
               icon: const Icon(Icons.install_desktop),
-              label: Text(_tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar la plataforma en mi dispositivo', fr: 'Installer la plateforme sur mon appareil')), 
+              label: Text(_tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar X-MOOD PLATFORM en este dispositivo', fr: 'Installer la plateforme sur mon appareil')), 
             ),
             const SizedBox(height: 8),
             const SizedBox(height: 10),
