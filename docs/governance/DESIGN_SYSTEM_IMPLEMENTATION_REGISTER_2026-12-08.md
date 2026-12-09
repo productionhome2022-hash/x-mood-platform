@@ -246,3 +246,28 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `56852abcd289efbad28500ea2eca064736927977`.
 - The profile screen's static action and status copy is now substantially covered across the four supported locales, but this is not a declaration of full profile acceptance. Server-supplied item names and member-generated profile data remain source data; the separate `ProfileGalleryScreen` still needs localization and responsive layout validation. Visual screenshot acceptance, accessibility and RTL/LTR interaction checks remain open.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 20. 9 December 2026 — Profile gallery localization and responsive grid tranche 7
+
+- Localized the profile gallery title, secure-upload success/failure feedback, scanning/upload action labels, security/retention guidance, load error and retry state, empty state and expiry-date prefix in Arabic, English, Spanish and French.
+- Error feedback no longer exposes raw upload exception text to members; the upload/scanner flow and owner-only upload gate remain unchanged.
+- Replaced the fixed two-column grid with `SliverGridDelegateWithMaxCrossAxisExtent` (maximum cell extent 320 logical pixels), preserving the existing image aspect ratio and safe derivative URL usage while allowing more columns on wider screens.
+- Preserved the existing scanner-approved derivative-only display, private/quarantine original handling, `profile_album` upload purpose and seven-day gallery expiry statement. No media-retention backend policy or worker behavior was changed.
+- Exact-head Flutter CI run `48291973289` completed successfully on `f85d2e3815cac9b41e829528d269ac518cfdbfaf`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48291973853` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_gallery_screen.dart` at this tested head: `78f3b9dd13da5b38c10cd5791bd6494f8468ae36`.
+- This validates compilation and source contracts, not actual browser rendering at all breakpoints. Gallery screenshot review, keyboard/screen-reader behavior, RTL/LTR visual alignment and actual browser installation/runtime remain open.
+
+### Cinematic identity asset presence check
+
+The following exact paths were present in the repository tree at the reviewed head. The blob IDs and sizes are recorded as inventory evidence only; this does not claim a visual comparison against the approved source artwork or final photographic acceptance.
+
+| Asset path | Git blob SHA | Size |
+|---|---|---:|
+| `assets/landing_cinematic_hero.webp` | `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15` | 346,196 bytes |
+| `assets/file_000000006c9c8210a6de5d8d15df75c3.png` | `0dde9d0b4ac663b7e31853804b0d3573333dff94` | 2,719,045 bytes |
+| `assets/Xmodule platform logo web.webp` | `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33` | 8,460 bytes |
+| `assets/Xmodule platform symbol web.webp` | `9f92699df158556b8b7480d4839bccede735d867` | 5,708 bytes |
+
+- Both required WebP logo assets exist at their actual paths. Their presence and blob identities are verified; pixel-level equivalence to the approved logo artwork remains a separate visual review.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
