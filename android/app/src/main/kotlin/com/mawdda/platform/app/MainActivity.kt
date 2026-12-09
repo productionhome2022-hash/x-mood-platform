@@ -1,4 +1,4 @@
-package com.X-MOOD PLATFORM.platform.app
+package com.mawdda.platform.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
