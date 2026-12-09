@@ -47,7 +47,7 @@ test("native launcher icon catalogs reference files that exist", () => {
   }
 });
 
-test("PWA icons resolve to the approved logo asset and use the canonical app name", () => {
+test("all generated native and PWA icons derive from the complete approved logo", () => {
   const manifest = JSON.parse(read("web/manifest.json"));
   assert.equal(manifest.name, "X-MOOD PLATFORM");
   assert.equal(manifest.short_name, "X-MOOD PLATFORM");
@@ -67,13 +67,17 @@ test("PWA icons resolve to the approved logo asset and use the canonical app nam
   const maskablePwaIcon = fs.readFileSync(path.join(root, "web/icons/x-mood-512-maskable.png"));
   assert.notDeepEqual(maskablePwaIcon, standardPwaIcon, "Maskable PWA icon must use its own safe-zone composition");
   assert.ok(exists("web/icons/apple-touch-icon.png"));
+  const generator = read("tool/generate_native_app_icons.py");
+  assert.ok(generator.includes('SOURCE = ROOT / "assets" / "Xmodule platform logo web.webp"'));
+  assert.ok(generator.includes("complete supplied logo"));
+  assert.ok(!generator.includes('SOURCE = ROOT / "assets" / "Xmodule platform symbol web.webp"'));
   assert.ok(exists("assets/Xmodule platform logo web.webp"));
   assert.ok(exists("assets/Xmodule platform symbol web.webp"));
 });
 
 test("iOS distribution remains informational and web fallback accepts HTTPS only", () => {
   const downloads = read("lib/widgets/x_mood_app_downloads.dart");
-  assert.ok(downloads.includes("تطبيق iOS الأصلي غير متاح للتنزيل حالياً"));
+  assert.ok(downloads.includes("تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين."));
   assert.ok(downloads.includes("x_mood_WEB_APP_URL"));
   assert.ok(downloads.includes("candidate.scheme.toLowerCase() != 'https'"));
 });
