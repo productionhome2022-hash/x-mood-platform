@@ -1,12 +1,10 @@
 import { createHash } from "node:crypto";
+import { addCalendarMonthsUtc, isCalendarMonthCycleDue } from "./verification-calendar";
 import {
-  EMAIL_VERIFICATION_CYCLE_DAYS as POLICY_EMAIL_VERIFICATION_CYCLE_DAYS,
-  EMAIL_VERIFICATION_CYCLE_MS as POLICY_EMAIL_VERIFICATION_CYCLE_MS,
-  EMAIL_VERIFICATION_REWARD_COINS as POLICY_EMAIL_VERIFICATION_REWARD_COINS,
+  EMAIL_VERIFICATION_CYCLE_MONTHS,
+  EMAIL_VERIFICATION_REWARD_COINS,
 } from "./verification-reward-policy";
-export const EMAIL_VERIFICATION_CYCLE_DAYS = POLICY_EMAIL_VERIFICATION_CYCLE_DAYS;
-export const EMAIL_VERIFICATION_CYCLE_MS = POLICY_EMAIL_VERIFICATION_CYCLE_MS;
-export const EMAIL_VERIFICATION_REWARD_COINS = POLICY_EMAIL_VERIFICATION_REWARD_COINS;
+export const EMAIL_VERIFICATION_REWARD_COINS = EMAIL_VERIFICATION_REWARD_COINS;
 
 export type EmailVerificationCycleStatus = "pending" | "rewarded" | "expired" | "revoked";
 
@@ -29,7 +27,7 @@ export function createEmailVerificationCycle(input: {
 }): EmailVerificationCycle {
   const uid = input.uid.trim();
   const email = input.email.trim().toLowerCase();
-  if (!uid || uid.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!uid || uid.length > 128 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
     throw new Error("INVALID_MEMBER_OR_EMAIL");
   }
   if (!Number.isSafeInteger(input.sequence) || input.sequence < 1 ||
@@ -42,7 +40,7 @@ export function createEmailVerificationCycle(input: {
   return {
     cycleId, uid, email, sequence: input.sequence, status: "pending",
     startedAtMs: input.serverNowMs,
-    expiresAtMs: input.serverNowMs + EMAIL_VERIFICATION_CYCLE_MS,
+    expiresAtMs: addCalendarMonthsUtc(input.serverNowMs, EMAIL_VERIFICATION_CYCLE_MONTHS),
   };
 }
 
@@ -51,7 +49,7 @@ export function isEmailVerificationCycleDue(lastVerifiedAtMs: number, serverNowM
       !Number.isSafeInteger(serverNowMs) || serverNowMs < 0) {
     throw new Error("INVALID_VERIFICATION_CLOCK");
   }
-  return serverNowMs >= lastVerifiedAtMs + EMAIL_VERIFICATION_CYCLE_MS;
+  return isCalendarMonthCycleDue(lastVerifiedAtMs, serverNowMs, EMAIL_VERIFICATION_CYCLE_MONTHS);
 }
 
 /** Confirmation requires the same normalized address and a live, unused cycle. */
