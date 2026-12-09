@@ -150,3 +150,19 @@ test('profile block, email renewal and custom-title flows have four-language cop
     assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
   }
 });
+
+test('profile visitor greeting, pinned sections, privacy and social-link flows are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Visitor greeting', 'A short message shown to visitors of your profile',
+    'Choose pinned section', 'My interests', 'Your pinned profile section was updated.',
+    'Ghost mode is now off.', 'Your profile is now private.',
+    'Social links on my profile', 'Only official, secure links are accepted.',
+    'Save links', 'Social links were updated securely.',
+    'Mensaje de bienvenida para visitantes', 'Elegir sección fijada',
+    'El modo invisible está desactivado.', 'Tu perfil ahora es privado.',
+    'Liens sociaux sur mon profil', 'Seuls les liens officiels et sécurisés sont acceptés.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
+  }
+});

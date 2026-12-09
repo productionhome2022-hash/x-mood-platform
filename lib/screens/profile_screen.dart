@@ -211,7 +211,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
           ),
           FilledButton(
             onPressed: () {
@@ -256,25 +256,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final greeting = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('رسالة ترحيب الزوار'),
+        title: Text(_profileText(ar: 'رسالة ترحيب الزوار', en: 'Visitor greeting', es: 'Mensaje de bienvenida para visitantes', fr: 'Message de bienvenue des visiteurs')),
         content: TextField(
           controller: controller,
           minLines: 2,
           maxLines: 4,
           maxLength: 160,
-          decoration: const InputDecoration(
-            labelText: 'رسالة قصيرة تظهر لزوار ملفك',
+          decoration: InputDecoration(
+            labelText: _profileText(ar: 'رسالة قصيرة تظهر لزوار ملفك', en: 'A short message shown to visitors of your profile', es: 'Un mensaje breve que se muestra a quienes visitan tu perfil', fr: 'Un court message affiché aux visiteurs de votre profil'),
             border: OutlineInputBorder(),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler'))),
           FilledButton(
             onPressed: () {
               final value = controller.text.trim();
               if (value.length >= 3) Navigator.pop(dialogContext, value);
             },
-            child: const Text('حفظ'),
+            child: Text(_profileText(ar: 'حفظ', en: 'Save', es: 'Guardar', fr: 'Enregistrer')),
           ),
         ],
       ),
@@ -288,12 +288,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث رسالة ترحيب الزوار.')),
+        SnackBar(content: Text(_profileText(ar: 'تم تحديث رسالة ترحيب الزوار.', en: 'Visitor greeting updated.', es: 'Se actualizó el mensaje de bienvenida.', fr: 'Le message de bienvenue a été mis à jour.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر حفظ رسالة الترحيب.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر حفظ رسالة الترحيب.', en: 'Could not save the greeting.', es: 'No se pudo guardar el mensaje de bienvenida.', fr: 'Impossible d’enregistrer le message de bienvenue.'))),
       );
     }
   }
@@ -302,20 +302,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final section = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('اختر القسم المثبت'),
+        title: Text(_profileText(ar: 'اختر القسم المثبت', en: 'Choose pinned section', es: 'Elegir sección fijada', fr: 'Choisir la section épinglée')),
         children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(dialogContext, 'bio'),
-            child: const Text('نبذة عني'),
+            child: Text(_profileText(ar: 'نبذة عني', en: 'About me', es: 'Sobre mí', fr: 'À propos de moi')),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(dialogContext, 'interests'),
-            child: const Text('اهتماماتي'),
+            child: Text(_profileText(ar: 'اهتماماتي', en: 'My interests', es: 'Mis intereses', fr: 'Mes centres d’intérêt')),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(dialogContext, 'gallery'),
-            child: const Text('معرض الصور'),
+            child: Text(_profileText(ar: 'معرض الصور', en: 'Photo gallery', es: 'Galería de fotos', fr: 'Galerie photos')),
           ),
         ],
       ),
@@ -328,12 +328,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث القسم المثبت في ملفك.')),
+        SnackBar(content: Text(_profileText(ar: 'تم تحديث القسم المثبت في ملفك.', en: 'Your pinned profile section was updated.', es: 'Se actualizó la sección fijada de tu perfil.', fr: 'La section épinglée de votre profil a été mise à jour.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تثبيت القسم.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تثبيت القسم.', en: 'Could not pin the section.', es: 'No se pudo fijar la sección.', fr: 'Impossible d’épingler la section.'))),
       );
     }
   }
@@ -349,13 +349,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(data['enabled'] == true
-            ? 'تم تفعيل وضع التخفي حتى انتهاء استحقاقه.'
-            : 'تم إيقاف وضع التخفي.')),
+            ? _profileText(ar: 'تم تفعيل وضع التخفي حتى انتهاء استحقاقه.', en: 'Ghost mode is active until the entitlement expires.', es: 'El modo invisible está activo hasta que caduque el beneficio.', fr: 'Le mode furtif est actif jusqu’à l’expiration de votre avantage.')
+            : _profileText(ar: 'تم إيقاف وضع التخفي.', en: 'Ghost mode is now off.', es: 'El modo invisible está desactivado.', fr: 'Le mode furtif est désactivé.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث وضع التخفي.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث وضع التخفي.', en: 'Could not update ghost mode.', es: 'No se pudo actualizar el modo invisible.', fr: 'Impossible de mettre à jour le mode furtif.'))),
       );
     }
   }
@@ -368,13 +368,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(visibility == 'public'
-            ? 'أصبح ملفك متاحاً للأعضاء وفق المعلومات العامة المعتمدة.'
-            : 'تم جعل ملفك خاصاً.')),
+            ? _profileText(ar: 'أصبح ملفك متاحاً للأعضاء وفق المعلومات العامة المعتمدة.', en: 'Your profile is now available to members with approved public information only.', es: 'Tu perfil ya está disponible para los miembros únicamente con la información pública autorizada.', fr: 'Votre profil est désormais accessible aux membres avec les seules informations publiques autorisées.')
+            : _profileText(ar: 'تم جعل ملفك خاصاً.', en: 'Your profile is now private.', es: 'Tu perfil ahora es privado.', fr: 'Votre profil est maintenant privé.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث إعداد الخصوصية.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث إعداد الخصوصية.', en: 'Could not update the privacy setting.', es: 'No se pudo actualizar la configuración de privacidad.', fr: 'Impossible de mettre à jour le paramètre de confidentialité.'))),
       );
     }
   }
@@ -388,12 +388,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(hidden ? 'تم إخفاء الرابط من ملفك.' : 'تم إظهار الرابط في ملفك.')),
+        SnackBar(content: Text(hidden ? _profileText(ar: 'تم إخفاء الرابط من ملفك.', en: 'The link is hidden on your profile.', es: 'El enlace está oculto en tu perfil.', fr: 'Le lien est masqué sur votre profil.') : _profileText(ar: 'تم إظهار الرابط في ملفك.', en: 'The link is visible on your profile.', es: 'El enlace está visible en tu perfil.', fr: 'Le lien est visible sur votre profil.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث خصوصية الرابط.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث خصوصية الرابط.', en: 'Could not update link visibility.', es: 'No se pudo actualizar la visibilidad del enlace.', fr: 'Impossible de mettre à jour la visibilité du lien.'))),
       );
     }
   }
@@ -411,15 +411,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final values = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('روابط التواصل في ملفي'),
+        title: Text(_profileText(ar: 'روابط التواصل في ملفي', en: 'Social links on my profile', es: 'Enlaces sociales en mi perfil', fr: 'Liens sociaux sur mon profil')),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'تُقبل الروابط الرسمية الآمنة فقط. يتطلب نشر الروابط توثيقاً بيومترياً نشطاً، ويمكنك حذفها في أي وقت.',
+                Text(
+                  _profileText(ar: 'تُقبل الروابط الرسمية الآمنة فقط. يتطلب نشر الروابط توثيقاً بيومترياً نشطاً، ويمكنك حذفها في أي وقت.', en: 'Only official, secure links are accepted. Publishing links requires active biometric verification; you can remove them at any time.', es: 'Solo se aceptan enlaces oficiales y seguros. Para publicarlos se requiere verificación biométrica activa; puedes eliminarlos cuando quieras.', fr: 'Seuls les liens officiels et sécurisés sont acceptés. Leur publication nécessite une vérification biométrique active ; vous pouvez les supprimer à tout moment.'),
                 ),
                 const SizedBox(height: 12),
                 for (final entry in controllers.entries)
@@ -456,7 +456,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     entry.key: entry.value.text.trim(),
               },
             ),
-            child: const Text('حفظ الروابط'),
+            child: Text(_profileText(ar: 'حفظ الروابط', en: 'Save links', es: 'Guardar enlaces', fr: 'Enregistrer les liens')),
           ),
         ],
       ),
@@ -472,17 +472,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث روابط التواصل بأمان.')),
+        SnackBar(content: Text(_profileText(ar: 'تم تحديث روابط التواصل بأمان.', en: 'Social links were updated securely.', es: 'Los enlaces sociales se actualizaron de forma segura.', fr: 'Les liens sociaux ont été mis à jour en toute sécurité.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث روابط التواصل.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث روابط التواصل.', en: 'Could not update social links.', es: 'No se pudieron actualizar los enlaces sociales.', fr: 'Impossible de mettre à jour les liens sociaux.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حدث خطأ غير متوقع أثناء حفظ الروابط.')),
+        SnackBar(content: Text(_profileText(ar: 'حدث خطأ غير متوقع أثناء حفظ الروابط.', en: 'An unexpected error occurred while saving the links.', es: 'Se produjo un error inesperado al guardar los enlaces.', fr: 'Une erreur inattendue s’est produite lors de l’enregistrement des liens.'))),
       );
     }
   }
