@@ -24,21 +24,19 @@ def load_symbol() -> Image.Image:
     if not SOURCE.is_file():
         raise SystemExit(f"Approved brand symbol is missing: {SOURCE}")
     source = Image.open(SOURCE).convert("RGBA")
-    alpha = source.getchannel("A")
-    if alpha.getextrema() == (255, 255):
-        # The approved derivative is supplied on a near-black matte. Convert
-        # that matte to transparency so the generated square icon has no
-        # visible rectangular inset against the brand background.
-        pixels = source.load()
-        for y in range(source.height):
-            for x in range(source.width):
-                red, green, blue, opacity = pixels[x, y]
-                level = max(red, green, blue)
-                if level <= 8:
-                    opacity = 0
-                elif level < 36:
-                    opacity = round((level - 8) * 255 / 28)
-                pixels[x, y] = (red, green, blue, opacity)
+    # Remove the source matte even when the WebP already has a partially
+    # transparent alpha channel. The source's near-black background otherwise
+    # appears as a rectangular inset on the square launcher canvas.
+    pixels = source.load()
+    for y in range(source.height):
+        for x in range(source.width):
+            red, green, blue, opacity = pixels[x, y]
+            level = max(red, green, blue)
+            if level <= 32:
+                opacity = 0
+            elif level < 72:
+                opacity = round(opacity * (level - 32) / 40)
+            pixels[x, y] = (red, green, blue, opacity)
     bbox = source.getchannel("A").getbbox()
     if bbox:
         source = source.crop(bbox)
