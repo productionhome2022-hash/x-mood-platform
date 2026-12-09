@@ -43,7 +43,7 @@ The two README files remain repository-specific in their descriptions of reposit
 ## 3. Constitution parity and asset evidence
 
 - Constitution Git Blob SHA in both repositories: `6659049ed47de94d13160b7de2d0d16ad4265861`.
-- Constitution content length in both repositories at publication: 44,7xx characters (final content is byte-identical in both repositories).
+- Constitution content length in both repositories at publication: 44,655 characters (final content is byte-identical in both repositories).
 - Byte-for-byte parity: verified by the matching content blob SHA.
 - The former trailing addendum heading is absent from the current constitution.
 - The four logo/symbol/hero assets and their Git Blob SHAs are stated in Article 14 and were previously verified identical across both `main` branches.
