@@ -62,6 +62,7 @@ test("PWA icons resolve to the approved logo asset and use the canonical app nam
   }
   assert.ok(exists("web/icons/x-mood-192.png"));
   assert.ok(exists("web/icons/x-mood-512.png"));
+  assert.ok(exists("web/icons/x-mood-512-maskable.png"));
   assert.ok(exists("web/icons/apple-touch-icon.png"));
   assert.ok(exists("assets/Xmodule platform logo web.webp"));
   assert.ok(exists("assets/Xmodule platform symbol web.webp"));
