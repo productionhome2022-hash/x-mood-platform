@@ -106,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _targetBlockedByMe = nextBlocked);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(nextBlocked ? _profileText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _profileText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.')))),
+        SnackBar(content: Text(nextBlocked ? _profileText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _profileText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
@@ -165,7 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         await user.sendEmailVerification();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(_profileText(ar: 'أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا لإكمال التحقق واستلام مكافأة 500 BetaCoins المستحقة.', en: 'We sent a new verification link to your email. Open it, then return here to complete verification and receive the 500 BetaCoins reward if eligible.', es: 'Hemos enviado un nuevo enlace de verificación a tu correo. Ábrelo y vuelve aquí para completar la verificación y recibir la recompensa de 500 BetaCoins si cumples los requisitos.', fr: 'Nous avons envoyé un nouveau lien de vérification à votre adresse e-mail. Ouvrez-le, puis revenez ici pour terminer la vérification et recevoir la récompense de 500 BetaCoins si vous y avez droit.')),
             duration: Duration(seconds: 8),
           ),
@@ -202,7 +202,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           controller: controller,
           autofocus: true,
           maxLength: 40,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: _profileText(ar: 'اللقب الذي سيظهر في ملفك', en: 'Title displayed on your profile', es: 'Título que se mostrará en tu perfil', fr: 'Titre affiché sur votre profil'),
             helperText: _profileText(ar: 'من حرفين إلى 40 حرفاً', en: 'Between 2 and 40 characters', es: 'Entre 2 y 40 caracteres', fr: 'Entre 2 et 40 caractères'),
             border: OutlineInputBorder(),
