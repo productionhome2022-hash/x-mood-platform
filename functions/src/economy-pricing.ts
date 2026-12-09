@@ -5,36 +5,11 @@ export const OFFICIAL_ECONOMY_CURRENCIES = [
 ] as const;
 
 export const CURRENCY_MINOR_UNIT_EXPONENTS: Readonly<Record<string, number>> = {
-  AED: 2,
-  AUD: 2,
-  BHD: 3,
-  CAD: 2,
-  CHF: 2,
-  DZD: 2,
-  EGP: 2,
-  EUR: 2,
-  GBP: 2,
-  IQD: 3,
-  JOD: 3,
-  JPY: 0,
-  KRW: 0,
-  KWD: 3,
-  LBP: 2,
-  LYD: 3,
-  MAD: 2,
-  NZD: 2,
-  OMR: 3,
-  QAR: 2,
-  SAR: 2,
-  SDG: 2,
-  SYP: 2,
-  TND: 3,
-  TRY: 2,
-  USD: 2,
-  VND: 0,
+  AED: 2, AUD: 2, BHD: 3, CAD: 2, CHF: 2, DZD: 2, EGP: 2, EUR: 2,
+  GBP: 2, IQD: 3, JOD: 3, JPY: 0, KRW: 0, KWD: 3, LBP: 2, LYD: 3,
+  MAD: 2, NZD: 2, OMR: 3, QAR: 2, SAR: 2, SDG: 2, SYP: 2, TND: 3,
+  TRY: 2, USD: 2, VND: 0,
 };
-
-
 
 export function currencyExponentForCode(value: unknown): number | null {
   if (typeof value !== "string" || !/^[A-Z]{3}$/.test(value)) return null;
@@ -109,7 +84,6 @@ export function validateAdPrices(value: unknown): AdPrice[] {
   });
 }
 
-
 export type BilateralCallTariffs = {
   audioTotalCoinsPerMinute: number | null;
   videoTotalCoinsPerMinute: number | null;
@@ -143,20 +117,19 @@ export function validateBilateralCallTariffs(value: unknown): BilateralCallTarif
   };
 }
 
-
 import {
-  EMAIL_VERIFICATION_CYCLE_DAYS,
+  EMAIL_VERIFICATION_CYCLE_MONTHS,
   EMAIL_VERIFICATION_REWARD_COINS,
 } from "./verification-reward-policy";
 
 export type EmailVerificationRewardPolicy = {
   enabled: boolean;
   rewardCoins: number;
-  cycleDays: number;
+  cycleMonths: number;
 };
 
 export function defaultEmailVerificationRewardPolicy(): EmailVerificationRewardPolicy {
-  return { enabled: true, rewardCoins: EMAIL_VERIFICATION_REWARD_COINS, cycleDays: EMAIL_VERIFICATION_CYCLE_DAYS };
+  return { enabled: true, rewardCoins: EMAIL_VERIFICATION_REWARD_COINS, cycleMonths: EMAIL_VERIFICATION_CYCLE_MONTHS };
 }
 
 export function validateEmailVerificationRewardPolicy(value: unknown): EmailVerificationRewardPolicy {
@@ -164,18 +137,18 @@ export function validateEmailVerificationRewardPolicy(value: unknown): EmailVeri
     throw new Error("INVALID_EMAIL_VERIFICATION_REWARD_POLICY");
   }
   const data = value as Record<string, unknown>;
-  if (Object.keys(data).some((key) => !["enabled", "rewardCoins", "cycleDays"].includes(key)) ||
+  if (Object.keys(data).some((key) => !["enabled", "rewardCoins", "cycleMonths"].includes(key)) ||
       typeof data.enabled !== "boolean" ||
       !Number.isSafeInteger(data.rewardCoins) || (data.rewardCoins as number) < 0 ||
       (data.rewardCoins as number) > 1000000 ||
-      !Number.isSafeInteger(data.cycleDays) || (data.cycleDays as number) < 1 ||
-      (data.cycleDays as number) > 3650 ||
+      !Number.isSafeInteger(data.cycleMonths) || (data.cycleMonths as number) < 1 ||
+      (data.cycleMonths as number) > 120 ||
       (data.enabled && (data.rewardCoins as number) < 1)) {
     throw new Error("INVALID_EMAIL_VERIFICATION_REWARD_POLICY");
   }
   return {
     enabled: data.enabled,
     rewardCoins: data.rewardCoins as number,
-    cycleDays: data.cycleDays as number,
+    cycleMonths: data.cycleMonths as number,
   };
 }
