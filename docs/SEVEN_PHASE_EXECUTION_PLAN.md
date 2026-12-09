@@ -169,7 +169,7 @@ Simulation Lab 48 . : Super Owner Android/Web/iOS/ .
 - Emulator Firebase/Google Cloud .
 - Google Cloud : IAM least privilege Cloud Run scanner Secret Manager logging/monitoring backup/restore Firebase. .
 
-** :** 48 . / / Firebase/Google Cloud IAM/Storage/Cloud Run Billing/Blaze / . iOS `com.X-MOOD PLATFORM.platform.app` . iOS .
+** :** 48 . / / Firebase/Google Cloud IAM/Storage/Cloud Run Billing/Blaze / . iOS `com.mawdda.platform.app` . iOS .
 
 ### 5. 48
 - UI .
@@ -202,7 +202,7 @@ Super Owner . :
 - non-production Auth/App Check/IAM/Firestore/Storage/Cloud Run/Secrets/Monitoring/Backup/Restore .
 - main / .
 
-** :** main Firebase/Google Cloud Billing/Blaze iOS `com.X-MOOD PLATFORM.platform.app` Super Owner . .
+** :** main Firebase/Google Cloud Billing/Blaze iOS `com.mawdda.platform.app` Super Owner . .
 
 - 48 : 5000 .
 - . commit SHA CI .
