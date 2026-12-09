@@ -234,7 +234,7 @@ test('profile main presentation, premium features and member actions are localiz
     'Pinned interests', 'Pinned photo gallery', 'Profile visits in the last 7 days',
     'Safety and reports center', 'Manage social links', 'View X-MOOD PLATFORM stories',
     'Ghost mode', 'Make my profile available to members',
-    'Transfering...', 'Gift BetaCoins', 'Gift a store feature',
+    'Transferring...', 'Gift BetaCoins', 'Gift a store feature',
     'Report this member', 'Unblock member', 'Block member', 'Message member',
     'Only information the member has chosen to share is shown here.',
     'Cambiar portada', 'Cambiar foto de perfil', 'Centro de seguridad e informes',
