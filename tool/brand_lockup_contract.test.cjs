@@ -206,3 +206,21 @@ test('profile BetaCoins package and store gifting flows are localized', () => {
   assert.ok(profile.includes('createCoinPurchaseRequest'));
   assert.ok(profile.includes('giftStoreEntitlement'));
 });
+
+test('profile transfer, sign-out and unavailable-profile states are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Review transfer and commission', 'Amount to be deducted',
+    'Platform commission (', 'Net amount the member will receive',
+    'Confirm transfer', 'Transfer complete:', 'Transaction ID:',
+    'Could not complete the transfer. Try again.',
+    'Sign out', 'Do you want to sign out of X-MOOD PLATFORM?',
+    'Profile | X-MOOD PLATFORM', 'Could not display this profile.',
+    'Cerrar sesión', 'Revisar transferencia y comisión',
+    'Confirmer le transfert', 'Vérifiez votre connexion et réessayez.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile transfer localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('expectedCommissionBps: quote.commissionBps'));
+  assert.ok(profile.includes('_coinService.transferCoins('));
+});

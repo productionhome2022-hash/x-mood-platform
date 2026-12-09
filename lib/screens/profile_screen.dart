@@ -1027,28 +1027,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('مراجعة التحويل والعمولة'),
+          title: Text(_profileText(ar: 'مراجعة التحويل والعمولة', en: 'Review transfer and commission', es: 'Revisar transferencia y comisión', fr: 'Vérifier le transfert et la commission')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _summaryRow('المبلغ الذي سيُخصم منك', '${quote.grossAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à déduire'), '${quote.grossAmount} ${_profileText(ar: 'بيتاكوينز', en: 'BetaCoins', es: 'BetaCoins', fr: 'BetaCoins')}'),
               _summaryRow(
-                'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)',
-                '${quote.commissionAmount} بيتا بيتا كوينز',
+                _profileText(ar: 'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)', en: 'Platform commission (${quote.commissionPercent.toStringAsFixed(2)}%)', es: 'Comisión de la plataforma (${quote.commissionPercent.toStringAsFixed(2)}%)', fr: 'Commission de la plateforme (${quote.commissionPercent.toStringAsFixed(2)}%)'),
+                '${quote.commissionAmount} ${_profileText(ar: 'بيتاكوينز', en: 'BetaCoins', es: 'BetaCoins', fr: 'BetaCoins')}',
               ),
               const Divider(),
-              _summaryRow('الصافي الذي سيصل للعضو', '${quote.netAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que recevra le membre'), '${quote.netAmount} ${_profileText(ar: 'بيتاكوينز', en: 'BetaCoins', es: 'BetaCoins', fr: 'BetaCoins')}'),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('تأكيد التحويل'),
+              child: Text(_profileText(ar: 'تأكيد التحويل', en: 'Confirm transfer', es: 'Confirmar transferencia', fr: 'Confirmer le transfert')),
             ),
           ],
         ),
@@ -1072,19 +1072,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'تم التحويل: وصل ${receipt.netAmount} بيتا بيتا كوينز، وعمولة المنصة ${receipt.commissionAmount} بيتا بيتا كوينز. رقم العملية: ${receipt.transferId}',
+            _profileText(ar: 'تم التحويل: وصل ${receipt.netAmount} بيتاكوينز، وعمولة المنصة ${receipt.commissionAmount} بيتاكوينز. رقم العملية: ${receipt.transferId}', en: 'Transfer complete: ${receipt.netAmount} BetaCoins reached the recipient; platform commission: ${receipt.commissionAmount} BetaCoins. Transaction ID: ${receipt.transferId}', es: 'Transferencia completada: el destinatario recibió ${receipt.netAmount} BetaCoins; comisión de la plataforma: ${receipt.commissionAmount} BetaCoins. ID de transacción: ${receipt.transferId}', fr: 'Transfert effectué : le destinataire a reçu ${receipt.netAmount} BetaCoins ; commission de la plateforme : ${receipt.commissionAmount} BetaCoins. ID de transaction : ${receipt.transferId}'),
           ),
         ),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إتمام التحويل. حاول مرة أخرى.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إتمام التحويل. حاول مرة أخرى.', en: 'Could not complete the transfer. Try again.', es: 'No se pudo completar la transferencia. Inténtalo de nuevo.', fr: 'Impossible d’effectuer le transfert. Réessayez.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حدث خطأ أثناء التحويل. لم نعرض نجاحاً غير مؤكد.')),
+        SnackBar(content: Text(_profileText(ar: 'حدث خطأ أثناء التحويل. لم نعرض نجاحاً غير مؤكد.', en: 'An error occurred during the transfer. No unverified success was shown.', es: 'Se produjo un error durante la transferencia. No se mostró ningún éxito sin verificar.', fr: 'Une erreur s’est produite pendant le transfert. Aucun succès non vérifié n’a été affiché.'))),
       );
     } finally {
       if (mounted) setState(() => _isTransferringCoins = false);
@@ -1107,8 +1107,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تسجيل الخروج'),
-        content: const Text('هل تريد إنهاء جلسة الدخول والخروج من X-Mood-Platform؟'),
+        title: Text(_profileText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
+        content: Text(_profileText(ar: 'هل تريد إنهاء جلسة الدخول والخروج من X-MOOD PLATFORM؟', en: 'Do you want to sign out of X-MOOD PLATFORM?', es: '¿Quieres cerrar la sesión de X-MOOD PLATFORM?', fr: 'Voulez-vous vous déconnecter de X-MOOD PLATFORM ?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1117,7 +1117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             icon: const Icon(Icons.logout),
-            label: const Text('تسجيل الخروج'),
+            label: Text(_profileText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
           ),
         ],
       ),
@@ -1129,7 +1129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تسجيل الخروج. تحقق من الاتصال ثم حاول مجدداً.', en: 'Could not sign out. Check your connection and try again.', es: 'No se pudo cerrar la sesión. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de se déconnecter. Vérifiez votre connexion et réessayez.'))),
       );
     }
   }
@@ -1139,12 +1139,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isMyProfile = widget.currentUserId == widget.profileUserId;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الملف الشخصي | X-Mood-Platform'),
+        title: Text(_profileText(ar: 'الملف الشخصي | X-MOOD PLATFORM', en: 'Profile | X-MOOD PLATFORM', es: 'Perfil | X-MOOD PLATFORM', fr: 'Profil | X-MOOD PLATFORM')),
         backgroundColor: Colors.black87,
         actions: [
           if (isMyProfile)
             IconButton(
-              tooltip: 'تسجيل الخروج',
+              tooltip: _profileText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
               onPressed: _signOut,
               icon: const Icon(Icons.logout),
             ),
@@ -1165,14 +1165,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     const Icon(Icons.lock_outline, size: 48),
                     const SizedBox(height: 12),
-                    const Text(
-                      'تعذر عرض الملف. قد يكون خاصاً أو غير متاح حالياً.',
+                    Text(
+                      _profileText(ar: 'تعذر عرض الملف. قد يكون خاصاً أو غير متاح حالياً.', en: 'Could not display this profile. It may be private or temporarily unavailable.', es: 'No se pudo mostrar este perfil. Puede ser privado o no estar disponible temporalmente.', fr: 'Impossible d’afficher ce profil. Il est peut-être privé ou temporairement indisponible.'),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: () => setState(() {}),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(_profileText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                     ),
                   ],
                 ),
@@ -1181,7 +1181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           final data = snapshot.data!;
-          final name = (data['displayName'] as String?) ?? 'X-Mood-Platform Member';
+          final name = (data['displayName'] as String?) ?? 'X-MOOD PLATFORM Member';
           final vipActive = data['vipActive'] == true;
           final activeTitle = (data['activeTitle'] as String?)?.trim() ?? '';
           final activeFeatures = (data['activeFeatures'] as List<dynamic>? ?? const [])
