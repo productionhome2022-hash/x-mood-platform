@@ -149,3 +149,15 @@ The light and dark/system scene paths in the login implementation match the appr
 - Web release build: success.
 - Earlier runs `48282327618` and `48284370611` exposed, respectively, the stale iOS test expectation and the outdated source-location assertion in the brand contract. Both were superseded by the exact-head successful run above; neither failure is concealed.
 - This workflow run contained the validation job and Web build only. It does not establish Android/iOS native build acceptance, browser installation/runtime acceptance, physical-device acceptance, native signing, production deployment, Firebase live changes or 5,000-persona simulation. Those gates remain separate.
+
+
+## 12. 9 December 2026 — Localized Firebase bootstrap and canonical logo fallback
+
+- Localized the Firebase bootstrap loading message, initialization failure explanation, recovery guidance and retry action through `AppLanguageService.tr` for Arabic, English, Spanish and French. The selected locale is used at render time; the Arabic source remains intact.
+- Localized the canonical logo lockup's asset-load fallback in all four supported languages. The approved logo asset path and the exact official name `X-MOOD PLATFORM` were not changed.
+- Added source-contract assertions covering the four-language bootstrap copy and logo fallback.
+- First implementation commit `c2c1a7c1e27ae75cde3ae4329ebef77cc0a0d820` failed Flutter CI run `48286682459`: the Node contract file contained a Dart-style callback declaration, causing a JavaScript `SyntaxError` before Analyze, Flutter tests and Web build could run. The failure is retained as evidence and was not treated as a pass.
+- Corrected the Node callback syntax and removed the invalid `const` widget subtree around the locale-dependent bootstrap text in commit `eb184f2ff2d94c40cdca9089e0bfc4f38505bc80`.
+- Exact-head Flutter CI run `48287281963` completed successfully on `eb184f2ff2d94c40cdca9089e0bfc4f38505bc80`: PWA/brand contract checks passed; Flutter Analyze passed with `No issues found`; Flutter tests passed (`49 tests passed`); Web release build completed (`Built build/web`).
+- This result validates the source contracts, Flutter analysis, automated tests and Web compilation for this exact SHA. It does not establish browser installation/runtime acceptance, visual screenshot acceptance, Android/iOS native build acceptance, native signing, physical-device acceptance, production deployment, Firebase live changes or 5,000-persona simulation.
+- The localization completeness audit remains open. The current `lib/screens/profile_screen.dart` still contains numerous hardcoded Arabic user-facing strings; the next focused remediation is profile localization and corresponding four-locale/RTL-LTR tests. The current source inspection found 175 Arabic-containing lines in that file (counted by line, not unique strings); this is a scope indicator, not a complete localization metric.
