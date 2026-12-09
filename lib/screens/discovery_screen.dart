@@ -2,7 +2,11 @@ import '../widgets/language_switcher_button.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 
+import '../services/app_language_service.dart';
+
 import 'profile_screen.dart';
+
+String _discoveryText({required String ar, required String en, required String es, required String fr}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class DiscoveryScreen extends StatefulWidget {
   const DiscoveryScreen({super.key, required this.currentUserId});
@@ -40,10 +44,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('اكتشف أعضاء X-MOOD PLATFORM'),
+        title: Text(_discoveryText(ar: 'اكتشف أعضاء X-MOOD PLATFORM', en: 'Discover X-MOOD PLATFORM members', es: 'Descubre miembros de X-MOOD PLATFORM', fr: 'Découvrir les membres de X-MOOD PLATFORM')),
         actions: [
           IconButton(
-            tooltip: 'تحديث',
+            tooltip: _discoveryText(ar: 'تحديث', en: 'Refresh', es: 'Actualizar', fr: 'Actualiser'),
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
@@ -61,15 +65,15 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
-                  const Text('تعذر تحميل قائمة الاكتشاف.'),
-                  TextButton(onPressed: _refresh, child: const Text('إعادة المحاولة')),
+                  Text(_discoveryText(ar: 'تعذر تحميل قائمة الاكتشاف.', en: 'Could not load the discovery list.', es: 'No se pudo cargar la lista de descubrimiento.', fr: 'Impossible de charger la liste de découverte.')),
+                  TextButton(onPressed: _refresh, child: Text(_discoveryText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer'))),
                 ],
               ),
             );
           }
           final members = snapshot.data ?? const [];
           if (members.isEmpty) {
-            return const Center(child: Text('لا توجد ملفات عامة متاحة ضمن فئتك العمرية حالياً.'));
+            return Center(child: Text(_discoveryText(ar: 'لا توجد ملفات عامة متاحة ضمن فئتك العمرية حالياً.', en: 'No public profiles are currently available in your age group.', es: 'No hay perfiles públicos disponibles actualmente en tu grupo de edad.', fr: 'Aucun profil public n’est actuellement disponible dans votre tranche d’âge.')));
           }
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -80,7 +84,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
               itemBuilder: (context, index) {
                 final member = members[index];
                 final uid = member['uid'] as String? ?? member['userId'] as String? ?? '';
-                final name = member['displayName'] as String? ?? 'عضو X-MOOD PLATFORM';
+                final name = member['displayName'] as String? ?? _discoveryText(ar: 'عضو X-MOOD PLATFORM', en: 'X-MOOD PLATFORM member', es: 'Miembro de X-MOOD PLATFORM', fr: 'Membre de X-MOOD PLATFORM');
                 final username = member['username'] as String? ?? '';
                 final avatarUrl = member['avatarUrl'] as String?;
                 final boosted = member['isBoosted'] == true;

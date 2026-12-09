@@ -355,3 +355,29 @@ test('direct chat audio recording and playback controls are localized', () => {
     'Message vocal',
   ]) assert.ok(audio.includes(copy), `chat audio localization missing: ${copy}`);
 });
+
+test('conversations list empty, loading and retry states are localized', () => {
+  const screen = read('lib/screens/conversations_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Messages and conversations', 'Refresh conversations',
+    'Could not load conversations. Check your connection and try again.',
+    'No conversations yet', 'Discover X-MOOD PLATFORM members and start a new conversation.',
+    'Discover members', 'X-MOOD PLATFORM conversation', 'New',
+    'Mensajes y conversaciones', 'Aucune conversation pour le moment',
+    'Découvrir les membres',
+  ]) assert.ok(screen.includes(copy), `conversations localization missing: ${copy}`);
+});
+
+test('discovery list title, errors and empty state are localized', () => {
+  const screen = read('lib/screens/discovery_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Discover X-MOOD PLATFORM members', 'Could not load the discovery list.',
+    'No public profiles are currently available in your age group.',
+    'Refresh', 'Retry', 'Descubre miembros de X-MOOD PLATFORM',
+    'Aucun profil public n’est actuellement disponible dans votre tranche d’âge.',
+  ]) assert.ok(screen.includes(copy), `discovery localization missing: ${copy}`);
+});
