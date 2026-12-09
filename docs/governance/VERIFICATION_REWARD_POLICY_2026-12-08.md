@@ -1,40 +1,70 @@
 # X-MOOD PLATFORM — Verification Reward Policy
 
-**Effective date:** 8 December 2026  
+**Effective date:** 8 December 2026; clarified 9 December 2026  
 **Authority:** Super Owner  
-**Status:** Approved policy and canonical implementation contract  
-**Policy version:** `2026-12-08-v1`
+**Status:** Approved policy; binding reward-system requirement  
+**Policy version:** `2026-12-08-v2`
 
-This policy is part of the platform's reward system. It is not merely explanatory UI copy. The canonical server constants are maintained in `functions/src/verification-reward-policy.ts` and must be used by all reward callables, lifecycle handlers, tests and projections.
+This policy is part of the platform's reward system. It is not merely explanatory UI copy. Reward amounts, cycle eligibility, approvals and ledger grants must be enforced by trusted server code and reflected consistently in member/owner interfaces, lifecycle handlers, tests and audit records.
 
 ## 1. Email verification rewards
 
-- First successful verification of the member's email: credit **500 BetaCoins immediately**.
-- Each subsequent successful email re-verification, once **90 days** have elapsed from the preceding successful verification: credit another **500 BetaCoins**.
-- The 90-day cycle starts from the server timestamp of the successful verification, not from profile-screen visits or client device time.
-- Each verification cycle has a unique server-generated cycle ID and exactly one immutable wallet-ledger credit.
-- A failed, pending, expired, replayed or duplicate verification grants zero additional BetaCoins.
-- Email verification is independent of biometric verification.
+- On account creation, the member verifies ownership of the registered email address. Immediately after the first successful server-confirmed email verification, credit **500 BetaCoins**.
+- After the initial verification, email ownership must be renewed every **three calendar months**. Immediately after each successful server-confirmed renewal, credit another **500 BetaCoins**.
+- The next due date is calculated from the server timestamp of the preceding successful verification using UTC calendar-month arithmetic with month-end clamping. It is not a fixed 90-day approximation and never uses the client device clock.
+- Every successful verification cycle has a unique server-generated cycle ID and exactly one immutable wallet-ledger credit.
+- Failed, pending, expired, replayed or duplicate verification attempts grant no additional BetaCoins. A changed email address must be verified as the new address before it is treated as verified.
+- Email verification is independent of biometric verification. Neither track starts, renews, extends, expires, resets or grants rewards for the other.
 
-## 2. Biometric verification rewards and badge
+## 2. Optional biometric verification and rewards
 
-- First successful biometric verification: after the member submits the required evidence and the Super Owner personally reviews and accepts it, credit **1,500 BetaCoins immediately**.
-- Every subsequent successful biometric renewal, once **30 days** have elapsed from the preceding accepted verification, requires a new evidence submission and Super Owner review. On acceptance, credit another **1,500 BetaCoins**.
-- Every accepted request has a distinct request ID and exactly one immutable wallet-ledger credit. Replaying an acceptance or retrying the same request cannot issue another credit.
-- On acceptance, the server sets the member's biometric verification record and biometric verification badge entitlement.
-- The badge and biometric-gated free benefits are available only while the server-authoritative biometric verification is active. When its 30-day lease expires, the badge/benefits must no longer be represented as active until the next accepted renewal.
-- A submitted request, local device prompt, client boolean or unreviewed evidence does not grant the reward, badge or benefits.
-- Only the Super Owner can accept or reject the biometric evidence, under the existing server-side owner authorization, fresh MFA, audit and private-evidence controls.
-- Existing three-attempt and one-calendar-month retry-after-rejection rules remain governed by the approved biometric lifecycle policy. They do not replace the 30-day renewal interval.
+Biometric verification is an **optional member-initiated stage**. It is not required to create or use a basic account and does not replace email verification.
 
-## 3. Wallet and anti-replay requirements
+### Evidence submitted by the member
 
-All credits are BetaCoins, never local currency. The balance update and ledger entry must be committed atomically. The ledger must include the source, unique request/cycle ID, amount, balance before and after, timestamp, status and counterparty/source context. Idempotency is mandatory. Client-side balances are never authoritative.
+After email verification, the member may choose to open the biometric-verification stage from their own account interface and submit:
 
-## 4. Independent tracks
+- A voice recording of **20 seconds maximum**, speaking the exact pre-established Arabic challenge phrase stored in the platform code. The phrase must be displayed in the member's biometric-verification interface; do not invent or substitute a phrase.
+- A live video clip of **3 to 5 seconds**, captured through the in-app flow.
 
-Email verification uses its own 90-day clock, cycle IDs, status, renewal workflow and ledger entries. Biometric verification uses its own 30-day clock, request IDs, review state, badge entitlement and ledger entries. Neither track may start, complete, renew, extend, revoke or reset the other.
+The server must bind the evidence to the authenticated member and a unique request. Client-supplied identity fields cannot override the canonical server-side account snapshot. Evidence remains private and accessible for review only under the approved Super Owner authorization controls.
 
-## 5. Safety and release boundary
+### Super Owner decision and reward
 
-This policy authorizes implementation and non-production testing only. It does not authorize deployment, live Firebase mutations, production wallet credits, billing changes, device testing or the 5,000-persona simulation. Those actions retain their separate approval requirements under the 8 December 2026 constitution.
+- Only the **Super Owner** personally reviews the submitted voice recording and video clip and explicitly accepts or rejects the request. No Admin or other reviewer may make this decision.
+- On acceptance, credit **1,500 BetaCoins immediately** through the central wallet ledger, exactly once for that accepted request.
+- On rejection, grant no biometric reward. Existing attempt limits and rejection waiting rules remain separate lifecycle controls and do not alter the normal 30-day renewal interval.
+- A pending request, evidence upload, local device prompt, client-side boolean or unreviewed submission never grants the reward, badge or biometric-gated benefits.
+- The accepted request creates/renews the server-authoritative biometric verification lease, publishes the biometric verification badge and activates the approved free biometric benefits while that lease remains active.
+
+## 3. Biometric renewal and recurring reward
+
+- The biometric renewal cycle is **every 30 days**, counted from the server timestamp of the preceding Super Owner-approved biometric verification.
+- At each eligible 30-day renewal, the member must submit a new voice recording (maximum 20 seconds) and a new 3–5 second video clip.
+- The Super Owner must personally review and accept the new request. Immediately after each accepted renewal, grant another **1,500 BetaCoins** exactly once for that new accepted cycle.
+- Merely reaching day 30, opening the interface, submitting evidence, or leaving a request pending does not grant BetaCoins.
+- The biometric badge and biometric-gated free benefits remain active only while the server-authoritative biometric lease is valid. On expiry or revocation, they must no longer be represented as active until a new biometric review is accepted.
+- A duplicate/replayed decision for the same request must never create another reward. A later, separately eligible 30-day cycle is a new request and can earn its own reward after Super Owner acceptance.
+
+## 4. Wallet integrity and independent cycles
+
+All rewards are BetaCoins, never local currency. The balance update and immutable ledger entry must be committed atomically. Each entry must identify its source, unique cycle/request ID, amount, before/after balance, server timestamp and relevant decision context. Idempotency and replay protection are mandatory. Client-side balances are never authoritative.
+
+Email and biometric verification maintain separate statuses, timestamps, expiry rules, renewal eligibility, request/cycle IDs, workflows, audit records and reward ledger entries. Email renewal is three calendar months; biometric renewal is 30 days. Neither track may modify the other's state or due date.
+
+## 5. Privacy, release and implementation boundary
+
+Biometric evidence is sensitive temporary evidence. Keep it private, encrypted, request-bound and access-audited; do not place recordings, transcripts, biometric templates or private media URLs in logs, analytics, notifications or crash reports. Revoke review access and execute the approved auditable deletion lifecycle after the decision.
+
+This policy authorizes implementation and non-production testing only. It does not authorize production deployment, live Firebase mutations, production wallet credits, billing changes, physical-device testing or the 5,000-persona simulation. Keep biometric rewards and entitlements fail-closed until the complete server authorization, private evidence, manual review, atomic ledger, idempotency, expiry, deletion and exact-head test gates pass and the separate release approval is granted.
+
+## 6. Required canonical implementation alignment
+
+The server implementation must use:
+- Email reward: **500 BetaCoins** on first successful verification and every successful three-calendar-month renewal.
+- Biometric reward: **1,500 BetaCoins** after each Super Owner-accepted initial verification and each separately eligible 30-day renewal.
+- Voice maximum: **20 seconds**, using the exact code-defined challenge phrase.
+- Video duration: **3–5 seconds**.
+- Server timestamps, UTC calendar-month arithmetic for email, fixed 30-day biometric cycles, unique cycle/request identifiers, atomic ledger writes and exactly-once reward semantics.
+
+Any existing fixed-90-day email implementation is a discrepancy to remediate; it must not redefine the approved three-calendar-month policy.
