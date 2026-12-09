@@ -80,3 +80,35 @@ The main member shell retains its top-level identity and its bottom navigation; 
 ## 8. Execution rule
 
 Continue on `main` in the primary repository. Preserve historical evidence, do not weaken tests to obtain a green run, do not use the lab repository until the primary repository's development and validation gaps are closed, and do not claim a gate is complete without its corresponding evidence.
+
+
+## 9. 9 December 2026 — Login localization and visual-asset checkpoint
+
+### Implemented in source (not yet CI-accepted on the latest head)
+
+- `lib/screens/login_screen.dart` now uses `AppLanguageService.tr` for the core login/registration copy, hero feature labels and description, validation feedback, password recovery feedback, guest entry, MFA prompts, session hints, privacy-dialog controls and authentication error messages in Arabic, English, French and Spanish.
+- The constitutionally approved Arabic hero description remains unchanged in the Arabic locale. The official platform name remains exactly `X-MOOD PLATFORM`.
+- Added `test/app_language_service_test.dart` to cover all four locale selections and Arabic RTL versus non-Arabic LTR behavior.
+- Extended `tool/brand_lockup_contract.test.cjs` with a source contract asserting the presence of the four-language login copy and preservation of the official Arabic hero description.
+- Source/test commits: `54058e1f63870abcf37a1d92005277acec2643fd`, `bd3904e263ae088a19e442e2aa3a1b7b64826012`, `0f7c6a23d3957eb7855e0300a0f0cf2923d7a901`, `7aa5ad86d6449b3eccf070e8dd1d8dbd45432917`, `998b162e162213630b3406368ad503e2bd50965e`, `00a1e47f5dc3e649850c1d48eb21aef5eb7c826e`, `dd0b6f2fcec015acc8f68570764a8f4a7882f8d1` and `8e0e5717ae8dbfd9e44478710c50ad0d3ce2407f`.
+
+### CI status and limits
+
+- The previous completed green economy/domain regression runs remain valid evidence for their exact tested commit `847fe3ebb834f83fc6dbe77a734766c5eab7b778`.
+- Flutter CI run `48281290807` was cancelled during Analyze after the first localization commit was superseded by subsequent commits. No completed exact-head CI run or status check was returned for the latest localization/test commit `8e0e5717ae8dbfd9e44478710c50ad0d3ce2407f`. The new localization work is therefore **not marked CI-passed**.
+- The privacy-notice body remains the Arabic source text; the UI now discloses this for non-Arabic locales. Do not treat machine-authored notice translations as legally approved. Full legally reviewed policy localization remains open.
+- Localization of all remaining routes, dialogs, download/install guidance and document templates remains open. This section records a focused login-screen remediation, not completion of the four-language product audit.
+- Generated, filled, signed and archived contract PDF exports still require an end-to-end brand-lockup and document-content audit. The native application identifiers remain a Super Owner decision and were not changed.
+
+### Verified primary-repository visual assets
+
+The exact source files were fetched from `main` and visually inspected; no asset was generated or modified during this checkpoint:
+
+| Asset path | Blob SHA |
+|---|---|
+| `assets/landing_cinematic_hero.webp` | `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15` |
+| `assets/file_000000006c9c8210a6de5d8d15df75c3.png` | `0dde9d0b4ac663b7e31853804b0d3573333dff94` |
+| `assets/Xmodule platform logo web.webp` | `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33` |
+| `assets/Xmodule platform symbol web.webp` | `9f92699df158556b8b7480d4839bccede735d867` |
+
+The light and dark/system scene paths in the login implementation match the approved constitutional mapping. The approved complete logo artwork is used by the shared lockup; the symbol derivative is not a substitute for the full lockup.
