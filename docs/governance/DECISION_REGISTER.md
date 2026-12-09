@@ -10,6 +10,7 @@ This register is the concise index of currently controlling decisions. It is not
 | Decision ID | Date | Status | Scope | Controlling record | Supersedes / resolves |
 |---|---|---|---|---|---|
 | XMP-CONST-2026-12-09 | 2026-12-09 | Supreme and effective | Platform-wide governance, identity, policy, authority, security, operations and approvals | [Supreme Governance Constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md) | Replaces conflicting prior governance references within its scope; preserves historical evidence |
+| XMP-OWNER-2026-12-09-EMAIL-BIOMETRIC-CYCLES-AND-EMAIL-ENFORCEMENT | 2026-12-09 | Approved and binding | Mandatory email verification; 90-day recurring 500 BetaCoins reward; warning and 72-hour grace followed by server-side account block; reaffirmation of 1,500 BetaCoins for every separately accepted 30-day biometric cycle | [Email and Biometric Verification Decision](OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md) and Constitution Articles 38–39 | Adds email-expiry enforcement; expressly preserves recurring biometric rewards and existing email reward cadence |
 | XMP-OWNER-2026-12-09-LOGO-DISTRIBUTION-INSTALL | 2026-12-09 | Approved and binding | Complete original logo for all icons; login distribution order; independent install button; native prompt/fallback behavior; protected identifiers and no-deploy boundary | [Complete Logo Icons and Login Install Control](OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md) | Supersedes earlier conflicting symbol-only icon instructions; clarifies the implementation requirements for login distribution and install behavior |
 
 ## Current rulings by subject
@@ -44,3 +45,12 @@ The PWA option attempts the native browser install prompt directly on the user's
 - iOS: concise “coming soon” notice, then official PWA and browser-specific install guidance.
 - Do not claim zero OS warnings; remediate controllable causes and disclose remaining system notices.
 - APK operational status remains blocked pending verified official-domain configuration and signed release artifact. Do not invent domain, endpoint or artifact.
+
+
+## Verification and account-enforcement ruling — 9 December 2026
+
+- Initial email verification at account creation is mandatory. First successful server-confirmed verification grants **500 BetaCoins**.
+- Email verification renews every **90 complete days** from the latest server-confirmed success. Every successful renewal grants a further **500 BetaCoins**, once per unique cycle.
+- At the 90-day expiry without renewal, the backend issues a warning and starts a **72-hour** grace period. If no successful renewal is recorded by its end, the account is blocked server-side. Successful verification lifts this email-expiry block. This is not account deletion.
+- Biometric verification remains optional. Super Owner reviews every initial or renewal submission. Every separately accepted biometric cycle, including each eligible **30-day** renewal, grants **1,500 BetaCoins** exactly once. Article 39 is reaffirmed unchanged.
+- Runtime behavior remains unverified until implementation and exact-head tests/CI demonstrate it; policy documentation is not proof of deployment.
