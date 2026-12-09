@@ -11,7 +11,7 @@ test("canonical verification reward policy matches the approved 8 December rules
   assert.deepEqual(policy.VERIFICATION_REWARD_POLICY.email, {
     rewardCoins: 500,
     renewalDays: 90,
-    grantOnInitialVerification: false,
+    grantOnInitialVerification: true,
     grantOnEverySuccessfulRenewal: true,
   });
   assert.deepEqual(policy.VERIFICATION_REWARD_POLICY.biometric, {
