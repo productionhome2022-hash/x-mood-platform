@@ -128,3 +128,24 @@ The light and dark/system scene paths in the login implementation match the appr
 - Flutter CI run `48281953895` checked commit `8e0e5717ae8dbfd9e44478710c50ad0d3ce2407f`: the PWA/brand contract step passed, Flutter Analyze passed, and Flutter tests passed. The Web release build was cancelled before completion when later commits superseded that run.
 - That run predates the install-guidance source commits above. No completed exact-head CI run was returned for `ea3df1d55444784bd1b40626fbff545ee192a437`. Therefore the install-guidance localization and its new Node contract assertions remain **unverified by CI**.
 - No PWA runtime/browser installation test, physical-device test, native signing test, deployment, or production operation is claimed.
+
+
+## 11. 9 December 2026 — Shared localized platform descriptor and exact-head CI closure
+
+- Added the reusable widget `lib/widgets/platform_brand_tagline.dart` and applied it to the login hero. The descriptor is separate from the canonical logo/name lockup: the approved logo artwork and exact official name `X-MOOD PLATFORM` remain unchanged and are never translated.
+- Arabic descriptor retained exactly as approved: «عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية».
+- English, Spanish and French descriptor translations are provided by the shared widget. The widget listens to `AppLanguageService.currentLocale`, so a manual locale change updates the descriptor immediately without restarting the app.
+- `AppLanguageService.initialize` uses a saved manual preference (`x_mood_language`) when present; otherwise it uses the device locale. Arabic device locale therefore remains Arabic when no manual non-Arabic preference exists. Unsupported device locales fall back to Arabic.
+- Added widget coverage for all four descriptor variants and live locale changes, plus service tests for Arabic device fallback, saved manual-language precedence, persistence and unsupported-device fallback.
+- Corrected the stale iOS availability test to assert the current localized notice and its actual “close and return to web app” action. Updated the brand contract to assert the shared tagline component rather than requiring the phrase to remain hardcoded in the login screen.
+- Source and test implementation: `990a0d2c867c31f65f7022f2cca168a3168fc6f4`; brand contract correction: `c1b4d6e6a7564e602698e9b2e8efac1ff7006455`.
+
+### Exact validation boundary
+
+- Flutter CI run `48284519396` completed successfully on exact head `c1b4d6e6a7564e602698e9b2e8efac1ff7006455`.
+- PWA/brand contract checks: success.
+- Flutter Analyze: success.
+- Flutter tests, including the new tagline and language-preference tests and the corrected iOS notice test: success.
+- Web release build: success.
+- Earlier runs `48282327618` and `48284370611` exposed, respectively, the stale iOS test expectation and the outdated source-location assertion in the brand contract. Both were superseded by the exact-head successful run above; neither failure is concealed.
+- This workflow run contained the validation job and Web build only. It does not establish Android/iOS native build acceptance, browser installation/runtime acceptance, physical-device acceptance, native signing, production deployment, Firebase live changes or 5,000-persona simulation. Those gates remain separate.
