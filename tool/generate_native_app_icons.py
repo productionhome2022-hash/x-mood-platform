@@ -2,7 +2,7 @@
 """Generate native launcher icons from the complete approved X-MOOD PLATFORM logo.
 
 The source artwork is never modified. Outputs are square PNGs with a dark
-brand background and the supplied symbol centered using contain-fit.
+brand background and the complete logo/wordmark centered using contain-fit.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def load_logo() -> Image.Image:
 
 def render_icon(logo: Image.Image, size: int, width_ratio: float = 0.88, height_ratio: float = 0.56) -> Image.Image:
     canvas = Image.new("RGBA", (size, size), BACKGROUND)
-    # Keep comfortable optical padding; preserve the original symbol ratio.
+    # Keep comfortable optical padding; preserve the complete logo's original aspect ratio.
     target = (int(size * width_ratio), int(size * height_ratio))
     artwork = logo.copy()
     scale = min(target[0] / artwork.width, target[1] / artwork.height)
@@ -56,7 +56,7 @@ def main() -> None:
         ("x-mood-512-maskable.png", 512, 0.68, 0.48),
         ("apple-touch-icon.png", 180, 0.88, 0.56),
     ):
-        render_icon(symbol, size, width_ratio, height_ratio).save(WEB_ICONS / filename, format="PNG", optimize=True)
+        render_icon(logo, size, width_ratio, height_ratio).save(WEB_ICONS / filename, format="PNG", optimize=True)
 
     catalog_path = IOS_CATALOG / "Contents.json"
     if not catalog_path.is_file():
