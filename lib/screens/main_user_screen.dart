@@ -700,7 +700,7 @@ class _HomeDashboardPanel extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(maxWidth: 920),
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
