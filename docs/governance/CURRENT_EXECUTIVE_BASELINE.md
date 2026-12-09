@@ -1,3 +1,7 @@
+> **HISTORICAL ARCHIVE — SUPERSEDED 10 DECEMBER 2026.** The current and sole governing reference is [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`). This document is retained to preserve the historical record of the 9 December 2026 state. It is not an active constitution, executive baseline, decision authority, or implementation instruction where it conflicts with the 10 December constitution.
+
+---
+
 # X-MOOD PLATFORM — Current Executive Baseline
 
 **Baseline ID:** XMP-EXEC-BASELINE-2026-12-09-01  
