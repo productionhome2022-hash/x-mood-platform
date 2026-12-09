@@ -503,11 +503,11 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
       final data = Map<String, dynamic>.from(result.data as Map);
       if (data['rewardGranted'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_mainText(ar: 'اكتمل ملفك وأُضيفت مكافأة التحقق الأولي من البريد: 500 BetaCoins. يتجدد الاستحقاق بعد ثلاثة أشهر تقويمية من كل تحقق ناجح.', en: 'Your profile is complete and the first email-verification reward of 500 BetaCoins was added. Renewal is due every three calendar months after successful verification.', es: 'Tu perfil está completo y se añadieron los primeros 500 BetaCoins por verificar el correo. La renovación corresponde cada tres meses naturales tras una verificación correcta.', fr: 'Votre profil est complet et les 500 BetaCoins de la première vérification de l’e-mail ont été ajoutés. Le renouvellement est dû tous les trois mois calendaires après une vérification réussie.')))),
+          SnackBar(content: Text(_mainText(ar: 'اكتمل ملفك وأُضيفت مكافأة التحقق الأولي من البريد: 500 BetaCoins. يتجدد الاستحقاق بعد ثلاثة أشهر تقويمية من كل تحقق ناجح.', en: 'Your profile is complete and the first email-verification reward of 500 BetaCoins was added. Renewal is due every three calendar months after successful verification.', es: 'Tu perfil está completo y se añadieron los primeros 500 BetaCoins por verificar el correo. La renovación corresponde cada tres meses naturales tras una verificación correcta.', fr: 'Votre profil est complet et les 500 BetaCoins de la première vérification de l’e-mail ont été ajoutés. Le renouvellement est dû tous les trois mois calendaires après une vérification réussie.'))),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_mainText(ar: 'تم العثور على عضويتك المكتملة.', en: 'Your completed membership was found.', es: 'Se encontró tu membresía completada.', fr: 'Votre adhésion complète a été trouvée.')))),
+          SnackBar(content: Text(_mainText(ar: 'تم العثور على عضويتك المكتملة.', en: 'Your completed membership was found.', es: 'Se encontró tu membresía completada.', fr: 'Votre adhésion complète a été trouvée.'))),
         );
       }
       widget.onCompleted();
