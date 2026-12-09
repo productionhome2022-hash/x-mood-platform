@@ -113,7 +113,7 @@ test('pre-auth Android, iOS and PWA guidance is localized without enabling an un
   assert.match(downloads, /isApprovedAndroidDownloadUrl\(androidUrl, androidAllowedHosts\)/);
 });
 
-test('Firebase bootstrap and canonical logo fallback follow the selected locale', () {
+test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');
   const lockup = read('lib/widgets/platform_brand_lockup.dart');
   for (const localizedCopy of [

@@ -194,15 +194,15 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
   @override
   Widget build(BuildContext context) {
     if (_initializing) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PlatformBrandLockup(),
-              SizedBox(height: 20),
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
+              const PlatformBrandLockup(),
+              const SizedBox(height: 20),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
               Text(AppLanguageService.tr(ar: 'جارٍ تهيئة خدمات X-MOOD PLATFORM بأمان...', en: 'Securely initializing X-MOOD PLATFORM services...', es: 'Inicializando de forma segura los servicios de X-MOOD PLATFORM...', fr: 'Initialisation sécurisée des services X-MOOD PLATFORM...')),
             ],
           ),
