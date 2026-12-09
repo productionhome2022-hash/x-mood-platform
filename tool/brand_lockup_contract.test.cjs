@@ -255,3 +255,23 @@ test('profile dialog cancel actions and fallback member name follow the selected
     assert.ok(profile.includes(copy), `profile fallback localization missing: ${copy}`);
   }
 });
+
+test('profile gallery copy is localized and the grid adapts to wider screens', () => {
+  const gallery = read('lib/screens/profile_gallery_screen.dart');
+  for (const copy of [
+    'The image was added after passing the security scan.',
+    'Could not add the image. Try again.',
+    'Photo gallery', 'Scanning...', 'Add photo',
+    'Only images that pass the security scan appear here.',
+    'Could not load the photo gallery.', 'There are no active photos in the gallery right now.',
+    'Expires ', 'La imagen se añadió tras superar el análisis de seguridad.',
+    'Galería de fotos', 'Aucune photo active dans la galerie pour le moment.',
+    'Galerie photos', 'Analyse en cours...',
+  ]) {
+    assert.ok(gallery.includes(copy), `gallery localization missing: ${copy}`);
+  }
+  assert.ok(gallery.includes('SliverGridDelegateWithMaxCrossAxisExtent'));
+  assert.ok(gallery.includes('maxCrossAxisExtent: 320'));
+  assert.ok(gallery.includes('getProfileGalleryItems'));
+  assert.ok(gallery.includes("purpose: 'profile_album'"));
+});
