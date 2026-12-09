@@ -300,3 +300,21 @@ test('main navigation and membership onboarding copy is localized in four langua
     assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
   }
 });
+
+test('wallet labels, ledger types and signed BetaCoins amounts are localized', () => {
+  const wallet = read('lib/screens/wallet_screen.dart');
+  for (const copy of [
+    'My wallet and transaction history', 'Gift BetaCoins',
+    'Received gifts history', 'Request BetaCoins purchase',
+    'Current balance', 'Balance currently unavailable',
+    'Could not load wallet history.', 'No transactions have been recorded in your wallet yet.',
+    'BetaCoins sent', 'BetaCoins received', 'Purchase from X-MOOD PLATFORM store',
+    'Platform commission:', 'Net amount received:', 'Recipient ID:', 'Sender ID:',
+    'Purchase ID:', 'Transfer ID:', 'Saldo actual', 'Solde actuel',
+    'Historial de regalos recibidos', 'Historique des cadeaux reçus',
+  ]) {
+    assert.ok(wallet.includes(copy), `wallet localization missing: ${copy}`);
+  }
+  assert.ok(wallet.includes("orderBy('createdAt', descending: true)"));
+  assert.ok(wallet.includes("collection('walletLedger')"));
+});
