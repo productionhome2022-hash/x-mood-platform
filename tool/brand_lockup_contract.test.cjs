@@ -84,3 +84,22 @@ test('login interface uses the shared four-language service for core actions and
   }
   assert.ok(login.includes('عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية'));
 });
+
+
+test('pre-auth Android, iOS and PWA guidance is localized without enabling an unapproved APK', () => {
+  const downloads = read('lib/widgets/x_mood_app_downloads.dart');
+  assert.match(downloads, /AppLanguageService\.tr\(/);
+  for (const localizedCopy of [
+    'Download Android app (APK)',
+    'Android APK — awaiting signed release approval',
+    'Télécharger l’application Android (APK)',
+    'Instalar X-MOOD PLATFORM en este dispositivo',
+    'iPhone / iPad — availability',
+    'Close and return to the web app',
+    'Add to Home Screen',
+  ]) {
+    assert.ok(downloads.includes(localizedCopy), `download guidance is missing localized copy: ${localizedCopy}`);
+  }
+  assert.match(downloads, /onPressed: androidReady \? \(\) => _openAndroid\(context\) : null/);
+  assert.match(downloads, /isApprovedAndroidDownloadUrl\(androidUrl, androidAllowedHosts\)/);
+});
