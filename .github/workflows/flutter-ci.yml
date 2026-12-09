@@ -12,6 +12,13 @@ on:
       - "tool/pwa_install_contract.test.cjs"
       - "tool/web_dom_css_class_contract.test.cjs"
       - "tool/brand_lockup_contract.test.cjs"
+      - "tool/native_distribution_contract.test.cjs"
+      - "android/app/build.gradle.kts"
+      - "android/app/src/main/AndroidManifest.xml"
+      - "android/app/src/main/kotlin/**"
+      - "ios/Runner.xcodeproj/project.pbxproj"
+      - "ios/Runner/Info.plist"
+      - "ios/Runner/Assets.xcassets/AppIcon.appiconset/**"
       - "pubspec.yaml"
       - "pubspec.lock"
       - ".github/workflows/flutter-ci.yml"
@@ -56,7 +63,7 @@ jobs:
           fi
 
       - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
-        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs
+        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/native_distribution_contract.test.cjs
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
