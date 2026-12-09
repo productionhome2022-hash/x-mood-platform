@@ -1335,14 +1335,16 @@ Super Owner وحده يملك تعديل الدستور أو إصدار نسخة
 - اللغات الأربع وRTL/LTR، والأيقونات المشتقة من الشعار الكامل الأصلي.
 
 تُسجل نتائج الاختبارات المحلية وCI والمحاكيات والمتصفحات والأجهزة الفعلية كلٌ على حدة. لا يجوز وصف الاختبار غير المنفذ بأنه ناجح. اختبارات الأجهزة الفعلية والنشر والإنتاج تخضع للموافقات المستقلة في المادتين 58 و59.
+### Living Constitution, Real-Time Synchronization, Stop-on-Conflict, and Tool Accountability Mandate
 
+- **Living Constitution & Instant Updates:** The constitution acts as the single living source of truth, policy ledger, test log, and execution record for **X-MOOD PLATFORM** across both `x-mood-platform` and `x-mood-5000-simulation-lab` on branch `main`, as well as both `README.md` files. Every completed task, test, build, policy, directive, clarification, recommendation, or Super Owner decision must update the relevant sections and live execution log immediately and synchronously across both repositories and both `README.md` files without separate conflicting appendices.
+- **Immediate Stop & Return to Super Owner:** If any action is executed improperly, produces an unsatisfactory result, or risks conflicting with the constitution, policies, or Super Owner instructions, execution must stop immediately and return to **Super Owner** for clarification, correction, continuation, or halt before proceeding further.
+- **Mandatory Compliance for Gemini, ChatGPT, Codex, and All Tools/Developers:** **Gemini**, **ChatGPT**, **Codex**, and all AI assistants, automated tools, and human developers must read the latest living constitution and `README.md` on `main` before acting, follow Super Owner commands strictly, inspect `GitHub Actions` workflow logs after every push, update the constitution and both `README.md` files in real time upon completing work or tests, and write all Termux commands in English.
+- **Localization & Auto-Detection:** All buttons, labels, messages, banners, UI copy, and design elements across the platform and its apps must support manual language selection and automatic browser/OS locale and RTL/LTR direction detection (`ar`, `en`, `fr`, `es`).
+- **Distribution, Auto-Install Prompt, Standalone PWA, APK & iOS:** Use the official X-MOOD PLATFORM domain (and Super Owner approved sources via the official site) as the distribution gateway; enable the auto-install prompt alongside the standalone install button and standalone PWA mode; prepare signed Android APK release builds while deferring Google Play publishing until after launch; and provide the iOS coming-soon notice with smart redirect to PWA until Apple signing credentials are active.
 
----
+#### Live Execution, Policy, and Workflow Ledger
 
-## الحكم الدستوري المحدّث من Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
-
-- **المصدر الرسمي الموحد للتنزيل والتوزيع:** موقع **X-MOOD PLATFORM** الرسمي ونطاقه المعتمد هما المصدر الأساسي والرسمي لتنزيل **Android APK** والوصول إلى **PWA** ومسار **iOS**، مع السماح بالتحميل عبر الموقع الرسمي للمنصة وأي مصادر موثوقة يعتمدها ويسمح بها **Super Owner** من خلال الموقع الرسمي للمنصة.
-- **Android APK وتأجيل Google Play:** تجهيز ملف **Android APK Release** موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين بلا مشاكل، وتأجيل خطوة النشر على **Google Play** لما بعد الإطلاق الرسمي والاستخدام الفعلي.
-- **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
-- **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
-- **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
+| Timestamp (UTC) | Stage / Action / Test | Status | Notes & Scope |
+|---|---|---|---|
+| `2026-12-09 22:21:08 UTC` (`2026-12-09T22:21:08Z`) | Living constitution maintenance, contradiction cleanup, real-time sync across both repos & both READMEs, localization, and distribution rules | Applied on `main` | Synchronized across `x-mood-platform` and `x-mood-5000-simulation-lab` (`README.md` updated) |

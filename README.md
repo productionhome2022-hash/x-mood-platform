@@ -111,3 +111,12 @@
 - **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
 - **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
 - **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
+
+<!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
+## X-MOOD PLATFORM Living Constitution & Real-Time Status
+- **Living Constitution File:** [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md`](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md)
+- **Last Synchronized Timestamp:** `2026-12-09 22:21:08 UTC` (`2026-12-09T22:21:08Z`)
+- **Constitution SHA-256:** `e863dccaca22e34b8dbfea29982f5911349175a6f322ad9774bb77f185b58047`
+- **Enforced Branch:** `main` only across `x-mood-platform` and `x-mood-5000-simulation-lab`
+- **Active Mandates:** Real-time synchronized updates across both repositories and both `README.md` files; immediate stop and return to Super Owner on error or conflict; workflow log review after every push; manual + OS/browser auto-translation (`ar`, `en`, `fr`, `es`, `RTL/LTR`); official domain & approved sources distribution; auto-install banner + standalone install button + standalone PWA; signed Android APK release readiness with deferred Google Play; iOS coming-soon notice with smart PWA redirect; English-only Termux commands.
+<!-- XMOOD_LIVING_CONSTITUTION_SYNC_END -->
