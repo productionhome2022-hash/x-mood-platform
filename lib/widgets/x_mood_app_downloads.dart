@@ -60,11 +60,33 @@ class MawddaAppDownloads extends StatelessWidget {
 
   Future<void> _openPwa(BuildContext context) async {
     if (kIsWeb) {
+      final result = await web_install.requestInstall();
+      if (!context.mounted) return;
+      if (result == 'accepted' || result == 'dismissed' || result == 'already-installed') {
+        _message(context, _installResultMessage(result));
+        return;
+      }
       await web_install.openPwa();
+      if (context.mounted && result != 'desktop-menu' && result != 'android-menu') {
+        _message(context, _installGuidanceMessage(result));
+      }
       return;
     }
     await _openWebFallback(context);
   }
+
+  String _installResultMessage(String result) => switch (result) {
+    'accepted' => _tr(ar: 'تم قبول طلب تثبيت PWA من المتصفح.', en: 'The browser accepted the PWA installation request.', es: 'El navegador aceptó la instalación de PWA.', fr: 'Le navigateur a accepté l’installation de la PWA.'),
+    'dismissed' => _tr(ar: 'لم يتم التثبيت الآن. يمكنك المحاولة لاحقاً.', en: 'Installation was not completed. You can try again later.', es: 'La instalación no se completó. Puedes intentarlo más tarde.', fr: 'L’installation n’a pas été effectuée. Vous pourrez réessayer plus tard.'),
+    _ => _tr(ar: 'المنصة مثبتة بالفعل على هذا الجهاز.', en: 'The platform is already installed on this device.', es: 'La plataforma ya está instalada en este dispositivo.', fr: 'La plateforme est déjà installée sur cet appareil.'),
+  };
+
+  String _installGuidanceMessage(String result) => switch (result) {
+    'ios-safari' => _tr(ar: 'في Safari على iPhone أو iPad: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».', en: 'In Safari on iPhone or iPad, tap Share, then Add to Home Screen.', es: 'En Safari en iPhone o iPad, pulsa Compartir y luego Añadir a pantalla de inicio.', fr: 'Dans Safari sur iPhone ou iPad, touchez Partager, puis Sur l’écran d’accueil.'),
+    'mac-safari' => _tr(ar: 'في Safari على Mac: اختر File ثم Add to Dock.', en: 'In Safari on Mac, choose File, then Add to Dock.', es: 'En Safari en Mac, selecciona Archivo y luego Añadir al Dock.', fr: 'Dans Safari sur Mac, choisissez Fichier, puis Ajouter au Dock.'),
+    'android-menu' => _tr(ar: 'افتح قائمة المتصفح واختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.', en: 'Open the browser menu and choose Install app or Add to Home screen.', es: 'Abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio.', fr: 'Ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil.'),
+    _ => _tr(ar: 'استخدم أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.', en: 'Use the install icon in the address bar or browser menu.', es: 'Usa el icono de instalación en la barra de direcciones o el menú del navegador.', fr: 'Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur.'),
+  };
 
   Future<void> _openWebFallback(BuildContext context) async {
     final uri = _webFallbackUri;
@@ -133,12 +155,9 @@ class MawddaAppDownloads extends StatelessWidget {
   Future<void> _requestDeviceInstall(BuildContext context) async {
     final result = await web_install.requestInstall();
     if (!context.mounted) return;
-    final message = switch (result) {
-      'accepted' => _tr(ar: 'تم قبول طلب التثبيت من المتصفح.', en: 'The browser accepted the installation request.', es: 'El navegador aceptó la solicitud de instalación.', fr: 'Le navigateur a accepté la demande d’installation.'),
-      'dismissed' => _tr(ar: 'لم يتم التثبيت الآن. يمكنك المحاولة لاحقاً من المتصفح.', en: 'Installation was not completed. You can try again from your browser later.', es: 'La instalación no se completó. Puedes intentarlo más tarde desde el navegador.', fr: 'L’installation n’a pas été effectuée. Vous pourrez réessayer plus tard depuis le navigateur.'),
-      'already-installed' => _tr(ar: 'المنصة مثبتة بالفعل على هذا الجهاز.', en: 'The platform is already installed on this device.', es: 'La plataforma ya está instalada en este dispositivo.', fr: 'La plateforme est déjà installée sur cet appareil.'),
-      _ => result,
-    };
+    final message = result == 'accepted' || result == 'dismissed' || result == 'already-installed'
+        ? _installResultMessage(result)
+        : _installGuidanceMessage(result);
     _message(context, message);
   }
 
