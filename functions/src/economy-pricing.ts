@@ -141,8 +141,8 @@ export function validateEmailVerificationRewardPolicy(value: unknown): EmailVeri
       typeof data.enabled !== "boolean" ||
       !Number.isSafeInteger(data.rewardCoins) || (data.rewardCoins as number) < 0 ||
       (data.rewardCoins as number) > 1000000 ||
-      !Number.isSafeInteger(data.cycleMonths) || (data.cycleMonths as number) < 1 ||
-      (data.cycleMonths as number) > 120 ||
+      !Number.isSafeInteger(data.cycleMonths) ||
+      (data.cycleMonths as number) !== EMAIL_VERIFICATION_CYCLE_MONTHS ||
       (data.enabled && (data.rewardCoins as number) < 1)) {
     throw new Error("INVALID_EMAIL_VERIFICATION_REWARD_POLICY");
   }
