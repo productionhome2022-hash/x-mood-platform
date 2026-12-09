@@ -1660,7 +1660,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.mark_email_read_outlined),
-                    label: const Text('التحقق من البريد وتجديده — 500 BetaCoins أول مرة وكل 90 يوماً'),
+                    label: Text(_profileText(
+                      ar: 'التحقق من البريد وتجديده — 500 BetaCoins أول مرة وكل ثلاثة أشهر تقويمية',
+                      en: 'Email verification and renewal — 500 BetaCoins on first verification and every three calendar months',
+                      es: 'Verificación y renovación del correo — 500 BetaCoins en la primera verificación y cada tres meses naturales',
+                      fr: 'Vérification et renouvellement de l’e-mail — 500 BetaCoins à la première vérification puis tous les trois mois calendaires',
+                    )),
                   ),
                 ),
               if (isMyProfile)
@@ -1669,7 +1674,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _openBiometricVerification,
                     icon: const Icon(Icons.verified_user_outlined),
-                    label: const Text('التوثيق البيومتري — 1,500 BetaCoins عند قبول Super Owner'),
+                    label: Text(_profileText(
+                      ar: 'التوثيق البيومتري — 1,500 BetaCoins عند قبول Super Owner وكل تجديد مقبول بعد 30 يوماً',
+                      en: 'Biometric verification — 1,500 BetaCoins on each Super Owner approval, including renewals after 30 days',
+                      es: 'Verificación biométrica — 1,500 BetaCoins con cada aprobación de Super Owner, incluidas las renovaciones tras 30 días',
+                      fr: 'Vérification biométrique — 1 500 BetaCoins à chaque approbation du Super Owner, y compris les renouvellements après 30 jours',
+                    )),
                   ),
                 ),
               if (isMyProfile && !canManageSocialLinks)
