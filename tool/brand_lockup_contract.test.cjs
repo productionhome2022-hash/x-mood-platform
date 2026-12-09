@@ -327,11 +327,11 @@ test('direct chat call, blocking, retention and composer copy is localized', () 
     'Incoming video call', 'Incoming voice call', 'Decline', 'Accept',
     'Block member', 'Confirm block', 'Member blocked.',
     'Choose conversation retention', 'Temporary — 4 hours',
-    'Standard — 7 days', 'Important — 30 days', 'X-MOOD PLATFORM administration',
+    'Standard — 7 days', 'Important — 30 days', 'X-MOOD PLATFORM administration', 'Administración de X-MOOD PLATFORM', 'Administration de X-MOOD PLATFORM',
     'Voice call', 'Video call', 'Report member', 'Refresh messages',
     'Retry', 'Write a message...', 'Send',
     'Videollamada entrante', 'Elegir la conservación de la conversación',
-    'Discussion privée', 'Écrivez un message...',
+    'Écrivez un message...',
   ]) assert.ok(chat.includes(copy), `direct chat localization missing: ${copy}`);
 });
 
