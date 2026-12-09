@@ -174,12 +174,12 @@ class _MainUserScreenState extends State<MainUserScreen> {
             if (snapshot.data != true || user == null) {
               return ListView(
                 padding: const EdgeInsets.all(20),
-                children: const [
-                  Text(
+                children: [
+                  const Text(
                     'X-MOOD PLATFORM',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Text(_mainText(ar: 'أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
                 ],
               );
@@ -322,7 +322,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
             onDestinationSelected: (index) {
               if (!profileComplete && index != 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(_mainText(ar: 'أكمل ملف العضوية أولاً لفتح هذا القسم.', en: 'Complete your member profile first to open this section.', es: 'Completa primero tu perfil de miembro para abrir esta sección.', fr: 'Complétez d’abord votre profil de membre pour ouvrir cette section.')),
                   ),
                 );
@@ -607,7 +607,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   validator: (value) => _splitList(value ?? '').isEmpty
                       ? _mainText(ar: 'اختر اهتماماً واحداً على الأقل.', en: 'Choose at least one interest.', es: 'Elige al menos un interés.', fr: 'Choisissez au moins un centre d’intérêt.')
                       : null),
-                const Align(
+                Align(
                   alignment: Alignment.centerRight,
                   child: Text(_mainText(ar: 'أهداف الانضمام', en: 'Joining goals', es: 'Objetivos de participación', fr: 'Objectifs d’adhésion'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
@@ -663,7 +663,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(_mainText(ar: 'الصداقة والتواصل الاجتماعي والتعارف العاطفي متاحة من 16 عاماً، أما نية الزواج فمن 18 عاماً.', en: 'Friendship, social connection and dating are available from age 16; marriage intention is available from age 18.', es: 'La amistad, la conexión social y las citas están disponibles desde los 16 años; la intención de matrimonio, desde los 18.', fr: 'L’amitié, le lien social et les rencontres sont accessibles dès 16 ans ; le projet de mariage dès 18 ans.'),, textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+                Text(_mainText(ar: 'الصداقة والتواصل الاجتماعي والتعارف العاطفي متاحة من 16 عاماً، أما نية الزواج فمن 18 عاماً.', en: 'Friendship, social connection and dating are available from age 16; marriage intention is available from age 18.', es: 'La amistad, la conexión social y las citas están disponibles desde los 16 años; la intención de matrimonio, desde los 18.', fr: 'L’amitié, le lien social et les rencontres sont accessibles dès 16 ans ; le projet de mariage dès 18 ans.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
                 const SizedBox(height: 12),
                 if (_error != null) ...[
                   const SizedBox(height: 8),
@@ -678,7 +678,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : Text(_mainText(ar: 'إكمال العضوية', en: 'Complete membership', es: 'Completar membresía', fr: 'Terminer l’adhésion')),
                 ),
                 const SizedBox(height: 8),
-                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every 90 days. Rewards are issued server-side once per cycle only.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins después de cada renovación correcta cada 90 días. Las recompensas se emiten en el servidor una sola vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les 90 jours. Les récompenses sont attribuées côté serveur une seule fois par cycle.'),,
+                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every 90 days. Rewards are issued server-side once per cycle only.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins después de cada renovación correcta cada 90 días. Las recompensas se emiten en el servidor una sola vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les 90 jours. Les récompenses sont attribuées côté serveur une seule fois par cycle.'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
@@ -841,7 +841,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: 16),
-              Text(_mainText(ar: 'تم إنشاء ملفك من خلال الخادم الموثوق. ستُفتح بقية أقسام المنصة بعد اكتمال مراحلها الأمنية والتشغيلية.', en: 'Your profile was created by the trusted server. The remaining platform sections will open after their security and operational stages are complete.', es: 'Tu perfil fue creado por el servidor de confianza. Las demás secciones de la plataforma se abrirán cuando finalicen sus etapas de seguridad y operativas.', fr: 'Votre profil a été créé par le serveur de confiance. Les autres sections de la plateforme seront ouvertes une fois leurs étapes de sécurité et opérationnelles terminées.'),,
+              Text(_mainText(ar: 'تم إنشاء ملفك من خلال الخادم الموثوق. ستُفتح بقية أقسام المنصة بعد اكتمال مراحلها الأمنية والتشغيلية.', en: 'Your profile was created by the trusted server. The remaining platform sections will open after their security and operational stages are complete.', es: 'Tu perfil fue creado por el servidor de confianza. Las demás secciones de la plataforma se abrirán cuando finalicen sus etapas de seguridad y operativas.', fr: 'Votre profil a été créé par le serveur de confiance. Les autres sections de la plateforme seront ouvertes une fois leurs étapes de sécurité et opérationnelles terminées.'),
                 textAlign: TextAlign.center),
               ],
             ),
