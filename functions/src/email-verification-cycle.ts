@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { addCalendarMonthsUtc, isCalendarMonthCycleDue } from "./verification-calendar";
 import {
-  EMAIL_VERIFICATION_CYCLE_MONTHS,
-  EMAIL_VERIFICATION_REWARD_COINS,
+  EMAIL_VERIFICATION_CYCLE_MONTHS as POLICY_EMAIL_VERIFICATION_CYCLE_MONTHS,
+  EMAIL_VERIFICATION_REWARD_COINS as POLICY_EMAIL_VERIFICATION_REWARD_COINS,
 } from "./verification-reward-policy";
-export const EMAIL_VERIFICATION_REWARD_COINS = EMAIL_VERIFICATION_REWARD_COINS;
+export const EMAIL_VERIFICATION_CYCLE_MONTHS = POLICY_EMAIL_VERIFICATION_CYCLE_MONTHS;
+export const EMAIL_VERIFICATION_REWARD_COINS = POLICY_EMAIL_VERIFICATION_REWARD_COINS;
 
 export type EmailVerificationCycleStatus = "pending" | "rewarded" | "expired" | "revoked";
 
@@ -27,7 +28,7 @@ export function createEmailVerificationCycle(input: {
 }): EmailVerificationCycle {
   const uid = input.uid.trim();
   const email = input.email.trim().toLowerCase();
-  if (!uid || uid.length > 128 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!uid || uid.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("INVALID_MEMBER_OR_EMAIL");
   }
   if (!Number.isSafeInteger(input.sequence) || input.sequence < 1 ||
