@@ -187,3 +187,16 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `1af678bc6afef5912dd9c7080237b1efde888109`.
 - This is **tranche 2**, not completion of profile localization. Remaining profile editing fields, gift and transfer flows, store feature descriptions, gallery, report/safety actions, profile metadata, loading/empty/error states and all remaining user-facing strings still require review in all four locales. RTL/LTR layout, responsive breakpoints and visual screenshot acceptance remain separate gates.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 15. 9 December 2026 — Profile editing and media feedback localization tranche 3
+
+- Localized the profile edit dialog title and fields for full name, profession, country, region/city, gender, marital status, biography, interests and goals in Arabic, English, Spanish and French.
+- Localized gender and marital-status display labels while preserving the existing backend enum values (`male`, `female`, `single`, `married`, `divorced`, `widowed`) and the existing profile update callable payload.
+- Localized required-field and biography-length validation copy without changing the existing maximum lengths or the current field validation flow.
+- Localized profile-photo and cover-photo approval feedback, media-change failure feedback and default-image reset feedback. Corrected the user-facing default-design label to use the exact official name `X-MOOD PLATFORM`; no asset, media-processing rule or upload authorization was changed.
+- Source implementation commit: `589bca3f476cd7d664307604778f0476a9ed9d8d`; follow-up cleanup of unused catch bindings: `0c4f4515512fc3364ef682c8ba2eb531f2b8df5e`.
+- Exact-head Flutter CI run `48289365929` completed successfully on `0c4f4515512fc3364ef682c8ba2eb531f2b8df5e`: PWA/brand contract checks passed; Flutter Analyze passed; Flutter tests passed (49 tests); Web release build passed. CodeQL run `48289377177` on the same SHA also completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `f178ff7006a5ed2336711b0c024b960ef5566943`.
+- This is **tranche 3**, not completion of profile localization. The gift/transfer flows, store feature descriptions, profile gallery, report/safety actions, profile metadata, loading/empty/error states and all remaining user-facing strings still require four-language review. Full RTL/LTR interaction and responsive visual acceptance remain open.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
