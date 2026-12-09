@@ -175,17 +175,23 @@ class MawddaAppDownloads extends StatelessWidget {
                   : _tr(ar: 'Android APK — بانتظار اعتماد النسخة الموقّعة', en: 'Android APK — awaiting signed release approval', es: 'Android APK — pendiente de aprobación de la versión firmada', fr: 'APK Android — en attente de l’approbation de la version signée')), 
             ),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => _showWebInstallHelp(context),
-              icon: const Icon(Icons.install_desktop),
-              label: Text(_tr(ar: 'تثبيت X-MOOD PLATFORM كتطبيق مستقل على الجهاز', en: 'Install X-MOOD PLATFORM on this device', es: 'Instalar X-MOOD PLATFORM en este dispositivo', fr: 'Installer X-MOOD PLATFORM sur cet appareil')), 
-            ),
-            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => _showIosNotice(context),
               icon: const Icon(Icons.phone_iphone),
               label: Text(_tr(ar: 'iPhone / iPad — معلومات التوفر', en: 'iPhone / iPad — availability', es: 'iPhone / iPad — disponibilidad', fr: 'iPhone / iPad — disponibilité')), 
             ),
+            OutlinedButton.icon(
+              onPressed: () => _showWebInstallHelp(context),
+              icon: const Icon(Icons.language),
+              label: Text(_tr(ar: 'PWA — استخدام نسخة الويب', en: 'PWA — use the web app', es: 'PWA — usar la aplicación web', fr: 'PWA — utiliser l’application web')), 
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: () => _showWebInstallHelp(context),
+              icon: const Icon(Icons.install_desktop),
+              label: Text(_tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar la plataforma en mi dispositivo', fr: 'Installer la plateforme sur mon appareil')), 
+            ),
+            const SizedBox(height: 8),
             const SizedBox(height: 10),
             Text(
               _tr(ar: 'تظهر نافذة تثبيت المتصفح تلقائياً عندما يسمح المتصفح بذلك. إذا لم تكن مدعومة، ستجد إرشادات التثبيت المناسبة أعلاه. لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.', en: 'The browser install prompt appears automatically when supported. If it is unavailable, use the installation guidance above. An APK link will not be shown until its signature is verified against the original X-MOOD PLATFORM signing key.', es: 'El aviso de instalación del navegador aparece automáticamente cuando es compatible. Si no está disponible, utiliza las instrucciones anteriores. No se mostrará un enlace APK hasta verificar su firma con la clave original de X-MOOD PLATFORM.', fr: 'La demande d’installation du navigateur apparaît automatiquement lorsqu’elle est prise en charge. Sinon, suivez les instructions ci-dessus. Aucun lien APK ne sera affiché avant la vérification de sa signature avec la clé de signature originale de X-MOOD PLATFORM.'),
