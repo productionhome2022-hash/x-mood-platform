@@ -35,3 +35,12 @@ If a genuine conflict remains between current approved decisions, stop only the 
 ## 9 December 2026 implementation clarification
 
 The PWA option attempts the native browser install prompt directly on the user's click when a valid `beforeinstallprompt` event is available; otherwise it opens the official web app and provides localized browser guidance when relevant. The independent install button remains separate and also invokes the prompt only after an explicit click. No automatic install banner/panel is permitted. iOS remains “coming soon” and directs users to PWA/browser-specific installation guidance. This clarification narrows the prior PWA option wording and does not create a second or competing decision.
+
+## Current official distribution ruling (constitution articles 66–70)
+
+- One origin only: the official X-MOOD PLATFORM website/domain for Android APK, PWA and iOS fallback.
+- Android: direct complete signed APK download from the official domain. Existing owner-approved signing identity only; no re-request, rotation or replacement. Verify certificate, package ID, SHA-256, integrity and update compatibility. No debug APK.
+- PWA: open official web app directly and prompt native installation from user gesture when supported. The separate install button remains below all three app choices and enables standalone desktop/home-screen access. No auto-prompt banner.
+- iOS: concise “coming soon” notice, then official PWA and browser-specific install guidance.
+- Do not claim zero OS warnings; remediate controllable causes and disclose remaining system notices.
+- APK operational status remains blocked pending verified official-domain configuration and signed release artifact. Do not invent domain, endpoint or artifact.
