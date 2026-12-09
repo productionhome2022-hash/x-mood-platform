@@ -4,15 +4,15 @@ import 'package:x_mood_app/widgets/x_mood_app_downloads.dart';
 
 void main() {
   Widget harness() => const MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: MawddaAppDownloads())),
+        home: Scaffold(body: SingleChildScrollView(child: MawaddaAppDownloads())),
       );
 
-  testWidgets('keeps Android download disabled until a signed release URL is configured',
+  testWidgets('keeps Android download disabled until a verified release URL is configured',
       (tester) async {
     await tester.pumpWidget(harness());
 
     final androidButton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Android APK — بانتظار اعتماد النسخة الموقّعة'),
+      find.widgetWithText(OutlinedButton, 'Android APK — جارٍ تجهيز الإصدار الموقّع'),
     );
     expect(androidButton.onPressed, isNull);
   });
@@ -24,8 +24,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
-    expect(find.textContaining('تطبيق iOS الأصلي غير متاح للتنزيل حالياً.'), findsOneWidget);
-    expect(find.textContaining('إضافتها إلى الشاشة الرئيسية'), findsOneWidget);
+    expect(find.textContaining('تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين.'), findsOneWidget);
+    expect(find.textContaining('نسخة PWA أو تثبيت المنصة'), findsOneWidget);
     expect(find.text('المتابعة إلى نسخة الويب'), findsOneWidget);
   });
 
@@ -39,15 +39,11 @@ void main() {
     expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
   });
 
-  testWidgets('desktop install option explains native PWA prompt and fallback',
-      (tester) async {
+  testWidgets('separate install button presents localized browser fallback', (tester) async {
     await tester.pumpWidget(harness());
-    await tester.tap(find.text('تثبيت X-MOOD PLATFORM كتطبيق مستقل على الجهاز'));
+    await tester.tap(find.text('تثبيت المنصة على جهازي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ثبّت X-MOOD PLATFORM كتطبيق مستقل'), findsOneWidget);
-    expect(find.textContaining('Install app'), findsOneWidget);
-    expect(find.textContaining('Add to Dock'), findsOneWidget);
-    expect(find.textContaining('إضافة إلى الشاشة الرئيسية'), findsOneWidget);
+    expect(find.textContaining('استخدم أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.'), findsOneWidget);
   });
 }
