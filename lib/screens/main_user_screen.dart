@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../services/app_language_service.dart';
+import '../services/app_theme_service.dart';
 import '../services/push_notification_service.dart';
 import 'profile_screen.dart';
 import 'discovery_screen.dart';
@@ -704,12 +705,45 @@ class _HomeDashboardPanel extends StatelessWidget {
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.hub_outlined, size: 64),
-              const SizedBox(height: 16),
-              const Text('X-MOOD PLATFORM',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        AppThemeService.currentMode.value == ThemeMode.light
+                            ? 'assets/landing_cinematic_hero.webp'
+                            : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const ColoredBox(color: Color(0xFF071A2B)),
+                      ),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x11000000), Color(0xCC061522)],
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Align(
+                          alignment: Alignment.bottomStart,
+                          child: PlatformBrandLockup(
+                            compact: MediaQuery.sizeOf(context).width < 600,
+                            lightForeground: true,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
               Text(
                 _mainText(
                   ar: 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',

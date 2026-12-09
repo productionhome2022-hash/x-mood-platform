@@ -463,6 +463,10 @@ test('authenticated members land on the home dashboard, not a completion or welc
   assert.ok(main.includes('return _HomeDashboardPanel(userId: widget.userId);'));
   assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
   assert.ok(main.includes('maxWidth: 920'), 'home dashboard should use a responsive desktop content width');
+  assert.ok(main.includes('PlatformBrandLockup('), 'home dashboard must use the approved complete logo-and-name lockup');
+  assert.ok(main.includes("assets/landing_cinematic_hero.webp"), 'home dashboard must use the approved light cinematic scene');
+  assert.ok(main.includes("assets/file_000000006c9c8210a6de5d8d15df75c3.png"), 'home dashboard must use the approved dark/system cinematic scene');
+  assert.ok(!main.includes('Icon(Icons.hub_outlined'), 'generic icon must not replace the approved brand artwork');
   assert.ok(main.includes('Your world for social discovery and connection'));
   assert.ok(!main.includes('_CompletedProfilePanel'));
   assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
