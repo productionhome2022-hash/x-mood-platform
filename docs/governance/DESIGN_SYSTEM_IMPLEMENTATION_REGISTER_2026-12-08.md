@@ -271,3 +271,18 @@ The following exact paths were present in the repository tree at the reviewed he
 
 - Both required WebP logo assets exist at their actual paths. Their presence and blob identities are verified; pixel-level equivalence to the approved logo artwork remains a separate visual review.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 21. 9 December 2026 — Home navigation and membership onboarding localization tranche 8
+
+- Localized the main navigation shell, drawer destinations, top-bar tooltips/actions, notification fallbacks, incoming-call display name, profile-loading error/retry state, and member-profile completion gate in Arabic, English, Spanish and French.
+- Localized the membership onboarding form, field labels and validators, gender and marital-status options, joining-goal chips, age eligibility explanations, registration outcomes and reward copy. Existing eligibility rules remain unchanged: dating from age 16 and marriage intention from age 18.
+- Preserved all backend field names and enum values, including `gender`, `maritalStatus`, `friendship`, `social_connection`, `romantic_dating` and `marriage`; the callable `completeMemberProfile` and its reward response handling were not changed.
+- Preserved the approved reward disclosure: 500 BetaCoins after successful initial email verification, then 500 BetaCoins on each successful renewal after 90 days, server-side and once per cycle. No reward logic or eligibility was modified.
+- First localization attempt `88d8eed6183d151011c08f49d78966d2f0667e66` failed Analyze with three constant-expression violations and three syntax errors caused by dynamic localization inside const widget subtrees and duplicated commas. The failure was recorded; no test/build success was claimed for that SHA.
+- Corrected the const widget boundaries and syntax in `34fc4a71e86825297c18b35c955b8f4bd2648fad`.
+- Exact-head Flutter CI run `48293042985` completed successfully on `34fc4a71e86825297c18b35c955b8f4bd2648fad`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48293042406` on the same SHA completed successfully.
+- Source blob for `lib/screens/main_user_screen.dart` at this tested head: `f45704fb6103d2ed4c170a020f5db23ea3737fed`.
+- The main navigation and membership onboarding copy is now localized. This does not close the remaining route-level audit across chat, discovery, rooms, ads, wallet, rewards, contracts, media workspace and owner/admin screens.
+- The privacy notice displayed during sign-up explicitly states that the substantive legal policy text is currently Arabic-only. It remains flagged for approved legal translations and legal review; it was not machine-translated or represented as legally approved in other languages.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
