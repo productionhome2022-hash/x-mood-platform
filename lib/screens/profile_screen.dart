@@ -631,7 +631,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم حفظ تعديلات الملف الشخصي بنجاح.', en: 'Profile changes saved successfully.', es: 'Los cambios del perfil se guardaron correctamente.', fr: 'Les modifications du profil ont été enregistrées.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر حفظ تعديلات الملف الشخصي.', en: 'Could not save profile changes.', es: 'No se pudieron guardar los cambios del perfil.', fr: 'Impossible d’enregistrer les modifications du profil.'))),
@@ -707,7 +707,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تمت إعادة الصورة إلى تصميم X-MOOD PLATFORM الافتراضي.', en: 'The image was reset to the default X-MOOD PLATFORM design.', es: 'La imagen se restableció al diseño predeterminado de X-MOOD PLATFORM.', fr: 'L’image a été réinitialisée au design par défaut de X-MOOD PLATFORM.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر إعادة الصورة الافتراضية.', en: 'Could not restore the default image.', es: 'No se pudo restaurar la imagen predeterminada.', fr: 'Impossible de restaurer l’image par défaut.'))),
