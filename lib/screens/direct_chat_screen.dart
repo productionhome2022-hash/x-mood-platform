@@ -22,7 +22,7 @@ class DirectChatScreen extends StatefulWidget {
   const DirectChatScreen({
     super.key,
     this.peerUid = '',
-    this.peerName = 'إدارة منصة X-Mood-Platform',
+    this.peerName = '',
     this.chatId,
     required this.currentUserId,
   });
@@ -207,18 +207,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         content: Text(nextBlocked ? _directChatText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _directChatText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.')),
       ));
       await _refresh();
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (mounted) {
         setState(() => _loadingBlockStatus = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? 'تعذر تحديث قائمة الحظر.')),
+          SnackBar(content: Text(_directChatText(ar: 'تعذر تحديث قائمة الحظر.', en: 'Could not update the block list.', es: 'No se pudo actualizar la lista de bloqueos.', fr: 'Impossible de mettre à jour la liste des blocages.'))),
         );
       }
     } catch (_) {
       if (mounted) {
         setState(() => _loadingBlockStatus = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحديث قائمة الحظر؛ لم يتم تأكيد نجاح العملية.')),
+          SnackBar(content: Text(_directChatText(ar: 'تعذر تحديث قائمة الحظر؛ لم يتم تأكيد نجاح العملية.', en: 'Could not update the block list; success was not confirmed.', es: 'No se pudo actualizar la lista de bloqueos; no se confirmó el éxito.', fr: 'Impossible de mettre à jour la liste des blocages ; la réussite n’a pas été confirmée.'))),
         );
       }
     }
@@ -415,7 +415,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحميل الرسائل الأقدم؛ يمكنك المحاولة مجدداً.')),
+          SnackBar(content: Text(_directChatText(ar: 'تعذر تحميل الرسائل الأقدم؛ يمكنك المحاولة مجدداً.', en: 'Could not load older messages. You can try again.', es: 'No se pudieron cargar los mensajes anteriores. Puedes volver a intentarlo.', fr: 'Impossible de charger les anciens messages. Vous pouvez réessayer.'))),
         );
       }
     } finally {
@@ -479,10 +479,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (!mounted) return;
       _messageController.clear();
       _refresh();
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إرسال الرسالة.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الرسالة.', en: 'Could not send the message.', es: 'No se pudo enviar el mensaje.', fr: 'Impossible d’envoyer le message.'))),
       );
     } catch (_) {
       if (!mounted) return;
@@ -522,17 +522,17 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (!mounted) return;
       await _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أُرسلت الصورة بعد اجتياز فحص الأمان.')),
+        SnackBar(content: Text(_directChatText(ar: 'أُرسلت الصورة بعد اجتياز فحص الأمان.', en: 'The image was sent after passing the security scan.', es: 'La imagen se envió tras superar el análisis de seguridad.', fr: 'L’image a été envoyée après avoir passé le contrôle de sécurité.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إرسال الصورة.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الصورة.', en: 'Could not send the image.', es: 'No se pudo enviar la imagen.', fr: 'Impossible d’envoyer l’image.'))),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر إرسال الصورة: $error')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الصورة.', en: 'Could not send the image.', es: 'No se pudo enviar la imagen.', fr: 'Impossible d’envoyer l’image.'))),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -560,7 +560,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             : null;
     if (selectedFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر الوصول إلى الملف المحدد على هذا الجهاز.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر الوصول إلى الملف المحدد على هذا الجهاز.', en: 'The selected file is not accessible on this device.', es: 'No se puede acceder al archivo seleccionado en este dispositivo.', fr: 'Le fichier sélectionné est inaccessible sur cet appareil.'))),
       );
       return;
     }
@@ -586,12 +586,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (!mounted) return;
       await _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم إرسال المرفق بعد الفحص والمعالجة الآمنة.')),
+        SnackBar(content: Text(_directChatText(ar: 'تم إرسال المرفق بعد الفحص والمعالجة الآمنة.', en: 'The attachment was sent after secure scanning and processing.', es: 'El archivo adjunto se envió tras el análisis y procesamiento seguros.', fr: 'La pièce jointe a été envoyée après analyse et traitement sécurisés.'))),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر إرسال المرفق: $error')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال المرفق.', en: 'Could not send the attachment.', es: 'No se pudo enviar el archivo adjunto.', fr: 'Impossible d’envoyer la pièce jointe.'))),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -615,17 +615,17 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الوسيط محلياً عبر X-Mood-Platform Media Saver.')),
+        SnackBar(content: Text(_directChatText(ar: 'تم حفظ الوسيط محلياً عبر Media Saver.', en: 'Media saved locally with Media Saver.', es: 'El contenido se guardó localmente con Media Saver.', fr: 'Le média a été enregistré localement avec Media Saver.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'لا يوجد استحقاق Media Saver فعال.')),
+        SnackBar(content: Text(_directChatText(ar: 'لا يوجد استحقاق Media Saver فعال.', en: 'No active Media Saver entitlement is available.', es: 'No hay un beneficio activo de Media Saver.', fr: 'Aucun avantage Media Saver actif n’est disponible.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر حفظ الوسيط محلياً.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر حفظ الوسيط محلياً.', en: 'Could not save the media locally.', es: 'No se pudo guardar el contenido localmente.', fr: 'Impossible d’enregistrer le média localement.'))),
       );
     }
   }
@@ -634,7 +634,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     final opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح المرفق على هذا الجهاز.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر فتح المرفق على هذا الجهاز.', en: 'Could not open the attachment on this device.', es: 'No se pudo abrir el archivo adjunto en este dispositivo.', fr: 'Impossible d’ouvrir la pièce jointe sur cet appareil.'))),
       );
     }
   }
@@ -678,21 +678,21 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     final action = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('خيارات حذف الوسيط'),
-        content: const Text('اختر طريقة إزالة الوسيط من المحادثة.'),
+        title: Text(_directChatText(ar: 'خيارات حذف الوسيط', en: 'Media removal options', es: 'Opciones para eliminar contenido', fr: 'Options de suppression du média')),
+        content: Text(_directChatText(ar: 'اختر طريقة إزالة الوسيط من المحادثة.', en: 'Choose how to remove this media from the conversation.', es: 'Elige cómo eliminar este contenido de la conversación.', fr: 'Choisissez comment retirer ce média de la conversation.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(_directChatText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'me'),
-            child: const Text('الحذف لدي'),
+            child: Text(_directChatText(ar: 'الحذف لدي', en: 'Delete for me', es: 'Eliminar para mí', fr: 'Supprimer pour moi')),
           ),
           if (mine)
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, 'everyone'),
-              child: const Text('الحذف لدى الجميع'),
+              child: Text(_directChatText(ar: 'الحذف لدى الجميع', en: 'Delete for everyone', es: 'Eliminar para todos', fr: 'Supprimer pour tout le monde')),
             ),
         ],
       ),
@@ -702,7 +702,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       final data = await _messagesFuture;
       final currentChatId = data['chatId'] as String? ?? '';
       if (currentChatId.isEmpty) {
-        throw StateError('المحادثة غير متاحة');
+        throw StateError('CHAT_NOT_AVAILABLE');
       }
       final callable = FirebaseFunctions.instance.httpsCallable(
         action == 'me' ? 'deleteDirectMessageForMe' : 'deleteDirectMessageForEveryone',
@@ -712,15 +712,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         'messageId': messageId,
       });
       if (mounted) _refresh();
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر حذف الرسالة.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر حذف الرسالة.', en: 'Could not delete the message.', es: 'No se pudo eliminar el mensaje.', fr: 'Impossible de supprimer le message.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر حذف الرسالة. حاول تحديث المحادثة ثم أعد المحاولة.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر حذف الرسالة. حاول تحديث المحادثة ثم أعد المحاولة.', en: 'Could not delete the message. Refresh the conversation and try again.', es: 'No se pudo eliminar el mensaje. Actualiza la conversación e inténtalo de nuevo.', fr: 'Impossible de supprimer le message. Actualisez la conversation puis réessayez.'))),
       );
     }
   }
@@ -739,7 +739,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح رابط البث في التطبيق أو المتصفح الخارجي.')),
+        SnackBar(content: Text(_directChatText(ar: 'تعذر فتح رابط البث في التطبيق أو المتصفح الخارجي.', en: 'Could not open the stream link in the app or external browser.', es: 'No se pudo abrir el enlace de la transmisión en la aplicación ni en el navegador externo.', fr: 'Impossible d’ouvrir le lien du direct dans l’application ou le navigateur externe.'))),
       );
     }
   }
@@ -747,7 +747,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   Widget _liveStreamCard(Map<String, dynamic> message) {
     final stream = Map<String, dynamic>.from(message['liveStream'] as Map);
     final url = stream['url'] as String? ?? '';
-    final title = stream['title'] as String? ?? 'بث مباشر من مالك X-Mood-Platform';
+    final title = stream['title'] as String? ?? _directChatText(ar: 'بث مباشر من Super Owner في X-MOOD PLATFORM', en: 'Live stream from the X-MOOD PLATFORM Super Owner', es: 'Transmisión en directo del Super Owner de X-MOOD PLATFORM', fr: 'Diffusion en direct du Super Owner de X-MOOD PLATFORM');
     final description = stream['description'] as String? ?? '';
     final host = stream['hostname'] as String? ?? '';
     return Card(
@@ -758,19 +758,19 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
           const Row(children: [
             Icon(Icons.live_tv_outlined), SizedBox(width: 8),
-            Text('بث مباشر من إدارة X-Mood-Platform', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(_directChatText(ar: 'بث مباشر من إدارة X-MOOD PLATFORM', en: 'Live stream from X-MOOD PLATFORM administration', es: 'Transmisión en directo de la administración de X-MOOD PLATFORM', fr: 'Diffusion en direct de l’administration de X-MOOD PLATFORM'), style: const TextStyle(fontWeight: FontWeight.bold)), 
           ]),
           const SizedBox(height: 8),
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           if (description.isNotEmpty) Text(description),
           if (host.isNotEmpty) Text(host, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 8),
-          const Text('يُفتح البث من المصدر الأصلي؛ قد لا تسمح بعض المنصات بالتشغيل المضمّن داخل X-Mood-Platform.'),
+          Text(_directChatText(ar: 'يُفتح البث من المصدر الأصلي؛ قد لا تسمح بعض المنصات بالتشغيل المضمّن داخل X-MOOD PLATFORM.', en: 'The stream opens at its original source; some platforms may not allow embedded playback within X-MOOD PLATFORM.', es: 'La transmisión se abre en su fuente original; algunas plataformas pueden no permitir la reproducción integrada en X-MOOD PLATFORM.', fr: 'Le direct s’ouvre depuis sa source d’origine ; certaines plateformes peuvent ne pas autoriser la lecture intégrée dans X-MOOD PLATFORM.')),
           const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: url.isEmpty ? null : () => _openLiveStream(url),
             icon: const Icon(Icons.open_in_new),
-            label: const Text('فتح البث من المصدر الرسمي'),
+            label: Text(_directChatText(ar: 'فتح البث من المصدر الرسمي', en: 'Open official stream source', es: 'Abrir la fuente oficial', fr: 'Ouvrir la source officielle')),
           ),
         ]),
       ),
@@ -799,7 +799,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
-                        message['senderLabel'] as String? ?? 'إدارة منصة X-Mood-Platform',
+                        message['senderLabel'] as String? ?? _directChatText(ar: 'إدارة X-MOOD PLATFORM', en: 'X-MOOD PLATFORM administration', es: 'Administración de X-MOOD PLATFORM', fr: 'Administration de X-MOOD PLATFORM'),
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -821,7 +821,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'إشعار مراجعة معلنة',
+                            _directChatText(ar: 'إشعار مراجعة معلنة', en: 'Disclosed review notice', es: 'Aviso de revisión comunicada', fr: 'Avis de modération signalée'),
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w700,
@@ -845,7 +845,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                         }
                         final url = imageSnapshot.data;
                         if (url == null) {
-                          return const Text('الصورة غير متاحة أو انتهت مدة الاحتفاظ بها.');
+                          return Text(_directChatText(ar: 'الصورة غير متاحة أو انتهت مدة الاحتفاظ بها.', en: 'The image is unavailable or its retention period has expired.', es: 'La imagen no está disponible o ha vencido su período de conservación.', fr: 'L’image est indisponible ou sa durée de conservation a expiré.'));
                         }
                         final mediaType = message['mediaContentType'] as String? ?? '';
                         final category = message['mediaCategory'] as String? ??
@@ -866,7 +866,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                 child: TextButton.icon(
                                   onPressed: () => _saveAttachmentWithMediaSaver(message),
                                   icon: const Icon(Icons.download_outlined, size: 18),
-                                  label: const Text('حفظ محلياً'),
+                                  label: Text(_directChatText(ar: 'حفظ محلياً', en: 'Save locally', es: 'Guardar localmente', fr: 'Enregistrer localement')),
                                 ),
                               ),
                             ],
@@ -882,7 +882,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                   url, width: 260, height: 220, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const SizedBox(
                                     height: 100,
-                                    child: Center(child: Text('تعذر تحميل الصورة الآمنة.')),
+                                    child: Center(child: Text(_directChatText(ar: 'تعذر تحميل الصورة الآمنة.', en: 'Could not load the secure image.', es: 'No se pudo cargar la imagen segura.', fr: 'Impossible de charger l’image sécurisée.'))),
                                   ),
                                 ),
                               ),
@@ -898,8 +898,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                           );
                         }
                         final isDocument = category == 'document';
-                        final label = category == 'audio' ? 'ملف صوتي آمن' :
-                            category == 'video' ? 'مقطع فيديو آمن' : 'مستند PDF من إدارة X-Mood-Platform';
+                        final label = category == 'audio' ? _directChatText(ar: 'ملف صوتي آمن', en: 'Secure audio file', es: 'Archivo de audio seguro', fr: 'Fichier audio sécurisé') :
+                            category == 'video' ? _directChatText(ar: 'مقطع فيديو آمن', en: 'Secure video clip', es: 'Vídeo seguro', fr: 'Vidéo sécurisée') : _directChatText(ar: 'مستند PDF من إدارة X-MOOD PLATFORM', en: 'PDF document from X-MOOD PLATFORM administration', es: 'Documento PDF de la administración de X-MOOD PLATFORM', fr: 'Document PDF de l’administration de X-MOOD PLATFORM');
                         final icon = category == 'audio' ? Icons.audio_file_outlined :
                             category == 'video' ? Icons.video_file_outlined : Icons.picture_as_pdf_outlined;
                         return SizedBox(
@@ -908,18 +908,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             child: ListTile(
                               leading: Icon(icon),
                               title: Text(label),
-                              subtitle: Text(isDocument ? 'تنزيل المستند' : 'فتح المرفق'),
+                              subtitle: Text(isDocument ? _directChatText(ar: 'تنزيل المستند', en: 'Download document', es: 'Descargar documento', fr: 'Télécharger le document') : _directChatText(ar: 'فتح المرفق', en: 'Open attachment', es: 'Abrir archivo adjunto', fr: 'Ouvrir la pièce jointe')),
                               trailing: Wrap(
                                 spacing: 0,
                                 children: [
                                   if (!isDocument)
                                     IconButton(
-                                      tooltip: 'حفظ محلياً عبر Media Saver',
+                                      tooltip: _directChatText(ar: 'حفظ محلياً عبر Media Saver', en: 'Save locally with Media Saver', es: 'Guardar localmente con Media Saver', fr: 'Enregistrer localement avec Media Saver'),
                                       onPressed: () => _saveAttachmentWithMediaSaver(message),
                                       icon: const Icon(Icons.download_outlined),
                                     ),
                                   IconButton(
-                                    tooltip: 'فتح المرفق',
+                                    tooltip: _directChatText(ar: 'فتح المرفق', en: 'Open attachment', es: 'Abrir archivo adjunto', fr: 'Ouvrir la pièce jointe'),
                                     onPressed: () => _openAttachment(url),
                                     icon: const Icon(Icons.open_in_new),
                                   ),
@@ -953,13 +953,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       ),
                       const SizedBox(width: 3),
                       Text(
-                        message['isReadByPeer'] == true ? 'مقروءة' : 'مرسلة',
+                        message['isReadByPeer'] == true ? _directChatText(ar: 'مقروءة', en: 'Read', es: 'Leído', fr: 'Lu') : _directChatText(ar: 'مرسلة', en: 'Sent', es: 'Enviado', fr: 'Envoyé'),
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     ],
                     const SizedBox(width: 4),
                     if (mine && ((message['type'] != null && message['type'] != 'text' && message['type'] != 'live_stream') || message['mediaId'] != null || message['mediaIds'] != null || message['attachments'] != null)) IconButton(
-                      tooltip: 'خيارات حذف الوسيط',
+                      tooltip: _directChatText(ar: 'خيارات حذف الوسيط', en: 'Media removal options', es: 'Opciones para eliminar contenido', fr: 'Options de suppression du média'),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
@@ -1006,7 +1006,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             icon: const Icon(Icons.flag_outlined),
           ),
           IconButton(
-            tooltip: _peerBlocked ? 'إلغاء حظر العضو' : 'حظر العضو',
+            tooltip: _peerBlocked ? _directChatText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre') : _directChatText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre'),
             onPressed: _loadingBlockStatus ? null : _togglePeerBlock,
             icon: Icon(_peerBlocked ? Icons.person_remove_outlined : Icons.block_outlined),
           ),
@@ -1033,8 +1033,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
-                            'تعذر تحميل المحادثة. قد لا تسمح إعدادات العضوية أو الخصوصية بفتحها.',
+                          Text(
+                            _directChatText(ar: 'تعذر تحميل المحادثة. قد لا تسمح إعدادات العضوية أو الخصوصية بفتحها.', en: 'Could not load the conversation. Membership or privacy settings may prevent access.', es: 'No se pudo cargar la conversación. La configuración de membresía o privacidad puede impedir el acceso.', fr: 'Impossible de charger la conversation. Les paramètres d’adhésion ou de confidentialité peuvent empêcher l’accès.'),
                             textAlign: TextAlign.center,
                           ),
                           TextButton(
@@ -1081,8 +1081,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                   )
                                 : const Icon(Icons.history),
                             label: Text(_loadingOlderMessages
-                                ? 'جارٍ تحميل الرسائل الأقدم...'
-                                : 'تحميل الرسائل الأقدم'),
+                                ? _directChatText(ar: 'جارٍ تحميل الرسائل الأقدم...', en: 'Loading older messages...', es: 'Cargando mensajes anteriores...', fr: 'Chargement des anciens messages...')
+                                : _directChatText(ar: 'تحميل الرسائل الأقدم', en: 'Load older messages', es: 'Cargar mensajes anteriores', fr: 'Charger les anciens messages')),
                           ),
                         ),
                       );
@@ -1101,12 +1101,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: 'إرفاق صورة',
+                    tooltip: _directChatText(ar: 'إرفاق صورة', en: 'Attach image', es: 'Adjuntar imagen', fr: 'Joindre une image'),
                     onPressed: _sending ? null : _pickAndSendImage,
                     icon: const Icon(Icons.image_outlined),
                   ),
                   IconButton(
-                    tooltip: 'إرفاق GIF أو صوت أو فيديو',
+                    tooltip: _directChatText(ar: 'إرفاق GIF أو صوت أو فيديو', en: 'Attach GIF, audio or video', es: 'Adjuntar GIF, audio o vídeo', fr: 'Joindre un GIF, un audio ou une vidéo'),
                     onPressed: _sending ? null : _pickAndSendAttachment,
                     icon: const Icon(Icons.attach_file),
                   ),
