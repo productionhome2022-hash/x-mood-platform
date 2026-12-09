@@ -61,3 +61,26 @@ test('the approved Arabic font family and licensed weights are bundled globally'
   assert.ok(fs.existsSync(path.join(root, 'assets/fonts/OFL-1.1.txt')));
   assert.match(main, /fontFamily: 'IBM Plex Sans Arabic'/);
 });
+
+
+test('login interface uses the shared four-language service for core actions and feedback', () => {
+  const login = read('lib/screens/login_screen.dart');
+  assert.match(login, /import '..\/services\/app_language_service\.dart';/);
+  assert.match(login, /AppLanguageService\.tr\(/);
+  for (const localizedCopy of [
+    'Email address',
+    'Adresse e-mail',
+    'Correo electrónico',
+    'Continue as guest',
+    'Entrar como invitado',
+    'Continuer en tant qu’invité',
+    'Forgot password?',
+    'Mot de passe oublié ?',
+    'Two-step verification',
+    'Verificación en dos pasos',
+    'Vérification en deux étapes',
+  ]) {
+    assert.ok(login.includes(localizedCopy), `login screen is missing localized copy: ${localizedCopy}`);
+  }
+  assert.ok(login.includes('عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية'));
+});
