@@ -96,7 +96,7 @@ class MawddaAppDownloads extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const LanguageSwitcherButton(),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(Icons.devices, color: Color(0xFFE8A0B5)),
