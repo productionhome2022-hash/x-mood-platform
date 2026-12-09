@@ -119,3 +119,14 @@ The follow-up widget run exposed a stale test import identifier (`MawaddaAppDown
 - Flutter web release build: passed (`build/web`).
 
 This is CI evidence only. It does not constitute browser installation acceptance, physical-device testing, signed Android APK creation, publication to the official website, iOS native release, or production deployment. Those remain separate release/approval gates.
+
+## 7. Official distribution and install policy — constitution articles 66–70
+
+The binding, integrated rules are in **articles 66–70** of the supreme constitution. The official X-MOOD PLATFORM website and its approved domain are the single distribution/access origin for Android APK, PWA and the iOS fallback. No external download website or alternate user-facing distribution host is permitted.
+
+- Android APK must download the complete signed release from the same official website/domain. Use the existing owner-approved signing key through protected secrets; never request it again, rotate or replace it. Verify certificate, package ID, SHA-256, integrity and update compatibility before enabling the public link. No debug/unsigned APK. The official route must not be invented; it must be configured against the actual verified official domain and real release artifact.
+- PWA opens the official web app directly and invokes the browser-native installation prompt from the user's click when available. A separately placed “Install the platform on my device” button remains below Android/iOS/PWA and provides standalone desktop/home-screen installation where supported. Installed app launch must open the platform directly without retyping the URL. No automatic install banner.
+- iOS shows a short “coming soon” notice, then directs to the same official PWA and the installation path supported by Safari or the current browser.
+- No promise that all Android/Play Protect warnings can be eliminated. Fix controllable signing, integrity and distribution causes; never suppress or misrepresent system warnings.
+
+**Current implementation status:** The PWA manifest declares standalone display, root start_url and scope. The Flutter PWA button and install button have user-initiated browser-install integration. The native Android APK control is still gated by compile-time URL/allowed-host values; the current source review has not established the official production domain, a complete signed APK artifact, or a public download endpoint. Do not invent them or claim APK download is operational. This is the outstanding technical/release blocker. The actual official website domain must be sourced from the already-approved hosting/custom-domain configuration, and the signed APK must be built using existing protected signing secrets. No production deployment or release publication is authorized by this documentation update.
