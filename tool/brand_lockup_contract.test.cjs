@@ -185,3 +185,24 @@ test('profile edit form, validation and media feedback are localized', () => {
   }
   assert.ok(profile.includes('bioField: true'));
 });
+
+test('profile BetaCoins package and store gifting flows are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Gift a BetaCoins package', 'Gift an amount from your balance',
+    'Total amount to be deducted from your balance', 'No BetaCoins packages are currently available.',
+    'Choose a package to gift to this member', 'Confirm package gift request',
+    'The package gift request was recorded.', 'No BetaCoins were issued.',
+    'No store features are currently ready to be gifted.',
+    'Choose a feature to gift', 'X-MOOD PLATFORM store feature',
+    'Permanent feature', 'Confirm feature gift',
+    'Recipient eligibility, deduction and feature granting will be verified and processed server-side.',
+    'Confirm gift', 'was successfully gifted to this profile owner.',
+    'Regalar un paquete de BetaCoins', 'No hay paquetes de BetaCoins disponibles en este momento.',
+    'Offrir un pack de BetaCoins', 'Aucun pack BetaCoins n’est disponible pour le moment.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile gifting localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('createCoinPurchaseRequest'));
+  assert.ok(profile.includes('giftStoreEntitlement'));
+});
