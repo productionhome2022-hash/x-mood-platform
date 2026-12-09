@@ -2,7 +2,7 @@
 
 **Record ID:** `XMOOD-SUPREME-GOVERNANCE-20261209-INTEGRATED-01`  
 **Integration date:** 2026-12-09  
-**Final constitution seal timestamp (UTC):** 2026-12-09T13:47:15Z
+**Final constitution seal timestamp (UTC):** 2026-12-09T13:48:18Z
 **Core constitution/README publication completion timestamp (UTC):** 2026-12-09T13:44:34Z  
 **Authority:** Super Owner direction in the 2026-12-09 conversation  
 **Branch:** `main` in both repositories
@@ -42,7 +42,7 @@ The two README files remain repository-specific in their descriptions of reposit
 
 ## 3. Constitution parity and asset evidence
 
-- Constitution Git Blob SHA in both repositories: `5883ebeea542159e3ff16d395f133d8d4f06109c`.
+- Constitution Git Blob SHA in both repositories: `d4927332a5ab1036e395d917ebc525bd4e16cf1f`.
 - Constitution content length in both repositories at publication: 44,756 characters (final content is byte-identical in both repositories).
 - Byte-for-byte parity: verified by the matching content blob SHA.
 - The former trailing addendum heading is absent from the current constitution.
@@ -52,8 +52,8 @@ The two README files remain repository-specific in their descriptions of reposit
 
 | Repository | Change | Commit SHA | File Blob SHA |
 |---|---|---|---|
-| Primary | Final integrated constitution and seal registry | `ca222a34a39f2639d4675aabfd044e6322d861db` | `5883ebeea542159e3ff16d395f133d8d4f06109c` |
-| Lab | Mirrored final integrated constitution and seal registry | `aeb7260dc8b69e0a5cecc69ac5a858f70c0e9af4` | `5883ebeea542159e3ff16d395f133d8d4f06109c` |
+| Primary | Final integrated constitution and seal registry | `eac0283f29845b915fc6a9129477fca4d5355248` | `d4927332a5ab1036e395d917ebc525bd4e16cf1f` |
+| Lab | Mirrored final integrated constitution and seal registry | `81c7947736b5991ed388b98a6d99099f0dc6af4d` | `d4927332a5ab1036e395d917ebc525bd4e16cf1f` |
 | Primary | README final identity reference | `b47e2fd9d76db6ae57c094f9127fe48cb57847b7` | `6b8de822ffbefd701961cff08edf492fef88fe40` |
 | Lab | README final identity reference | `d810f8ac87da15c6d66483055a5b7e84123b6c52` | `fb8e5b367ad6cec06940b87683c66a3ea74731ac` |
 | Primary | Active execution plan identity correction | `1170aa92e6ed06d3fcaaa2947c9293e36804bdb3` | `489b1c2440a67f52d70dbdb392556280e98c041c` |
