@@ -832,3 +832,8 @@ Internal CI scope is expanded to all applicable GitHub-hosted checks on the plat
 - **Evidence:** Flutter CI run 46735817433 passed the contract test, Flutter Analyze, Flutter tests, and Web release build; CodeQL run 46735815405 passed JavaScript/TypeScript and Actions analysis.
 - **Status:** This PWA sub-scope is verified. Full PWA lifecycle, privacy/cache, offline/update, browser and physical-device acceptance remain open. Overall F23 remains `IMPLEMENTED_NOT_FULLY_VERIFIED`.
 - **Dual-repository evidence:** `docs/reports/2026-12-01T201624Z_platform_pwa-install-repair.md` is mirrored byte-for-byte in both repositories.
+
+
+### Current exact-source gap — 9 December 2026
+
+Read-only inspection confirms that `functions/src/verification-reward-policy.ts` still sets `EMAIL_VERIFICATION_CYCLE_MONTHS = 3`, `functions/src/email-verification-cycle.ts` uses calendar-month arithmetic, and the current unit tests assert three calendar months. This conflicts with the controlling fixed 90-day rule in Article 38. The 72-hour warning/block lifecycle was not established by the inspected source. Treat both as open P0 implementation gaps; do not claim the runtime policy is active. Correct source and tests, then record exact-head CI evidence before release.
