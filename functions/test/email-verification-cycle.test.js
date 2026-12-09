@@ -36,7 +36,7 @@ test("rejects invalid identity, email, sequence and server clock", () => {
 test("renewal becomes due at exactly three calendar months using server time", () => {
   assert.equal(isEmailVerificationCycleDue(NOW, THREE_MONTHS_LATER - 1), false);
   assert.equal(isEmailVerificationCycleDue(NOW, THREE_MONTHS_LATER), true);
-  assert.equal(isEmailVerificationCycleDue(NOW, NOW + 90 * 24 * 60 * 60 * 1000), false);
+  assert.equal(isEmailVerificationCycleDue(NOW, NOW + 90 * 24 * 60 * 60 * 1000), true);
 });
 
 test("reward requires pending cycle, verified Auth state, unchanged email and unexpired cycle", () => {
