@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
               autofocus: true,
               keyboardType: TextInputType.number,
               maxLength: 6,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: _tr(ar: 'رمز التحقق المكوّن من 6 أرقام', en: '6-digit verification code', es: 'Código de verificación de 6 dígitos', fr: 'Code de vérification à 6 chiffres'),
                 border: OutlineInputBorder(),
               ),
@@ -541,8 +541,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           : (value) => setState(() => _rememberMe = value == true),
                       controlAffinity: ListTileControlAffinity.leading,
                       activeColor: const Color(0xFF13A9FF),
-                      title: const Text(
-                        'تذكرني على هذا المتصفح',
+                      title: Text(
+                        _tr(ar: 'تذكرني على هذا المتصفح', en: 'Remember me on this browser', es: 'Recordarme en este navegador', fr: 'Se souvenir de moi sur ce navigateur'),
                         style: TextStyle(color: Colors.white70),
                       ),
                     ),
@@ -551,7 +551,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Padding(
                       padding: EdgeInsets.only(top: 10),
                       child: Text(
-                        'تُحفظ جلسة الدخول على Android وiOS تلقائياً وفق سلوك النظام.',
+                        _tr(ar: 'تُحفظ جلسة الدخول على Android وiOS تلقائياً وفق سلوك النظام.', en: 'The sign-in session is saved automatically on Android and iOS according to system behavior.', es: 'La sesión se guarda automáticamente en Android e iOS según el comportamiento del sistema.', fr: 'La session est enregistrée automatiquement sur Android et iOS selon le comportement du système.'),
                         style: TextStyle(color: Colors.white60, fontSize: 12),
                         textAlign: TextAlign.start,
                       ),
