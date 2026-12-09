@@ -60,8 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
-                    'تنبيه: هذه نسخة تقنية أولية وليست السياسة القانونية النهائية. لا يُعتمد التسجيل العام قبل استكمال السياسة ومراجعتها قانونياً.',
+                  child: Text(
+                    _tr(ar: 'تنبيه: هذه نسخة تقنية أولية وليست السياسة القانونية النهائية. لا يُعتمد التسجيل العام قبل استكمال السياسة ومراجعتها قانونياً.', en: 'Notice: this is a technical draft, not the final legal policy. Public registration must not be approved until the policy is completed and legally reviewed. The policy text below is currently provided in Arabic.', es: 'Aviso: esta es una versión técnica preliminar, no la política legal definitiva. El registro público no debe aprobarse hasta completar y revisar legalmente la política. El texto siguiente se proporciona actualmente en árabe.', fr: 'Avis : ceci est une version technique préliminaire, et non la politique juridique finale. L’inscription publique ne doit pas être approuvée avant l’achèvement et la révision juridique de la politique. Le texte ci-dessous est actuellement fourni en arabe.'),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -325,13 +325,13 @@ class _LoginScreenState extends State<LoginScreen> {
       case 'too-many-requests': return _tr(ar: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', en: 'Too many attempts. Wait a moment and try again.', es: 'Demasiados intentos. Espera un momento e inténtalo de nuevo.', fr: 'Trop de tentatives. Attendez un instant puis réessayez.');
       case 'network-request-failed': return _tr(ar: 'تعذر الاتصال. تحقق من الإنترنت.', en: 'Connection failed. Check your internet access.', es: 'No se pudo conectar. Comprueba tu conexión a Internet.', fr: 'Connexion impossible. Vérifiez votre accès à Internet.');
       case 'operation-not-allowed':
-        return 'طريقة الدخول هذه غير مفعّلة في إعدادات Firebase لهذا المشروع. أبلغ فريق التطوير برمز: operation-not-allowed.';
+        return _tr(ar: 'طريقة الدخول هذه غير مفعّلة في إعدادات Firebase لهذا المشروع. أبلغ فريق التطوير برمز: operation-not-allowed.', en: 'This sign-in method is not enabled in this project’s Firebase settings. Contact the development team with code: operation-not-allowed.', es: 'Este método de acceso no está habilitado en Firebase para este proyecto. Contacta con el equipo de desarrollo e indica el código: operation-not-allowed.', fr: 'Cette méthode de connexion n’est pas activée dans les paramètres Firebase de ce projet. Contactez l’équipe de développement avec le code : operation-not-allowed.');
       case 'app-not-authorized':
       case 'unauthorized-domain':
-        return 'إعدادات اعتماد التطبيق أو النطاق غير مكتملة في Firebase. أبلغ فريق التطوير برمز: ' + e.code + '.';
+        return _tr(ar: 'إعدادات اعتماد التطبيق أو النطاق غير مكتملة في Firebase. أبلغ فريق التطوير برمز: ${e.code}.', en: 'Firebase app authorization or domain settings are incomplete. Contact the development team with code: ${e.code}.', es: 'La autorización de la aplicación o la configuración del dominio en Firebase está incompleta. Contacta con el equipo de desarrollo e indica el código: ${e.code}.', fr: 'L’autorisation de l’application ou la configuration du domaine dans Firebase est incomplète. Contactez l’équipe de développement avec le code : ${e.code}.');
       case 'account-exists-with-different-credential':
-        return 'هذا البريد مرتبط بطريقة دخول أخرى. استخدم طريقة الدخول الأصلية أو استعادة الحساب.';
-      default: return 'تعذر إكمال العملية (' + e.code + ').';
+        return _tr(ar: 'هذا البريد مرتبط بطريقة دخول أخرى. استخدم طريقة الدخول الأصلية أو استعادة الحساب.', en: 'This email is linked to another sign-in method. Use the original method or recover your account.', es: 'Este correo está vinculado a otro método de acceso. Usa el método original o recupera tu cuenta.', fr: 'Cette adresse e-mail est associée à une autre méthode de connexion. Utilisez la méthode d’origine ou récupérez votre compte.');
+      default: return _tr(ar: 'تعذر إكمال العملية (${e.code}).', en: 'The operation could not be completed (${e.code}).', es: 'No se pudo completar la operación (${e.code}).', fr: 'L’opération n’a pas pu être terminée (${e.code}).');
     }
   }
 
