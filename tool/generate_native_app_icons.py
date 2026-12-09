@@ -74,7 +74,7 @@ def main() -> None:
         if pixels <= 0:
             raise SystemExit(f"Invalid iOS icon dimensions: {entry}")
         output = IOS_CATALOG / filename
-        render_icon(symbol, pixels).save(output, format="PNG", optimize=True)
+        render_icon(logo, pixels).save(output, format="PNG", optimize=True)
 
 
 if __name__ == "__main__":
