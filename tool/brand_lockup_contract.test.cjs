@@ -428,3 +428,31 @@ test('profile member actions and BetaCoins presentation are localized without ra
     !line.trimStart().startsWith('//') && !line.includes('/*'));
   assert.deepEqual(rawArabicUiLines, [], 'visible profile copy must use the four-locale helper');
 });
+
+
+test('privacy, email-verification and owner-MFA gates use four-locale copy', () => {
+  const authGate = read('lib/screens/auth_gate.dart');
+  assert.ok(authGate.includes("import '../services/app_language_service.dart';"));
+  for (const copy of [
+    'Could not save the acknowledgement.',
+    'Could not reach the privacy service.',
+    'Protected content remains unavailable until verification succeeds.',
+    'Return to sign-in',
+    'Verified. Updating your sign-in status.',
+    'Verification email sent again.',
+    'Could not send the email.',
+    'Check your Inbox and Spam/Junk folders.',
+    'I have verified — refresh status',
+    'Resend verification email',
+    'Could not verify MFA setup for the owner account.',
+    'The Super Owner dashboard remains locked until the check succeeds.',
+    'Volver a iniciar sesión',
+    'Renvoyer l’e-mail de vérification',
+  ]) {
+    assert.ok(authGate.includes(copy), `auth gate localization missing: ${copy}`);
+  }
+  const rawArabicUiLines = authGate.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('_authText') && !line.includes('ar:') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'authentication gate copy must use the four-locale helper');
+});
