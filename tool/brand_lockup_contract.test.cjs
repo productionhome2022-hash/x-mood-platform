@@ -166,3 +166,22 @@ test('profile visitor greeting, pinned sections, privacy and social-link flows a
     assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
   }
 });
+
+test('profile edit form, validation and media feedback are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Edit profile', 'Full name', 'Profession', 'Country', 'Region / city',
+    'Gender', 'Marital status', 'Male', 'Female', 'Single', 'Married',
+    'Divorced', 'Widowed', 'About you', 'Interests (optional, separate with commas)',
+    'Goals (optional): friendship, social connection, dating, marriage',
+    'Save changes', 'Profile changes saved successfully.', 'This field is required.',
+    'The new profile photo was approved after review.',
+    'The new cover photo was approved after review.',
+    'The image was reset to the default X-MOOD PLATFORM design.',
+    'Editar perfil', 'Nombre completo', 'Género', 'Estado civil',
+    'Modifier le profil', 'Nom complet', 'État civil',
+  ]) {
+    assert.ok(profile.includes(copy), `profile edit localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('bioField: true'));
+});
