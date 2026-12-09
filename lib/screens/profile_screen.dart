@@ -707,7 +707,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تمت إعادة الصورة إلى تصميم X-MOOD PLATFORM الافتراضي.', en: 'The image was reset to the default X-MOOD PLATFORM design.', es: 'La imagen se restableció al diseño predeterminado de X-MOOD PLATFORM.', fr: 'L’image a été réinitialisée au design par défaut de X-MOOD PLATFORM.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر إعادة الصورة الافتراضية.', en: 'Could not restore the default image.', es: 'No se pudo restaurar la imagen predeterminada.', fr: 'Impossible de restaurer l’image par défaut.'))),
@@ -774,7 +774,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: amountController,
             autofocus: true,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: _profileText(ar: 'المبلغ الإجمالي الذي سيُخصم من رصيدك', en: 'Total amount to be deducted from your balance', es: 'Importe total que se descontará de tu saldo', fr: 'Montant total à déduire de votre solde'),
               border: OutlineInputBorder(),
             ),
@@ -877,7 +877,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم تسجيل طلب إهداء الباقة. ستصل BetaCoins إلى المستلم بعد تحقق المالك من الدفع واعتماد الطلب.', en: 'The package gift request was recorded. No BetaCoins were issued; they will be credited only after payment verification and approval.', es: 'Se registró la solicitud de regalo del paquete. No se emitieron BetaCoins; se acreditarán solo tras verificar el pago y aprobarlo.', fr: 'La demande de cadeau du pack a été enregistrée. Aucun BetaCoins n’a été émis ; ils seront crédités uniquement après vérification et approbation du paiement.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر تسجيل طلب إهداء الباقة.', en: 'Could not record the package gift request.', es: 'No se pudo registrar la solicitud de regalo del paquete.', fr: 'Impossible d’enregistrer la demande de cadeau du pack.'))),
@@ -1004,7 +1004,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم إهداء "$name" إلى صاحب هذا الملف بنجاح.', en: '"$name" was successfully gifted to this profile owner.', es: '"$name" se regaló correctamente al titular de este perfil.', fr: '« $name » a bien été offert au titulaire de ce profil.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر إتمام إهداء الميزة.', en: 'Could not complete the feature gift.', es: 'No se pudo completar el regalo de la función.', fr: 'Impossible de terminer le cadeau de la fonctionnalité.'))),
@@ -1076,7 +1076,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر إتمام التحويل. حاول مرة أخرى.', en: 'Could not complete the transfer. Try again.', es: 'No se pudo completar la transferencia. Inténtalo de nuevo.', fr: 'Vérifiez votre connexion et réessayez.'))),
@@ -1165,7 +1165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     const Icon(Icons.lock_outline, size: 48),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       _profileText(ar: 'تعذر عرض الملف. قد يكون خاصاً أو غير متاح حالياً.', en: 'Could not display this profile.', es: 'No se pudo mostrar este perfil.', fr: 'Impossible d’afficher ce profil.'),
                       textAlign: TextAlign.center,
                     ),
@@ -1346,10 +1346,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     if (discoveryBoostActive)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 4),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
                         child: Chip(
-                          avatar: Icon(Icons.trending_up, size: 16),
+                          avatar: const Icon(Icons.trending_up, size: 16),
                           label: Text(_profileText(ar: 'ظهور معزز', en: 'Boosted visibility', es: 'Visibilidad mejorada', fr: 'Visibilité renforcée')),
                           visualDensity: VisualDensity.compact,
                         ),
@@ -1412,19 +1412,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     if (username.isNotEmpty) Text('@$username'),
                     if (data['biometricVerificationBadgeActive'] == true)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: Chip(
-                          avatar: Icon(Icons.verified, size: 18),
+                          avatar: const Icon(Icons.verified, size: 18),
                           label: Text(_profileText(ar: 'موثّق بيومترياً', en: 'Biometrically verified', es: 'Verificado biométricamente', fr: 'Vérifié biométriquement')),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
                     if (data['coinBalanceLocked'] == true)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: Chip(
-                          avatar: Icon(Icons.lock_outline, size: 18),
+                          avatar: const Icon(Icons.lock_outline, size: 18),
                           label: Text(_profileText(ar: 'رصيد BetaCoins مخفي', en: 'BetaCoins balance hidden', es: 'Saldo de BetaCoins oculto', fr: 'Solde BetaCoins masqué')),
                           visualDensity: VisualDensity.compact,
                         ),
@@ -1768,8 +1768,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(
                   _profileText(ar: 'تُعرض هنا المعلومات التي سمح العضو بمشاركتها فقط. معرض الصور والمزايا المدفوعة سيُعاد تفعليهما بعد اكتمال خدمات الوسائط والتحقق من صلاحياتها.', en: 'Only information the member has chosen to share is shown here.', es: 'Aquí solo se muestra la información que el miembro ha elegido compartir.', fr: 'Seules les informations que le membre a choisi de partager sont affichées ici.'),
                   textAlign: TextAlign.center,
