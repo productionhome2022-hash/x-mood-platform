@@ -1,3 +1,7 @@
+> **HISTORICAL ARCHIVE — SUPERSEDED 10 DECEMBER 2026.** The current and sole governing reference is [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`). This document is retained to preserve the historical record of the 9 December 2026 state. It is not an active constitution, executive baseline, decision authority, or implementation instruction where it conflicts with the 10 December constitution.
+
+---
+
 <!-- XMOOD_SOVEREIGN_TOP_BLOCK_START -->
 # X-MOOD PLATFORM — Sovereign Preamble, Authority, Living Constitution & Real-Time Mandate
 
