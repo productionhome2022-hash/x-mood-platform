@@ -15,7 +15,7 @@ test("calendar month arithmetic clamps month-end and preserves UTC time", () => 
 
 test("email and biometric verification use separate calendar-month and 30-day cycles", () => {
   const anchor = Date.UTC(2026, 0, 31, 12);
-  const biometricDue = Date.UTC(2026, 1, 28, 12);
+  const biometricDue = anchor + 30 * 24 * 60 * 60 * 1000;
   const emailDue = Date.UTC(2026, 3, 30, 12);
   assert.equal(BIOMETRIC_VERIFICATION_INTERVAL_MS, 30 * 24 * 60 * 60 * 1000);
   assert.equal(isBiometricVerificationDue(anchor, biometricDue - 1), false);
