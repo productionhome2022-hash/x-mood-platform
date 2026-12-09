@@ -89,3 +89,10 @@ The native Android/iOS/PWA icon generator now uses the complete original logo ma
 - CI is pending at the time of this update; its final outcome must be recorded against the exact final commit.
 
 These statements replace the earlier preliminary observations in section 3 where they described the old automatic panel/PWA-help implementation. They do not imply production deployment, device acceptance or public APK release.
+
+
+### CI evidence update — 9 December 2026
+
+On source commit `639ce2e8d125c7dd8ecf435e1f91ce3c21236a6a`, the GitHub Actions Flutter CI run completed the icon-generation step successfully, passed the Node contract suite (**38/38**), and passed `flutter analyze --no-fatal-infos` with **no issues**. The workflow was cancelled before the Flutter test suite and web release build completed; no result is claimed for either. A rerun of the failed workflow job was requested and is currently pending/in progress. Record its final outcome against the exact rerun attempt before marking validation complete.
+
+The main-branch code changes are committed. This CI evidence is development validation only; it is not browser/device acceptance, signed APK production, website publication or deployment.
