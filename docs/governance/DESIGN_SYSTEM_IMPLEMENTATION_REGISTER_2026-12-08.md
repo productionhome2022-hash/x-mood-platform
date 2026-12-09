@@ -112,3 +112,19 @@ The exact source files were fetched from `main` and visually inspected; no asset
 | `assets/Xmodule platform symbol web.webp` | `9f92699df158556b8b7480d4839bccede735d867` |
 
 The light and dark/system scene paths in the login implementation match the approved constitutional mapping. The approved complete logo artwork is used by the shared lockup; the symbol derivative is not a substitute for the full lockup.
+
+
+## 10. 9 December 2026 — Pre-authentication install guidance localization extension
+
+- `lib/widgets/x_mood_app_downloads.dart` now resolves the Android, iOS and PWA installation guidance through `AppLanguageService.tr` for Arabic, English, French and Spanish.
+- Android download remains disabled unless `isApprovedAndroidDownloadUrl` validates the configured signed release URL and allowed host. No release URL, package or signing identity was added.
+- The iOS notice now states only that the native iOS app is not currently available for download. It does not claim a release or approval that has not occurred.
+- The iOS notice action was relabeled to describe its actual behavior (close the dialog and return to the current web app); it does not pretend to navigate to a different destination.
+- Added Node contract assertions for localized pre-authentication install copy, Android gating and the verified URL policy in `tool/brand_lockup_contract.test.cjs`.
+- Relevant commits: `aae539586e6c2ed1f01d24871cc237511b40fca4` (localized install guidance), `c7e33851b81a647b97faf2a7b236020849da312f` (non-constant translated heading), and `ea3df1d55444784bd1b40626fbff545ee192a437` (contract assertions).
+
+### Exact validation boundary
+
+- Flutter CI run `48281953895` checked commit `8e0e5717ae8dbfd9e44478710c50ad0d3ce2407f`: the PWA/brand contract step passed, Flutter Analyze passed, and Flutter tests passed. The Web release build was cancelled before completion when later commits superseded that run.
+- That run predates the install-guidance source commits above. No completed exact-head CI run was returned for `ea3df1d55444784bd1b40626fbff545ee192a437`. Therefore the install-guidance localization and its new Node contract assertions remain **unverified by CI**.
+- No PWA runtime/browser installation test, physical-device test, native signing test, deployment, or production operation is claimed.
