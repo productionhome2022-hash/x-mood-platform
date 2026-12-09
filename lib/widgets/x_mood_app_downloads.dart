@@ -67,7 +67,7 @@ class MawddaAppDownloads extends StatelessWidget {
         return;
       }
       await web_install.openPwa();
-      if (context.mounted && result != 'desktop-menu' && result != 'android-menu') {
+      if (context.mounted) {
         _message(context, _installGuidanceMessage(result));
       }
       return;
