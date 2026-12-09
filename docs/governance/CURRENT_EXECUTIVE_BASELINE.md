@@ -143,7 +143,7 @@ This is CI evidence only. It does not constitute browser installation acceptance
 The binding, integrated rules are in **articles 66–70** of the supreme constitution. The official X-MOOD PLATFORM website and its approved domain are the single distribution/access origin for Android APK, PWA and the iOS fallback. No external download website or alternate user-facing distribution host is permitted.
 
 - Android APK must download the complete signed release from the same official website/domain. Use the existing owner-approved signing key through protected secrets; never request it again, rotate or replace it. Verify certificate, package ID, SHA-256, integrity and update compatibility before enabling the public link. No debug/unsigned APK. The official route must not be invented; it must be configured against the actual verified official domain and real release artifact.
-- PWA opens the official web app directly and invokes the browser-native installation prompt from the user's click when available. A separately placed “Install the platform on my device” button remains below Android/iOS/PWA and provides standalone desktop/home-screen installation where supported. Installed app launch must open the platform directly without retyping the URL. No automatic install banner.
+- PWA opens the official web app directly and invokes the browser-native installation prompt from the user's click when available. A separately placed “Install the platform on my device” button remains below Android/iOS/PWA and provides standalone desktop/home-screen installation where supported. Installed app launch must open the platform directly without retyping the URL. Automatic browser install prompt/banner is approved alongside the dedicated install button.
 - iOS shows a short “coming soon” notice, then directs to the same official PWA and the installation path supported by Safari or the current browser.
 - No promise that all Android/Play Protect warnings can be eliminated. Fix controllable signing, integrity and distribution causes; never suppress or misrepresent system warnings.
 
@@ -151,3 +151,14 @@ The binding, integrated rules are in **articles 66–70** of the supreme constit
 
 ### Same-origin enforcement and verified remaining blocker
 The Android download widget now requires the configured APK URL hostname to equal the official web-app origin hostname, in addition to the existing HTTPS/exact-host APK validation. This prevents a separately allow-listed third-party host from becoming the user-facing APK origin. The current repository records Firebase Hosting site ID `mawda-app-2026`, but a project/site ID is not proof of the actual public/custom website hostname. No literal approved production domain or download endpoint was found in the checked source/configuration, and no verified signed APK artifact has been produced by the current manual workflow. Do not guess a Firebase default hostname or invent a download path. The same-origin check is source-implemented; the APK button remains fail-closed until the already-approved official hostname, direct APK endpoint and signed artifact are configured and verified.
+
+
+---
+
+## الحكم الدستوري المحدّث من Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
+
+- **المصدر الرسمي الموحد للتنزيل والتوزيع:** موقع **X-MOOD PLATFORM** الرسمي ونطاقه المعتمد هما المصدر الأساسي والرسمي لتنزيل **Android APK** والوصول إلى **PWA** ومسار **iOS**، مع السماح بالتحميل عبر الموقع الرسمي للمنصة وأي مصادر موثوقة يعتمدها ويسمح بها **Super Owner** من خلال الموقع الرسمي للمنصة.
+- **Android APK وتأجيل Google Play:** تجهيز ملف **Android APK Release** موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين بلا مشاكل، وتأجيل خطوة النشر على **Google Play** لما بعد الإطلاق الرسمي والاستخدام الفعلي.
+- **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
+- **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
+- **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.

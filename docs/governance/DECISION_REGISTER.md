@@ -20,7 +20,7 @@ This register is the concise index of currently controlling decisions. It is not
 - **Android APK:** use the existing original signing identity supplied/approved by Super Owner, through protected secure configuration. Do not request it again, rotate it, regenerate it or expose it. Public download remains gated on verified signed release artifact, identity/integrity/update checks and an official website URL.
 - **PWA option:** direct navigation to the web app, not an install-help dialog.
 - **iOS:** concise “coming soon” notice; guide to PWA/browser installation, including Safari Share → Add to Home Screen on iPhone/iPad.
-- **Separate install control:** immediately below the three platform options; user click triggers the browser-native install prompt when available; otherwise accurate platform-specific instructions. No unsolicited automatic install panel.
+- **Separate install control:** immediately below the three platform options; user click triggers the browser-native install prompt when available; otherwise accurate platform-specific instructions. Automatic browser install prompt/banner is approved alongside the dedicated install button.
 - **Screen design:** preserve all unrelated login-screen content and styling.
 - **Protected settings:** no changes to native IDs, Firebase IDs/configuration, signing identities or deployment configuration.
 - **Branch:** `main` only.
@@ -35,7 +35,7 @@ If a genuine conflict remains between current approved decisions, stop only the 
 
 ## 9 December 2026 implementation clarification
 
-The PWA option attempts the native browser install prompt directly on the user's click when a valid `beforeinstallprompt` event is available; otherwise it opens the official web app and provides localized browser guidance when relevant. The independent install button remains separate and also invokes the prompt only after an explicit click. No automatic install banner/panel is permitted. iOS remains “coming soon” and directs users to PWA/browser-specific installation guidance. This clarification narrows the prior PWA option wording and does not create a second or competing decision.
+The PWA option attempts the native browser install prompt directly on the user's click when a valid `beforeinstallprompt` event is available; otherwise it opens the official web app and provides localized browser guidance when relevant. The independent install button remains separate and also invokes the prompt only after an explicit click. Automatic browser install prompt/banner is approved alongside the dedicated install button. iOS remains “coming soon” and directs users to PWA/browser-specific installation guidance. This clarification narrows the prior PWA option wording and does not create a second or competing decision.
 
 ## Current official distribution ruling (constitution articles 66–70)
 
@@ -59,3 +59,14 @@ The PWA option attempts the native browser install prompt directly on the user's
 ## Verified implementation status for the verification decision
 
 The policy is approved and documented; runtime conformance is not established. The inspected primary backend source still uses a three-calendar-month email interval (`EMAIL_VERIFICATION_CYCLE_MONTHS = 3`) and its unit tests assert that behavior, which conflicts with the fixed 90-day constitutional rule. The 72-hour email-expiry warning/block lifecycle was not established by the inspected source. Track both as open P0 implementation gaps; do not report them as implemented or deployed.
+
+
+---
+
+## الحكم الدستوري المحدّث من Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
+
+- **المصدر الرسمي الموحد للتنزيل والتوزيع:** موقع **X-MOOD PLATFORM** الرسمي ونطاقه المعتمد هما المصدر الأساسي والرسمي لتنزيل **Android APK** والوصول إلى **PWA** ومسار **iOS**، مع السماح بالتحميل عبر الموقع الرسمي للمنصة وأي مصادر موثوقة يعتمدها ويسمح بها **Super Owner** من خلال الموقع الرسمي للمنصة.
+- **Android APK وتأجيل Google Play:** تجهيز ملف **Android APK Release** موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين بلا مشاكل، وتأجيل خطوة النشر على **Google Play** لما بعد الإطلاق الرسمي والاستخدام الفعلي.
+- **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
+- **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
+- **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
