@@ -30,3 +30,8 @@ This register is the concise index of currently controlling decisions. It is not
 A future decision entry must include: unique decision ID, exact date, authority, approval evidence/reference, scope, explicit current ruling, affected paths, exact older decision/document clauses superseded, effective point, implementation status and verification evidence. Do not infer supersession from file modification time or commit order alone. A decision supersedes only the clauses within its declared scope. Preserve the superseded document and its historical record.
 
 If a genuine conflict remains between current approved decisions, stop only the affected work and request a narrowly scoped Super Owner ruling. Do not resolve it by choosing the oldest or newest text mechanically.
+
+
+## 9 December 2026 implementation clarification
+
+The PWA option attempts the native browser install prompt directly on the user's click when a valid `beforeinstallprompt` event is available; otherwise it opens the official web app and provides localized browser guidance when relevant. The independent install button remains separate and also invokes the prompt only after an explicit click. No automatic install banner/panel is permitted. iOS remains “coming soon” and directs users to PWA/browser-specific installation guidance. This clarification narrows the prior PWA option wording and does not create a second or competing decision.
