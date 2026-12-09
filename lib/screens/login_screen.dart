@@ -11,6 +11,7 @@ import '../widgets/x_mood_app_downloads.dart';
 import '../widgets/platform_brand_lockup.dart';
 import '../widgets/theme_switcher_button.dart';
 import '../services/app_theme_service.dart';
+import '../services/app_language_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -29,6 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = true;
   String? _message;
 
+  String _tr({required String ar, required String en, required String es, required String fr}) =>
+      AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
+
   @override
   void dispose() {
     _email.dispose();
@@ -42,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إشعار خصوصية X-MOOD PLATFORM'),
+          title: Text(_tr(ar: 'إشعار خصوصية X-MOOD PLATFORM', en: 'X-MOOD PLATFORM privacy notice', es: 'Aviso de privacidad de X-MOOD PLATFORM', fr: 'Avis de confidentialité X-MOOD PLATFORM')), 
           content: SizedBox(
             width: 520,
             height: MediaQuery.sizeOf(context).height * 0.58,
@@ -364,7 +368,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('إغلاق'),
+            child: Text(_tr(ar: 'إغلاق', en: 'Close', es: 'Cerrar', fr: 'Fermer')), 
           ),
         ],
       ),
@@ -372,12 +376,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildHeroIntro() {
-    const featureItems = <(IconData, String)>[
-      (Icons.shield_outlined, 'أمان وخصوصية'),
-      (Icons.bolt_outlined, 'تواصل فوري وآمن'),
-      (Icons.groups_2_outlined, 'مجتمع عالمي'),
-      (Icons.account_balance_wallet_outlined, 'اقتصاد رقمي'),
-      (Icons.all_inclusive, 'تجربة استثنائية'),
+    final featureItems = <(IconData, String)>[
+      (Icons.shield_outlined, _tr(ar: 'أمان وخصوصية', en: 'Safety and privacy', es: 'Seguridad y privacidad', fr: 'Sécurité et confidentialité')),
+      (Icons.bolt_outlined, _tr(ar: 'تواصل فوري وآمن', en: 'Instant, secure communication', es: 'Comunicación instantánea y segura', fr: 'Communication instantanée et sécurisée')),
+      (Icons.groups_2_outlined, _tr(ar: 'مجتمع عالمي', en: 'Global community', es: 'Comunidad global', fr: 'Communauté mondiale')),
+      (Icons.account_balance_wallet_outlined, _tr(ar: 'اقتصاد رقمي', en: 'Digital economy', es: 'Economía digital', fr: 'Économie numérique')),
+      (Icons.all_inclusive, _tr(ar: 'تجربة استثنائية', en: 'A distinctive experience', es: 'Una experiencia excepcional', fr: 'Une expérience distinctive')),
     ];
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 20, 12, 24),
@@ -387,8 +391,8 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           const PlatformBrandLockup(lightForeground: true),
           const SizedBox(height: 14),
-          const Text(
-            'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+          Text(
+            _tr(ar: 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية', en: 'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.', es: 'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.', fr: 'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.'),
             textAlign: TextAlign.start,
             style: TextStyle(
               color: Colors.white,
@@ -462,7 +466,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    _register ? 'إنشاء حساب جديد' : 'تسجيل الدخول إلى حسابك',
+                    _register ? _tr(ar: 'إنشاء حساب جديد', en: 'Create a new account', es: 'Crear una cuenta nueva', fr: 'Créer un nouveau compte') : _tr(ar: 'تسجيل الدخول إلى حسابك', en: 'Sign in to your account', es: 'Inicia sesión en tu cuenta', fr: 'Connectez-vous à votre compte'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
@@ -476,8 +480,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     style: const TextStyle(color: Colors.white),
-                    decoration: const InputDecoration(
-                      labelText: 'البريد الإلكتروني',
+                    decoration: InputDecoration(
+                      labelText: _tr(ar: 'البريد الإلكتروني', en: 'Email address', es: 'Correo electrónico', fr: 'Adresse e-mail'),
                       labelStyle: TextStyle(color: Colors.white70),
                       border: OutlineInputBorder(),
                       enabledBorder: OutlineInputBorder(
@@ -491,7 +495,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               !email.startsWith('@') &&
                               !email.endsWith('@')
                           ? null
-                          : 'أدخل بريداً إلكترونياً صحيحاً';
+                          : _tr(ar: 'أدخل بريداً إلكترونياً صحيحاً', en: 'Enter a valid email address', es: 'Introduce una dirección de correo válida', fr: 'Saisissez une adresse e-mail valide');
                     },
                   ),
                   const SizedBox(height: 16),
@@ -503,7 +507,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         : const [AutofillHints.password],
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: 'كلمة المرور',
+                      labelText: _tr(ar: 'كلمة المرور', en: 'Password', es: 'Contraseña', fr: 'Mot de passe'),
                       labelStyle: const TextStyle(color: Colors.white70),
                       border: const OutlineInputBorder(),
                       enabledBorder: const OutlineInputBorder(
@@ -521,9 +525,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     validator: (value) {
                       final password = value ?? '';
                       if (_register && password.length < 8) {
-                        return 'استخدم 8 أحرف على الأقل';
+                        return _tr(ar: 'استخدم 8 أحرف على الأقل', en: 'Use at least 8 characters', es: 'Usa al menos 8 caracteres', fr: 'Utilisez au moins 8 caractères');
                       }
-                      return password.isEmpty ? 'أدخل كلمة المرور' : null;
+                      return password.isEmpty ? _tr(ar: 'أدخل كلمة المرور', en: 'Enter your password', es: 'Introduce tu contraseña', fr: 'Saisissez votre mot de passe') : null;
                     },
                   ),
                   if (!_register && kIsWeb) ...[
@@ -557,7 +561,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       alignment: AlignmentDirectional.centerStart,
                       child: TextButton(
                         onPressed: _busy ? null : _resetPassword,
-                        child: const Text('نسيت كلمة المرور؟'),
+                        child: Text(_tr(ar: 'نسيت كلمة المرور؟', en: 'Forgot password?', es: '¿Olvidaste tu contraseña?', fr: 'Mot de passe oublié ?')), 
                       ),
                     ),
                   if (_message != null) ...[
@@ -582,7 +586,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(_register ? 'إنشاء الحساب' : 'تسجيل الدخول'),
+                        : Text(_register ? _tr(ar: 'إنشاء الحساب', en: 'Create account', es: 'Crear cuenta', fr: 'Créer un compte') : _tr(ar: 'تسجيل الدخول', en: 'Sign in', es: 'Iniciar sesión', fr: 'Se connecter')), 
                   ),
                   const SizedBox(height: 6),
                   TextButton(
@@ -594,20 +598,20 @@ class _LoginScreenState extends State<LoginScreen> {
                             }),
                     child: Text(
                       _register
-                          ? 'لديك حساب؟ تسجيل الدخول'
-                          : 'إنشاء حساب جديد',
+                          ? _tr(ar: 'لديك حساب؟ تسجيل الدخول', en: 'Already have an account? Sign in', es: '¿Ya tienes una cuenta? Inicia sesión', fr: 'Vous avez déjà un compte ? Connectez-vous')
+                          : _tr(ar: 'إنشاء حساب جديد', en: 'Create a new account', es: 'Crear una cuenta nueva', fr: 'Créer un nouveau compte'),
                     ),
                   ),
                   if (!_register)
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _continueAsGuest,
                       icon: const Icon(Icons.person_outline),
-                      label: const Text('الدخول كضيف'),
+                      label: Text(_tr(ar: 'الدخول كضيف', en: 'Continue as guest', es: 'Entrar como invitado', fr: 'Continuer en tant qu’invité')), 
                     ),
                   const SizedBox(height: 10),
                   TextButton(
                     onPressed: _showPrivacyNotice,
-                    child: const Text('الخصوصية'),
+                    child: Text(_tr(ar: 'الخصوصية', en: 'Privacy', es: 'Privacidad', fr: 'Confidentialité')), 
                   ),
                   if (kIsWeb) ...[
                     const Divider(color: Colors.white24, height: 24),
