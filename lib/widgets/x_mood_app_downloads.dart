@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../policies/android_download_policy.dart';
 import '../services/app_language_service.dart';
+import '../services/web_install_prompt.dart' as web_install;
 
 /// Public pre-authentication distribution options.
 ///
@@ -55,6 +56,14 @@ class MawddaAppDownloads extends StatelessWidget {
       return null;
     }
     return candidate.replace(path: '/', query: null, fragment: null);
+  }
+
+  Future<void> _openPwa(BuildContext context) async {
+    if (kIsWeb) {
+      await web_install.openPwa();
+      return;
+    }
+    await _openWebFallback(context);
   }
 
   Future<void> _openWebFallback(BuildContext context) async {
@@ -112,7 +121,7 @@ class MawddaAppDownloads extends StatelessWidget {
         ),
         actions: [
           FilledButton.icon(
-            onPressed: () => _openWebFallback(dialogContext),
+            onPressed: () => _openPwa(dialogContext),
             icon: const Icon(Icons.open_in_browser),
             label: Text(_tr(ar: 'المتابعة إلى نسخة الويب', en: 'Continue to the web app', es: 'Continuar a la versión web', fr: 'Continuer vers la version Web')),
           ),
@@ -121,24 +130,16 @@ class MawddaAppDownloads extends StatelessWidget {
     );
   }
 
-  Future<void> _showWebInstallHelp(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.install_desktop, size: 34),
-        title: Text(_tr(ar: 'ثبّت X-MOOD PLATFORM كتطبيق مستقل', en: 'Install X-MOOD PLATFORM as an app', es: 'Instalar X-MOOD PLATFORM como aplicación', fr: 'Installer X-MOOD PLATFORM comme application')), 
-        content: Text(
-          _tr(ar: 'إذا ظهر شريط التثبيت أعلى الصفحة، اضغط «تثبيت تطبيق X-MOOD PLATFORM» ثم وافق في نافذة المتصفح. وإذا لم يظهر، افتح قائمة المتصفح (⋮ أو …) وابحث عن «Install app» أو «تثبيت X-MOOD PLATFORM». في Safari على macOS استخدم File ثم Add to Dock. على iPhone وiPad افتح قائمة المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية». قد تختلف الخيارات حسب المتصفح وإصدار نظام التشغيل. بعض المتصفحات تضيف اختصاراً فقط ولا توفر تطبيق PWA مستقلاً.', en: 'If an install banner appears at the top of the page, select “Install X-MOOD PLATFORM” and confirm in the browser dialog. If it does not appear, open the browser menu (⋮ or …) and look for “Install app”. In Safari on macOS, use File, then Add to Dock. On iPhone and iPad, open Safari’s Share menu and select “Add to Home Screen”. Options vary by browser and operating-system version. Some browsers add only a shortcut rather than a standalone PWA.', es: 'Si aparece un aviso de instalación en la parte superior, selecciona «Instalar X-MOOD PLATFORM» y confirma en el navegador. Si no aparece, abre el menú del navegador (⋮ o …) y busca «Install app». En Safari para macOS, usa Archivo y luego Añadir al Dock. En iPhone y iPad, abre Compartir en Safari y selecciona «Añadir a pantalla de inicio». Las opciones varían según el navegador y el sistema operativo. Algunos navegadores solo crean un acceso directo, no una PWA independiente.', fr: 'Si une bannière d’installation apparaît en haut de la page, sélectionnez « Installer X-MOOD PLATFORM », puis confirmez dans le navigateur. Sinon, ouvrez le menu du navigateur (⋮ ou …) et recherchez « Install app ». Dans Safari sur macOS, choisissez Fichier, puis Ajouter au Dock. Sur iPhone et iPad, ouvrez le menu Partager de Safari et sélectionnez « Sur l’écran d’accueil ». Les options varient selon le navigateur et la version du système. Certains navigateurs créent uniquement un raccourci et non une PWA autonome.'),
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_tr(ar: 'حسناً', en: 'OK', es: 'Aceptar', fr: 'OK')), 
-          ),
-        ],
-      ),
-    );
+  Future<void> _requestDeviceInstall(BuildContext context) async {
+    final result = await web_install.requestInstall();
+    if (!context.mounted) return;
+    final message = switch (result) {
+      'accepted' => _tr(ar: 'تم قبول طلب التثبيت من المتصفح.', en: 'The browser accepted the installation request.', es: 'El navegador aceptó la solicitud de instalación.', fr: 'Le navigateur a accepté la demande d’installation.'),
+      'dismissed' => _tr(ar: 'لم يتم التثبيت الآن. يمكنك المحاولة لاحقاً من المتصفح.', en: 'Installation was not completed. You can try again from your browser later.', es: 'La instalación no se completó. Puedes intentarlo más tarde desde el navegador.', fr: 'L’installation n’a pas été effectuée. Vous pourrez réessayer plus tard depuis le navigateur.'),
+      'already-installed' => _tr(ar: 'المنصة مثبتة بالفعل على هذا الجهاز.', en: 'The platform is already installed on this device.', es: 'La plataforma ya está instalada en este dispositivo.', fr: 'La plateforme est déjà installée sur cet appareil.'),
+      _ => result,
+    };
+    _message(context, message);
   }
 
   @override
@@ -194,7 +195,7 @@ class MawddaAppDownloads extends StatelessWidget {
             const SizedBox(height: 8),
             const SizedBox(height: 10),
             Text(
-              _tr(ar: 'تظهر نافذة تثبيت المتصفح تلقائياً عندما يسمح المتصفح بذلك. إذا لم تكن مدعومة، ستجد إرشادات التثبيت المناسبة أعلاه. لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.', en: 'The browser install prompt appears automatically when supported. If it is unavailable, use the installation guidance above. An APK link will not be shown until its signature is verified against the original X-MOOD PLATFORM signing key.', es: 'El aviso de instalación del navegador aparece automáticamente cuando es compatible. Si no está disponible, utiliza las instrucciones anteriores. No se mostrará un enlace APK hasta verificar su firma con la clave original de X-MOOD PLATFORM.', fr: 'La demande d’installation du navigateur apparaît automatiquement lorsqu’elle est prise en charge. Sinon, suivez les instructions ci-dessus. Aucun lien APK ne sera affiché avant la vérification de sa signature avec la clé de signature originale de X-MOOD PLATFORM.'),
+              _tr(ar: 'زر التثبيت المستقل يفتح نافذة تثبيت المتصفح عند دعمها. وإذا لم تكن متاحة، يعرض إرشادات مناسبة لجهازك ومتصفحك. لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.', en: 'The separate install button opens the browser install prompt when supported. Otherwise, it provides device-specific installation guidance. An APK link will not be shown until its signature is verified against the original X-MOOD PLATFORM signing key.', es: 'El aviso de instalación del navegador aparece automáticamente cuando es compatible. Si no está disponible, utiliza las instrucciones anteriores. No se mostrará un enlace APK hasta verificar su firma con la clave original de X-MOOD PLATFORM.', fr: 'La demande d’installation du navigateur apparaît automatiquement lorsqu’elle est prise en charge. Sinon, suivez les instructions ci-dessus. Aucun lien APK ne sera affiché avant la vérification de sa signature avec la clé de signature originale de X-MOOD PLATFORM.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
             ),
