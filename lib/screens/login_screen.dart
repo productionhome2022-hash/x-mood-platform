@@ -548,7 +548,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                   if (!_register && !kIsWeb)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 10),
                       child: Text(
                         _tr(ar: 'تُحفظ جلسة الدخول على Android وiOS تلقائياً وفق سلوك النظام.', en: 'The sign-in session is saved automatically on Android and iOS according to system behavior.', es: 'La sesión se guarda automáticamente en Android e iOS según el comportamiento del sistema.', fr: 'La session est enregistrée automatiquement sur Android et iOS selon le comportement du système.'),
