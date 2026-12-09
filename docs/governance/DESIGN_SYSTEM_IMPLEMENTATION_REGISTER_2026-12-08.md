@@ -235,3 +235,14 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source blob for `lib/screens/profile_screen.dart` at this tested head: `aad8ad1f95a035599509972aa648ebf15297f388`.
 - This is **tranche 6**, not completion of all profile UX. Remaining profile copy includes some gift-dialog cancel labels, loading/empty/error edge states, raw server/catalog labels where source localization metadata is absent, and the remaining route-level accessibility and responsive checks. Full RTL/LTR visual acceptance, Light/Dark/System screenshot comparison and photographic/cinematic identity verification remain separate gates.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 19. 9 December 2026 — Final static cancel labels and localized profile-name fallback
+
+- Replaced the three remaining fixed-Arabic cancel labels in profile dialogs with the shared four-language profile copy helper.
+- Localized the fallback member display name for records without a display name while preserving the exact official name `X-MOOD PLATFORM`.
+- Added a source-contract assertion that prevents the remaining fixed Arabic cancel widget from returning.
+- Exact-head Flutter CI run `48291538380` completed successfully on `e5c8b23f011b93c67bce3f191c97ff33bfad75c7`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48291538078` on the same SHA completed successfully.
+- Source blob for `lib/screens/profile_screen.dart` at this tested head: `56852abcd289efbad28500ea2eca064736927977`.
+- The profile screen's static action and status copy is now substantially covered across the four supported locales, but this is not a declaration of full profile acceptance. Server-supplied item names and member-generated profile data remain source data; the separate `ProfileGalleryScreen` still needs localization and responsive layout validation. Visual screenshot acceptance, accessibility and RTL/LTR interaction checks remain open.
+- No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
