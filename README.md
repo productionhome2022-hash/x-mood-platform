@@ -6,7 +6,14 @@
 - المستودع الأساسي: `productionhome2022-hash/x-mood-platform`
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
-- الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 9 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md)
+- الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (75 مادة)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
+
+## المرجعية الحاكمة الحالية
+
+- معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
+- الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
+- يتكون من 75 مادة مرقمة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
+- ختم التوثيق: `2026-12-10 02:56:11 Asia/Damascus (+03:00)`.
 
 ## الهوية التقنية وأصول العلامة المعتمدة
 
@@ -27,7 +34,7 @@
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
 - يحظر ظهور المعرف الخاطئ `com.X-MOOD PLATFORM.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
-- المرجع الحاكم التفصيلي: **المادة 14** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md).
+- المرجع الحاكم التفصيلي: **المادة 21** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 
 ## المرجعية والحوكمة
 
@@ -46,11 +53,11 @@
 ## سياسة الشعار والهوية البصرية
 تستخدم واجهات Flutter المكوّن المشترك `lib/widgets/platform_brand_lockup.dart`، والأصل الكامل `assets/Xmodule platform logo web.webp`، وخط `IBM Plex Sans Arabic` المرخّص ضمن `assets/fonts/` مع الاحتفاظ بملف الترخيص `assets/fonts/OFL-1.1.txt`.
 
-تخضع استخدامات الشعار للسياسة التاريخية [سياسة الشعار الرسمي والاستخدام البصري — 8 ديسمبر 2026](docs/governance/OFFICIAL_LOGO_AND_BRAND_USAGE_POLICY_2026-12-08.md)، مع تطبيق قرار Super Owner الأحدث بتاريخ 9 ديسمبر 2026: [الشعار الكامل الأصلي لأيقونات جميع التطبيقات والواجهات، وزر التثبيت المستقل في شاشة الدخول](docs/governance/OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md). القرار الأحدث يحسم أي تعارض سابق بشأن أيقونات الرمز المنفرد؛ الأصل المعتمد للأيقونات هو الشعار الكامل نفسه، مع تكييف مساحة العرض والخلفية والمقاسات التقنية فقط، دون تغيير تكوينه أو اختزاله. وتبقى شاشة الدخول على تصميمها الأصلي، مع خيارات Android APK وiOS وPWA، ثم زر مستقل «تثبيت المنصة على جهازي» أسفلها مباشرة. هذا المرجع يوثق القرار ولا يثبت وحده اكتمال التنفيذ أو الاختبارات.
+تخضع استخدامات الشعار للسياسة التاريخية [سياسة الشعار الرسمي والاستخدام البصري — 8 ديسمبر 2026](docs/governance/OFFICIAL_LOGO_AND_BRAND_USAGE_POLICY_2026-12-08.md)، مع تطبيق قرار Super Owner الأحدث بتاريخ 9 ديسمبر 2026: [الشعار الكامل الأصلي لأيقونات جميع التطبيقات والواجهات، وزر التثبيت المستقل في شاشة الدخول](docs/governance/OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md). يُحفظ هذا القرار كسجل تاريخي لمصدر الاعتماد؛ والمرجع الحاكم الحالي هو دستور 10 ديسمبر 2026، ولا ينشئ هذا القرار مرجعية مستقلة موازية. وتبقى شاشة الدخول على تصميمها الأصلي، مع خيارات Android APK وiOS وPWA، ثم زر مستقل «تثبيت المنصة على جهازي» أسفلها مباشرة. هذا المرجع يوثق القرار ولا يثبت وحده اكتمال التنفيذ أو الاختبارات.
 
 ## مكافآت التحقق — المرجع الحاكم
 
-تحكم مكافآت التحقق المادتان **38 و39** من الدستور الأعلى الكامل المرتبط أعلاه؛ وهما المرجع الحاكم لأي ملخص أو شرح تنفيذي. ويُقرأ [قرار Super Owner لتجديد البريد والبيومتري وإنفاذ الحظر](docs/governance/OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md) مع الدستور. أما مذكرة 8 ديسمبر فهي مرجع تاريخي مساعد لا تتقدم على دستور 9 ديسمبر أو القرار الأحدث.
+تحكم مكافآت التحقق المادتان **50 و51** من الدستور الأعلى الكامل المرتبط أعلاه؛ وهما المرجع الحاكم لأي ملخص أو شرح تنفيذي. ويُقرأ [قرار Super Owner لتجديد البريد والبيومتري وإنفاذ الحظر](docs/governance/OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md) مع الدستور. أما مذكرة 8 ديسمبر وقرارات 9 ديسمبر فهي سجلات تاريخية تُقرأ بما لا يتعارض مع دستور 10 ديسمبر 2026.
 
 - البريد الإلكتروني إلزامي عند إنشاء الحساب: **500 BetaCoins** فور أول تحقق ناجح مؤكد خادمياً، ثم **500 BetaCoins** عند كل تجديد ناجح بعد **90 يوماً كاملة** من آخر تحقق ناجح. عند انتهاء الدورة دون تجديد يصدر إنذار وتبدأ مهلة **72 ساعة**؛ وبعدها يُحظر الحساب خادمياً حتى نجاح التحقق. هذا تعليق وصول وليس حذفاً للحساب.
 - التوثيق البيومتري اختياري بعد توثيق البريد، ويتطلب موافقة صريحة، وصوتاً لا يتجاوز **20 ثانية** بالعبارة المعتمدة للغة التطبيق المختارة (العربية أو الإنجليزية أو الفرنسية أو الإسبانية)، وفيديو حياً مدته **3–5 ثوانٍ**.
@@ -77,7 +84,7 @@
 
 ## المرجع التنفيذي النافذ — نقطة البدء الإلزامية
 
-قبل أي تعديل أو مراجعة أو استكمال مستقبلي، ابدأ بقراءة [المرجع التنفيذي الحالي](docs/governance/CURRENT_EXECUTIVE_BASELINE.md)، ثم [سجل القرارات المعتمدة](docs/governance/DECISION_REGISTER.md)، ثم القرار التفصيلي الذي يحكم نطاق المهمة. لا تستعد التعليمات من المحادثات القديمة أو من وثيقة تاريخية منفردة. الدستور الأعلى يبقى المرجع الحاكم، والقرارات الأحدث تحسم التعارض داخل نطاقها فقط.
+قبل أي تعديل أو مراجعة أو استكمال مستقبلي، ابدأ بقراءة [المرجع التنفيذي الحالي](docs/governance/CURRENT_EXECUTIVE_BASELINE.md)، ثم [سجل القرارات المعتمدة](docs/governance/DECISION_REGISTER.md)، ثم القرار التفصيلي الذي يحكم نطاق المهمة. لا تستعد التعليمات من المحادثات القديمة أو من وثيقة تاريخية منفردة. دستور 10 ديسمبر 2026 هو المرجعية العليا الحاكمة؛ وتُحفظ القرارات الأقدم كسجلات تاريخية.
 
 - [القرار الملزم للشعار الكامل وتوزيع التطبيقات وزر التثبيت — 9 ديسمبر 2026](docs/governance/OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md).
 - الموقع الرسمي هو المصدر الوحيد لتنزيل Android APK والوصول إلى PWA. يستخدم APK هوية التوقيع الأصلية التي اعتمدها Super Owner والمحفوظة في الإعداد الآمن؛ لا يُطلب مفتاح بديل ولا تُنشأ هوية جديدة. لا يُفعّل رابط APK العام إلا بعد إثبات سلامة الإصدار وتوقيعه وتوافقه.
@@ -86,7 +93,7 @@
 - الشعار الكامل الأصلي مع الاسم المرافق هو أصل جميع الأيقونات؛ التكييف تقني فقط.
 - هذه السياسة لا تثبت اكتمال التنفيذ. حالة التنفيذ والاختبارات موثقة في المرجع التنفيذي، ولا تُعلن ميزة مكتملة دون دليل.
 
-## التوزيع الرسمي والتثبيت — المواد 66–70
+## التوزيع الرسمي والتثبيت — المواد 32–36
 
 النطاق الرسمي لموقع **X-MOOD PLATFORM** هو المصدر المركزي الوحيد لتنزيل Android APK والوصول إلى PWA ومسار iOS البديل. جميع الأزرار والمسارات تبقى على الموقع والنطاق الرسمي نفسيهما؛ لا مواقع تنزيل خارجية ولا نطاقات بديلة.
 
@@ -96,7 +103,7 @@
 - iOS: رسالة قصيرة «قريباً»، ثم إحالة إلى PWA وتعليمات المتصفح المناسبة، ومنها Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية.
 - لا يمكن ضمان إزالة كل تحذيرات Android/Play Protect؛ تعالج الأسباب القابلة للتحكم ولا تُخفى تحذيرات النظام.
 
-**حالة APK:** لا يُدّعى أن التنزيل العام يعمل حتى يتم التحقق من النطاق الرسمي الفعلي ووجود ملف APK إصدار كامل موقّع بالمفتاح الأصلي ومسار تنزيله على النطاق نفسه. لا يُختلق نطاق أو رابط أو ملف. المرجع الملزم: [مواد التوزيع والتثبيت 66–70 في الدستور الأعلى](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md).
+**حالة APK:** لا يُدّعى أن التنزيل العام يعمل حتى يتم التحقق من النطاق الرسمي الفعلي ووجود ملف APK إصدار كامل موقّع بالمفتاح الأصلي ومسار تنزيله على النطاق نفسه. لا يُختلق نطاق أو رابط أو ملف. المرجع الملزم: [مواد التوزيع والتثبيت 32–36 في الدستور الأعلى](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 
 
 **قيد التوزيع الحالي:** يفرض كود Android أن يطابق نطاق رابط APK نطاق الموقع الرسمي نفسه، بالإضافة إلى HTTPS وقائمة النطاقات الدقيقة. معرّف موقع Firebase المسجل هو `mawda-app-2026`، لكنه ليس بحد ذاته إثباتاً لاسم النطاق العام أو النطاق المخصص. لم يُعثر في الإعدادات المفحوصة على اسم النطاق الرسمي الحرفي أو نقطة تنزيل APK مؤكدة، ولم يُنتج بعد ملف APK إصدار موقع ومتحقق منه. لذلك يبقى زر APK مغلقاً بأمان حتى تهيئة النطاق الرسمي الفعلي ونقطة التنزيل وملف الإصدار الموقع والتحقق منها؛ لا يُخمن نطاق أو مسار.
@@ -104,7 +111,9 @@
 
 ---
 
-## الحكم الدستوري المحدّث من Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
+## سجل تاريخي لقرار Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
+
+هذا القرار محفوظ كسجل تاريخي، وتُطبّق حالياً أحكام دستور 10 ديسمبر 2026 عند أي تعارض.
 
 - **المصدر الرسمي الموحد للتنزيل والتوزيع:** موقع **X-MOOD PLATFORM** الرسمي ونطاقه المعتمد هما المصدر الأساسي والرسمي لتنزيل **Android APK** والوصول إلى **PWA** ومسار **iOS**، مع السماح بالتحميل عبر الموقع الرسمي للمنصة وأي مصادر موثوقة يعتمدها ويسمح بها **Super Owner** من خلال الموقع الرسمي للمنصة.
 - **Android APK وتأجيل Google Play:** تجهيز ملف **Android APK Release** موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين بلا مشاكل، وتأجيل خطوة النشر على **Google Play** لما بعد الإطلاق الرسمي والاستخدام الفعلي.
@@ -114,8 +123,8 @@
 
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
-- **Authoritative Living Constitution:** [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md`](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md) (Sovereign directives placed at the top of the constitution)
-- **Last Synchronized Timestamp:** `2026-12-09 22:35:21 UTC` (`2026-12-09T22:35:21Z`)
+- **Authoritative Living Constitution:** [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75-article constitution; identifier: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
+- **Last Synchronized Timestamp:** `2026-12-10 02:56:11 Asia/Damascus (+03:00)`
 - **Constitution SHA-256:** `7ca3d4d80d95e53566cf900025005e61e854110ee3d7a54e8e6ba2d59d34a506`
 - **Enforced Branch:** `main` only across `x-mood-platform` and `x-mood-5000-simulation-lab`
 - **Active Sovereign Mandates:** Real-time synchronized updates across both repositories and both `README.md` files; immediate stop and return to Super Owner on any error or conflict; mandatory compliance by Gemini, ChatGPT, Codex, and all tools/developers; workflow log inspection after every push; manual + OS/browser auto-translation (`ar`, `en`, `fr`, `es`, `RTL/LTR`); official domain & approved sources distribution; auto-install banner + standalone install button + standalone PWA; signed Android APK release readiness with deferred Google Play; iOS coming-soon notice with smart PWA redirect; English-only Termux commands.
