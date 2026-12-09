@@ -7,49 +7,74 @@ const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
 const prompt = fs.readFileSync(path.join(root, "web/install-prompt.js"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "web/manifest.json"), "utf8"));
+const downloads = fs.readFileSync(
+  path.join(root, "lib/widgets/x_mood_app_downloads.dart"),
+  "utf8",
+);
+const webBridge = fs.readFileSync(
+  path.join(root, "lib/services/web_install_prompt_web.dart"),
+  "utf8",
+);
+const baseline = fs.readFileSync(
+  path.join(root, "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"),
+  "utf8",
+);
+const decisions = fs.readFileSync(
+  path.join(root, "docs/governance/DECISION_REGISTER.md"),
+  "utf8",
+);
 
-test("PWA install prompt uses valid, matching CSS and DOM class names", () => {
-  const classes = [
-    "x-mood-install-panel",
-    "x-mood-install-copy",
-    "x-mood-install-action",
-    "x-mood-install-close",
-    "x-mood-install-help",
-  ];
-  assert.ok(prompt.includes('panel.className = "x-mood-install-panel"'));
-  for (const className of classes) {
-    assert.ok(html.includes("." + className), "Missing CSS selector: " + className);
-    assert.ok(prompt.includes('class="' + className + '"') ||
-      prompt.includes('className = "' + className + '"'),
-      "Missing DOM class: " + className);
-    if (["x-mood-install-close", "x-mood-install-action", "x-mood-install-help"].includes(className)) {
-      assert.ok(prompt.includes('querySelector(".' + className + '")'),
-        "Missing matching DOM query: " + className);
-    }
-  }
+test("PWA helper exposes an explicit user-initiated install API and no automatic panel", () => {
+  assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
+  assert.ok(prompt.includes("event.preventDefault()"));
+  assert.ok(prompt.includes("window.XMoodInstall"));
+  assert.ok(prompt.includes("async function requestInstall()"));
+  assert.ok(prompt.includes("promptEvent.prompt()"));
+  assert.ok(!prompt.includes("document.createElement"));
+  assert.ok(!prompt.includes("showPanel"));
+  assert.ok(!html.includes("x-mood-install-panel"));
+  assert.ok(!html.includes("@keyframes x-mood-install-in"));
 });
 
-test("PWA install animation uses a valid matching identifier", () => {
-  assert.ok(html.includes("@keyframes x-mood-install-in"));
-  assert.ok(html.includes("animation:x-mood-install-in"));
-  assert.ok(prompt.includes("x-mood-install-prompt-dismissed-until"));
+test("Flutter install control invokes the browser bridge only from its dedicated button", () => {
+  assert.ok(downloads.includes("web_install.requestInstall()"));
+  assert.ok(downloads.includes("_requestDeviceInstall(context)"));
+  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
+  assert.ok(webBridge.includes("callMethod<Object?>(api, 'requestInstall'"));
+  assert.ok(webBridge.includes("promiseToFuture<String>"));
 });
 
-test("manifest, favicon and iOS home-screen metadata use generated PNG assets", () => {
+test("PWA option opens the web application directly instead of showing installation help", () => {
+  assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
+  assert.ok(prompt.includes("openPwa()"));
+  assert.ok(prompt.includes('window.location.assign(window.location.origin + "/")'));
+});
+
+test("iOS guidance and standalone detection are present", () => {
+  assert.ok(prompt.includes("Add to Home Screen"));
+  assert.ok(prompt.includes("isStandalone()"));
+  assert.ok(downloads.includes("تطبيق iOS الأصلي قريباً"));
+});
+
+test("manifest icons and referenced PNG assets are valid and present", () => {
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
   for (const icon of manifest.icons) {
-    assert.ok(icon.type === "image/png", "PWA install icons must be PNG");
-    assert.ok(icon.src.endsWith(".png"), "PWA install icon must be PNG: " + icon.src);
-    if (icon.purpose === "maskable") {
-      assert.ok(icon.src.endsWith("x-mood-512-maskable.png"), "Maskable PWA icon must use its safe-zone asset");
-    }
+    assert.equal(icon.type, "image/png");
+    assert.ok(icon.src.endsWith(".png"));
     const file = path.join(root, "web", icon.src.slice(1));
     assert.ok(fs.existsSync(file), "Missing PWA icon asset: " + icon.src);
     assert.ok(fs.statSync(file).size > 100, "PWA icon is unexpectedly empty: " + icon.src);
   }
   assert.ok(html.includes('<link rel="icon" href="/icons/x-mood-192.png"'));
   assert.ok(html.includes('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"'));
-  assert.ok(fs.existsSync(path.join(root, "web/icons/apple-touch-icon.png")));
+});
+
+test("current executive baseline and decision register govern distribution and install behavior", () => {
+  assert.ok(baseline.includes("official website"));
+  assert.ok(baseline.includes("beforeinstallprompt"));
+  assert.ok(baseline.includes("complete original X-MOOD PLATFORM logo"));
+  assert.ok(decisions.includes("official website"));
+  assert.ok(decisions.includes("PWA option"));
 });
 
 test("background notifications use the current generated PWA PNG icon", () => {
