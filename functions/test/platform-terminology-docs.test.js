@@ -57,7 +57,7 @@ test('README and canonical governance record link the verification reward policy
   assert.ok(readme.includes(policyPath));
   const policy = fs.readFileSync(path.join(repoRoot, policyPath), 'utf8');
   assert.match(policy, /500 BetaCoins immediately/);
-  assert.match(policy, /90 days/);
+  assert.match(policy, /three calendar months/);
   assert.match(policy, /1,500 BetaCoins immediately/);
   assert.match(policy, /30 days/);
   assert.match(policy, /Super Owner/);
