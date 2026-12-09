@@ -20,7 +20,7 @@ export const VERIFICATION_REWARD_POLICY = Object.freeze({
   email: Object.freeze({
     rewardCoins: EMAIL_VERIFICATION_REWARD_COINS,
     renewalDays: EMAIL_VERIFICATION_CYCLE_DAYS,
-    grantOnInitialVerification: false,
+    grantOnInitialVerification: true,
     grantOnEverySuccessfulRenewal: true,
   }),
   biometric: Object.freeze({
