@@ -100,7 +100,7 @@ test('pre-auth Android, iOS and PWA guidance is localized without enabling an un
   assert.match(downloads, /AppLanguageService\.tr\(/);
   for (const localizedCopy of [
     'Download Android app (APK)',
-    'Android APK — awaiting signed release approval',
+    'Android APK — verified release being prepared',
     'Télécharger l’application Android (APK)',
     'Instalar X-MOOD PLATFORM en este dispositivo',
     'iPhone / iPad — availability',
