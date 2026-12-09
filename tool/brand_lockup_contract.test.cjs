@@ -334,3 +334,24 @@ test('direct chat call, blocking, retention and composer copy is localized', () 
     'Discussion privée', 'Écrivez un message...',
   ]) assert.ok(chat.includes(copy), `direct chat localization missing: ${copy}`);
 });
+
+test('direct chat audio recording and playback controls are localized', () => {
+  const audio = read('lib/widgets/chat_audio_controls.dart');
+  assert.ok(audio.includes("import '../services/app_language_service.dart';"));
+  assert.ok(audio.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Microphone permission was not granted.',
+    'Could not start audio recording.',
+    'The recording is too short or contains no clear audio.',
+    'The recording exceeds the permitted maximum length.',
+    'Could not send the voice message.',
+    'Stop recording and send',
+    'Record a voice message',
+    'Voice message',
+    'Playing audio',
+    'Play audio in the conversation',
+    'Pause',
+    'Reproducir un mensaje de voz',
+    'Message vocal',
+  ]) assert.ok(audio.includes(copy), `chat audio localization missing: ${copy}`);
+});

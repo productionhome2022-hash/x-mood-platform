@@ -980,7 +980,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.peerName.isEmpty ? _directChatText(ar: 'محادثة خاصة', en: 'Private chat', es: 'Chat privado', fr: 'Discussion privée') : widget.peerName),
+        title: Text(widget.peerName.isEmpty ? _directChatText(ar: 'إدارة X-MOOD PLATFORM', en: 'X-MOOD PLATFORM administration', es: 'Administración de X-MOOD PLATFORM', fr: 'Administration de X-MOOD PLATFORM') : widget.peerName),
         actions: [
           IconButton(
             tooltip: _directChatText(ar: 'مكالمة صوتية', en: 'Voice call', es: 'Llamada de voz', fr: 'Appel vocal'),
@@ -1052,11 +1052,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     .map((message) => Map<String, dynamic>.from(message))
                     .toList(growable: false);
                 if (messages.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Padding(
-                      padding: EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(24),
                       child: Text(
-                        'هذه بداية المحادثة. أرسل رسالة محترمة لبدء التواصل.',
+                        _directChatText(ar: 'هذه بداية المحادثة. أرسل رسالة محترمة لبدء التواصل.', en: 'This is the beginning of the conversation. Send a respectful message to get started.', es: 'Este es el inicio de la conversación. Envía un mensaje respetuoso para comenzar.', fr: 'C’est le début de la conversation. Envoyez un message respectueux pour commencer.'),
                         textAlign: TextAlign.center,
                       ),
                     ),
