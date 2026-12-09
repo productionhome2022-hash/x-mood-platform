@@ -114,9 +114,9 @@
 
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
-- **Living Constitution File:** [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md`](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md)
-- **Last Synchronized Timestamp:** `2026-12-09 22:21:08 UTC` (`2026-12-09T22:21:08Z`)
-- **Constitution SHA-256:** `e863dccaca22e34b8dbfea29982f5911349175a6f322ad9774bb77f185b58047`
+- **Authoritative Living Constitution:** [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md`](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md) (Sovereign directives placed at the top of the constitution)
+- **Last Synchronized Timestamp:** `2026-12-09 22:35:21 UTC` (`2026-12-09T22:35:21Z`)
+- **Constitution SHA-256:** `7ca3d4d80d95e53566cf900025005e61e854110ee3d7a54e8e6ba2d59d34a506`
 - **Enforced Branch:** `main` only across `x-mood-platform` and `x-mood-5000-simulation-lab`
-- **Active Mandates:** Real-time synchronized updates across both repositories and both `README.md` files; immediate stop and return to Super Owner on error or conflict; workflow log review after every push; manual + OS/browser auto-translation (`ar`, `en`, `fr`, `es`, `RTL/LTR`); official domain & approved sources distribution; auto-install banner + standalone install button + standalone PWA; signed Android APK release readiness with deferred Google Play; iOS coming-soon notice with smart PWA redirect; English-only Termux commands.
+- **Active Sovereign Mandates:** Real-time synchronized updates across both repositories and both `README.md` files; immediate stop and return to Super Owner on any error or conflict; mandatory compliance by Gemini, ChatGPT, Codex, and all tools/developers; workflow log inspection after every push; manual + OS/browser auto-translation (`ar`, `en`, `fr`, `es`, `RTL/LTR`); official domain & approved sources distribution; auto-install banner + standalone install button + standalone PWA; signed Android APK release readiness with deferred Google Play; iOS coming-soon notice with smart PWA redirect; English-only Termux commands.
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_END -->

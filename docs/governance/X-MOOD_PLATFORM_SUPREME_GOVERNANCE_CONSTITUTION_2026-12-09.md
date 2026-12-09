@@ -1,3 +1,29 @@
+<!-- XMOOD_SOVEREIGN_TOP_BLOCK_START -->
+# X-MOOD PLATFORM — Sovereign Preamble, Authority, Living Constitution & Real-Time Mandate
+
+- **Document Role & Reference:** Supreme, binding, and continuously updated Living Constitution for **X-MOOD PLATFORM**, its applications, and its repositories (`x-mood-platform` and `x-mood-5000-simulation-lab`) on branch `main`.
+- **Last Live Sync Timestamp:** `2026-12-09 22:35:21 UTC` (`2026-12-09T22:35:21Z`)
+- **Constitution SHA-256:** `7ca3d4d80d95e53566cf900025005e61e854110ee3d7a54e8e6ba2d59d34a506`
+
+## Sovereign Commands at the Top of the Constitution (Non-Negotiable & Precedence-Governing)
+
+1. **Supreme Authority of Super Owner:** **Super Owner** holds ultimate decision-making authority over the platform, policies, releases, governance, and repositories. No tool, workflow, or contributor may override, bypass, or reinterpret Super Owner directives.
+2. **Immediate Stop & Return on Any Error, Dissatisfaction, or Conflict:** Whenever any action is performed improperly, produces a result unsatisfactory to **Super Owner**, or conflicts (or risks conflicting) with this constitution, policies, or Super Owner directives, execution **must stop immediately** at that exact point and return to **Super Owner** to correct understanding or issue instructions to continue, modify, or halt.
+3. **Mandatory Compliance for Gemini, ChatGPT, Codex, and All Tools/Developers:** **Gemini**, **ChatGPT**, **Codex**, and all AI agents, automated tools, and human developers must read this live constitution and `README.md` on `main` before acting, obey Super Owner commands strictly, inspect `GitHub Actions` workflow logs after every push, update this constitution and both `README.md` files in real time upon completing any work, test, policy, or directive, and keep all Termux commands in English.
+4. **Living Constitution & Instant Synchronized Updates:** This constitution is simultaneously the governing constitution, policy registry, test record, and live execution log. Every completed task, test, build, policy, clarification, recommendation, or Super Owner decision must update the relevant sections and live ledger immediately and synchronously across **both repositories** (`x-mood-platform` and `x-mood-5000-simulation-lab`) and **both `README.md` files** on branch `main`, without conflicting appendices or stale rules.
+5. **Localization & Auto-Detection (`ar`, `en`, `fr`, `es` + `RTL/LTR`):** All buttons, labels, messages, alerts, screens, and UI design elements across the platform and its apps must support explicit user language selection as well as automatic detection from OS/browser locale and `RTL/LTR` direction when no manual choice is stored, preserving layout intent and protected naming.
+6. **Distribution, Auto-Install Banner, Standalone PWA, APK & iOS:** The official X-MOOD PLATFORM domain (and Super Owner approved sources via the official site) governs distribution; enable the automatic install banner/prompt alongside the standalone install button and standalone PWA experience; prepare signed Android APK release builds while deferring Google Play publishing until after launch; and provide the iOS coming-soon notice with smart redirect to PWA until Apple signing keys are active.
+
+## Live Execution & Policy Ledger (Top-Level Real-Time Record)
+
+| Timestamp (UTC) | Action / Stage / Test | Status | Reference & Scope |
+|---|---|---|---|
+| `2026-12-09 22:35:21 UTC` (`2026-12-09T22:35:21Z`) | Sovereign top-of-constitution preamble, full constitution maintenance, contradiction removal, localization & distribution rules, and live sync | Applied on `main` | `x-mood-platform` & `x-mood-5000-simulation-lab` + both `README.md` files |
+
+***
+
+<!-- XMOOD_SOVEREIGN_TOP_BLOCK_END -->
+
 # X-MOOD PLATFORM
 
 # دستور X-MOOD PLATFORM — الرؤية والقرارات والمرجعية العليا الحاكمة
@@ -401,7 +427,7 @@ Super Owner هو المالك وصاحب السلطة السيادية النه�
 
 الاختيار اليدوي المحفوظ للمستخدم مقدم على لغة الجهاز.
 
-تُحافظ الترجمات على توزيع التصميم ومقاصده، ولا تغير الاسم الرسمي أو المسميات المحمية.
+تُترجم جميع الأزرار والرسائل والنصوص والتنبيهات والواجهات وعناصر التصميم عبر المنصة وتطبيقاتها وفق اللغة التي يختارها المستخدم صراحةً، أو تلقائياً بحسب لغة نظام التشغيل أو المتصفح واتجاه RTL/LTR عند عدم وجود اختيار يدوي سابق، مع الحفاظ على توزيع التصميم ومقاصده وعدم تغيير الاسم الرسمي أو المسميات المحمية.
 
 ## المادة 24 — الأجهزة والتجاوب
 
@@ -1291,7 +1317,7 @@ Super Owner وحده يملك تعديل الدستور أو إصدار نسخة
 
 ## المادة 66 — النطاق الرسمي بوابة التوزيع المركزية
 
-يكون موقع X-MOOD PLATFORM الرسمي ونطاقه المعتمد هو المصدر المركزي والوحيد الذي يصل منه المستخدم إلى تنزيل تطبيق Android APK واستخدام/تثبيت PWA والوصول إلى مسار iOS البديل أثناء تجهيز التطبيق الأصلي. لا تُنشأ مواقع تنزيل مستقلة أو نطاقات بديلة أو روابط خارجية للتوزيع. جميع أزرار التطبيقات والتثبيت الظاهرة في الموقع والواجهات تحيل إلى مسارات الموقع الرسمي نفسه، مع الحفاظ على HTTPS.
+يكون موقع X-MOOD PLATFORM الرسمي ونطاقه المعتمد هو المصدر المركزي والوحيد الذي يصل منه المستخدم إلى تنزيل تطبيق Android APK واستخدام/تثبيت PWA والوصول إلى مسار iOS البديل أثناء تجهيز التطبيق الأصلي. يكون موقع X-MOOD PLATFORM الرسمي ونطاقه المعتمد المصدر الأساسي والرسمي لتنزيل Android APK والوصول إلى PWA ومسار iOS، مع السماح بالتحميل عبر الموقع الرسمي وأي مصادر موثوقة يعتمدها ويسمح بها Super Owner من خلال الموقع الرسمي للمنصة. جميع أزرار التطبيقات والتثبيت الظاهرة في الموقع والواجهات تحيل إلى مسارات الموقع الرسمي نفسه، مع الحفاظ على HTTPS.
 
 يجب استخدام النطاق الرسمي الفعلي المضبوط والمعتمد في إعدادات الموقع والاستضافة. يُمنع اختلاق نطاق أو مسار أو استبداله بعنوان تجريبي أو عنوان طرف ثالث. وتظل روابط CDN أو التخزين التقني، إن استُخدمت داخلياً، غير ظاهرة للمستخدم بوصفها مصدراً بديلاً؛ ويكون بدء التنزيل والتحكم به من مسار الموقع الرسمي.
 
@@ -1303,11 +1329,11 @@ Super Owner وحده يملك تعديل الدستور أو إصدار نسخة
 
 يُمنع إظهار رابط تنزيل عام حتى يتوفر ملف APK إصدار فعلي مكتمل وموقع بالهوية الأصلية ومتحقق منه، ويكون مسار التنزيل الرسمي جاهزاً. هذا شرط تحقق فني من سلامة المنتج وليس تراجعاً عن قرار المالك بأن الموقع الرسمي هو مصدر التنزيل الوحيد. إذا كانت مادة الإصدار أو بيانات النطاق غير متاحة في بيئة التطوير، يستمر العمل على تجهيز المسار والاختبارات، مع إبقاء الرابط غير مفعّل مؤقتاً دون اختلاق ملف أو رابط أو الادعاء بأن التنزيل يعمل.
 
-لا يمكن ضمان منع كل تحذير قد تعرضه أنظمة Android أو Google Play Protect؛ فهي أنظمة مستقلة. لكن يجب معالجة كل سبب يمكن التحكم به في التوقيع وسلامة الملف والهوية والتوزيع، وعدم إخفاء أي تحذير أمني أو تضليل المستخدم بشأنه. ولا يُعد هذا النص إذناً بنشر APK إلى الإنتاج أو إطلاقه للمستخدمين؛ فالإتاحة الإنتاجية تخضع للموافقة المستقلة المنصوص عليها في المادة 59.
+لا يمكن ضمان منع كل تحذير قد تعرضه أنظمة Android أو Google Play Protect؛ فهي أنظمة مستقلة. لكن يجب معالجة كل سبب يمكن التحكم به في التوقيع وسلامة الملف والهوية والتوزيع، وعدم إخفاء أي تحذير أمني أو تضليل المستخدم بشأنه. يُجهّز ملف Android APK Release موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين، مع تأجيل النشر على Google Play لما بعد الإطلاق الرسمي والاستخدام الفعلي، وبما يراعي الموافقات المستقلة المنصوص عليها في المادة 59.
 
 ## المادة 68 — PWA والتثبيت كتطبيق مستقل على سطح المكتب والأجهزة
 
-خيار PWA يفتح مباشرة نسخة الويب الرسمية على النطاق المعتمد، ويبدأ مسار التثبيت الأصلي للمتصفح من نقرة المستخدم نفسها عندما يدعم المتصفح beforeinstallprompt وتكون شروط التثبيت مستوفاة. لا يجوز استبدال خيار PWA بنافذة تعليمات فقط، ولا يجوز إظهار لوحة تثبيت تلقائية أو فرض التثبيت دون إجراء صريح من المستخدم.
+خيار PWA يفتح مباشرة نسخة الويب الرسمية على النطاق المعتمد، ويبدأ مسار التثبيت الأصلي للمتصفح من نقرة المستخدم نفسها عندما يدعم المتصفح beforeinstallprompt وتكون شروط التثبيت مستوفاة. لا يجوز استبدال خيار PWA بنافذة تعليمات فقط، وتُفعّل النافذة التلقائية المنبثقة للتثبيت عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع زر التثبيت المستقل ووضع Standalone، وتُصان تجربة فتح PWA مباشرة عند اختياره.
 
 يكون زر «تثبيت المنصة على جهازي» عنصراً مستقلاً أسفل خيارات Android APK وiOS وPWA مباشرة في شاشة الدخول، مع المحافظة على التصميم الأصلي للشاشة وسائر عناصرها. عند ضغطه، يستدعي نافذة التثبيت الأصلية إن كانت متاحة. وعند عدم توفرها، يعرض تعليمات قصيرة ودقيقة متوافقة مع النظام والمتصفح، مع دعم العربية والإنجليزية والفرنسية والإسبانية واتجاه RTL/LTR.
 
@@ -1319,7 +1345,7 @@ Super Owner وحده يملك تعديل الدستور أو إصدار نسخة
 
 عند ضغط خيار iOS (iPhone/iPad)، تظهر رسالة قصيرة وواضحة تفيد بأن تطبيق iOS الأصلي سيكون جاهزاً قريباً للتنزيل وتجربة المستخدمين. لا يظهر رابط تنزيل أصلي غير موجود، ولا يُحال المستخدم إلى متجر أو مصدر غير معتمد.
 
-بعد الرسالة، يُوجّه المستخدم إلى نسخة PWA على النطاق الرسمي أو إلى زر «تثبيت المنصة على جهازي» بحسب المتصفح ونظام التشغيل. في Safari على iPhone/iPad تُعرض خطوات Share ثم Add to Home Screen. وفي أي متصفح آخر تُعرض فقط طريقة التثبيت أو الإضافة التي يدعمها ذلك المتصفح فعلياً. يظل الوصول إلى المنصة من النطاق الرسمي، ويُحظر توجيه المستخدم إلى موقع تنزيل خارجي.
+بعد الرسالة، يُوجّه المستخدم إلى نسخة PWA على النطاق الرسمي أو إلى زر «تثبيت المنصة على جهازي» بحسب المتصفح ونظام التشغيل. في Safari على iPhone/iPad تُعرض خطوات Share ثم Add to Home Screen. وفي أي متصفح آخر تُعرض فقط طريقة التثبيت أو الإضافة التي يدعمها ذلك المتصفح فعلياً. يُجهّز مسار iOS برمجياً ويعرض إشعار «قريباً» مع التحويل التلقائي إلى PWA وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (مثل Safari -> Share -> Add to Home Screen) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع، مع بقاء الوصول من النطاق الرسمي.
 
 ## المادة 70 — بوابة الجودة وتجربة التنزيل والتثبيت
 
@@ -1329,22 +1355,9 @@ Super Owner وحده يملك تعديل الدستور أو إصدار نسخة
 - تنزيل APK كامل والتحقق من MIME والحجم وSHA-256 وشهادة التوقيع وهوية الحزمة والتحديث فوق نسخة سابقة.
 - عدم تفعيل رابط APK عند غياب الإصدار الصحيح أو فشل التحقق.
 - فتح PWA مباشرة، وطلب نافذة التثبيت الأصلية من تفاعل المستخدم فقط.
-- عدم ظهور لوحة تثبيت تلقائية، وعرض تعليمات دقيقة عند عدم توفر واجهة التثبيت.
+- تفعيل النافذة التلقائية للتثبيت وزر التثبيت المستقل ووضع Standalone، وعرض تعليمات دقيقة عند عدم توفر واجهة التثبيت الأصلية.
 - عمل أيقونة التطبيق المستقل وفتح start_url في وضع standalone، واستعادة جلسة المستخدم وفق ضوابط الأمان.
 - رسالة iOS «قريباً» ثم الإحالة إلى PWA/التثبيت الملائم للمتصفح.
 - اللغات الأربع وRTL/LTR، والأيقونات المشتقة من الشعار الكامل الأصلي.
 
 تُسجل نتائج الاختبارات المحلية وCI والمحاكيات والمتصفحات والأجهزة الفعلية كلٌ على حدة. لا يجوز وصف الاختبار غير المنفذ بأنه ناجح. اختبارات الأجهزة الفعلية والنشر والإنتاج تخضع للموافقات المستقلة في المادتين 58 و59.
-### Living Constitution, Real-Time Synchronization, Stop-on-Conflict, and Tool Accountability Mandate
-
-- **Living Constitution & Instant Updates:** The constitution acts as the single living source of truth, policy ledger, test log, and execution record for **X-MOOD PLATFORM** across both `x-mood-platform` and `x-mood-5000-simulation-lab` on branch `main`, as well as both `README.md` files. Every completed task, test, build, policy, directive, clarification, recommendation, or Super Owner decision must update the relevant sections and live execution log immediately and synchronously across both repositories and both `README.md` files without separate conflicting appendices.
-- **Immediate Stop & Return to Super Owner:** If any action is executed improperly, produces an unsatisfactory result, or risks conflicting with the constitution, policies, or Super Owner instructions, execution must stop immediately and return to **Super Owner** for clarification, correction, continuation, or halt before proceeding further.
-- **Mandatory Compliance for Gemini, ChatGPT, Codex, and All Tools/Developers:** **Gemini**, **ChatGPT**, **Codex**, and all AI assistants, automated tools, and human developers must read the latest living constitution and `README.md` on `main` before acting, follow Super Owner commands strictly, inspect `GitHub Actions` workflow logs after every push, update the constitution and both `README.md` files in real time upon completing work or tests, and write all Termux commands in English.
-- **Localization & Auto-Detection:** All buttons, labels, messages, banners, UI copy, and design elements across the platform and its apps must support manual language selection and automatic browser/OS locale and RTL/LTR direction detection (`ar`, `en`, `fr`, `es`).
-- **Distribution, Auto-Install Prompt, Standalone PWA, APK & iOS:** Use the official X-MOOD PLATFORM domain (and Super Owner approved sources via the official site) as the distribution gateway; enable the auto-install prompt alongside the standalone install button and standalone PWA mode; prepare signed Android APK release builds while deferring Google Play publishing until after launch; and provide the iOS coming-soon notice with smart redirect to PWA until Apple signing credentials are active.
-
-#### Live Execution, Policy, and Workflow Ledger
-
-| Timestamp (UTC) | Stage / Action / Test | Status | Notes & Scope |
-|---|---|---|---|
-| `2026-12-09 22:21:08 UTC` (`2026-12-09T22:21:08Z`) | Living constitution maintenance, contradiction cleanup, real-time sync across both repos & both READMEs, localization, and distribution rules | Applied on `main` | Synchronized across `x-mood-platform` and `x-mood-5000-simulation-lab` (`README.md` updated) |
