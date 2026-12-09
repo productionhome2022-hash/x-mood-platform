@@ -3,6 +3,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/app_language_service.dart';
 import 'login_screen.dart';
 import 'main_user_screen.dart';
 import 'guest_session_screen.dart';
@@ -11,6 +12,14 @@ import 'privacy_acknowledgement_screen.dart';
 import '../privacy_policy.dart';
 import '../widgets/member_activity_meter.dart';
 import '../widgets/platform_brand_lockup.dart';
+
+String _authText({
+  required String ar,
+  required String en,
+  required String es,
+  required String fr,
+}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
+
 
 class AuthGate extends StatelessWidget {
   AuthGate({super.key});
@@ -87,9 +96,9 @@ class _PrivacyAcknowledgementGateState
       if (!mounted) return;
       setState(() => _status = Future<bool>.value(true));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) setState(() => _error = error.message ?? 'تعذر حفظ الإقرار.');
+      if (mounted) setState(() => _error = error.message ?? _authText(ar: 'تعذر حفظ الإقرار.', en: 'Could not save the acknowledgement.', es: 'No se pudo guardar la confirmación.', fr: 'Impossible d’enregistrer l’accusé de réception.'));
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر حفظ الإقرار. تحقق من الاتصال وحاول مجدداً.');
+      if (mounted) setState(() => _error = _authText(ar: 'تعذر حفظ الإقرار. تحقق من الاتصال وحاول مجدداً.', en: 'Could not save the acknowledgement. Check your connection and try again.', es: 'No se pudo guardar la confirmación. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible d’enregistrer l’accusé de réception. Vérifiez votre connexion et réessayez.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -107,13 +116,13 @@ class _PrivacyAcknowledgementGateState
           if (snapshot.hasError) {
             final error = snapshot.error;
             final diagnostic = error is FirebaseFunctionsException
-                ? 'رمز التشخيص: ${error.code}'
+                ? _authText(ar: 'رمز التشخيص: ${error.code}', en: 'Diagnostic code: ${error.code}', es: 'Código de diagnóstico: ${error.code}', fr: 'Code de diagnostic : ${error.code}')
                 : error is FirebaseException
-                    ? 'رمز التشخيص: ${error.code}'
-                    : 'رمز التشخيص: PRIVACY_STATUS_UNAVAILABLE';
+                    ? _authText(ar: 'رمز التشخيص: ${error.code}', en: 'Diagnostic code: ${error.code}', es: 'Código de diagnóstico: ${error.code}', fr: 'Code de diagnostic : ${error.code}')
+                    : _authText(ar: 'رمز التشخيص: PRIVACY_STATUS_UNAVAILABLE', en: 'Diagnostic code: PRIVACY_STATUS_UNAVAILABLE', es: 'Código de diagnóstico: PRIVACY_STATUS_UNAVAILABLE', fr: 'Code de diagnostic : PRIVACY_STATUS_UNAVAILABLE');
             final explanation = error is FirebaseFunctionsException
-                ? (error.message ?? 'تعذر الوصول إلى خدمة الخصوصية.')
-                : 'تعذر الوصول إلى خدمة الخصوصية.';
+                ? (error.message ?? _authText(ar: 'تعذر الوصول إلى خدمة الخصوصية.', en: 'Could not reach the privacy service.', es: 'No se pudo acceder al servicio de privacidad.', fr: 'Impossible d’accéder au service de confidentialité.'))
+                : _authText(ar: 'تعذر الوصول إلى خدمة الخصوصية.', en: 'Could not reach the privacy service.', es: 'No se pudo acceder al servicio de privacidad.', fr: 'Impossible d’accéder au service de confidentialité.');
             return Scaffold(
               body: Center(
                 child: Padding(
@@ -125,7 +134,7 @@ class _PrivacyAcknowledgementGateState
                       const Icon(Icons.privacy_tip_outlined, size: 48),
                       const SizedBox(height: 12),
                       const Text(
-                        'لم نتمكن من التحقق من إقرار الخصوصية. لن نفتح المحتوى المحمي قبل نجاح التحقق.',
+                        _authText(ar: 'لم نتمكن من التحقق من إقرار الخصوصية. لن نفتح المحتوى المحمي قبل نجاح التحقق.', en: 'We could not verify your privacy acknowledgement. Protected content remains unavailable until verification succeeds.', es: 'No pudimos verificar tu confirmación de privacidad. El contenido protegido seguirá bloqueado hasta que la verificación se complete.', fr: 'Nous n’avons pas pu vérifier votre accusé de réception de confidentialité. Le contenu protégé reste indisponible jusqu’à la réussite de la vérification.'),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
@@ -135,11 +144,11 @@ class _PrivacyAcknowledgementGateState
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => setState(() => _status = _loadStatus()),
-                        child: const Text('إعادة المحاولة'),
+                        child: Text(_authText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                       ),
                       TextButton(
                         onPressed: () => _auth.signOut(),
-                        child: const Text('العودة إلى شاشة الدخول'),
+                        child: Text(_authText(ar: 'العودة إلى شاشة الدخول', en: 'Return to sign-in', es: 'Volver a iniciar sesión', fr: 'Retour à la connexion')),
                       ),
                     ],
                   ),
@@ -179,10 +188,10 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
     try {
       await _auth.reloadCurrentUser();
       if (mounted) setState(() => _message = _auth.currentUser?.emailVerified == true
-        ? 'تم التحقق. جارٍ تحديث حالة الدخول.'
-        : 'لم يظهر التحقق بعد. افتح رابط البريد ثم أعد المحاولة.');
+        ? _authText(ar: 'تم التحقق. جارٍ تحديث حالة الدخول.', en: 'Verified. Updating your sign-in status.', es: 'Verificado. Actualizando tu estado de inicio de sesión.', fr: 'Vérification réussie. Mise à jour de votre état de connexion.')
+        : _authText(ar: 'لم يظهر التحقق بعد. افتح رابط البريد ثم أعد المحاولة.', en: 'Verification is not visible yet. Open the email link, then try again.', es: 'La verificación aún no aparece. Abre el enlace del correo y vuelve a intentarlo.', fr: 'La vérification n’apparaît pas encore. Ouvrez le lien reçu par e-mail, puis réessayez.'));
     } catch (_) {
-      if (mounted) setState(() => _message = 'تعذر تحديث الحالة. حاول مجدداً.');
+      if (mounted) setState(() => _message = _authText(ar: 'تعذر تحديث الحالة. حاول مجدداً.', en: 'Could not refresh the status. Try again.', es: 'No se pudo actualizar el estado. Inténtalo de nuevo.', fr: 'Impossible d’actualiser le statut. Réessayez.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -192,9 +201,9 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
     setState(() => _busy = true);
     try {
       await _auth.sendEmailVerification();
-      if (mounted) setState(() => _message = 'أعدنا إرسال رسالة التحقق.');
+      if (mounted) setState(() => _message = _authText(ar: 'أعدنا إرسال رسالة التحقق.', en: 'Verification email sent again.', es: 'Se ha vuelto a enviar el correo de verificación.', fr: 'L’e-mail de vérification a été renvoyé.'));
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _message = e.message ?? 'تعذر إرسال الرسالة.');
+      if (mounted) setState(() => _message = e.message ?? _authText(ar: 'تعذر إرسال الرسالة.', en: 'Could not send the email.', es: 'No se pudo enviar el correo.', fr: 'Impossible d’envoyer l’e-mail.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -211,13 +220,13 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
         const PlatformBrandLockup(),
         const SizedBox(height: 16),
         const Text(
-          'تحقق من صندوق الوارد (Inbox) ومجلد الرسائل غير المرغوب فيها (Spam/Junk). إذا وجدت رسالة X-MOOD PLATFORM في Spam، انقلها إلى Inbox أو أضف المرسل إلى جهات الاتصال الموثوقة إن كان مزود بريدك يتيح ذلك، ثم افتح رابط التحقق.',
+          _authText(ar: 'تحقق من صندوق الوارد (Inbox) ومجلد الرسائل غير المرغوب فيها (Spam/Junk). إذا وجدت رسالة X-MOOD PLATFORM في Spam، انقلها إلى Inbox أو أضف المرسل إلى جهات الاتصال الموثوقة إن كان مزود بريدك يتيح ذلك، ثم افتح رابط التحقق.', en: 'Check your Inbox and Spam/Junk folders. If you find an X-MOOD PLATFORM message in Spam, move it to Inbox or add the sender to trusted contacts if your email provider supports this, then open the verification link.', es: 'Revisa las carpetas Recibidos y Spam/Correo no deseado. Si encuentras un mensaje de X-MOOD PLATFORM en Spam, muévelo a Recibidos o añade el remitente a tus contactos de confianza si tu proveedor lo permite y, después, abre el enlace de verificación.', fr: 'Vérifiez les dossiers Boîte de réception et Indésirables. Si un message de X-MOOD PLATFORM se trouve dans les indésirables, déplacez-le vers la boîte de réception ou ajoutez l’expéditeur aux contacts fiables si votre fournisseur le permet, puis ouvrez le lien de vérification.'),
           textAlign: TextAlign.center,
         ),
         if (_message != null) ...[const SizedBox(height: 12), Text(_message!, textAlign: TextAlign.center)],
         const SizedBox(height: 20),
-        FilledButton(onPressed: _busy ? null : _refresh, child: const Text('لقد تحققت، تحديث الحالة')),
-        TextButton(onPressed: _busy ? null : _resend, child: const Text('إعادة إرسال رسالة التحقق')),
+        FilledButton(onPressed: _busy ? null : _refresh, child: Text(_authText(ar: 'لقد تحققت، تحديث الحالة', en: 'I have verified — refresh status', es: 'Ya he verificado — actualizar el estado', fr: 'J’ai vérifié — actualiser le statut'))),
+        TextButton(onPressed: _busy ? null : _resend, child: Text(_authText(ar: 'إعادة إرسال رسالة التحقق', en: 'Resend verification email', es: 'Reenviar correo de verificación', fr: 'Renvoyer l’e-mail de vérification'))),
       ]),
     )),
   );
@@ -274,7 +283,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'تعذر التحقق من إعداد MFA لحساب المالك. لن نفتح لوحة Super Owner قبل نجاح الفحص.',
+                        _authText(ar: 'تعذر التحقق من إعداد MFA لحساب المالك. لن نفتح لوحة Super Owner قبل نجاح الفحص.', en: 'Could not verify MFA setup for the owner account. The Super Owner dashboard remains locked until the check succeeds.', es: 'No se pudo verificar la configuración de MFA de la cuenta del propietario. El panel de Super Owner permanecerá bloqueado hasta que la comprobación sea correcta.', fr: 'Impossible de vérifier la configuration MFA du compte propriétaire. Le tableau de bord Super Owner reste verrouillé jusqu’à la réussite du contrôle.'),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -286,7 +295,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                       ),
                       TextButton(
                         onPressed: () => AuthService().signOut(),
-                        child: const Text('تسجيل الخروج'),
+                        child: Text(_authText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
                       ),
                     ],
                   ),
