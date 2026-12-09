@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../policies/android_download_policy.dart';
+import '../services/app_language_service.dart';
 
 /// Public pre-authentication distribution options.
 ///
@@ -17,22 +18,25 @@ class MawddaAppDownloads extends StatelessWidget {
   static const androidAllowedHosts =
       String.fromEnvironment('x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS');
 
+  String _tr({required String ar, required String en, required String es, required String fr}) =>
+      AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
+
   bool get _androidReady =>
       isApprovedAndroidDownloadUrl(androidUrl, androidAllowedHosts);
 
   Future<void> _openAndroid(BuildContext context) async {
     final uri = Uri.tryParse(androidUrl.trim());
     if (!_androidReady || uri == null) {
-      _message(context, 'رابط تنزيل Android غير متاح أو أن نطاقه غير معتمد؛ لن نعرض نسخة تجريبية أو غير موقّعة للتنزيل العام.');
+      _message(context, _tr(ar: 'رابط تنزيل Android غير متاح أو أن نطاقه غير معتمد؛ لن نعرض نسخة تجريبية أو غير موقّعة للتنزيل العام.', en: 'The Android download URL is unavailable or its host is not approved. An experimental or unsigned build will not be offered for public download.', es: 'El enlace de descarga de Android no está disponible o su dominio no está aprobado. No se ofrecerá una versión experimental o sin firmar para descarga pública.', fr: 'Le lien de téléchargement Android est indisponible ou son domaine n’est pas approuvé. Aucune version expérimentale ou non signée ne sera proposée au téléchargement public.'));
       return;
     }
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && context.mounted) {
-        _message(context, 'تعذر فتح رابط التنزيل. حاول من المتصفح.');
+        _message(context, _tr(ar: 'تعذر فتح رابط التنزيل. حاول من المتصفح.', en: 'Could not open the download link. Try using your browser.', es: 'No se pudo abrir el enlace de descarga. Inténtalo desde el navegador.', fr: 'Impossible d’ouvrir le lien de téléchargement. Réessayez depuis votre navigateur.'));
       }
     } catch (_) {
-      if (context.mounted) _message(context, 'تعذر فتح رابط التنزيل. تحقق من اتصالك.');
+      if (context.mounted) _message(context, _tr(ar: 'تعذر فتح رابط التنزيل. تحقق من اتصالك.', en: 'Could not open the download link. Check your connection.', es: 'No se pudo abrir el enlace de descarga. Comprueba tu conexión.', fr: 'Impossible d’ouvrir le lien de téléchargement. Vérifiez votre connexion.'));
     }
   }
 
@@ -45,18 +49,16 @@ class MawddaAppDownloads extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.phone_iphone, size: 34),
-        title: const Text('تطبيق X-MOOD PLATFORM لنظام iOS'),
-        content: const Text(
-          'تطبيق iOS الأصلي قيد التجهيز والتجربة حالياً، ولا يتوفر تنزيله بعد. '
-          'يمكنك استخدام X-MOOD PLATFORM الآن من نسخة الويب، وإضافتها إلى الشاشة الرئيسية من Safari '
-          'عبر زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+        title: Text(_tr(ar: 'تطبيق X-MOOD PLATFORM لنظام iOS', en: 'X-MOOD PLATFORM for iOS', es: 'X-MOOD PLATFORM para iOS', fr: 'X-MOOD PLATFORM pour iOS')), 
+        content: Text(
+          _tr(ar: 'تطبيق iOS الأصلي غير متاح للتنزيل حالياً. يمكنك استخدام X-MOOD PLATFORM من نسخة الويب وإضافتها إلى الشاشة الرئيسية من Safari عبر زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', en: 'The native iOS app is not currently available for download. You can use X-MOOD PLATFORM on the web and add it to your Home Screen in Safari using Share, then “Add to Home Screen”.', es: 'La aplicación nativa para iOS no está disponible para descargar por ahora. Puedes usar X-MOOD PLATFORM en la web y añadirla a la pantalla de inicio desde Safari mediante Compartir y luego «Añadir a pantalla de inicio».', fr: 'L’application iOS native n’est pas disponible au téléchargement pour le moment. Vous pouvez utiliser X-MOOD PLATFORM sur le Web et l’ajouter à l’écran d’accueil dans Safari via Partager, puis « Sur l’écran d’accueil ».') ,
           textAlign: TextAlign.center,
         ),
         actions: [
           FilledButton.icon(
             onPressed: () => Navigator.of(dialogContext).pop(),
             icon: const Icon(Icons.open_in_browser),
-            label: const Text('متابعة إلى نسخة الويب'),
+            label: Text(_tr(ar: 'إغلاق والعودة إلى نسخة الويب', en: 'Close and return to the web app', es: 'Cerrar y volver a la versión web', fr: 'Fermer et revenir à la version Web')), 
           ),
         ],
       ),
@@ -68,20 +70,15 @@ class MawddaAppDownloads extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.install_desktop, size: 34),
-        title: const Text('ثبّت X-MOOD PLATFORM كتطبيق مستقل'),
-        content: const Text(
-          'إذا ظهر شريط التثبيت أعلى الصفحة، اضغط «تثبيت تطبيق X-MOOD PLATFORM» ثم وافق في نافذة المتصفح. '
-          'وإذا لم يظهر، افتح قائمة المتصفح (⋮ أو …) وابحث عن «Install app» أو «تثبيت X-MOOD PLATFORM». '
-          'في Safari على macOS استخدم File ثم Add to Dock. '
-          'على iPhone وiPad افتح قائمة المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية». '
-          'قد تختلف الخيارات حسب المتصفح وإصدار نظام التشغيل. بعض المتصفحات تضيف اختصاراً فقط '
-          'ولا توفر تطبيق PWA مستقلاً.',
+        title: Text(_tr(ar: 'ثبّت X-MOOD PLATFORM كتطبيق مستقل', en: 'Install X-MOOD PLATFORM as an app', es: 'Instalar X-MOOD PLATFORM como aplicación', fr: 'Installer X-MOOD PLATFORM comme application')), 
+        content: Text(
+          _tr(ar: 'إذا ظهر شريط التثبيت أعلى الصفحة، اضغط «تثبيت تطبيق X-MOOD PLATFORM» ثم وافق في نافذة المتصفح. وإذا لم يظهر، افتح قائمة المتصفح (⋮ أو …) وابحث عن «Install app» أو «تثبيت X-MOOD PLATFORM». في Safari على macOS استخدم File ثم Add to Dock. على iPhone وiPad افتح قائمة المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية». قد تختلف الخيارات حسب المتصفح وإصدار نظام التشغيل. بعض المتصفحات تضيف اختصاراً فقط ولا توفر تطبيق PWA مستقلاً.', en: 'If an install banner appears at the top of the page, select “Install X-MOOD PLATFORM” and confirm in the browser dialog. If it does not appear, open the browser menu (⋮ or …) and look for “Install app”. In Safari on macOS, use File, then Add to Dock. On iPhone and iPad, open Safari’s Share menu and select “Add to Home Screen”. Options vary by browser and operating-system version. Some browsers add only a shortcut rather than a standalone PWA.', es: 'Si aparece un aviso de instalación en la parte superior, selecciona «Instalar X-MOOD PLATFORM» y confirma en el navegador. Si no aparece, abre el menú del navegador (⋮ o …) y busca «Install app». En Safari para macOS, usa Archivo y luego Añadir al Dock. En iPhone y iPad, abre Compartir en Safari y selecciona «Añadir a pantalla de inicio». Las opciones varían según el navegador y el sistema operativo. Algunos navegadores solo crean un acceso directo, no una PWA independiente.', fr: 'Si une bannière d’installation apparaît en haut de la page, sélectionnez « Installer X-MOOD PLATFORM », puis confirmez dans le navigateur. Sinon, ouvrez le menu du navigateur (⋮ ou …) et recherchez « Install app ». Dans Safari sur macOS, choisissez Fichier, puis Ajouter au Dock. Sur iPhone et iPad, ouvrez le menu Partager de Safari et sélectionnez « Sur l’écran d’accueil ». Les options varient selon le navigateur et la version du système. Certains navigateurs créent uniquement un raccourci et non une PWA autonome.'),
           textAlign: TextAlign.center,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('حسناً'),
+            child: Text(_tr(ar: 'حسناً', en: 'OK', es: 'Aceptar', fr: 'OK')), 
           ),
         ],
       ),
@@ -106,7 +103,7 @@ class MawddaAppDownloads extends StatelessWidget {
                 SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    'استخدم X-MOOD PLATFORM على جميع أجهزتك',
+                    _tr(ar: 'استخدم X-MOOD PLATFORM على جميع أجهزتك', en: 'Use X-MOOD PLATFORM on all your devices', es: 'Usa X-MOOD PLATFORM en todos tus dispositivos', fr: 'Utilisez X-MOOD PLATFORM sur tous vos appareils'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
@@ -118,26 +115,24 @@ class MawddaAppDownloads extends StatelessWidget {
               onPressed: androidReady ? () => _openAndroid(context) : null,
               icon: const Icon(Icons.android),
               label: Text(androidReady
-                  ? 'تنزيل تطبيق Android (APK)'
-                  : 'Android APK — بانتظار اعتماد النسخة الموقّعة'),
+                  ? _tr(ar: 'تنزيل تطبيق Android (APK)', en: 'Download Android app (APK)', es: 'Descargar aplicación Android (APK)', fr: 'Télécharger l’application Android (APK)')
+                  : _tr(ar: 'Android APK — بانتظار اعتماد النسخة الموقّعة', en: 'Android APK — awaiting signed release approval', es: 'Android APK — pendiente de aprobación de la versión firmada', fr: 'APK Android — en attente de l’approbation de la version signée')), 
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: () => _showWebInstallHelp(context),
               icon: const Icon(Icons.install_desktop),
-              label: const Text('تثبيت X-MOOD PLATFORM كتطبيق مستقل على الجهاز'),
+              label: Text(_tr(ar: 'تثبيت X-MOOD PLATFORM كتطبيق مستقل على الجهاز', en: 'Install X-MOOD PLATFORM on this device', es: 'Instalar X-MOOD PLATFORM en este dispositivo', fr: 'Installer X-MOOD PLATFORM sur cet appareil')), 
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => _showIosNotice(context),
               icon: const Icon(Icons.phone_iphone),
-              label: const Text('iPhone / iPad — معلومات التوفر'),
+              label: Text(_tr(ar: 'iPhone / iPad — معلومات التوفر', en: 'iPhone / iPad — availability', es: 'iPhone / iPad — disponibilidad', fr: 'iPhone / iPad — disponibilité')), 
             ),
             const SizedBox(height: 10),
-            const Text(
-              'تظهر نافذة تثبيت المتصفح تلقائياً عندما يسمح المتصفح بذلك. '
-              'إذا لم تكن مدعومة، ستجد إرشادات التثبيت المناسبة أعلاه. '
-              'لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.',
+            Text(
+              _tr(ar: 'تظهر نافذة تثبيت المتصفح تلقائياً عندما يسمح المتصفح بذلك. إذا لم تكن مدعومة، ستجد إرشادات التثبيت المناسبة أعلاه. لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.', en: 'The browser install prompt appears automatically when supported. If it is unavailable, use the installation guidance above. An APK link will not be shown until its signature is verified against the original X-MOOD PLATFORM signing key.', es: 'El aviso de instalación del navegador aparece automáticamente cuando es compatible. Si no está disponible, utiliza las instrucciones anteriores. No se mostrará un enlace APK hasta verificar su firma con la clave original de X-MOOD PLATFORM.', fr: 'La demande d’installation du navigateur apparaît automatiquement lorsqu’elle est prise en charge. Sinon, suivez les instructions ci-dessus. Aucun lien APK ne sera affiché avant la vérification de sa signature avec la clé de signature originale de X-MOOD PLATFORM.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
             ),
