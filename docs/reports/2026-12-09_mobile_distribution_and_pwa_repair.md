@@ -26,7 +26,7 @@ No application identity, Firebase registration, signing key, Apple credential, p
 
 - The existing download control continues to require an HTTPS APK URL and exact allow-listed hostnames through `x_mood_ANDROID_DOWNLOAD_URL` and `x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS`.
 - The canonical download source is the official X-MOOD PLATFORM website. Other sites may refer users to that official download page; they may not distribute independent APK copies, rebuild or re-sign the package, or mirror the binary without separate Super Owner approval.
-- The public APK control remains disabled until a signed, verified Release APK and the approved official hostname/URL are provisioned. This avoids exposing an unsigned/debug APK or a guessed download endpoint.
+- The public APK control remains disabled until a signed, verified Release APK and the approved official hostname/URL are provisioned. This avoids exposing an unsigned/debug APK or a guessed download endpoint. The official endpoint must serve the APK directly over HTTPS and must not redirect to an unapproved external host.
 - Google Play submission and Play App Signing remain deferred until after the experimental launch and a separate Super Owner decision.
 
 ### iOS distribution behavior
@@ -78,9 +78,10 @@ Failures were retained and corrected rather than hidden:
 2. **Android signing:** the owner-controlled keystore, password material and certificate fingerprint must be provisioned and verified through the protected release workflow. No signing key was accessed or changed in this repair.
 3. **APK acceptance:** a Release APK must pass signature/fingerprint validation, package/version validation, checksum and malware scanning, then owner-authorized clean-install and update tests on physical Android devices before the website button is enabled.
 4. **System warnings:** HTTPS and a valid signature reduce risk but cannot guarantee that Android or Google Play Protect will never show a sideloading or reputation warning. The application must not hide, bypass or misrepresent OS security prompts.
-5. **App Links / Universal Links:** `assetlinks.json`, Android `autoVerify`, iOS Associated Domains and `apple-app-site-association` remain unconfigured until the official domain and platform association values are verified.
-6. **iOS native release:** no Apple signing credentials, App Store listing or native iOS distribution is part of this phase.
-7. **PWA live acceptance:** browser/OS install flows still require real-browser and owner-authorized device acceptance after an approved website deployment.
+5. **Direct endpoint behavior:** the final official APK endpoint must be checked for redirects and must serve the exact artifact on the allow-listed host; this live behavior is not yet tested.
+6. **App Links / Universal Links:** `assetlinks.json`, Android `autoVerify`, iOS Associated Domains and `apple-app-site-association` remain unconfigured until the official domain and platform association values are verified.
+7. **iOS native release:** no Apple signing credentials, App Store listing or native iOS distribution is part of this phase.
+8. **PWA live acceptance:** browser/OS install flows still require real-browser and owner-authorized device acceptance after an approved website deployment.
 
 No production deployment, Firebase live mutation, billing change, Apple credential operation, Android signing-key operation, Play Store/App Store submission, physical-device test or 5,000-persona simulation was performed.
 
