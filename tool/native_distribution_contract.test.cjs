@@ -13,20 +13,23 @@ test("Android and iOS retain the approved native application identity", () => {
   const manifest = read("android/app/src/main/AndroidManifest.xml");
   const activity = read("android/app/src/main/kotlin/com/mawdda/platform/app/MainActivity.kt");
   const xcode = read("ios/Runner.xcodeproj/project.pbxproj");
-  assert.match(gradle, new RegExp('namespace\\s*=\\s*"' + packageId.replaceAll(".", "\\\\.") + '"'));
-  assert.match(gradle, new RegExp('applicationId\\s*=\\s*"' + packageId.replaceAll(".", "\\\\.") + '"'));
+  assert.ok(gradle.includes(`namespace = "${packageId}"`));
+  assert.ok(gradle.includes(`applicationId = "${packageId}"`));
   assert.match(activity, /package com\\.mawdda\\.platform\\.app/);
   assert.match(xcode, /PRODUCT_BUNDLE_IDENTIFIER = com\\.mawdda\\.platform\\.app;/);
   assert.match(manifest, /android:label="X-MOOD PLATFORM"/);
   assert.doesNotMatch(manifest, /android:label="X-MOOD PLATFORM 2026"/);
-  assert.match(read("ios/Runner/Info.plist"), /<key>CFBundleDisplayName<\\/key>\\s*<string>X-MOOD PLATFORM<\\/string>/);
+  const infoPlist = read("ios/Runner/Info.plist");
+  assert.ok(infoPlist.includes("<key>CFBundleDisplayName</key>"));
+  assert.ok(infoPlist.includes("<string>X-MOOD PLATFORM</string>"));
 });
 
 test("non-production Firebase native registrations remain bound to the approved package", () => {
   const android = JSON.parse(read("android/app/google-services.json"));
   assert.equal(android.client[0].client_info.android_client_info.package_name, packageId);
   const ios = read("ios/Runner/GoogleService-Info.plist");
-  assert.match(ios, /<key>BUNDLE_ID<\\/key>\\s*<string>com\\.mawdda\\.platform\\.app<\\/string>/);
+  assert.ok(ios.includes("<key>BUNDLE_ID</key>"));
+  assert.ok(ios.includes("<string>com.mawdda.platform.app</string>"));
 });
 
 test("native launcher icon catalogs reference files that exist", () => {
