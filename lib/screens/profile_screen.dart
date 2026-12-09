@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../services/app_language_service.dart';
 import 'biometric_verification_screen.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -13,6 +14,9 @@ import 'stories_screen.dart';
 import 'profile_gallery_screen.dart';
 import 'safety_center_screen.dart';
 import '../widgets/premium_profile_effects.dart';
+
+String _profileText({required String ar, required String en, required String es, required String fr}) =>
+    AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class ProfileScreen extends StatefulWidget {
   final String profileUserId;
@@ -76,18 +80,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(nextBlocked ? 'حظر هذا العضو؟' : 'إلغاء حظر هذا العضو؟'),
+        title: Text(nextBlocked ? _profileText(ar: 'حظر هذا العضو؟', en: 'Block this member?', es: '¿Bloquear a este miembro?', fr: 'Bloquer ce membre ?') : _profileText(ar: 'إلغاء حظر هذا العضو؟', en: 'Unblock this member?', es: '¿Desbloquear a este miembro?', fr: 'Débloquer ce membre ?')),
         content: Text(nextBlocked
-            ? 'لن تتمكن أنت وهذا العضو من تبادل الرسائل الخاصة. لا يتلقى العضو إشعاراً بالحظر.'
-            : 'سيُسمح بتبادل الرسائل مجدداً إذا لم يوجد حظر متبادل أو قيد آخر.'),
+            ? _profileText(ar: 'لن تتمكن أنت وهذا العضو من تبادل الرسائل الخاصة. لا يتلقى العضو إشعاراً بالحظر.', en: 'You and this member will not be able to exchange private messages. The member will not be notified of the block.', es: 'Tú y este miembro no podréis intercambiar mensajes privados. El miembro no recibirá una notificación del bloqueo.', fr: 'Vous et ce membre ne pourrez plus échanger de messages privés. Le membre ne sera pas averti du blocage.')
+            : _profileText(ar: 'سيُسمح بتبادل الرسائل مجدداً إذا لم يوجد حظر متبادل أو قيد آخر.', en: 'Messaging will be allowed again unless a reciprocal block or another restriction applies.', es: 'Se permitirá volver a enviar mensajes salvo que exista un bloqueo mutuo u otra restricción.', fr: 'Les messages seront de nouveau autorisés, sauf en cas de blocage réciproque ou d’une autre restriction.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
+            child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(nextBlocked ? 'تأكيد الحظر' : 'إلغاء الحظر'),
+            child: Text(nextBlocked ? _profileText(ar: 'تأكيد الحظر', en: 'Confirm block', es: 'Confirmar bloqueo', fr: 'Confirmer le blocage') : _profileText(ar: 'إلغاء الحظر', en: 'Unblock', es: 'Desbloquear', fr: 'Débloquer')),
           ),
         ],
       ),
@@ -102,12 +106,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _targetBlockedByMe = nextBlocked);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(nextBlocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.')),
+        SnackBar(content: Text(nextBlocked ? _profileText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _profileText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.')))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث قائمة الحظر.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث قائمة الحظر.', en: 'Could not update the block list.', es: 'No se pudo actualizar la lista de bloqueos.', fr: 'Impossible de mettre à jour la liste des blocages.'))),
       );
     } finally {
       if (mounted) setState(() => _loadingTargetBlock = false);
@@ -152,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'تم تجديد التحقق من البريد وإضافة 500 BetaCoins إلى محفظتك${balance == null ? '' : '؛ رصيدك الجديد $balance'}.',
+              _profileText(ar: 'تم تجديد التحقق من البريد وإضافة 500 BetaCoins إلى محفظتك${balance == null ? '' : '؛ رصيدك الجديد $balance'}.', en: 'Email verification was renewed and 500 BetaCoins were added to your wallet${balance == null ? '' : '; your new balance is $balance'}.', es: 'Se renovó la verificación del correo y se añadieron 500 BetaCoins a tu cartera${balance == null ? '' : '; tu nuevo saldo es $balance'}.', fr: 'La vérification de l’e-mail a été renouvelée et 500 BetaCoins ont été ajoutés à votre portefeuille${balance == null ? '' : '; votre nouveau solde est de $balance'}.')
             ),
             duration: const Duration(seconds: 6),
           ),
@@ -162,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا لإكمال التحقق واستلام مكافأة 500 BetaCoins المستحقة.'),
+            content: Text(_profileText(ar: 'أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا لإكمال التحقق واستلام مكافأة 500 BetaCoins المستحقة.', en: 'We sent a new verification link to your email. Open it, then return here to complete verification and receive the 500 BetaCoins reward if eligible.', es: 'Hemos enviado un nuevo enlace de verificación a tu correo. Ábrelo y vuelve aquí para completar la verificación y recibir la recompensa de 500 BetaCoins si cumples los requisitos.', fr: 'Nous avons envoyé un nouveau lien de vérification à votre adresse e-mail. Ouvrez-le, puis revenez ici pour terminer la vérification et recevoir la récompense de 500 BetaCoins si vous y avez droit.')),
             duration: Duration(seconds: 8),
           ),
         );
@@ -170,17 +174,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر بدء أو إكمال دورة التحقق من البريد.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر بدء أو إكمال دورة التحقق من البريد.', en: 'Could not start or complete the email verification cycle.', es: 'No se pudo iniciar ni completar el ciclo de verificación del correo.', fr: 'Impossible de démarrer ou de terminer le cycle de vérification de l’e-mail.'))),
       );
     } on FirebaseAuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إرسال رسالة التحقق. حاول لاحقاً.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إرسال رسالة التحقق. حاول لاحقاً.', en: 'Could not send the verification email. Try again later.', es: 'No se pudo enviar el correo de verificación. Inténtalo más tarde.', fr: 'Impossible d’envoyer l’e-mail de vérification. Réessayez plus tard.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر إكمال دورة البريد؛ لم تُمنح المكافأة.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إكمال دورة البريد؛ لم تُمنح المكافأة.', en: 'The email verification cycle could not be completed; no reward was granted.', es: 'No se pudo completar la verificación del correo; no se concedió ninguna recompensa.', fr: 'Le cycle de vérification de l’e-mail n’a pas pu être terminé ; aucune récompense n’a été accordée.'))),
       );
     } finally {
       if (mounted) setState(() => _checkingEmailRenewal = false);
@@ -193,14 +197,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تخصيص لقبي'),
+        title: Text(_profileText(ar: 'تخصيص لقبي', en: 'Customize my title', es: 'Personalizar mi título', fr: 'Personnaliser mon titre')),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 40,
           decoration: const InputDecoration(
-            labelText: 'اللقب الذي سيظهر في ملفك',
-            helperText: 'من حرفين إلى 40 حرفاً',
+            labelText: _profileText(ar: 'اللقب الذي سيظهر في ملفك', en: 'Title displayed on your profile', es: 'Título que se mostrará en tu perfil', fr: 'Titre affiché sur votre profil'),
+            helperText: _profileText(ar: 'من حرفين إلى 40 حرفاً', en: 'Between 2 and 40 characters', es: 'Entre 2 y 40 caracteres', fr: 'Entre 2 et 40 caractères'),
             border: OutlineInputBorder(),
           ),
         ),
@@ -216,7 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.pop(dialogContext, value);
               }
             },
-            child: const Text('حفظ اللقب'),
+            child: Text(_profileText(ar: 'حفظ اللقب', en: 'Save title', es: 'Guardar título', fr: 'Enregistrer le titre')),
           ),
         ],
       ),
@@ -231,17 +235,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _profileFuture = _loadProfile());
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم تحديث لقبك المميز.')),
+        SnackBar(content: Text(_profileText(ar: 'تم تحديث لقبك المميز.', en: 'Your custom title was updated.', es: 'Tu título personalizado se ha actualizado.', fr: 'Votre titre personnalisé a été mis à jour.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تحديث اللقب.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث اللقب.', en: 'Could not update the title.', es: 'No se pudo actualizar el título.', fr: 'Impossible de mettre à jour le titre.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر حفظ اللقب؛ لم يتم تأكيد التغيير.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر حفظ اللقب؛ لم يتم تأكيد التغيير.', en: 'The title could not be saved; the change was not confirmed.', es: 'No se pudo guardar el título; el cambio no fue confirmado.', fr: 'Le titre n’a pas pu être enregistré ; la modification n’a pas été confirmée.'))),
       );
     }
   }

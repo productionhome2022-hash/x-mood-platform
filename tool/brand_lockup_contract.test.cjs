@@ -135,3 +135,18 @@ test('Firebase bootstrap and canonical logo fallback follow the selected locale'
   }
   assert.match(lockup, /AppLanguageService\.tr/);
 });
+
+test('profile block, email renewal and custom-title flows have four-language copy', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  assert.match(profile, /import '..\\/services\\/app_language_service\\.dart';/);
+  assert.match(profile, /AppLanguageService\\.tr\\(/);
+  for (const copy of [
+    'Block this member?', 'Unblock this member?', 'Member blocked.',
+    'Email verification was renewed', 'We sent a new verification link to your email.',
+    'Customize my title', 'Title displayed on your profile', 'Save title',
+    'Bloquear a este miembro?', '¿Bloquear a este miembro?', 'Personalizar mi título',
+    'Bloquer ce membre ?', 'Personnaliser mon titre',
+  ]) {
+    assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
+  }
+});
