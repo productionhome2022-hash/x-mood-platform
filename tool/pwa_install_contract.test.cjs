@@ -40,6 +40,9 @@ test("manifest, favicon and iOS home-screen metadata use generated PNG assets", 
   for (const icon of manifest.icons) {
     assert.ok(icon.type === "image/png", "PWA install icons must be PNG");
     assert.ok(icon.src.endsWith(".png"), "PWA install icon must be PNG: " + icon.src);
+    if (icon.purpose === "maskable") {
+      assert.ok(icon.src.endsWith("x-mood-512-maskable.png"), "Maskable PWA icon must use its safe-zone asset");
+    }
     const file = path.join(root, "web", icon.src.slice(1));
     assert.ok(fs.existsSync(file), "Missing PWA icon asset: " + icon.src);
     assert.ok(fs.statSync(file).size > 100, "PWA icon is unexpectedly empty: " + icon.src);
