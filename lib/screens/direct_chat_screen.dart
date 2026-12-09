@@ -756,8 +756,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
-          const Row(children: [
-            Icon(Icons.live_tv_outlined), SizedBox(width: 8),
+          Row(children: [
+            const Icon(Icons.live_tv_outlined), const SizedBox(width: 8),
             Text(_directChatText(ar: 'بث مباشر من إدارة X-MOOD PLATFORM', en: 'Live stream from X-MOOD PLATFORM administration', es: 'Transmisión en directo de la administración de X-MOOD PLATFORM', fr: 'Diffusion en direct de l’administration de X-MOOD PLATFORM'), style: const TextStyle(fontWeight: FontWeight.bold)), 
           ]),
           const SizedBox(height: 8),
@@ -880,7 +880,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 child: Image.network(
                                   url, width: 260, height: 220, fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox(
+                                  errorBuilder: (_, __, ___) => SizedBox(
                                     height: 100,
                                     child: Center(child: Text(_directChatText(ar: 'تعذر تحميل الصورة الآمنة.', en: 'Could not load the secure image.', es: 'No se pudo cargar la imagen segura.', fr: 'Impossible de charger l’image sécurisée.'))),
                                   ),
@@ -891,7 +891,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                 child: TextButton.icon(
                                   onPressed: () => _saveAttachmentWithMediaSaver(message),
                                   icon: const Icon(Icons.download_outlined, size: 18),
-                                  label: const Text('حفظ محلياً'),
+                                  label: Text(_directChatText(ar: 'حفظ محلياً', en: 'Save locally', es: 'Guardar localmente', fr: 'Enregistrer localement')),
                                 ),
                               ),
                             ],
