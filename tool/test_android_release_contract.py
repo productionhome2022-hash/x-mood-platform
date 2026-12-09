@@ -12,7 +12,7 @@ RELEASE_METADATA = (ROOT / "tool/verify_android_release_metadata.py").read_text(
 
 class AndroidReleaseContractTests(unittest.TestCase):
     def test_application_id_and_release_signing_identity_are_fixed(self):
-        self.assertIn('applicationId = "com.X-MOOD PLATFORM.platform.app"', GRADLE)
+        self.assertIn('applicationId = "com.mawdda.platform.app"', GRADLE)
         self.assertIn('signingConfig = signingConfigs.getByName("release")', GRADLE)
         self.assertIn("MISSING_RELEASE_KEYSTORE_CONFIG", GRADLE)
 
