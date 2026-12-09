@@ -1,4 +1,5 @@
 import 'language_switcher_button.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,6 +18,7 @@ class MawddaAppDownloads extends StatelessWidget {
   static const androidUrl = String.fromEnvironment('x_mood_ANDROID_DOWNLOAD_URL');
   static const androidAllowedHosts =
       String.fromEnvironment('x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS');
+  static const webAppUrl = String.fromEnvironment('x_mood_WEB_APP_URL');
 
   String _tr({required String ar, required String en, required String es, required String fr}) =>
       AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
@@ -40,6 +42,60 @@ class MawddaAppDownloads extends StatelessWidget {
     }
   }
 
+  Uri? get _webFallbackUri {
+    final configured = webAppUrl.trim();
+    final candidate = configured.isNotEmpty
+        ? Uri.tryParse(configured)
+        : (kIsWeb ? Uri.tryParse(Uri.base.origin) : null);
+    if (candidate == null ||
+        candidate.scheme.toLowerCase() != 'https' ||
+        candidate.host.isEmpty ||
+        candidate.userInfo.isNotEmpty ||
+        (candidate.hasPort && candidate.port != 443)) {
+      return null;
+    }
+    return candidate.replace(path: '/', query: null, fragment: null);
+  }
+
+  Future<void> _openWebFallback(BuildContext context) async {
+    final uri = _webFallbackUri;
+    if (kIsWeb) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (uri == null) {
+      _message(context, _tr(
+        ar: 'رابط نسخة الويب الرسمية غير مضبوط بعد. استخدم موقع X-MOOD PLATFORM الرسمي من المتصفح.',
+        en: 'The official web app URL is not configured yet. Open X-MOOD PLATFORM from its official website in your browser.',
+        es: 'La URL oficial de la aplicación web aún no está configurada. Abra X-MOOD PLATFORM desde su sitio web oficial en el navegador.',
+        fr: 'L’URL officielle de l’application Web n’est pas encore configurée. Ouvrez X-MOOD PLATFORM depuis son site officiel dans votre navigateur.',
+      ));
+      return;
+    }
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (context.mounted) {
+        if (opened) {
+          Navigator.of(context).pop();
+        } else {
+          _message(context, _tr(
+            ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.',
+            en: 'Could not open the web app. Open the official website in your browser.',
+            es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.',
+            fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.',
+          ));
+        }
+      }
+    } catch (_) {
+      if (context.mounted) _message(context, _tr(
+        ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.',
+        en: 'Could not open the web app. Open the official website in your browser.',
+        es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.',
+        fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.',
+      ));
+    }
+  }
+
   void _message(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
@@ -56,9 +112,9 @@ class MawddaAppDownloads extends StatelessWidget {
         ),
         actions: [
           FilledButton.icon(
-            onPressed: () => Navigator.of(dialogContext).pop(),
+            onPressed: () => _openWebFallback(dialogContext),
             icon: const Icon(Icons.open_in_browser),
-            label: Text(_tr(ar: 'إغلاق والعودة إلى نسخة الويب', en: 'Close and return to the web app', es: 'Cerrar y volver a la versión web', fr: 'Fermer et revenir à la version Web')), 
+            label: Text(_tr(ar: 'المتابعة إلى نسخة الويب', en: 'Continue to the web app', es: 'Continuar a la versión web', fr: 'Continuer vers la version Web')),
           ),
         ],
       ),
