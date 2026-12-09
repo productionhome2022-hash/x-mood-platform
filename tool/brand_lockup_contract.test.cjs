@@ -82,7 +82,16 @@ test('login interface uses the shared four-language service for core actions and
   ]) {
     assert.ok(login.includes(localizedCopy), `login screen is missing localized copy: ${localizedCopy}`);
   }
-  assert.ok(login.includes('عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية'));
+  const tagline = read('lib/widgets/platform_brand_tagline.dart');
+  assert.match(login, /PlatformBrandTagline/);
+  for (const approvedCopy of [
+    'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+    'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.',
+    'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.',
+    'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.',
+  ]) {
+    assert.ok(tagline.includes(approvedCopy), `shared platform tagline is missing approved locale copy: ${approvedCopy}`);
+  }
 });
 
 
