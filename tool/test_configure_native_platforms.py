@@ -60,6 +60,11 @@ android {
         with self.assertRaises(SystemExit):
             configure_android_gradle('android { namespace = "x" }', kotlin_dsl=True)
 
+    def test_native_identity_constant_is_canonical_and_rejects_legacy_malformed_value(self):
+        source = Path(__file__).with_name("configure_native_platforms.py").read_text()
+        self.assertIn('PACKAGE = "com.mawdda.platform.app"', source)
+        self.assertNotIn("com.X-MOOD PLATFORM.platform.app", source)
+
     def test_generated_runners_declare_microphone_permissions(self):
         source = Path(__file__).with_name("configure_native_platforms.py").read_text()
         self.assertIn("android.permission.RECORD_AUDIO", source)
