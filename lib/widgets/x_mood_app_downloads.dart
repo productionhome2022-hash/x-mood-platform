@@ -116,7 +116,7 @@ class MawddaAppDownloads extends StatelessWidget {
         icon: const Icon(Icons.phone_iphone, size: 34),
         title: Text(_tr(ar: 'تطبيق X-MOOD PLATFORM لنظام iOS', en: 'X-MOOD PLATFORM for iOS', es: 'X-MOOD PLATFORM para iOS', fr: 'X-MOOD PLATFORM pour iOS')), 
         content: Text(
-          _tr(ar: 'تطبيق iOS الأصلي غير متاح للتنزيل حالياً. يمكنك استخدام X-MOOD PLATFORM من نسخة الويب وإضافتها إلى الشاشة الرئيسية من Safari عبر زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', en: 'The native iOS app is not currently available for download. You can use X-MOOD PLATFORM on the web and add it to your Home Screen in Safari using Share, then “Add to Home Screen”.', es: 'La aplicación nativa para iOS no está disponible para descargar por ahora. Puedes usar X-MOOD PLATFORM en la web y añadirla a la pantalla de inicio desde Safari mediante Compartir y luego «Añadir a pantalla de inicio».', fr: 'L’application iOS native n’est pas disponible au téléchargement pour le moment. Vous pouvez utiliser X-MOOD PLATFORM sur le Web et l’ajouter à l’écran d’accueil dans Safari via Partager, puis « Sur l’écran d’accueil ».') ,
+          _tr(ar: 'تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين. يمكنك استخدام نسخة PWA أو تثبيت المنصة وفق المتصفح على جهازك.', en: 'The native iOS app will be available soon for download and user testing. In the meantime, use the PWA or install the platform through your device browser.', es: 'La aplicación nativa de iOS estará disponible pronto para descarga y pruebas. Mientras tanto, usa la PWA o instala la plataforma desde el navegador de tu dispositivo.', fr: 'L’application iOS native sera bientôt disponible au téléchargement et aux tests. En attendant, utilisez la PWA ou installez la plateforme depuis le navigateur de votre appareil.') ,
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -182,13 +182,13 @@ class MawddaAppDownloads extends StatelessWidget {
               label: Text(_tr(ar: 'iPhone / iPad — معلومات التوفر', en: 'iPhone / iPad — availability', es: 'iPhone / iPad — disponibilidad', fr: 'iPhone / iPad — disponibilité')), 
             ),
             OutlinedButton.icon(
-              onPressed: () => _showWebInstallHelp(context),
+              onPressed: () => _openPwa(context),
               icon: const Icon(Icons.language),
               label: Text(_tr(ar: 'PWA — استخدام نسخة الويب', en: 'PWA — use the web app', es: 'PWA — usar la aplicación web', fr: 'PWA — utiliser l’application web')), 
             ),
             const SizedBox(height: 8),
             FilledButton.icon(
-              onPressed: () => _showWebInstallHelp(context),
+              onPressed: () => _requestDeviceInstall(context),
               icon: const Icon(Icons.install_desktop),
               label: Text(_tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar la plataforma en mi dispositivo', fr: 'Installer la plateforme sur mon appareil')), 
             ),
