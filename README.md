@@ -27,6 +27,7 @@
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
 - يحظر ظهور المعرف الخاطئ `com.X-MOOD PLATFORM.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
+- المرجع الحاكم التفصيلي: **المادة 14** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-08.md).
 
 ## المرجعية والحوكمة
 
