@@ -120,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               decoration: const InputDecoration(
-                labelText: 'رمز التحقق المكوّن من 6 أرقام',
+                labelText: _tr(ar: 'رمز التحقق المكوّن من 6 أرقام', en: '6-digit verification code', es: 'Código de verificación de 6 dígitos', fr: 'Code de vérification à 6 chiffres'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(_tr(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')), 
           ),
           FilledButton(
             onPressed: () {
@@ -138,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Navigator.pop(dialogContext, value);
               }
             },
-            child: const Text('تأكيد الدخول'),
+            child: Text(_tr(ar: 'تأكيد الدخول', en: 'Confirm sign-in', es: 'Confirmar inicio de sesión', fr: 'Confirmer la connexion')), 
           ),
         ],
       ),
@@ -157,11 +157,11 @@ class _LoginScreenState extends State<LoginScreen> {
       final totpHint = totpHints.isEmpty ? null : totpHints.first;
       if (totpHint != null) {
         final code = await _requestSecondFactorCode(
-          title: 'التحقق بخطوتين',
-          instruction: 'افتح تطبيق المصادقة الذي ربطته بحسابك وأدخل الرمز الحالي.',
+          title: _tr(ar: 'التحقق بخطوتين', en: 'Two-step verification', es: 'Verificación en dos pasos', fr: 'Vérification en deux étapes'),
+          instruction: _tr(ar: 'افتح تطبيق المصادقة الذي ربطته بحسابك وأدخل الرمز الحالي.', en: 'Open your linked authenticator app and enter the current code.', es: 'Abre la aplicación de autenticación vinculada e introduce el código actual.', fr: 'Ouvrez l’application d’authentification associée et saisissez le code actuel.'),
         );
         if (code == null || !mounted) {
-          if (mounted) setState(() => _message = 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.');
+          if (mounted) setState(() => _message = _tr(ar: 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.', en: 'Verification was cancelled; sign-in was not completed.', es: 'Se canceló la verificación; no se completó el inicio de sesión.', fr: 'La vérification a été annulée ; la connexion n’a pas été terminée.'));
           return;
         }
         final assertion = await TotpMultiFactorGenerator.getAssertionForSignIn(
@@ -199,8 +199,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ? '••••${phone.substring(phone.length - 4)}'
             : 'رقم الهاتف المسجل';
         final code = await _requestSecondFactorCode(
-          title: 'تأكيد رقم الهاتف',
-          instruction: 'أدخل رمز الرسالة المرسلة إلى $maskedPhone.',
+          title: _tr(ar: 'تأكيد رقم الهاتف', en: 'Confirm phone number', es: 'Confirmar número de teléfono', fr: 'Confirmer le numéro de téléphone'),
+          instruction: _tr(ar: 'أدخل رمز الرسالة المرسلة إلى $maskedPhone.', en: 'Enter the SMS code sent to $maskedPhone.', es: 'Introduce el código SMS enviado a $maskedPhone.', fr: 'Saisissez le code SMS envoyé à $maskedPhone.'),
         );
         if (code == null || !mounted) {
           if (mounted) setState(() => _message = 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.');
@@ -218,14 +218,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (mounted) {
         setState(() => _message =
-            'حسابك يتطلب عاملاً ثانياً غير مدعوم في هذه النسخة. لا يمكن تجاوز التحقق؛ تواصل مع مالك المنصة لاستعادة وسيلة MFA المعتمدة.');
+            _tr(ar: 'حسابك يتطلب عاملاً ثانياً غير مدعوم في هذه النسخة. لا يمكن تجاوز التحقق؛ تواصل مع مالك المنصة لاستعادة وسيلة MFA المعتمدة.', en: 'Your account requires a second factor that this version does not support. Verification cannot be bypassed; contact the platform owner to restore an approved MFA method.', es: 'Tu cuenta requiere un segundo factor no compatible con esta versión. No se puede omitir la verificación; contacta con el propietario de la plataforma para restablecer un método MFA aprobado.', fr: 'Votre compte exige un second facteur non pris en charge par cette version. La vérification ne peut pas être contournée ; contactez le propriétaire de la plateforme pour rétablir une méthode MFA approuvée.'));
       }
     } on FirebaseAuthException catch (error) {
       if (mounted) setState(() => _message = _friendlyError(error));
     } on TimeoutException {
-      if (mounted) setState(() => _message = 'انتهت مهلة إرسال رمز الهاتف. حاول مجدداً.');
+      if (mounted) setState(() => _message = _tr(ar: 'انتهت مهلة إرسال رمز الهاتف. حاول مجدداً.', en: 'The phone verification code timed out. Try again.', es: 'Se agotó el tiempo para enviar el código telefónico. Inténtalo de nuevo.', fr: 'Le délai d’envoi du code téléphonique a expiré. Réessayez.'));
     } catch (_) {
-      if (mounted) setState(() => _message = 'تعذر إكمال التحقق بخطوتين. لم يتم تجاوز حماية الحساب.');
+      if (mounted) setState(() => _message = _tr(ar: 'تعذر إكمال التحقق بخطوتين. لم يتم تجاوز حماية الحساب.', en: 'Two-step verification could not be completed. Account protection was not bypassed.', es: 'No se pudo completar la verificación en dos pasos. No se eludió la protección de la cuenta.', fr: 'La vérification en deux étapes n’a pas pu être terminée. La protection du compte n’a pas été contournée.'));
     }
   }
 
@@ -291,7 +291,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _message = _friendlyError(e));
     } catch (_) {
-      if (mounted) setState(() => _message = 'تعذر إكمال العملية. تحقق من الاتصال وحاول مجدداً.');
+      if (mounted) setState(() => _message = _tr(ar: 'تعذر إكمال العملية. تحقق من الاتصال وحاول مجدداً.', en: 'The operation could not be completed. Check your connection and try again.', es: 'No se pudo completar la operación. Comprueba tu conexión e inténtalo de nuevo.', fr: 'L’opération n’a pas pu être terminée. Vérifiez votre connexion et réessayez.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -308,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on FirebaseAuthException catch (error) {
       if (mounted) setState(() => _message = _friendlyError(error));
     } catch (_) {
-      if (mounted) setState(() => _message = 'تعذر بدء جلسة الضيف. تحقق من الاتصال وإعدادات المصادقة.');
+      if (mounted) setState(() => _message = _tr(ar: 'تعذر بدء جلسة الضيف. تحقق من الاتصال وإعدادات المصادقة.', en: 'The guest session could not start. Check your connection and authentication settings.', es: 'No se pudo iniciar la sesión de invitado. Comprueba la conexión y la configuración de autenticación.', fr: 'La session invité n’a pas pu démarrer. Vérifiez la connexion et les paramètres d’authentification.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -316,14 +316,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String _friendlyError(FirebaseAuthException e) {
     switch (e.code) {
-      case 'email-already-in-use': return 'هذا البريد مرتبط بحساب موجود.';
-      case 'invalid-email': return 'صيغة البريد الإلكتروني غير صحيحة.';
-      case 'weak-password': return 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.';
+      case 'email-already-in-use': return _tr(ar: 'هذا البريد مرتبط بحساب موجود.', en: 'This email is already associated with an account.', es: 'Este correo ya está asociado a una cuenta.', fr: 'Cette adresse e-mail est déjà associée à un compte.');
+      case 'invalid-email': return _tr(ar: 'صيغة البريد الإلكتروني غير صحيحة.', en: 'The email address is invalid.', es: 'El formato del correo electrónico no es válido.', fr: 'Le format de l’adresse e-mail est invalide.');
+      case 'weak-password': return _tr(ar: 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.', en: 'The password is weak. Use at least 8 characters.', es: 'La contraseña es débil. Usa al menos 8 caracteres.', fr: 'Le mot de passe est faible. Utilisez au moins 8 caractères.');
       case 'user-not-found':
       case 'wrong-password':
-      case 'invalid-credential': return 'بيانات الدخول غير صحيحة.';
-      case 'too-many-requests': return 'محاولات كثيرة. انتظر قليلاً ثم حاول.';
-      case 'network-request-failed': return 'تعذر الاتصال. تحقق من الإنترنت.';
+      case 'invalid-credential': return _tr(ar: 'بيانات الدخول غير صحيحة.', en: 'The sign-in details are incorrect.', es: 'Los datos de acceso son incorrectos.', fr: 'Les identifiants de connexion sont incorrects.');
+      case 'too-many-requests': return _tr(ar: 'محاولات كثيرة. انتظر قليلاً ثم حاول.', en: 'Too many attempts. Wait a moment and try again.', es: 'Demasiados intentos. Espera un momento e inténtalo de nuevo.', fr: 'Trop de tentatives. Attendez un instant puis réessayez.');
+      case 'network-request-failed': return _tr(ar: 'تعذر الاتصال. تحقق من الإنترنت.', en: 'Connection failed. Check your internet access.', es: 'No se pudo conectar. Comprueba tu conexión a Internet.', fr: 'Connexion impossible. Vérifiez votre accès à Internet.');
       case 'operation-not-allowed':
         return 'طريقة الدخول هذه غير مفعّلة في إعدادات Firebase لهذا المشروع. أبلغ فريق التطوير برمز: operation-not-allowed.';
       case 'app-not-authorized':
@@ -338,13 +338,13 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _resetPassword() async {
     final email = _email.text.trim();
     if (!email.contains('@')) {
-      setState(() => _message = 'اكتب بريدك الإلكتروني أولاً.');
+      setState(() => _message = _tr(ar: 'اكتب بريدك الإلكتروني أولاً.', en: 'Enter your email address first.', es: 'Introduce primero tu correo electrónico.', fr: 'Saisissez d’abord votre adresse e-mail.'));
       return;
     }
     setState(() { _busy = true; _message = null; });
     try {
       await _auth.sendPasswordResetEmail(email);
-      if (mounted) setState(() => _message = 'إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.');
+      if (mounted) setState(() => _message = _tr(ar: _tr(ar: 'إذا كان البريد مسجلاً، فستصلك رسالة لإعادة تعيين كلمة المرور.', en: 'If the address is registered, you will receive a password reset email.', es: 'Si la dirección está registrada, recibirás un correo para restablecer la contraseña.', fr: 'Si cette adresse est enregistrée, vous recevrez un e-mail de réinitialisation du mot de passe.'), en: 'If the address is registered, you will receive a password reset email.', es: 'Si la dirección está registrada, recibirás un correo para restablecer la contraseña.', fr: 'Si cette adresse est enregistrée, vous recevrez un e-mail de réinitialisation du mot de passe.'));
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _message = _friendlyError(e));
     } finally {
