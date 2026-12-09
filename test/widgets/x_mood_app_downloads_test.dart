@@ -24,9 +24,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
-    expect(find.textContaining('قيد التجهيز والتجربة'), findsOneWidget);
+    expect(find.textContaining('تطبيق iOS الأصلي غير متاح للتنزيل حالياً.'), findsOneWidget);
     expect(find.textContaining('إضافتها إلى الشاشة الرئيسية'), findsOneWidget);
-    expect(find.text('متابعة إلى نسخة الويب'), findsOneWidget);
+    expect(find.text('إغلاق والعودة إلى نسخة الويب'), findsOneWidget);
   });
 
   testWidgets('desktop install option explains native PWA prompt and fallback',

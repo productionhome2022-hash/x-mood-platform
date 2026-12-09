@@ -9,6 +9,7 @@ import '../services/auth_service.dart';
 import '../privacy_policy.dart';
 import '../widgets/x_mood_app_downloads.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/platform_brand_tagline.dart';
 import '../widgets/theme_switcher_button.dart';
 import '../services/app_theme_service.dart';
 import '../services/app_language_service.dart';
@@ -391,8 +392,7 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           const PlatformBrandLockup(lightForeground: true),
           const SizedBox(height: 14),
-          Text(
-            _tr(ar: 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية', en: 'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.', es: 'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.', fr: 'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.'),
+          const PlatformBrandTagline(
             textAlign: TextAlign.start,
             style: TextStyle(
               color: Colors.white,
