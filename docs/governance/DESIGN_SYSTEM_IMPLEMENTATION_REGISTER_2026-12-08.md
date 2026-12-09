@@ -286,3 +286,14 @@ The following exact paths were present in the repository tree at the reviewed he
 - The main navigation and membership onboarding copy is now localized. This does not close the remaining route-level audit across chat, discovery, rooms, ads, wallet, rewards, contracts, media workspace and owner/admin screens.
 - The privacy notice displayed during sign-up explicitly states that the substantive legal policy text is currently Arabic-only. It remains flagged for approved legal translations and legal review; it was not machine-translated or represented as legally approved in other languages.
 - No native build, PWA browser-installation/runtime test, physical-device test, production deployment, Firebase live mutation or 5,000-persona simulation was performed.
+
+
+## 22. 9 December 2026 — Wallet and BetaCoins ledger localization tranche 9
+
+- Localized the wallet title, gifting/history/purchase tooltips, current-balance and unavailable-balance states, ledger loading/error/empty states, transaction-type labels, platform commission/net amount labels, sender/recipient IDs, item labels and purchase/transfer references in Arabic, English, Spanish and French.
+- Standardized the Arabic display term for the internal currency as «بيتاكوينز» and retained the exact internal identifier `BetaCoins` in all non-Arabic locales.
+- Replaced the raw backend transaction-type fallback with a localized generic wallet-activity label; server enum values and ledger documents remain unchanged.
+- Preserved the wallet as a read-only member-scoped ledger view. The screen still reads `users/{uid}/walletLedger` ordered by `createdAt`; all balance changes remain server-side. Signed amounts, commission values, recipient net amounts, timestamps and immutable ledger fields were not modified.
+- Exact-head Flutter CI run `48293627988` completed successfully on `2109edba84f42e0708226e1ed1daff9ae5ffc423`: PWA/brand contract checks passed; Flutter Analyze passed (`No issues found`); Flutter tests passed (49 tests); Web release build passed (`Built build/web`). CodeQL run `48293628103` on the same SHA completed successfully.
+- Source blob for `lib/screens/wallet_screen.dart` at this tested head: `57fafea538a5f56e37147d29f236aa7c45496d3b`.
+- The wallet UI copy is localized, but live payment flows, payment-provider behavior, financial reconciliation, real-balance transactions and production acceptance were not tested or changed. Native builds, physical-device tests, deployment, live Firebase changes and 5,000-persona simulation were not performed.
