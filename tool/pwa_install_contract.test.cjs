@@ -40,8 +40,8 @@ test("Flutter install control invokes the browser bridge only from its dedicated
   assert.ok(downloads.includes("web_install.requestInstall()"));
   assert.ok(downloads.includes("_requestDeviceInstall(context)"));
   assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
-  assert.ok(webBridge.includes("_InstallApi(apiObject).requestInstall().toDart"));
-  assert.ok(webBridge.includes("JSPromise<JSString> requestInstall()"));
+  assert.ok(webBridge.includes("_requestInstall().toDart"));
+  assert.ok(webBridge.includes("JSPromise<JSString> _requestInstall()"));
 });
 
 test("PWA option opens the web application directly instead of showing installation help", () => {
