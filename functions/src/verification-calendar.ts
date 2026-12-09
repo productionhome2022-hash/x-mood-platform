@@ -1,5 +1,5 @@
 import {
-  EMAIL_VERIFICATION_CYCLE_MS,
+  EMAIL_VERIFICATION_CYCLE_MONTHS,
   BIOMETRIC_VERIFICATION_CYCLE_MS,
 } from "./verification-reward-policy";
 
@@ -26,15 +26,12 @@ export function isCalendarMonthCycleDue(anchorMs: number, nowMs: number, months:
   return nowMs >= addCalendarMonthsUtc(anchorMs, months);
 }
 
-export const EMAIL_VERIFICATION_INTERVAL_MS = EMAIL_VERIFICATION_CYCLE_MS;
-
 export function isEmailVerificationDue(lastVerifiedAtMs: number, nowMs: number): boolean {
   if (!Number.isSafeInteger(lastVerifiedAtMs) || lastVerifiedAtMs < 0 ||
-      !Number.isSafeInteger(nowMs) || nowMs < 0 ||
-      !Number.isSafeInteger(lastVerifiedAtMs + EMAIL_VERIFICATION_INTERVAL_MS)) {
+      !Number.isSafeInteger(nowMs) || nowMs < 0) {
     throw new Error("INVALID_VERIFICATION_CLOCK");
   }
-  return nowMs >= lastVerifiedAtMs + EMAIL_VERIFICATION_INTERVAL_MS;
+  return isCalendarMonthCycleDue(lastVerifiedAtMs, nowMs, EMAIL_VERIFICATION_CYCLE_MONTHS);
 }
 
 export const BIOMETRIC_VERIFICATION_INTERVAL_MS = BIOMETRIC_VERIFICATION_CYCLE_MS;
