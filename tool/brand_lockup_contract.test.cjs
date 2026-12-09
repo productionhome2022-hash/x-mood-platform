@@ -104,7 +104,7 @@ test('pre-auth Android, iOS and PWA guidance is localized without enabling an un
     'Télécharger l’application Android (APK)',
     'Instalar X-MOOD PLATFORM en este dispositivo',
     'iPhone / iPad — availability',
-    'Close and return to the web app',
+    'Continue to the web app',
     'Add to Home Screen',
   ]) {
     assert.ok(downloads.includes(localizedCopy), `download guidance is missing localized copy: ${localizedCopy}`);
