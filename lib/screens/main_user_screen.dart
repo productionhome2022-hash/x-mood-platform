@@ -732,7 +732,7 @@ class _HomeDashboardPanel extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.all(20),
                         child: Align(
-                          alignment: Alignment.bottomStart,
+                          alignment: AlignmentDirectional.bottomStart,
                           child: PlatformBrandLockup(
                             compact: MediaQuery.sizeOf(context).width < 600,
                             lightForeground: true,
