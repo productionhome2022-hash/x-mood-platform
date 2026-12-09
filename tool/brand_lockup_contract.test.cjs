@@ -381,3 +381,21 @@ test('discovery list title, errors and empty state are localized', () => {
     'Aucun profil public n’est actuellement disponible dans votre tranche d’âge.',
   ]) assert.ok(screen.includes(copy), `discovery localization missing: ${copy}`);
 });
+
+
+test('profile verification reward labels match the constitutional renewal cycles in all locales', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'كل ثلاثة أشهر تقويمية',
+    'every three calendar months',
+    'cada tres meses naturales',
+    'tous les trois mois calendaires',
+    'كل تجديد مقبول بعد 30 يوماً',
+    'including renewals after 30 days',
+    'incluidas las renovaciones tras 30 días',
+    'y compris les renouvellements après 30 jours',
+  ]) {
+    assert.ok(profile.includes(copy), `verification reward label missing: ${copy}`);
+  }
+  assert.ok(!profile.includes('كل 90 يوماً'), 'stale 90-day email renewal label must not return');
+});
