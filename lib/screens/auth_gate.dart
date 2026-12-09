@@ -133,7 +133,7 @@ class _PrivacyAcknowledgementGateState
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
                       const Icon(Icons.privacy_tip_outlined, size: 48),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         _authText(ar: 'لم نتمكن من التحقق من إقرار الخصوصية. لن نفتح المحتوى المحمي قبل نجاح التحقق.', en: 'We could not verify your privacy acknowledgement. Protected content remains unavailable until verification succeeds.', es: 'No pudimos verificar tu confirmación de privacidad. El contenido protegido seguirá bloqueado hasta que la verificación se complete.', fr: 'Nous n’avons pas pu vérifier votre accusé de réception de confidentialité. Le contenu protégé reste indisponible jusqu’à la réussite de la vérification.'),
                         textAlign: TextAlign.center,
                       ),
@@ -211,7 +211,7 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('تأكيد البريد الإلكتروني'),
+    appBar: AppBar(title: Text(_authText(ar: 'تأكيد البريد الإلكتروني', en: 'Verify your email', es: 'Verifica tu correo electrónico', fr: 'Vérifiez votre e-mail')),
       actions: [IconButton(onPressed: _auth.signOut, icon: const Icon(Icons.logout))]),
     body: Center(child: Padding(padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -219,7 +219,7 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
         const SizedBox(height: 16),
         const PlatformBrandLockup(),
         const SizedBox(height: 16),
-        const Text(
+        Text(
           _authText(ar: 'تحقق من صندوق الوارد (Inbox) ومجلد الرسائل غير المرغوب فيها (Spam/Junk). إذا وجدت رسالة X-MOOD PLATFORM في Spam، انقلها إلى Inbox أو أضف المرسل إلى جهات الاتصال الموثوقة إن كان مزود بريدك يتيح ذلك، ثم افتح رابط التحقق.', en: 'Check your Inbox and Spam/Junk folders. If you find an X-MOOD PLATFORM message in Spam, move it to Inbox or add the sender to trusted contacts if your email provider supports this, then open the verification link.', es: 'Revisa las carpetas Recibidos y Spam/Correo no deseado. Si encuentras un mensaje de X-MOOD PLATFORM en Spam, muévelo a Recibidos o añade el remitente a tus contactos de confianza si tu proveedor lo permite y, después, abre el enlace de verificación.', fr: 'Vérifiez les dossiers Boîte de réception et Indésirables. Si un message de X-MOOD PLATFORM se trouve dans les indésirables, déplacez-le vers la boîte de réception ou ajoutez l’expéditeur aux contacts fiables si votre fournisseur le permet, puis ouvrez le lien de vérification.'),
           textAlign: TextAlign.center,
         ),
@@ -282,7 +282,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      Text(
                         _authText(ar: 'تعذر التحقق من إعداد MFA لحساب المالك. لن نفتح لوحة Super Owner قبل نجاح الفحص.', en: 'Could not verify MFA setup for the owner account. The Super Owner dashboard remains locked until the check succeeds.', es: 'No se pudo verificar la configuración de MFA de la cuenta del propietario. El panel de Super Owner permanecerá bloqueado hasta que la comprobación sea correcta.', fr: 'Impossible de vérifier la configuration MFA du compte propriétaire. Le tableau de bord Super Owner reste verrouillé jusqu’à la réussite du contrôle.'),
                         textAlign: TextAlign.center,
                       ),
