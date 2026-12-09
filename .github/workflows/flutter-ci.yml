@@ -52,7 +52,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate Android and iOS launcher icons from the approved symbol
+      - name: Generate Android, iOS and PWA launcher icons from the complete approved logo
         run: |
           python3 -m pip install --disable-pip-version-check Pillow
           python3 tool/generate_native_app_icons.py
@@ -64,7 +64,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/icons
-            git commit -m "chore(branding): refresh native app icons from approved symbol"
+            git commit -m "chore(branding): refresh native app icons from complete approved logo"
             for attempt in 1 2 3; do
               git fetch origin main
               git rebase --autostash origin/main
