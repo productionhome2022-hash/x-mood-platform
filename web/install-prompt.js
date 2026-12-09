@@ -59,7 +59,7 @@
     instructions,
     isStandalone,
     openPwa() {
-      window.location.assign(window.location.origin + "/");
+      if (window.location.pathname !== "/") window.location.assign(window.location.origin + "/");
     },
   });
 })();
