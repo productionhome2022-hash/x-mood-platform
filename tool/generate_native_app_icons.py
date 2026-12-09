@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate native launcher icons from the approved X-MOOD symbol derivative.
+"""Generate native launcher icons from the complete approved X-MOOD PLATFORM logo.
 
 The source artwork is never modified. Outputs are square PNGs with a dark
 brand background and the supplied symbol centered using contain-fit.
@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets" / "Xmodule platform symbol web.webp"
+SOURCE = ROOT / "assets" / "Xmodule platform logo web.webp"
 ANDROID_ROOT = ROOT / "android" / "app" / "src" / "main" / "res"
 IOS_CATALOG = ROOT / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
 WEB_ICONS = ROOT / "web" / "icons"
@@ -20,34 +20,19 @@ BACKGROUND = (5, 5, 31, 255)
 ANDROID_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 
-def load_symbol() -> Image.Image:
+def load_logo() -> Image.Image:
     if not SOURCE.is_file():
-        raise SystemExit(f"Approved brand symbol is missing: {SOURCE}")
-    source = Image.open(SOURCE).convert("RGBA")
-    # Remove the source matte even when the WebP already has a partially
-    # transparent alpha channel. The source's near-black background otherwise
-    # appears as a rectangular inset on the square launcher canvas.
-    pixels = source.load()
-    for y in range(source.height):
-        for x in range(source.width):
-            red, green, blue, opacity = pixels[x, y]
-            level = max(red, green, blue)
-            if level <= 32:
-                opacity = 0
-            elif level < 72:
-                opacity = round(opacity * (level - 32) / 40)
-            pixels[x, y] = (red, green, blue, opacity)
-    bbox = source.getchannel("A").getbbox()
-    if bbox:
-        source = source.crop(bbox)
-    return source
+        raise SystemExit(f"Approved complete brand logo is missing: {SOURCE}")
+    # Preserve the complete supplied logo, including its wordmark, colors and
+    # effects. Never extract the standalone symbol, remove artwork or crop it.
+    return Image.open(SOURCE).convert("RGBA")
 
 
-def render_icon(symbol: Image.Image, size: int, width_ratio: float = 0.88, height_ratio: float = 0.56) -> Image.Image:
+def render_icon(logo: Image.Image, size: int, width_ratio: float = 0.88, height_ratio: float = 0.56) -> Image.Image:
     canvas = Image.new("RGBA", (size, size), BACKGROUND)
     # Keep comfortable optical padding; preserve the original symbol ratio.
     target = (int(size * width_ratio), int(size * height_ratio))
-    artwork = symbol.copy()
+    artwork = logo.copy()
     scale = min(target[0] / artwork.width, target[1] / artwork.height)
     output_size = (max(1, round(artwork.width * scale)), max(1, round(artwork.height * scale)))
     artwork = artwork.resize(output_size, Image.Resampling.LANCZOS)
@@ -58,11 +43,11 @@ def render_icon(symbol: Image.Image, size: int, width_ratio: float = 0.88, heigh
 
 
 def main() -> None:
-    symbol = load_symbol()
+    logo = load_logo()
     for density, size in ANDROID_SIZES.items():
         output = ANDROID_ROOT / f"mipmap-{density}" / "ic_launcher.png"
         output.parent.mkdir(parents=True, exist_ok=True)
-        render_icon(symbol, size).save(output, format="PNG", optimize=True)
+        render_icon(logo, size).save(output, format="PNG", optimize=True)
 
     WEB_ICONS.mkdir(parents=True, exist_ok=True)
     for filename, size, width_ratio, height_ratio in (
