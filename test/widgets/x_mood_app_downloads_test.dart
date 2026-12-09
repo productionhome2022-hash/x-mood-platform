@@ -4,7 +4,7 @@ import 'package:x_mood_app/widgets/x_mood_app_downloads.dart';
 
 void main() {
   Widget harness() => const MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: MawaddaAppDownloads())),
+        home: Scaffold(body: SingleChildScrollView(child: MawddaAppDownloads())),
       );
 
   testWidgets('keeps Android download disabled until a verified release URL is configured',
