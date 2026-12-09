@@ -115,7 +115,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       }
       await AuthService().signOut();
       // AuthGate observes FirebaseAuth state and returns to the entry screen.
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_mainText(ar: 'تعذر إنهاء جلسة الدخول. تحقق من الاتصال ثم أعد المحاولة.', en: 'Could not end the session. Check your connection and try again.', es: 'No se pudo cerrar la sesión. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de terminer la session. Vérifiez votre connexion et réessayez.'))),
@@ -512,7 +512,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
         );
       }
       widget.onCompleted();
-    } on FirebaseFunctionsException catch (e) {
+    } on FirebaseFunctionsException catch (_) {
       if (mounted) {
         setState(() => _error = _mainText(ar: 'تعذر إكمال التسجيل. حاول مرة أخرى.', en: 'Could not complete registration. Try again.', es: 'No se pudo completar el registro. Inténtalo de nuevo.', fr: 'Impossible de terminer l’inscription. Réessayez.'));
       }
