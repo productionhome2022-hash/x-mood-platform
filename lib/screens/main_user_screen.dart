@@ -557,10 +557,10 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                 const Text('أهلاً بك في X-MOOD PLATFORM', textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                const Text('أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.',
+                Text(_mainText(ar: 'أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.', en: 'Complete your membership details to continue. Your username is unique and cannot be shared with another member.', es: 'Completa tus datos de membresía para continuar. Tu nombre de usuario es único y no se puede compartir con otro miembro.', fr: 'Complétez vos informations d’adhésion pour continuer. Votre nom d’utilisateur est unique et ne peut pas être partagé avec un autre membre.'),
                   textAlign: TextAlign.center),
                 const SizedBox(height: 20),
-                _field('الاسم الكامل', _fullName),
+                _field(_mainText(ar: 'الاسم الكامل', en: 'Full name', es: 'Nombre completo', fr: 'Nom complet'), _fullName),
                 _field('اسم المستخدم (إنجليزي وأرقام و _)', _username,
                   validator: (value) {
                     final v = value?.trim() ?? '';
@@ -606,9 +606,9 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   validator: (value) => _splitList(value ?? '').isEmpty
                       ? 'اختر اهتماماً واحداً على الأقل.'
                       : null),
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('أهداف الانضمام', style: TextStyle(fontWeight: FontWeight.bold)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(_mainText(ar: 'أهداف الانضمام', en: 'Membership goals', es: 'Objetivos de membresía', fr: 'Objectifs d’adhésion'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -677,7 +677,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       : const Text('إكمال العضوية'),
                 ),
                 const SizedBox(height: 8),
-                const Text('تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.',
+                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every 90 days. Rewards are server-issued once per cycle.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins tras cada renovación correcta cada 90 días. Las recompensas se emiten en el servidor una vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les 90 jours. Les récompenses sont émises côté serveur une fois par cycle.'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),

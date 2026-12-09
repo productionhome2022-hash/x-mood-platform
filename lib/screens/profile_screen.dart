@@ -445,7 +445,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('إلغاء'),
+            child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(
@@ -756,8 +756,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('إهداء مبلغ من رصيدك'),
-            subtitle: const Text('يُخصم من رصيدك الحالي ويصل للمستلم بعد العمولة المعتمدة'),
+            title: Text(_profileText(ar: 'إهداء مبلغ من رصيدك', en: 'Gift an amount from your balance', es: 'Regalar una cantidad de tu saldo', fr: 'Offrir un montant de votre solde')),
+            subtitle: Text(_profileText(ar: 'يُخصم من رصيدك الحالي ويصل للمستلم بعد العمولة المعتمدة', en: 'The amount is deducted from your balance and reaches the recipient after the approved commission.', es: 'El importe se descuenta de tu saldo y llega al destinatario después de la comisión aprobada.', fr: 'Le montant est débité de votre solde et parvient au destinataire après la commission approuvée.')),
             onTap: () => Navigator.pop(sheetContext, 'balance'),
           ),
         ]),
@@ -1079,7 +1079,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_profileText(ar: 'تعذر إتمام التحويل. حاول مرة أخرى.', en: 'Could not complete the transfer. Try again.', es: 'No se pudo completar la transferencia. Inténtalo de nuevo.', fr: 'Impossible de terminer le transfert. Réessayez.'))),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إتمام التحويل. حاول مرة أخرى.', en: 'Could not complete the transfer. Try again.', es: 'No se pudo completar la transferencia. Inténtalo de nuevo.', fr: 'Vérifiez votre connexion et réessayez.'))),
       );
     } catch (_) {
       if (!mounted) return;

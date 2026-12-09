@@ -192,7 +192,7 @@ class _ProfileGalleryScreenState extends State<ProfileGalleryScreen> {
                                 Padding(
                                   padding: const EdgeInsets.all(8),
                                   child: Text(
-                                    '${_galleryText(ar: 'تنتهي', en: 'Expires', es: 'Caduca', fr: 'Expire le')} ${MaterialLocalizations.of(context).formatMediumDate(expiry)}',
+                                    '${_galleryText(ar: 'تنتهي', en: 'Expires ', es: 'Caduca', fr: 'Expire le')} ${MaterialLocalizations.of(context).formatMediumDate(expiry)}',
                                     style:
                                         Theme.of(context).textTheme.bodySmall,
                                   ),
