@@ -9,21 +9,21 @@ This policy is part of the platform's reward system. It is not merely explanator
 
 ## 1. Email verification rewards
 
-- First successful verification of the member's email: credit **500 BetaCoins immediately**.
-- Each subsequent successful email re-verification, once **90 days** have elapsed from the preceding successful verification: credit another **500 BetaCoins**.
-- The 90-day cycle starts from the server timestamp of the successful verification, not from profile-screen visits or client device time.
-- Each verification cycle has a unique server-generated cycle ID and exactly one immutable wallet-ledger credit.
-- A failed, pending, expired, replayed or duplicate verification grants zero additional BetaCoins.
+- The first successful verification establishes the server-authoritative start of the member's first 90-day eligibility cycle; it does **not** grant an immediate reward.
+- After a complete eligible 90-day cycle has elapsed, a fresh successful email re-verification grants **500 BetaCoins**.
+- Each subsequent reward requires another complete 90-day cycle from the preceding successful verification and a fresh successful re-verification.
+- The cycle clock is based only on server timestamps, never profile-screen visits or client device time.
+- Each eligible verification cycle has a unique server-generated cycle ID and exactly one immutable wallet-ledger credit.
+- A failed, pending, expired, replayed, duplicate or premature verification grants zero additional BetaCoins.
 - Email verification is independent of biometric verification.
 
 ## 2. Biometric verification rewards and badge
 
-- First successful biometric verification: after the member submits the required evidence and the Super Owner personally reviews and accepts it, credit **1,500 BetaCoins immediately**.
-- Every subsequent successful biometric renewal, once **30 days** have elapsed from the preceding accepted verification, requires a new evidence submission and Super Owner review. On acceptance, credit another **1,500 BetaCoins**.
+- A biometric verification reward of **1,500 BetaCoins** may be credited only after the member submits the required evidence and the Super Owner personally reviews and accepts it.
+- A biometric renewal requires a new evidence submission and Super Owner review. No submission, local device prompt, client boolean or unreviewed evidence grants the reward, badge or benefits.
 - Every accepted request has a distinct request ID and exactly one immutable wallet-ledger credit. Replaying an acceptance or retrying the same request cannot issue another credit.
 - On acceptance, the server sets the member's biometric verification record and biometric verification badge entitlement.
 - The badge and biometric-gated free benefits are available only while the server-authoritative biometric verification is active. When its 30-day lease expires, the badge/benefits must no longer be represented as active until the next accepted renewal.
-- A submitted request, local device prompt, client boolean or unreviewed evidence does not grant the reward, badge or benefits.
 - Only the Super Owner can accept or reject the biometric evidence, under the existing server-side owner authorization, fresh MFA, audit and private-evidence controls.
 - Existing three-attempt and one-calendar-month retry-after-rejection rules remain governed by the approved biometric lifecycle policy. They do not replace the 30-day renewal interval.
 
