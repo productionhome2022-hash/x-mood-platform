@@ -48,7 +48,9 @@ def render_icon(symbol: Image.Image, size: int, width_ratio: float = 0.88, heigh
     # Keep comfortable optical padding; preserve the original symbol ratio.
     target = (int(size * width_ratio), int(size * height_ratio))
     artwork = symbol.copy()
-    artwork.thumbnail(target, Image.Resampling.LANCZOS)
+    scale = min(target[0] / artwork.width, target[1] / artwork.height)
+    output_size = (max(1, round(artwork.width * scale)), max(1, round(artwork.height * scale)))
+    artwork = artwork.resize(output_size, Image.Resampling.LANCZOS)
     x = (size - artwork.width) // 2
     y = (size - artwork.height) // 2
     canvas.alpha_composite(artwork, (x, y))
