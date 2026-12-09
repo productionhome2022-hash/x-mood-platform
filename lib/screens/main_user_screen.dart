@@ -175,9 +175,9 @@ class _MainUserScreenState extends State<MainUserScreen> {
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Text(
-                    'X-MOOD PLATFORM',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(bottom: 16),
+                    child: PlatformBrandLockup(),
                   ),
                   SizedBox(height: 16),
                   Text(_mainText(ar: 'أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
