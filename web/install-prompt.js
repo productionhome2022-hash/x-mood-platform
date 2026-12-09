@@ -62,4 +62,6 @@
       if (window.location.pathname !== "/") window.location.assign(window.location.origin + "/");
     },
   });
+  window.xMoodRequestInstall = () => window.XMoodInstall.requestInstall();
+  window.xMoodOpenPwa = () => window.XMoodInstall.openPwa();
 })();
