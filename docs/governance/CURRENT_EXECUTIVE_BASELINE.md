@@ -52,6 +52,12 @@ Controlling decision: [Super Owner decision — email and biometric verification
 - Keep both schedules, status and ledger cycles independent. Trusted server time, atomic wallet writes, unique cycle/request IDs, idempotency and audit records are mandatory.
 - These are binding policies, not proof of implementation. Record backend source, tests and CI evidence separately; do not claim live enforcement before verification.
 
+
+
+### 2.4 Verified implementation gap — do not mark this policy implemented
+
+A read-only source review on 9 December 2026 found a material mismatch in the primary repository's current backend source: `functions/src/verification-reward-policy.ts` still defines `EMAIL_VERIFICATION_CYCLE_MONTHS = 3`; `functions/src/email-verification-cycle.ts` calculates expiry with UTC calendar-month arithmetic; and `functions/test/verification-reward-policy.test.js` plus `functions/test/email-verification-cycle.test.js` assert the three-calendar-month rule. This contradicts Article 38's fixed **90 complete days**. The inspected source search did not establish the required 72-hour warning/account-block lifecycle. These implementation gaps remain open; the documentation update does not change runtime behavior, rewrite tests, deploy code or authorize live account effects. They must be corrected and tested on main before the policy can be described as implemented.
+
 ## 3. Implementation evidence is separate from policy approval
 
 A policy being approved does not prove a feature is implemented. For every item record source paths, commit SHA, blob SHA, automated test command/result, CI run tied to the exact commit, and any unrun or blocked validation.
