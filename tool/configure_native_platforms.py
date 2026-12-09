@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "com.X-MOOD PLATFORM.platform.app"
+PACKAGE = "com.mawdda.platform.app"
 APP_NAME = "X-MOOD PLATFORM 2026"
 
 
@@ -44,7 +44,7 @@ def configure_android() -> None:
     if candidates:
         activity = candidates[0]
         package_match = re.search(r"^package\s+([A-Za-z0-9_.]+)", activity.read_text(), re.M)
-        package = package_match.group(1) if package_match else PACKAGE
+        package = PACKAGE
         activity.write_text(
             f"package {package}\n\n"
             "import io.flutter.embedding.android.FlutterFragmentActivity\n\n"
@@ -113,14 +113,19 @@ def configure_ios() -> None:
     if not project.is_file():
         raise SystemExit("Flutter did not generate the Runner Xcode project.")
     pbx = project.read_text(encoding="utf-8")
-    if f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE};" not in pbx:
-        pbx, count = re.subn(
-            r"PRODUCT_BUNDLE_IDENTIFIER = com\.example\.app;",
-            f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE};",
-            pbx,
-        )
-        if count == 0:
-            raise SystemExit("Could not verify/set the iOS bundle identifier.")
+    def restore_bundle_identifier(match: re.Match[str]) -> str:
+        current = match.group(1)
+        if current.endswith(".RunnerTests"):
+            return f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE}.RunnerTests;"
+        if current in ("com.example.app", "com.X-MOOD PLATFORM.platform.app", PACKAGE):
+            return f"PRODUCT_BUNDLE_IDENTIFIER = {PACKAGE};"
+        raise SystemExit(f"Unexpected iOS bundle identifier; refusing to overwrite: {current}")
+
+    pbx = re.sub(
+        r"PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);",
+        restore_bundle_identifier,
+        pbx,
+    )
     project.write_text(pbx, encoding="utf-8")
 
 
