@@ -3,7 +3,7 @@
 **Owner decision:** prepare both Android distribution artifacts from the same reviewed source commit: APK for direct distribution and Android App Bundle (AAB) for Google Play.
 
 **Current identity**
-- Application ID: `com.X-MOOD PLATFORM.platform.app`.
+- Application ID: `com.mawdda.platform.app`.
 - Flutter version in `pubspec.yaml`: currently `1.0.0+1` (version name `1.0.0`, Android version code `1`).
 - Existing owner-controlled keystore: `X-MOOD PLATFORM-identity-key.jks`.
 - Alias: `X-MOOD PLATFORM-identity`.
@@ -22,7 +22,7 @@ All APK mirrors must distribute the exact same approved APK bytes, not rebuild t
 
 ## 2. Signing workflow and custody
 
-**Additional production Firebase secret:** `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` — base64 encoding of the actual production Android `google-services.json` downloaded from Firebase Console for project `mawda-app-2026` and package `com.X-MOOD PLATFORM.platform.app`. The owner provisions it directly in GitHub Actions Secrets; do not paste it into chat or commit it.
+**Additional production Firebase secret:** `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` — base64 encoding of the actual production Android `google-services.json` downloaded from Firebase Console for project `mawda-app-2026` and package `com.mawdda.platform.app`. The owner provisions it directly in GitHub Actions Secrets; do not paste it into chat or commit it.
 
 
 The manual workflow is `.github/workflows/android-signed-release.yml`. It is restricted to the development branch and checks out the immutable `github.sha` captured by the dispatch event (not the moving branch head), so the CI-tested candidate SHA and artifact source SHA cannot silently diverge. It requires these GitHub Actions Secrets:
@@ -76,7 +76,7 @@ The Android release is **not ready for public launch** until all applicable item
 
 - [ ] Owner confirms encrypted backups of the original JKS and recovery information.
 - [ ] Owner provisions the four signing secrets and the production Android google-services JSON secret directly in GitHub Actions.
-- [ ] Production Android FirebaseOptions and injected google-services.json match project `mawda-app-2026`, project number `697303475139`, app ID and package `com.X-MOOD PLATFORM.platform.app`; every build command explicitly selects `x_mood_FIREBASE_ENV=production`.
+- [ ] Production Android FirebaseOptions and injected google-services.json match project `mawda-app-2026`, project number `697303475139`, app ID and package `com.mawdda.platform.app`; every build command explicitly selects `x_mood_FIREBASE_ENV=production`.
 - [ ] Manual signed-release workflow completes successfully on the exact candidate SHA.
 - [ ] Universal APK, ABI APKs and AAB all pass signature checks and use the expected X-MOOD PLATFORM certificate.
 - [ ] AAB signature is valid and its certificate matches the intended Play app-signing identity.
