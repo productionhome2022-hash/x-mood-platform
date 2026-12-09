@@ -13,6 +13,7 @@
 - Public APK distribution is restricted to a verified Release APK signed with the existing owner-controlled X-MOOD PLATFORM key and matching the recorded certificate fingerprint.
 - The official X-MOOD PLATFORM website is the canonical download source. Other websites may link to the canonical official download page. They must not host, rebuild, re-sign or mirror APK binaries unless separately approved and allow-listed by Super Owner.
 - The current download widget accepts only an HTTPS APK URL on an exact hostname supplied through `x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS`. The URL is supplied through `x_mood_ANDROID_DOWNLOAD_URL`. Neither value is guessed or hardcoded in this change set. Until a verified signed artifact and approved official hostname are supplied, the public APK button remains disabled.
+- The official endpoint must serve the verified APK directly over HTTPS; it must not redirect the user to an unapproved external host. Third-party sites may link to the official download page only.
 - The existing signed-release workflow is manual and creates review artifacts only. It does not publish to the website, Firebase Hosting, a mirror or Google Play.
 - Google Play submission and Play App Signing remain deferred until after the experimental launch and a separate Super Owner decision.
 
@@ -72,6 +73,7 @@ Not established by repository-only checks:
 - Real browser install acceptance on current Android Chrome, iOS Safari, desktop Safari, Chrome or Edge.
 - The official public website hostname, DNS, TLS, Hosting state or live APK endpoint.
 - App Links/Universal Links association with a verified official domain.
+- Live redirect-chain behavior of the eventual official APK endpoint; the release acceptance gate must verify that the endpoint serves the artifact directly on the allow-listed host.
 
 ## 5. Completed CI evidence — 9 December 2026
 
