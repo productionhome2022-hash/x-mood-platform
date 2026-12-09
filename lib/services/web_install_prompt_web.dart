@@ -1,21 +1,24 @@
-import 'dart:html' as html;
-import 'dart:js_util' as js_util;
+import 'dart:js_interop';
+
+@JS('window.XMoodInstall')
+external JSObject? get _installApiObject;
+
+@JS()
+extension type _InstallApi(JSObject _) implements JSObject {
+  external JSPromise<JSString> requestInstall();
+  external void openPwa();
+}
 
 Future<String> requestInstall() async {
-  final api = js_util.getProperty<Object?>(html.window, 'XMoodInstall');
-  if (api == null) {
-    return 'Installation controls are not ready. Use your browser menu to install the app.';
-  }
-  final result = js_util.callMethod<Object?>(api, 'requestInstall', const []);
-  if (result == null) return 'Use your browser menu to install the app.';
-  return await js_util.promiseToFuture<String>(result);
+  final apiObject = _installApiObject;
+  if (apiObject == null) return 'desktop-menu';
+  final result = await _InstallApi(apiObject).requestInstall().toDart;
+  return result.toDart;
 }
 
 Future<void> openPwa() async {
-  final api = js_util.getProperty<Object?>(html.window, 'XMoodInstall');
-  if (api != null) {
-    js_util.callMethod<void>(api, 'openPwa', const []);
-    return;
+  final apiObject = _installApiObject;
+  if (apiObject != null) {
+    _InstallApi(apiObject).openPwa();
   }
-  html.window.location.assign('${html.window.location.origin}/');
 }
