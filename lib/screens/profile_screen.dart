@@ -631,7 +631,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تم حفظ تعديلات الملف الشخصي بنجاح.', en: 'Profile changes saved successfully.', es: 'Los cambios del perfil se guardaron correctamente.', fr: 'Les modifications du profil ont été enregistrées.'))),
       );
-    } on FirebaseFunctionsException catch (error) {
+    } on FirebaseFunctionsException catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_profileText(ar: 'تعذر حفظ تعديلات الملف الشخصي.', en: 'Could not save profile changes.', es: 'No se pudieron guardar los cambios del perfil.', fr: 'Impossible d’enregistrer les modifications du profil.'))),
@@ -817,7 +817,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       if (packages.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('لا توجد باقات BetaCoins متاحة حالياً.')),
+          SnackBar(content: Text(_profileText(ar: 'لا توجد باقات BetaCoins متاحة حالياً.', en: 'No BetaCoins packages are currently available.', es: 'No hay paquetes de BetaCoins disponibles en este momento.', fr: 'Aucun pack BetaCoins n’est disponible pour le moment.'))),
         );
         return;
       }
@@ -831,7 +831,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Text('اختر باقة لإهدائها إلى هذا العضو',
+                  child: Text(_profileText(ar: 'اختر باقة لإهدائها إلى هذا العضو', en: 'Gift a BetaCoins package', es: 'Regalar un paquete de BetaCoins', fr: 'Offrir un pack de BetaCoins'),
                     style: Theme.of(sheetContext).textTheme.titleLarge),
                 ),
                 ...packages.map((item) => ListTile(
@@ -853,17 +853,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('تأكيد طلب إهداء الباقة'),
+          title: Text(_profileText(ar: 'تأكيد طلب إهداء الباقة', en: 'Confirm package gift request', es: 'Confirmar solicitud de regalo del paquete', fr: 'Confirmer la demande de cadeau du pack')),
           content: Text(
-            'سيتم تسجيل طلب شراء باقة ${selected['name']} بقيمة '
-            '${((selected['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} '
-            '${selected['currency'] ?? 'EUR'}، وستصل BetaCoins إلى صاحب هذا الملف فقط بعد تحقق المالك من الدفع واعتماد الطلب.',
+            _profileText(ar: 'سيتم تسجيل طلب شراء باقة ${selected['name']} بقيمة ${((selected['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} ${selected['currency'] ?? 'EUR'}، وستصل BetaCoins إلى صاحب هذا الملف فقط بعد تحقق المالك من الدفع واعتماد الطلب.', en: 'This will create a package purchase request for ${selected['name']} at ${((selected['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} ${selected['currency'] ?? 'EUR'}. BetaCoins will reach this profile owner only after the Super Owner verifies payment and approves the request.', es: 'Se creará una solicitud de compra del paquete ${selected['name']} por ${((selected['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} ${selected['currency'] ?? 'EUR'}. Los BetaCoins llegarán al titular del perfil solo después de que Super Owner verifique el pago y apruebe la solicitud.', fr: 'Une demande d’achat du pack ${selected['name']} de ${((selected['priceMinor'] as num).toDouble() / 100).toStringAsFixed(2)} ${selected['currency'] ?? 'EUR'} sera créée. Les BetaCoins ne seront crédités au titulaire du profil qu’après vérification du paiement et approbation par le Super Owner.'),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء')),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler'))),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('متابعة طلب الهدية')),
+              child: Text(_profileText(ar: 'متابعة طلب الهدية', en: 'Continue gift request', es: 'Continuar solicitud de regalo', fr: 'Continuer la demande de cadeau'))),
           ],
         ),
       );
@@ -877,19 +875,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(
-          'تم تسجيل طلب إهداء الباقة. ستصل BetaCoins إلى المستلم بعد تحقق المالك من الدفع واعتماد الطلب.',
-        )),
+        SnackBar(content: Text(_profileText(ar: 'تم تسجيل طلب إهداء الباقة. ستصل BetaCoins إلى المستلم بعد تحقق المالك من الدفع واعتماد الطلب.', en: 'The package gift request was recorded. No BetaCoins were issued; they will be credited only after payment verification and approval.', es: 'Se registró la solicitud de regalo del paquete. No se emitieron BetaCoins; se acreditarán solo tras verificar el pago y aprobarlo.', fr: 'La demande de cadeau du pack a été enregistrée. Aucun BetaCoins n’a été émis ; ils seront crédités uniquement après vérification et approbation du paiement.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تسجيل طلب إهداء الباقة.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تسجيل طلب إهداء الباقة.', en: 'Could not record the package gift request.', es: 'No se pudo registrar la solicitud de regalo del paquete.', fr: 'Impossible d’enregistrer la demande de cadeau du pack.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تسجيل طلب الهدية. لم يتم إصدار أي BetaCoins.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تسجيل طلب الهدية. لم يتم إصدار أي BetaCoins.', en: 'Could not record the gift request. No BetaCoins were issued.', es: 'No se pudo registrar la solicitud de regalo. No se emitieron BetaCoins.', fr: 'Impossible d’enregistrer la demande de cadeau. Aucun BetaCoins n’a été émis.'))),
       );
     } finally {
       if (mounted) setState(() => _isTransferringCoins = false);
@@ -917,7 +913,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       if (items.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('لا توجد حالياً ميزات جاهزة للإهداء من المتجر.')),
+          SnackBar(content: Text(_profileText(ar: 'لا توجد حالياً ميزات جاهزة للإهداء من المتجر.', en: 'No store features are currently ready to be gifted.', es: 'No hay funciones de la tienda disponibles para regalar en este momento.', fr: 'Aucune fonctionnalité de la boutique n’est actuellement disponible en cadeau.'))),
         );
         return;
       }
@@ -932,7 +928,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'اختر ميزة لإهدائها',
+                    _profileText(ar: 'اختر ميزة لإهدائها', en: 'Choose a feature to gift', es: 'Elegir una función para regalar', fr: 'Choisir une fonctionnalité à offrir'),
                     style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
                 ),
@@ -942,7 +938,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final item = items[index];
-                      final name = item['name'] as String? ?? 'ميزة من متجر X-Mood-Platform';
+                      final name = item['name'] as String? ?? _profileText(ar: 'ميزة من متجر X-MOOD PLATFORM', en: 'X-MOOD PLATFORM store feature', es: 'Función de la tienda X-MOOD PLATFORM', fr: 'Fonctionnalité de la boutique X-MOOD PLATFORM');
                       final price = (item['priceCoins'] as num).toInt();
                       final duration = (item['durationDays'] as num?)?.toInt();
                       return ListTile(
@@ -950,7 +946,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         title: Text(name),
                         subtitle: Text(
                           '$price BetaCoins'
-                          '${duration == null ? ' • ميزة دائمة' : ' • $duration يوماً'}',
+                          '${duration == null ? ' • ${_profileText(ar: 'ميزة دائمة', en: 'Permanent feature', es: 'Función permanente', fr: 'Fonctionnalité permanente')}' : ' • $duration ${_profileText(ar: 'يوماً', en: 'days', es: 'días', fr: 'jours')}'}',
                         ),
                         trailing: const Icon(Icons.chevron_left),
                         onTap: () => Navigator.pop(sheetContext, item),
@@ -965,27 +961,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       if (selected == null || !mounted) return;
       final itemId = selected['itemId'] as String;
-      final name = selected['name'] as String? ?? 'ميزة من متجر X-Mood-Platform';
+      final name = selected['name'] as String? ?? _profileText(ar: 'ميزة من متجر X-MOOD PLATFORM', en: 'X-MOOD PLATFORM store feature', es: 'Función de la tienda X-MOOD PLATFORM', fr: 'Fonctionnalité de la boutique X-MOOD PLATFORM');
       final price = (selected['priceCoins'] as num).toInt();
       final duration = (selected['durationDays'] as num?)?.toInt();
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('تأكيد إهداء الميزة'),
+          title: Text(_profileText(ar: 'تأكيد إهداء الميزة', en: 'Confirm feature gift', es: 'Confirmar regalo de función', fr: 'Confirmer le cadeau de fonctionnalité')),
           content: Text(
-            'ستُهدي "$name" إلى $recipientName مقابل $price BetaCoins. '
-            '${duration == null ? 'هذه ميزة دائمة.' : 'مدة الاستحقاق $duration يوماً.'} '
-            'سيتم التحقق من أهلية المستلم وخصم المبلغ ومنح الميزة خادمياً.',
+            _profileText(ar: 'ستُهدي "$name" إلى $recipientName مقابل $price BetaCoins. ${duration == null ? 'هذه ميزة دائمة.' : 'مدة الاستحقاق $duration يوماً.'} سيتم التحقق من أهلية المستلم وخصم المبلغ ومنح الميزة خادمياً.', en: 'You are gifting "$name" to $recipientName for $price BetaCoins. ${duration == null ? 'Permanent feature.' : 'Entitlement duration: $duration days.'} Recipient eligibility, deduction and feature granting will be verified and processed server-side.', es: 'Regalas "$name" a $recipientName por $price BetaCoins. ${duration == null ? 'Función permanente.' : 'Duración del beneficio: $duration días.'} La elegibilidad del destinatario, el descuento y la concesión se verificarán y procesarán en el servidor.', fr: 'Vous offrez « $name » à $recipientName pour $price BetaCoins. ${duration == null ? 'Fonctionnalité permanente.' : 'Durée de l’avantage : $duration jours.'} L’éligibilité du destinataire, le débit et l’attribution seront vérifiés et traités côté serveur.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(dialogContext, true),
               icon: const Icon(Icons.card_giftcard_outlined),
-              label: const Text('تأكيد الإهداء'),
+              label: Text(_profileText(ar: 'تأكيد الإهداء', en: 'Confirm gift', es: 'Confirmar regalo', fr: 'Confirmer le cadeau')),
             ),
           ],
         ),
@@ -1008,17 +1002,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم إهداء "$name" إلى صاحب هذا الملف بنجاح.')),
+        SnackBar(content: Text(_profileText(ar: 'تم إهداء "$name" إلى صاحب هذا الملف بنجاح.', en: '"$name" was successfully gifted to this profile owner.', es: '"$name" se regaló correctamente al titular de este perfil.', fr: '« $name » a bien été offert au titulaire de ce profil.'))),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إتمام إهداء الميزة.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إتمام إهداء الميزة.', en: 'Could not complete the feature gift.', es: 'No se pudo completar el regalo de la función.', fr: 'Impossible de terminer le cadeau de la fonctionnalité.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تأكيد الإهداء. لم نعرض نجاحاً غير مؤكد.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر تأكيد الإهداء. لم نعرض نجاحاً غير مؤكد.', en: 'Could not confirm the gift. No unverified success was displayed.', es: 'No se pudo confirmar el regalo. No se mostró un éxito sin verificar.', fr: 'Impossible de confirmer le cadeau. Aucun succès non vérifié n’a été affiché.'))),
       );
     } finally {
       if (mounted) setState(() => _isGiftingStoreItem = false);
@@ -1033,28 +1027,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('مراجعة التحويل والعمولة'),
+          title: Text(_profileText(ar: 'مراجعة التحويل والعمولة', en: 'Review transfer and commission', es: 'Revisar transferencia y comisión', fr: 'Vérifier le transfert et la commission')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _summaryRow('المبلغ الذي سيُخصم منك', '${quote.grossAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à débiter'), '${quote.grossAmount} بيتا بيتا كوينز'),
               _summaryRow(
-                'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)',
+                _profileText(ar: 'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)', en: 'Platform commission (${quote.commissionPercent.toStringAsFixed(2)}%)', es: 'Comisión de la plataforma (${quote.commissionPercent.toStringAsFixed(2)}%)', fr: 'Commission de la plateforme (${quote.commissionPercent.toStringAsFixed(2)}%)'),
                 '${quote.commissionAmount} بيتا بيتا كوينز',
               ),
               const Divider(),
-              _summaryRow('الصافي الذي سيصل للعضو', '${quote.netAmount} بيتا بيتا كوينز'),
+              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que le membre recevra'), '${quote.netAmount} بيتا بيتا كوينز'),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
+              child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('تأكيد التحويل'),
+              child: Text(_profileText(ar: 'تأكيد التحويل', en: 'Confirm transfer', es: 'Confirmar transferencia', fr: 'Confirmer le transfert')),
             ),
           ],
         ),
@@ -1078,19 +1072,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'تم التحويل: وصل ${receipt.netAmount} بيتا بيتا كوينز، وعمولة المنصة ${receipt.commissionAmount} بيتا بيتا كوينز. رقم العملية: ${receipt.transferId}',
+            _profileText(ar: 'تم التحويل: وصل ${receipt.netAmount} بيتاكوينز، وعمولة المنصة ${receipt.commissionAmount} بيتاكوينز. رقم العملية: ${receipt.transferId}', en: 'Transfer complete: ${receipt.netAmount} BetaCoins received by the member; platform commission ${receipt.commissionAmount} BetaCoins. Transaction ID: ${receipt.transferId}', es: 'Transferencia completada: el miembro recibió ${receipt.netAmount} BetaCoins; comisión de la plataforma ${receipt.commissionAmount} BetaCoins. ID de transacción: ${receipt.transferId}', fr: 'Transfert terminé : le membre a reçu ${receipt.netAmount} BetaCoins ; commission de la plateforme ${receipt.commissionAmount} BetaCoins. Identifiant de transaction : ${receipt.transferId}'),
           ),
         ),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إتمام التحويل. حاول مرة أخرى.')),
+        SnackBar(content: Text(_profileText(ar: 'تعذر إتمام التحويل. حاول مرة أخرى.', en: 'Could not complete the transfer. Try again.', es: 'No se pudo completar la transferencia. Inténtalo de nuevo.', fr: 'Impossible de terminer le transfert. Réessayez.'))),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حدث خطأ أثناء التحويل. لم نعرض نجاحاً غير مؤكد.')),
+        SnackBar(content: Text(_profileText(ar: 'حدث خطأ أثناء التحويل. لم نعرض نجاحاً غير مؤكد.', en: 'An error occurred during the transfer. No unverified success was displayed.', es: 'Se produjo un error durante la transferencia. No se mostró un éxito sin verificar.', fr: 'Une erreur est survenue pendant le transfert. Aucun succès non vérifié n’a été affiché.'))),
       );
     } finally {
       if (mounted) setState(() => _isTransferringCoins = false);
@@ -1113,8 +1107,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تسجيل الخروج'),
-        content: const Text('هل تريد إنهاء جلسة الدخول والخروج من X-Mood-Platform؟'),
+        title: Text(_profileText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
+        content: Text(_profileText(ar: 'هل تريد إنهاء جلسة الدخول والخروج من X-MOOD PLATFORM؟', en: 'Do you want to sign out of X-MOOD PLATFORM?', es: '¿Quieres cerrar sesión en X-MOOD PLATFORM?', fr: 'Voulez-vous vous déconnecter de X-MOOD PLATFORM ?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -1123,7 +1117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             icon: const Icon(Icons.logout),
-            label: const Text('تسجيل الخروج'),
+            label: Text(_profileText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
           ),
         ],
       ),
@@ -1145,7 +1139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isMyProfile = widget.currentUserId == widget.profileUserId;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الملف الشخصي | X-Mood-Platform'),
+        title: Text(_profileText(ar: 'الملف الشخصي | X-MOOD PLATFORM', en: 'Profile | X-MOOD PLATFORM', es: 'Perfil | X-MOOD PLATFORM', fr: 'Profil | X-MOOD PLATFORM')),
         backgroundColor: Colors.black87,
         actions: [
           if (isMyProfile)
@@ -1187,7 +1181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           final data = snapshot.data!;
-          final name = (data['displayName'] as String?) ?? 'X-Mood-Platform Member';
+          final name = (data['displayName'] as String?) ?? _profileText(ar: 'عضو X-MOOD PLATFORM', en: 'X-MOOD PLATFORM member', es: 'Miembro de X-MOOD PLATFORM', fr: 'Membre de X-MOOD PLATFORM');
           final vipActive = data['vipActive'] == true;
           final activeTitle = (data['activeTitle'] as String?)?.trim() ?? '';
           final activeFeatures = (data['activeFeatures'] as List<dynamic>? ?? const [])
