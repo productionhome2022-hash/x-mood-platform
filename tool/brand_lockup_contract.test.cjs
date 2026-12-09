@@ -407,3 +407,23 @@ test('profile verification reward labels match the constitutional renewal cycles
   }
   assert.ok(!profile.includes('كل 90 يوماً'), 'stale 90-day email renewal label must not return');
 });
+
+
+test('profile member actions and BetaCoins presentation are localized without raw Arabic fallbacks', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Gift from BetaCoins balance', 'Continue', 'BetaCoins package',
+    'Balance:', 'Social links', 'Edit visitor greeting', 'Choose pinned section',
+    'Edit profile', 'Photo gallery', 'Show link to members', 'Hide link from members',
+    'Adding new social links requires active biometric verification.',
+    'Hides your profile from discovery results while the entitlement is active.',
+    'Your profile is private and hidden from other members.',
+    'Biometric verification',
+  ]) {
+    assert.ok(profile.includes(copy), `profile action localization missing: ${copy}`);
+  }
+  assert.ok(!profile.includes('بيتا بيتا كوينز'), 'duplicate BetaCoins currency label must not return');
+  const rawArabicUiLines = profile.split(/\\r?\\n/).filter((line) =>
+    /[ء-ي]/.test(line) && !/_profileText|ar:|\\/\\/|\\/\\*/.test(line));
+  assert.deepEqual(rawArabicUiLines, [], 'visible profile copy must use the four-locale helper');
+});
