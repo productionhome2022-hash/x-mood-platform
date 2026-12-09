@@ -52,3 +52,17 @@ Documentation of this decision does not prove implementation. Record separately:
 - any rendering limitations for the complete logo at small icon sizes.
 
 Do not claim completion or success without evidence. Keep work on `main` only and preserve historical records.
+
+
+## 5. Super Owner clarification — direct PWA installation and existing Android signing identity (9 December 2026)
+
+This clarification is binding and must be read with sections 1–4 above:
+
+- The already supplied and approved original Android signing key is the canonical signing identity. Its existence is not to be questioned and the owner must not be asked to provide it again. Use only the existing protected signing configuration/secrets; do not expose, regenerate, rotate, replace or copy key material into source or logs.
+- The Android APK option is intended to download the complete signed Android application from the official X-MOOD PLATFORM website. The final release artifact must be built and checked against the existing owner-approved signing certificate, package identity, integrity/checksum and update compatibility before its official download link is activated. Do not substitute an unsigned/debug APK.
+- Pressing the PWA option must attempt the browser-native PWA installation prompt immediately from that user gesture when the browser exposes a valid `beforeinstallprompt` event. If that prompt is unavailable, route directly to the official web application and give accurate browser-specific guidance where needed. PWA is not a downloadable APK file.
+- The separate “Install the platform on my device” button remains directly below the three options and invokes the same native browser prompt only after the user's explicit click. There must be no unsolicited automatic install banner/panel.
+- The iOS option displays a short “coming soon” notice. It then routes the user to PWA or browser-appropriate installation guidance; for iPhone/iPad Safari this is Share → Add to Home Screen. Do not offer a native iOS download until the native app exists and is approved for distribution.
+- The complete original logo with its accompanying wordmark/name is the source artwork for Android, iOS, PWA and all other application icons. Adapt canvas, scale, safe margins, background, format and resolution only. Do not use the standalone symbol as a substitute.
+
+This clarification does not authorize publication, production deployment, physical-device testing, Firebase live changes, or any other separately gated operation. If the approved official domain or a required protected release artifact is not available to the implementation, stop at the fail-closed state and report the exact missing evidence; do not invent a domain or ask for a replacement signing key.
