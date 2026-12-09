@@ -62,7 +62,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           return;
         }
         final title = message.notification?.title ?? _mainText(ar: 'إشعار جديد من X-MOOD PLATFORM', en: 'New notification from X-MOOD PLATFORM', es: 'Nueva notificación de X-MOOD PLATFORM', fr: 'Nouvelle notification de X-MOOD PLATFORM');
-        final body = message.notification?.body ?? 'لديك تحديث جديد.';
+        final body = message.notification?.body ?? _mainText(ar: 'لديك تحديث جديد.', en: 'You have a new update.', es: 'Tienes una nueva actualización.', fr: 'Vous avez une nouvelle mise à jour.');
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title — $body')));
       },
       onOpenedMessage: (message) {
@@ -117,7 +117,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر إنهاء جلسة الدخول. تحقق من الاتصال ثم أعد المحاولة.')),
+        SnackBar(content: Text(_mainText(ar: 'تعذر إنهاء جلسة الدخول. تحقق من الاتصال ثم أعد المحاولة.', en: 'Could not sign out. Check your connection and try again.', es: 'No se pudo cerrar la sesión. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de se déconnecter. Vérifiez votre connexion et réessayez.'))),
       );
     } finally {
       if (mounted) setState(() => _signingOut = false);
@@ -173,13 +173,13 @@ class _MainUserScreenState extends State<MainUserScreen> {
             if (snapshot.data != true || user == null) {
               return ListView(
                 padding: const EdgeInsets.all(20),
-                children: const [
-                  Text(
+                children: [
+                  const Text(
                     'X-MOOD PLATFORM',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 16),
-                  Text('أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.'),
+                  Text(_mainText(ar: 'أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
                 ],
               );
             }
@@ -207,17 +207,17 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.auto_awesome_motion_outlined),
-                  title: const Text('القصص'),
+                  title: Text(_mainText(ar: 'القصص', en: 'Stories', es: 'Historias', fr: 'Stories')),
                   onTap: () => _openDrawerPage(StoriesScreen(currentUserId: user.uid)),
                 ),
                 ListTile(
                   leading: const Icon(Icons.storefront_outlined),
-                  title: const Text('المتجر'),
+                  title: Text(_mainText(ar: 'المتجر', en: 'Shop', es: 'Tienda', fr: 'Boutique')),
                   onTap: () => _openDrawerPage(ShopScreen(userId: user.uid)),
                 ),
                 ListTile(
                   leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: const Text('المحفظة'),
+                  title: Text(_mainText(ar: 'المحفظة', en: 'Wallet', es: 'Cartera', fr: 'Portefeuille')),
                   onTap: () => _openDrawerPage(WalletScreen(userId: user.uid)),
                 ),
                 ListTile(
@@ -251,12 +251,12 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.stars_outlined),
-                  title: const Text('الإعلانات المميزة'),
+                  title: Text(_mainText(ar: 'الإعلانات المميزة', en: 'Featured ads', es: 'Anuncios destacados', fr: 'Publicités à la une')),
                   onTap: () => _openDrawerPage(const FeaturedAdsScreen()),
                 ),
                 ListTile(
                   leading: const Icon(Icons.notifications_outlined),
-                  title: const Text('الإشعارات'),
+                  title: Text(_mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications')),
                   onTap: () => _openDrawerPage(const NotificationCenterScreen()),
                 ),
                 ListTile(
@@ -350,21 +350,21 @@ class _MainUserScreenState extends State<MainUserScreen> {
         actions: [
           const ThemeSwitcherButton(compact: true),
           IconButton(
-            tooltip: 'الإشعارات',
+            tooltip: _mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const NotificationCenterScreen(),
             )),
             icon: const Icon(Icons.notifications_outlined),
           ),
           IconButton(
-            tooltip: 'مركز الأمان والخصوصية',
+            tooltip: _mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => const SafetyCenterScreen(),
             )),
             icon: const Icon(Icons.shield_outlined),
           ),
           IconButton(
-            tooltip: 'تسجيل الخروج',
+            tooltip: _mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
             onPressed: _signingOut ? null : _signOut,
             icon: _signingOut
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -384,7 +384,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
               ),
             ),
             icon: const Icon(Icons.stars_rounded),
-            label: const Text('إعلانات مميزة'),
+            label: Text(_mainText(ar: 'إعلانات مميزة', en: 'Featured ads', es: 'Anuncios destacados', fr: 'Publicités à la une')),
           );
         },
       ),
@@ -396,7 +396,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           }
           if (snapshot.hasError) {
             return _MessagePanel(
-              message: 'تعذر تحميل ملف العضوية. تحقق من الاتصال ثم أعد المحاولة.',
+              message: _mainText(ar: 'تعذر تحميل ملف العضوية. تحقق من الاتصال ثم أعد المحاولة.', en: 'Could not load your member profile. Check your connection and try again.', es: 'No se pudo cargar tu perfil de miembro. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de charger votre profil de membre. Vérifiez votre connexion et réessayez.'),
               actionLabel: _mainText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer'),
               onAction: _refreshProfile,
             );
@@ -503,20 +503,20 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
       final data = Map<String, dynamic>.from(result.data as Map);
       if (data['rewardGranted'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('اكتمل ملفك وأُضيفت مكافأة التحقق الأولي من البريد: 500 BetaCoins. يتجدد الاستحقاق بعد 90 يوماً من كل تحقق ناجح.')),
+          SnackBar(content: Text(_mainText(ar: 'اكتمل ملفك وأُضيفت مكافأة التحقق الأولي من البريد: 500 BetaCoins. يتجدد الاستحقاق بعد ثلاثة أشهر تقويمية من كل تحقق ناجح.', en: 'Your profile is complete and the first email-verification reward of 500 BetaCoins was added. Renewal is due every three calendar months after successful verification.', es: 'Tu perfil está completo y se añadieron los primeros 500 BetaCoins por verificar el correo. La renovación corresponde cada tres meses naturales tras una verificación correcta.', fr: 'Votre profil est complet et les 500 BetaCoins de la première vérification de l’e-mail ont été ajoutés. Le renouvellement est dû tous les trois mois calendaires après une vérification réussie.')))),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم العثور على عضويتك المكتملة.')),
+          SnackBar(content: Text(_mainText(ar: 'تم العثور على عضويتك المكتملة.', en: 'Your completed membership was found.', es: 'Se encontró tu membresía completada.', fr: 'Votre adhésion complète a été trouvée.')))),
         );
       }
       widget.onCompleted();
     } on FirebaseFunctionsException catch (e) {
       if (mounted) {
-        setState(() => _error = e.message ?? 'تعذر إكمال التسجيل. حاول مرة أخرى.');
+        setState(() => _error = e.message ?? _mainText(ar: 'تعذر إكمال التسجيل. حاول مرة أخرى.', en: 'Could not complete registration. Try again.', es: 'No se pudo completar el registro. Inténtalo de nuevo.', fr: 'Impossible de terminer l’inscription. Réessayez.'));
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر إكمال التسجيل. راجع البيانات وحاول مجدداً.');
+      if (mounted) setState(() => _error = _mainText(ar: 'تعذر إكمال التسجيل. راجع البيانات وحاول مجدداً.', en: 'Could not complete registration. Review your details and try again.', es: 'No se pudo completar el registro. Revisa tus datos e inténtalo de nuevo.', fr: 'Impossible de terminer l’inscription. Vérifiez vos informations et réessayez.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -554,57 +554,57 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
                 const Icon(Icons.favorite, size: 58, color: Color(0xFFE8A0B5)),
                 const SizedBox(height: 12),
-                const Text('أهلاً بك في X-MOOD PLATFORM', textAlign: TextAlign.center,
+                Text(_mainText(ar: 'أهلاً بك في X-MOOD PLATFORM', en: 'Welcome to X-MOOD PLATFORM', es: 'Te damos la bienvenida a X-MOOD PLATFORM', fr: 'Bienvenue sur X-MOOD PLATFORM'), textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Text(_mainText(ar: 'أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.', en: 'Complete your membership details to continue. Your username is unique and cannot be shared with another member.', es: 'Completa tus datos de membresía para continuar. Tu nombre de usuario es único y no se puede compartir con otro miembro.', fr: 'Complétez vos informations d’adhésion pour continuer. Votre nom d’utilisateur est unique et ne peut pas être partagé avec un autre membre.'),
                   textAlign: TextAlign.center),
                 const SizedBox(height: 20),
                 _field(_mainText(ar: 'الاسم الكامل', en: 'Full name', es: 'Nombre completo', fr: 'Nom complet'), _fullName),
-                _field('اسم المستخدم (إنجليزي وأرقام و _)', _username,
+                _field(_mainText(ar: 'اسم المستخدم (إنجليزي وأرقام و _)', en: 'Username (English letters, numbers and _)', es: 'Nombre de usuario (letras inglesas, números y _)', fr: 'Nom d’utilisateur (lettres anglaises, chiffres et _)'), _username,
                   validator: (value) {
                     final v = value?.trim() ?? '';
                     if (v.length < 3 || v.length > 20) return _mainText(ar: 'اسم المستخدم من 3 إلى 20 حرفاً', en: 'Username must be 3 to 20 characters', es: 'El nombre de usuario debe tener entre 3 y 20 caracteres', fr: 'Le nom d’utilisateur doit comporter de 3 à 20 caractères');
-                    if (!RegExp(r'^[A-Za-z0-9_]+$').hasMatch(v)) return 'استخدم الإنجليزية والأرقام والشرطة السفلية فقط';
+                    if (!RegExp(r'^[A-Za-z0-9_]+$').hasMatch(v)) return _mainText(ar: 'استخدم الإنجليزية والأرقام والشرطة السفلية فقط', en: 'Use English letters, numbers and underscores only', es: 'Usa solo letras inglesas, números y guiones bajos', fr: 'Utilisez uniquement des lettres anglaises, des chiffres et des traits de soulignement');
                     return null;
                   }),
-                _field('العمر', _age, keyboardType: TextInputType.number,
+                _field(_mainText(ar: 'العمر', en: 'Age', es: 'Edad', fr: 'Âge'), _age, keyboardType: TextInputType.number,
                   validator: (value) {
                     final age = int.tryParse(value ?? '');
                     if (age == null || age < 16 || age > 120) return _mainText(ar: 'يجب أن يكون العمر 16 عاماً على الأقل', en: 'Age must be at least 16', es: 'La edad debe ser de al menos 16 años', fr: 'L’âge doit être d’au moins 16 ans');
-                    if (age < 18 && _selectedGoals.contains('marriage')) return 'أزل هدف الزواج؛ فهو متاح من 18 عاماً.';
+                    if (age < 18 && _selectedGoals.contains('marriage')) return _mainText(ar: 'أزل هدف الزواج؛ فهو متاح من 18 عاماً.', en: 'Remove the marriage goal; it is available from age 18.', es: 'Quita el objetivo de matrimonio; está disponible a partir de los 18 años.', fr: 'Retirez l’objectif de mariage ; il est disponible à partir de 18 ans.');
                     return null;
                   }),
-                _field('المهنة', _profession),
-                _field('الدولة', _country),
-                _field('المحافظة / المنطقة', _region),
+                _field(_mainText(ar: 'المهنة', en: 'Profession', es: 'Profesión', fr: 'Profession'), _profession),
+                _field(_mainText(ar: 'الدولة', en: 'Country', es: 'País', fr: 'Pays'), _country),
+                _field(_mainText(ar: 'المحافظة / المنطقة', en: 'Region / area', es: 'Región / zona', fr: 'Région / zone'), _region),
                 DropdownButtonFormField<String>(
                   initialValue: _gender,
-                  decoration: const InputDecoration(labelText: 'الجنس', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem(value: 'male', child: Text('ذكر')),
-                    DropdownMenuItem(value: 'female', child: Text('أنثى')),
+                  decoration: InputDecoration(labelText: _mainText(ar: 'الجنس', en: 'Gender', es: 'Género', fr: 'Genre'), border: const OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'male', child: Text(_mainText(ar: 'ذكر', en: 'Male', es: 'Hombre', fr: 'Homme'))),
+                    DropdownMenuItem(value: 'female', child: Text(_mainText(ar: 'أنثى', en: 'Female', es: 'Mujer', fr: 'Femme'))),
                   ],
                   onChanged: (value) => setState(() => _gender = value),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _maritalStatus,
-                  decoration: const InputDecoration(labelText: 'الحالة الاجتماعية', border: OutlineInputBorder()),
-                  items: const [
-                    DropdownMenuItem(value: 'single', child: Text('أعزب / عزباء')),
-                    DropdownMenuItem(value: 'married', child: Text('متزوج / متزوجة')),
-                    DropdownMenuItem(value: 'divorced', child: Text('مطلق / مطلقة')),
-                    DropdownMenuItem(value: 'widowed', child: Text('أرمل / أرملة')),
+                  decoration: InputDecoration(labelText: _mainText(ar: 'الحالة الاجتماعية', en: 'Marital status', es: 'Estado civil', fr: 'État civil'), border: const OutlineInputBorder()),
+                  items: [
+                    DropdownMenuItem(value: 'single', child: Text(_mainText(ar: 'أعزب / عزباء', en: 'Single', es: 'Soltero/a', fr: 'Célibataire'))),
+                    DropdownMenuItem(value: 'married', child: Text(_mainText(ar: 'متزوج / متزوجة', en: 'Married', es: 'Casado/a', fr: 'Marié(e)'))),
+                    DropdownMenuItem(value: 'divorced', child: Text(_mainText(ar: 'مطلق / مطلقة', en: 'Divorced', es: 'Divorciado/a', fr: 'Divorcé(e)'))),
+                    DropdownMenuItem(value: 'widowed', child: Text(_mainText(ar: 'أرمل / أرملة', en: 'Widowed', es: 'Viudo/a', fr: 'Veuf / Veuve'))),
                   ],
                   onChanged: (value) => setState(() => _maritalStatus = value),
                 ),
                 const SizedBox(height: 12),
-                _field('نبذة عنك (حتى 500 حرف)', _bio, maxLines: 4,
-                  validator: (value) => (value?.length ?? 0) > 500 ? 'الحد الأقصى 500 حرف' : null),
-                _field('الاهتمامات (افصل بينها بفواصل)', _interests,
+                _field(_mainText(ar: 'نبذة عنك (حتى 500 حرف)', en: 'About you (up to 500 characters)', es: 'Sobre ti (hasta 500 caracteres)', fr: 'À propos de vous (500 caractères maximum)'), _bio, maxLines: 4,
+                  validator: (value) => (value?.length ?? 0) > 500 ? _mainText(ar: 'الحد الأقصى 500 حرف', en: 'Maximum 500 characters', es: 'Máximo 500 caracteres', fr: '500 caractères maximum') : null),
+                _field(_mainText(ar: 'الاهتمامات (افصل بينها بفواصل)', en: 'Interests (separate with commas)', es: 'Intereses (separados por comas)', fr: 'Centres d’intérêt (séparés par des virgules)'), _interests,
                   validator: (value) => _splitList(value ?? '').isEmpty
-                      ? 'اختر اهتماماً واحداً على الأقل.'
+                      ? _mainText(ar: 'اختر اهتماماً واحداً على الأقل.', en: 'Choose at least one interest.', es: 'Elige al menos un interés.', fr: 'Choisissez au moins un centre d’intérêt.')
                       : null),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -635,7 +635,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       onSelected: (selected) {
                         final age = int.tryParse(_age.text.trim()) ?? 0;
                         if (selected && age < 16) {
-                          setState(() => _error = 'التعارف العاطفي متاح للأعضاء بعمر 16 عاماً فأكثر.');
+                          setState(() => _error = _mainText(ar: 'التعارف العاطفي متاح للأعضاء بعمر 16 عاماً فأكثر.', en: 'Dating is available to members aged 16 and over.', es: 'Las citas están disponibles para miembros de 16 años o más.', fr: 'Les rencontres sont accessibles aux membres âgés de 16 ans et plus.'));
                           return;
                         }
                         setState(() {
@@ -650,7 +650,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       onSelected: (selected) {
                         final age = int.tryParse(_age.text.trim()) ?? 0;
                         if (selected && age < 18) {
-                          setState(() => _error = 'نية الزواج متاحة للأعضاء بعمر 18 عاماً فأكثر.');
+                          setState(() => _error = _mainText(ar: 'نية الزواج متاحة للأعضاء بعمر 18 عاماً فأكثر.', en: 'Marriage intention is available to members aged 18 and over.', es: 'La intención de matrimonio está disponible para miembros de 18 años o más.', fr: 'L’intention de mariage est accessible aux membres âgés de 18 ans et plus.'));
                           return;
                         }
                         setState(() {
@@ -662,7 +662,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Text('الصداقة والتواصل الاجتماعي والتعارف العاطفي متاحة من 16 عاماً، أما نية الزواج فمن 18 عاماً.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+                Text(_mainText(ar: 'الصداقة والتواصل الاجتماعي والتعارف العاطفي متاحة من 16 عاماً، أما نية الزواج فمن 18 عاماً.', en: 'Friendship, social connection and dating are available from age 16; marriage intention is available from age 18.', es: 'La amistad, la conexión social y las citas están disponibles desde los 16 años; la intención de matrimonio, desde los 18.', fr: 'L’amitié, les liens sociaux et les rencontres sont accessibles dès 16 ans ; l’intention de mariage, dès 18 ans.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
                 const SizedBox(height: 12),
                 if (_error != null) ...[
                   const SizedBox(height: 8),
@@ -674,10 +674,10 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   onPressed: _busy ? null : _submit,
                   child: _busy
                       ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('إكمال العضوية'),
+                      : Text(_mainText(ar: 'إكمال العضوية', en: 'Complete membership', es: 'Completar membresía', fr: 'Terminer l’adhésion')),
                 ),
                 const SizedBox(height: 8),
-                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every 90 days. Rewards are server-issued once per cycle.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins tras cada renovación correcta cada 90 días. Las recompensas se emiten en el servidor una vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les 90 jours. Les récompenses sont émises côté serveur une fois par cycle.'),
+                Text(_mainText(ar: 'تُمنح 500 BetaCoins فور نجاح التحقق الأول من البريد، ثم 500 BetaCoins عند كل تجديد ناجح بعد 90 يوماً. الصرف خادمي ولكل دورة مرة واحدة فقط.', en: '500 BetaCoins are granted after the first successful email verification, then 500 BetaCoins after each successful renewal every three calendar months. Rewards are server-issued once per cycle.', es: 'Se conceden 500 BetaCoins tras la primera verificación correcta del correo y otros 500 BetaCoins tras cada renovación correcta cada tres meses naturales. Las recompensas se emiten en el servidor una vez por ciclo.', fr: '500 BetaCoins sont accordés après la première vérification réussie de l’e-mail, puis 500 BetaCoins après chaque renouvellement réussi tous les trois mois calendaires. Les récompenses sont émises côté serveur une fois par cycle.'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
               ],
             ),
