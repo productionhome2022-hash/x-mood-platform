@@ -56,7 +56,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
     storageBucket: 'mawda-app-2026.firebasestorage.app',
-    iosBundleId: 'com.X-MOOD PLATFORM.platform.app',
+    iosBundleId: 'com.mawdda.platform.app',
   );
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
