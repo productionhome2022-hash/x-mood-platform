@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../services/app_language_service.dart';
 import '../services/push_notification_service.dart';
 import 'profile_screen.dart';
 import 'discovery_screen.dart';
@@ -28,6 +29,8 @@ import 'advertising_intake_screen.dart';
 import 'my_contracts_screen.dart';
 import '../widgets/platform_brand_lockup.dart';
 import '../widgets/theme_switcher_button.dart';
+
+String _mainText({required String ar, required String en, required String es, required String fr}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class MainUserScreen extends StatefulWidget {
   final String userId;
@@ -58,7 +61,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           _openIncomingCallTarget(message.data);
           return;
         }
-        final title = message.notification?.title ?? 'إشعار جديد من X-MOOD PLATFORM';
+        final title = message.notification?.title ?? _mainText(ar: 'إشعار جديد من X-MOOD PLATFORM', en: 'New notification from X-MOOD PLATFORM', es: 'Nueva notificación de X-MOOD PLATFORM', fr: 'Nouvelle notification de X-MOOD PLATFORM');
         final body = message.notification?.body ?? 'لديك تحديث جديد.';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title — $body')));
       },
@@ -84,7 +87,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => DirectChatScreen(
           chatId: targetId,
-          peerName: 'مكالمة واردة',
+          peerName: _mainText(ar: 'مكالمة واردة', en: 'Incoming call', es: 'Llamada entrante', fr: 'Appel entrant'),
           currentUserId: widget.userId,
         ),
       ));
@@ -196,7 +199,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text('ملفي الشخصي'),
+                  title: Text(_mainText(ar: 'ملفي الشخصي', en: 'My profile', es: 'Mi perfil', fr: 'Mon profil')),
                   onTap: () => _openDrawerPage(ProfileScreen(
                     profileUserId: user.uid,
                     currentUserId: user.uid,
@@ -219,7 +222,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.card_giftcard_outlined),
-                  title: const Text('مركز المكافآت'),
+                  title: Text(_mainText(ar: 'مركز المكافآت', en: 'Rewards center', es: 'Centro de recompensas', fr: 'Centre des récompenses')),
                   onTap: () => _openDrawerPage(const RewardCenterScreen()),
                 ),
                 ListTile(
@@ -230,7 +233,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ListTile(
                   leading: const Icon(Icons.campaign_outlined),
                   title: const Text('Ads'),
-                  subtitle: const Text('طلب إعلان مباشر'),
+                  subtitle: Text(_mainText(ar: 'طلب إعلان مباشر', en: 'Direct advertising request', es: 'Solicitud de publicidad directa', fr: 'Demande de publicité directe')),
                   onTap: () => _openDrawerPage(
                     const AdvertisingIntakeScreen(kind: 'direct_advertiser'),
                   ),
@@ -238,7 +241,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ListTile(
                   leading: const Icon(Icons.description_outlined),
                   title: const Text('Contracts'),
-                  subtitle: const Text('عقودي واتفاقياتي'),
+                  subtitle: Text(_mainText(ar: 'عقودي واتفاقياتي', en: 'My contracts and agreements', es: 'Mis contratos y acuerdos', fr: 'Mes contrats et accords')),
                   onTap: () => _openDrawerPage(const MyContractsScreen()),
                 ),
                 ListTile(
@@ -258,7 +261,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.shield_outlined),
-                  title: const Text('مركز الأمان والخصوصية'),
+                  title: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité')),
                   onTap: () => _openDrawerPage(const SafetyCenterScreen()),
                 ),
                 FutureBuilder<IdTokenResult>(
@@ -269,7 +272,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                     }
                     return ListTile(
                       leading: const Icon(Icons.admin_panel_settings_outlined),
-                      title: const Text('لوحة Super Owner'),
+                      title: Text(_mainText(ar: 'لوحة Super Owner', en: 'Super Owner dashboard', es: 'Panel de Super Owner', fr: 'Tableau de bord Super Owner')),
                       onTap: () => _openDrawerPage(const SuperAdminScreen()),
                     );
                   },
@@ -319,18 +322,18 @@ class _MainUserScreenState extends State<MainUserScreen> {
               if (!profileComplete && index != 0) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('أكمل ملف العضوية أولاً لفتح هذا القسم.'),
+                    content: Text(_mainText(ar: 'أكمل ملف العضوية أولاً لفتح هذا القسم.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
                   ),
                 );
                 return;
               }
               _navigateToTab(index);
             },
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'الرئيسية'),
-              NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
-              NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'المحادثات'),
-              NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'الغرف'),
+            destinations: [
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: _mainText(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil')),
+              NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: _mainText(ar: 'اكتشف', en: 'Discover', es: 'Descubrir', fr: 'Découvrir')),
+              NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: _mainText(ar: 'المحادثات', en: 'Chats', es: 'Chats', fr: 'Discussions')),
+              NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: _mainText(ar: 'الغرف', en: 'Rooms', es: 'Salas', fr: 'Salons')),
             ],
           );
         },
@@ -338,7 +341,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       appBar: AppBar(
         leading: Builder(
           builder: (context) => IconButton(
-            tooltip: 'القائمة الجانبية',
+            tooltip: _mainText(ar: 'القائمة الجانبية', en: 'Navigation menu', es: 'Menú de navegación', fr: 'Menu de navigation'),
             icon: const Icon(Icons.menu),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
@@ -374,7 +377,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
         builder: (context, snapshot) {
           if (snapshot.data != true) return const SizedBox.shrink();
           return FloatingActionButton.extended(
-            tooltip: 'الإعلانات التجارية المميزة',
+            tooltip: _mainText(ar: 'الإعلانات التجارية المميزة', en: 'Featured commercial ads', es: 'Anuncios comerciales destacados', fr: 'Publicités commerciales à la une'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const FeaturedAdsScreen(),
@@ -394,7 +397,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           if (snapshot.hasError) {
             return _MessagePanel(
               message: 'تعذر تحميل ملف العضوية. تحقق من الاتصال ثم أعد المحاولة.',
-              actionLabel: 'إعادة المحاولة',
+              actionLabel: _mainText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer'),
               onAction: _refreshProfile,
             );
           }
@@ -446,8 +449,8 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
   }
 
   String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'هذا الحقل مطلوب';
-    if (value.trim().length < 2) return 'أدخل حرفين على الأقل';
+    if (value == null || value.trim().isEmpty) return _mainText(ar: 'هذا الحقل مطلوب', en: 'This field is required', es: 'Este campo es obligatorio', fr: 'Ce champ est obligatoire');
+    if (value.trim().length < 2) return _mainText(ar: 'أدخل حرفين على الأقل', en: 'Enter at least two characters', es: 'Introduce al menos dos caracteres', fr: 'Saisissez au moins deux caractères');
     return null;
   }
 
@@ -461,20 +464,20 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_gender == null || _maritalStatus == null) {
-      setState(() => _error = 'يرجى اختيار الجنس والحالة الاجتماعية.');
+      setState(() => _error = _mainText(ar: 'يرجى اختيار الجنس والحالة الاجتماعية.', en: 'Select your gender and marital status.', es: 'Selecciona tu género y estado civil.', fr: 'Sélectionnez votre genre et votre état civil.'));
       return;
     }
     if (_splitList(_interests.text).isEmpty) {
-      setState(() => _error = 'اختر اهتماماً واحداً على الأقل.');
+      setState(() => _error = _mainText(ar: 'اختر اهتماماً واحداً على الأقل.', en: 'Choose at least one interest.', es: 'Elige al menos un interés.', fr: 'Choisissez au moins un centre d’intérêt.'));
       return;
     }
     if (_selectedGoals.isEmpty) {
-      setState(() => _error = 'اختر هدفاً واحداً على الأقل.');
+      setState(() => _error = _mainText(ar: 'اختر هدفاً واحداً على الأقل.', en: 'Choose at least one membership goal.', es: 'Elige al menos un objetivo de membresía.', fr: 'Choisissez au moins un objectif d’adhésion.'));
       return;
     }
     final age = int.tryParse(_age.text.trim()) ?? 0;
     if (age < 18 && _selectedGoals.contains('marriage')) {
-      setState(() => _error = 'أزل هدف الزواج؛ فهو متاح للأعضاء بعمر 18 عاماً فأكثر.');
+      setState(() => _error = _mainText(ar: 'أزل هدف الزواج؛ فهو متاح للأعضاء بعمر 18 عاماً فأكثر.', en: 'Remove the marriage goal; it is available to members aged 18 and over.', es: 'Quita el objetivo de matrimonio; está disponible para miembros de 18 años o más.', fr: 'Retirez l’objectif de mariage ; il est réservé aux membres âgés de 18 ans et plus.'));
       return;
     }
     setState(() {
@@ -561,14 +564,14 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                 _field('اسم المستخدم (إنجليزي وأرقام و _)', _username,
                   validator: (value) {
                     final v = value?.trim() ?? '';
-                    if (v.length < 3 || v.length > 20) return 'اسم المستخدم من 3 إلى 20 حرفاً';
+                    if (v.length < 3 || v.length > 20) return _mainText(ar: 'اسم المستخدم من 3 إلى 20 حرفاً', en: 'Username must be 3 to 20 characters', es: 'El nombre de usuario debe tener entre 3 y 20 caracteres', fr: 'Le nom d’utilisateur doit comporter de 3 à 20 caractères');
                     if (!RegExp(r'^[A-Za-z0-9_]+$').hasMatch(v)) return 'استخدم الإنجليزية والأرقام والشرطة السفلية فقط';
                     return null;
                   }),
                 _field('العمر', _age, keyboardType: TextInputType.number,
                   validator: (value) {
                     final age = int.tryParse(value ?? '');
-                    if (age == null || age < 16 || age > 120) return 'يجب أن يكون العمر 16 عاماً على الأقل';
+                    if (age == null || age < 16 || age > 120) return _mainText(ar: 'يجب أن يكون العمر 16 عاماً على الأقل', en: 'Age must be at least 16', es: 'La edad debe ser de al menos 16 años', fr: 'L’âge doit être d’au moins 16 ans');
                     if (age < 18 && _selectedGoals.contains('marriage')) return 'أزل هدف الزواج؛ فهو متاح من 18 عاماً.';
                     return null;
                   }),
@@ -613,21 +616,21 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                   runSpacing: 4,
                   children: [
                     FilterChip(
-                      label: const Text('الصداقة'),
+                      label: Text(_mainText(ar: 'الصداقة', en: 'Friendship', es: 'Amistad', fr: 'Amitié')),
                       selected: _selectedGoals.contains('friendship'),
                       onSelected: (selected) => setState(() {
                         selected ? _selectedGoals.add('friendship') : _selectedGoals.remove('friendship');
                       }),
                     ),
                     FilterChip(
-                      label: const Text('التواصل الاجتماعي'),
+                      label: Text(_mainText(ar: 'التواصل الاجتماعي', en: 'Social connection', es: 'Conexión social', fr: 'Lien social')),
                       selected: _selectedGoals.contains('social_connection'),
                       onSelected: (selected) => setState(() {
                         selected ? _selectedGoals.add('social_connection') : _selectedGoals.remove('social_connection');
                       }),
                     ),
                     FilterChip(
-                      label: const Text('التعارف العاطفي (16 عاماً فأكثر)'),
+                      label: Text(_mainText(ar: 'التعارف العاطفي (16 عاماً فأكثر)', en: 'Dating (16+)', es: 'Citas (16+)', fr: 'Rencontres (16+)')),
                       selected: _selectedGoals.contains('romantic_dating'),
                       onSelected: (selected) {
                         final age = int.tryParse(_age.text.trim()) ?? 0;
@@ -642,7 +645,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                       },
                     ),
                     FilterChip(
-                      label: const Text('نية الزواج (18 عاماً فأكثر)'),
+                      label: Text(_mainText(ar: 'نية الزواج (18 عاماً فأكثر)', en: 'Marriage intention (18+)', es: 'Intención de matrimonio (18+)', fr: 'Intention de mariage (18+)')),
                       selected: _selectedGoals.contains('marriage'),
                       onSelected: (selected) {
                         final age = int.tryParse(_age.text.trim()) ?? 0;
@@ -703,7 +706,7 @@ class _CompletedProfilePanel extends StatelessWidget {
             children: [
               const Icon(Icons.favorite, size: 72, color: Color(0xFFE8A0B5)),
               const SizedBox(height: 16),
-              const Text('اكتملت عضويتك في X-MOOD PLATFORM',
+              Text(_mainText(ar: 'اكتملت عضويتك في X-MOOD PLATFORM', en: 'Your X-MOOD PLATFORM membership is complete', es: 'Tu membresía de X-MOOD PLATFORM está completa', fr: 'Votre adhésion à X-MOOD PLATFORM est terminée'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
@@ -747,7 +750,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.explore_outlined),
-                      label: const Text('اكتشف الأعضاء'),
+                      label: Text(_mainText(ar: 'اكتشف الأعضاء', en: 'Discover members', es: 'Descubrir miembros', fr: 'Découvrir les membres')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => DiscoveryScreen(currentUserId: user.uid),
@@ -761,7 +764,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                           Expanded(
                             child: OutlinedButton.icon(
                               icon: const Icon(Icons.campaign_outlined),
-                              label: const Text('مشاهدة الإعلانات'),
+                              label: Text(_mainText(ar: 'مشاهدة الإعلانات', en: 'Watch ads', es: 'Ver anuncios', fr: 'Regarder les publicités')),
                               onPressed: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
                                   builder: (_) => const AdViewingScreen(),
@@ -802,7 +805,7 @@ class _CompletedProfilePanel extends StatelessWidget {
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.meeting_room_outlined),
-                      label: const Text('الغرف والمجتمعات'),
+                      label: Text(_mainText(ar: 'الغرف والمجتمعات', en: 'Rooms and communities', es: 'Salas y comunidades', fr: 'Salons et communautés')),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => RoomsScreen(userId: userId),
