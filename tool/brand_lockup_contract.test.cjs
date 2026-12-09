@@ -423,7 +423,8 @@ test('profile member actions and BetaCoins presentation are localized without ra
     assert.ok(profile.includes(copy), `profile action localization missing: ${copy}`);
   }
   assert.ok(!profile.includes('بيتا بيتا كوينز'), 'duplicate BetaCoins currency label must not return');
-  const rawArabicUiLines = profile.split(/\\r?\\n/).filter((line) =>
-    /[ء-ي]/.test(line) && !/_profileText|ar:|\\/\\/|\\/\\*/.test(line));
+  const rawArabicUiLines = profile.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('_profileText') && !line.includes('ar:') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
   assert.deepEqual(rawArabicUiLines, [], 'visible profile copy must use the four-locale helper');
 });
