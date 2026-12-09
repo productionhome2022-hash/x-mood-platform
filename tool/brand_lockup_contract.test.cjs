@@ -327,7 +327,7 @@ test('direct chat call, blocking, retention and composer copy is localized', () 
     'Incoming video call', 'Incoming voice call', 'Decline', 'Accept',
     'Block member', 'Confirm block', 'Member blocked.',
     'Choose conversation retention', 'Temporary — 4 hours',
-    'Standard — 7 days', 'Important — 30 days', 'Private chat',
+    'Standard — 7 days', 'Important — 30 days', 'X-MOOD PLATFORM administration',
     'Voice call', 'Video call', 'Report member', 'Refresh messages',
     'Retry', 'Write a message...', 'Send',
     'Videollamada entrante', 'Elegir la conservación de la conversación',
@@ -351,7 +351,7 @@ test('direct chat audio recording and playback controls are localized', () => {
     'Playing audio',
     'Play audio in the conversation',
     'Pause',
-    'Reproducir un mensaje de voz',
+    'Reproducir mensaje de voz',
     'Message vocal',
   ]) assert.ok(audio.includes(copy), `chat audio localization missing: ${copy}`);
 });

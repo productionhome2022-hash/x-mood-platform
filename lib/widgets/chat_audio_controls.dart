@@ -264,7 +264,7 @@ class _ChatAudioMessagePlayerState extends State<ChatAudioMessagePlayer> {
             title: Text(_chatAudioText(ar: 'رسالة صوتية', en: 'Voice message', es: 'Mensaje de voz', fr: 'Message vocal')),
             subtitle: Text(_error ?? (_player.playing ? _chatAudioText(ar: 'جارٍ تشغيل الصوت', en: 'Playing audio', es: 'Reproduciendo audio', fr: 'Lecture audio en cours') : _chatAudioText(ar: 'تشغيل الصوت داخل المحادثة', en: 'Play audio in the conversation', es: 'Reproducir audio en la conversación', fr: 'Lire l’audio dans la conversation'))),
             trailing: IconButton(
-              tooltip: _player.playing ? _chatAudioText(ar: 'إيقاف مؤقت', en: 'Pause', es: 'Pausar', fr: 'Mettre en pause') : _chatAudioText(ar: 'تشغيل', en: 'Play', es: 'Reproducir', fr: 'Lire'),
+              tooltip: _player.playing ? _chatAudioText(ar: 'إيقاف مؤقت', en: 'Pause', es: 'Pausar', fr: 'Mettre en pause') : _chatAudioText(ar: 'تشغيل الرسالة الصوتية', en: 'Play voice message', es: 'Reproducir mensaje de voz', fr: 'Lire le message vocal'),
               onPressed: _loading ? null : _toggle,
               icon: _loading
                   ? const SizedBox(
