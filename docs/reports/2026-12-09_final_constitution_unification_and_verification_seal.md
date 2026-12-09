@@ -2,7 +2,7 @@
 
 **Record ID:** `XMOOD-SUPREME-GOVERNANCE-20261209-FINAL-01`  
 **Governing edition date:** 9 December 2026  
-**Final verification timestamp (UTC):** `2026-12-09T14:06:49Z`  
+**Final read-only verification timestamp after retiring the superseded active path (UTC):** `2026-12-09T14:07:46Z`  
 **Authority:** Explicit Super Owner decision in the 2026-12-09 conversation  
 **Branch:** `main` in both repositories
 
