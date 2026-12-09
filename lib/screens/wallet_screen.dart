@@ -1,14 +1,9 @@
 import '../widgets/language_switcher_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-
-import '../services/app_language_service.dart';
 import 'coin_purchase_screen.dart';
 import 'member_gift_history_screen.dart';
 import 'gift_coins_screen.dart';
-
-String _walletText({required String ar, required String en, required String es, required String fr}) =>
-    AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 /// Read-only wallet history. All balance changes are performed by trusted
 /// Cloud Functions; this screen only reads the member-scoped immutable ledger.
@@ -18,7 +13,7 @@ class WalletScreen extends StatelessWidget {
   final String userId;
 
   String _dateLabel(dynamic value) {
-    if (value is! Timestamp) return _walletText(ar: 'وقت العملية غير متاح', en: 'Transaction time unavailable', es: 'Hora de la operación no disponible', fr: 'Heure de transaction indisponible');
+    if (value is! Timestamp) return 'وقت العملية غير متاح';
     final date = value.toDate().toLocal();
     String two(int part) => part.toString().padLeft(2, '0');
     return '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}';
@@ -33,22 +28,22 @@ class WalletScreen extends StatelessWidget {
         .orderBy('createdAt', descending: true);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_walletText(ar: 'محفظتي وسجل العمليات', en: 'My wallet and transaction history', es: 'Mi cartera e historial de operaciones', fr: 'Mon portefeuille et l’historique des transactions')), actions: [
+      appBar: AppBar(title: const Text('محفظتي وسجل العمليات'), actions: [
         IconButton(
-          tooltip: _walletText(ar: 'إهداء BetaCoins', en: 'Gift BetaCoins', es: 'Regalar BetaCoins', fr: 'Offrir des BetaCoins'),
+          tooltip: 'إهداء BetaCoins',
           icon: const Icon(Icons.card_giftcard),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const GiftCoinsScreen(),
           )),
         ),
         IconButton(
-          tooltip: _walletText(ar: 'سجل الهدايا المستلمة', en: 'Received gifts history', es: 'Historial de regalos recibidos', fr: 'Historique des cadeaux reçus'),
+          tooltip: 'سجل الهدايا المستلمة',
           icon: const Icon(Icons.card_giftcard_outlined),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const MemberGiftHistoryScreen(),
           )),
         ),
-        IconButton(tooltip: _walletText(ar: 'طلب شراء BetaCoins', en: 'Request BetaCoins purchase', es: 'Solicitar compra de BetaCoins', fr: 'Demander l’achat de BetaCoins'), icon: const Icon(Icons.add_card),
+        IconButton(tooltip: 'طلب شراء كوينز', icon: const Icon(Icons.add_card),
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => const CoinPurchaseScreen(),
           ))),
@@ -65,8 +60,8 @@ class WalletScreen extends StatelessWidget {
                 margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: ListTile(
                   leading: const Icon(Icons.account_balance_wallet_outlined, size: 32),
-                  title: Text(_walletText(ar: 'رصيدك الحالي', en: 'Current balance', es: 'Saldo actual', fr: 'Solde actuel')),
-                  subtitle: Text(coins == null ? _walletText(ar: 'الرصيد غير متاح حالياً', en: 'Balance currently unavailable', es: 'Saldo no disponible actualmente', fr: 'Solde actuellement indisponible') : '$coins ${_walletText(ar: 'بيتاكوينز', en: 'BetaCoins', es: 'BetaCoins', fr: 'BetaCoins')}'),
+                  title: const Text('رصيدك الحالي'),
+                  subtitle: Text(coins == null ? 'الرصيد غير متاح حالياً' : '$coins كوين'),
                   trailing: const Icon(Icons.monetization_on_outlined),
                 ),
               );
@@ -80,11 +75,11 @@ class WalletScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(
+            return const Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 child: Text(
-                  _walletText(ar: 'تعذر تحميل سجل المحفظة. تحقق من اتصالك ثم أعد المحاولة.', en: 'Could not load wallet history. Check your connection and try again.', es: 'No se pudo cargar el historial de la cartera. Comprueba tu conexión e inténtalo de nuevo.', fr: 'Impossible de charger l’historique du portefeuille. Vérifiez votre connexion et réessayez.'),
+                  'تعذر تحميل سجل المحفظة. تحقق من اتصالك ثم أعد المحاولة.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -92,15 +87,15 @@ class WalletScreen extends StatelessWidget {
           }
           final documents = snapshot.data?.docs ?? const [];
           if (documents.isEmpty) {
-            return Center(
+            return const Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.account_balance_wallet_outlined, size: 52),
                     SizedBox(height: 12),
-                    Text(_walletText(ar: 'لا توجد عمليات مسجلة في محفظتك حتى الآن.', en: 'No transactions have been recorded in your wallet yet.', es: 'Todavía no hay operaciones registradas en tu cartera.', fr: 'Aucune transaction n’a encore été enregistrée dans votre portefeuille.')),
+                    Text('لا توجد عمليات مسجلة في محفظتك حتى الآن.'),
                   ],
                 ),
               ),
@@ -122,15 +117,15 @@ class WalletScreen extends StatelessWidget {
                   ? data['recipientUid'] as String?
                   : data['senderUid'] as String?;
               final title = type == 'coin_transfer_sent'
-                  ? _walletText(ar: 'إهداء BetaCoins صادر', en: 'BetaCoins sent', es: 'BetaCoins enviados', fr: 'BetaCoins envoyés')
+                  ? 'إهداء BetaCoins صادر'
                   : type == 'coin_transfer_received'
-                      ? _walletText(ar: 'إهداء BetaCoins وارد', en: 'BetaCoins received', es: 'BetaCoins recibidos', fr: 'BetaCoins reçus')
+                      ? 'إهداء BetaCoins وارد'
                       : type == 'store_purchase'
-                          ? _walletText(ar: 'شراء من متجر X-MOOD PLATFORM', en: 'Purchase from X-MOOD PLATFORM store', es: 'Compra en la tienda X-MOOD PLATFORM', fr: 'Achat dans la boutique X-MOOD PLATFORM')
-                          : _walletText(ar: 'نشاط المحفظة', en: 'Wallet activity', es: 'Actividad de cartera', fr: 'Activité du portefeuille');
+                          ? 'شراء من متجر X-Mood-Platform'
+                          : type.replaceAll('_', ' ');
               // Ledger amounts are signed by the trusted backend: debits are
               // negative and credits are positive, including store purchases.
-              final amountLabel = '${amount > 0 ? '+' : ''}$amount ${_walletText(ar: 'بيتاكوينز', en: 'BetaCoins', es: 'BetaCoins', fr: 'BetaCoins')}';
+              final amountLabel = '${amount > 0 ? '+' : ''}$amount كوين';
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -160,22 +155,22 @@ class WalletScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      if (fee != null) Text(_walletText(ar: 'عمولة المنصة: $fee بيتاكوينز', en: 'Platform commission: $fee BetaCoins', es: 'Comisión de la plataforma: $fee BetaCoins', fr: 'Commission de la plateforme : $fee BetaCoins')),
-                      if (net != null) Text(_walletText(ar: 'الصافي الذي وصل للمستلم: $net بيتاكوينز', en: 'Net amount received: $net BetaCoins', es: 'Importe neto recibido: $net BetaCoins', fr: 'Montant net reçu : $net BetaCoins')),
+                      if (fee != null) Text('عمولة المنصة: $fee كوين'),
+                      if (net != null) Text('الصافي الذي وصل للمستلم: $net كوين'),
                       if (relatedUid != null)
                         SelectableText(
-                          sent ? _walletText(ar: 'معرف المستلم: $relatedUid', en: 'Recipient ID: $relatedUid', es: 'ID del destinatario: $relatedUid', fr: 'ID du destinataire : $relatedUid') : _walletText(ar: 'معرف المرسل: $relatedUid', en: 'Sender ID: $relatedUid', es: 'ID del remitente: $relatedUid', fr: 'ID de l’expéditeur : $relatedUid'),
+                          sent ? 'معرف المستلم: $relatedUid' : 'معرف المرسل: $relatedUid',
                         ),
                       if (data['itemName'] is String)
-                        Text(_walletText(ar: 'العنصر: ${data['itemName']}', en: 'Item: ${data['itemName']}', es: 'Artículo: ${data['itemName']}', fr: 'Article : ${data['itemName']}')),
+                        Text('العنصر: ${data['itemName']}'),
                       if (data['purchaseId'] is String)
                         SelectableText(
-                          _walletText(ar: 'معرف الشراء: ${data['purchaseId']}', en: 'Purchase ID: ${data['purchaseId']}', es: 'ID de compra: ${data['purchaseId']}', fr: 'ID d’achat : ${data['purchaseId']}'),
+                          'معرف الشراء: ${data['purchaseId']}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       if (data['transferId'] is String)
                         SelectableText(
-                          _walletText(ar: 'معرف التحويل: ${data['transferId']}', en: 'Transfer ID: ${data['transferId']}', es: 'ID de transferencia: ${data['transferId']}', fr: 'ID de transfert : ${data['transferId']}'),
+                          'معرف التحويل: ${data['transferId']}',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       const SizedBox(height: 4),

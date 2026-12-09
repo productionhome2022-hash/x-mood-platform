@@ -318,3 +318,19 @@ test('wallet labels, ledger types and signed BetaCoins amounts are localized', (
   assert.ok(wallet.includes("orderBy('createdAt', descending: true)"));
   assert.ok(wallet.includes("collection('walletLedger')"));
 });
+
+test('direct chat call, blocking, retention and composer copy is localized', () => {
+  const chat = read('lib/screens/direct_chat_screen.dart');
+  assert.ok(chat.includes("import '../services/app_language_service.dart';"));
+  assert.ok(chat.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Incoming video call', 'Incoming voice call', 'Decline', 'Accept',
+    'Block member', 'Confirm block', 'Member blocked.',
+    'Choose conversation retention', 'Temporary — 4 hours',
+    'Standard — 7 days', 'Important — 30 days', 'Private chat',
+    'Voice call', 'Video call', 'Report member', 'Refresh messages',
+    'Retry', 'Write a message...', 'Send',
+    'Videollamada entrante', 'Elegir la conservación de la conversación',
+    'Discussion privée', 'Écrivez un message...',
+  ]) assert.ok(chat.includes(copy), `direct chat localization missing: ${copy}`);
+});

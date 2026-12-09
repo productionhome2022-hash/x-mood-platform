@@ -10,10 +10,13 @@ import 'package:uuid/uuid.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/member_media_upload_service.dart';
+import '../services/app_language_service.dart';
 import '../services/direct_message_page.dart';
 import '../widgets/chat_audio_controls.dart';
 import 'safety_center_screen.dart';
 import 'x_mood_call_screen.dart';
+
+String _directChatText({required String ar, required String en, required String es, required String fr}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class DirectChatScreen extends StatefulWidget {
   const DirectChatScreen({
@@ -117,17 +120,17 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         context: context,
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
-          title: Text(mode == 'video' ? 'مكالمة مرئية واردة' : 'مكالمة صوتية واردة'),
-          content: const Text('يرغب عضو المحادثة في الاتصال بك. هل تريد قبول المكالمة؟'),
+          title: Text(mode == 'video' ? _directChatText(ar: 'مكالمة مرئية واردة', en: 'Incoming video call', es: 'Videollamada entrante', fr: 'Appel vidéo entrant') : _directChatText(ar: 'مكالمة صوتية واردة', en: 'Incoming voice call', es: 'Llamada de voz entrante', fr: 'Appel vocal entrant')),
+          content: Text(_directChatText(ar: 'يرغب عضو المحادثة في الاتصال بك. هل تريد قبول المكالمة؟', en: 'The other member is calling you. Would you like to accept?', es: 'El otro miembro te está llamando. ¿Quieres aceptar la llamada?', fr: 'L’autre membre vous appelle. Voulez-vous accepter l’appel ?')),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('رفض'),
+              child: Text(_directChatText(ar: 'رفض', en: 'Decline', es: 'Rechazar', fr: 'Refuser')),
             ),
             FilledButton.icon(
               onPressed: () => Navigator.pop(dialogContext, true),
               icon: const Icon(Icons.call),
-              label: const Text('قبول'),
+              label: Text(_directChatText(ar: 'قبول', en: 'Accept', es: 'Aceptar', fr: 'Accepter')),
             ),
           ],
         ),
@@ -178,14 +181,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(nextBlocked ? 'حظر العضو' : 'إلغاء حظر العضو'),
+        title: Text(nextBlocked ? _directChatText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre') : _directChatText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre')),
         content: Text(nextBlocked
-            ? 'لن تتمكن أنت أو هذا العضو من إرسال رسائل خاصة لبعضكما ما دام الحظر قائماً.'
-            : 'سيُسمح بإرسال الرسائل الخاصة مجدداً إذا لم يوجد حظر من الطرف الآخر.'),
+            ? _directChatText(ar: 'لن تتمكن أنت أو هذا العضو من إرسال رسائل خاصة لبعضكما ما دام الحظر قائماً.', en: 'You and this member cannot send private messages while the block is active.', es: 'Tú y este miembro no podéis enviaros mensajes privados mientras el bloqueo esté activo.', fr: 'Vous et ce membre ne pouvez pas échanger de messages privés tant que le blocage est actif.') : _directChatText(ar: 'سيُسمح بإرسال الرسائل الخاصة مجدداً إذا لم يوجد حظر من الطرف الآخر.', en: 'Private messaging will resume unless the other member has also blocked you.', es: 'Los mensajes privados se reanudarán salvo que el otro miembro también te haya bloqueado.', fr: 'Les messages privés reprendront sauf si l’autre membre vous a également bloqué.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(_directChatText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler'))),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(nextBlocked ? 'تأكيد الحظر' : 'إلغاء الحظر')),
+            child: Text(nextBlocked ? _directChatText(ar: 'تأكيد الحظر', en: 'Confirm block', es: 'Confirmar bloqueo', fr: 'Confirmer le blocage') : _directChatText(ar: 'إلغاء الحظر', en: 'Unblock', es: 'Desbloquear', fr: 'Débloquer'))),
         ],
       ),
     );
@@ -202,7 +204,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         _loadingBlockStatus = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(nextBlocked ? 'تم حظر العضو.' : 'تم إلغاء الحظر.'),
+        content: Text(nextBlocked ? _directChatText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _directChatText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.')),
       ));
       await _refresh();
     } on FirebaseFunctionsException catch (error) {
@@ -437,20 +439,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('اختيار وضع المحادثة'),
-        content: const Text('اختر وضع الاحتفاظ للمحادثة. هذا الاختيار يحدده مرسل أول رسالة ولا يمكن تغييره لاحقاً.'),
+        title: Text(_directChatText(ar: 'اختيار وضع المحادثة', en: 'Choose conversation retention', es: 'Elegir la conservación de la conversación', fr: 'Choisir la conservation de la conversation')),
+        content: Text(_directChatText(ar: 'اختر وضع الاحتفاظ للمحادثة. هذا الاختيار يحدده مرسل أول رسالة ولا يمكن تغييره لاحقاً.', en: 'Choose how long this conversation is retained. The sender of the first message sets this choice, and it cannot be changed later.', es: 'Elige cuánto tiempo se conserva esta conversación. El remitente del primer mensaje establece esta opción y no podrá cambiarse después.', fr: 'Choisissez la durée de conservation de cette conversation. L’expéditeur du premier message définit ce choix, qui ne pourra plus être modifié.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'temporary'),
-            child: const Text('مؤقتة — 4 ساعات'),
+            child: Text(_directChatText(ar: 'مؤقتة — 4 ساعات', en: 'Temporary — 4 hours', es: 'Temporal — 4 horas', fr: 'Temporaire — 4 heures')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, 'normal'),
-            child: const Text('عادية — 7 أيام'),
+            child: Text(_directChatText(ar: 'عادية — 7 أيام', en: 'Standard — 7 days', es: 'Normal — 7 días', fr: 'Standard — 7 jours')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, 'important'),
-            child: const Text('مهمة — 30 يوماً'),
+            child: Text(_directChatText(ar: 'مهمة — 30 يوماً', en: 'Important — 30 days', es: 'Importante — 30 días', fr: 'Important — 30 jours')),
           ),
         ],
       ),
@@ -485,7 +487,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('حدث خطأ أثناء إرسال الرسالة.')),
+        SnackBar(content: Text(_directChatText(ar: 'حدث خطأ أثناء إرسال الرسالة.', en: 'An error occurred while sending the message.', es: 'Se produjo un error al enviar el mensaje.', fr: 'Une erreur s’est produite lors de l’envoi du message.'))),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -978,10 +980,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.peerName.isEmpty ? 'محادثة خاصة' : widget.peerName),
+        title: Text(widget.peerName.isEmpty ? _directChatText(ar: 'محادثة خاصة', en: 'Private chat', es: 'Chat privado', fr: 'Discussion privée') : widget.peerName),
         actions: [
           IconButton(
-            tooltip: 'مكالمة صوتية',
+            tooltip: _directChatText(ar: 'مكالمة صوتية', en: 'Voice call', es: 'Llamada de voz', fr: 'Appel vocal'),
             onPressed: _peerBlocked || _loadingBlockStatus ||
                 ((_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '').isEmpty
                 ? null
@@ -989,7 +991,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             icon: const Icon(Icons.call_outlined),
           ),
           IconButton(
-            tooltip: 'مكالمة مرئية',
+            tooltip: _directChatText(ar: 'مكالمة مرئية', en: 'Video call', es: 'Videollamada', fr: 'Appel vidéo'),
             onPressed: _peerBlocked || _loadingBlockStatus ||
                 ((_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '').isEmpty
                 ? null
@@ -997,7 +999,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             icon: const Icon(Icons.videocam_outlined),
           ),
           IconButton(
-            tooltip: 'الإبلاغ عن العضو',
+            tooltip: _directChatText(ar: 'الإبلاغ عن العضو', en: 'Report member', es: 'Denunciar miembro', fr: 'Signaler le membre'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SafetyCenterScreen(initialTargetUid: _resolvedPeerUid),
             )),
@@ -1009,7 +1011,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             icon: Icon(_peerBlocked ? Icons.person_remove_outlined : Icons.block_outlined),
           ),
           IconButton(
-            tooltip: 'تحديث الرسائل',
+            tooltip: _directChatText(ar: 'تحديث الرسائل', en: 'Refresh messages', es: 'Actualizar mensajes', fr: 'Actualiser les messages'),
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
@@ -1037,7 +1039,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                           ),
                           TextButton(
                             onPressed: _refresh,
-                            child: const Text('إعادة المحاولة'),
+                            child: Text(_directChatText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                           ),
                         ],
                       ),
@@ -1130,8 +1132,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       maxLength: 4000,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _sendMessage(),
-                      decoration: const InputDecoration(
-                        hintText: 'اكتب رسالتك...',
+                      decoration: InputDecoration(
+                        hintText: _directChatText(ar: 'اكتب رسالتك...', en: 'Write a message...', es: 'Escribe un mensaje...', fr: 'Écrivez un message...'),
                         border: OutlineInputBorder(),
                         counterText: '',
                       ),
@@ -1139,7 +1141,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    tooltip: 'إرسال',
+                    tooltip: _directChatText(ar: 'إرسال', en: 'Send', es: 'Enviar', fr: 'Envoyer'),
                     onPressed: _sending ? null : _sendMessage,
                     icon: _sending
                         ? const SizedBox(
