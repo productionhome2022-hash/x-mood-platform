@@ -387,3 +387,21 @@ Detailed requirements: [MAWADDA_PHASED_LAUNCH_AND_DISTRIBUTION_PLAN_2026.md](MAW
 This amendment supersedes the 2026-11-22 internal-only scope where it said the 5,000-persona lab was not authorized. The owner has now explicitly directed that GitHub-hosted internal tests be enabled and that large-scale simulation be conducted only in `productionhome2022-hash/X-MOOD PLATFORM-5000-simulation-lab`, against an exact immutable Full Platform SHA. No 5,000-persona harness may run in the primary repository.
 
 Required GitHub-hosted checks (all applicable checks must be enabled and evidenced): Flutter format/analyze/tests and supported build validation; Cloud Functions dependency install/build/unit tests; Firestore and Storage Emulator integration/security rules; media/scanner unit and safety tests; YAML/workflow syntax and deployment-command guard; CodeQL/static analysis, dependency review and secret scanning where configured. Lab validation and 5,000-persona scenarios must use synthetic data, emulator-only services and no live Firebase/GCP/Cloudflare mutation. Never enable billing, production deployment, live destructive retention, external device tests or paid resources as part of this scope. Record each run ID, exact commit SHA, result and artifact.
+
+
+## X-MOOD PLATFORM email and biometric verification — mandatory release gates (9 December 2026)
+
+These gates implement Articles 38–39 and decision `XMP-OWNER-2026-12-09-EMAIL-BIOMETRIC-CYCLES-AND-EMAIL-ENFORCEMENT`. Unchecked means not verified; do not infer completion from policy approval.
+
+- [ ] Registration requires email verification; account cannot be treated as verified before trusted-server confirmation.
+- [ ] First successful server-confirmed email verification credits exactly 500 BetaCoins once.
+- [ ] Email expiry is exactly 90 complete days from the latest server-confirmed success, independent of client time/calendar months.
+- [ ] Each successful email renewal credits another 500 BetaCoins exactly once per unique cycle.
+- [ ] At expiry, a localized warning is issued and a 72-hour grace deadline is persisted server-side.
+- [ ] If renewal is not successful by the 72-hour deadline, account block is enforced server-side across protected backend routes; only verification, recovery/authentication and support/approved appeal paths remain available.
+- [ ] A successful renewal after expiry or block lifts the email-expiry block and grants the due 500 BetaCoins once; no account deletion occurs under this policy.
+- [ ] Optional biometric verification is available only after email verification and explicit consent; Super Owner alone reviews and accepts/rejects evidence.
+- [ ] Every separately accepted biometric initial or eligible 30-day renewal cycle credits 1,500 BetaCoins once. Replay of the same acceptance is denied; a separately accepted new cycle is rewarded.
+- [ ] Email and biometric cycle clocks and reward ledgers are independent.
+- [ ] Tests cover exact 90-day and 72-hour boundaries, before/after-deadline renewal, account reactivation, reward replay/concurrency, and repeated 30-day biometric acceptance/reward.
+- [ ] Exact-head CI and backend integration evidence are recorded. No live production behavior is claimed until separately approved and verified.
