@@ -91,8 +91,8 @@ Do not create duplicate authoritative data stores or move wallet, entitlement, p
 
 ### F. Mobile and release
 
-- Preserve Android package com.X-MOOD PLATFORM.platform.app and the established signing certificate.
-- Preserve iOS bundle ID com.X-MOOD PLATFORM.platform.app and its Firebase registration.
+- Preserve Android package com.mawdda.platform.app and the established signing certificate.
+- Preserve iOS bundle ID com.mawdda.platform.app and its Firebase registration.
 - Build release APK/AAB only with owner-provisioned signing material in protected CI secrets.
 - Verify package identity, Firebase environment, signatures, checksums, malware scan and artifact metadata.
 - Distinguish successful build from installation, real-device acceptance and store approval.
