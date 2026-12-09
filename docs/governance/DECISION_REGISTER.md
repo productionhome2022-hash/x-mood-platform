@@ -54,3 +54,8 @@ The PWA option attempts the native browser install prompt directly on the user's
 - At the 90-day expiry without renewal, the backend issues a warning and starts a **72-hour** grace period. If no successful renewal is recorded by its end, the account is blocked server-side. Successful verification lifts this email-expiry block. This is not account deletion.
 - Biometric verification remains optional. Super Owner reviews every initial or renewal submission. Every separately accepted biometric cycle, including each eligible **30-day** renewal, grants **1,500 BetaCoins** exactly once. Article 39 is reaffirmed unchanged.
 - Runtime behavior remains unverified until implementation and exact-head tests/CI demonstrate it; policy documentation is not proof of deployment.
+
+
+## Verified implementation status for the verification decision
+
+The policy is approved and documented; runtime conformance is not established. The inspected primary backend source still uses a three-calendar-month email interval (`EMAIL_VERIFICATION_CYCLE_MONTHS = 3`) and its unit tests assert that behavior, which conflicts with the fixed 90-day constitutional rule. The 72-hour email-expiry warning/block lifecycle was not established by the inspected source. Track both as open P0 implementation gaps; do not report them as implemented or deployed.
