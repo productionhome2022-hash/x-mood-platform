@@ -1,3 +1,7 @@
+> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 75-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
+
+---
+
 # Reports and Execution Evidence
 
 This directory is the exclusive repository destination for operational and engineering reports.

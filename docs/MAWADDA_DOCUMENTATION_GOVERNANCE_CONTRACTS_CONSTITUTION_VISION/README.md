@@ -1,3 +1,7 @@
+> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** The sole governing constitution is [the complete 75-article X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. This file is a legacy documentation inventory/audit snapshot; it is subordinate and cannot establish or override current policy.
+
+---
+
 # X-MOOD PLATFORM —
 
 ** :** `productionhome2022-hash/x-mood-platform`

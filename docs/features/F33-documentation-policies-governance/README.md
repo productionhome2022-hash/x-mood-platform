@@ -1,3 +1,7 @@
+> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** All governance and documentation implementation must follow [the complete 75-article constitution](../../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. The feature status and audit baseline below are historical snapshots, not evidence of present-day compliance.
+
+---
+
 # F33 — Documentation, Policies & Governance
 
 - **Feature ID:** F33
