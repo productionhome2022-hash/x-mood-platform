@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: x-mood-flutter-ci-${{ github.ref }}
@@ -31,46 +31,18 @@ jobs:
         run: flutter config --enable-web
 
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate Android, iOS and PWA launcher icons from the complete approved logo
         run: |
           python3 -m pip install --disable-pip-version-check Pillow
           python3 tool/generate_native_app_icons.py
 
-      - name: Commit generated native launcher icons
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          if ! git diff --quiet -- android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/icons; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/icons
-            git commit -m "chore(branding): refresh native app icons from complete approved logo"
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase --autostash origin/main
-              if git push origin HEAD:main; then
-                exit 0
-              fi
-              sleep 2
-            done
-            echo "Unable to fast-forward generated icon assets to main after three attempts."
-            exit 1
-          fi
-
-      - name: Commit refreshed Flutter dependency lockfile
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          if ! git diff --quiet -- pubspec.lock; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add pubspec.lock
-            git commit -m "Refresh Flutter dependency lockfile"
-            git push origin HEAD:main
-          fi
+      - name: Verify generated native launcher icons match committed approved outputs
+        run: git diff --exit-code -- android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/icons
 
       - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
-        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/native_distribution_contract.test.cjs
+        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/native_distribution_contract.test.cjs tool/flutter_ci_governance.test.cjs
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos

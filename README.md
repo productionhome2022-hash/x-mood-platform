@@ -24,7 +24,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتكون من 75 مادة مرقمة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 05:42:32 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 05:45:05 Asia/Damascus (+03:00)`.
 
 ## الهوية التقنية وأصول العلامة المعتمدة
 
@@ -137,8 +137,8 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 05:42:32 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `c40a076efcdfe262bf247d78df97be8ed0bd389a`
+- **Last Synchronized Timestamp:** `2026-12-10 05:45:05 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `f1eb93c3a433949e401f32f2094f0f93802a44df`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
@@ -175,7 +175,7 @@
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
 
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 05:42:32 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 05:45:05 Asia/Damascus (+03:00)
 
 ***
 
@@ -1223,6 +1223,8 @@ Super Owner يملك الوصول الكامل.
 
 يجب أن يعكس التنفيذ الدستور المعتمد، وتُحفظ الاختبارات والنجاحات القائمة، ولا تُضعف الاختبارات ولا تُخفى إخفاقات CI.
 
+**منع الكتابة الآلية إلى المستودعات:** تعمل جميع GitHub Actions وCI بوضع تحقق غير قادر على تعديل مستودع العمل؛ يمنع منحها صلاحية `contents: write` أو تنفيذ `git commit` أو `git push` أو تحديث أي مرجع Git. تقتصر خطوات توليد الأصول على التحقق من أن المخرجات مطابقة للأصول المعتمدة والملفات الملتزمة؛ وأي اختلاف يوقف الفحص ويُعالج ضمن Commit تطوير عادي يضم الدستور وREADME. كما يمنع تحديث ملفات lock تلقائياً أثناء CI، وتستخدم خطوات التثبيت أوامر فرض lockfile دون تغييره.
+
 بعد كل تغيير أو إضافة أو إصلاح أو تعديل سياسة أو توثيق أو بناء أو اختبار أو دفع، تُراجع جميع GitHub Actions Workflows التي شغّلها Commit التغيير في المستودعين. يجب فحص كل Run وJob وStep وحالته ونتيجته، وقراءة سجلات كل فشل أو إلغاء أو تعذر أو تخطٍّ غير متوقع، وتحديد السبب الجذري. تُصنف النتائج PASS وFAIL وPENDING وCANCELLED وSKIPPED وNOT RUN، ويُعاد فحص المعلق حتى ينتهي أو يوثق سبب تعطله. تُصلح الإخفاقات ضمن صلاحيات التطوير ثم يعاد الفحص، أو ترفع إلى Super Owner مع الدليل والإجراء المطلوب. لا يكفي نجاح Constitution Governance Gate وحده لإعلان نجاح التطبيق، ولا يُعلن إغلاق المهمة قبل مراجعة جميع Workflows وتوثيق روابطها وCommit SHA ونتائجها.
 
 
@@ -1312,7 +1314,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (75 مادة مستقلة مرقمة بالتسلسل الكامل).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 05:42:32 Asia/Damascus (+03:00) — مزامنة النسخة الحرفية الكاملة داخل README في المستودعين، وإصلاح اختبار مرشح الاعتماديات.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 05:45:05 Asia/Damascus (+03:00) — إضافة ضابط منع الكتابة الآلية إلى main، وإلزام CI بالتحقق من الأيقونات وملف Flutter lock دون التزام أو دفع آلي.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 - **مستودع المختبر والفرع:** `productionhome2022-hash/x-mood-5000-simulation-lab` — `main`.
 - **نتيجة مطابقة نسختي الدستور:** PASS — تطابق Git Blob SHA والمحتوى الكامل بين المستودعين.
