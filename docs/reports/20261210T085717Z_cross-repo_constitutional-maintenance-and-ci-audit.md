@@ -280,3 +280,32 @@ Exact primary commit reviewed: `1c2471775a4a1627e09233d897a839da1a5deaa2`.
 The governance script computed the current constitution blob as `714bf16cc1794874c4a2db6cf57b196c31601e78` and required that exact value to appear in the root README alongside the release identifier, constitution path and Damascus timezone. The README contained the required label but omitted the current blob value. The constitution, AGENTS.md and execution governance policy references were present; the failing assertion was specifically the README blob-value check. The corrective documentation update adds the exact blob SHA and refreshes the Damascus seal timestamp. No application source, tests, workflows, operational settings or protected configuration are changed by this correction.
 
 The correction is prepared on the primary repository only; the matching documentation will be synchronized to the lab under Article 76, without any lab code or workflow changes. CI results for the corrective commit remain pending until its own runs complete and are inspected.
+
+
+---
+
+## Follow-up CI completion, documentation correction and parity race — 10 December 2026, 13:16:26 Asia/Damascus
+
+### Primary commit `5ec830fc5f2c395653f5411a1406735c720f30b4`
+
+| Workflow | Run | Jobs/Steps | Result |
+|---|---:|---|---|
+| Media scanner regression | [48522618114](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618114) | Scanner dependencies, audit and media/security tests | PASS |
+| Economy regression | [48522618180](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618180) | Wallet/store, Featured Ads policy and settlement, email renewal, audit export and rules | PASS |
+| Flutter CI | [48522618119](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618119) | Flutter analysis/tests and web release build | PASS |
+| Dependency Security Audit | [48522618852](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618852) | Locked install, npm audit and zero-vulnerability enforcement | PASS |
+| Domain regression | [48522618636](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618636) | Retention/reservation emulator job and Flutter widget job; all steps successful | PASS |
+| Constitution Governance Gate | [48522618684](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48522618684) | Constitution byte-parity assertion | FAIL — counterpart read occurred before lab sync |
+
+The failed gate log states: `Constitution bytes differ from productionhome2022-hash/x-mood-5000-simulation-lab/main`. The lab was subsequently updated by documentation-only commit [7e3a78ceb6e142a20b62b552f3b1bc7a39f927aa](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/commit/7e3a78ceb6e142a20b62b552f3b1bc7a39f927aa). The current README and constitution were fetched from both repositories and compared byte-for-byte; both match. This resolves the source mismatch but does not retroactively convert run 48522618684 to PASS. A subsequent CI governance run is required for closure.
+
+### Email verification implementation correction
+
+A stale README paragraph claimed the main source still used three calendar months and lacked 72-hour enforcement. Source inspection disproved that claim: `verification-reward-policy.ts` defines 90 complete days, `email-verification-cycle.ts` uses fixed elapsed milliseconds, `email-verification-enforcement.ts` defines the 72-hour grace period, and `index.ts` schedules server enforcement every 15 minutes. The email renewal integration step passed in economy run 48522618180. README wording is corrected to reflect this evidence and explicitly distinguishes CI/emulator verification from production deployment.
+
+### Remaining status
+
+- Featured Ads reward settlement: BLOCKED/fail-closed until trustworthy server-verifiable visibility and playback evidence exists; client heartbeat remains telemetry only.
+- Broader UI-to-backend acceptance: OPEN.
+- Full `functions test:all` and CodeQL on commit 5ec830fc5f2c395653f5411a1406735c720f30b4: NOT RUN. The previously recorded full-safe suite success belongs to a different SHA and is not transferred.
+- Lab commit 7e3a78ceb6e142a20b62b552f3b1bc7a39f927aa: documentation-only; no lab workflow run was returned for that commit.
