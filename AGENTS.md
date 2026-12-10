@@ -34,3 +34,6 @@ The workflow `.github/workflows/constitution-governance.yml` is one required gat
 
 
 18. **No report-only bypass:** Every push to `main`, including report-only, documentation-only, tooling-only, and initial pushes, must contain the complete constitution and root `README.md` in the same commit. Missing push metadata or paths must fail closed. Both the Arabic README documentation seal and English `Last governance seal` must match the latest constitutional seal exactly; executable self-tests must prove rejection of stale, missing, or mismatched values. No category-based exception is permitted.
+
+
+19. **Full safe Functions regression on every push:** `.github/workflows/full-safe-functions-emulator-regression.yml` must run on every push to primary `main` without path filters. It is restricted to local Firebase Emulators and `contents: read`; review all suites and preserve failures. Do not treat queued or in-progress suites as PASS.

@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "functions/**"
-      - ".github/workflows/full-safe-functions-emulator-regression.yml"
   workflow_dispatch:
 
 permissions:
