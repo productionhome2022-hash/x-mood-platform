@@ -221,3 +221,40 @@ All Jobs and Steps completed successfully.
 The repository already contains `.github/workflows/full-safe-functions-emulator-regression.yml`, which is deliberately restricted to safe Functions and Firebase Emulator tests and runs the canonical `test:all` manifest plus `test:store-catalog-integration`. It excludes live signed-URL/GCS/retention/scanner suites that require protected live services.
 
 Earlier documentation-only commits did not match its `functions/**` path filter, so the complete safe suite was not triggered. A new UTC boundary regression test has now been added identically to both repositories' `functions/test/email-verification-cycle.test.js`. It verifies exact 90×24-hour expiry across month-end and leap-day anchors and triggers the full-safe workflow on the main repository. The full-safe run is **PENDING** on the resulting main commit and must be reviewed before claiming full-suite completion.
+
+
+---
+
+## Governance scope enforcement and latest workflow audit — 10 December 2026, 13:00 Asia/Damascus
+
+### Binding development allocation (Article 76)
+
+- The only repository authorized for code, application, security, feature, workflow, configuration, engineering repair and engineering tests is `productionhome2022-hash/x-mood-platform`, branch `main`.
+- All such work in `productionhome2022-hash/x-mood-5000-simulation-lab` is frozen until a separate, explicit, scoped instruction from the Super Owner.
+- The lab remains documentation-only: constitution, README, AGENTS, approved policies, governance material, completion records and evidence may be synchronized there. No source code, tests, workflows, operational settings or engineering repairs may be changed there under the freeze.
+- GitHub Actions that trigger automatically from documentation-only commits are recorded as automatic CI side effects, not as permission to resume engineering work. Their results are reviewed and documented without modifying lab code/workflows or manually dispatching tests.
+- All work remains on `main`; no deployment, Firebase Live, physical-device activity, production data changes or 5,000-persona simulation occurred.
+
+### Main repository — prior head `29735416df33e351279881a72453024e705388a0`
+
+Seven workflow runs completed successfully on the exact same SHA; all Jobs and Steps were inspected:
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Media scanner regression | [48518912290](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912290) | PASS |
+| Economy regression | [48518912265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912265) | PASS |
+| Flutter CI, analyze, tests and web release build | [48518912225](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912225) | PASS |
+| Dependency security audit | [48518912199](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912199) | PASS |
+| Domain and retention/reservation regression | [48518912173](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912173) | PASS |
+| Constitution Governance Gate | [48518912163](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518912163) | PASS |
+| CodeQL — JavaScript/TypeScript and Actions | [48518911284](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48518911284) | PASS |
+
+The complete safe Functions manifest separately passed at [run 48515125830](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48515125830), on commit `365b5209264de96589004957321d7d15e6301a96`. This is a separate SHA and is not represented as a run on the later head.
+
+### Lab repository — prior head `2b54bdc7a8e3debdda861fb0d1b6902fbba0bd23`
+
+Five workflows were automatically triggered by documentation synchronization and all concluded successfully: Flutter safe regression [48518948469](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48518948469), email verification regression [48518948402](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48518948402), Governance Gate [48518948366](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48518948366), media/emulator regression [48518948311](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48518948311), and dependency security audit [48518948280](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48518948280). The Flutter, email, and governance Jobs/Steps were inspected and passed. The other automatic runs report completed/success at run level; they were not manually dispatched. These automatic results do not lift the freeze. No CodeQL workflow is configured in the lab.
+
+### Remaining open items
+
+Featured Ads settlement remains fail-closed pending trustworthy server-verifiable visibility/playback evidence. Broader UI-to-backend acceptance remains open. Any further code remediation or engineering verification must occur in the primary repository only. The lab may receive only the resulting documentation and evidence synchronization.
