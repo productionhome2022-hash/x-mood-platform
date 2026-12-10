@@ -301,7 +301,7 @@ async function main() {
   const eicar = Buffer.from(
     "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*",
     "ascii",
-  ;
+  );
   const maliciousPng = Buffer.concat([clean, eicar]);
   await runCase("clean-png", clean, "security_approved");
   await runCase("eicar-in-png", maliciousPng, "rejected");
