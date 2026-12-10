@@ -2308,6 +2308,18 @@ export const enforceEmailVerificationRenewal = onSchedule("every 15 minutes", as
         type: "email_verification_renewal_required",
         title: "انتهت دورة التحقق من البريد الإلكتروني",
         body: "لديك مهلة 72 ساعة لإتمام التحقق من بريدك الإلكتروني. بعد انتهاء المهلة ستُعلّق صلاحيات العضوية حتى نجاح التجديد.",
+        titleTranslations: {
+          ar: "انتهت دورة التحقق من البريد الإلكتروني",
+          en: "Email verification cycle has expired",
+          es: "El ciclo de verificación del correo ha caducado",
+          fr: "Le cycle de vérification de l’e-mail a expiré",
+        },
+        bodyTranslations: {
+          ar: "لديك مهلة 72 ساعة لإتمام التحقق من بريدك الإلكتروني. بعد انتهاء المهلة ستُعلّق صلاحيات العضوية حتى نجاح التجديد.",
+          en: "You have 72 hours to verify your email. After the grace period, member access will be suspended until verification succeeds.",
+          es: "Tienes 72 horas para verificar tu correo. Después del periodo de gracia, se suspenderá el acceso de miembro hasta completar la verificación.",
+          fr: "Vous disposez de 72 heures pour vérifier votre adresse e-mail. Après ce délai, l’accès membre sera suspendu jusqu’à la réussite de la vérification.",
+        },
         isRead: false,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -2316,6 +2328,18 @@ export const enforceEmailVerificationRenewal = onSchedule("every 15 minutes", as
         type: "email_verification_access_blocked",
         title: "تم تعليق صلاحيات العضوية",
         body: "انتهت مهلة التحقق من البريد الإلكتروني. أتمم التحقق بنجاح لاستعادة صلاحيات العضوية.",
+        titleTranslations: {
+          ar: "تم تعليق صلاحيات العضوية",
+          en: "Member access has been suspended",
+          es: "Se ha suspendido el acceso de miembro",
+          fr: "L’accès membre a été suspendu",
+        },
+        bodyTranslations: {
+          ar: "انتهت مهلة التحقق من البريد الإلكتروني. أتمم التحقق بنجاح لاستعادة صلاحيات العضوية.",
+          en: "The email verification grace period has ended. Complete verification successfully to restore member access.",
+          es: "Ha terminado el periodo de gracia para verificar el correo. Completa la verificación para recuperar el acceso de miembro.",
+          fr: "Le délai de grâce pour vérifier l’e-mail est terminé. Terminez la vérification pour rétablir l’accès membre.",
+        },
         isRead: false,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -5399,6 +5423,10 @@ export const archiveAdditionalAuditCollections = onSchedule(
 /** Lists only the authenticated member's own notifications. */
 export const getMyNotifications = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  const requestedLocale = typeof request.data?.locale === "string"
+    ? request.data.locale.toLowerCase()
+    : "ar";
+  const locale = ["ar", "en", "es", "fr"].includes(requestedLocale) ? requestedLocale : "ar";
   const notifications = await db.collection("users").doc(uid)
     .collection("notifications")
     .orderBy("createdAt", "desc")
@@ -5407,14 +5435,18 @@ export const getMyNotifications = onCall(async (request) => {
   return {
     notifications: notifications.docs.map((doc) => {
       const data = doc.data();
+      const titleTranslations = data.titleTranslations && typeof data.titleTranslations === "object"
+        ? data.titleTranslations as Record<string, unknown> : {};
+      const bodyTranslations = data.bodyTranslations && typeof data.bodyTranslations === "object"
+        ? data.bodyTranslations as Record<string, unknown> : {};
       return {
         notificationId: data.notificationId ?? doc.id,
         type: data.type ?? "system",
         senderUid: data.senderUid ?? "",
         chatId: data.chatId ?? "",
         messageId: data.messageId ?? "",
-        title: data.title ?? "",
-        body: data.body ?? "",
+        title: typeof titleTranslations[locale] === "string" ? titleTranslations[locale] : data.title ?? "",
+        body: typeof bodyTranslations[locale] === "string" ? bodyTranslations[locale] : data.body ?? "",
         isRead: data.isRead === true,
         createdAt: data.createdAt?.toMillis?.() ?? null,
       };

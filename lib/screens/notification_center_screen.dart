@@ -1,5 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import '../services/app_language_service.dart';
 
 class NotificationCenterScreen extends StatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -19,7 +20,7 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _load() async {
-    final result = await FirebaseFunctions.instance.httpsCallable('getMyNotifications').call();
+    final result = await FirebaseFunctions.instance.httpsCallable('getMyNotifications').call({'locale': AppLanguageService.languageCode});
     final data = Map<String, dynamic>.from(result.data as Map);
     return (data['notifications'] as List<dynamic>? ?? const [])
         .whereType<Map>()

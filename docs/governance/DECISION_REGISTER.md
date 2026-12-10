@@ -62,7 +62,7 @@ The PWA option attempts the native browser install prompt directly on the user's
 
 ## Verified implementation status for the verification decision
 
-The policy is approved and documented; runtime conformance is not established. The inspected primary backend source still uses a three-calendar-month email interval (`EMAIL_VERIFICATION_CYCLE_MONTHS = 3`) and its unit tests assert that behavior, which conflicts with the fixed 90-day constitutional rule. The 72-hour email-expiry warning/block lifecycle was not established by the inspected source. Track both as open P0 implementation gaps; do not report them as implemented or deployed.
+The backend implementation is now present on `main`: email renewal uses a fixed 90-day duration; the next cycle is anchored to the successful server verification timestamp; a 15-minute scheduled enforcement task issues idempotent expiry and suspension notifications, applies the 72-hour grace period, and advances through paginated batches; and the shared member-access gate blocks protected actions after the grace deadline while leaving renewal and notification access available. Successful renewal restores access, clears enforcement state, resolves prior notifications, and grants 500 BetaCoins once per cycle. The profile and onboarding copy and the four-language notification payloads have also been aligned to the constitutional 90-day rule. This is source implementation only, not a deployment. Current-head CI and emulator revalidation are pending; the preceding implementation revision `490d4928fd426b5c987d3a0f904057422392eff5` passed Functions compilation and the email-renewal integration workflow, but those results do not replace verification of the current head.
 
 
 ---

@@ -6,6 +6,7 @@ const {
   startEmailVerificationRenewal,
   completeEmailVerificationRenewal,
   enforceEmailVerificationRenewal,
+  getMyNotifications,
 } = require("../../lib/index");
 const { isMemberAccountInGoodStanding } = require("../../lib/member-access");
 const { EMAIL_VERIFICATION_GRACE_PERIOD_MS } = require("../../lib/email-verification-enforcement");
@@ -59,6 +60,15 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
     assert.equal(warnedMember.emailVerificationEnforcementStatus, "grace");
     assert.equal(warnedMember.emailVerificationGraceEndsAt.toMillis(), expiryMs + EMAIL_VERIFICATION_GRACE_PERIOD_MS);
     assert.equal((await warningNotificationRef.get()).data().type, "email_verification_renewal_required");
+    const englishNotifications = await getMyNotifications.run({
+      ...request(uid),
+      data: { locale: "en" },
+    });
+    const englishWarning = englishNotifications.notifications.find(
+      (item) => item.notificationId === warningNotificationRef.id,
+    );
+    assert.equal(englishWarning.title, "Email verification cycle has expired");
+    assert.match(englishWarning.body, /72 hours/);
 
     const started = await startEmailVerificationRenewal.run(request(uid));
     assert.equal(started.email, email);

@@ -295,7 +295,7 @@ test('main navigation and membership onboarding copy is localized in four langua
     'Interests (separate with commas)', 'Single', 'Married', 'Divorced', 'Widowed',
     'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
     '500 BetaCoins are granted after the first successful email verification',
-    'every three calendar months', 'cada tres meses naturales', 'tous les trois mois calendaires',
+    'every 90 days', 'cada 90 días', 'tous les 90 jours',
     'X-MOOD PLATFORM', 'Quick access to platform services', 'Discover members',
     'Watch ads', 'Rooms and communities',
     'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
@@ -303,10 +303,10 @@ test('main navigation and membership onboarding copy is localized in four langua
   ]) {
     assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
   }
-  assert.ok(!main.includes('90 يوماً'), 'stale 90-day Arabic reward copy must not return');
-  assert.ok(!main.includes('every 90 days'), 'stale 90-day English reward copy must not return');
-  assert.ok(!main.includes('cada 90 días'), 'stale 90-day Spanish reward copy must not return');
-  assert.ok(!main.includes('tous les 90 jours'), 'stale 90-day French reward copy must not return');
+  assert.ok(!main.includes('ثلاثة أشهر تقويمية'), 'stale calendar-month Arabic reward copy must not return');
+  assert.ok(!main.includes('three calendar months'), 'stale calendar-month English reward copy must not return');
+  assert.ok(!main.includes('tres meses naturales'), 'stale calendar-month Spanish reward copy must not return');
+  assert.ok(!main.includes('trois mois calendaires'), 'stale calendar-month French reward copy must not return');
 });
 
 test('wallet labels, ledger types and signed BetaCoins amounts are localized', () => {
@@ -394,10 +394,10 @@ test('discovery list title, errors and empty state are localized', () => {
 test('profile verification reward labels match the constitutional renewal cycles in all locales', () => {
   const profile = read('lib/screens/profile_screen.dart');
   for (const copy of [
-    'كل ثلاثة أشهر تقويمية',
-    'every three calendar months',
-    'cada tres meses naturales',
-    'tous les trois mois calendaires',
+    'كل 90 يوماً',
+    'every 90 days',
+    'cada 90 días',
+    'tous les 90 jours',
     'كل تجديد مقبول بعد 30 يوماً',
     'including renewals after 30 days',
     'incluidas las renovaciones tras 30 días',
@@ -405,7 +405,7 @@ test('profile verification reward labels match the constitutional renewal cycles
   ]) {
     assert.ok(profile.includes(copy), `verification reward label missing: ${copy}`);
   }
-  assert.ok(!profile.includes('كل 90 يوماً'), 'stale 90-day email renewal label must not return');
+  assert.ok(!profile.includes('كل ثلاثة أشهر تقويمية'), 'stale calendar-month email renewal label must not return');
 });
 
 

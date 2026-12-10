@@ -1661,10 +1661,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           )
                         : const Icon(Icons.mark_email_read_outlined),
                     label: Text(_profileText(
-                      ar: 'التحقق من البريد وتجديده — 500 BetaCoins أول مرة وكل ثلاثة أشهر تقويمية',
-                      en: 'Email verification and renewal — 500 BetaCoins on first verification and every three calendar months',
-                      es: 'Verificación y renovación del correo — 500 BetaCoins en la primera verificación y cada tres meses naturales',
-                      fr: 'Vérification et renouvellement de l’e-mail — 500 BetaCoins à la première vérification puis tous les trois mois calendaires',
+                      ar: 'التحقق من البريد وتجديده — 500 BetaCoins أول مرة وكل 90 يوماً',
+                      en: 'Email verification and renewal — 500 BetaCoins on first verification and every 90 days',
+                      es: 'Verificación y renovación del correo — 500 BetaCoins en la primera verificación y cada 90 días',
+                      fr: 'Vérification et renouvellement de l’e-mail — 500 BetaCoins à la première vérification puis tous les 90 jours',
                     )),
                   ),
                 ),
