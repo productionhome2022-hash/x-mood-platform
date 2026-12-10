@@ -118,18 +118,18 @@ export function validateBilateralCallTariffs(value: unknown): BilateralCallTarif
 }
 
 import {
-  EMAIL_VERIFICATION_CYCLE_MONTHS,
+  EMAIL_VERIFICATION_CYCLE_DAYS,
   EMAIL_VERIFICATION_REWARD_COINS,
 } from "./verification-reward-policy";
 
 export type EmailVerificationRewardPolicy = {
   enabled: boolean;
   rewardCoins: number;
-  cycleMonths: number;
+  cycleDays: number;
 };
 
 export function defaultEmailVerificationRewardPolicy(): EmailVerificationRewardPolicy {
-  return { enabled: true, rewardCoins: EMAIL_VERIFICATION_REWARD_COINS, cycleMonths: EMAIL_VERIFICATION_CYCLE_MONTHS };
+  return { enabled: true, rewardCoins: EMAIL_VERIFICATION_REWARD_COINS, cycleDays: EMAIL_VERIFICATION_CYCLE_DAYS };
 }
 
 export function validateEmailVerificationRewardPolicy(value: unknown): EmailVerificationRewardPolicy {
@@ -137,18 +137,18 @@ export function validateEmailVerificationRewardPolicy(value: unknown): EmailVeri
     throw new Error("INVALID_EMAIL_VERIFICATION_REWARD_POLICY");
   }
   const data = value as Record<string, unknown>;
-  if (Object.keys(data).some((key) => !["enabled", "rewardCoins", "cycleMonths"].includes(key)) ||
+  if (Object.keys(data).some((key) => !["enabled", "rewardCoins", "cycleDays"].includes(key)) ||
       typeof data.enabled !== "boolean" ||
       !Number.isSafeInteger(data.rewardCoins) || (data.rewardCoins as number) < 0 ||
       (data.rewardCoins as number) > 1000000 ||
-      !Number.isSafeInteger(data.cycleMonths) ||
-      (data.cycleMonths as number) !== EMAIL_VERIFICATION_CYCLE_MONTHS ||
+      !Number.isSafeInteger(data.cycleDays) ||
+      (data.cycleDays as number) !== EMAIL_VERIFICATION_CYCLE_DAYS ||
       (data.enabled && (data.rewardCoins as number) < 1)) {
     throw new Error("INVALID_EMAIL_VERIFICATION_REWARD_POLICY");
   }
   return {
     enabled: data.enabled,
     rewardCoins: data.rewardCoins as number,
-    cycleMonths: data.cycleMonths as number,
+    cycleDays: data.cycleDays as number,
   };
 }

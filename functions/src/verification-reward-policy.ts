@@ -4,20 +4,21 @@
  * cannot silently drift apart.
  */
 export const EMAIL_VERIFICATION_REWARD_COINS = 500;
-export const EMAIL_VERIFICATION_CYCLE_MONTHS = 3;
+export const EMAIL_VERIFICATION_CYCLE_DAYS = 90;
+export const EMAIL_VERIFICATION_CYCLE_MS = EMAIL_VERIFICATION_CYCLE_DAYS * 24 * 60 * 60 * 1000;
 
 export const BIOMETRIC_VERIFICATION_REWARD_COINS = 1500;
 export const BIOMETRIC_VERIFICATION_CYCLE_DAYS = 30;
 export const BIOMETRIC_VERIFICATION_CYCLE_MS =
   BIOMETRIC_VERIFICATION_CYCLE_DAYS * 24 * 60 * 60 * 1000;
 
-export const VERIFICATION_REWARD_POLICY_VERSION = "2026-12-08-v2";
+export const VERIFICATION_REWARD_POLICY_VERSION = "2026-12-10-v1";
 
 export const VERIFICATION_REWARD_POLICY = Object.freeze({
   version: VERIFICATION_REWARD_POLICY_VERSION,
   email: Object.freeze({
     rewardCoins: EMAIL_VERIFICATION_REWARD_COINS,
-    renewalMonths: EMAIL_VERIFICATION_CYCLE_MONTHS,
+    renewalDays: EMAIL_VERIFICATION_CYCLE_DAYS,
     grantOnInitialVerification: true,
     grantOnEverySuccessfulRenewal: true,
   }),

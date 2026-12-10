@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
-import { addCalendarMonthsUtc, isCalendarMonthCycleDue } from "./verification-calendar";
 import {
-  EMAIL_VERIFICATION_CYCLE_MONTHS as POLICY_EMAIL_VERIFICATION_CYCLE_MONTHS,
+  EMAIL_VERIFICATION_CYCLE_DAYS as POLICY_EMAIL_VERIFICATION_CYCLE_DAYS,
+  EMAIL_VERIFICATION_CYCLE_MS as POLICY_EMAIL_VERIFICATION_CYCLE_MS,
   EMAIL_VERIFICATION_REWARD_COINS as POLICY_EMAIL_VERIFICATION_REWARD_COINS,
 } from "./verification-reward-policy";
-export const EMAIL_VERIFICATION_CYCLE_MONTHS = POLICY_EMAIL_VERIFICATION_CYCLE_MONTHS;
+export const EMAIL_VERIFICATION_CYCLE_DAYS = POLICY_EMAIL_VERIFICATION_CYCLE_DAYS;
+export const EMAIL_VERIFICATION_CYCLE_MS = POLICY_EMAIL_VERIFICATION_CYCLE_MS;
 export const EMAIL_VERIFICATION_REWARD_COINS = POLICY_EMAIL_VERIFICATION_REWARD_COINS;
 
 export type EmailVerificationCycleStatus = "pending" | "rewarded" | "expired" | "revoked";
@@ -41,7 +42,7 @@ export function createEmailVerificationCycle(input: {
   return {
     cycleId, uid, email, sequence: input.sequence, status: "pending",
     startedAtMs: input.serverNowMs,
-    expiresAtMs: addCalendarMonthsUtc(input.serverNowMs, EMAIL_VERIFICATION_CYCLE_MONTHS),
+    expiresAtMs: input.serverNowMs + EMAIL_VERIFICATION_CYCLE_MS,
   };
 }
 
@@ -50,7 +51,7 @@ export function isEmailVerificationCycleDue(lastVerifiedAtMs: number, serverNowM
       !Number.isSafeInteger(serverNowMs) || serverNowMs < 0) {
     throw new Error("INVALID_VERIFICATION_CLOCK");
   }
-  return isCalendarMonthCycleDue(lastVerifiedAtMs, serverNowMs, EMAIL_VERIFICATION_CYCLE_MONTHS);
+  return serverNowMs >= lastVerifiedAtMs + EMAIL_VERIFICATION_CYCLE_MS;
 }
 
 /** Confirmation requires the same normalized address and a live, unused cycle. */
