@@ -7,7 +7,7 @@
  async function requestInstall(){if(isStandalone())return "already-installed";if(!deferredPrompt)return instructions();const promptEvent=deferredPrompt;deferredPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;return choice&&choice.outcome==="accepted"?"accepted":"dismissed";}catch(_){return instructions();}}
  window.addEventListener("beforeinstallprompt",(event)=>{event.preventDefault();deferredPrompt=event;});
  window.addEventListener("appinstalled",()=>{deferredPrompt=null;});
- window.XMoodInstall=Object.freeze({requestInstall,instructions,isStandalone,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin+"/");}});
+ window.XMoodInstall=Object.freeze({requestInstall,instructions,isStandalone,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin + "/");}});
  window.xmoodRequestInstall=()=>window.XMoodInstall.requestInstall();
  window.xmoodOpenPwa=()=>window.XMoodInstall.openPwa();
 })();
