@@ -4,7 +4,7 @@
 **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`  
 **Scope:** Every human developer, AI assistant, CLI, script, workflow, and automation operating in this repository.
 
-1. Before any task, read the complete constitution (75 original numbered articles plus supplementary Articles 76 and 77), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
+1. Before any task, read the complete constitution (75 original numbered articles plus supplementary Articles 76, 77, and 78), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
 2. The 10 December 2026 constitution is the sole current governing reference. Older constitutions and historical READMEs are archival or subordinate technical evidence only.
 3. Work only on `main`. Do not create, checkout, or use another branch without separate explicit Super Owner approval. Never force-push or rewrite history.
 
