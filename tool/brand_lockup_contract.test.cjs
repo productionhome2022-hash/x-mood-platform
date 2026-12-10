@@ -368,9 +368,6 @@ test('conversations list empty, loading and retry states are localized', () => {
   const screen = read('lib/screens/conversations_screen.dart');
   assert.ok(screen.includes("import '../services/app_language_service.dart';"));
   assert.ok(screen.includes('AppLanguageService.tr('));
-  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
-  assert.ok(screen.includes('BoxConstraints(maxWidth: 840)'));
-  assert.ok(screen.includes('static const _geographyKeys'));
   for (const copy of [
     'Messages and conversations', 'Refresh conversations',
     'Could not load conversations. Check your connection and try again.',
@@ -579,6 +576,9 @@ test('Media Workspace and creator proposal form use four locales while preservin
   const screen = read('lib/screens/media_workspace_screen.dart');
   assert.ok(screen.includes("import '../services/app_language_service.dart';"));
   assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 840)'));
+  assert.ok(screen.includes('static const _geographyKeys'));
   assert.ok(screen.includes("httpsCallable('submitCreatorProposal')"));
   assert.ok(screen.includes("'targetGeographies': _geographies.toList()..sort()"));
   assert.ok(screen.includes("'idempotencyKey': _idempotencyKey"));

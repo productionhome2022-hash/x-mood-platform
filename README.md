@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–80 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 19:44:26 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 19:50:31 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -154,7 +154,7 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–80, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 19:44:26 Asia/Damascus (+03:00)`
+- **Last Synchronized Timestamp:** `2026-12-10 19:50:31 Asia/Damascus (+03:00)`
 
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
@@ -1551,7 +1551,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–80 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:44:26 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:50:31 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1568,11 +1568,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-10 19:44:26 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-10 19:50:31 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `9c3148ce55acc62b95304a814c557642e08e7364`
+- **Constitution Git Blob SHA:** `21c4d1b5debc4d550b367c413bba8a2c442c9bcd`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
@@ -1680,4 +1680,14 @@ Exact source commit validation is pending. The implementation register will be u
 - The root workspace and creator form are bounded to maximum widths of 1040 and 840 logical pixels respectively. Geographic identifiers remain unchanged: `all_arab_countries`, `syria`, `lebanon_palestine`, `iraq_jordan`, `gcc`, `egypt`, `tunisia_libya_sudan`, `algeria_morocco`, `europe_turkey`, `asia_middle_east`.
 - Preserved `submitCreatorProposal`, sorted `targetGeographies`, `idempotencyKey`, `rightsConfirmed`, quote-request semantics and existing server-side validation. No campaign creation, booking, publication, pricing, or backend behavior was added or changed.
 - Added a source-contract test for four-locale copy and the existing submission/geography contract. Source/test blobs: `9bedc05612af74a9ef3b74bfc84138101e746cbf` and `fa598caaa84fe83e3bd78ab8226c3835beb43579`.
-- Exact-SHA validation is pending until the new source commit's GitHub workflows complete. No screenshot-based visual acceptance is claimed.
+- The initial exact-SHA run and its FAIL classification are recorded below; a correction commit is being validated.
+
+
+## Media Workspace CI failure and correction record
+
+- Initial source commit: `3cb3758261c9a07ea49e68cd5d97972738594f85`.
+- Flutter CI run [48596640096](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640096) failed in `tool/brand_lockup_contract.test.cjs`: 47/48 contract tests passed. The failing existing test was `conversations list empty, loading and retry states are localized`; three Media Workspace layout assertions had been inserted into that unrelated test instead of the Media Workspace contract test. Because this gate failed, Analyze, Flutter tests and Web build were SKIPPED in that run.
+- The failure was isolated to test assertion placement. The source-contract checks for Watch Ads, member Contracts and Shop passed in the same test execution. No backend or product behavior failure was observed in this run.
+- The correction moves `BoxConstraints(maxWidth: 1040)`, `BoxConstraints(maxWidth: 840)` and `_geographyKeys` assertions into the Media Workspace contract test and restores the Conversations test to its original assertions. Corrected test blob: `29592d1fd0e1be48d3b5d6683f854b50e7b51b59`.
+- The other seven main workflows on the initial Media Workspace commit passed: scanner [48596640169](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640169), CodeQL [48596640141](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640141), dependency audit [48596640367](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640367), full safe emulator [48596640237](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640237), economy [48596639971](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596639971), governance [48596640012](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640012), and domain [48596640036](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640036). Full safe emulator reported 35 passed, 0 failed; four protected live/signed-URL suites remained NOT RUN.
+- All five documentation-only lab workflows passed on `2d115218e750e1b5c6604b458cdd4560d43630a0`. The correction commit's exact-SHA validation is pending and will be recorded separately; the initial Flutter CI failure remains permanently classified as FAIL.

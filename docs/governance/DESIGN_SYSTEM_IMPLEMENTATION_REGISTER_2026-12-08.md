@@ -274,4 +274,11 @@ Exact source commit validation completed on `03279eb29398406b9656002239520844e5e
 
 The Media Workspace and Creator Proposal screens now have prepared four-locale copy for workspace navigation, service availability notes, proposal forms, validation, geographic selection, rights confirmation, submission feedback and success states. The geographic IDs and sorted payload are preserved. The root workspace is bounded to 1040 logical pixels and the proposal form to 840 logical pixels, with the language switcher exposed in both entry points.
 
-The existing callable `submitCreatorProposal`, idempotency key, rights-confirmation field, quote-request behavior, optional budget/currency handling and server authority remain unchanged. No campaign, booking, publication, price or reward behavior was added. Exact-SHA GitHub validation is pending; this section records implementation scope, not a PASS.
+The existing callable `submitCreatorProposal`, idempotency key, rights-confirmation field, quote-request behavior, optional budget/currency handling and server authority remain unchanged. No campaign, booking, publication, price or reward behavior was added. The first exact-SHA run on `3cb3758261c9a07ea49e68cd5d97972738594f85` recorded Flutter CI FAIL due to three responsive assertions being placed in the unrelated Conversations test. The other seven main workflows PASS, including 35/35 safe emulator tests; all five lab workflows PASS. The test correction is prepared and awaits exact-SHA validation.
+
+
+## 31. 10 December 2026 — Media Workspace contract-test failure and correction
+
+The first Media Workspace commit's Flutter CI contract stage failed because three Media Workspace responsive-layout assertions were appended to the pre-existing Conversations localization test rather than to the Media Workspace test. This caused 47/48 contract tests to pass and skipped the subsequent Analyze, Flutter test and Web build steps. The source localization change was not identified as the cause.
+
+The correction restores the Conversations test and relocates those three assertions to the Media Workspace contract test. The failure remains recorded as FAIL for the original commit. The correction's exact-SHA workflow results are pending; no PASS is claimed until all Jobs and Steps complete successfully.
