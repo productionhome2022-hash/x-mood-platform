@@ -139,8 +139,8 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 11:37:33 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `9a8c5cdffac4d46b697d4fea5fc9c704a962a2f7`
+- **Last Synchronized Timestamp:** `2026-12-10 11:57:17 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `77e06dc713f47ff3c7791fc5228a76a907e25369`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
@@ -178,7 +178,7 @@
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
 
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 11:30:09 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 11:57:17 Asia/Damascus (+03:00)
 
 
 # الترويسة الدستورية الخاصة — الحوكمة العليا للتطوير والبناء والاختبار والفروع والمراحل
@@ -1462,7 +1462,9 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (75 مادة مستقلة مرقمة بالتسلسل الكامل).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 11:30:09 Asia/Damascus (+03:00) — توحيد الترويسة الدستورية وأحكام القراءة والامتثال والتحديث في المستودعين؛ وإثبات تطابق النص الكامل ونسخته المضمنة في README.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 11:57:17 Asia/Damascus (+03:00) — تثبيت نتائج مراجعة التشغيلات العشرة المرتبطة برأسي main في المستودعين وتوثيق حالات الفحوص المتعذرة والفجوات المفتوحة.
+- **آخر تحقق تنفيذي وCI:** الأساسي `50f8188298fe62a7829e00d514a00f9e245ccdef` — ستة تشغيلات PASS؛ المختبر `48d7d9562600141df2cad79189ee948e777c8283` — أربعة تشغيلات PASS. Governance Gate الأساسي `48506419450` نجح بعد إعادة تشغيل الوظيفة الفاشلة. CodeQL و`functions test:all` الكامل: NOT RUN على هذين الرأسين؛ لا تتوفر عملية workflow-dispatch عبر اتصال GitHub المستخدم. التفاصيل في `docs/reports/20261210T085717Z_cross-repo_constitutional-maintenance-and-ci-audit.md`.
+- **فجوة تنفيذية مفتوحة:** مكافآت Featured Ads ما زالت fail-closed؛ لا يوجد في المصدر الحالي مسار يثبت `serverValidatedVisibility` أو `serverValidatedPlayback` بعد إنشائهما بالقيمة `false`. لا تُقبل نبضات العميل وحدها كدليل صرف. يتطلب الإغلاق دليلاً موثوقاً قابلاً للتحقق خادمياً، مع الحفاظ على قواعد المكافأة الدستورية.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 - **مستودع المختبر والفرع:** `productionhome2022-hash/x-mood-5000-simulation-lab` — `main`.
 - **نتيجة مطابقة نسختي الدستور:** PASS — تطابق Git Blob SHA والمحتوى الكامل بين المستودعين.
