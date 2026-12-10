@@ -135,15 +135,15 @@
 - **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
 
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
-#<!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
-- **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 04:27:07 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `f5c80a30a2079c5f4eadcb341aff475acb4fae23`
+- **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
+- **Last Synchronized Timestamp:** `2026-12-10 04:35:10 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `9978c90879c70d1e6a81ce7f72cea3385259eb21`
 - **Enforced Branch:** `main` only in both official repositories.
-- **Permanent Execution Rule:** Read the complete constitution before every task. After every change, update both constitutional copies and root READMEs, then inspect every GitHub Actions Workflow Run, Job, Step, and failure log in both repositories. Do not report PASS until all triggered workflows have been reviewed and failures are fixed or explicitly escalated.
-- **Development Restrictions:** No requests for physical-device tests, deployment, production, Firebase Live, or any step requiring them during development. No 5,000-persona simulation request, preparation, configuration, start, restart, or resume without first referring to Super Owner and receiving independent explicit prior specific approval.
-- **Automated Governance Gate:** `.github/workflows/constitution-governance.yml` validates constitutional metadata and cross-repository parity; it does not replace the mandatory audit of every triggered workflow.
+- **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
+- **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
+- **Protected Restrictions:** Physical-device tests, deployment/production/Firebase Live and any step requiring them remain prohibited during development; the 5,000-persona simulation remains prohibited without separate prior explicit specific Super Owner approval. These restrictions do not exempt any other safe available test.
+- **Automated Governance Gate:** `.github/workflows/constitution-governance.yml` is one check only; it never replaces the full test/check suite.
 - **Conflict Rule:** Stop the affected action and return to Super Owner on any error, ambiguity, policy conflict, missing evidence, or approval boundary.
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_END -->
 
@@ -167,6 +167,9 @@
 **حظر محاكاة 5,000 شخصية:** يحظر طلبها أو اقتراحها أو إعدادها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها أو مطالبة Super Owner بالموافقة عليها. لا يفتح هذا المسار إلا بعد الرجوع إلى Super Owner والحصول على موافقته المستقلة الصريحة والمسبقة والمحددة.
 
 **إلزام مراجعة Workflows وCI:** بعد كل تعديل أو إضافة أو حذف أو إصلاح أو تغيير سياسة أو توثيق أو بناء أو اختبار أو دفع Git، يجب مراجعة جميع GitHub Actions Workflows التي شغّلها التغيير في كلا المستودعين، وليس Workflow الحوكمة وحده. يجب فحص نتيجة كل تشغيل وحالته واسم Workflow وCommit SHA وJobs وSteps، وفتح سجلات كل Job أو Step فاشل أو ملغى أو متعذر، وتحديد السبب الجذري. تُسجل النتائج الناجحة والفاشلة والمعلقة والمتجاوزة وغير المشغلة كلٌّ على حدة. لا يعد وجود تشغيل أو انتهاء Workflow دليلاً على النجاح، ولا يجوز تجاهل فشل أو إعادة تشغيله لإخفائه. يجب إصلاح الفشل ضمن صلاحيات التطوير ثم إعادة التحقق، أو توثيق العائق ورفعه إلى Super Owner. لا يُغلق العمل ولا يعلن PASS قبل اكتمال المراجعة وتوثيق الأدلة.
+
+**الإلزام الشامل للاختبارات والفحوص:** عند كل إجراء أو تغيير أو إضافة أو حذف أو تعديل أو إصلاح أو ميزة أو قسم أو قرار أو سياسة أو توثيق أو تحديث أو بناء أو دفع، يجب تشغيل جميع الاختبارات والفحوص الآلية المتاحة والقابلة للتنفيذ عبر GitHub في المستودع المتأثر، دون أي استثناء اختياري، بما فيها جميع GitHub Actions وCI وCodeQL وفحوص الأمان والاعتماديات والجودة والحوكمة والاختبارات الآلية وGitHub Checks المتاحة. لا يكفي تشغيل Workflow واحد أو الاكتفاء بالتشغيل التلقائي؛ ويجب تشغيل الفحوص اليدوية الآمنة والملائمة أيضاً. تُراجع جميع Runs وJobs وSteps والسجلات وتوثق حالات PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. لا يُخفى فشل ولا يُعطل اختبار ولا يُغلق العمل قبل استكمال التشغيل والمراجعة أو توثيق عائق حقيقي ورفعه إلى Super Owner. تبقى قيود الأجهزة الفعلية والإنتاج وFirebase Live ومحاكاة 5,000 شخصية نافذة كما هي، ولا يجيز هذا الحكم تشغيلها.
+
 **حظر مرحلة البناء والتطوير:** خلال جميع أعمال البناء والتطوير والمراجعة والإصلاح والاختبارات الهندسية، يُحظر منعاً باتاً مطالبة Super Owner أو أي طرف بإجراء اختبارات على أجهزة فعلية، أو النشر، أو تشغيل بيئة الإنتاج أو خدمات Firebase الحية، أو طلب أو اشتراط أو جدولة أي اختبار أو خطوة تستلزم أياً من ذلك. تقتصر الأعمال والاختبارات في هذه المرحلة على بيئات التطوير والاختبارات المحلية وCI والمحاكيات المصرح بها التي لا تستلزم أجهزة فعلية أو نشراً أو إنتاجاً. لا يجوز تحويل نتيجة اختبار أو اكتمال مرحلة تطوير إلى مطالبة بالانتقال لهذه الإجراءات؛ ولا يبدأ أي انتقال من هذا النوع إلا بمبادرة وقرار مستقل صريح من Super Owner بعد انتهاء أعمال التطوير، وليس بطلب من أدوات أو مطورين.
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
@@ -1204,6 +1207,22 @@ Super Owner يملك الوصول الكامل.
 يجب أن يعكس التنفيذ الدستور المعتمد، وتُحفظ الاختبارات والنجاحات القائمة، ولا تُضعف الاختبارات ولا تُخفى إخفاقات CI.
 
 بعد كل تغيير أو إضافة أو إصلاح أو تعديل سياسة أو توثيق أو بناء أو اختبار أو دفع، تُراجع جميع GitHub Actions Workflows التي شغّلها Commit التغيير في المستودعين. يجب فحص كل Run وJob وStep وحالته ونتيجته، وقراءة سجلات كل فشل أو إلغاء أو تعذر أو تخطٍّ غير متوقع، وتحديد السبب الجذري. تُصنف النتائج PASS وFAIL وPENDING وCANCELLED وSKIPPED وNOT RUN، ويُعاد فحص المعلق حتى ينتهي أو يوثق سبب تعطله. تُصلح الإخفاقات ضمن صلاحيات التطوير ثم يعاد الفحص، أو ترفع إلى Super Owner مع الدليل والإجراء المطلوب. لا يكفي نجاح Constitution Governance Gate وحده لإعلان نجاح التطبيق، ولا يُعلن إغلاق المهمة قبل مراجعة جميع Workflows وتوثيق روابطها وCommit SHA ونتائجها.
+
+
+
+## المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري
+
+يسري هذا الحكم على كل إجراء أو تغيير أو إضافة أو حذف أو تعديل أو إصلاح أو ميزة أو قسم أو قرار أو سياسة أو توثيق أو تحديث إعدادات أو تغيير اعتماد أو بناء أو اختبار أو دفع، مهما كان نوعه أو حجمه أو موضعه، وفي كلا المستودعين الأساسي والمختبر.
+
+1. يجب تشغيل **جميع** الاختبارات والفحوص الآلية المتاحة والقابلة للتنفيذ عبر GitHub للمستودع المتأثر، دون استثناء اختياري أو انتقاء أو الاكتفاء بمجموعة فرعية. يشمل ذلك كل اختبارات GitHub Actions وCI، واختبارات الوحدات والتكامل والانحدار والبناء والتحليل الساكن والجودة، وفحوص الأمان والاعتماديات والثغرات وCodeQL، وفحوص الحوكمة والتزامن، وأي GitHub Checks أو بوابات تحقق آلية أخرى مفعلة أو متاحة وذات صلة بالمستودع والتغيير.
+2. لا يقتصر الالتزام على التشغيلات التي تبدأ تلقائياً عند الدفع. يجب حصر جميع الاختبارات والفحوص المتاحة في المستودع وإعداداته وملفات Workflow، وتشغيل كل فحص آمن وملائم للتغيير حتى لو كان يدوياً أو يتطلب Workflow dispatch أو إجراء تشغيل معتمداً. لا يجوز إسقاط اختبار لأنه بطيء أو طويل أو غير مريح أو لأن فحصاً آخر نجح.
+3. يجب فحص جميع Workflow files الفعالة والـChecks المتاحة، وتحديد الاختبارات التي تحتويها أو تستدعيها، وربط كل نتيجة بـCommit SHA. وتُراجع جميع Runs وJobs وSteps وسجلاتها، بما في ذلك النجاح والفشل والإلغاء والتخطي والانتظار والتعذر وعدم التشغيل. لا يعد الاختبار ناجحاً لمجرد وجود Workflow أو عدم ظهور فشل.
+4. لا يُسمح بتجاوز أي اختبار متاح وآمن وملائم، أو تعطيله أو تخفيفه أو إخفاء نتيجته أو استبداله بفحص أقل. يجب إصلاح الفشل ضمن صلاحيات التطوير وإعادة تشغيل الاختبارات المتأثرة، ثم إعادة تشغيل مجموعة الاختبارات والفحوص الكاملة المطلوبة لهذا التغيير، ومراجعة نتائجها جميعاً. إذا تعذر تشغيل اختبار أو احتاج صلاحية أو اعتماداً غير متاح، يُسجل NOT RUN أو BLOCKED مع السبب والدليل، ولا يُعرض على أنه PASS ولا يُغلق العمل على أنه مكتمل.
+5. يجب أن يتضمن تقرير كل تغيير قائمة حصرية شاملة بكل الاختبارات والفحوص المتاحة، مع حالة كل واحد: PASS أو FAIL أو PENDING أو CANCELLED أو SKIPPED أو NOT RUN أو BLOCKED، ورابط GitHub وWorkflow/Check وCommit SHA ونتائج Jobs وSteps وسجلات الفشل وأسبابها الجذرية والإصلاحات. لا يُعلن اكتمال المهمة قبل استيفاء التشغيل والمراجعة أو توثيق العائق ورفعه إلى Super Owner.
+6. يشمل هذا الحكم المستودع الأساسي ومستودع المختبر، ويجب تنفيذ مجموعة الاختبارات والفحوص المتاحة في كل مستودع متأثر، والتحقق من الاتساق بينهما. نجاح Constitution Governance Gate أو Flutter CI أو CodeQL منفرداً لا يغني عن بقية الاختبارات والفحوص المتاحة.
+7. لا يلغي هذا الحكم أو يخفف القيود السيادية الواردة في المواد 67 و70 و71: لا تُطلب ولا تُشغّل اختبارات الأجهزة الفعلية أو النشر أو الإنتاج أو Firebase Live أو أي اختبار يستلزمها أثناء التطوير، ولا تُطلب أو تُهيأ أو تُشغّل محاكاة 5,000 شخصية دون الموافقة المستقلة المسبقة والمحددة من Super Owner. تُسجل هذه الإجراءات المحمية باعتبارها خارج نطاق التشغيل المصرح به، ولا تُعامل كاختبارات آمنة متاحة للتشغيل أثناء التطوير. ولا يجوز استخدام هذا الاستثناء لتجاوز أي اختبار آخر آمن ومتاح.
+
+هذا الحكم إلزامي ومكمل للمادة 68، ويُقرأ معها ومع المادة 74، ويعلو على أي تعليمات تنفيذية أدنى تتعارض معه.
 
 ## المادة 69 — سياسة الفروع والمستودعات
 
