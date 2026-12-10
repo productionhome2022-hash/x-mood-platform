@@ -7,6 +7,10 @@ const {
   validateTimedAdCampaignInput,
   eligibleHeartbeatDelta,
   TIMED_AD_MAX_CLAIMS_PER_CAMPAIGN_MEMBER,
+  MEMBER_PRESENCE_REQUIRED_MS,
+  splitVerifiedPresenceInterval,
+  findWeeklyAttendanceCycle,
+  weeklyAttendanceStreakDays,
 } = require("../lib/engagement-rewards");
 
 test("attendance policy defaults closed and rejects malformed or unsafe reward amounts", () => {
@@ -32,12 +36,10 @@ test("attendance policy defaults closed and rejects malformed or unsafe reward a
   }), /ATTENDANCE_RULE_INVALID/);
 });
 
-test("UTC hourly/daily periods and ISO week-year boundaries are deterministic", () => {
+test("UTC hourly and daily reward periods are deterministic", () => {
   const instant = Date.UTC(2026, 0, 1, 0, 5);
   assert.equal(utcRewardPeriod("hourly", instant), "20260101T00");
   assert.equal(utcRewardPeriod("daily", instant), "20260101");
-  assert.equal(utcRewardPeriod("weekly", Date.UTC(2021, 0, 1, 12)), "2020-W53");
-  assert.equal(utcRewardPeriod("weekly", Date.UTC(2021, 0, 4, 12)), "2021-W01");
   // Device timezone is never an input; the same UTC instant has one stable key.
   assert.equal(utcRewardPeriod("daily", instant), "20260101");
 });
@@ -120,4 +122,44 @@ test("timed-ad counter ID remains stable across display-brand changes", () => {
     timedAdMemberCounterId("member_1", "campaign_2026"),
     "4d189a560ef63c6635296c672ef4366c2c42d224f3e1869c51bf0dc458f6ea2e",
   );
+});
+
+test("server presence accumulates intermittent intervals and splits at UTC midnight", () => {
+  const start = Date.UTC(2026, 0, 1, 23, 59, 30);
+  assert.deepEqual(splitVerifiedPresenceInterval(start, start + 60_000), [
+    { dayKey: "2026-01-01", durationMs: 30_000 },
+    { dayKey: "2026-01-02", durationMs: 30_000 },
+  ]);
+  assert.deepEqual(splitVerifiedPresenceInterval(start, start + 90_001), []);
+  assert.deepEqual(splitVerifiedPresenceInterval(start, start + 90_000), [
+    { dayKey: "2026-01-01", durationMs: 30_000 },
+    { dayKey: "2026-01-02", durationMs: 60_000 },
+  ]);
+  assert.deepEqual(splitVerifiedPresenceInterval(start + 10_000, start), []);
+  assert.equal(MEMBER_PRESENCE_REQUIRED_MS, 180 * 60 * 1000);
+});
+
+test("weekly attendance requires seven consecutive UTC days each meeting three hours", () => {
+  const records = Array.from({ length: 7 }, (_, index) => ({
+    dayKey: new Date(Date.UTC(2026, 0, 1 + index)).toISOString().slice(0, 10),
+    presenceMs: MEMBER_PRESENCE_REQUIRED_MS,
+  }));
+  assert.deepEqual(findWeeklyAttendanceCycle(records, null, "2026-01-07"), {
+    startDayKey: "2026-01-01", endDayKey: "2026-01-07",
+  });
+  assert.equal(weeklyAttendanceStreakDays(records, null, "2026-01-07"), 7);
+  const shortDay = records.map((record, index) =>
+    index === 5 ? { ...record, presenceMs: MEMBER_PRESENCE_REQUIRED_MS - 1 } : record);
+  assert.equal(findWeeklyAttendanceCycle(shortDay, null, "2026-01-07"), null);
+  assert.equal(weeklyAttendanceStreakDays(shortDay, null, "2026-01-07"), 1);
+  assert.equal(findWeeklyAttendanceCycle(records, "2026-01-03", "2026-01-07"), null);
+  assert.equal(findWeeklyAttendanceCycle([...records.slice(0, 3), ...records.slice(4)], null, "2026-01-07"), null);
+});
+
+test("weekly attendance cannot borrow unused minutes from another UTC day", () => {
+  const records = Array.from({ length: 7 }, (_, index) => ({
+    dayKey: new Date(Date.UTC(2026, 1, 1 + index)).toISOString().slice(0, 10),
+    presenceMs: index === 0 ? 24 * 60 * 60 * 1000 : 179 * 60 * 1000,
+  }));
+  assert.equal(findWeeklyAttendanceCycle(records, null, "2026-02-07"), null);
 });

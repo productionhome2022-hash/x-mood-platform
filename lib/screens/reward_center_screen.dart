@@ -23,6 +23,7 @@ class _RewardCenterScreenState extends State<RewardCenterScreen> with WidgetsBin
   final FirebaseFunctions _functions = FirebaseFunctions.instance;
   Map<String, dynamic> _policy = {};
   Map<String, dynamic> _claimed = {};
+  Map<String, dynamic> _weeklyAttendance = {};
   List<Map<String, dynamic>> _campaigns = [];
   bool _loading = true, _busy = false, _foreground = true, _heartbeatBusy = false;
   Timer? _heartbeatTimer;
@@ -71,6 +72,7 @@ class _RewardCenterScreenState extends State<RewardCenterScreen> with WidgetsBin
       setState(() {
         _policy = Map<String, dynamic>.from(data['attendancePolicy'] as Map? ?? const {});
         _claimed = Map<String, dynamic>.from(data['attendanceClaimed'] as Map? ?? const {});
+        _weeklyAttendance = Map<String, dynamic>.from(data['weeklyAttendance'] as Map? ?? const {});
         _campaigns = (data[widget.adType == null ? 'activeCampaigns' : 'campaigns'] as List<dynamic>? ?? const [])
             .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
         _activeSession = restoredSession;
@@ -314,15 +316,28 @@ class _RewardCenterScreenState extends State<RewardCenterScreen> with WidgetsBin
   Widget _attendanceCard(String type, String title, IconData icon) {
     final rule = Map<String, dynamic>.from(_policy[type] as Map? ?? const {});
     final enabled = rule['enabled'] == true && (rule['amountCoins'] as num? ?? 0) > 0;
-    final claimed = _claimed[type] == true;
+    final isWeekly = type == 'weekly';
+    final claimed = !isWeekly && _claimed[type] == true;
+    final weeklyEligible = _weeklyAttendance['eligible'] == true;
+    final historyReviewRequired = _weeklyAttendance['historyReviewRequired'] == true;
+    final qualifiedDays = (_weeklyAttendance['qualifiedDays'] as num?)?.toInt() ?? 0;
+    final todayMinutes = ((_weeklyAttendance['todayPresenceMs'] as num?)?.toInt() ?? 0) ~/ 60000;
+    final subtitle = !enabled
+        ? 'المكافأة غير مفعّلة حالياً'
+        : isWeekly
+            ? historyReviewRequired
+                ? 'سجل مكافأة سابقة يحتاج إلى مراجعة قبل الصرف'
+                : 'المكافأة: ${rule['amountCoins']} كوين • ${qualifiedDays}/7 أيام مؤهلة • حضور اليوم: ${todayMinutes}/180 دقيقة'
+            : 'المكافأة: ${rule['amountCoins']} كوين';
     return Card(child: ListTile(
       leading: Icon(icon),
       title: Text(title),
-      subtitle: Text(enabled ? 'المكافأة: ${rule['amountCoins']} كوين' : 'المكافأة غير مفعّلة حالياً'),
+      subtitle: Text(subtitle),
       trailing: FilledButton(
-        onPressed: !enabled || claimed || _busy || _activeSession != null
+        onPressed: !enabled || claimed || (isWeekly && (!weeklyEligible || historyReviewRequired)) ||
+                _busy || _activeSession != null
             ? null : () => _claimAttendance(type),
-        child: Text(claimed ? 'تم الاستلام' : 'استلام'),
+        child: Text(claimed ? 'تم الاستلام' : isWeekly && historyReviewRequired ? 'مراجعة مطلوبة' : isWeekly && !weeklyEligible ? 'غير مكتمل' : 'استلام'),
       ),
     ));
   }

@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { getFirestore } = require("firebase-admin/firestore");
+const { utcRewardPeriod } = require("../../lib/engagement-rewards");
 const {
   setAttendanceRewardPolicy,
   getOwnerAttendanceRewardPolicy,
@@ -626,5 +627,145 @@ test("standard ads are geographically filtered and featured inventory is rejecte
       await db.collection("timedAdCampaigns").doc(standardCampaignId).delete().catch(() => undefined);
     }
     await Promise.all([syriaUser.delete().catch(() => undefined), egyptUser.delete().catch(() => undefined)]);
+  }
+});
+
+
+test("weekly attendance requires seven consecutive UTC days with three hours each and pays exactly once", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const tag = suffix();
+  const ownerUid = "weekly_attendance_owner_" + tag;
+  const uid = "weekly_attendance_member_" + tag;
+  const userRef = db.collection("users").doc(uid);
+  const policyRef = db.doc("platformSettings/attendanceRewards");
+  const previousPolicy = await policyRef.get();
+  const today = new Date();
+  const todayKey = today.toISOString().slice(0, 10);
+  const dayKeys = Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6 + index))
+      .toISOString().slice(0, 10));
+  const attendancePresenceByDay = Object.fromEntries(dayKeys.map((key) => [key, 180 * 60 * 1000]));
+  await userRef.set({ coins: 100, profileCompleted: true, accountStatus: "active", attendancePresenceByDay });
+  try {
+    await setAttendanceRewardPolicy.run(ownerRequest(ownerUid, { policy: {
+      hourly: { enabled: false, amountCoins: 0 },
+      daily: { enabled: false, amountCoins: 0 },
+      weekly: { enabled: true, amountCoins: 40 },
+    } }));
+    const progress = await getRewardCenter.run(memberRequest(uid));
+    assert.equal(progress.weeklyAttendance.eligible, true);
+    assert.equal(progress.weeklyAttendance.qualifiedDays, 7);
+    const results = await Promise.all([
+      claimAttendanceReward.run(memberRequest(uid, { type: "weekly" })),
+      claimAttendanceReward.run(memberRequest(uid, { type: "weekly" })),
+    ]);
+    assert.equal(results.filter((result) => result.idempotentReplay === false).length, 1);
+    assert.equal(results.filter((result) => result.idempotentReplay === true).length, 1);
+    const paid = results.find((result) => result.idempotentReplay === false);
+    assert.equal(paid.cycleStartDayKey, dayKeys[0]);
+    assert.equal(paid.cycleEndDayKey, todayKey);
+    const saved = await userRef.get();
+    assert.equal(saved.data().coins, 140);
+    assert.equal(saved.data().attendanceWeeklyLastClaimedDayKey, todayKey);
+    const ledger = await userRef.collection("walletLedger").get();
+    assert.equal(ledger.size, 1);
+  } finally {
+    const ledger = await userRef.collection("walletLedger").get();
+    const claims = await db.collection("attendanceRewardClaims").where("uid", "==", uid).get();
+    await Promise.all([
+      ...ledger.docs.map((doc) => doc.ref.delete()),
+      ...claims.docs.map((doc) => doc.ref.delete()),
+      userRef.delete(),
+      previousPolicy.exists ? policyRef.set(previousPolicy.data()) : policyRef.delete(),
+    ]);
+  }
+});
+
+test("weekly attendance rejects a day below three hours and does not pay", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const tag = suffix();
+  const ownerUid = "weekly_attendance_owner_short_" + tag;
+  const uid = "weekly_attendance_member_short_" + tag;
+  const userRef = db.collection("users").doc(uid);
+  const policyRef = db.doc("platformSettings/attendanceRewards");
+  const previousPolicy = await policyRef.get();
+  const today = new Date();
+  const dayKeys = Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6 + index))
+      .toISOString().slice(0, 10));
+  const attendancePresenceByDay = Object.fromEntries(dayKeys.map((key, index) =>
+    [key, index === 4 ? 179 * 60 * 1000 : 180 * 60 * 1000]));
+  await userRef.set({ coins: 100, profileCompleted: true, accountStatus: "active", attendancePresenceByDay });
+  try {
+    await setAttendanceRewardPolicy.run(ownerRequest(ownerUid, { policy: {
+      hourly: { enabled: false, amountCoins: 0 },
+      daily: { enabled: false, amountCoins: 0 },
+      weekly: { enabled: true, amountCoins: 40 },
+    } }));
+    await assert.rejects(
+      () => claimAttendanceReward.run(memberRequest(uid, { type: "weekly" })),
+      (error) => error && error.code === "failed-precondition",
+    );
+    const saved = await userRef.get();
+    assert.equal(saved.data().coins, 100);
+    assert.equal(saved.data().attendanceWeeklyLastClaimedDayKey, undefined);
+    const ledger = await userRef.collection("walletLedger").get();
+    assert.equal(ledger.size, 0);
+  } finally {
+    const claims = await db.collection("attendanceRewardClaims").where("uid", "==", uid).get();
+    await Promise.all([
+      ...claims.docs.map((doc) => doc.ref.delete()),
+      userRef.delete(),
+      previousPolicy.exists ? policyRef.set(previousPolicy.data()) : policyRef.delete(),
+    ]);
+  }
+});
+
+test("legacy weekly attendance claims establish the next cycle boundary and cannot be paid again", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const tag = suffix();
+  const ownerUid = "weekly_attendance_legacy_owner_" + tag;
+  const uid = "weekly_attendance_legacy_member_" + tag;
+  const userRef = db.collection("users").doc(uid);
+  const policyRef = db.doc("platformSettings/attendanceRewards");
+  const previousPolicy = await policyRef.get();
+  const now = Date.now();
+  const today = new Date(now);
+  const claimAt = now - 2 * 24 * 60 * 60 * 1000;
+  const legacyPeriod = utcRewardPeriod("weekly", claimAt);
+  const legacyClaimId = uid + "_weekly_" + legacyPeriod;
+  const legacyClaimRef = db.collection("attendanceRewardClaims").doc(legacyClaimId);
+  const legacyLedgerRef = userRef.collection("walletLedger").doc("attendance_weekly_" + legacyPeriod);
+  const dayKeys = Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 6 + index))
+      .toISOString().slice(0, 10));
+  const attendancePresenceByDay = Object.fromEntries(dayKeys.map((key) => [key, 180 * 60 * 1000]));
+  await userRef.set({ coins: 140, profileCompleted: true, accountStatus: "active", attendancePresenceByDay });
+  await legacyClaimRef.set({
+    uid, type: "weekly", period: legacyPeriod, amountCoins: 40,
+    createdAt: require("firebase-admin/firestore").Timestamp.fromMillis(claimAt),
+  });
+  await legacyLedgerRef.set({
+    type: "attendance_reward", rewardType: "weekly", period: legacyPeriod,
+    direction: "credit", amount: 40, balanceBefore: 100, balanceAfter: 140, claimId: legacyClaimId,
+  });
+  try {
+    await setAttendanceRewardPolicy.run(ownerRequest(ownerUid, { policy: {
+      hourly: { enabled: false, amountCoins: 0 },
+      daily: { enabled: false, amountCoins: 0 },
+      weekly: { enabled: true, amountCoins: 40 },
+    } }));
+    const replay = await claimAttendanceReward.run(memberRequest(uid, { type: "weekly" }));
+    assert.equal(replay.idempotentReplay, true);
+    const saved = await userRef.get();
+    assert.equal(saved.data().coins, 140);
+  } finally {
+    const claims = await db.collection("attendanceRewardClaims").where("uid", "==", uid).get();
+    await Promise.all([
+      ...claims.docs.map((doc) => doc.ref.delete()),
+      legacyLedgerRef.delete(),
+      userRef.delete(),
+      previousPolicy.exists ? policyRef.set(previousPolicy.data()) : policyRef.delete(),
+    ]);
   }
 });

@@ -74,6 +74,110 @@ export function defaultAttendanceRewardPolicy(): AttendanceRewardPolicy {
   };
 }
 
+
+/**
+ * Server-timed authenticated foreground presence. Intermittent intervals are
+ * accumulated, but an unverified gap earns no time.
+ */
+export const MEMBER_PRESENCE_REQUIRED_MS = 3 * 60 * 60 * 1000;
+export const MEMBER_PRESENCE_HEARTBEAT_MIN_INTERVAL_MS = 45_000;
+export const MEMBER_PRESENCE_MAX_HEARTBEAT_GAP_MS = 90_000;
+export const UTC_DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface VerifiedPresenceSlice { dayKey: string; durationMs: number; }
+export interface AttendancePresenceDay { dayKey: string; presenceMs: number; }
+export interface WeeklyAttendanceCycle { startDayKey: string; endDayKey: string; }
+
+export function utcDayKey(nowMs: number): string {
+  if (!Number.isSafeInteger(nowMs) || nowMs < 0 || !Number.isFinite(new Date(nowMs).getTime())) {
+    throw new Error("PRESENCE_TIME_INVALID");
+  }
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+/** Split one short, successful server-heartbeat interval across UTC day boundaries. */
+export function splitVerifiedPresenceInterval(
+  previousHeartbeatAtMs: number | null,
+  nowMs: number,
+): VerifiedPresenceSlice[] {
+  if (!Number.isSafeInteger(nowMs) || nowMs < 0 || !Number.isFinite(new Date(nowMs).getTime())) {
+    throw new Error("PRESENCE_TIME_INVALID");
+  }
+  if (previousHeartbeatAtMs === null ||
+      !Number.isSafeInteger(previousHeartbeatAtMs) ||
+      previousHeartbeatAtMs < 0 ||
+      !Number.isFinite(new Date(previousHeartbeatAtMs).getTime()) ||
+      nowMs <= previousHeartbeatAtMs ||
+      nowMs - previousHeartbeatAtMs > MEMBER_PRESENCE_MAX_HEARTBEAT_GAP_MS) return [];
+
+  const slices: VerifiedPresenceSlice[] = [];
+  let cursor = previousHeartbeatAtMs;
+  while (cursor < nowMs) {
+    const date = new Date(cursor);
+    const nextUtcDayStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+    const end = Math.min(nowMs, nextUtcDayStart);
+    if (end > cursor) slices.push({ dayKey: utcDayKey(cursor), durationMs: end - cursor });
+    cursor = end;
+  }
+  return slices;
+}
+
+export function findWeeklyAttendanceCycle(
+  records: AttendancePresenceDay[],
+  lastClaimedDayKey: string | null,
+  todayDayKey: string,
+): WeeklyAttendanceCycle | null {
+  const qualified = records
+    .filter((record) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(record.dayKey) &&
+      record.dayKey <= todayDayKey &&
+      (!lastClaimedDayKey || record.dayKey > lastClaimedDayKey) &&
+      Number.isSafeInteger(record.presenceMs) &&
+      record.presenceMs >= MEMBER_PRESENCE_REQUIRED_MS)
+    .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  let startDayKey: string | null = null;
+  let previousDayMs: number | null = null;
+  let consecutiveDays = 0;
+  for (const record of qualified) {
+    const dayMs = Date.parse(record.dayKey + "T00:00:00.000Z");
+    if (!Number.isFinite(dayMs)) continue;
+    if (previousDayMs === null || dayMs - previousDayMs !== UTC_DAY_MS) {
+      startDayKey = record.dayKey;
+      consecutiveDays = 1;
+    } else consecutiveDays += 1;
+    if (consecutiveDays >= 7 && startDayKey) {
+      return { startDayKey, endDayKey: record.dayKey };
+    }
+    previousDayMs = dayMs;
+  }
+  return null;
+}
+
+export function weeklyAttendanceStreakDays(
+  records: AttendancePresenceDay[],
+  lastClaimedDayKey: string | null,
+  todayDayKey: string,
+): number {
+  const qualified = records
+    .filter((record) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(record.dayKey) &&
+      record.dayKey <= todayDayKey &&
+      (!lastClaimedDayKey || record.dayKey > lastClaimedDayKey) &&
+      Number.isSafeInteger(record.presenceMs) &&
+      record.presenceMs >= MEMBER_PRESENCE_REQUIRED_MS)
+    .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  let consecutiveDays = 0;
+  let previousDayMs: number | null = null;
+  for (const record of qualified) {
+    const dayMs = Date.parse(record.dayKey + "T00:00:00.000Z");
+    if (!Number.isFinite(dayMs)) continue;
+    consecutiveDays = previousDayMs !== null && dayMs - previousDayMs === UTC_DAY_MS
+      ? consecutiveDays + 1 : 1;
+    previousDayMs = dayMs;
+  }
+  return consecutiveDays;
+}
+
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }

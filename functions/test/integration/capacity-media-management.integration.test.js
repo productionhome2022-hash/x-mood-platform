@@ -132,3 +132,45 @@ test("anonymous users cannot inflate the active-member capacity meter", async ()
     (error) => error && error.code === "permission-denied",
   );
 });
+
+
+test("member presence accumulates intermittent server heartbeat intervals and drops long gaps", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const uid = `attendance_presence_member_${Date.now()}`;
+  const userRef = db.collection("users").doc(uid);
+  const now = Date.now();
+  await userRef.set({
+    profileCompleted: true, accountStatus: "active", status: "active", age: 24,
+    attendancePresenceLastHeartbeatAtMs: now - 60_000,
+  });
+  try {
+    const result = await recordMemberActivity.run({
+      auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
+    });
+    assert.equal(result.recorded, true);
+    assert.ok(result.presenceDeltaMs > 0 && result.presenceDeltaMs <= 90_000);
+    const dayKey = new Date(result.lastActivityAtMs).toISOString().slice(0, 10);
+    const saved = await userRef.get();
+    assert.equal(saved.data().attendancePresenceByDay[dayKey], result.presenceDeltaMs);
+  } finally {
+    await userRef.delete();
+  }
+
+  const gapUid = `attendance_presence_gap_${Date.now()}`;
+  const gapUserRef = db.collection("users").doc(gapUid);
+  await gapUserRef.set({
+    profileCompleted: true, accountStatus: "active", status: "active", age: 24,
+    attendancePresenceLastHeartbeatAtMs: Date.now() - 120_000,
+  });
+  try {
+    const result = await recordMemberActivity.run({
+      auth: { uid: gapUid, token: { firebase: { sign_in_provider: "password" } } },
+    });
+    assert.equal(result.recorded, true);
+    assert.equal(result.presenceDeltaMs, 0);
+    const saved = await gapUserRef.get();
+    assert.equal(saved.data().attendancePresenceByDay, undefined);
+  } finally {
+    await gapUserRef.delete();
+  }
+});

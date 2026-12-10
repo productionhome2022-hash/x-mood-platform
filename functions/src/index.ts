@@ -66,7 +66,7 @@ import { validateAdvertisingIntake, advertisingIntakeAuditEventId, advertisingIn
 import { validateProductionApplication, ProductionApplicationValidationError } from "./production-applications";
 import { applyContractSignature, assertContractStatusTransition, canMakeContractEffective, computeContractContentHash, validateContractDraftInput, validateContractReadyForSignature, type ContractDraftInput, type ContractSignatureEvidence, type ContractSigningState, type ContractStatus } from "./contracts-workflow";
 import { validateSpecializedRoleGrant, specializedRoleGrantId, applySpecializedPermissionDelta } from "./advertising-governance";
-import { defaultAttendanceRewardPolicy, validateAttendanceRewardPolicy, utcRewardPeriod, validateTimedAdCampaignInput, eligibleHeartbeatDelta, timedAdMemberCounterId, TIMED_AD_MAX_CLAIMS_PER_CAMPAIGN_MEMBER, AttendanceRewardType } from "./engagement-rewards";
+import { defaultAttendanceRewardPolicy, validateAttendanceRewardPolicy, utcRewardPeriod, validateTimedAdCampaignInput, eligibleHeartbeatDelta, timedAdMemberCounterId, TIMED_AD_MAX_CLAIMS_PER_CAMPAIGN_MEMBER, AttendanceRewardType, MEMBER_PRESENCE_REQUIRED_MS, MEMBER_PRESENCE_HEARTBEAT_MIN_INTERVAL_MS, splitVerifiedPresenceInterval, findWeeklyAttendanceCycle, weeklyAttendanceStreakDays, utcDayKey } from "./engagement-rewards";
 import { projectPublishedStickerPack } from "./sticker-catalog";
 import { selectFeaturedAdShowcase, type FeaturedAdCampaignCandidate } from "./featured-advertising";
 import { validateGroupCallPricingPolicy, calculateGroupCallFinalSettlement } from "./group-call-economy";
@@ -7534,35 +7534,52 @@ export const getOwnerStoreCatalog = onCall(async (request) => {
 
 const CAPACITY_MEDIA_SETTINGS = db.doc("platformSettings/capacityMediaManagement");
 
-const MEMBER_ACTIVITY_HEARTBEAT_MIN_INTERVAL_MS = 45_000;
+
+const MEMBER_ACTIVITY_HEARTBEAT_MIN_INTERVAL_MS = MEMBER_PRESENCE_HEARTBEAT_MIN_INTERVAL_MS;
 const MEMBER_ACTIVITY_ACTIVE_WINDOW_MS = 120_000;
 
-/** Authenticated foreground heartbeat; server time is authoritative and writes are rate-limited. */
+/** Authenticated foreground presence heartbeat; only short server-timed intervals accrue. */
 export const recordMemberActivity = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const provider = (request.auth?.token?.firebase as Record<string, unknown> | undefined)?.sign_in_provider;
-  if (provider === "anonymous") {
-    throw new HttpsError("permission-denied", "قياس النشاط متاح للأعضاء المسجلين فقط.");
-  }
+  if (provider === "anonymous") throw new HttpsError("permission-denied", "قياس الحضور متاح للأعضاء المسجلين فقط.");
   const userRef = db.collection("users").doc(uid);
   const now = Date.now();
   return db.runTransaction(async (transaction) => {
     const userSnapshot = await transaction.get(userRef);
     const user = userSnapshot.data() ?? {};
-    if (!userSnapshot.exists || user.profileCompleted !== true ||
-        !isMemberAccountInGoodStanding(user)) {
-      throw new HttpsError("permission-denied", "الحساب غير مؤهل لتسجيل النشاط.");
+    if (!userSnapshot.exists || user.profileCompleted !== true || !isMemberAccountInGoodStanding(user)) {
+      throw new HttpsError("permission-denied", "الحساب غير مؤهل لتسجيل الحضور.");
     }
-    const previous = user.lastActivityAtMs;
-    if (Number.isSafeInteger(previous) && previous > now - MEMBER_ACTIVITY_HEARTBEAT_MIN_INTERVAL_MS) {
-      return { recorded: false, lastActivityAtMs: previous };
+    const previous = Number.isSafeInteger(user.attendancePresenceLastHeartbeatAtMs)
+      ? Number(user.attendancePresenceLastHeartbeatAtMs) : null;
+    if (previous !== null && (now <= previous || previous > now - MEMBER_ACTIVITY_HEARTBEAT_MIN_INTERVAL_MS)) {
+      return { recorded: false, lastActivityAtMs: user.lastActivityAtMs ?? previous, presenceDeltaMs: 0 };
     }
-    transaction.update(userRef, {
+    const slices = splitVerifiedPresenceInterval(previous, now);
+    const presenceByDay = user.attendancePresenceByDay;
+    if (presenceByDay !== undefined &&
+        (!presenceByDay || typeof presenceByDay !== "object" || Array.isArray(presenceByDay))) {
+      throw new HttpsError("data-loss", "سجل الحضور اليومي غير صالح.");
+    }
+    const updates: Record<string, any> = {
       lastActivityAtMs: now,
       lastActivityAt: FieldValue.serverTimestamp(),
       lastActivitySource: "authenticated_app_heartbeat",
-    });
-    return { recorded: true, lastActivityAtMs: now };
+      attendancePresenceLastHeartbeatAtMs: now,
+    };
+    let presenceDeltaMs = 0;
+    for (const slice of slices) {
+      const existingValue = (presenceByDay as Record<string, unknown> | undefined)?.[slice.dayKey] ?? 0;
+      const existing = Number.isSafeInteger(existingValue) ? Number(existingValue) : 0;
+      if (existing < 0 || existing > 24 * 60 * 60 * 1000 - slice.durationMs) {
+        throw new HttpsError("data-loss", "سجل الحضور اليومي غير صالح أو تجاوز حدود اليوم.");
+      }
+      updates["attendancePresenceByDay." + slice.dayKey] = existing + slice.durationMs;
+      presenceDeltaMs += slice.durationMs;
+    }
+    transaction.update(userRef, updates);
+    return { recorded: true, lastActivityAtMs: now, presenceDeltaMs };
   });
 });
 
@@ -8873,6 +8890,7 @@ export const setAttendanceRewardPolicy = onCall(async (request) => {
   return { saved: true, version, policy };
 });
 
+
 export const claimAttendanceReward = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const requestedType = request.data?.type;
@@ -8886,22 +8904,15 @@ export const claimAttendanceReward = onCall(async (request) => {
     throw new HttpsError("permission-denied", "مكافآت الحضور مخصصة للأعضاء المسجلين.");
   }
   const nowMs = Date.now();
-  const period = utcRewardPeriod(type, nowMs);
+  const todayDayKey = utcDayKey(nowMs);
   const userRef = db.collection("users").doc(uid);
-  const claimId = `${uid}_${type}_${period}`;
-  const claimRef = db.collection("attendanceRewardClaims").doc(claimId);
-  const ledgerRef = userRef.collection("walletLedger").doc(`attendance_${type}_${period}`);
   return db.runTransaction(async (transaction) => {
-    const [userSnapshot, policySnapshot, priorClaim, priorLedger] = await Promise.all([
+    const [userSnapshot, policySnapshot] = await Promise.all([
       transaction.get(userRef), transaction.get(ATTENDANCE_REWARD_POLICY),
-      transaction.get(claimRef), transaction.get(ledgerRef),
     ]);
-    if (!userSnapshot.exists || userSnapshot.data()?.profileCompleted !== true ||
-        !isMemberAccountInGoodStanding(userSnapshot.data())) {
+    const user = userSnapshot.data() ?? {};
+    if (!userSnapshot.exists || user.profileCompleted !== true || !isMemberAccountInGoodStanding(user)) {
       throw new HttpsError("permission-denied", "الحساب غير مؤهل لمكافآت الحضور.");
-    }
-    if (priorClaim.exists || priorLedger.exists) {
-      return { claimed: true, idempotentReplay: true, amountCoins: priorClaim.data()?.amountCoins ?? 0, period };
     }
     const storedPolicy = policySnapshot.data()?.policy;
     let policy;
@@ -8914,24 +8925,118 @@ export const claimAttendanceReward = onCall(async (request) => {
     if (!rule.enabled || rule.amountCoins < 1) {
       throw new HttpsError("failed-precondition", "مكافأة هذا النوع غير مفعّلة حالياً.");
     }
-    const balance = readSafeInteger(userSnapshot.data()?.coins ?? 0, "coins");
+
+    let period: string;
+    let cycle: { startDayKey: string; endDayKey: string } | null = null;
+    let legacyLastWeeklyClaim: FirebaseFirestore.QueryDocumentSnapshot | null = null;
+    let lastClaimedDayKey = typeof user.attendanceWeeklyLastClaimedDayKey === "string"
+      ? user.attendanceWeeklyLastClaimedDayKey : null;
+
+    if (type === "weekly") {
+      const allClaimsSnapshot = lastClaimedDayKey
+        ? null
+        : await transaction.get(db.collection("attendanceRewardClaims").where("uid", "==", uid));
+      if (!lastClaimedDayKey && allClaimsSnapshot) {
+        const legacyWeeklyClaims = allClaimsSnapshot.docs
+          .filter((doc) => doc.data().type === "weekly")
+          .sort((a, b) => {
+            const aTime = a.data().createdAt instanceof Timestamp ? a.data().createdAt.toMillis() : -1;
+            const bTime = b.data().createdAt instanceof Timestamp ? b.data().createdAt.toMillis() : -1;
+            return bTime - aTime;
+          });
+        legacyLastWeeklyClaim = legacyWeeklyClaims[0] ?? null;
+        if (legacyLastWeeklyClaim) {
+          const createdAt = legacyLastWeeklyClaim.data().createdAt;
+          if (!(createdAt instanceof Timestamp)) {
+            throw new HttpsError("failed-precondition", "تعذر التحقق من تاريخ مكافأة أسبوعية سابقة؛ يلزم تدقيق السجل قبل أي صرف جديد.");
+          }
+          lastClaimedDayKey = utcDayKey(createdAt.toMillis());
+        }
+      }
+
+      const days = user.attendancePresenceByDay;
+      if (days !== undefined && (!days || typeof days !== "object" || Array.isArray(days))) {
+        throw new HttpsError("data-loss", "سجل الحضور اليومي غير صالح.");
+      }
+      const records = Object.entries((days ?? {}) as Record<string, unknown>).map(([dayKey, presenceMs]) => ({
+        dayKey, presenceMs: Number(presenceMs),
+      }));
+      cycle = findWeeklyAttendanceCycle(records, lastClaimedDayKey, todayDayKey);
+
+      if (lastClaimedDayKey) {
+        const lastClaimId = typeof user.attendanceWeeklyLastClaimId === "string"
+          ? user.attendanceWeeklyLastClaimId : legacyLastWeeklyClaim?.id ?? null;
+        const lastPeriod = typeof user.attendanceWeeklyLastClaimPeriod === "string"
+          ? user.attendanceWeeklyLastClaimPeriod : String(legacyLastWeeklyClaim?.data().period ?? "");
+        if (!lastClaimId || !lastPeriod) {
+          throw new HttpsError("data-loss", "بيانات دورة المكافأة الأسبوعية السابقة غير مكتملة؛ أوقف الصرف حمايةً من التكرار.");
+        }
+        const lastClaimRef = db.collection("attendanceRewardClaims").doc(lastClaimId);
+        const lastLedgerRef = userRef.collection("walletLedger").doc("attendance_weekly_" + lastPeriod);
+        const [lastClaim, lastLedger] = await Promise.all([
+          transaction.get(lastClaimRef), transaction.get(lastLedgerRef),
+        ]);
+        if (!lastClaim.exists || !lastLedger.exists) {
+          throw new HttpsError("data-loss", "سجل مكافأة الحضور الأسبوعية السابقة غير مكتمل؛ أوقف الصرف حمايةً من التكرار.");
+        }
+        if (!cycle) {
+          return {
+            claimed: true, idempotentReplay: true,
+            amountCoins: Number(lastClaim.data()?.amountCoins ?? 0),
+            period: String(lastClaim.data()?.period ?? ""),
+          };
+        }
+      }
+      if (!cycle) {
+        throw new HttpsError("failed-precondition", "لم تكتمل سبعة أيام متتالية، بثلاث ساعات حضور خادمي مثبتة على الأقل في كل يوم.");
+      }
+      period = cycle.startDayKey + "_" + cycle.endDayKey;
+    } else {
+      period = utcRewardPeriod(type, nowMs);
+    }
+
+    const claimId = uid + "_" + type + "_" + period;
+    const claimRef = db.collection("attendanceRewardClaims").doc(claimId);
+    const ledgerRef = userRef.collection("walletLedger").doc("attendance_" + type + "_" + period);
+    const [priorClaim, priorLedger] = await Promise.all([
+      transaction.get(claimRef), transaction.get(ledgerRef),
+    ]);
+    if (priorClaim.exists || priorLedger.exists) {
+      if (!priorClaim.exists || !priorLedger.exists) {
+        throw new HttpsError("data-loss", "سجل المطالبة أو دفتر المحفظة غير مكتمل؛ أوقف الصرف حمايةً من التكرار.");
+      }
+      return { claimed: true, idempotentReplay: true, amountCoins: priorClaim.data()?.amountCoins ?? 0, period };
+    }
+
+    const balance = readSafeInteger(user.coins ?? 0, "coins");
     if (balance < 0 || balance + rule.amountCoins > Number.MAX_SAFE_INTEGER) {
       throw new HttpsError("failed-precondition", "رصيد المحفظة غير صالح لإضافة المكافأة.");
     }
     const now = FieldValue.serverTimestamp();
-    transaction.update(userRef, { coins: balance + rule.amountCoins, walletUpdatedAt: now });
+    transaction.update(userRef, {
+      coins: balance + rule.amountCoins,
+      walletUpdatedAt: now,
+      ...(type === "weekly" && cycle ? {
+        attendanceWeeklyLastClaimedDayKey: cycle.endDayKey,
+        attendanceWeeklyLastClaimId: claimId,
+        attendanceWeeklyLastClaimPeriod: period,
+      } : {}),
+    });
     transaction.create(claimRef, {
       uid, type, period, amountCoins: rule.amountCoins,
+      ...(cycle ? { cycleStartDayKey: cycle.startDayKey, cycleEndDayKey: cycle.endDayKey } : {}),
       policyVersion: policySnapshot.data()?.version ?? 0,
       createdAt: now,
     });
     transaction.create(ledgerRef, {
-      type: "attendance_reward", rewardType: type, period,
-      direction: "credit", amount: rule.amountCoins,
-      balanceBefore: balance, balanceAfter: balance + rule.amountCoins,
+      type: "attendance_reward", rewardType: type, period, direction: "credit",
+      amount: rule.amountCoins, balanceBefore: balance, balanceAfter: balance + rule.amountCoins,
       claimId, createdAt: now,
     });
-    return { claimed: true, idempotentReplay: false, amountCoins: rule.amountCoins, period };
+    return {
+      claimed: true, idempotentReplay: false, amountCoins: rule.amountCoins, period,
+      ...(cycle ? { cycleStartDayKey: cycle.startDayKey, cycleEndDayKey: cycle.endDayKey } : {}),
+    };
   });
 });
 
@@ -9895,15 +10000,53 @@ export const completeTimedAdvertisement = onCall(async (request) => {
   return result;
 });
 
+
 export const getRewardCenter = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
-  const user = await db.collection("users").doc(uid).get();
+  const userRef = db.collection("users").doc(uid);
+  const user = await userRef.get();
   if (!user.exists || user.data()?.profileCompleted !== true ||
       !isMemberAccountInGoodStanding(user.data())) {
     throw new HttpsError("permission-denied", "مركز المكافآت متاح للأعضاء النشطين فقط.");
   }
   const now = Date.now();
-  const policySnapshot = await ATTENDANCE_REWARD_POLICY.get();
+  const todayDayKey = utcDayKey(now);
+  const userData = user.data() ?? {};
+  let lastClaimedDayKey = typeof userData.attendanceWeeklyLastClaimedDayKey === "string"
+    ? userData.attendanceWeeklyLastClaimedDayKey : null;
+  let lastClaimId = typeof userData.attendanceWeeklyLastClaimId === "string"
+    ? userData.attendanceWeeklyLastClaimId : null;
+  let lastClaimPeriod = typeof userData.attendanceWeeklyLastClaimPeriod === "string"
+    ? userData.attendanceWeeklyLastClaimPeriod : null;
+  let legacyHistoryReviewRequired = false;
+
+  const [policySnapshot, allClaimsSnapshot] = await Promise.all([
+    ATTENDANCE_REWARD_POLICY.get(),
+    lastClaimedDayKey ? Promise.resolve(null) : db.collection("attendanceRewardClaims")
+      .where("uid", "==", uid).get(),
+  ]);
+  if (!lastClaimedDayKey && allClaimsSnapshot) {
+    const legacyWeeklyClaims = allClaimsSnapshot.docs
+      .filter((doc) => doc.data().type === "weekly")
+      .sort((a, b) => {
+        const aTime = a.data().createdAt instanceof Timestamp ? a.data().createdAt.toMillis() : -1;
+        const bTime = b.data().createdAt instanceof Timestamp ? b.data().createdAt.toMillis() : -1;
+        return bTime - aTime;
+      });
+    if (legacyWeeklyClaims.length > 0) {
+      const legacy = legacyWeeklyClaims[0];
+      const createdAt = legacy.data().createdAt;
+      if (createdAt instanceof Timestamp && typeof legacy.data().period === "string") {
+        lastClaimedDayKey = utcDayKey(createdAt.toMillis());
+        lastClaimId = legacy.id;
+        lastClaimPeriod = legacy.data().period;
+      } else legacyHistoryReviewRequired = true;
+    }
+  }
+  if (lastClaimedDayKey && (!lastClaimId || !lastClaimPeriod)) {
+    legacyHistoryReviewRequired = true;
+  }
+
   let policy;
   try {
     policy = policySnapshot.exists
@@ -9912,15 +10055,28 @@ export const getRewardCenter = onCall(async (request) => {
   } catch {
     throw new HttpsError("failed-precondition", "تعذر قراءة سياسة المكافآت بأمان.");
   }
-  const periods = {
-    hourly: utcRewardPeriod("hourly", now),
-    daily: utcRewardPeriod("daily", now),
-    weekly: utcRewardPeriod("weekly", now),
-  };
-  const [hourly, daily, weekly, ads] = await Promise.all([
-    db.collection("attendanceRewardClaims").doc(`${uid}_hourly_${periods.hourly}`).get(),
-    db.collection("attendanceRewardClaims").doc(`${uid}_daily_${periods.daily}`).get(),
-    db.collection("attendanceRewardClaims").doc(`${uid}_weekly_${periods.weekly}`).get(),
+
+  const presenceByDay = userData.attendancePresenceByDay;
+  if (presenceByDay !== undefined &&
+      (!presenceByDay || typeof presenceByDay !== "object" || Array.isArray(presenceByDay))) {
+    throw new HttpsError("data-loss", "سجل الحضور اليومي غير صالح.");
+  }
+  const records = Object.entries((presenceByDay ?? {}) as Record<string, unknown>).map(([dayKey, presenceMs]) => ({
+    dayKey, presenceMs: Number(presenceMs),
+  }));
+  const weeklyCycle = legacyHistoryReviewRequired
+    ? null : findWeeklyAttendanceCycle(records, lastClaimedDayKey, todayDayKey);
+  const qualifiedDays = legacyHistoryReviewRequired
+    ? 0 : Math.min(7, weeklyAttendanceStreakDays(records, lastClaimedDayKey, todayDayKey));
+  const todayPresenceMs = records.find((record) => record.dayKey === todayDayKey)?.presenceMs ?? 0;
+
+  const [hourly, daily, lastWeeklyClaim, lastWeeklyLedger, ads] = await Promise.all([
+    db.collection("attendanceRewardClaims").doc(uid + "_hourly_" + utcRewardPeriod("hourly", now)).get(),
+    db.collection("attendanceRewardClaims").doc(uid + "_daily_" + utcRewardPeriod("daily", now)).get(),
+    lastClaimId ? db.collection("attendanceRewardClaims").doc(lastClaimId).get() : Promise.resolve(null),
+    lastClaimId && lastClaimPeriod
+      ? userRef.collection("walletLedger").doc("attendance_weekly_" + lastClaimPeriod).get()
+      : Promise.resolve(null),
     db.collection("timedAdCampaigns")
       .where("status", "==", "published")
       .where("placement", "==", "reward_center")
@@ -9928,21 +10084,44 @@ export const getRewardCenter = onCall(async (request) => {
       .where("endsAtMs", ">", now)
       .limit(100).get(),
   ]);
-  const claims = { hourly: hourly.exists, daily: daily.exists, weekly: weekly.exists };
+  if (lastClaimId && (!lastWeeklyClaim?.exists || !lastWeeklyLedger?.exists)) {
+    legacyHistoryReviewRequired = true;
+  }
+  const eligibleCycle = legacyHistoryReviewRequired ? null : weeklyCycle;
+
   return {
-    serverTimeMs: now, attendancePolicy: policy, attendancePeriods: periods,
-    attendanceClaimed: claims,
+    serverTimeMs: now,
+    attendancePolicy: policy,
+    attendancePeriods: {
+      hourly: utcRewardPeriod("hourly", now),
+      daily: utcRewardPeriod("daily", now),
+      weekly: eligibleCycle ? eligibleCycle.startDayKey + "_" + eligibleCycle.endDayKey : null,
+    },
+    attendanceClaimed: {
+      hourly: hourly.exists,
+      daily: daily.exists,
+      weekly: userData.attendanceWeeklyLastClaimedDayKey === todayDayKey,
+    },
+    weeklyAttendance: {
+      eligible: eligibleCycle !== null,
+      qualifiedDays: legacyHistoryReviewRequired ? 0 : qualifiedDays,
+      requiredDays: 7,
+      dailyRequiredMs: MEMBER_PRESENCE_REQUIRED_MS,
+      todayPresenceMs,
+      cycleStartDayKey: eligibleCycle?.startDayKey ?? null,
+      cycleEndDayKey: eligibleCycle?.endDayKey ?? null,
+      lastClaimedDayKey,
+      historyReviewRequired: legacyHistoryReviewRequired,
+    },
     activeCampaigns: ads.docs.filter((doc) =>
       doc.data().placement === "reward_center" &&
       doc.data().adType === undefined &&
       doc.data().startsAtMs <= now && doc.data().endsAtMs > now &&
       doc.data().spentRewardCoins + (doc.data().reservedRewardCoins ?? 0) + doc.data().rewardCoins <= doc.data().rewardBudgetCoins)
       .map((doc) => ({
-        campaignId: doc.id, title: doc.data().title,
-        sponsorLabel: doc.data().sponsorLabel, body: doc.data().body,
-        durationSeconds: doc.data().durationSeconds,
-        rewardCoins: doc.data().rewardCoins,
-        mediaId: doc.data().mediaId ?? null,
+        campaignId: doc.id, title: doc.data().title, sponsorLabel: doc.data().sponsorLabel,
+        body: doc.data().body, durationSeconds: doc.data().durationSeconds,
+        rewardCoins: doc.data().rewardCoins, mediaId: doc.data().mediaId ?? null,
         creativeType: doc.data().creativeType ?? "text",
       })),
   };
