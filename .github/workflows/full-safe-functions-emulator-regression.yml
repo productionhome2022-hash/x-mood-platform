@@ -1,0 +1,48 @@
+name: Full Safe Functions Emulator Regression
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "functions/**"
+      - ".github/workflows/full-safe-functions-emulator-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x-mood-full-safe-functions-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-safe-emulator:
+    name: Complete safe Functions and Firebase Emulator suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: functions
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Set up Java for Firebase Emulator
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install locked Functions dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run all safe emulator suites and continue after individual failures
+        run: node scripts/run-all-safe-emulator-tests.cjs
