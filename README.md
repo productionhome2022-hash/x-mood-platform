@@ -1505,3 +1505,10 @@ Super Owner يملك الوصول الكامل.
 
 
 - **Constitution Git Blob SHA:** `0798e7bf9d5cf0aa325e575ea9b102b9ac68810d`
+
+
+## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
+
+The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
+
+The source commit's previous governance failure is retained as a failed historical run. Current repository file parity was independently rechecked before this correction; the updated verifier still requires a new exact-HEAD CI result before its repair can be marked PASS. Featured Ads reward settlement remains fail-closed pending a trusted server-verifiable visibility/playback evidence provider; broader member-facing advertising UI-to-backend acceptance remains open.

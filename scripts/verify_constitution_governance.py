@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
 from __future__ import annotations
-import hashlib, os, re, subprocess, sys, time, urllib.parse, urllib.request
+import json, os, re, subprocess, sys, time, urllib.request
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL"
@@ -75,48 +75,81 @@ for label, body in (("AGENTS.md", agents), (POLICY, policy)):
         fail(f"{label} does not reference the current constitution")
 
 other = OTHER[repo]
-base = f"https://raw.githubusercontent.com/{other}/main/"
-for path, local_bytes in local_docs.items():
-    last_error = None
-    last_remote = None
-    # Cross-repository commits are not atomic. Retry boundedly so the gate
-    # tolerates delayed GitHub raw-content propagation after the counterpart push (up to 250 seconds).
-    delays = (0, 10, 20, 40, 60, 120)
-    for attempt, delay in enumerate(delays):
-        if delay:
-            time.sleep(delay)
-        try:
-            cache_buster = f"{blob_sha}-{time.time_ns()}-{attempt}"
-            url = base + urllib.parse.quote(path, safe="/") + "?x_mood_cache_bust=" + cache_buster
-            request = urllib.request.Request(
-                url,
-                headers={
-                    "Cache-Control": "no-cache, no-store",
-                    "Pragma": "no-cache",
-                    "User-Agent": "x-mood-constitution-governance",
-                },
-            )
-            with urllib.request.urlopen(request, timeout=20) as response:
-                last_remote = response.read()
+api_base = f"https://api.github.com/repos/{other}"
+api_headers = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "x-mood-constitution-governance",
+}
+# Resolve one immutable counterpart commit per attempt, then compare the Git
+# blob object IDs from that commit's tree. This avoids stale raw-content CDN
+# responses and guarantees every compared path belongs to one tree snapshot.
+delays = (0, 10, 20, 40, 60, 120)
+last_error = None
+last_mismatches = None
+counterpart_commit_sha = None
+counterpart_tree_sha = None
+for attempt, delay in enumerate(delays):
+    if delay:
+        time.sleep(delay)
+    try:
+        commit_request = urllib.request.Request(
+            f"{api_base}/commits/main",
+            headers=api_headers,
+        )
+        with urllib.request.urlopen(commit_request, timeout=20) as response:
+            commit_payload = json.loads(response.read().decode("utf-8"))
+        counterpart_commit_sha = commit_payload["sha"]
+        counterpart_tree_sha = commit_payload["commit"]["tree"]["sha"]
+
+        tree_request = urllib.request.Request(
+            f"{api_base}/git/trees/{counterpart_tree_sha}?recursive=1",
+            headers=api_headers,
+        )
+        with urllib.request.urlopen(tree_request, timeout=30) as response:
+            tree_payload = json.loads(response.read().decode("utf-8"))
+        if tree_payload.get("truncated"):
+            fail(f"Counterpart Git tree is truncated: {other}@{counterpart_commit_sha}")
+
+        remote_blobs = {
+            entry["path"]: entry["sha"]
+            for entry in tree_payload.get("tree", [])
+            if entry.get("type") == "blob"
+        }
+        mismatches = {}
+        for path, local_bytes in local_docs.items():
+            local_sha = subprocess.check_output(
+                ["git", "hash-object", "--stdin"], input=local_bytes
+            ).decode("utf-8").strip()
+            remote_sha = remote_blobs.get(path)
+            if remote_sha != local_sha:
+                mismatches[path] = (local_sha, remote_sha)
+        if not mismatches:
+            last_mismatches = None
             last_error = None
-            if last_remote == local_bytes:
-                break
-        except Exception as exc:
-            last_error = exc
-    else:
-        if last_remote is not None:
-            local_digest = hashlib.sha256(local_bytes).hexdigest()
-            remote_digest = hashlib.sha256(last_remote).hexdigest()
-            fail(
-                f"Bytes differ from {other}/main for {path} after {len(delays)} attempts "
-                f"(local sha256={local_digest}, remote sha256={remote_digest})"
-            )
-        fail(f"Cannot fetch counterpart {other}/{path} after {len(delays)} attempts: {last_error}")
+            break
+        last_mismatches = mismatches
+        last_error = None
+    except Exception as exc:
+        last_error = exc
+else:
+    if last_mismatches:
+        details = "; ".join(
+            f"{path} local={local_sha} remote={remote_sha or 'MISSING'}"
+            for path, (local_sha, remote_sha) in last_mismatches.items()
+        )
+        fail(
+            f"Git blob parity differs from {other}/main after {len(delays)} attempts "
+            f"(counterpart commit={counterpart_commit_sha}, tree={counterpart_tree_sha}): {details}"
+        )
+    fail(
+        f"Cannot verify counterpart Git tree {other}/main after {len(delays)} attempts: {last_error}"
+    )
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
 print(f"Articles: {len(articles)} (1..75)")
 print(f"Local Git Blob SHA: {blob_sha}")
-print(f"Byte-for-byte constitution parity: PASS ({other}/main)")
+print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README and execution instructions: PASS")

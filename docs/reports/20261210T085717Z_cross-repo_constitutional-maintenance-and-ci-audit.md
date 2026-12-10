@@ -475,3 +475,27 @@ The following files are byte-identical across both repositories: root README, th
 - Featured Ads reward settlement remains BLOCKED/fail-closed pending a trusted server-verifiable visibility/playback attestation provider. Client heartbeat remains telemetry only.
 - Broader member-facing advertising UI-to-backend acceptance remains OPEN.
 - Four live-only test suites remain NOT RUN; physical-device tests, production deployment, Firebase Live, billing/Blaze, production data changes and 5,000-persona simulation remain outside authorized development scope.
+
+
+---
+
+## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
+
+### Evidence and root cause
+
+- The primary governance run `48538584132` on commit `d5f851b3851108a6bc8a96cc452dc12eb257465f` failed in `Enforce constitution governance` after the raw-content endpoint returned a stale constitution payload. Its log reported local SHA-256 `4043be841823ea1820903367d0fd5de7cbdb2c3775af5d93215e5b17abf4e753` and remote SHA-256 `da7b8be9d991201fd52dbf8d42c8f32b7c17dbaff27dc04cdea768e710e67c97` after six bounded attempts.
+- A direct GitHub Contents API read then confirmed that the constitution, README, `AGENTS.md`, and execution-governance policy have identical Git Blob SHAs and identical contents in both repositories. This identifies the failure as stale raw-CDN content rather than an extant repository parity mismatch.
+
+### Corrective implementation
+
+- `scripts/verify_constitution_governance.py` now resolves the counterpart `main` commit, fetches its immutable recursive Git tree through the GitHub REST API, and compares the four required Git Blob SHAs against locally computed Git Blob SHAs.
+- Each attempt compares all paths against one immutable tree snapshot. The check fails closed on a missing file, truncated tree, API failure, or any differing Blob SHA; no mismatch is waived and no retry is represented as success without exact equality.
+- The correction is confined to the primary repository's governance verifier. The README and this report are synchronized to the lab as documentation only; no lab code, tests, workflows, or operational settings are changed.
+
+### Verification status at seal
+
+- Current pre-change parity of the four governed files: PASS by direct GitHub Contents API comparison.
+- New verifier source update: prepared for primary `main`; exact-head CI: PENDING until the resulting GitHub Actions runs and all Jobs/Steps are inspected.
+- The historical governance run `48538584132` remains FAIL and is not rewritten or described as PASS.
+- Featured Ads reward settlement remains BLOCKED/fail-closed pending a trusted server-verifiable visibility/playback evidence provider. Broader advertising UI-to-backend acceptance remains OPEN.
+- No production, Firebase Live, physical-device, paid-service, signing-key, or 5,000-persona simulation activity was performed.
