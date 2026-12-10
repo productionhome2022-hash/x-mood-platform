@@ -309,3 +309,41 @@ A stale README paragraph claimed the main source still used three calendar month
 - Broader UI-to-backend acceptance: OPEN.
 - Full `functions test:all` and CodeQL on commit 5ec830fc5f2c395653f5411a1406735c720f30b4: NOT RUN. The previously recorded full-safe suite success belongs to a different SHA and is not transferred.
 - Lab commit 7e3a78ceb6e142a20b62b552f3b1bc7a39f927aa: documentation-only; no lab workflow run was returned for that commit.
+
+
+---
+
+## Final verification after documentation synchronization — 10 December 2026, 13:21:08 Asia/Damascus
+
+### Primary commit `bd5c0d143667440bd09aef2ed501fd7731285523`
+
+All six push-triggered workflows and the dynamic CodeQL workflow completed successfully. Every job and step was inspected; no failed steps were returned.
+
+| Workflow | Run | Jobs | Result |
+|---|---:|---|---|
+| Flutter CI | [48523399944](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523399944) | 1 job, 14 steps | PASS |
+| Economy regression | [48523399903](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523399903) | 1 job, 18 steps | PASS |
+| Dependency Security Audit | [48523399934](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523399934) | 1 job, 13 steps | PASS |
+| Domain regression | [48523400020](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523400020) | 2 jobs, 24 + 9 steps | PASS |
+| Constitution Governance Gate | [48523400210](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523400210) | 1 job, 7 steps | PASS |
+| Media scanner regression | [48523400001](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523400001) | 1 job, 12 steps | PASS |
+| CodeQL — JavaScript/TypeScript and Actions | [48523400060](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48523400060) | 2 jobs, 10 + 10 steps | PASS |
+
+The governance gate verified the complete constitution and repository parity after the lab documentation commit. The earlier failed gate on commit `5ec830fc5f2c395653f5411a1406735c720f30b4` remains recorded as a historical timing race; the subsequent gate on this exact SHA passed.
+
+### Lab repository
+
+The documentation-only commit [65e6d5a735a9606790de4f8595901cfc566df551](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/commit/65e6d5a735a9606790de4f8595901cfc566df551) synchronized the constitution, README and audit report. No workflow runs were returned for that lab commit. No lab source code, tests, workflows or operational settings were changed.
+
+### Checks not run on this exact primary SHA
+
+- Full `functions test:all` manifest: NOT RUN; the documentation-only change did not match the full-safe workflow's Functions path trigger, and no workflow-dispatch operation is available through the connected GitHub interface. A prior full-safe run on a different SHA is not transferred to this commit.
+- Physical-device tests, production deployment, Firebase Live, billing/Blaze, production data changes and 5,000-persona simulation: NOT RUN / protected by the Constitution.
+
+### Remaining engineering items
+
+- Featured Ads reward settlement remains BLOCKED/fail-closed until trustworthy server-verifiable visibility and playback evidence is available. Client heartbeat values remain telemetry only and cannot authorize wallet credit.
+- Broader UI-to-backend acceptance remains OPEN and requires additional local/widget/emulator coverage.
+- Email verification source inspection confirms the exact 90-day cycle and 72-hour enforcement; the README's stale three-calendar-month claim has been corrected. The email renewal integration step passed in economy run 48523399903.
+
+**Disposition:** the current documentation sync and all seven CI workflows on the primary SHA are PASS. The two engineering items above remain explicitly OPEN/BLOCKED and are not represented as completed.
