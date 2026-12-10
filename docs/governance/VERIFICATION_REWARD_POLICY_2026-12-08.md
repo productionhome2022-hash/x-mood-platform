@@ -1,6 +1,7 @@
-> **HISTORICAL / SUPERSEDED — NOT CURRENT POLICY (9 December 2026):** This 8 December helper document is preserved as historical evidence only. Its references to three-calendar-month email renewal, UTC calendar-month arithmetic, or any earlier email lifecycle are superseded. Do not implement or cite those clauses as current requirements. The controlling rules are [the 9 December supreme constitution, Articles 38–39](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md) and [the Super Owner decision on verification cycles and email enforcement](OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md): mandatory initial email verification; 500 BetaCoins on first success and every successful renewal after 90 complete days; warning at expiry; account block after a 72-hour grace period; and 1,500 BetaCoins after every separately accepted initial or 30-day biometric renewal. The biometric reward is recurring, not first-time-only. This file does not prove implementation.
+> **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 75-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
 
 ---
+
 
 # X-MOOD PLATFORM — Verification Reward Policy
 

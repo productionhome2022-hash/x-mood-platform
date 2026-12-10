@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 75-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
+
+---
+
 # X-MOOD PLATFORM — Super Owner Decision: Email and Biometric Verification Cycles
 
 **Decision ID:** XMP-OWNER-2026-12-09-EMAIL-BIOMETRIC-CYCLES-AND-EMAIL-ENFORCEMENT  

@@ -1,6 +1,7 @@
-> **قرار Super Owner الأحدث — 9 ديسمبر 2026:** تُقرأ هذه السياسة التاريخية مع القرار الأحدث في [OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md](OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md). عند أي تعارض بشأن أيقونات التطبيقات، يسود القرار الأحدث الذي يعتمد الشعار الكامل الأصلي نفسه للأيقونات، مع تكييف تقني للمساحة والخلفية والمقاسات فقط. كما يحكم القرار ترتيب خيارات Android وiOS وPWA وزر التثبيت المستقل في شاشة الدخول. تبقى هذه الوثيقة محفوظة كسجل تاريخي ولا تُقرأ أحكامها المتعارضة بوصفها نافذة.
+> **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 75-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
 
 ---
+
 
 # X-MOOD PLATFORM — Official Logo and Brand Usage Policy
 
