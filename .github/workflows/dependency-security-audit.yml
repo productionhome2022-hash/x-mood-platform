@@ -4,19 +4,9 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "functions/package.json"
-      - "functions/package-lock.json"
-      - "functions/test/dependency-security-compatibility.test.js"
-      - ".github/workflows/dependency-security-audit.yml"
   pull_request:
     branches:
       - main
-    paths:
-      - "functions/package.json"
-      - "functions/package-lock.json"
-      - "functions/test/dependency-security-compatibility.test.js"
-      - ".github/workflows/dependency-security-audit.yml"
   workflow_dispatch:
 
 permissions:
