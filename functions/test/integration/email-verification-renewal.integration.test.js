@@ -5,11 +5,15 @@ const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const {
   startEmailVerificationRenewal,
   completeEmailVerificationRenewal,
+  enforceEmailVerificationRenewal,
 } = require("../../lib/index");
+const { isMemberAccountInGoodStanding } = require("../../lib/member-access");
+const { EMAIL_VERIFICATION_GRACE_PERIOD_MS } = require("../../lib/email-verification-enforcement");
 
 
 const db = getFirestore();
 const auth = getAuth();
+const enforcementCursorRef = db.collection("platformJobs").doc("emailVerificationEnforcementCursor");
 const request = (uid) => ({
   data: {},
   auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
@@ -44,7 +48,18 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
     accountStatus: "active",
   });
 
+  const expiryMs = lastVerifiedAtMs - 1;
+  const warningNotificationRef = userRef.collection("notifications").doc("email_verification_renewal_" + expiryMs);
+  const blockedNotificationRef = userRef.collection("notifications").doc("email_verification_blocked_" + expiryMs);
+
   try {
+    await enforcementCursorRef.delete().catch(() => undefined);
+    await enforceEmailVerificationRenewal.run();
+    const warnedMember = (await userRef.get()).data();
+    assert.equal(warnedMember.emailVerificationEnforcementStatus, "grace");
+    assert.equal(warnedMember.emailVerificationGraceEndsAt.toMillis(), expiryMs + EMAIL_VERIFICATION_GRACE_PERIOD_MS);
+    assert.equal((await warningNotificationRef.get()).data().type, "email_verification_renewal_required");
+
     const started = await startEmailVerificationRenewal.run(request(uid));
     assert.equal(started.email, email);
     assert.equal(started.alreadyPending, false);
@@ -77,6 +92,14 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
     assert.equal(member.emailVerificationCycleId, started.cycleId);
     assert.equal(member.emailVerificationRenewalPendingCycleId, undefined);
     assert.ok(member.emailVerificationCycleExpiresAt.toMillis() > Date.now());
+    assert.equal(member.emailVerificationEnforcementStatus, "active");
+    assert.equal(member.emailVerificationWarningIssuedAt, undefined);
+    assert.equal(member.emailVerificationGraceEndsAt, undefined);
+    assert.equal(member.emailVerificationBlockedAt, undefined);
+    assert.equal(member.emailVerificationCycleStartedAt.toMillis(), completed.verifiedAtMs);
+    assert.equal(member.emailVerificationCycleExpiresAt.toMillis(), completed.nextRenewalAtMs);
+    assert.equal(completed.nextRenewalAtMs, completed.verifiedAtMs + 90 * 24 * 60 * 60 * 1000);
+    assert.equal((await warningNotificationRef.get()).data().isRead, true);
 
     const cycle = (await cycleRef.get()).data();
     assert.equal(cycle.status, "rewarded");
@@ -99,6 +122,75 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
       cycleRef?.delete().catch(() => undefined),
       ledgerRef?.delete().catch(() => undefined),
       auditRef?.delete().catch(() => undefined),
+      warningNotificationRef.delete().catch(() => undefined),
+      blockedNotificationRef.delete().catch(() => undefined),
+      enforcementCursorRef.delete().catch(() => undefined),
+      userRef.delete().catch(() => undefined),
+      auth.deleteUser(uid).catch(() => undefined),
+    ]);
+  }
+});
+
+
+test("email renewal blocks after the full 72-hour grace period and successful renewal restores access", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, "Auth emulator is required");
+  const tag = suffix();
+  const uid = `email_block_${tag}`;
+  const email = `blocked_${tag}@example.test`;
+  const userRef = db.collection("users").doc(uid);
+  const expiryMs = Date.now() - EMAIL_VERIFICATION_GRACE_PERIOD_MS - 1000;
+  const warningNotificationRef = userRef.collection("notifications").doc("email_verification_renewal_" + expiryMs);
+  const blockedNotificationRef = userRef.collection("notifications").doc("email_verification_blocked_" + expiryMs);
+  let cycleRef;
+  let ledgerRef;
+  let auditRef;
+
+  await auth.createUser({ uid, email, password: "Test-only-password-123!", emailVerified: true });
+  await userRef.set({
+    uid, email, emailVerified: true,
+    emailVerifiedAt: Timestamp.fromMillis(expiryMs - 90 * 24 * 60 * 60 * 1000),
+    emailVerificationSequence: 1,
+    emailVerificationCycleId: "initial-cycle",
+    emailVerificationCycleStartedAt: Timestamp.fromMillis(expiryMs - 90 * 24 * 60 * 60 * 1000),
+    emailVerificationCycleExpiresAt: Timestamp.fromMillis(expiryMs),
+    emailVerificationEnforcementStatus: "active",
+    coins: 250, profileCompleted: true, accountStatus: "active",
+  });
+
+  try {
+    await enforcementCursorRef.delete().catch(() => undefined);
+    await enforceEmailVerificationRenewal.run();
+    const blockedMember = (await userRef.get()).data();
+    assert.equal(blockedMember.emailVerificationEnforcementStatus, "blocked");
+    assert.equal(isMemberAccountInGoodStanding(blockedMember), false);
+    assert.equal((await warningNotificationRef.get()).exists, true);
+    assert.equal((await blockedNotificationRef.get()).exists, true);
+
+    const started = await startEmailVerificationRenewal.run(request(uid));
+    assert.equal(started.alreadyPending, false);
+    await auth.updateUser(uid, { emailVerified: true });
+    const completed = await completeEmailVerificationRenewal.run(request(uid));
+    assert.equal(completed.rewardGranted, true);
+    assert.equal(completed.rewardAmount, 500);
+
+    const renewedMember = (await userRef.get()).data();
+    assert.equal(renewedMember.emailVerificationEnforcementStatus, "active");
+    assert.equal(isMemberAccountInGoodStanding(renewedMember), true);
+    assert.equal((await warningNotificationRef.get()).data().isRead, true);
+    assert.equal((await blockedNotificationRef.get()).data().isRead, true);
+
+    cycleRef = db.collection("emailVerificationCycles").doc(uid + "_" + started.cycleId);
+    ledgerRef = userRef.collection("walletLedger").doc("email_verification_" + started.cycleId);
+    auditRef = db.collection("verificationAuditLogs").doc("email_verification_" + started.cycleId);
+  } finally {
+    await Promise.all([
+      cycleRef?.delete().catch(() => undefined),
+      ledgerRef?.delete().catch(() => undefined),
+      auditRef?.delete().catch(() => undefined),
+      warningNotificationRef.delete().catch(() => undefined),
+      blockedNotificationRef.delete().catch(() => undefined),
+      enforcementCursorRef.delete().catch(() => undefined),
       userRef.delete().catch(() => undefined),
       auth.deleteUser(uid).catch(() => undefined),
     ]);

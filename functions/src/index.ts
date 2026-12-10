@@ -31,7 +31,8 @@ import { createDirectChatId } from "./direct-chat-id";
 import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "./member-message-pagination";
 import { isMessageReadByPeer, shouldAdvanceReadReceipt } from "./direct-message-receipts";
 import { hasActiveBiometricVerification } from "./biometric-verification";
-import { createEmailVerificationCycle, emailVerificationRewardLedgerId, EMAIL_VERIFICATION_REWARD_COINS, canRewardEmailVerificationCycle, isEmailVerificationCycleDue } from "./email-verification-cycle";
+import { createEmailVerificationCycle, emailVerificationRewardLedgerId, EMAIL_VERIFICATION_REWARD_COINS, EMAIL_VERIFICATION_CYCLE_MS, canRewardEmailVerificationCycle, isEmailVerificationCycleDue } from "./email-verification-cycle";
+import { resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
 import { canEditMemberSocialLinks, canExposeMemberSocialLinks } from "./member-social-links-access";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
@@ -984,6 +985,7 @@ export const completeMemberProfile = onCall(async (request) => {
       emailVerificationCycleId: initialEmailCycle.cycleId,
       emailVerificationCycleStartedAt: cycleStart,
       emailVerificationCycleExpiresAt: Timestamp.fromMillis(initialEmailCycle.expiresAtMs),
+      emailVerificationEnforcementStatus: "active",
       privacyPolicyVersion: PRIVACY_POLICY_VERSION,
       privacyPolicyHash: PRIVACY_POLICY_HASH,
       privacyAcknowledgedAt: privacyData.acknowledgedAt ?? createdAt,
@@ -2246,8 +2248,114 @@ export const reviewSafetyCase = onCall(async (request) => {
  */
 
 
+const EMAIL_VERIFICATION_ENFORCEMENT_BATCH_SIZE = 200;
+
+function emailVerificationTimestampMs(value: unknown): number | null {
+  if (value instanceof Timestamp) return value.toMillis();
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return value;
+  if (value && typeof value === "object" &&
+      typeof (value as { toMillis?: unknown }).toMillis === "function") {
+    const millis = (value as { toMillis: () => number }).toMillis();
+    return Number.isSafeInteger(millis) && millis >= 0 ? millis : null;
+  }
+  return null;
+}
+
+/** Warns at expiry, enforces 72 hours, and paginates without batch starvation. */
+export const enforceEmailVerificationRenewal = onSchedule("every 15 minutes", async () => {
+  const nowMs = Date.now();
+  const now = Timestamp.fromMillis(nowMs);
+  const cursorRef = db.collection("platformJobs").doc("emailVerificationEnforcementCursor");
+  const cursorSnapshot = await cursorRef.get();
+  const cursor = cursorSnapshot.data() ?? {};
+  let query = db.collection("users")
+    .where("emailVerificationCycleExpiresAt", "<=", now)
+    .orderBy("emailVerificationCycleExpiresAt", "asc")
+    .orderBy(FieldPath.documentId(), "asc")
+    .limit(EMAIL_VERIFICATION_ENFORCEMENT_BATCH_SIZE);
+  if (cursor.lastExpiryAt instanceof Timestamp && typeof cursor.lastUid === "string") {
+    query = query.startAfter(cursor.lastExpiryAt, cursor.lastUid);
+  }
+  const page = await query.get();
+  if (page.empty) {
+    await cursorRef.set({
+      lastExpiryAt: FieldValue.delete(),
+      lastUid: FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    return;
+  }
+
+  for (const candidate of page.docs) {
+    await db.runTransaction(async (transaction) => {
+      const fresh = await transaction.get(candidate.ref);
+      if (!fresh.exists) return;
+      const member = fresh.data() ?? {};
+      const expiresAtMs = emailVerificationTimestampMs(member.emailVerificationCycleExpiresAt);
+      if (expiresAtMs === null || expiresAtMs > nowMs) return;
+      const state = resolveEmailVerificationEnforcement({
+        expiresAtMs,
+        serverNowMs: nowMs,
+        warningAlreadyIssued: member.emailVerificationWarningIssuedAt instanceof Timestamp,
+      });
+      const warningRef = candidate.ref.collection("notifications").doc("email_verification_renewal_" + expiresAtMs);
+      const blockedRef = candidate.ref.collection("notifications").doc("email_verification_blocked_" + expiresAtMs);
+      const [warningSnapshot, blockedSnapshot] = await Promise.all([
+        transaction.get(warningRef), transaction.get(blockedRef),
+      ]);
+      if (!warningSnapshot.exists) transaction.create(warningRef, {
+        notificationId: warningRef.id,
+        type: "email_verification_renewal_required",
+        title: "انتهت دورة التحقق من البريد الإلكتروني",
+        body: "لديك مهلة 72 ساعة لإتمام التحقق من بريدك الإلكتروني. بعد انتهاء المهلة ستُعلّق صلاحيات العضوية حتى نجاح التجديد.",
+        isRead: false,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      if (state.shouldBlock && !blockedSnapshot.exists) transaction.create(blockedRef, {
+        notificationId: blockedRef.id,
+        type: "email_verification_access_blocked",
+        title: "تم تعليق صلاحيات العضوية",
+        body: "انتهت مهلة التحقق من البريد الإلكتروني. أتمم التحقق بنجاح لاستعادة صلاحيات العضوية.",
+        isRead: false,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      if (member.emailVerificationEnforcementStatus === "blocked" && !state.shouldBlock) return;
+      const updates: Record<string, unknown> = {};
+      if (member.emailVerificationEnforcementStatus !== state.status) updates.emailVerificationEnforcementStatus = state.status;
+      if (!(member.emailVerificationWarningIssuedAt instanceof Timestamp)) updates.emailVerificationWarningIssuedAt = Timestamp.fromMillis(nowMs);
+      if (emailVerificationTimestampMs(member.emailVerificationGraceEndsAt) !== state.graceEndsAtMs) {
+        updates.emailVerificationGraceEndsAt = Timestamp.fromMillis(state.graceEndsAtMs);
+      }
+      if (state.shouldBlock && !(member.emailVerificationBlockedAt instanceof Timestamp)) {
+        updates.emailVerificationBlockedAt = Timestamp.fromMillis(state.graceEndsAtMs);
+      }
+      if (Object.keys(updates).length > 0) {
+        updates.updatedAt = FieldValue.serverTimestamp();
+        transaction.update(candidate.ref, updates);
+      }
+    });
+  }
+
+  const lastDocument = page.docs[page.docs.length - 1];
+  if (page.docs.length < EMAIL_VERIFICATION_ENFORCEMENT_BATCH_SIZE) {
+    await cursorRef.set({
+      lastExpiryAt: FieldValue.delete(),
+      lastUid: FieldValue.delete(),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+  } else {
+    await cursorRef.set({
+      lastExpiryAt: lastDocument.get("emailVerificationCycleExpiresAt"),
+      lastUid: lastDocument.id,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+  }
+  logger.info("Email verification enforcement batch processed", { processed: page.docs.length, nowMs });
+});
+
+
 /**
- * Starts a fresh email ownership challenge after three calendar months from the last successful verification.
+ * Starts a fresh email ownership challenge after 90 complete days from the last successful verification.
  * Firebase Auth is temporarily marked unverified so the member must redeem a
  * fresh provider-issued email action link before the renewal reward is credited.
  */
@@ -2402,9 +2510,16 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
     }
     const cycleRef = db.collection("emailVerificationCycles").doc(uid + "_" + cycleId);
     const ledgerRef = userRef.collection("walletLedger").doc(emailVerificationRewardLedgerId(cycleId));
-    const [cycleSnapshot, ledgerSnapshot] = await Promise.all([
+    const priorExpiryMs = emailVerificationTimestampMs(userData.emailVerificationCycleExpiresAt);
+    const warningNotificationRef = priorExpiryMs === null ? null
+      : userRef.collection("notifications").doc("email_verification_renewal_" + priorExpiryMs);
+    const blockedNotificationRef = priorExpiryMs === null ? null
+      : userRef.collection("notifications").doc("email_verification_blocked_" + priorExpiryMs);
+    const [cycleSnapshot, ledgerSnapshot, warningNotificationSnapshot, blockedNotificationSnapshot] = await Promise.all([
       transaction.get(cycleRef),
       transaction.get(ledgerRef),
+      warningNotificationRef ? transaction.get(warningNotificationRef) : Promise.resolve(null),
+      blockedNotificationRef ? transaction.get(blockedNotificationRef) : Promise.resolve(null),
     ]);
     if (!cycleSnapshot.exists) {
       throw new HttpsError("not-found", "دورة التحقق غير موجودة.");
@@ -2441,6 +2556,10 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
     }
 
     const verifiedAt = Timestamp.fromMillis(nowMs);
+    const nextRenewalAtMs = nowMs + EMAIL_VERIFICATION_CYCLE_MS;
+    if (!Number.isSafeInteger(nextRenewalAtMs)) {
+      throw new HttpsError("out-of-range", "تاريخ دورة التحقق التالية خارج النطاق الآمن.");
+    }
     let walletCredit: { balanceBefore: number; balanceAfter: number };
     try {
       walletCredit = creditMemberWalletInTransaction({
@@ -2452,8 +2571,12 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
         userUpdates: {
           emailVerified: true, emailVerifiedAt: verifiedAt,
           emailVerificationCycleId: cycleId,
-          emailVerificationCycleStartedAt: Timestamp.fromMillis(startedAtMs),
-          emailVerificationCycleExpiresAt: Timestamp.fromMillis(expiresAtMs),
+          emailVerificationCycleStartedAt: verifiedAt,
+          emailVerificationCycleExpiresAt: Timestamp.fromMillis(nextRenewalAtMs),
+          emailVerificationEnforcementStatus: "active",
+          emailVerificationWarningIssuedAt: FieldValue.delete(),
+          emailVerificationGraceEndsAt: FieldValue.delete(),
+          emailVerificationBlockedAt: FieldValue.delete(),
           emailVerificationRenewalPendingCycleId: FieldValue.delete(),
           emailVerificationRenewalPendingEmail: FieldValue.delete(),
           emailVerificationRenewalStartedAt: FieldValue.delete(),
@@ -2473,8 +2596,22 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
       throw error;
     }
     transaction.update(cycleRef, {
-      status: "rewarded", verifiedAt, rewardedAt: verifiedAt, updatedAt: verifiedAt,
+      status: "rewarded",
+      verifiedAt,
+      rewardedAt: verifiedAt,
+      renewalDueAt: Timestamp.fromMillis(nextRenewalAtMs),
+      updatedAt: verifiedAt,
     });
+    if (warningNotificationRef && warningNotificationSnapshot?.exists) {
+      transaction.update(warningNotificationRef, {
+        isRead: true, resolvedAt: verifiedAt, updatedAt: verifiedAt,
+      });
+    }
+    if (blockedNotificationRef && blockedNotificationSnapshot?.exists) {
+      transaction.update(blockedNotificationRef, {
+        isRead: true, resolvedAt: verifiedAt, updatedAt: verifiedAt,
+      });
+    }
     transaction.create(db.collection("verificationAuditLogs").doc(ledgerRef.id), {
       actorUid: uid,
       action: "email_verification_cycle_rewarded",
@@ -2490,7 +2627,9 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
       rewardAmount: EMAIL_VERIFICATION_REWARD_COINS,
       newBalance: walletCredit.balanceAfter,
       cycleId,
-      expiresAtMs,
+      verifiedAtMs: nowMs,
+      expiresAtMs: nextRenewalAtMs,
+      nextRenewalAtMs,
     };
   });
 });
