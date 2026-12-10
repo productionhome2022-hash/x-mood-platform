@@ -224,3 +224,14 @@ The light and dark/system scene paths in the login implementation match the appr
 - Exact-head Flutter CI run `48301249018` completed successfully on `010ef962bdff3acd5a886011213c27221bec79bf`: contract checks passed (`fail 0`); Flutter Analyze passed (`No issues found`); Flutter tests passed (`49 tests passed`); Web release build passed (`Built build/web`). CodeQL run `48301249766` on the same SHA completed successfully.
 - Source blobs at the tested head: `lib/screens/conversations_screen.dart` — `7c21f0e40067afb60ea96dff51e5a2005d37fdea`; `lib/screens/discovery_screen.dart` — `edaf522bf1d9ab297b8a04b864c268ea5987b7a1`; `tool/brand_lockup_contract.test.cjs` was updated in the same commit to assert the localized UI contracts.
 - This validates source contracts, static analysis, 49 automated Flutter tests and Web compilation only. It does not establish live callable behavior, visual acceptance, browser installation/runtime acceptance, RTL/LTR interaction testing, physical-device acceptance, Android/iOS native builds or signing, production deployment, Firebase live changes or 5,000-persona simulation.
+
+
+## 26. 10 December 2026 — Responsive authenticated member shell
+
+- Updated `lib/screens/main_user_screen.dart` so the authenticated AppBar uses its full action row only above 720 logical pixels. At 720 pixels and below, a single overflow menu retains language selection in Arabic, English, Spanish and French; Light/Dark/System appearance; notifications; the safety and privacy center; and sign-out.
+- The compact menu routes to the existing language/theme services and existing notification, safety and sign-out actions. It does not add new privileges, change server authorization, or alter protected configuration.
+- The bottom navigation changes to `onlyShowSelected` below 420 logical pixels, preserving all four destinations while avoiding persistent label crowding on narrow phones.
+- Localized the shared theme-switcher tooltip and Light/Dark/System menu labels in all four supported languages.
+- Source commit: `b790c993680d9d824b14e1fa25212474b99a2c69`.
+- The source commit's Constitution Governance Gate result was **FAIL** because the commit omitted the constitution and root README from its changed-file set. The failure is retained. This paired-document commit is intended to repair the current-head governance requirement; it does not retroactively relabel the source commit as PASS.
+- Validation of the source change is pending review of all exact-SHA workflow jobs and steps. No screenshot, browser-installation, physical-device, native-build, production or Firebase Live acceptance is claimed.

@@ -473,3 +473,30 @@ test('authenticated members land on the home dashboard, not a completion or welc
   assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
   assert.ok(!main.includes('Your profile was created by the trusted server.'));
 });
+
+
+test('authenticated member navigation adapts its actions and labels to narrow screens', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  const theme = read('lib/widgets/theme_switcher_button.dart');
+  assert.ok(main.includes('MediaQuery.sizeOf(context).width > 720'));
+  assert.ok(main.includes('MediaQuery.sizeOf(context).width < 420'));
+  assert.ok(main.includes('NavigationDestinationLabelBehavior.onlyShowSelected'));
+  assert.ok(main.includes('PopupMenuButton<String>'));
+  for (const action of [
+    'language:ar', 'language:en', 'language:es', 'language:fr',
+    'theme:light', 'theme:dark', 'theme:system',
+    "'notifications'", "'safety'", "'sign-out'",
+    'Settings and actions', 'Paramètres et actions',
+  ]) {
+    assert.ok(main.includes(action), `compact member menu is missing ${action}`);
+  }
+  assert.ok(theme.includes('AppLanguageService.tr'));
+  for (const copy of [
+    'Change appearance', 'Cambiar apariencia', 'Changer l’apparence',
+    "'Light'", "'Dark'", "'System'",
+    "'Claro'", "'Oscuro'", "'Sistema'",
+    "'Clair'", "'Sombre'", "'Système'",
+  ]) {
+    assert.ok(theme.includes(copy), `theme switcher localization is missing ${copy}`);
+  }
+});

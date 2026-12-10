@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/app_language_service.dart';
 import '../services/app_theme_service.dart';
 
 class ThemeSwitcherButton extends StatelessWidget {
@@ -11,7 +12,12 @@ class ThemeSwitcherButton extends StatelessWidget {
       ValueListenableBuilder<ThemeMode>(
         valueListenable: AppThemeService.currentMode,
         builder: (context, mode, _) => PopupMenuButton<ThemeMode>(
-          tooltip: 'تغيير المظهر',
+          tooltip: AppLanguageService.tr(
+            ar: 'تغيير المظهر',
+            en: 'Change appearance',
+            es: 'Cambiar apariencia',
+            fr: 'Changer l’apparence',
+          ),
           initialValue: mode,
           onSelected: AppThemeService.setMode,
           itemBuilder: (context) => [
@@ -29,7 +35,12 @@ class ThemeSwitcherButton extends StatelessWidget {
                       size: 18,
                     ),
                     const SizedBox(width: 10),
-                    Text(AppThemeService.label(option)),
+                    Text(AppLanguageService.tr(
+                      ar: AppThemeService.label(option),
+                      en: option == ThemeMode.light ? 'Light' : option == ThemeMode.dark ? 'Dark' : 'System',
+                      es: option == ThemeMode.light ? 'Claro' : option == ThemeMode.dark ? 'Oscuro' : 'Sistema',
+                      fr: option == ThemeMode.light ? 'Clair' : option == ThemeMode.dark ? 'Sombre' : 'Système',
+                    )),
                     if (option == mode) ...[
                       const Spacer(),
                       const Icon(Icons.check, size: 18),

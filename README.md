@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–80 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 18:43:25 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 19:01:40 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -154,7 +154,7 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–80, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 18:43:25 Asia/Damascus (+03:00)`
+- **Last Synchronized Timestamp:** `2026-12-10 19:01:40 Asia/Damascus (+03:00)`
 
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
@@ -1551,7 +1551,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–80 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 18:43:25 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:01:40 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1568,7 +1568,7 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-10 18:43:25 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-10 19:01:40 Asia/Damascus (+03:00)`
 
 
 
@@ -1600,3 +1600,12 @@ The complete previously approved text of Article 78, “Constitutional comprehen
 ## Full safe Functions emulator regression — every main push
 
 The complete safe Functions/Firebase Emulator regression workflow is now triggered on every push to `main`, without a path filter, so governance, documentation, tooling and application changes all receive the available safe backend regression coverage. The workflow uses only local Firebase Emulators, has read-only repository permissions, and does not connect to production or live Firebase. Its result must be reviewed on the exact commit SHA; if it is still running, classify it as PENDING rather than PASS.
+
+
+## Responsive member-shell correction — 10 December 2026
+
+- Source commit: `b790c993680d9d824b14e1fa25212474b99a2c69`.
+- The authenticated member AppBar now switches to a single overflow menu at widths of 720 logical pixels or less. Language selection (Arabic, English, Spanish and French), Light/Dark/System appearance, notifications, safety and privacy, and sign-out remain available in that compact menu.
+- At widths below 420 logical pixels, the bottom navigation shows only the selected destination label to reduce four-label crowding while retaining all four destinations.
+- The first source-push governance check failed because the source-only commit did not include the constitution and root README in the same commit. This is recorded as FAIL, not hidden or reclassified. A paired-document correction is being committed with the unchanged constitutional provisions and refreshed Damascus seal.
+- All other exact-source workflow results are to be classified from their actual run records. No visual/device/browser acceptance is claimed by this source-level change.
