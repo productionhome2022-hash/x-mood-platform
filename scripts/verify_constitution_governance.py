@@ -79,7 +79,7 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
-    article_sample = "\\n".join((
+    article_sample = chr(10).join((
         "## المادة 68 مكرر — اختبار",
         "يسري هذا الحكم على كل إجراء. جميع الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
         "Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
@@ -88,7 +88,7 @@ def run_seal_self_tests() -> None:
     ))
     assert article_68_bis_issues(article_sample) == []
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
-    assert article_68_bis_issues(article_sample + "\\n## المادة 68 مكرر — تكرار")
+    assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 

@@ -296,3 +296,10 @@ The correction restores the Conversations test and relocates those three asserti
 ## 33. 10 December 2026 — Article 68 bis validator self-test correction
 
 The initial governance run for `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed in the validator self-test. The duplicate-heading test fixture contained escaped backslash-n text rather than actual line breaks, and the article-boundary regular expression was over-escaped. Both defects are corrected: the fixture now uses explicit line joining and the boundary expression recognizes numbered Markdown article headings. The original FAIL remains in the audit history; the correction's exact-SHA checks are pending.
+
+
+## 34. 10 December 2026 — follow-up correction of owner-contract localization and Article 68 bis test fixture
+
+- The next exact-SHA Flutter analysis identified a Dart type error in the translation lookup: the translation table stores three-element locale lists, so the helper now reads indexes 0, 1 and 2 for English, Spanish and French respectively.
+- The second governance self-test exposed that the duplicate-heading fixture still contained a literal escaped newline. The fixture now uses `chr(10)` to create actual line breaks for both article separation and duplicate-heading injection. The earlier FAIL outcomes remain recorded and are not reclassified.
+- This correction commit requires a fresh complete review of all push-triggered workflows in both repositories.

@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–80 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 21:24:40 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 21:25:59 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -1551,7 +1551,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–80 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 21:24:40 Asia/Damascus (+03:00) — تصحيح اختبار التكرار وحدود المادة في مدقق 68 مكرر بعد رصد FAIL؛ دون تعديل الأحكام الدستورية.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 21:25:59 Asia/Damascus (+03:00) — إصلاح فشل تحليل ترجمة الواجهة وتصحيح فاصل الأسطر في اختبار مدقق المادة 68 مكرر؛ دون تعديل الأحكام الدستورية.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1568,11 +1568,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-10 21:24:40 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-10 21:25:59 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `d7fa13817b942cacff48bb5f0003619304d59670`
+- **Constitution Git Blob SHA:** `b969ba9c710806e4c60b7d2f4df7934de9985e6e`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
@@ -1705,3 +1705,10 @@ Exact source commit validation is pending. The implementation register will be u
 
 - The governance gate on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed in the self-test because the duplicate-heading fixture encoded escaped backslash characters instead of real line breaks; the article-boundary regular expression also had an over-escaped digit token.
 - Corrected the boundary expression and rebuilt the self-test fixture with explicit line joining. The valid, missing-clause, duplicate-heading and missing-heading cases are retained as fail-closed checks. The original run remains classified FAIL; the correction commit requires its own complete exact-SHA workflow review.
+
+
+## Follow-up correction — owner-contract translation lookup and Article 68 bis fixture
+
+- Flutter Analyze on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed because the locale translation table was list-valued while the helper indexed it by string keys. The helper now uses the three explicit locale indexes.
+- Governance self-test on `21875a74f05e00194c1ac77666bf4ac21d944a76` failed because the duplicate-heading test still used literal escaped newline text. The fixture now constructs real line separators with `chr(10)`.
+- Both original failures remain classified FAIL; the current correction SHA must independently pass all workflows before the tranche can be closed.
