@@ -318,6 +318,9 @@ class _MainUserScreenState extends State<MainUserScreen> {
         builder: (context, snapshot) {
           final profileComplete = snapshot.data == true;
           return NavigationBar(
+            labelBehavior: MediaQuery.sizeOf(context).width < 420
+                ? NavigationDestinationLabelBehavior.onlyShowSelected
+                : NavigationDestinationLabelBehavior.alwaysShow,
             selectedIndex: profileComplete ? _selectedNavigationIndex : 0,
             onDestinationSelected: (index) {
               if (!profileComplete && index != 0) {
@@ -349,28 +352,86 @@ class _MainUserScreenState extends State<MainUserScreen> {
         ),
         title: const PlatformBrandLockup(compact: true),
         actions: [
-          const ThemeSwitcherButton(compact: true),
-          IconButton(
-            tooltip: _mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const NotificationCenterScreen(),
-            )),
-            icon: const Icon(Icons.notifications_outlined),
-          ),
-          IconButton(
-            tooltip: _mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const SafetyCenterScreen(),
-            )),
-            icon: const Icon(Icons.shield_outlined),
-          ),
-          IconButton(
-            tooltip: _mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
-            onPressed: _signingOut ? null : _signOut,
-            icon: _signingOut
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.logout),
-          ),
+          if (MediaQuery.sizeOf(context).width > 720) ...[
+            const ThemeSwitcherButton(compact: true),
+            const LanguageSwitcherButton(),
+            IconButton(
+              tooltip: _mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const NotificationCenterScreen(),
+              )),
+              icon: const Icon(Icons.notifications_outlined),
+            ),
+            IconButton(
+              tooltip: _mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const SafetyCenterScreen(),
+              )),
+              icon: const Icon(Icons.shield_outlined),
+            ),
+            IconButton(
+              tooltip: _mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
+              onPressed: _signingOut ? null : _signOut,
+              icon: _signingOut
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.logout),
+            ),
+          ] else
+            PopupMenuButton<String>(
+              tooltip: _mainText(ar: 'الإعدادات والإجراءات', en: 'Settings and actions', es: 'Ajustes y acciones', fr: 'Paramètres et actions'),
+              onSelected: (value) {
+                if (value.startsWith('language:')) {
+                  unawaited(AppLanguageService.setLanguage(value.substring('language:'.length)));
+                  return;
+                }
+                switch (value) {
+                  case 'theme:light':
+                    unawaited(AppThemeService.setMode(ThemeMode.light));
+                    break;
+                  case 'theme:dark':
+                    unawaited(AppThemeService.setMode(ThemeMode.dark));
+                    break;
+                  case 'theme:system':
+                    unawaited(AppThemeService.setMode(ThemeMode.system));
+                    break;
+                  case 'notifications':
+                    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const NotificationCenterScreen(),
+                    )));
+                    break;
+                  case 'safety':
+                    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const SafetyCenterScreen(),
+                    )));
+                    break;
+                  case 'sign-out':
+                    if (!_signingOut) unawaited(_signOut());
+                    break;
+                }
+              },
+              itemBuilder: (context) => <PopupMenuEntry<String>>[
+                PopupMenuItem(value: 'language:ar', child: Text('العربية')),
+                PopupMenuItem(value: 'language:en', child: Text('English')),
+                PopupMenuItem(value: 'language:es', child: Text('Español')),
+                PopupMenuItem(value: 'language:fr', child: Text('Français')),
+                const PopupMenuDivider(),
+                PopupMenuItem(value: 'theme:light', child: Text(_mainText(ar: 'المظهر الفاتح', en: 'Light appearance', es: 'Apariencia clara', fr: 'Apparence claire'))),
+                PopupMenuItem(value: 'theme:dark', child: Text(_mainText(ar: 'المظهر الداكن', en: 'Dark appearance', es: 'Apariencia oscura', fr: 'Apparence sombre'))),
+                PopupMenuItem(value: 'theme:system', child: Text(_mainText(ar: 'حسب إعدادات النظام', en: 'Follow system', es: 'Seguir el sistema', fr: 'Suivre le système'))),
+                const PopupMenuDivider(),
+                PopupMenuItem(value: 'notifications', child: Text(_mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'))),
+                PopupMenuItem(value: 'safety', child: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'))),
+                PopupMenuItem(
+                  value: 'sign-out',
+                  enabled: !_signingOut,
+                  child: Text(_mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
+                ),
+              ],
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Icon(Icons.more_vert),
+              ),
+            ),
         ],
       ),
       floatingActionButton: FutureBuilder<bool>(
