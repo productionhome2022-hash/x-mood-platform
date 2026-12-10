@@ -428,3 +428,50 @@ This closeout also strengthens `scripts/verify_constitution_governance.py` on th
 ## Governance propagation retry adjustment — 10 December 2026, 13:40:42 Asia/Damascus
 
 The first primary governance run on documentation/script commit `6650dcbe44f67952d36d6973b36fc7450f7aab08` failed after six fetch attempts because the raw-content endpoint still returned the prior constitution bytes while the GitHub Contents API and both repository blob SHAs already matched. The observed local/remote SHA-256 values were `7130def90cbac6ba4b0b27963dd1e41d4a86980bcf7dc87fb77abec13d3f0d24` and `13a77c5ad0e3b6a669d64f4b8e6ba1ff6e34b080be792be54c75cac8e05bbade`. A later uncached raw fetch returned the exact matching bytes. The retry window in `scripts/verify_constitution_governance.py` is therefore extended from 60 seconds to 250 seconds. This does not bypass a mismatch: the gate still fails with local/remote SHA-256 evidence if byte parity is not achieved within the bounded retry window.
+
+---
+
+## Final governance-gate and cross-repository CI closeout — 10 December 2026, 13:44:37 Asia/Damascus
+
+### Primary governance-retry commit
+
+Commit [4fa7d5bbf9cc1b52cbfabc730351c9e79282d23b](https://github.com/productionhome2022-hash/x-mood-platform/commit/4fa7d5bbf9cc1b52cbfabc730351c9e79282d23b) contains the extended 250-second bounded cache-busting retry and the synchronized constitution/README/report seal. All seven primary workflows on this SHA completed PASS; every job and step was inspected, with no non-success steps:
+
+| Workflow | Run | Jobs/Steps | Result |
+|---|---:|---|---|
+| Flutter CI | [48527574502](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574502) | 1 / 14 | PASS |
+| Media scanner regression | [48527574378](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574378) | 1 / 12 | PASS |
+| Constitution Governance Gate | [48527574401](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574401) | 1 / 7 | PASS |
+| Dependency Security Audit | [48527574421](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574421) | 1 / 13 | PASS |
+| Economy regression | [48527574424](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574424) | 1 / 18 | PASS |
+| Domain regression | [48527574361](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574361) | 2 / 9 + 24 | PASS |
+| CodeQL — JavaScript/TypeScript and Actions | [48527574306](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48527574306) | 2 / 10 + 10 | PASS |
+
+The earlier governance attempt on commit `6650dcbe44f67952d36d6973b36fc7450f7aab08` continued to see stale raw-content bytes after its 60-second retry window. The newer verifier on `4fa7d5b...` passed after extending the bounded retry to 250 seconds. The failure is retained as historical evidence; current governance is PASS.
+
+### Lab documentation-only commit
+
+Commit [19f043b8d8f4fd0e6b3c7aa97578de897e0b2ab8](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/commit/19f043b8d8f4fd0e6b3c7aa97578de897e0b2ab8) changed only README, constitution and the audit report. All five automatic runs completed PASS; every job and step was inspected:
+
+| Workflow | Run | Jobs/Steps | Result |
+|---|---:|---:|---|
+| Lab email renewal regression | [48527626298](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48527626298) | 1 / 12 | PASS |
+| Media/emulator regression | [48527626262](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48527626262) | 1 / 18 | PASS |
+| Lab dependency audit | [48527626250](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48527626250) | 1 / 9 | PASS |
+| Lab Flutter safe regression | [48527626176](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48527626176) | 1 / 10 | PASS |
+| Constitution Governance Gate | [48527626291](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48527626291) | 1 / 7 | PASS after rerun |
+
+The first lab governance attempt also ran before primary raw-content propagation completed; its rerun passed after the primary bytes were available. No code, tests, workflows or operational settings were changed in the lab.
+
+### Current repository parity
+
+The following files are byte-identical across both repositories: root README, the complete 10 December constitution (including Article 76), this audit report, the featured-ad lifecycle implementation note, AGENTS.md and the execution-governance policy. Current constitution Git Blob SHA: `79bbd61975d1775163844204f2fa1fb5dae658bf`. Current README Git Blob SHA: `c906436ee10c5975c4acdb2f334c91a4143a92f4`.
+
+### Final disposition
+
+- Primary source commit `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: all applicable CI passed, including the 35/35 full-safe Functions Emulator suite.
+- Governance verifier and seal commit `4fa7d5bbf9cc1b52cbfabc730351c9e79282d23b`: all seven primary workflows PASS.
+- Lab documentation commit `19f043b8d8f4fd0e6b3c7aa97578de897e0b2ab8`: all five automatic workflows PASS; no lab development resumed.
+- Featured Ads reward settlement remains BLOCKED/fail-closed pending a trusted server-verifiable visibility/playback attestation provider. Client heartbeat remains telemetry only.
+- Broader member-facing advertising UI-to-backend acceptance remains OPEN.
+- Four live-only test suites remain NOT RUN; physical-device tests, production deployment, Firebase Live, billing/Blaze, production data changes and 5,000-persona simulation remain outside authorized development scope.
