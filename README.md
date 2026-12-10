@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–80 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 19:30:41 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 19:38:06 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -154,7 +154,7 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–80, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 19:30:41 Asia/Damascus (+03:00)`
+- **Last Synchronized Timestamp:** `2026-12-10 19:38:06 Asia/Damascus (+03:00)`
 
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
@@ -1551,7 +1551,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–80 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:30:41 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:38:06 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1568,11 +1568,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-10 19:30:41 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-10 19:38:06 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `af24a6a210497143132f52552449a22311bc65d1`
+- **Constitution Git Blob SHA:** `99581ca69260cf8451484bbda70667887a30cf96`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
@@ -1645,3 +1645,20 @@ A read-only source audit after the Watch Ads tranche identified additional four-
 The first source scan found 37 Arabic-containing lines in the member contracts screen, 91 in the owner contract center, 41 in the shop, 59 in Media Workspace and 290 in the Super Admin screen. These are triage indicators, not a count of unique untranslated strings; each visible string must be reviewed in context before modification. None of these five files currently imports the shared language service or uses `LayoutBuilder`/`MediaQuery` for explicit responsive adaptation.
 
 These items remain OPEN for the next engineering tranches. Preserve callable names, role authorization, contract signatures, wallet/reward rules, store entitlements, legal constraints and existing navigation semantics. Add source-contract coverage and run the full safe GitHub suite for every tranche. No visual screenshot acceptance is implied by this static source audit.
+
+
+## Contracts and Shop UI tranche — source prepared, exact-SHA validation pending
+
+- `lib/screens/my_contracts_screen.dart`: four-language labels and status mapping (Arabic, English, Spanish, French), loading/error/empty states, contract detail and signature confirmation copy, and bounded responsive content width. Preserved `listMyContracts`, `signContractAsCounterparty`, expected contract version, content hash and acceptance arguments.
+- `lib/screens/shop_screen.dart`: four-language category/store labels, purchase confirmation, receipt, errors, empty/catalog explanations, price/duration labels and gifting guidance. Moved the language switcher into the catalog view and constrained wide layouts. Preserved `getStoreCatalog`, `purchaseStoreItem`, request IDs, expected price/catalog version and server-side atomic wallet/entitlement flow.
+- Added source-contract tests for four-locale coverage, responsive constraints, and preservation of the existing callable contracts. Source and test blobs: contracts `438061b5652abe17d8a0dee75a93083ba811f0c0`; shop `81667825ffd25f05ce6447e358b972c0d057998e`; contract tests `c6a24f0fb134197e8dbd946841164f27384f5f91`.
+- No backend, callable, pricing, wallet, entitlement, contract-signature, authorization or reward logic was changed. Exact-commit CI validation remains pending until the source commit's workflows finish.
+- Prior documentation commit `357c086ce2ab889d20dc0595b7218c2bc42d6277` had all eight main-repository workflows PASS; documentation-only lab sync `458637edd32ebdd338c4515824afec0697acab9e` had all five lab workflows PASS. All jobs and steps completed successfully.
+- Visual screenshot acceptance, browser/PWA runtime acceptance, physical-device acceptance, native release/signing, production deployment and Firebase Live acceptance remain unclaimed.
+
+
+## 29. 10 December 2026 — Contracts and Shop localization/responsive implementation
+
+The member-facing Contracts and Shop screens now have prepared four-locale UI source changes. The member Contracts screen translates visible status labels, signature confirmation, detail dialog, metadata labels, errors and empty states, and constrains wide layouts while preserving the server-issued contract content and signature preconditions. The Shop screen translates all static user-facing purchase/catalog/category copy, exposes the language selector in the catalog, and constrains wide layouts while retaining the server as the authority for catalog data, pricing, purchase validation, wallet debit, receipt and entitlement fulfillment.
+
+Exact source commit validation is pending. The implementation register will be updated with the final run IDs and PASS/FAIL classifications after the new source commit's GitHub workflows complete. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.

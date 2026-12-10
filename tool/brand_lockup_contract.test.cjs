@@ -523,3 +523,50 @@ test('Watch Ads and standard-ad geographic selection are localized and responsiv
   assert.ok(ads.includes('ListView('), 'narrow layouts must keep the ad cards scrollable');
   assert.ok(ads.includes("geographicTarget: region.$1"));
 });
+
+
+test('member contracts screen uses four-locale copy and bounded responsive content', () => {
+  const screen = read('lib/screens/my_contracts_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('LayoutBuilder'));
+  assert.ok(screen.includes('contentWidth'));
+  assert.ok(screen.includes("httpsCallable('listMyContracts')"));
+  assert.ok(screen.includes("httpsCallable('signContractAsCounterparty')"));
+  for (const copy of [
+    'My contracts and agreements', 'Mis contratos y acuerdos', 'Mes contrats et accords',
+    'Could not load your contracts.', 'Impossible de charger vos contrats.',
+    'Review and sign electronically', 'Examiner et signer électroniquement',
+    'There are no contracts addressed to your account yet.',
+    'Aucun contrat ne vous est actuellement adressé.',
+    'Commitment (minor currency units)', 'Engagement (unités monétaires mineures)',
+  ]) assert.ok(screen.includes(copy), `member contracts localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') && !line.includes('_myContractsText') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible member contract copy must use the four-locale helper');
+});
+
+
+test('shop screen localizes purchase guidance and adapts catalog width without changing server purchase contracts', () => {
+  const screen = read('lib/screens/shop_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('LayoutBuilder'));
+  assert.ok(screen.includes('contentWidth'));
+  assert.ok(screen.includes("httpsCallable('getStoreCatalog')"));
+  assert.ok(screen.includes("httpsCallable('purchaseStoreItem')"));
+  for (const copy of [
+    'Confirm item purchase', 'Confirmar compra del artículo', 'Confirmer l’achat de l’article',
+    'The store catalog could not be loaded.', 'Impossible de charger le catalogue.',
+    'All stores', 'Todas las tiendas', 'Toutes les boutiques',
+    'Items and prices come from the server catalog.',
+    'Los artículos y precios proceden del catálogo del servidor.',
+    'Price and duration are set by the owner', 'Le propriétaire fixe le prix et la durée',
+    'To gift this feature, open the intended member profile',
+  ]) assert.ok(screen.includes(copy), `shop localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') && !line.includes('_shopText') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible shop copy must use the four-locale helper');
+});

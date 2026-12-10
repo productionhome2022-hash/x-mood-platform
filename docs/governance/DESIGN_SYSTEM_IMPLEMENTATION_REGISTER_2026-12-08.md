@@ -261,3 +261,10 @@ A read-only source audit after the Watch Ads tranche identified additional four-
 The first source scan found 37 Arabic-containing lines in the member contracts screen, 91 in the owner contract center, 41 in the shop, 59 in Media Workspace and 290 in the Super Admin screen. These are triage indicators, not a count of unique untranslated strings; each visible string must be reviewed in context before modification. None of these five files currently imports the shared language service or uses `LayoutBuilder`/`MediaQuery` for explicit responsive adaptation.
 
 These items remain OPEN for the next engineering tranches. Preserve callable names, role authorization, contract signatures, wallet/reward rules, store entitlements, legal constraints and existing navigation semantics. Add source-contract coverage and run the full safe GitHub suite for every tranche. No visual screenshot acceptance is implied by this static source audit.
+
+
+## 29. 10 December 2026 — Contracts and Shop localization/responsive implementation
+
+The member-facing Contracts and Shop screens now have prepared four-locale UI source changes. The member Contracts screen translates visible status labels, signature confirmation, detail dialog, metadata labels, errors and empty states, and constrains wide layouts while preserving the server-issued contract content and signature preconditions. The Shop screen translates all static user-facing purchase/catalog/category copy, exposes the language selector in the catalog, and constrains wide layouts while retaining the server as the authority for catalog data, pricing, purchase validation, wallet debit, receipt and entitlement fulfillment.
+
+Exact source commit validation is pending. The implementation register will be updated with the final run IDs and PASS/FAIL classifications after the new source commit's GitHub workflows complete. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.
