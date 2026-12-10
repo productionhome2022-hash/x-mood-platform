@@ -413,7 +413,7 @@ All five automatic runs passed: governance [48526029094](https://github.com/prod
 
 ### Governance verifier hardening
 
-This closeout also strengthens `scripts/verify_constitution_governance.py` on the primary repository: it explicitly requires Article 76, validates the repository-scope terms, compares the complete bytes of the constitution, README, AGENTS and execution-governance policy across repositories, and retries counterpart fetches with cache-busting to tolerate non-atomic cross-repository publication. This addresses the transient propagation race and closes the previous gap where the remote README was checked only for an identifier/path rather than full byte parity.
+This closeout also strengthens `scripts/verify_constitution_governance.py` on the primary repository: it explicitly requires Article 76, validates the repository-scope terms, compares the complete bytes of the constitution, README, AGENTS and execution-governance policy across repositories, and retries counterpart fetches with cache-busting for up to 250 seconds to tolerate non-atomic cross-repository publication and GitHub raw-content propagation. This addresses the transient propagation race and closes the previous gap where the remote README was checked only for an identifier/path rather than full byte parity.
 
 ### Remaining open/blocking work
 
@@ -421,3 +421,10 @@ This closeout also strengthens `scripts/verify_constitution_governance.py` on th
 - Broader member-facing UI-to-backend acceptance for the full featured/ordinary advertising lifecycle remains OPEN.
 - Four live-only suites listed above remain NOT RUN; they are outside development authorization and are not represented as PASS.
 - Physical-device tests, production deployment, Firebase Live, billing/Blaze, production data changes and 5,000-persona simulation remain NOT RUN / protected.
+
+
+---
+
+## Governance propagation retry adjustment — 10 December 2026, 13:40:42 Asia/Damascus
+
+The first primary governance run on documentation/script commit `6650dcbe44f67952d36d6973b36fc7450f7aab08` failed after six fetch attempts because the raw-content endpoint still returned the prior constitution bytes while the GitHub Contents API and both repository blob SHAs already matched. The observed local/remote SHA-256 values were `7130def90cbac6ba4b0b27963dd1e41d4a86980bcf7dc87fb77abec13d3f0d24` and `13a77c5ad0e3b6a669d64f4b8e6ba1ff6e34b080be792be54c75cac8e05bbade`. A later uncached raw fetch returned the exact matching bytes. The retry window in `scripts/verify_constitution_governance.py` is therefore extended from 60 seconds to 250 seconds. This does not bypass a mismatch: the gate still fails with local/remote SHA-256 evidence if byte parity is not achieved within the bounded retry window.

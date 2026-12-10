@@ -80,8 +80,8 @@ for path, local_bytes in local_docs.items():
     last_error = None
     last_remote = None
     # Cross-repository commits are not atomic. Retry boundedly so the gate
-    # tolerates normal GitHub raw-content propagation after the counterpart push.
-    delays = (0, 2, 4, 8, 16, 30)
+    # tolerates delayed GitHub raw-content propagation after the counterpart push (up to 250 seconds).
+    delays = (0, 10, 20, 40, 60, 120)
     for attempt, delay in enumerate(delays):
         if delay:
             time.sleep(delay)
