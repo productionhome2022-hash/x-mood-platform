@@ -500,3 +500,26 @@ test('authenticated member navigation adapts its actions and labels to narrow sc
     assert.ok(theme.includes(copy), `theme switcher localization is missing ${copy}`);
   }
 });
+
+
+test('Watch Ads and standard-ad geographic selection are localized and responsive', () => {
+  const ads = read('lib/screens/ad_viewing_screen.dart');
+  assert.ok(ads.includes("import '../services/app_language_service.dart';"));
+  assert.ok(ads.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Watch Ads', 'Ver anuncios', 'Regarder les publicités',
+    'Standard commercial ads', 'Anuncios comerciales estándar',
+    'Publicités commerciales standard', 'Choose a geographic area',
+    'Elige un área geográfica', 'Choisissez une zone géographique',
+    'All Arab countries', 'Todos los países árabes', 'Tous les pays arabes',
+    'Gulf Cooperation Council countries', 'Pays du Conseil de coopération du Golfe',
+    'Asia and the Middle East', 'Asie et Moyen-Orient',
+  ]) {
+    assert.ok(ads.includes(copy), `Watch Ads localization is missing: ${copy}`);
+  }
+  assert.ok(ads.includes('constraints.maxWidth >= 640'));
+  assert.ok(ads.includes('constraints.maxWidth < 480 ? 420 : 240'));
+  assert.ok(ads.includes('child: LanguageSwitcherButton()'));
+  assert.ok(ads.includes('ListView('), 'narrow layouts must keep the ad cards scrollable');
+  assert.ok(ads.includes("geographicTarget: region.$1"));
+});

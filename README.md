@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–80 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 19:02:58 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 19:23:46 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -154,7 +154,7 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–80, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 19:02:58 Asia/Damascus (+03:00)`
+- **Last Synchronized Timestamp:** `2026-12-10 19:23:46 Asia/Damascus (+03:00)`
 
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
@@ -1551,7 +1551,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–80 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:02:58 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 19:23:46 Asia/Damascus (+03:00) — تحديث ختم التوثيق بعد إصلاح الإغلاق النحوي في فحص الوسائط؛ دون تعديل الأحكام الدستورية. — اعتماد المادة 80 وإضافة مبدأ وحدة الجسم الدستوري وعدم الانتقاص وتحديث النسخ الحاكمة.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1568,11 +1568,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-10 19:02:58 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-10 19:23:46 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `8b10199bc8b3179a5bad9d338dfa5c9c253dd59c`
+- **Constitution Git Blob SHA:** `36f0c5b628389b95eb99c3e5bb063cbea0ec57ed`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
@@ -1609,3 +1609,12 @@ The complete safe Functions/Firebase Emulator regression workflow is now trigger
 - At widths below 420 logical pixels, the bottom navigation shows only the selected destination label to reduce four-label crowding while retaining all four destinations.
 - The first source-push governance check failed because the source-only commit did not include the constitution and root README in the same commit. This is recorded as FAIL, not hidden or reclassified. A paired-document correction is being committed with the unchanged constitutional provisions and refreshed Damascus seal.
 - All other exact-source workflow results are to be classified from their actual run records. No visual/device/browser acceptance is claimed by this source-level change.
+
+
+## Current verified baseline — 10 December 2026
+
+- Baseline commit: `c2eb4a58431809f0ae9a4594aa798d4b92567695`.
+- All eight push-triggered workflows completed PASS on that exact SHA: Governance [48587852752](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852752), Flutter CI [48587852707](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852707), CodeQL [48587852802](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852802), Domain Regression [48587852808](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852808), Economy Regression [48587853020](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587853020), Media Scanner [48587852828](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852828), Dependency Security Audit [48587852650](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852650), and Full Safe Functions Emulator Regression [48587852875](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852875).
+- The full safe emulator suite reported 35 passed and 0 failed. Four protected suites (signed-URL HTTP, GCS retention, and live media scanner E2E) were NOT RUN under the non-production boundary; they are not reported as PASS.
+- The Watch Ads four-locale/responsive source patch is recorded in the Design System Implementation Register. Its exact-commit validation is pending the new source commit's GitHub runs.
+- No browser installation/runtime, screenshot visual acceptance, physical-device, native release/signing, production or Firebase Live validation is claimed.

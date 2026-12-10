@@ -1,8 +1,8 @@
 # X-MOOD PLATFORM — Design System Implementation Register
 
-**Date:** 8 December 2026  
+**Date:** 10 December 2026  
 **Authority:** Super Owner  
-**Reference:** Supreme Constitution dated 8 December 2026 and the binding Official Logo and Brand Usage Policy  
+**Reference:** Supreme Constitution dated 10 December 2026 and the binding Official Logo and Brand Usage Policy  
 **Working repository/branch:** `productionhome2022-hash/x-mood-platform` / `main`
 
 This register records implementation evidence and remaining work. It does not amend the Supreme Constitution and does not claim that the entire product UI or release is complete.
@@ -235,3 +235,14 @@ The light and dark/system scene paths in the login implementation match the appr
 - Source commit: `b790c993680d9d824b14e1fa25212474b99a2c69`.
 - The source commit's Constitution Governance Gate result was **FAIL** because the commit omitted the constitution and root README from its changed-file set. The failure is retained. This paired-document commit is intended to repair the current-head governance requirement; it does not retroactively relabel the source commit as PASS.
 - Validation of the source change is pending review of all exact-SHA workflow jobs and steps. No screenshot, browser-installation, physical-device, native-build, production or Firebase Live acceptance is claimed.
+
+
+## 27. 10 December 2026 — Watch Ads and standard-ad geography localization (source patch prepared)
+
+- Prepared a four-locale implementation for the Watch Ads entry screen and standard commercial-ad geographic selector using the shared `AppLanguageService.tr` helper. It covers Arabic, English, Spanish and French copy for the screen titles, both ad categories, all ten geographic targets, geographic-selection guidance and the server-eligibility explanation.
+- Moved the language selector to the top of the content on both screens so it remains reachable in narrow and wide layouts. The entry cards use a vertical scroll layout below 640 logical pixels and a two-column layout at or above that width. The geographic grid uses a single-column maximum tile width below 480 logical pixels and a bounded multi-column layout above that width.
+- Preserved all geographic target identifiers, existing navigation destinations, server-side campaign eligibility checks and reward flow. No wallet, reward, campaign or backend behavior was changed.
+- Prepared source Git Blob `425e80c1d1bf5d85efb5c0b3dd3883df33d2fe2a` and regression-contract Git Blob `411ab70d012340983a451ba7a798a5092fe5886c`. Exact-commit CI validation for this source patch remains pending until the paired commit is pushed and its runs complete.
+- Baseline verification immediately before this patch: commit `c2eb4a58431809f0ae9a4594aa798d4b92567695` completed all eight triggered workflows with PASS. Full Safe Functions Emulator Regression `48587852875` passed all 35 safe emulator suites with zero failures. Its protected, non-authorized live/signed-URL suites remained NOT RUN and were not counted as passes.
+- Baseline workflow evidence: Governance `48587852752`; Flutter CI `48587852707`; CodeQL `48587852802`; Domain Regression `48587852808`; Economy Regression `48587853020`; Media Scanner `48587852828`; Dependency Audit `48587852650`; Full Safe Emulator `48587852875`. All were completed successfully on the same baseline SHA.
+- This source patch does not establish screenshot-based visual acceptance, browser PWA installation/runtime acceptance, physical-device acceptance, native release/signing, production deployment or Firebase Live acceptance. Those remain separate constitutional gates.
