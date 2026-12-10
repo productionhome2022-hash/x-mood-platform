@@ -166,3 +166,49 @@ The lab completion callable has now been corrected in the next source change to:
 - Return `verifiedAtMs`, `expiresAtMs`, and `nextRenewalAtMs` for explicit integration assertions.
 
 The integration test now checks the persisted server timestamps and the exact 90-day interval. **The corrected integration run is pending** and must pass before this issue can be closed. The initial failed run remains recorded and visible; it is not overwritten or represented as a pass.
+
+
+---
+
+## Corrective verification result — 10 December 2026
+
+The corrected email-renewal implementation passed the dedicated lab workflow on exact commit `7cf6d3571d395c91c85c3fc5faa9ccc6863fb1f4`:
+
+- [Lab Email Verification Regression — run 48513712494](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712494): **PASS**.
+- Cloud Functions compilation: PASS.
+- Exact 90-day email cycle unit tests: **5/5 PASS**.
+- Auth + Firestore Emulator renewal integration: **1/1 PASS**.
+- The integration verified that the new cycle starts at the successful server verification timestamp, the next expiry is exactly 90 complete days later, the member's stored cycle timestamps match the callable response, and the 500 BetaCoins reward is recorded once in the wallet ledger.
+- The corrective source commit also routes the reward through the shared atomic wallet-credit primitive and clears stale email-enforcement flags.
+
+The prior failed integration run [48512969328](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48512969328) remains visible as historical failure evidence; the passing run above is the corrected rerun, not a rewrite of the failure.
+
+### Exact-SHA regression results after the corrective source commit
+
+**Main repository — `0cf5f57e48b1d58fc25426dde11d685ab3c0bcd1`:**
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Flutter CI | [48513697834](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697834) | PASS |
+| Dependency security audit | [48513697947](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697947) | PASS |
+| Media scanner regression | [48513697801](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697801) | PASS |
+| Economy regression, including email renewal | [48513697952](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697952) | PASS |
+| Domain and emulator regression | [48513697914](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697914) | PASS |
+| Constitution Governance Gate | [48513697942](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513697942) | PASS |
+| CodeQL — JavaScript/TypeScript and Actions | [48513694912](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48513694912) | PASS |
+
+All Jobs and Steps completed successfully.
+
+**Simulation-lab repository — `7cf6d3571d395c91c85c3fc5faa9ccc6863fb1f4`:**
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Lab email verification regression | [48513712494](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712494) | PASS |
+| Lab Flutter safe regression | [48513712467](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712467) | PASS |
+| Lab dependency security audit | [48513712458](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712458) | PASS |
+| Lab media and emulator regression | [48513712454](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712454) | PASS |
+| Constitution Governance Gate | [48513712669](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48513712669) | PASS |
+
+All Jobs and Steps completed successfully.
+
+**Still open / not run:** the full `functions test:all` manifest remains NOT RUN as one complete run; manual workflow dispatch is not exposed by the connected GitHub action interface; no CodeQL workflow is configured in the lab repository. Featured Ads reward settlement remains fail-closed until trusted server-verifiable visibility/playback evidence exists. Broader UI-to-backend acceptance remains OPEN. Physical-device, Firebase Live, production deployment and the prohibited 5,000-persona simulation were not run.
