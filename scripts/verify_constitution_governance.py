@@ -53,7 +53,7 @@ def article_68_bis_issues(text: str) -> list[str]:
     headings = list(re.finditer(r"^## المادة 68 مكرر — .+$", text, flags=re.M))
     if len(headings) != 1:
         return [f"Expected exactly one Article 68 bis heading; found {len(headings)}"]
-    following = re.search(r"^## المادة \\d+ —", text[headings[0].end():], flags=re.M)
+    following = re.search(r"^## المادة \d+ —", text[headings[0].end():], flags=re.M)
     end = headings[0].end() + following.start() if following else len(text)
     article = text[headings[0].start():end]
     required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودعين الأساسي والمختبر", "Firebase Live", "محاكاة 5,000 شخصية")
@@ -79,10 +79,16 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
-    article_sample = "## المادة 68 مكرر — اختبار\\nيسري هذا الحكم على كل إجراء. جميع الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI. Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED. المستودعين الأساسي والمختبر. Firebase Live ومحاكاة 5,000 شخصية.\\n## المادة 69 — التالي\\n"
+    article_sample = "\\n".join((
+        "## المادة 68 مكرر — اختبار",
+        "يسري هذا الحكم على كل إجراء. جميع الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
+        "Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
+        "المستودعين الأساسي والمختبر. Firebase Live ومحاكاة 5,000 شخصية.",
+        "## المادة 69 — التالي",
+    ))
     assert article_68_bis_issues(article_sample) == []
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
-    assert article_68_bis_issues(article_sample.replace("## المادة 68 مكرر — اختبار", "## المادة 68 مكرر — اختبار\\n## المادة 68 مكرر — تكرار"))
+    assert article_68_bis_issues(article_sample + "\\n## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 

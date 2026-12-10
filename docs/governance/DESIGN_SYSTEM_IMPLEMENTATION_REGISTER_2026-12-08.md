@@ -291,3 +291,8 @@ The correction restores the Conversations test and relocates those three asserti
 - Preserved the exact server callables `listOwnerContracts`, `createOwnerContractDraft`, `transitionOwnerContract` and `signContractForCompany`, the draft idempotency key, expected record version, expected contract version/content hash, `accept: true`, and the owner-session/MFA confirmation requirements. No backend, lifecycle, authorization, signature or legal-text behavior was changed.
 - The governance validator now requires exactly one Article 68 bis heading and verifies the article's mandatory scope, test coverage, Commit SHA linkage, complete status vocabulary, repository coverage and protected-environment exclusions. Fail-closed self-tests cover valid, missing, duplicate and incomplete article cases.
 - A source-contract test covers four-locale localization, locale listeners, responsive constraints, callable names, signature/version/idempotency invariants and preservation of the legal body. Exact-commit CI validation is PENDING until all required workflows and steps complete.
+
+
+## 33. 10 December 2026 — Article 68 bis validator self-test correction
+
+The initial governance run for `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed in the validator self-test. The duplicate-heading test fixture contained escaped backslash-n text rather than actual line breaks, and the article-boundary regular expression was over-escaped. Both defects are corrected: the fixture now uses explicit line joining and the boundary expression recognizes numbered Markdown article headings. The original FAIL remains in the audit history; the correction's exact-SHA checks are pending.
