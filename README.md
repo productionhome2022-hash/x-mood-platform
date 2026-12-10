@@ -24,7 +24,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتكون من 75 مادة مرقمة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 05:13:50 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 05:26:27 Asia/Damascus (+03:00)`.
 
 ## الهوية التقنية وأصول العلامة المعتمدة
 
@@ -137,8 +137,8 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 05:13:50 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `90b878375c577e2bb0d876fba38da06501e7daae`
+- **Last Synchronized Timestamp:** `2026-12-10 05:26:27 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `f71170b316a8893a4e025801a768eed3b3fe9c72`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
@@ -175,7 +175,7 @@
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
 
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 05:13:50 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 05:26:27 Asia/Damascus (+03:00)
 
 ***
 
@@ -852,6 +852,8 @@ Super Owner هو المالك وصاحب السلطة السيادية النه�
 
 يجب إثبات فترات الحضور من سجلات وآليات حضور خادمية موثوقة، مثل نبضات الحضور أو إشارات الجلسات التي يتحقق منها الخادم، مع احتساب المدد التي يثبتها الخادم وحده. لا يُقبل ادعاء العميل أو ساعة جهاز المستخدم بديلاً عن الإثبات الخادمي، ولا يجوز احتساب الفترات المكررة أو المتداخلة أكثر من مرة أو أي مدة لا يثبتها الخادم.
 
+في آلية نبضات الحضور الخادمية، تُحتسب فقط المدة الواقعة بين نبضتين ناجحتين متتاليتين إذا كان الفاصل بينهما **45 ثانية على الأقل ولا يتجاوز 90 ثانية**. النبضات التي تصل قبل انقضاء 45 ثانية لا تضيف مدة، وإذا تجاوز الفاصل 90 ثانية فلا تُحتسب مدة الفجوة ويبدأ احتساب فترة جديدة من النبضة التالية. هذه حدود تقنية للتحقق من كل فترة حضور، ولا تنشئ فترة سماح يومية ولا تسمح بترحيل المدد بين الأيام.
+
 لا يُشترط نوع واحد بعينه من الشاشات أو الخدمات لإثبات الحضور؛ المعيار هو مدة الحضور التي يثبتها الخادم وفق آلية التسجيل المعتمدة، لا مجرد زيارة واجهة أو طلب مطالبة بالمكافأة.
 
 ### الحضور الأسبوعي
@@ -1310,7 +1312,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (75 مادة مستقلة مرقمة بالتسلسل الكامل).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 05:13:50 Asia/Damascus (+03:00) — توضيح الحضور المتقطع: 180 دقيقة تراكمية مثبتة خادمياً في كل يوم من سبعة أيام UTC متتالية.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 05:26:27 Asia/Damascus (+03:00) — تثبيت ضوابط الحضور المتقطع والنبضات الخادمية: 180 دقيقة تراكمية في كل يوم UTC من سبعة أيام متتالية، مع احتساب الفواصل المثبتة بين 45 و90 ثانية فقط.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 - **مستودع المختبر والفرع:** `productionhome2022-hash/x-mood-5000-simulation-lab` — `main`.
 - **نتيجة مطابقة نسختي الدستور:** PASS — تطابق Git Blob SHA والمحتوى الكامل بين المستودعين.
