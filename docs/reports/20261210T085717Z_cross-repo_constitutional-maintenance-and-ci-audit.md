@@ -145,3 +145,24 @@ All Jobs and Steps in these runs completed successfully.
 - Physical-device tests, Firebase Live, production deployment and the 5,000-persona simulation were not run.
 
 This follow-up does not declare the entire platform complete. It records the email-cycle correction, exact-SHA workflow evidence, the governance-gate failure and its documented recovery, and the remaining blockers without changing protected production resources.
+
+
+---
+
+## Follow-up — email renewal integration failure and corrective repair
+
+The dedicated lab workflow [48512969328](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48512969328) exposed two issues:
+
+1. The five exact-90-day unit tests passed. The integration test initially asserted `nextRenewalAtMs`, but the lab callable did not return that field, so the assertion failed.
+2. Source inspection found a substantive lab implementation gap: renewal completion reused the challenge-start timestamp and expiry instead of anchoring the next 90-day cycle to the successful server verification time. It also performed a direct balance update and ledger write rather than using the shared atomic wallet-credit primitive.
+
+The lab completion callable has now been corrected in the next source change to:
+
+- Calculate the next expiry as successful server verification time + `EMAIL_VERIFICATION_CYCLE_MS`.
+- Set `emailVerificationCycleStartedAt` to the successful verification timestamp, not the challenge creation timestamp.
+- Persist the exact next expiry and `renewalDueAt` in the member and cycle records.
+- Credit 500 BetaCoins through `creditMemberWalletInTransaction`, atomically updating the balance and immutable ledger entry with idempotency protection.
+- Restore email-verification enforcement state to active and clear stale warning/grace/block timestamps.
+- Return `verifiedAtMs`, `expiresAtMs`, and `nextRenewalAtMs` for explicit integration assertions.
+
+The integration test now checks the persisted server timestamps and the exact 90-day interval. **The corrected integration run is pending** and must pass before this issue can be closed. The initial failed run remains recorded and visible; it is not overwritten or represented as a pass.
