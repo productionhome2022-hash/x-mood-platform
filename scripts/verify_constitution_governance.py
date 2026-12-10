@@ -14,6 +14,41 @@ def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
 
+
+def extract_constitution_seal(text: str) -> str | None:
+    match = re.search(
+        r"^- \*\*آخر تحديث دستوري موثق \(بتوقيت دمشق حصراً\):\*\* "
+        r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) Asia/Damascus \(\+03:00\)",
+        text,
+        flags=re.M,
+    )
+    return match.group(1) if match else None
+
+
+def extract_readme_seal(readme: str) -> str | None:
+    match = re.search(
+        r"^- \*\*Last governance seal:\*\* \x60"
+        r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} Asia/Damascus \(\+03:00\))\x60",
+        readme,
+        flags=re.M,
+    )
+    return match.group(1) if match else None
+
+
+def run_seal_self_tests() -> None:
+    sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 15:00:00 Asia/Damascus (+03:00) — test"
+    sample_readme = "- **Last governance seal:** \x602026-12-10 15:00:00 Asia/Damascus (+03:00)\x60"
+    assert extract_constitution_seal(sample_constitution) == "2026-12-10 15:00:00"
+    assert extract_readme_seal(sample_readme) == "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
+    assert extract_readme_seal(sample_readme.replace("15:00:00", "14:59:59")) != "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
+    assert extract_constitution_seal("missing") is None
+    assert extract_readme_seal("missing") is None
+    print("CONSTITUTION GOVERNANCE SEAL SELF-TEST PASS")
+
+if "--self-test" in sys.argv:
+    run_seal_self_tests()
+    raise SystemExit(0)
+
 repo = os.environ.get("GITHUB_REPOSITORY", "")
 branch = os.environ.get("GITHUB_REF_NAME", "")
 event = os.environ.get("GITHUB_EVENT_NAME", "")
@@ -75,6 +110,13 @@ local_docs = {
 readme = local_docs["README.md"].decode("utf-8")
 if text not in readme:
     fail("README does not contain the complete current constitution byte-for-byte")
+constitution_seal = extract_constitution_seal(text)
+if not constitution_seal:
+    fail("Constitution is missing its exact documented Damascus update seal")
+readme_seal = extract_readme_seal(readme)
+expected_readme_seal = f"{constitution_seal} Asia/Damascus (+03:00)"
+if readme_seal != expected_readme_seal:
+    fail(f"README governance seal mismatch: expected {expected_readme_seal!r}, found {readme_seal!r}")
 if IDENTIFIER not in readme or CONSTITUTION not in readme or "Constitution Git Blob SHA" not in readme or blob_sha not in readme or "Asia/Damascus" not in readme:
     fail("README is missing the current constitution identifier, path, Damascus timestamp, or Git Blob SHA")
 agents = open("AGENTS.md", encoding="utf-8").read()
