@@ -499,3 +499,29 @@ The following files are byte-identical across both repositories: root README, th
 - The historical governance run `48538584132` remains FAIL and is not rewritten or described as PASS.
 - Featured Ads reward settlement remains BLOCKED/fail-closed pending a trusted server-verifiable visibility/playback evidence provider. Broader advertising UI-to-backend acceptance remains OPEN.
 - No production, Firebase Live, physical-device, paid-service, signing-key, or 5,000-persona simulation activity was performed.
+
+
+---
+
+## Root-cause repair of Constitution Governance Gate — 2026-12-10 14:54:00 Asia/Damascus (+03:00)
+
+### Two distinct failure causes established from exact workflow logs
+
+1. Primary commit `d5f851b3851108a6bc8a96cc452dc12eb257465f`, run [48538584132](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48538584132): the verifier used a raw-content response that returned stale bytes while GitHub Contents/Git Blob data already matched. This was a real verification-source defect; comparing immutable Git objects is the correct repair.
+2. Primary commit `19c3eea8fd79a6ee4af0ae4ccbfa692364de9e3d`, run [48539814490](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48539814490): the push changed the verifier, README and report but omitted the constitution file. The gate correctly rejected the commit under Article 3; this was a non-compliant synchronization commit, not a false-positive gate failure.
+
+### Permanent verifier hardening
+
+- Keep the paired constitution + README requirement for every push; do not exempt report-only, tooling-only or governance changes.
+- Require the complete constitution text to occur byte-for-byte inside the local README, and validate the current identifier, Damascus seal and Git Blob SHA.
+- Resolve counterpart `main` through the authenticated, read-only GitHub REST API. Verify the counterpart's latest commit changed the constitution and README together, then compare all required files against the recursive Git tree attached to that exact immutable Commit SHA.
+- Compare constitution, README, `AGENTS.md`, and execution-governance policy Git Blob SHAs. Reject missing paths, truncated trees, API errors, missing paired changes, and any mismatch.
+- Remove raw-content/CDN reads from the parity decision. Bounded retries only wait for the other repository's paired commit to become visible; retries never convert a mismatch into PASS.
+- Add an explicit Article 79 implementation clause, synchronize the full constitution and README to both repositories, and update AGENTS/policy evidence. Lab changes remain documentation-only.
+
+### Verification status
+
+- The two historical failures remain recorded as FAIL; neither is rewritten or waived.
+- New primary commit's governance result: PENDING until its exact-HEAD run and every Job/Step are inspected.
+- New lab commit: documentation-only; its automatic runs are reviewed as triggered, with no lab source, test, workflow or operational changes.
+- No production, Firebase Live, physical-device, paid-service, signing-key or 5,000-persona simulation activity was performed.

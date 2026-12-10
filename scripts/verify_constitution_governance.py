@@ -55,6 +55,13 @@ for required in (
 ):
     if required not in article76:
         fail(f"Article 76 is missing required repository-scope term: {required}")
+article79_match = re.search(r"^### المادة 79 —", text, flags=re.M)
+if not article79_match:
+    fail("Supplementary Article 79 is missing")
+article79 = text[article79_match.start():]
+for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL"):
+    if required not in article79:
+        fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
 if "{date_damascus_ar}" in text or "{seal_line}" in text:
     fail("Unresolved date/seal template placeholders remain")
 
@@ -66,6 +73,8 @@ local_docs = {
     POLICY: open(POLICY, "rb").read(),
 }
 readme = local_docs["README.md"].decode("utf-8")
+if text not in readme:
+    fail("README does not contain the complete current constitution byte-for-byte")
 if IDENTIFIER not in readme or CONSTITUTION not in readme or "Constitution Git Blob SHA" not in readme or blob_sha not in readme or "Asia/Damascus" not in readme:
     fail("README is missing the current constitution identifier, path, Damascus timestamp, or Git Blob SHA")
 agents = open("AGENTS.md", encoding="utf-8").read()
@@ -81,10 +90,14 @@ api_headers = {
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "x-mood-constitution-governance",
 }
+github_token = os.environ.get("GH_TOKEN", "")
+if github_token:
+    api_headers["Authorization"] = f"Bearer {github_token}"
+
 # Resolve one immutable counterpart commit per attempt, then compare the Git
 # blob object IDs from that commit's tree. This avoids stale raw-content CDN
 # responses and guarantees every compared path belongs to one tree snapshot.
-delays = (0, 10, 20, 40, 60, 120)
+delays = (0, 10, 20, 40, 60, 120, 120)
 last_error = None
 last_mismatches = None
 counterpart_commit_sha = None
@@ -101,6 +114,16 @@ for attempt, delay in enumerate(delays):
             commit_payload = json.loads(response.read().decode("utf-8"))
         counterpart_commit_sha = commit_payload["sha"]
         counterpart_tree_sha = commit_payload["commit"]["tree"]["sha"]
+        counterpart_changed_paths = {
+            item.get("filename") for item in commit_payload.get("files", [])
+        }
+        missing_counterpart_pair = sorted({CONSTITUTION, "README.md"} - counterpart_changed_paths)
+        if missing_counterpart_pair:
+            raise RuntimeError(
+                f"Counterpart latest main commit {counterpart_commit_sha} "
+                "does not update constitution and README together; missing: "
+                + ", ".join(missing_counterpart_pair)
+            )
 
         tree_request = urllib.request.Request(
             f"{api_base}/git/trees/{counterpart_tree_sha}?recursive=1",
@@ -149,7 +172,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75)")
+print(f"Articles: {len(articles)} (1..75); supplementary Articles 76 and 79 verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README and execution instructions: PASS")
