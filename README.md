@@ -140,8 +140,8 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 original numbered articles plus supplementary Article 76 and Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 12:43:01 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `7b53bbec590033daf44ee10e3637bc1937730ef8`
+- **Last Synchronized Timestamp:** `2026-12-10 12:46:24 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `f98a1678a1d3e6189b95a16f54034aece970a982`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
@@ -1485,7 +1485,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (75 مادة أصلية مرقمة بالتسلسل الكامل، والمادة 76 التكميلية).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 12:45:31 Asia/Damascus (+03:00) — اعتماد المادة 76 وحصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر في مستودع المختبر لتطابق 90 يوماً كاملة وفق المادة 50، وتثبيت اختبارات حدود الاستحقاق ومنع تراجع الأشهر التقويمية. Commit الإصلاح: `805942a1a297808f5c6ae3140617a3736b6d42a7`. نتائج CI لهذا التغيير تُوثق بعد اكتمال مراجعة التشغيلات في تقرير التدقيق المرتبط.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 12:46:24 Asia/Damascus (+03:00) — اعتماد المادة 76 وحصر التطوير والإصلاح وإغلاق الثغرات والفجوات في المستودع الأساسي وحده، وتجميد أعمال التطوير في مستودع المختبر مع استمرار تحديث الوثائق وسجلات الأعمال المنجزة فيه.
 - **آخر تحقق تنفيذي وCI:** الأساسي `50f8188298fe62a7829e00d514a00f9e245ccdef` — ستة تشغيلات PASS؛ المختبر `48d7d9562600141df2cad79189ee948e777c8283` — أربعة تشغيلات PASS. Governance Gate الأساسي `48506419450` نجح بعد إعادة تشغيل الوظيفة الفاشلة. CodeQL و`functions test:all` الكامل: NOT RUN على هذين الرأسين؛ لا تتوفر عملية workflow-dispatch عبر اتصال GitHub المستخدم. التفاصيل في `docs/reports/20261210T085717Z_cross-repo_constitutional-maintenance-and-ci-audit.md`.
 - **فجوة تنفيذية مفتوحة:** مكافآت Featured Ads ما زالت fail-closed؛ لا يوجد في المصدر الحالي مسار يثبت `serverValidatedVisibility` أو `serverValidatedPlayback` بعد إنشائهما بالقيمة `false`. لا تُقبل نبضات العميل وحدها كدليل صرف. يتطلب الإغلاق دليلاً موثوقاً قابلاً للتحقق خادمياً، مع الحفاظ على قواعد المكافأة الدستورية.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
