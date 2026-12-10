@@ -24,7 +24,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتكون من 75 مادة مرقمة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 2026-12-10 2026-12-10 2026-12-10 05:57:08 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 07:02:16 Asia/Damascus (+03:00)`.
 
 ## الهوية التقنية وأصول العلامة المعتمدة
 
@@ -137,8 +137,8 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 2026-12-10 2026-12-10 2026-12-10 05:57:08 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `95d4bc6b99fcf3fad358568fff938b676bb96ca5`
+- **Last Synchronized Timestamp:** `2026-12-10 07:02:16 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `e8b794418012f98589f9fe591451b7974021bd6f`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
@@ -176,7 +176,7 @@
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
 
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 2026-12-10 2026-12-10 2026-12-10 05:57:08 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 07:02:16 Asia/Damascus (+03:00)
 
 ***
 
@@ -1315,7 +1315,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (75 مادة مستقلة مرقمة بالتسلسل الكامل).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 2026-12-10 2026-12-10 2026-12-10 05:57:08 Asia/Damascus (+03:00) — إضافة ضابط منع الكتابة الآلية إلى main، وإلزام CI بالتحقق من الأيقونات وملف Flutter lock دون التزام أو دفع آلي.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 07:02:16 Asia/Damascus (+03:00) — إضافة ضابط منع الكتابة الآلية إلى main، وإلزام CI بالتحقق من الأيقونات وملف Flutter lock دون التزام أو دفع آلي.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 - **مستودع المختبر والفرع:** `productionhome2022-hash/x-mood-5000-simulation-lab` — `main`.
 - **نتيجة مطابقة نسختي الدستور:** PASS — تطابق Git Blob SHA والمحتوى الكامل بين المستودعين.
