@@ -21,7 +21,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتكون من 75 مادة مرقمة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 03:05:41 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-10 03:08:20 Asia/Damascus (+03:00)`.
 
 ## الهوية التقنية وأصول العلامة المعتمدة
 
@@ -134,7 +134,7 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 03:05:41 Asia/Damascus (+03:00)`
+- **Last Synchronized Timestamp:** `2026-12-10 03:08:20 Asia/Damascus (+03:00)`
 - **Constitution Git Blob SHA:** `113f860f476949a1d832be810dad576ac52d9db1`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Permanent Execution Rule:** Read the complete constitution before every task. After every task, build, test, policy change, or push, update the constitution seal and both root README files in both repositories, then inspect GitHub Actions.

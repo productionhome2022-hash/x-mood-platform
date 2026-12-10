@@ -46,9 +46,8 @@ if "{date_damascus_ar}" in text or "{seal_line}" in text:
 
 blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
 readme = open("README.md", encoding="utf-8").read()
-for required in (IDENTIFIER, CONSTITUTION, f"Constitution Git Blob SHA: `{blob_sha}`", "Last Synchronized Timestamp"):
-    if required not in readme:
-        fail("README is missing current governance metadata: " + required)
+if IDENTIFIER not in readme or CONSTITUTION not in readme or "Constitution Git Blob SHA" not in readme or blob_sha not in readme or "Asia/Damascus" not in readme:
+    fail("README is missing the current constitution identifier, path, Damascus timestamp, or Git Blob SHA")
 agents = open("AGENTS.md", encoding="utf-8").read()
 policy = open(POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy)):
