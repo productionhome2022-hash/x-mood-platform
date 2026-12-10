@@ -49,6 +49,17 @@ def missing_required_push_paths(changed_paths: set[str]) -> list[str]:
     return sorted({CONSTITUTION, "README.md"} - set(changed_paths))
 
 
+def article_68_bis_issues(text: str) -> list[str]:
+    headings = list(re.finditer(r"^## المادة 68 مكرر — .+$", text, flags=re.M))
+    if len(headings) != 1:
+        return [f"Expected exactly one Article 68 bis heading; found {len(headings)}"]
+    following = re.search(r"^## المادة \\d+ —", text[headings[0].end():], flags=re.M)
+    end = headings[0].end() + following.start() if following else len(text)
+    article = text[headings[0].start():end]
+    required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودعين الأساسي والمختبر", "Firebase Live", "محاكاة 5,000 شخصية")
+    return [f"Article 68 bis is missing required clause: {item}" for item in required if item not in article]
+
+
 def run_seal_self_tests() -> None:
     stamp = "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
     sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** " + stamp + " — test"
@@ -68,6 +79,11 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
+    article_sample = "## المادة 68 مكرر — اختبار\\nيسري هذا الحكم على كل إجراء. جميع الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI. Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED. المستودعين الأساسي والمختبر. Firebase Live ومحاكاة 5,000 شخصية.\\n## المادة 69 — التالي\\n"
+    assert article_68_bis_issues(article_sample) == []
+    assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
+    assert article_68_bis_issues(article_sample.replace("## المادة 68 مكرر — اختبار", "## المادة 68 مكرر — اختبار\\n## المادة 68 مكرر — تكرار"))
+    assert article_68_bis_issues("## المادة 69 — no 68 bis")
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 
 
@@ -114,6 +130,9 @@ except Exception as exc:
     fail(f"Cannot read constitution: {exc}")
 if IDENTIFIER not in text:
     fail("Constitution release identifier is missing")
+article_68_bis_errors = article_68_bis_issues(text)
+if article_68_bis_errors:
+    fail("; ".join(article_68_bis_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 76)):
     fail(f"Expected exactly articles 1..75 in order; found {len(articles)} article headings")
@@ -267,7 +286,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75); Articles 76..80 and Article 80 header principle verified")
+print(f"Articles: {len(articles)} (1..75); Articles 76..80, Article 68 bis and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")

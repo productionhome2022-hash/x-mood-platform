@@ -598,3 +598,20 @@ test('Media Workspace and creator proposal form use four locales while preservin
     !line.trimStart().startsWith('//') && !line.includes('/*'));
   assert.deepEqual(rawArabicUiLines, [], 'visible Media Workspace copy must use the four-locale helper');
 });
+
+
+test('owner contract center localizes four locales, responds to viewport changes and preserves server contracts', () => {
+  const screen = read('lib/screens/owner_contract_center_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('AppLanguageService.currentLocale.addListener(_onLocaleChanged)'));
+  assert.ok(screen.includes('AppLanguageService.currentLocale.removeListener(_onLocaleChanged)'));
+  for (const phrase of ['Contracts and Agreements Center', 'Centro de contratos y acuerdos', 'Centre des contrats et accords', 'Company signature', 'Firma de la empresa', 'Signature de l’entreprise', 'Create contract draft', 'Crear borrador de contrato', 'Créer un brouillon de contrat', 'Awaiting owner approval', 'En attente de l’approbation du propriétaire']) assert.ok(screen.includes(phrase), 'Missing owner contract translation: ' + phrase);
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
+  assert.ok(screen.includes('constraints.maxWidth < 440'));
+  assert.ok(screen.includes('MediaQuery.sizeOf(context).width * 0.82'));
+  assert.ok(screen.includes('LayoutBuilder'));
+  for (const callable of ['listOwnerContracts', 'createOwnerContractDraft', 'transitionOwnerContract', 'signContractForCompany']) assert.ok(screen.includes("httpsCallable('" + callable + "')"));
+  for (const invariant of ['idempotencyKey', 'expectedRecordVersion', 'expectedVersion', 'expectedContentHash', 'contentHash', 'MFA', "'accept': true"]) assert.ok(screen.includes(invariant), 'Contract invariant missing: ' + invariant);
+  assert.ok(screen.includes("SelectableText((contract['body'] as String?) ?? _ownerContractText('لا يوجد نص محفوظ.'))"));
+});

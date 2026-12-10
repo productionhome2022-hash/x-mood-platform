@@ -282,3 +282,12 @@ The existing callable `submitCreatorProposal`, idempotency key, rights-confirmat
 The first Media Workspace commit's Flutter CI contract stage failed because three Media Workspace responsive-layout assertions were appended to the pre-existing Conversations localization test rather than to the Media Workspace test. This caused 47/48 contract tests to pass and skipped the subsequent Analyze, Flutter test and Web build steps. The source localization change was not identified as the cause.
 
 The correction restores the Conversations test and relocates those three assertions to the Media Workspace contract test. The failure remains recorded as FAIL for the original commit. The correction's exact-SHA workflow results are pending; no PASS is claimed until all Jobs and Steps complete successfully.
+
+
+## 32. 10 December 2026 — Owner Contract Center and Article 68 bis governance-validator remediation
+
+- The Owner Contract Center now uses the shared `AppLanguageService` for Arabic, English, Spanish and French labels, contract type/status names, form guidance, validation, workflow actions, confirmation copy and user feedback. Screen and draft-dialog states subscribe to locale changes and rebuild; listeners are removed on disposal.
+- The center is bounded to 1040 logical pixels. Contract-body and draft dialogs use viewport-relative widths, and the currency/amount fields stack below 440 logical pixels. The server-issued contract body remains verbatim and is not translated or rewritten.
+- Preserved the exact server callables `listOwnerContracts`, `createOwnerContractDraft`, `transitionOwnerContract` and `signContractForCompany`, the draft idempotency key, expected record version, expected contract version/content hash, `accept: true`, and the owner-session/MFA confirmation requirements. No backend, lifecycle, authorization, signature or legal-text behavior was changed.
+- The governance validator now requires exactly one Article 68 bis heading and verifies the article's mandatory scope, test coverage, Commit SHA linkage, complete status vocabulary, repository coverage and protected-environment exclusions. Fail-closed self-tests cover valid, missing, duplicate and incomplete article cases.
+- A source-contract test covers four-locale localization, locale listeners, responsive constraints, callable names, signature/version/idempotency invariants and preservation of the legal body. Exact-commit CI validation is PENDING until all required workflows and steps complete.
