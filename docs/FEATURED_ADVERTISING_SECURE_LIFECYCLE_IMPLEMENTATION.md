@@ -65,7 +65,7 @@ Branch: `codex/featured-ads-secure-lifecycle-20261118`.
 4. Extend CI with named featured-ad emulator and UI regression jobs; require all jobs green on the exact PR head.
 5. Then audit call entitlement/billing against approved economy rules; do not change pricing, rounding or quotas without an approved source decision.
 6. Then resolve Firebase Storage bucket identity by read-only Console verification before media end-to-end activation; do not alter production Firebase.
-7. Then complete owner/member administration gates and run the 5,000-person lab with reproducible evidence.
+7. This historical roadmap item is superseded by the 10 December 2026 Supreme Constitution, Articles 68 bis and 76. Do not request, prepare, configure or run a 5,000-persona simulation during development; the lab repository remains documentation-only.
 
 ## Safety boundaries
 
@@ -162,3 +162,14 @@ Reviewed against development-branch source at `b0f7c4af1ad739295e3778925c68134a0
 ## Owner reward-policy callable contract correction — 2026-11-30
 
 The owner console previously omitted `maxRewardsPerCampaignRolling24h` and `sameCampaignWindowMs` from the `setOwnerFeaturedAdRewardPolicy` request, although the backend validator requires both fields. Consequently, the reward-policy save path failed closed even when the visible fields were valid. The console now loads, exposes, validates and submits both values, and the client-callable contract suite asserts that all eight backend policy fields are present. The existing server defaults and the fixed ten-rewarded-views-per-member/per-campaign/UTC-day ceiling are unchanged. This correction changes development source only; it does not alter live Firebase settings or activate rewards.
+
+
+## Current constitutional disposition and adversarial evidence update — 10 December 2026, 13:37:34 Asia/Damascus
+
+The 10 December 2026 Supreme Constitution and Article 76 supersede earlier roadmap language in this historical implementation note. All source, build, repair and engineering-test work is restricted to `productionhome2022-hash/x-mood-platform/main`; the simulation-lab repository is documentation-only. No 5,000-persona simulation is requested, prepared or executed.
+
+The current primary source commit is `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`. It bounds server-provided video completion evidence to 0–100%, adds unit regressions for negative, over-100, NaN and infinite values, and adds a Firebase Emulator adversarial test that attempts to forge server-validated visibility/playback fields through the member heartbeat callable. The test confirms those fields remain false/zero, the completion transaction returns `foreground_evidence_missing`, no wallet ledger or claim is created, and no BetaCoins are credited.
+
+Verification on that exact SHA: economy regression PASS; Full Safe Functions Emulator Regression PASS with 35/35 safe tests; Flutter CI, Domain Regression, Dependency Security Audit, Media Scanner, CodeQL and the retried Constitution Governance Gate PASS. The four live-only suites (`test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`) remain NOT RUN because they require protected live services. No Firebase Live, production deployment, paid service, physical device or 5,000-persona simulation was used.
+
+The evidence boundary is unchanged: no trusted playback/visibility attestation provider is connected. Client heartbeat remains telemetry, not proof. Featured Ads reward settlement therefore remains fail-closed/BLOCKED until a trusted, server-verifiable provider and its replay-protected integration are available.

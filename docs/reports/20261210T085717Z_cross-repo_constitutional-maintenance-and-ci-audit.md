@@ -367,8 +367,57 @@ This test suite uses only isolated Firebase Emulator documents. It does not call
 
 ### Verification status
 
-Commit SHA and triggered workflow results will be appended after the primary commit is created and every run/job/step is reviewed. Until then, these changes are prepared but not yet verified by CI.
+The change was committed to primary `main` as `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`; all applicable triggered workflows are now reviewed. Detailed run evidence follows below.
 
 ### Remaining dependency
 
 The missing trusted visibility/playback attestation provider remains an external integration dependency. The system must not infer proof from client heartbeat data. Featured Ads reward settlement remains BLOCKED/fail-closed until a trusted, server-verifiable provider and corresponding integration tests are available.
+
+
+---
+
+## Exact-HEAD engineering and cross-repository CI closeout — 10 December 2026, 13:37:34 Asia/Damascus
+
+### Primary source commit
+
+Commit: [9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80](https://github.com/productionhome2022-hash/x-mood-platform/commit/9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80).
+
+The commit changes only the featured-ad reward decision module, its unit/integration regressions, README, constitution and this audit report. It does not alter application UI, protected configuration, signing identity, Firebase project settings or production services.
+
+### Primary GitHub Actions — all runs on the exact source SHA reviewed
+
+| Workflow | Run | Jobs/Steps | Result |
+|---|---:|---|---|
+| Flutter CI | [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239) | 1 job; 14 steps, including launcher-icon parity, PWA install contracts, Dart analysis, widget/unit tests and web release build | PASS |
+| Dependency Security Audit | [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422) | 1 job; 13 steps, locked dependency install, npm audit and zero-vulnerability gate | PASS |
+| Domain regression | [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052) | 2 jobs; 9 Flutter steps and 24 backend/emulator steps | PASS |
+| Full Safe Functions Emulator Regression | [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061) | 35/35 safe test commands passed; 0 failed | PASS |
+| Economy regression | [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265) | 1 job; 18 steps, including featured-ad policy and settlement adversarial regression | PASS |
+| Media scanner regression | [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123) | 1 job; 12 steps | PASS |
+| CodeQL — JavaScript/TypeScript and Actions | [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986) | 2 jobs; 10 steps each | PASS |
+| Constitution Governance Gate | [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) | 1 job; successful on rerun attempt 3 | PASS |
+
+The first two governance attempts observed a transient counterpart-byte mismatch during cross-repository raw-content propagation. After the lab documentation commit was visible, rerun attempt 3 passed. The failure was not bypassed; the gate was rerun and passed on the same exact source SHA.
+
+### Full Safe suite details
+
+The runner executed the canonical `functions/package.json` `test:all` manifest plus `test:store-catalog-integration`: **35 tests, 35 passed, 0 failed**. The seeded persona integration uses five isolated test personas and Firebase Emulator only; it is not the prohibited 5,000-persona simulation.
+
+The runner explicitly kept four live-only suites NOT RUN: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, and `test:media-scanner-live-e2e`. No production/Firebase Live, live GCS, paid service, physical device, deployment or 5,000-persona simulation was used.
+
+### Lab repository — documentation-only commit
+
+Commit: [cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/commit/cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a). Only README, constitution and this report were mirrored. No code, tests, workflows or operational settings were changed.
+
+All five automatic runs passed: governance [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094), dependency audit [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260), email renewal [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273), Flutter safe regression [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230), and media/emulator regression [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). These were automatic consequences of documentation sync, not resumed lab development.
+
+### Governance verifier hardening
+
+This closeout also strengthens `scripts/verify_constitution_governance.py` on the primary repository: it explicitly requires Article 76, validates the repository-scope terms, compares the complete bytes of the constitution, README, AGENTS and execution-governance policy across repositories, and retries counterpart fetches with cache-busting to tolerate non-atomic cross-repository publication. This addresses the transient propagation race and closes the previous gap where the remote README was checked only for an identifier/path rather than full byte parity.
+
+### Remaining open/blocking work
+
+- Featured Ads reward settlement remains BLOCKED/fail-closed because no trusted server-verifiable visibility/playback attestation provider is connected. The client-heartbeat forgery regression passes and no wallet credit occurs without trusted evidence.
+- Broader member-facing UI-to-backend acceptance for the full featured/ordinary advertising lifecycle remains OPEN.
+- Four live-only suites listed above remain NOT RUN; they are outside development authorization and are not represented as PASS.
+- Physical-device tests, production deployment, Firebase Live, billing/Blaze, production data changes and 5,000-persona simulation remain NOT RUN / protected.
