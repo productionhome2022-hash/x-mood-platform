@@ -26,3 +26,21 @@ test("native icon generation uses the complete approved source logo without crop
   assert.match(generator, /artwork\.resize\(output_size, Image\.Resampling\.LANCZOS\)/);
   assert.doesNotMatch(generator, /\.crop\s*\(/);
 });
+
+test("all active GitHub Actions workflows are repository-read-only", () => {
+  const workflowsDirectory = path.join(root, ".github", "workflows");
+  const workflowFiles = fs.readdirSync(workflowsDirectory)
+    .filter((name) => /\.ya?ml$/.test(name))
+    .sort();
+  assert.ok(workflowFiles.length > 0, "active workflow files must exist");
+
+  for (const name of workflowFiles) {
+    const workflow = fs.readFileSync(path.join(workflowsDirectory, name), "utf8");
+    const permissions = workflow.match(/^permissions:\s*\n((?:^[ \t].*\n)+)/m);
+    assert.ok(permissions, name + " must declare explicit top-level permissions");
+    assert.match(permissions[1], /^\s+contents:\s*read\s*$/m, name + " must set contents: read");
+    assert.doesNotMatch(workflow, /^\s+contents:\s*write\s*$/m, name + " must not request contents: write");
+    assert.doesNotMatch(workflow, /\bgit\s+(?:commit|push)\b/i, name + " must not commit or push");
+    assert.doesNotMatch(workflow, /peter-evans\/create-pull-request|softprops\/action-gh-release|gh\s+release\s+create/i, name + " must not publish repository changes or releases");
+  }
+});
