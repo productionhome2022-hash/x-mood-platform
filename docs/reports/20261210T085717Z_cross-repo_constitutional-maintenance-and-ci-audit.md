@@ -212,3 +212,12 @@ All Jobs and Steps completed successfully.
 All Jobs and Steps completed successfully.
 
 **Still open / not run:** the full `functions test:all` manifest remains NOT RUN as one complete run; manual workflow dispatch is not exposed by the connected GitHub action interface; no CodeQL workflow is configured in the lab repository. Featured Ads reward settlement remains fail-closed until trusted server-verifiable visibility/playback evidence exists. Broader UI-to-backend acceptance remains OPEN. Physical-device, Firebase Live, production deployment and the prohibited 5,000-persona simulation were not run.
+
+
+---
+
+## Full safe Functions suite activation — 10 December 2026
+
+The repository already contains `.github/workflows/full-safe-functions-emulator-regression.yml`, which is deliberately restricted to safe Functions and Firebase Emulator tests and runs the canonical `test:all` manifest plus `test:store-catalog-integration`. It excludes live signed-URL/GCS/retention/scanner suites that require protected live services.
+
+Earlier documentation-only commits did not match its `functions/**` path filter, so the complete safe suite was not triggered. A new UTC boundary regression test has now been added identically to both repositories' `functions/test/email-verification-cycle.test.js`. It verifies exact 90×24-hour expiry across month-end and leap-day anchors and triggers the full-safe workflow on the main repository. The full-safe run is **PENDING** on the resulting main commit and must be reviewed before claiming full-suite completion.

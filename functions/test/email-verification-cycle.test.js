@@ -60,3 +60,24 @@ test("cycle-specific ledger identity prevents reward collisions and validates id
   assert.throws(() => emailVerificationRewardLedgerId("bad-id"));
   assert.equal(EMAIL_VERIFICATION_REWARD_COINS, 500);
 });
+
+test("90-day cycle is a fixed elapsed UTC duration across month-end and leap-day boundaries", () => {
+  const anchors = [
+    Date.UTC(2026, 0, 31, 12, 0, 0),
+    Date.UTC(2024, 1, 29, 23, 59, 59),
+    Date.UTC(2026, 2, 31, 0, 0, 0),
+    Date.UTC(2026, 11, 31, 23, 59, 59),
+  ];
+  const exactNinetyDaysMs = 90 * 24 * 60 * 60 * 1000;
+  anchors.forEach((serverNowMs, index) => {
+    const cycle = createEmailVerificationCycle({
+      uid: "boundary-member-" + index,
+      email: "boundary" + index + "@example.com",
+      sequence: 1,
+      serverNowMs,
+    });
+    assert.equal(cycle.expiresAtMs - serverNowMs, exactNinetyDaysMs);
+    assert.equal(isEmailVerificationCycleDue(serverNowMs, cycle.expiresAtMs - 1), false);
+    assert.equal(isEmailVerificationCycleDue(serverNowMs, cycle.expiresAtMs), true);
+  });
+});
