@@ -368,6 +368,9 @@ test('conversations list empty, loading and retry states are localized', () => {
   const screen = read('lib/screens/conversations_screen.dart');
   assert.ok(screen.includes("import '../services/app_language_service.dart';"));
   assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 840)'));
+  assert.ok(screen.includes('static const _geographyKeys'));
   for (const copy of [
     'Messages and conversations', 'Refresh conversations',
     'Could not load conversations. Check your connection and try again.',
@@ -569,4 +572,29 @@ test('shop screen localizes purchase guidance and adapts catalog width without c
     /[ء-ي]/.test(line) && !line.includes('ar:') && !line.includes('_shopText') &&
     !line.trimStart().startsWith('//') && !line.includes('/*'));
   assert.deepEqual(rawArabicUiLines, [], 'visible shop copy must use the four-locale helper');
+});
+
+
+test('Media Workspace and creator proposal form use four locales while preserving submission and geography contracts', () => {
+  const screen = read('lib/screens/media_workspace_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes("httpsCallable('submitCreatorProposal')"));
+  assert.ok(screen.includes("'targetGeographies': _geographies.toList()..sort()"));
+  assert.ok(screen.includes("'idempotencyKey': _idempotencyKey"));
+  assert.ok(screen.includes("'rightsConfirmed': _rightsConfirmed"));
+  for (const copy of [
+    'A dedicated workspace for advertising, production collaboration',
+    'Un espacio dedicado a la colaboración publicitaria',
+    'Impossible d’envoyer la demande.', 'All Arab countries', 'Tous les pays arabes',
+    'Target geographic areas', 'Zones géographiques ciblées',
+    'Request a quotation from management', 'Demander un devis à la direction',
+    'Submitting this request does not automatically create a campaign',
+    'L’envoi de cette demande ne crée pas automatiquement une campagne',
+  ]) assert.ok(screen.includes(copy), `Media Workspace localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') &&
+    !line.includes('_mediaWorkspaceText') && !line.includes('_geographyLabel') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible Media Workspace copy must use the four-locale helper');
 });

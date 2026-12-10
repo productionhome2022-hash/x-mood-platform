@@ -267,4 +267,11 @@ These items remain OPEN for the next engineering tranches. Preserve callable nam
 
 The member-facing Contracts and Shop screens now have prepared four-locale UI source changes. The member Contracts screen translates visible status labels, signature confirmation, detail dialog, metadata labels, errors and empty states, and constrains wide layouts while preserving the server-issued contract content and signature preconditions. The Shop screen translates all static user-facing purchase/catalog/category copy, exposes the language selector in the catalog, and constrains wide layouts while retaining the server as the authority for catalog data, pricing, purchase validation, wallet debit, receipt and entitlement fulfillment.
 
-Exact source commit validation is pending. The implementation register will be updated with the final run IDs and PASS/FAIL classifications after the new source commit's GitHub workflows complete. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.
+Exact source commit validation completed on `03279eb29398406b9656002239520844e5e6510e`: all eight main workflows PASS, including both new Contracts/Shop source-contract tests, clean Dart Analyze, 50 Flutter tests, Web build and 35/35 safe emulator tests. Five lab documentation workflows also PASS on `ba42800c45d84c5664233acc869a6f88671f1ebb`. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.
+
+
+## 30. 10 December 2026 — Media Workspace and Creator Proposal localization/responsive implementation
+
+The Media Workspace and Creator Proposal screens now have prepared four-locale copy for workspace navigation, service availability notes, proposal forms, validation, geographic selection, rights confirmation, submission feedback and success states. The geographic IDs and sorted payload are preserved. The root workspace is bounded to 1040 logical pixels and the proposal form to 840 logical pixels, with the language switcher exposed in both entry points.
+
+The existing callable `submitCreatorProposal`, idempotency key, rights-confirmation field, quote-request behavior, optional budget/currency handling and server authority remain unchanged. No campaign, booking, publication, price or reward behavior was added. Exact-SHA GitHub validation is pending; this section records implementation scope, not a PASS.
