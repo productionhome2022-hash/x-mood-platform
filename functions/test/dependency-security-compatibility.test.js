@@ -161,3 +161,14 @@ test("dependency, candidate and scanner audit workflows preserve valid JSON path
   assert.ok(scanner.includes("npm audit --json > npm-audit.json"));
   assert.ok(scanner.includes("counts.total > 0 || auditExit !== 0"));
 });
+
+test("read-only dependency candidate keeps minimatch patched and self-checks workflow edits", () => {
+  const workflowPath = path.join(
+    __dirname,
+    "../../.github/workflows/dependency-remediation-candidate.yml",
+  );
+  const workflow = fs.readFileSync(workflowPath, "utf8");
+  assert.ok(workflow.includes('"minimatch": "11.0.10"'));
+  assert.ok(workflow.includes('minimatch: "11.0.10"'));
+  assert.ok(workflow.includes('.github/workflows/dependency-remediation-candidate.yml'));
+});
