@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
 from __future__ import annotations
-import os, re, subprocess, sys, urllib.request
+import base64, json, os, re, subprocess, sys, urllib.parse, urllib.request
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL"
@@ -56,15 +56,29 @@ for label, body in (("AGENTS.md", agents), (POLICY, policy)):
         fail(f"{label} does not reference the current constitution")
 
 other = OTHER[repo]
-base = f"https://raw.githubusercontent.com/{other}/main/"
+base = f"https://api.github.com/repos/{other}/contents/"
 for path in (CONSTITUTION, "README.md"):
     try:
-        with urllib.request.urlopen(base + path, timeout=20) as response:
-            remote = response.read()
+        url = base + urllib.parse.quote(path, safe="/") + "?ref=main"
+        request = urllib.request.Request(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "x-mood-constitution-governance",
+                "Cache-Control": "no-cache",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        if payload.get("encoding") != "base64" or not payload.get("content"):
+            fail(f"GitHub Contents API returned no base64 content for {other}/{path}")
+        remote = base64.b64decode(payload["content"], validate=False)
     except Exception as exc:
-        fail(f"Cannot fetch counterpart {other}/{path}: {exc}")
-    if path == CONSTITUTION and remote != data:
-        fail(f"Constitution bytes differ from {other}/main")
+        fail(f"Cannot fetch counterpart {other}/{path} through GitHub Contents API: {exc}")
+    if path == CONSTITUTION:
+        if payload.get("sha") != blob_sha or remote != data:
+            fail(f"Constitution Git Blob SHA or bytes differ from {other}/main")
     if path == "README.md":
         remote_text = remote.decode("utf-8")
         if IDENTIFIER not in remote_text or CONSTITUTION not in remote_text:
