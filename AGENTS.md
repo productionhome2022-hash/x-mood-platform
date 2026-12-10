@@ -31,3 +31,6 @@ The workflow `.github/workflows/constitution-governance.yml` is one required gat
 
 
 17. **README constitution hash integrity:** The `Constitution Git Blob SHA` recorded in each root README must be the exact Git Blob SHA returned for the final constitution bytes committed alongside that README. After any constitution edit, create/resolve the final constitution blob first, update the README's embedded full text and hash from that exact blob, then commit the pair to both repositories. The verifier must reject stale or guessed hashes.
+
+
+18. **No report-only bypass:** Every push to `main`, including report-only, documentation-only, tooling-only, and initial pushes, must contain the complete constitution and root `README.md` in the same commit. Missing push metadata or paths must fail closed. Both the Arabic README documentation seal and English `Last governance seal` must match the latest constitutional seal exactly; executable self-tests must prove rejection of stale, missing, or mismatched values. No category-based exception is permitted.

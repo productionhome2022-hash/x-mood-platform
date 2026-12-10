@@ -18,7 +18,7 @@ def fail(message: str) -> None:
 def extract_constitution_seal(text: str) -> str | None:
     match = re.search(
         r"^- \*\*آخر تحديث دستوري موثق \(بتوقيت دمشق حصراً\):\*\* "
-        r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) Asia/Damascus \(\+03:00\)",
+        r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} Asia/Damascus \(\+03:00\))",
         text,
         flags=re.M,
     )
@@ -35,15 +35,41 @@ def extract_readme_seal(readme: str) -> str | None:
     return match.group(1) if match else None
 
 
+def extract_readme_arabic_seal(readme: str) -> str | None:
+    match = re.search(
+        r"^- ختم التوثيق: \x60"
+        r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} Asia/Damascus \(\+03:00\))\x60\.?$",
+        readme,
+        flags=re.M,
+    )
+    return match.group(1) if match else None
+
+
+def missing_required_push_paths(changed_paths: set[str]) -> list[str]:
+    return sorted({CONSTITUTION, "README.md"} - set(changed_paths))
+
+
 def run_seal_self_tests() -> None:
-    sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 15:00:00 Asia/Damascus (+03:00) — test"
-    sample_readme = "- **Last governance seal:** \x602026-12-10 15:00:00 Asia/Damascus (+03:00)\x60"
-    assert extract_constitution_seal(sample_constitution) == "2026-12-10 15:00:00"
-    assert extract_readme_seal(sample_readme) == "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
-    assert extract_readme_seal(sample_readme.replace("15:00:00", "14:59:59")) != "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
+    stamp = "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
+    sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** " + stamp + " — test"
+    sample_readme = (
+        "- ختم التوثيق: \x60" + stamp + "\x60.\n"
+        "- **Last governance seal:** \x60" + stamp + "\x60"
+    )
+    assert extract_constitution_seal(sample_constitution) == stamp
+    assert extract_readme_seal(sample_readme) == stamp
+    assert extract_readme_arabic_seal(sample_readme) == stamp
+    assert extract_readme_arabic_seal(sample_readme.replace("15:00:00", "14:59:59", 1)) != stamp
+    assert extract_readme_seal(sample_readme.replace("15:00:00", "14:59:59")) != stamp
     assert extract_constitution_seal("missing") is None
     assert extract_readme_seal("missing") is None
-    print("CONSTITUTION GOVERNANCE SEAL SELF-TEST PASS")
+    assert extract_readme_arabic_seal("missing") is None
+    assert missing_required_push_paths({"docs/reports/audit.md"}) == sorted({CONSTITUTION, "README.md"})
+    assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
+    assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
+    assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
+    print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
+
 
 if "--self-test" in sys.argv:
     run_seal_self_tests()
@@ -59,13 +85,27 @@ if branch != "main":
 
 if event == "push":
     before = os.environ.get("GITHUB_EVENT_BEFORE", "")
-    after = os.environ.get("GITHUB_SHA", "HEAD")
-    if before and set(before) != {"0"}:
-        changed = set(subprocess.check_output(["git", "diff", "--name-only", before, after], text=True).splitlines())
-        report_only = bool(changed) and all(path.startswith("docs/reports/") for path in changed)
-        missing = sorted({CONSTITUTION, "README.md"} - changed)
-        if missing and not report_only:
-            fail("Every non-report-only push must update the constitution and root README in the same push; missing: " + ", ".join(missing))
+    after = os.environ.get("GITHUB_SHA", "")
+    if not after:
+        fail("Push event is missing its exact after/GITHUB_SHA commit")
+    if not before:
+        fail("Push event is missing its before SHA; cannot validate changed paths")
+    if set(before) == {"0"}:
+        changed_output = subprocess.check_output(
+            ["git", "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", after],
+            text=True,
+        )
+    else:
+        changed_output = subprocess.check_output(
+            ["git", "diff", "--name-only", before, after], text=True
+        )
+    missing = missing_required_push_paths(set(changed_output.splitlines()))
+    if missing:
+        fail(
+            "Every push, including report-only, documentation-only, tooling-only, "
+            "and initial pushes, must update the constitution and root README "
+            "in the same commit; missing: " + ", ".join(missing)
+        )
 
 try:
     data = open(CONSTITUTION, "rb").read()
@@ -77,8 +117,9 @@ if IDENTIFIER not in text:
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 76)):
     fail(f"Expected exactly articles 1..75 in order; found {len(articles)} article headings")
-if not re.search(r"^### المادة 76 —", text, flags=re.M):
-    fail("Supplementary Article 76 is missing")
+for supplementary_article in range(76, 80):
+    if not re.search(rf"^### المادة {supplementary_article} —", text, flags=re.M):
+        fail(f"Supplementary Article {supplementary_article} is missing")
 article76_start = re.search(r"^### المادة 76 —", text, flags=re.M).start()
 article76 = text[article76_start:]
 for required in (
@@ -114,9 +155,12 @@ constitution_seal = extract_constitution_seal(text)
 if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
 readme_seal = extract_readme_seal(readme)
-expected_readme_seal = f"{constitution_seal} Asia/Damascus (+03:00)"
-if readme_seal != expected_readme_seal:
-    fail(f"README governance seal mismatch: expected {expected_readme_seal!r}, found {readme_seal!r}")
+readme_arabic_seal = extract_readme_arabic_seal(readme)
+if readme_seal != constitution_seal:
+    fail(f"README English governance seal mismatch: expected {constitution_seal!r}, found {readme_seal!r}")
+if readme_arabic_seal != constitution_seal:
+    fail(f"README Arabic documentation seal mismatch: expected {constitution_seal!r}, found {readme_arabic_seal!r}")
+
 if IDENTIFIER not in readme or CONSTITUTION not in readme or "Constitution Git Blob SHA" not in readme or blob_sha not in readme or "Asia/Damascus" not in readme:
     fail("README is missing the current constitution identifier, path, Damascus timestamp, or Git Blob SHA")
 agents = open("AGENTS.md", encoding="utf-8").read()
@@ -214,7 +258,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75); supplementary Articles 76 and 79 verified")
+print(f"Articles: {len(articles)} (1..75); supplementary Articles 76..79 verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
-print("README and execution instructions: PASS")
+print("README Arabic/English seals and execution instructions: PASS")
