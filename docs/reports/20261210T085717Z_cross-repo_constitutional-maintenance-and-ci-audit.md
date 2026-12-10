@@ -258,3 +258,25 @@ Five workflows were automatically triggered by documentation synchronization and
 ### Remaining open items
 
 Featured Ads settlement remains fail-closed pending trustworthy server-verifiable visibility/playback evidence. Broader UI-to-backend acceptance remains open. Any further code remediation or engineering verification must occur in the primary repository only. The lab may receive only the resulting documentation and evidence synchronization.
+
+
+---
+
+## CI audit and governance-gate root cause — 10 December 2026, 13:12:11 Asia/Damascus
+
+Exact primary commit reviewed: `1c2471775a4a1627e09233d897a839da1a5deaa2`.
+
+| Workflow | Run | Jobs/Steps | Result |
+|---|---:|---|---|
+| Media scanner regression | [48520769061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520769061) | All steps inspected | PASS |
+| Domain regression | [48520769072](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520769072) | All 2 jobs and steps inspected | PASS |
+| Dependency Security Audit | [48520769009](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520769009) | All steps inspected | PASS |
+| Flutter CI | [48520768940](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520768940) | All steps inspected, including icon parity, PWA contracts, analysis, tests and web release build | PASS |
+| Economy regression | [48520768889](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520768889) | All steps inspected, including wallet, Featured Ads fail-closed, email cycle and security-rule regressions | PASS |
+| Constitution Governance Gate | [48520768844](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48520768844) | Failed at `scripts/verify_constitution_governance.py` | FAIL |
+
+### Root cause and corrective action
+
+The governance script computed the current constitution blob as `714bf16cc1794874c4a2db6cf57b196c31601e78` and required that exact value to appear in the root README alongside the release identifier, constitution path and Damascus timezone. The README contained the required label but omitted the current blob value. The constitution, AGENTS.md and execution governance policy references were present; the failing assertion was specifically the README blob-value check. The corrective documentation update adds the exact blob SHA and refreshes the Damascus seal timestamp. No application source, tests, workflows, operational settings or protected configuration are changed by this correction.
+
+The correction is prepared on the primary repository only; the matching documentation will be synchronized to the lab under Article 76, without any lab code or workflow changes. CI results for the corrective commit remain pending until its own runs complete and are inspected.
