@@ -163,7 +163,7 @@
     removeBanner();
   });
 
-  window.XmoodInstall = Object.freeze({
+  window.XMoodInstall = Object.freeze({
     requestInstall,
     instructions,
     isStandalone,
@@ -179,7 +179,7 @@
     }
   });
 
-  window.xmoodRequestInstall = () => window.XmoodInstall.requestInstall();
-  window.xmoodOpenPwa = () => window.XmoodInstall.openPwa();
-  window.xmoodShowAutoInstall = () => window.XmoodInstall.showAutoInstallBanner();
+  window.xmoodRequestInstall = () => window.XMoodInstall.requestInstall();
+  window.xmoodOpenPwa = () => window.XMoodInstall.openPwa();
+  window.xmoodShowAutoInstall = () => window.XMoodInstall.showAutoInstallBanner();
 })();
