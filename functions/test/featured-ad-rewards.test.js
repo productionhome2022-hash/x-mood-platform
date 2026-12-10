@@ -124,3 +124,14 @@ test("campaign reward cannot exceed the owner ceiling and must fit its remaining
   assert.equal(featuredAdRewardBudgetAvailable(100, 101, 1), false);
   assert.equal(featuredAdRewardBudgetAvailable(100, 0, 0), false);
 });
+
+
+test("rejects video completion evidence outside the valid 0–100 percent range", () => {
+  for (const value of [-0.01, 100.01, 101, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(
+      decideFeaturedAdReward(policy, { ...base, videoCompletionPercent: value }).reason,
+      "completion_not_met",
+      "out-of-range or non-finite server completion evidence must never qualify",
+    );
+  }
+});

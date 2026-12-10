@@ -246,3 +246,97 @@ test("featured-ad reward completion rejects a ledger without a matching claim re
     ]);
   }
 });
+
+
+test("client heartbeat cannot forge server-validated featured-ad evidence or unlock wallet rewards", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const tag = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const uid = `featured_untrusted_heartbeat_member_${tag}`;
+  const campaignId = `featured_untrusted_heartbeat_campaign_${tag}`;
+  const sessionId = `00000000-0000-4000-8000-${tag.replace(/[^0-9]/g, "").padEnd(12, "4").slice(0, 12)}`;
+  const userRef = db.collection("users").doc(uid);
+  const campaignRef = db.collection("featuredAdCampaigns").doc(campaignId);
+  const sessionRef = db.collection("featuredAdViewingSessions").doc(sessionId);
+  const activeRef = db.collection("activeFeaturedAdViewingSessions").doc(uid);
+  const policyRef = db.doc("platformSettings/featuredAdRewardPolicy");
+  const priorPolicy = await policyRef.get();
+  const priorPolicyData = priorPolicy.exists ? priorPolicy.data() : null;
+  const now = Date.now();
+  const policy = {
+    enabled: true, rewardCoinsPerView: 5,
+    maxRewardedViewsPerUtcDay: 10, maxRewardCoinsPerUtcDay: 50,
+    maxRewardsPerCampaignRolling24h: 5, sameCampaignWindowMs: 86400000,
+    videoCompletionPercent: 90, imageContinuousVisibleMs: 10000,
+  };
+  await Promise.all([
+    userRef.set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
+    campaignRef.set({
+      campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
+      paymentConfirmed: true, creativeApproved: true,
+      startsAtMs: now - 60000, endsAtMs: now + 3600000,
+      rewardCoinsPerView: 5, rewardBudgetCoins: 100, spentRewardCoins: 0,
+    }),
+    sessionRef.set({
+      uid, campaignId, creativeType: "image", status: "active", rewardClaimed: false,
+      startedAtMs: now - 10000, lastHeartbeatAtMs: now - 10000,
+      expiresAtMs: now + 15 * 60 * 1000,
+      visibleMs: 0, continuousVisibleMs: 0, progressPercent: 0, foregroundVisible: false,
+      serverValidatedVisibility: false, serverValidatedPlayback: false,
+      serverValidatedContinuousVisibleMs: 0, serverValidatedProgressPercent: 0,
+    }),
+    activeRef.set({ sessionId, campaignId, expiresAtMs: now + 15 * 60 * 1000 }),
+    policyRef.set({ version: 1, policy }),
+  ]);
+  try {
+    const heartbeat = await heartbeatFeaturedAdViewingSession.run(memberRequest(uid, {
+      sessionId,
+      foregroundVisible: true,
+      progressPercent: 100,
+      // Deliberately hostile client-supplied fields: these are not trusted evidence.
+      serverValidatedVisibility: true,
+      serverValidatedPlayback: true,
+      serverValidatedContinuousVisibleMs: 12000,
+      serverValidatedProgressPercent: 100,
+      visibleMs: 999999,
+      continuousVisibleMs: 999999,
+    }));
+    assert.equal(heartbeat.progressPercent, 100);
+    assert.ok(heartbeat.visibleMs <= 15000);
+    const afterHeartbeat = (await sessionRef.get()).data();
+    assert.equal(afterHeartbeat.serverValidatedVisibility, false);
+    assert.equal(afterHeartbeat.serverValidatedPlayback, false);
+    assert.equal(afterHeartbeat.serverValidatedContinuousVisibleMs, 0);
+    assert.equal(afterHeartbeat.serverValidatedProgressPercent, 0);
+
+    const completion = await completeFeaturedAdViewingSession.run(memberRequest(uid, { sessionId }));
+    assert.deepEqual(completion, {
+      rewarded: false, idempotentReplay: false, amountCoins: 0,
+      reason: "foreground_evidence_missing",
+    });
+    const [user, ledger, claim, completedSession, active] = await Promise.all([
+      userRef.get(),
+      userRef.collection("walletLedger").doc(`featured_ad_reward_${sessionId}`).get(),
+      db.collection("featuredAdRewardClaims").doc(sessionId).get(),
+      sessionRef.get(),
+      activeRef.get(),
+    ]);
+    assert.equal(user.data().coins, 10);
+    assert.equal(ledger.exists, false);
+    assert.equal(claim.exists, false);
+    assert.equal(completedSession.data().status, "completed_no_reward");
+    assert.equal(completedSession.data().rewardReason, "foreground_evidence_missing");
+    assert.equal(active.exists, false);
+  } finally {
+    const dayRef = userRef.collection("featuredAdRewardDays").doc(new Date(now).toISOString().slice(0, 10));
+    await Promise.all([
+      userRef.delete().catch(() => undefined),
+      userRef.collection("walletLedger").doc(`featured_ad_reward_${sessionId}`).delete().catch(() => undefined),
+      dayRef.delete().catch(() => undefined),
+      sessionRef.delete().catch(() => undefined),
+      campaignRef.delete().catch(() => undefined),
+      activeRef.delete().catch(() => undefined),
+      db.collection("featuredAdRewardClaims").doc(sessionId).delete().catch(() => undefined),
+      priorPolicy.exists ? policyRef.set(priorPolicyData) : policyRef.delete(),
+    ]);
+  }
+});

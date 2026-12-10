@@ -144,6 +144,7 @@ export function decideFeaturedAdReward(
   }
   if (evidence.creativeType === "video") {
     if (!Number.isFinite(evidence.videoCompletionPercent) ||
+        evidence.videoCompletionPercent < 0 || evidence.videoCompletionPercent > 100 ||
         evidence.videoCompletionPercent < policy.videoCompletionPercent) {
       return { eligible: false, amountCoins: 0, reason: "completion_not_met" };
     }

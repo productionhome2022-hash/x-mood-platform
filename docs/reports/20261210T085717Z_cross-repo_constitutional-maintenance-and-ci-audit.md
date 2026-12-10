@@ -347,3 +347,28 @@ The documentation-only commit [65e6d5a735a9606790de4f8595901cfc566df551](https:/
 - Email verification source inspection confirms the exact 90-day cycle and 72-hour enforcement; the README's stale three-calendar-month claim has been corrected. The email renewal integration step passed in economy run 48523399903.
 
 **Disposition:** the current documentation sync and all seven CI workflows on the primary SHA are PASS. The two engineering items above remain explicitly OPEN/BLOCKED and are not represented as completed.
+
+
+---
+
+## Adversarial featured-ad evidence hardening — 10 December 2026, 13:31:04 Asia/Damascus
+
+### Scope
+
+Primary repository only. The review confirmed that `heartbeatFeaturedAdViewingSession` accepts client telemetry fields (`foregroundVisible` and `progressPercent`) but writes only telemetry counters. It does not write `serverValidatedVisibility`, `serverValidatedPlayback`, `serverValidatedContinuousVisibleMs`, or `serverValidatedProgressPercent`. Session creation initializes those trusted-evidence fields to false/zero. No trusted ad visibility/playback attestation provider is currently integrated; therefore reward settlement correctly remains fail-closed.
+
+### Engineering change prepared for primary `main`
+
+- `functions/src/featured-ad-rewards.ts`: video completion evidence is now bounded to the valid 0–100% domain; values below zero, above 100, non-finite values, or below the configured completion threshold cannot qualify.
+- `functions/test/featured-ad-rewards.test.js`: added boundary regressions for negative, over-100, NaN and infinite completion evidence.
+- `functions/test/integration/featured-ad-reward-settlement.integration.test.js`: added an adversarial Firebase Emulator regression that submits forged trusted-evidence fields through the member heartbeat callable, verifies the server-owned evidence fields remain false/zero, then proves completion grants no BetaCoins, creates no ledger/claim, and closes the active session with `foreground_evidence_missing`.
+
+This test suite uses only isolated Firebase Emulator documents. It does not call production, Firebase Live, physical devices, paid services or the 5,000-persona simulation.
+
+### Verification status
+
+Commit SHA and triggered workflow results will be appended after the primary commit is created and every run/job/step is reviewed. Until then, these changes are prepared but not yet verified by CI.
+
+### Remaining dependency
+
+The missing trusted visibility/playback attestation provider remains an external integration dependency. The system must not infer proof from client heartbeat data. Featured Ads reward settlement remains BLOCKED/fail-closed until a trusted, server-verifiable provider and corresponding integration tests are available.
