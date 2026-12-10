@@ -56,8 +56,9 @@ def article_68_bis_issues(text: str) -> list[str]:
     following = re.search(r"^## المادة \d+ —", text[headings[0].end():], flags=re.M)
     end = headings[0].end() + following.start() if following else len(text)
     article = text[headings[0].start():end]
-    required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودعين الأساسي والمختبر", "Firebase Live", "محاكاة 5,000 شخصية")
-    return [f"Article 68 bis is missing required clause: {item}" for item in required if item not in article]
+    normalized_article = re.sub(r"[*_`]+", "", article)
+    required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودع الأساسي ومستودع المختبر", "Firebase Live", "محاكاة 5,000 شخصية")
+    return [f"Article 68 bis is missing required clause: {item}" for item in required if item not in normalized_article]
 
 
 def run_seal_self_tests() -> None:
@@ -81,9 +82,9 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
     article_sample = chr(10).join((
         "## المادة 68 مكرر — اختبار",
-        "يسري هذا الحكم على كل إجراء. جميع الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
+        "يسري هذا الحكم على كل إجراء. **جميع** الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
         "Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
-        "المستودعين الأساسي والمختبر. Firebase Live ومحاكاة 5,000 شخصية.",
+        "المستودع الأساسي ومستودع المختبر. Firebase Live ومحاكاة 5,000 شخصية.",
         "## المادة 69 — التالي",
     ))
     assert article_68_bis_issues(article_sample) == []

@@ -303,3 +303,8 @@ The initial governance run for `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed
 - The next exact-SHA Flutter analysis identified a Dart type error in the translation lookup: the translation table stores three-element locale lists, so the helper now reads indexes 0, 1 and 2 for English, Spanish and French respectively.
 - The second governance self-test exposed that the duplicate-heading fixture still contained a literal escaped newline. The fixture now uses `chr(10)` to create actual line breaks for both article separation and duplicate-heading injection. The earlier FAIL outcomes remain recorded and are not reclassified.
 - This correction commit requires a fresh complete review of all push-triggered workflows in both repositories.
+
+
+## 35. 10 December 2026 — Article 68 bis Markdown normalization and repository-name alignment
+
+The governance enforcement stage on `c77522471b7354064c06ed6cf3d1c84ff06c74be` failed because the validator compared a phrase containing Markdown bold delimiters as raw text and used a repository-scope phrase that differed from the constitution's literal wording. The validator now removes Markdown emphasis/code delimiters before clause matching and checks the exact wording `المستودع الأساسي ومستودع المختبر`. Its self-test includes a bold-marked clause and the exact repository phrase. The preceding FAIL remains preserved in the audit record.
