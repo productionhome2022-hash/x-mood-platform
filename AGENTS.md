@@ -28,3 +28,6 @@ The workflow `.github/workflows/constitution-governance.yml` is one required gat
 
 
 16. **Deterministic Constitution Governance Gate:** The gate must require the constitution and root README in the same pushed commit, verify that README embeds the complete constitution byte-for-byte, and resolve the counterpart `main` to one immutable commit and Git tree through the GitHub REST API. Verify the counterpart commit also changed the constitution and README together, then compare the four required Git Blob SHAs plus `AGENTS.md` and the execution-governance policy. Use only a read-only Actions token. Never use raw-content/CDN responses as parity evidence. Bounded retries may wait for counterpart propagation but may not waive mismatches; missing files, API errors, truncated trees or differing Blob SHAs must remain FAIL with evidence. The gate must not write to Git or bypass a failure.
+
+
+17. **README constitution hash integrity:** The `Constitution Git Blob SHA` recorded in each root README must be the exact Git Blob SHA returned for the final constitution bytes committed alongside that README. After any constitution edit, create/resolve the final constitution blob first, update the README's embedded full text and hash from that exact blob, then commit the pair to both repositories. The verifier must reject stale or guessed hashes.

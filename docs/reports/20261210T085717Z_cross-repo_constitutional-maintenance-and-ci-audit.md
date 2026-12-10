@@ -525,3 +525,10 @@ The following files are byte-identical across both repositories: root README, th
 - New primary commit's governance result: PENDING until its exact-HEAD run and every Job/Step are inspected.
 - New lab commit: documentation-only; its automatic runs are reviewed as triggered, with no lab source, test, workflow or operational changes.
 - No production, Firebase Live, physical-device, paid-service, signing-key or 5,000-persona simulation activity was performed.
+
+
+---
+
+## Follow-up correction — README constitution Blob SHA — 2026-12-10 14:56:00 Asia/Damascus (+03:00)
+
+The governance run [48540477361](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48540477361) on primary commit `ef2b886d1005fce2193e01bb99c4c208c7ffa6e1` passed the push-pair and immutable-Article-79 checks, then correctly failed because the README still contained the preceding constitution Blob SHA `0798e7bf9d5cf0aa325e575ea9b102b9ac68810d` rather than the newly finalized constitution Blob SHA `e420730488d67c78060b65f1698b16bf93c4082c`. This is a genuine stale metadata defect. The constitution seal now makes the hash dependency explicit; README, AGENTS, policy and this report are synchronized with the exact returned Blob SHA. The failure remains historical FAIL until a new exact-HEAD run passes.
