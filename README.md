@@ -137,12 +137,13 @@
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 numbered articles plus Article 68 bis; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
-- **Last Synchronized Timestamp:** `2026-12-10 04:45:20 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `4b453963bcb0d4242d0b143994b8a26416bee97d`
+- **Last Synchronized Timestamp:** `2026-12-10 04:48:14 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `c6e64a767c493e18da201369d7713a831e39a755`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
 - **Protected Restrictions:** Physical-device tests, deployment/production/Firebase Live and any step requiring them remain prohibited during development; the 5,000-persona simulation remains prohibited without separate prior explicit specific Super Owner approval. These restrictions do not exempt any other safe available test.
+- **Verification reward policy:** `docs/governance/VERIFICATION_REWARD_POLICY_2026-12-08.md`.
 - **Automated Governance Gate:** `.github/workflows/constitution-governance.yml` is one check only; it never replaces the full test/check suite.
 - **Conflict Rule:** Stop the affected action and return to Super Owner on any error, ambiguity, policy conflict, missing evidence, or approval boundary.
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_END -->
@@ -174,7 +175,7 @@
 
 **حظر محاكاة 5,000 شخصية:** يُحظر طلب تشغيل محاكاة 5,000 شخصية أو اقتراحها أو تهيئتها أو تشغيلها أو إعادة تشغيلها أو استئنافها، كما يُحظر مطالبة Super Owner بالموافقة عليها أثناء أعمال البناء والتطوير. لا يُفتح هذا الموضوع ولا يُتخذ أي إجراء بشأنه إلا بعد الرجوع إلى Super Owner، وبموافقته المستقلة الصريحة والمسبقة والمحددة.
 
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 04:45:20 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 04:48:14 Asia/Damascus (+03:00)
 
 ***
 
