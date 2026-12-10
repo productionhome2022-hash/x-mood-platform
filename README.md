@@ -136,7 +136,7 @@
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (75 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
 - **Last Synchronized Timestamp:** `2026-12-10 03:14:46 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `81f3bbbad5baf6c3737ec21cb05a665d1966b72c`
+- **Constitution Git Blob SHA:** `ec0bec355860e2be27b338c68a75616ca8fbd9ae`
 - **Enforced Branch:** `main` only in both official repositories.
 - **Permanent Execution Rule:** Read the complete constitution before every task. After every task, build, test, policy change, or push, update the constitution seal and both root README files in both repositories, then inspect GitHub Actions.
 - **Automated Governance Gate:** `.github/workflows/constitution-governance.yml` validates the 75-article document, README metadata, main-only execution, and byte-for-byte parity with the counterpart repository.
@@ -159,7 +159,7 @@
 **الجهة صاحبة القرار النهائي:** Super Owner
 **حالة الاعتماد:** تم الاعتماد النهائي من Super Owner، وأصبحت هذه الوثيقة المرجع الأعلى الحاكم للمنصة.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وسياساتها وأعمالها التشغيلية والاقتصادية والتقنية، في الحاضر والمستقبل، مع الرجوع إلى الأحكام التاريخية عند مراجعة الأعمال السابقة.
-**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 04:01:51 Asia/Damascus (+03:00)
+**الختم اللحظي والسجل اللحظي (بتوقيت دمشق حصراً):** 2026-12-10 04:02:41 Asia/Damascus (+03:00)
 
 ***
 
