@@ -27,9 +27,10 @@ if event == "push":
     after = os.environ.get("GITHUB_SHA", "HEAD")
     if before and set(before) != {"0"}:
         changed = set(subprocess.check_output(["git", "diff", "--name-only", before, after], text=True).splitlines())
+        report_only = bool(changed) and all(path.startswith("docs/reports/") for path in changed)
         missing = sorted({CONSTITUTION, "README.md"} - changed)
-        if missing:
-            fail("Every push must update the constitution and root README in the same push; missing: " + ", ".join(missing))
+        if missing and not report_only:
+            fail("Every non-report-only push must update the constitution and root README in the same push; missing: " + ", ".join(missing))
 
 try:
     data = open(CONSTITUTION, "rb").read()

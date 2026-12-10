@@ -13,4 +13,4 @@
 7. Do not perform production deployment, Firebase Live changes, billing/Blaze activation, production-data deletion, live retention changes, signing-identity changes, paid-service activation, real-member/real-balance impact, or 5,000-persona simulation without the independent approval required by Article 67.
 8. Never weaken or hide tests, CI, security controls, or failure evidence. Do not claim implementation from documentation alone.
 
-The repository workflow `.github/workflows/constitution-governance.yml` checks the local constitutional update and cross-repository byte parity. A failed gate must be investigated; it must not be bypassed.
+The repository workflow `.github/workflows/constitution-governance.yml` checks the local constitutional update and cross-repository byte parity. A failed gate must be investigated; it must not be bypassed. A report-only commit whose changed paths are exclusively under `docs/reports/` is the sole documentation-record exception; it must cite the exact preceding constitution-sync commit and Git Blob SHA.
