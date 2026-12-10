@@ -117,9 +117,9 @@ if IDENTIFIER not in text:
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 76)):
     fail(f"Expected exactly articles 1..75 in order; found {len(articles)} article headings")
-for supplementary_article in range(76, 80):
-    if not re.search(rf"^### المادة {supplementary_article} —", text, flags=re.M):
-        fail(f"Supplementary Article {supplementary_article} is missing")
+for article_number in range(76, 81):
+    if not re.search(rf"^### المادة {article_number} —", text, flags=re.M):
+        fail(f"Article {article_number} is missing")
 article76_start = re.search(r"^### المادة 76 —", text, flags=re.M).start()
 article76 = text[article76_start:]
 for required in (
@@ -133,11 +133,20 @@ for required in (
         fail(f"Article 76 is missing required repository-scope term: {required}")
 article79_match = re.search(r"^### المادة 79 —", text, flags=re.M)
 if not article79_match:
-    fail("Supplementary Article 79 is missing")
+    fail("Article 79 is missing")
 article79 = text[article79_match.start():]
 for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL"):
     if required not in article79:
         fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
+article80_match = re.search(r"^### المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط", text, flags=re.M)
+if not article80_match:
+    fail("Article 80 is missing or has an unexpected heading")
+if "## مبدأ وحدة الجسم الدستوري وعدم الانتقاص" not in text:
+    fail("The constitutional header is missing the unity and non-diminution principle")
+article80 = text[article80_match.start():]
+for required in ("أول حرف", "آخر حرف", "المواد 1–80", "Super Owner", "التطابق"):
+    if required not in article80:
+        fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
 if "{date_damascus_ar}" in text or "{seal_line}" in text:
     fail("Unresolved date/seal template placeholders remain")
 
@@ -258,7 +267,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75); supplementary Articles 76..79 verified")
+print(f"Articles: {len(articles)} (1..75); Articles 76..80 and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")
