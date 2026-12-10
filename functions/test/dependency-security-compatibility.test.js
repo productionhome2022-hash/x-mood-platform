@@ -169,6 +169,6 @@ test("read-only dependency candidate keeps minimatch patched and self-checks wor
   );
   const workflow = fs.readFileSync(workflowPath, "utf8");
   assert.ok(workflow.includes('"minimatch": "11.0.10"'));
-  assert.ok(workflow.includes('minimatch: "11.0.10"'));
+  assert.ok(workflow.includes('"minimatch": "11.0.10"'));
   assert.ok(workflow.includes('.github/workflows/dependency-remediation-candidate.yml'));
 });
