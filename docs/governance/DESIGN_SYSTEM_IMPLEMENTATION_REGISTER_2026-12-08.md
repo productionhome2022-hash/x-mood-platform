@@ -308,3 +308,27 @@ The initial governance run for `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed
 ## 35. 10 December 2026 — Article 68 bis Markdown normalization and repository-name alignment
 
 The governance enforcement stage on `c77522471b7354064c06ed6cf3d1c84ff06c74be` failed because the validator compared a phrase containing Markdown bold delimiters as raw text and used a repository-scope phrase that differed from the constitution's literal wording. The validator now removes Markdown emphasis/code delimiters before clause matching and checks the exact wording `المستودع الأساسي ومستودع المختبر`. Its self-test includes a bold-marked clause and the exact repository phrase. The preceding FAIL remains preserved in the audit record.
+
+
+## 36. 10 December 2026 — final exact-SHA validation and Article 79 reconciliation
+
+**Engineering source commit:** `b0b787586dacde8c9f689e39b3575ff508d78ca5` — [commit](https://github.com/productionhome2022-hash/x-mood-platform/commit/b0b787586dacde8c9f689e39b3575ff508d78ca5).
+
+**Final main-repository workflow results — 8/8 PASS; all Jobs and Steps completed successfully:**
+
+- Constitution Governance Gate: [48616528989](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616528989) — PASS; Article 68 bis self-test and enforcement, seal and cross-repository parity passed.
+- Flutter CI: [48616529069](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616529069) — PASS; source-contract suite 49 passed/0 failed, Dart Analyze clean, 50 Flutter tests passed, Web release build completed.
+- CodeQL Static Security Analysis: [48616528947](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616528947) — PASS; JavaScript/TypeScript and Actions analyses completed.
+- Dependency Security Audit: [48616529233](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616529233) — PASS.
+- Media Scanner Regression: [48616528992](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616528992) — PASS.
+- Economy Regression: [48616528923](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616528923) — PASS.
+- Domain Regression: [48616529293](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616529293) — PASS.
+- Full Safe Functions Emulator Regression: [48616529189](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48616529189) — PASS; 35/35 safe suites passed, 0 failed.
+
+**Frozen lab documentation-sync commit:** `831cb7f18c278df4e6a9fa81fb8a0541458a8919` — [commit](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/commit/831cb7f18c278df4e6a9fa81fb8a0541458a8919).
+
+**Final lab workflow results — 5/5 PASS; all Jobs and Steps completed successfully:** Governance [48616606014](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48616606014); Flutter Safe [48616605902](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48616605902); Email Verification [48616605901](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48616605901); Media/Emulator [48616605952](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48616605952); Dependency Audit [48616605759](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48616605759). The lab changes were documentation-only; no engineering source was changed and no simulation was run.
+
+The four protected suites `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs` and `test:media-scanner-live-e2e` remain explicitly **NOT RUN**. Production, Firebase Live, physical-device, signing/release and 5,000-person simulation workflows were not invoked.
+
+Earlier failed governance/analysis attempts remain historical FAIL records; they were corrected in subsequent commits and are not reclassified. The final engineering source commit above is the validated PASS baseline. The final documentation reconciliation commit will itself receive a fresh workflow review.
