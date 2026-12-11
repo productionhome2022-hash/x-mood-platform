@@ -1,0 +1,104 @@
+# X-MOOD PLATFORM — Article-by-Article Implementation Traceability
+
+**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
+**Scope:** Complete header, preliminary provisions, Articles 1–81, Article 68 bis, all integrated decisions and the approval record.  
+**Review baseline:** 2026-12-12 02:23:14 Asia/Damascus (+03:00)  
+**Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** documentation-only under Article 76.
+
+This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
+
+## Article coverage register
+
+| Article | Constitutional heading | Current state |
+|---|---|---|
+| 1 | المادة 1 — السلطة السيادية المطلقة لـ Super Owner | OPEN — article-by-article implementation and evidence review pending |
+| 2 | المادة 2 — التوقف الفوري والرجوع إلى Super Owner عند أي خطأ أو تعارض أو عدم رضا | OPEN — article-by-article implementation and evidence review pending |
+| 3 | المادة 3 — إلزام Gemini وChatGPT وCodex وجميع الأدوات والمطورين وكيفية التنفيذ | OPEN — article-by-article implementation and evidence review pending |
+| 4 | المادة 4 — قاعدة التوقيت الحاكمة (توقيت دمشق للتحديث والتوثيق وUTC للخادم الداخلي) | OPEN — article-by-article implementation and evidence review pending |
+| 5 | المادة 5 — الدستور الحي والتحديث اليومي والساعي واللحظي لمنع التراجع وعدم التعارض | OPEN — article-by-article implementation and evidence review pending |
+| 6 | المادة 6 — الارتباط المباشر والختم المرفق لكل عمل أو أمر على المستودعين | OPEN — article-by-article implementation and evidence review pending |
+| 7 | المادة 7 — تحديث وتوافق جميع الوثائق والسياسات والدساتير والمواد التوثيقية السابقة | OPEN — article-by-article implementation and evidence review pending |
+| 8 | المادة 8 — الغرض من الدستور ونطاقه | OPEN — article-by-article implementation and evidence review pending |
+| 9 | المادة 9 — الاسم الرسمي والهوية الاسمية | OPEN — article-by-article implementation and evidence review pending |
+| 10 | المادة 10 — المرجعية العليا وترتيب الأولوية | OPEN — article-by-article implementation and evidence review pending |
+| 11 | المادة 11 — صلاحيات Super Owner التفصيلية | OPEN — article-by-article implementation and evidence review pending |
+| 12 | المادة 12 — المحظورات والالتزام بأوامر Super Owner | OPEN — article-by-article implementation and evidence review pending |
+| 13 | المادة 13 — الأدوار والصلاحيات | OPEN — article-by-article implementation and evidence review pending |
+| 14 | المادة 14 — المرجع التاريخي المؤسس بتاريخ 4 ديسمبر 2026 | OPEN — article-by-article implementation and evidence review pending |
+| 15 | المادة 15 — معالجة وثائق 6 و7 ديسمبر 2026 | OPEN — article-by-article implementation and evidence review pending |
+| 16 | المادة 16 — وحدة الاسم والشعار | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 17 | المادة 17 — تكوين حرفي OO | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 18 | المادة 18 — تطبيق الهوية | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 19 | المادة 19 — المشهد السينمائي الأصلي | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 20 | المادة 20 — أنظمة المظهر ومراجع الملفات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 21 | المادة 21 — سجل أصول الهوية والمرفقات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 22 | المادة 22 — الخطوط والألوان والمؤثرات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 23 | المادة 23 — شاشة الدخول الخارجية | OPEN — article-by-article implementation and evidence review pending |
+| 24 | المادة 24 — إنشاء الحساب والتحقق من البريد | OPEN — article-by-article implementation and evidence review pending |
+| 25 | المادة 25 — الانتقال بعد الدخول | OPEN — article-by-article implementation and evidence review pending |
+| 26 | المادة 26 — الشريط العلوي Top Bar | OPEN — article-by-article implementation and evidence review pending |
+| 27 | المادة 27 — الشريط السفلي Bottom Bar | OPEN — article-by-article implementation and evidence review pending |
+| 28 | المادة 28 — القائمة الجانبية Side Navigation | OPEN — article-by-article implementation and evidence review pending |
+| 29 | المادة 29 — المسرح المركزي والتوزيع | OPEN — article-by-article implementation and evidence review pending |
+| 30 | المادة 30 — اللغات والاتجاهات | OPEN — article-by-article implementation and evidence review pending |
+| 31 | المادة 31 — الأجهزة والتجاوب والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
+| 32 | المادة 32 — النطاق الرسمي بوابة التوزيع المركزية | OPEN — article-by-article implementation and evidence review pending |
+| 33 | المادة 33 — Android APK: قمة الحرفية في البناء والتوقيع والتنزيل وتأجيل Google Play | OPEN — article-by-article implementation and evidence review pending |
+| 34 | المادة 34 — PWA والتثبيت كتطبيق مستقل والنافذة التلقائية على جميع الأجهزة | OPEN — article-by-article implementation and evidence review pending |
+| 35 | المادة 35 — iOS: قريباً ثم الإحالة الذكية إلى PWA والتثبيت على سطح المكتب أو الشاشة الرئيسية | OPEN — article-by-article implementation and evidence review pending |
+| 36 | المادة 36 — بوابة الجودة وتجربة التنزيل والتثبيت والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
+| 37 | المادة 37 — Guest Login | OPEN — article-by-article implementation and evidence review pending |
+| 38 | المادة 38 — أنواع المحادثات والغرف | OPEN — article-by-article implementation and evidence review pending |
+| 39 | المادة 39 — المكالمات الصوتية والمرئية | OPEN — article-by-article implementation and evidence review pending |
+| 40 | المادة 40 — التواصل مع الإدارة والدعم | OPEN — article-by-article implementation and evidence review pending |
+| 41 | المادة 41 — العملة الداخلية | OPEN — article-by-article implementation and evidence review pending |
+| 42 | المادة 42 — العملات المحلية للدول | OPEN — article-by-article implementation and evidence review pending |
+| 43 | المادة 43 — جدول الدول والعملات | OPEN — article-by-article implementation and evidence review pending |
+| 44 | المادة 44 — الأسعار والقيم والمدد | OPEN — article-by-article implementation and evidence review pending |
+| 45 | المادة 45 — المحفظة والسجلات | OPEN — article-by-article implementation and evidence review pending |
+| 46 | المادة 46 — المبادئ العامة | OPEN — article-by-article implementation and evidence review pending |
+| 47 | المادة 47 — مكافآت الحضور الساعي واليومي والأسبوعي | OPEN — article-by-article implementation and evidence review pending |
+| 48 | المادة 48 — مكافآت مشاهدة الإعلانات التجارية العادية | OPEN — article-by-article implementation and evidence review pending |
+| 49 | المادة 49 — مكافآت مشاهدة الإعلانات المميزة | OPEN — article-by-article implementation and evidence review pending |
+| 50 | المادة 50 — التحقق الإلزامي من البريد الإلكتروني وتجديده ومكافآته وإنفاذ انتهاء الصلاحية | OPEN — article-by-article implementation and evidence review pending |
+| 51 | المادة 51 — التوثيق البيومتري الاختياري وتجديده ومكافآته | OPEN — article-by-article implementation and evidence review pending |
+| 52 | المادة 52 — المنح والهدايا والمكافآت الأخرى | OPEN — article-by-article implementation and evidence review pending |
+| 53 | المادة 53 — المتاجر | OPEN — article-by-article implementation and evidence review pending |
+| 54 | المادة 54 — الهدايا | OPEN — article-by-article implementation and evidence review pending |
+| 55 | المادة 55 — Media Workspace | OPEN — article-by-article implementation and evidence review pending |
+| 56 | المادة 56 — Watch Ads | OPEN — article-by-article implementation and evidence review pending |
+| 57 | المادة 57 — مشغل الإعلان | OPEN — article-by-article implementation and evidence review pending |
+| 58 | المادة 58 — أمن الوسائط والإعلانات المرفوعة | OPEN — article-by-article implementation and evidence review pending |
+| 59 | المادة 59 — مركز العقود | OPEN — article-by-article implementation and evidence review pending |
+| 60 | المادة 60 — Digital Technology & Software Services | OPEN — article-by-article implementation and evidence review pending |
+| 61 | المادة 61 — حماية البيانات والخصوصية | OPEN — article-by-article implementation and evidence review pending |
+| 62 | المادة 62 — صلاحيات Super Owner والاطلاع على المحادثات | OPEN — article-by-article implementation and evidence review pending |
+| 63 | المادة 63 — استعادة الحساب وكلمات المرور | OPEN — article-by-article implementation and evidence review pending |
+| 64 | المادة 64 — العقوبات والحظر | OPEN — article-by-article implementation and evidence review pending |
+| 65 | المادة 65 — أمن الملفات والوسائط والوظائف الحقيقية | OPEN — article-by-article implementation and evidence review pending |
+| 66 | المادة 66 — حدود الإنفاق والتنبيهات | OPEN — article-by-article implementation and evidence review pending |
+| 67 | المادة 67 — الموافقات المستقلة للنشر والإنتاج والفوترة | OPEN — article-by-article implementation and evidence review pending |
+| 68 | المادة 68 — قواعد التنفيذ الهندسي ومراجعة Workflows | OPEN — article-by-article implementation and evidence review pending |
+| 68مكرر | المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري | OPEN — article-by-article implementation and evidence review pending |
+| 69 | المادة 69 — سياسة الفروع والمستودعات | OPEN — article-by-article implementation and evidence review pending |
+| 70 | المادة 70 — الاختبارات والمحاكاة والحظر أثناء التطوير | OPEN — article-by-article implementation and evidence review pending |
+| 71 | المادة 71 — ترتيب المراحل قبل الإنتاج | OPEN — article-by-article implementation and evidence review pending |
+| 72 | المادة 72 — توحيد الوثيقة في المواضع الأربعة | OPEN — article-by-article implementation and evidence review pending |
+| 73 | المادة 73 — مراجعة الأعمال والوثائق السابقة | OPEN — article-by-article implementation and evidence review pending |
+| 74 | المادة 74 — الختم المرجعي وتاريخ النشر | OPEN — article-by-article implementation and evidence review pending |
+| 75 | المادة 75 — البيان الختامي والاعتماد النهائي | OPEN — article-by-article implementation and evidence review pending |
+| 76 | المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر | OPEN — article-by-article implementation and evidence review pending |
+| 77 | المادة 77 — مادة دستورية أصيلة وملزمة وجزء لا يتجزأ من الدستور الأعلى: حوكمة الاختبارات وفصل بيئات الإنتاج عن بيئات التطوير والمحاكاة | OPEN — article-by-article implementation and evidence review pending |
+| 78 | المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات | OPEN — article-by-article implementation and evidence review pending |
+| 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | OPEN — article-by-article implementation and evidence review pending |
+| 80 | المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط | OPEN — article-by-article implementation and evidence review pending |
+| 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+
+## Initial verified identity/design evidence
+- Full logo: `assets/Xmodule platform logo web.webp` — `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`.
+- Day scene: `assets/landing_cinematic_hero.webp` — `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`.
+- Night scene: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
+- Shared lockup: `lib/widgets/platform_brand_lockup.dart`; name metadata checked in HTML, manifest, Android, iOS and Flutter.
+- Icon generator sources the complete logo. System appearance resolves to dark ThemeData; explicit Light remains Light.
+- Design/identity articles 16–22 and 81 are PARTIAL; all-route visual proof remains OPEN. Articles 1–15, 23–80 and 68 bis remain OPEN pending individual evidence mapping. There are 82 article headings including Article 68 bis.
+- This is an initial control ledger, not a declaration of full constitutional or repository-wide completion.

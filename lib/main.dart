@@ -113,7 +113,7 @@ class x_moodPlatformApp extends StatelessWidget {
             ),
             useMaterial3: true,
           ),
-          themeMode: themeMode,
+          themeMode: AppThemeService.effectiveMode,
           home: const _FirebaseBootstrapScreen(),
           ),
         ),

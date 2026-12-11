@@ -8,6 +8,11 @@ class AppThemeService {
   static final ValueNotifier<ThemeMode> currentMode =
       ValueNotifier<ThemeMode>(ThemeMode.system);
 
+  /// Article 81: System appearance is always the approved night scene.
+  /// Keep the user's System selection, but resolve it to the dark ThemeData.
+  static ThemeMode get effectiveMode =>
+      currentMode.value == ThemeMode.system ? ThemeMode.dark : currentMode.value;
+
   static Future<void> initialize() async {
     try {
       final preferences = await SharedPreferences.getInstance();

@@ -45,3 +45,22 @@ Do not change Firebase project/app IDs, Google Cloud, Cloudflare, Storage resour
 
 ## 7. First-batch change
 This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_PRODUCT_EXPERIENCE.md` establish the first current-document correction. They do not certify repository-wide identity conformity or phase completion.
+
+## 8. تنفيذ متوازٍ موثق — 2026-12-12 02:23:14 Asia/Damascus (+03:00)
+
+### جرد المستودع الحالي
+- Git tree على `main` عند الأساس `5c3ec4fc920a9e994f45213b1e001b85ecb4b4b1`: 3728 ملفاً متتبعاً، منها 3172 ملفاً تحت `docs/`؛ الشجرة غير مبتورة. توجد 1251 مسارات تحمل كلمات contract/agreement/legal؛ وهي مؤشرات جرد وليست عدد العقود المنفذة أو الموقعة.
+
+### الهوية والأصول — تحقق مصدرّي
+- الاسم الحالي في `web/index.html` و`web/manifest.json` و`android/app/src/main/AndroidManifest.xml` و`ios/Runner/Info.plist` و`lib/main.dart` هو `X-MOOD PLATFORM`.
+- الشعار الكامل المعتمد: `assets/Xmodule platform logo web.webp`، Git Blob SHA `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`. مشهد Light النهاري: `assets/landing_cinematic_hero.webp`، SHA `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`. مشهد Dark/System الليلي: `assets/file_000000006c9c8210a6de5d8d15df75c3.png`، SHA `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
+- `tool/generate_native_app_icons.py` يولّد أيقونات Android وiOS وPWA من ملف الشعار الكامل. أصول القلب القديمة غير المستخدمة ستزال من `web/` في هذا التغيير، مع إبقاء سجلها التاريخي.
+
+### خلل تصميمي وإصلاح مصدرّي
+- كان `ThemeMode.system` يمر مباشرة إلى `MaterialApp.themeMode`، ما يجعل المظهر يتبع إعداد الجهاز خلاف المادة 81. أضيف `effectiveMode` ليحسم System إلى Dark مع الاحتفاظ بخيار System، دون تغيير Light أو Dark.
+- أضيفت اختبارات Flutter لاختيار System الجديد والمحفوظ والاختيارات الصريحة. لا يُعلن PASS قبل اكتمال CI على SHA الجديد.
+
+### الحدود المفتوحة
+- تحقق الأسماء والأصول في الملفات النشطة لا يعني اكتمال مسح جميع 3172 وثيقة أو جميع العقود. تبقى مراجعة كل ملف وتصنيفه منفصلة.
+- لا يُعاد كتابة العقد التاريخي التالف `docs/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT.md` ولا أي أصل موقع؛ حالة التنفيذ غير مثبتة.
+- تحقق العرض البصري الفعلي لكل شاشة ومقاس ولغة لا يزال OPEN.

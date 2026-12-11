@@ -615,3 +615,31 @@ test('owner contract center localizes four locales, responds to viewport changes
   for (const invariant of ['idempotencyKey', 'expectedRecordVersion', 'expectedVersion', 'expectedContentHash', 'contentHash', 'MFA', "'accept': true"]) assert.ok(screen.includes(invariant), 'Contract invariant missing: ' + invariant);
   assert.ok(screen.includes("SelectableText((contract['body'] as String?) ?? _ownerContractText('لا يوجد نص محفوظ.'))"));
 });
+
+
+test('native app labels and launcher icon generation use the canonical complete identity', () => {
+  const main = read('lib/main.dart');
+  const android = read('android/app/src/main/AndroidManifest.xml');
+  const ios = read('ios/Runner/Info.plist');
+  const generator = read('tool/generate_native_app_icons.py');
+  assert.match(main, /title: 'X-MOOD PLATFORM'/);
+  assert.match(android, /android:label="X-MOOD PLATFORM"/);
+  assert.match(ios, /<key>CFBundleDisplayName<\/key>\s*<string>X-MOOD PLATFORM<\/string>/);
+  assert.match(generator, /SOURCE = ROOT \/ "assets" \/ "Xmodule platform logo web\.webp"/);
+  assert.match(generator, /Image\.open\(SOURCE\)/);
+  assert.doesNotMatch(generator, /Xmodule platform symbol web\.webp/);
+  for (const asset of ['assets/Xmodule platform logo web.webp','assets/landing_cinematic_hero.webp','assets/file_000000006c9c8210a6de5d8d15df75c3.png']) {
+    assert.ok(fs.existsSync(path.join(root, asset)), 'Missing Article 81 source asset: ' + asset);
+  }
+  for (const obsolete of ['web/mawdda-app-icon.svg','web/icons/mawdda-192.svg','web/icons/mawdda-512.svg']) {
+    assert.equal(fs.existsSync(path.join(root, obsolete)), false, 'Obsolete public brand asset remains: ' + obsolete);
+  }
+});
+
+test('System theme selection resolves to the constitutional dark ThemeData', () => {
+  const service = read('lib/services/app_theme_service.dart');
+  const main = read('lib/main.dart');
+  assert.match(service, /static ThemeMode get effectiveMode/);
+  assert.match(service, /currentMode\.value == ThemeMode\.system \? ThemeMode\.dark/);
+  assert.match(main, /themeMode: AppThemeService\.effectiveMode/);
+});
