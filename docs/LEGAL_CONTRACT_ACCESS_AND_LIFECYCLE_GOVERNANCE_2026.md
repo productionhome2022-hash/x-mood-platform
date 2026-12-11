@@ -9,11 +9,17 @@
 This guide governs repository and Contract Center documentation for contracts, agreements, templates, signed copies, amendments and delivery evidence. It implements Article 59 and does not create additional legal powers or alter the terms of any executed agreement.
 
 ## 2. Authority and access
-1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content, subject to law and the executed agreement.
-2. Exactly four legal supervisors specifically approved by Super Owner may view full contract content, download completed contracts and send them to the relevant member.
-3. Legal supervisors have no edit or delete permission.
-4. Other users may view blank templates only, according to their server-enforced permissions.
+1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and countersign for the Company, subject to law and the executed agreement.
+2. Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
+3. Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
+4. Other users may view blank templates only, according to server-enforced permissions.
 5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
+
+## 2A. Current implementation status — 11 December 2026
+- Current contract callables enforce Super Owner access for draft creation, lifecycle transitions, Company signature and owner listing. Counterparty signing/listing is bound to the exact authenticated UID and verified email; direct client Firestore access to contract records is denied.
+- No delegated legal-supervisor callable is currently wired. The repository does not yet expose a canonical server-side formal-role source proving that the target assignee already holds `Admin` or `Media Admin`.
+- A secure completed-contract download path and verified platform-mailbox delivery path are not established. Delegated view/download/send therefore remain `BLOCKED`, not operational permissions.
+- Do not expose or activate these actions in the UI until the server-side role mapping, exact resource scope, immutable audit, secure download and verified delivery are implemented and pass the full safe emulator regression. A repository policy statement or UI control is not authorization.
 
 ## 3. Drafting and identity
 - Use `X-MOOD PLATFORM` exactly as the product name, in English only.
@@ -26,7 +32,7 @@ This guide governs repository and Contract Center documentation for contracts, a
 ## 4. Signature and post-signature lifecycle
 1. Before signature, Super Owner reviews and approves the final contract version and its parties, scope, terms, attachments and signature process.
 2. After signature, preserve the exact signed original and its signature/evidence metadata.
-3. Send the signed copies to the approved company email and approved platform email destinations, then archive the delivery and receipt evidence.
+3. After execution, send signed copies only to verified and approved company/platform email destinations, then archive delivery and receipt evidence. The platform mailbox is not currently verified; no send is claimed or attempted until Super Owner verifies the actual address and domain.
 4. A post-signature change is reserved to Super Owner within the platform. Preserve the original signed copy and create a traceable amendment; obtain any additional party signatures or formalities required by applicable law.
 5. Never silently overwrite a signed document or erase its prior version.
 
