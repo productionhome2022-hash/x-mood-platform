@@ -17,6 +17,7 @@
 - [دليل الحوكمة وسجل المرجعيات التاريخية](docs/governance/README.md).
 - تعليمات التنفيذ الملزمة موجودة في [AGENTS.md](AGENTS.md) و[سياسة الحوكمة والمزامنة](docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md).
 - بعد كل مهمة أو دفع أو بناء أو اختبار أو تغيير: حدّث ختم الدستور بتوقيت دمشق الفعلي، وحدّث Git Blob SHA في هذا README، وانشر الدستور وREADME في المستودع الأساسي للأعمال الهندسية، وفي المختبر للتوثيق فقط على `main`، ثم افحص GitHub Actions وسجّل النتيجة الفعلية.
+- صلاحيات GitHub Actions وCI تُحدد لكل Workflow بحسب الحاجة؛ لا يوجد حظر عام على الكتابة الآلية أو Commit/Push، وتُمنح صلاحيات الكتابة المحدودة فقط للمهام المصرح بها، بينما تبقى بوابات التحقق وعمليات الفحص البحتة read-only.
 - يجب أن تتطابق نسختا الدستور حرفياً وبصمة Git Blob SHA بين المستودعين.
 - تحدد المادة 76 المستودع الأساسي وحده للبناء والتطوير وإصلاح الأكواد والثغرات والفجوات والاختبارات الهندسية. ويتوقف ذلك كله في مستودع المختبر حتى أمر جديد مستقل من Super Owner، مع استمرار تحديث الدستور والسياسات وREADME وسجلات الأعمال المنجزة في المستودعين.
 
@@ -1679,8 +1680,8 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 14:32:29 Asia/Damascus (+03:00) — ختم توثيقي لدفعة مواءمة السياسات الحاكمة والفهارس وسجلات الحوكمة والهوية مع الدستور؛ لا يغيّر حكماً موضوعياً.
-- **Commit SHA لعملية تصحيح الدستور والحوكمة — المستودع الأساسي:** `c76721249ae4a9047f83ab5fcb65f6cf145fd22c`.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 17:45:26 Asia/Damascus (+03:00) — توضيح تنفيذي للمادة 68 بناءً على التوجيه الصريح الأحدث من Super Owner: السماح بالكتابة الآلية وCommit/Push المحدودين ضمن Workflows مصرح بها ومقيدة الصلاحيات، دون حظر عام، مع بقاء القيود السيادية والأمنية الأخرى نافذة.
+- **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
 - **نتائج GitHub Actions المرتبطة بالمزامنة الوثائقية — المستودع المختبري:** PASS — Constitution Governance Gate [48761277227](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48761277227)، Dependency Security Audit [48761277100](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48761277100)، Email Verification Regression [48761277200](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48761277200)، Flutter Safe Regression [48761277047](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48761277047)، Media and Emulator Regression [48761277143](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48761277143). 5/5 تشغيلات مكتملة وناجحة.
@@ -1691,7 +1692,7 @@ Super Owner يملك الوصول الكامل.
 - **فجوة تنفيذية مفتوحة — Featured Ads:** لا يوجد مزود إثبات موثوق للرؤية والتشغيل يملأ `serverValidatedVisibility` أو `serverValidatedPlayback`؛ لذلك تبقى التسوية fail-closed ولا تُصرف BetaCoins من نبضات العميل. اجتازت اختبارات الانحدار العدائية على commit المصدر `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`، وأثبتت أن heartbeat لا يستطيع كتابة حقول الإثبات الخادمي وأن إكمال الجلسة لا ينشئ قيد محفظة دون الإثبات. كما اجتازت اختبارات حدود الفيديو التي ترفض القيم غير المحدودة أو الخارجة عن النطاق 0–100%. هذا يغلق فجوة قبول بيانات الإكمال غير الصالحة، لكنه لا يوفر مزود الإثبات الخارجي؛ تبقى ميزة المكافآت BLOCKED حتى توفر دليل موثوق قابل للتحقق خادمياً.
 - **المستودع الأساسي والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 - **مستودع المختبر والفرع:** `productionhome2022-hash/x-mood-5000-simulation-lab` — `main`.
-- **نتيجة مطابقة نسختي الدستور:** PASS — تطابق Git Blob SHA والمحتوى الكامل بين المستودعين.
+- **نتيجة مطابقة نسختي الدستور لهذا التحديث:** BLOCKED — اكتمل تحديث المستودع الأساسي؛ تنتظر مطابقة المستودع المختبري الوثائقية في المرحلة الثانية وفق المادة 76، ولا يُدّعى اكتمال المزامنة قبل فحص الملفات الأربعة.
 
 **المرجعية العليا الحاكمة الوحيدة: X-MOOD PLATFORM — دستور 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر، بتوقيت دمشق).**
 
@@ -1699,11 +1700,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-11 14:32:29 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-11 17:45:26 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `687affaca52ff7c6545836c0bb6f90ddfcd48964`
+- **Constitution Git Blob SHA:** `5d3cc61b46ee4f374021510dbecccb5863eeb92e`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
