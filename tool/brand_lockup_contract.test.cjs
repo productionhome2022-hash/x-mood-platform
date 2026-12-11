@@ -472,6 +472,14 @@ test('authenticated members land on the home dashboard, not a completion or welc
   assert.ok(!main.includes('_CompletedProfilePanel'));
   assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
   assert.ok(!main.includes('Your profile was created by the trusted server.'));
+  const formStart = main.indexOf('class _MemberProfileFormState');
+  const formEnd = main.indexOf('class _HomeDashboardPanel extends StatelessWidget');
+  assert.ok(formStart >= 0 && formEnd > formStart, 'member profile completion form must remain present');
+  const profileForm = main.slice(formStart, formEnd);
+  assert.ok(profileForm.includes('const PlatformBrandLockup()'), 'profile completion must use the canonical logo and name');
+  assert.ok(profileForm.includes('Complete your member profile'), 'profile completion must use a task heading, not a welcome message');
+  assert.ok(!profileForm.includes('Icons.favorite'), 'a generic heart must not replace the canonical brand lockup');
+  assert.ok(!profileForm.includes('Welcome to X-MOOD PLATFORM'), 'no welcome message may appear in the post-authentication profile flow');
 });
 
 

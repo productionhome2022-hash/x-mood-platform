@@ -2,7 +2,7 @@
 
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
 **Scope:** Complete header, preliminary provisions, Articles 1–81, Article 68 bis, all integrated decisions and the approval record.  
-**Review baseline:** 2026-12-12 02:23:14 Asia/Damascus (+03:00)  
+**Review baseline:** 2026-12-12 02:41:44 Asia/Damascus (+03:00)  
 **Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** documentation-only under Article 76.
 
 This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
@@ -33,9 +33,9 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 20 | المادة 20 — أنظمة المظهر ومراجع الملفات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 21 | المادة 21 — سجل أصول الهوية والمرفقات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 22 | المادة 22 — الخطوط والألوان والمؤثرات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
-| 23 | المادة 23 — شاشة الدخول الخارجية | OPEN — article-by-article implementation and evidence review pending |
+| 23 | المادة 23 — شاشة الدخول الخارجية | OPEN — privacy and download surfaces present; Terms, public Support/Admin messaging and pre-auth marketing bar lack verified content/destinations |
 | 24 | المادة 24 — إنشاء الحساب والتحقق من البريد | OPEN — article-by-article implementation and evidence review pending |
-| 25 | المادة 25 — الانتقال بعد الدخول | OPEN — article-by-article implementation and evidence review pending |
+| 25 | المادة 25 — الانتقال بعد الدخول | PARTIAL — complete members route to the home dashboard; incomplete-profile form remains the Article 24 completion flow and now uses a task heading rather than a welcome message; full route proof open |
 | 26 | المادة 26 — الشريط العلوي Top Bar | OPEN — article-by-article implementation and evidence review pending |
 | 27 | المادة 27 — الشريط السفلي Bottom Bar | OPEN — article-by-article implementation and evidence review pending |
 | 28 | المادة 28 — القائمة الجانبية Side Navigation | OPEN — article-by-article implementation and evidence review pending |
@@ -44,7 +44,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 31 | المادة 31 — الأجهزة والتجاوب والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
 | 32 | المادة 32 — النطاق الرسمي بوابة التوزيع المركزية | OPEN — article-by-article implementation and evidence review pending |
 | 33 | المادة 33 — Android APK: قمة الحرفية في البناء والتوقيع والتنزيل وتأجيل Google Play | OPEN — article-by-article implementation and evidence review pending |
-| 34 | المادة 34 — PWA والتثبيت كتطبيق مستقل والنافذة التلقائية على جميع الأجهزة | OPEN — article-by-article implementation and evidence review pending |
+| 34 | المادة 34 — PWA والتثبيت كتطبيق مستقل والنافذة التلقائية على جميع الأجهزة | PARTIAL — automatic accessible localized panel implemented; PWA contract, Flutter Analyze/tests and Web build passed on SHA 2881919ec70274a0bd204237163f429ca9adbcb2; browser runtime matrix NOT RUN |
 | 35 | المادة 35 — iOS: قريباً ثم الإحالة الذكية إلى PWA والتثبيت على سطح المكتب أو الشاشة الرئيسية | OPEN — article-by-article implementation and evidence review pending |
 | 36 | المادة 36 — بوابة الجودة وتجربة التنزيل والتثبيت والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
 | 37 | المادة 37 — Guest Login | OPEN — article-by-article implementation and evidence review pending |
@@ -61,7 +61,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 48 | المادة 48 — مكافآت مشاهدة الإعلانات التجارية العادية | OPEN — article-by-article implementation and evidence review pending |
 | 49 | المادة 49 — مكافآت مشاهدة الإعلانات المميزة | OPEN — article-by-article implementation and evidence review pending |
 | 50 | المادة 50 — التحقق الإلزامي من البريد الإلكتروني وتجديده ومكافآته وإنفاذ انتهاء الصلاحية | OPEN — article-by-article implementation and evidence review pending |
-| 51 | المادة 51 — التوثيق البيومتري الاختياري وتجديده ومكافآته | OPEN — article-by-article implementation and evidence review pending |
+| 51 | المادة 51 — التوثيق البيومتري الاختياري وتجديده ومكافآته | BLOCKED — backend currently exposes only the Arabic phrase; approved EN/FR/ES equivalents and locale-bound phrase versions are missing; requires Super Owner-approved text/versioning |
 | 52 | المادة 52 — المنح والهدايا والمكافآت الأخرى | OPEN — article-by-article implementation and evidence review pending |
 | 53 | المادة 53 — المتاجر | OPEN — article-by-article implementation and evidence review pending |
 | 54 | المادة 54 — الهدايا | OPEN — article-by-article implementation and evidence review pending |
@@ -69,7 +69,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 56 | المادة 56 — Watch Ads | OPEN — article-by-article implementation and evidence review pending |
 | 57 | المادة 57 — مشغل الإعلان | OPEN — article-by-article implementation and evidence review pending |
 | 58 | المادة 58 — أمن الوسائط والإعلانات المرفوعة | OPEN — article-by-article implementation and evidence review pending |
-| 59 | المادة 59 — مركز العقود | OPEN — article-by-article implementation and evidence review pending |
+| 59 | المادة 59 — مركز العقود | BLOCKED — owner-only lifecycle exists; delegated legal-supervisor view/download/send callables, formal-role proof, secure download and verified delivery are not wired |
 | 60 | المادة 60 — Digital Technology & Software Services | OPEN — article-by-article implementation and evidence review pending |
 | 61 | المادة 61 — حماية البيانات والخصوصية | OPEN — article-by-article implementation and evidence review pending |
 | 62 | المادة 62 — صلاحيات Super Owner والاطلاع على المحادثات | OPEN — article-by-article implementation and evidence review pending |
@@ -102,3 +102,10 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - Icon generator sources the complete logo. System appearance resolves to dark ThemeData; explicit Light remains Light.
 - Design/identity articles 16–22 and 81 are PARTIAL; all-route visual proof remains OPEN. Articles 1–15, 23–80 and 68 bis remain OPEN pending individual evidence mapping. There are 82 article headings including Article 68 bis.
 - This is an initial control ledger, not a declaration of full constitutional or repository-wide completion.
+
+ 
+## Current-cycle evidence — 2026-12-12 02:41:44 Asia/Damascus (+03:00)
+- PWA implementation commit: 80ef13873861de686bd1656b6c13c70aa27bba12; exact-commit Flutter CI initially FAIL due one spacing-sensitive assertion.
+- PWA correction commit: 2881919ec70274a0bd204237163f429ca9adbcb2; Flutter CI run 48899567389 PASS including contract tests, Dart analysis, Flutter tests and Web release build. Governance Gate run 48899567381 PASS; dependency audit 48899567406 PASS; economy regression 48899567250 PASS; media scanner regression 48899567421 PASS.
+- Domain regression run 48899567433 and CodeQL run 48899567308 remained IN_PROGRESS at record time; Full Safe Functions Emulator Regression run 48899567366 remained PENDING. Do not infer completion.
+- Selected UI source inspection confirmed original day/night cinematic assets, canonical brand lockup and fixed top/bottom navigation in the authenticated shell. Full visual and cross-device proof remains NOT RUN.

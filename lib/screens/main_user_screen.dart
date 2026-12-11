@@ -614,9 +614,9 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
-                const Icon(Icons.favorite, size: 58, color: Color(0xFFE8A0B5)),
+                const PlatformBrandLockup(),
                 const SizedBox(height: 12),
-                Text(_mainText(ar: 'أهلاً بك في X-MOOD PLATFORM', en: 'Welcome to X-MOOD PLATFORM', es: 'Te damos la bienvenida a X-MOOD PLATFORM', fr: 'Bienvenue sur X-MOOD PLATFORM'), textAlign: TextAlign.center,
+                Text(_mainText(ar: 'أكمل ملف عضويتك', en: 'Complete your member profile', es: 'Completa tu perfil de miembro', fr: 'Complétez votre profil de membre'), textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Text(_mainText(ar: 'أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.', en: 'Complete your membership details to continue. Your username is unique and cannot be shared with another member.', es: 'Completa tus datos de membresía para continuar. Tu nombre de usuario es único y no se puede compartir con otro miembro.', fr: 'Complétez vos informations d’adhésion pour continuer. Votre nom d’utilisateur est unique et ne peut pas être partagé avec un autre membre.'),

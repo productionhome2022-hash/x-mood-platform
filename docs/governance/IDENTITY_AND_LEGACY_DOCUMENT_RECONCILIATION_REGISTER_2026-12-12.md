@@ -89,3 +89,22 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 - Corrected the source expression to match the explicit test contract and changed the fallback install-button handler to remove the original async listener before attaching the close action, preventing repeated native-install attempts after guidance is displayed.
 - The follow-up source SHA and its complete Workflow set must be reviewed independently. The earlier Flutter result remains FAIL and is not reclassified.
 - Lab remains documentation-only. Its automatic CI runs are reviewed, but no engineering action is taken there.
+
+ 
+## 11. Profile completion identity and cross-track blockers — 2026-12-12 02:41:44 Asia/Damascus (+03:00)
+
+### Implemented in primary
+- The authenticated incomplete-profile form previously displayed a generic heart icon and a “Welcome to X-MOOD PLATFORM” heading. Replaced the generic symbol with the canonical complete PlatformBrandLockup and the task heading “Complete your member profile” in AR/EN/ES/FR.
+- The member-profile completion form, validation, callable and post-completion navigation were preserved. This is a presentation correction, not a change to account eligibility or the post-login routing decision.
+- Added a regression assertion that the profile form uses the official lockup and contains neither the generic heart mark nor a welcome message.
+
+### Cross-track findings requiring further implementation or owner-controlled inputs
+- Article 51: the current biometric backend returns one Arabic-only owner-approved phrase and a single phrase version. The Constitution requires an approved equivalent for AR/EN/FR/ES, with the selected locale bound to the attempt. No approved translations/version identifiers are present in the current authoritative policy/code. BLOCKED pending Super Owner-approved language variants and versioning; do not invent or deploy translations.
+- Article 59: owner-only contract callables are present. A legal-administrative supervisor permission family exists, but delegated view/download/send callables, canonical formal-role proof, secure completed-contract download and verified delivery are not wired. BLOCKED and fail-closed; do not expose delegated UI actions.
+- Articles 23 and 27: the current pre-auth login source has the privacy notice and distribution widget, but no Terms entry, public Support/Admin messaging action or distinct pre-auth marketing Bottom Bar. No approved Terms artifact or verified support/admin destination was found in the reviewed paths. OPEN pending approved content and destination; do not fabricate URLs, addresses or contact routes.
+- Article 33: Android remains fail-closed until a signed APK and approved official-origin URL are verifiably supplied. No APK readiness claim is made.
+- Lab: documentation commits automatically triggered lab Flutter, email and media/emulator workflows. These were not manually initiated; no lab code/build/test/workflow settings were changed. Because Article 76 freezes engineering work in the lab, record this automatic workflow behavior for Super Owner review; do not alter lab workflows without authority.
+
+### Verification status
+- Profile source/test changes require exact-commit Flutter CI. Visual/browser acceptance remains NOT RUN; physical-device acceptance remains BLOCKED.
+- PWA source and contract test passed on 2881919ec70274a0bd204237163f429ca9adbcb2; the remaining exact-SHA CodeQL, domain and full emulator workflows were still running at the time of this record.
