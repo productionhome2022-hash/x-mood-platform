@@ -1,4 +1,4 @@
-> **HISTORICAL VERIFICATION REWARD POLICY — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 8 December helper policy is subordinate to the current Constitution, especially Articles 44, 50 and 51. Its earlier approved implementation details remain supplemental where the Constitution is silent, have not been withdrawn or superseded, and do not conflict. Any changed reward amount, cycle, deadline, eligibility or enforcement clause is superseded only to the extent changed by the Constitution. Current reward values and cycles must follow the exact constitutional text.
+> **HISTORICAL / SUPERSEDED — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 8 December helper policy is subordinate to the current Constitution, especially Articles 44, 50 and 51. Only clauses that conflict with or are changed by the Constitution are superseded; earlier approved implementation details remain supplemental where the Constitution is silent, have not been withdrawn or superseded, and do not conflict. Current reward amounts, cycles, deadlines, eligibility and enforcement follow the exact constitutional text.
 
 ---
 
