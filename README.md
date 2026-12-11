@@ -29,7 +29,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-10 21:35:05 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-11 12:32:58 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -61,7 +61,7 @@
 | Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 
 - أصل الشعار الكامل: `assets/Xmodule platform logo web.webp` — Git Blob SHA: `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`.
-- ملف الرمز المرفق `assets/Xmodule platform symbol web.webp` أصل محفوظ ضمن الأصول، ولا ينشئ هوية أو أيقونة بديلة؛ أيقونة المنصة والتطبيقات تستخدم الشعار الكامل نفسه `assets/Xmodule platform logo web.webp` وفق المادة 81.
+- ملف الرمز المرفق `assets/Xmodule platform symbol web.webp` محفوظ ضمن الأصول، ولا ينشئ هوية أو أيقونة بديلة؛ أيقونة المنصة والتطبيقات تستخدم الشعار الكامل نفسه `assets/Xmodule platform logo web.webp` وفق المادة 81.
 - أصل Light: `assets/landing_cinematic_hero.webp` — Git Blob SHA: `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`.
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
@@ -1661,10 +1661,10 @@ Super Owner يملك الوصول الكامل.
 ### سجل الاعتماد وتثبيت النشر
 
 - **صاحب الاعتماد النهائي:** المالك — Super Owner.
-- **حالة الوثيقة:** معتمدة ومُثبتة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
+- **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-10 21:35:05 Asia/Damascus (+03:00) — توثيق نتائج PASS النهائية لدفعة مركز عقود المالك ومدقق المادة 68 مكرر على الالتزام الهندسي المعتمد؛ دون تعديل الأحكام الدستورية.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 12:32:58 Asia/Damascus (+03:00) — اعتماد وإدماج المادة 81 الحاكمة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات والواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي، بناءً على اعتماد Super Owner.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 

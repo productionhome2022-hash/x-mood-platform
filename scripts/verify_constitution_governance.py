@@ -143,7 +143,7 @@ if article_68_bis_errors:
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 76)):
     fail(f"Expected exactly articles 1..75 in order; found {len(articles)} article headings")
-for article_number in range(76, 81):
+for article_number in range(76, 82):
     if not re.search(rf"^### المادة {article_number} —", text, flags=re.M):
         fail(f"Article {article_number} is missing")
 article76_start = re.search(r"^### المادة 76 —", text, flags=re.M).start()
@@ -170,9 +170,27 @@ if not article80_match:
 if "## مبدأ وحدة الجسم الدستوري وعدم الانتقاص" not in text:
     fail("The constitutional header is missing the unity and non-diminution principle")
 article80 = text[article80_match.start():]
-for required in ("أول حرف", "آخر حرف", "المواد 1–80", "Super Owner", "التطابق"):
+for required in ("أول حرف", "آخر حرف", "المواد 1–81", "Super Owner", "التطابق"):
     if required not in article80:
         fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
+article81_match = re.search(r"^### المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
+if not article81_match:
+    fail("Article 81 is missing or has an unexpected heading")
+article81 = text[article81_match.start():]
+for required in (
+    "X-MOOD PLATFORM",
+    "الشعار الأصلي الكامل",
+    "أيقونة جميع التطبيقات التابعة لها",
+    "المشهد النهاري",
+    "المشهد الليلي",
+    "المعاينات المرجعية الأربع",
+    "تثبيت المنصة على جهازي",
+    "المسرح المركزي الدائم",
+    "Production Home Company",
+    "حكم دستوري أصيل وحاكم وملزم",
+):
+    if required not in article81:
+        fail(f"Article 81 is missing a required identity/design clause: {required}")
 if "{date_damascus_ar}" in text or "{seal_line}" in text:
     fail("Unresolved date/seal template placeholders remain")
 
@@ -293,7 +311,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75); Articles 76..80, Article 68 bis and Article 80 header principle verified")
+print(f"Articles: {len(articles)} (1..75); Articles 76..81, Article 68 bis and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")
