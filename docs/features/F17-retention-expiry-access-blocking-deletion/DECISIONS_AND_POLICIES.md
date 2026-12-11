@@ -7,7 +7,7 @@
 - The authorized branch is `main` only. Do not create or use another branch; do not force-push or rewrite history.
 - All engineering, code, build, repair, security remediation and engineering tests occur only in `productionhome2022-hash/x-mood-platform`.
 - `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation/synchronization-only under Article 76. No lab code, Workflow, configuration, build or engineering-test changes.
-- GitHub Actions/CI are read-only with respect to repository writes and lockfile changes. Review every triggered run, job, step and log against the exact commit SHA.
+- GitHub Actions/CI permissions are scoped per Workflow and Job under Article 68. There is no blanket prohibition on authorized automated writes, commits or pushes: a Workflow may write to `main` only when its approved task requires it, with predefined paths and least-privilege permissions at the Job level. Governance and validation gates, CodeQL and checks that do not need writes remain `contents: read`. No Force Push or history rewrite; no automatic Lockfile updates, deployment, production/Firebase Live, protected-setting changes or real-member/real-balance effects. Review every triggered run, job, step and log against the exact commit SHA.
 
 ## Protected technical identity and environments
 - Preserve Android/iOS package and bundle identity exactly as `com.mawdda.platform.app`; iOS test target: `com.mawdda.platform.app.RunnerTests`.
