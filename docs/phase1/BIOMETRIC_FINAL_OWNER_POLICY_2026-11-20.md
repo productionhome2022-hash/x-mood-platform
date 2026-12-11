@@ -1,3 +1,7 @@
+> **HISTORICAL OWNER-APPROVED BIOMETRIC POLICY — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 20 November policy is subordinate to the current Constitution, especially Article 51. Its approved biometric requirements remain supplemental where Article 51 is silent, have not been withdrawn or superseded by a later explicit Super Owner decision, and do not conflict with the Constitution. Any conflicting evidence, retry, cadence, role or reward clause is superseded only within the changed scope. Super Owner remains the sole human accept/reject authority under the current Constitution.
+
+---
+
 # Final biometric verification policy — owner-approved — 2026-11-20
 
 **Authority:** Final product/security decision supplied by the platform owner on 2026-11-20. This document supersedes any conflicting biometric workflow, challenge, retry, reviewer, device-attestation, or lockout behavior in older branches and documents.

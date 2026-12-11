@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This dated owner directive/authorization is retained for historical traceability only. It does not override or supplement the current constitution and does not independently authorize any branch, lab, production, Firebase Live, physical-device, billing, package/signing, simulation or reward operation. The sole governing source is `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, Articles 1–81 and Article 68 bis.
+> **HISTORICAL OWNER MAIN-ONLY AUTHORIZATION — CLAUSE-SPECIFIC SUPERSESSION — 11 DECEMBER 2026:** This 1 December directive remains historical evidence of the owner's `main`-only branch decision. Its permission for engineering, testing or code work in the lab is superseded by Article 76; only documentation and synchronization are allowed there. Its primary-repository `main`-only decision remains supplemental and aligned with the current Constitution. Any other approved requirement remains supplemental only if the Constitution is silent, it has not been withdrawn or superseded, and it does not conflict with later explicit Super Owner decisions.
 
 ---
 

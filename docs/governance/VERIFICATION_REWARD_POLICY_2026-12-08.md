@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 81-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
+> **HISTORICAL VERIFICATION REWARD POLICY — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 8 December helper policy is subordinate to the current Constitution, especially Articles 44, 50 and 51. Its earlier approved implementation details remain supplemental where the Constitution is silent, have not been withdrawn or superseded, and do not conflict. Any changed reward amount, cycle, deadline, eligibility or enforcement clause is superseded only to the extent changed by the Constitution. Current reward values and cycles must follow the exact constitutional text.
 
 ---
 

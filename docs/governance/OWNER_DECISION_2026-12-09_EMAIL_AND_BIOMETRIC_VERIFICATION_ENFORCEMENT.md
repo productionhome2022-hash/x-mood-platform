@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 81-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
+> **HISTORICAL OWNER DECISION — EMAIL / BIOMETRIC CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 9 December decision is subordinate to the current Constitution, especially Articles 50 and 51. Its approved email and biometric requirements remain supplemental where the Constitution is silent, have not been withdrawn or superseded, and do not conflict with the Constitution. Any cycle, amount, deadline or enforcement clause changed by the Constitution is superseded only within that scope. Current server-authoritative timing and rewards must follow the exact current constitutional text.
 
 ---
 
