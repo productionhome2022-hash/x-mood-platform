@@ -23,9 +23,9 @@ const PRODUCTION_PERMISSIONS = [
 ] as const;
 
 const LEGAL_ADMIN_PERMISSIONS = [
-  "contracts.drafts.review",
-  "contracts.route_to_owner",
-  "contracts.archive.read",
+  "contracts.view_full",
+  "contracts.download_completed",
+  "contracts.send_to_member",
 ] as const;
 
 export const ADVERTISING_PERMISSIONS = [
@@ -74,6 +74,10 @@ const FORBIDDEN_SPECIALIZED_PERMISSIONS = new Set([
   "contracts.drafts.create",
   "contracts.sign_delegated",
   "contracts.send",
+  "contracts.edit",
+  "contracts.delete",
+  "contracts.amend",
+  "contracts.company_countersign",
 ]);
 
 /** Stable document identity: changing permissions or resource scopes updates the same grant. */

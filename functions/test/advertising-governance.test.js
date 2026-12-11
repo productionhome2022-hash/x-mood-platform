@@ -262,7 +262,7 @@ test("specialized roles cannot receive permissions from another role family", ()
   }), /SPECIALIZED_PERMISSION_ROLE_MISMATCH/);
   assert.doesNotThrow(() => validateSpecializedRoleGrant({
     ...base, role: "legal_administrative_supervisor",
-    permissions: ["contracts.drafts.review", "contracts.route_to_owner", "contracts.archive.read"],
+    permissions: ["contracts.view_full", "contracts.download_completed", "contracts.send_to_member"],
   }));
   assert.throws(() => validateSpecializedRoleGrant({
     ...base, role: "legal_administrative_supervisor", permissions: ["contracts.sign_delegated"],
@@ -270,6 +270,9 @@ test("specialized roles cannot receive permissions from another role family", ()
   assert.throws(() => validateSpecializedRoleGrant({
     ...base, role: "legal_administrative_supervisor", permissions: ["contracts.drafts.create"],
   }), /SPECIALIZED_PERMISSION_FORBIDDEN/);
+  for (const permission of ["contracts.edit", "contracts.delete", "contracts.amend", "contracts.company_countersign"]) {
+    assert.throws(() => validateSpecializedRoleGrant({ ...base, role: "legal_administrative_supervisor", permissions: [permission] }), /SPECIALIZED_PERMISSION_FORBIDDEN/);
+  }
   assert.throws(() => validateSpecializedRoleGrant({
     ...base, role: "ad_representative", permissions: ["advertising.requests.view_assigned"],
   }), /SPECIALIZED_GRANT_INVALID/);
