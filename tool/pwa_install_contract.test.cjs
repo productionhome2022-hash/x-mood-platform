@@ -24,6 +24,16 @@ const decisions = fs.readFileSync(
   "utf8",
 );
 
+test("JavaScript install bridge names exactly match the Dart interop bindings", () => {
+  assert.ok(webBridge.includes("@JS('window.xMoodRequestInstall')"));
+  assert.ok(webBridge.includes("@JS('window.xMoodOpenPwa')"));
+  assert.ok(prompt.includes("window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();"));
+  assert.ok(prompt.includes("window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();"));
+  assert.ok(!prompt.includes("window.xmoodRequestInstall"));
+  assert.ok(!prompt.includes("window.xmoodOpenPwa"));
+  assert.ok(!html.includes("xmoodShowAutoInstall"));
+});
+
 test("PWA helper exposes an explicit user-initiated install API and no automatic panel", () => {
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
   assert.ok(prompt.includes("event.preventDefault()"));

@@ -8,6 +8,6 @@
  window.addEventListener("beforeinstallprompt",(event)=>{event.preventDefault();deferredPrompt=event;});
  window.addEventListener("appinstalled",()=>{deferredPrompt=null;});
  window.XMoodInstall=Object.freeze({requestInstall,instructions,isStandalone,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin + "/");}});
- window.xmoodRequestInstall=()=>window.XMoodInstall.requestInstall();
- window.xmoodOpenPwa=()=>window.XMoodInstall.openPwa();
+ window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
+ window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
 })();
