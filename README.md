@@ -1857,3 +1857,7 @@ Exact source commit validation is pending. The implementation register will be u
 The final engineering source commit is `b0b787586dacde8c9f689e39b3575ff508d78ca5`. Main repository validation is 8/8 PASS with every Job/Step completed. Flutter CI: 49 source-contract checks passed, Dart Analyze clean, 50 Flutter tests passed and Web release build succeeded. Full Safe Functions Emulator Regression: 35/35 passed, 0 failed. CodeQL, governance, dependency audit, media scanner, economy and domain regressions all passed. Exact workflow run links and the five lab PASS results are recorded in Section 36 of the design implementation register.
 
 The lab sync commit is `831cb7f18c278df4e6a9fa81fb8a0541458a8919`; all five documentation-triggered workflows passed. Constitution, README, AGENTS and execution governance policy blobs are identical across both repositories. The four protected live/GCS suites remain NOT RUN under governance; no production, Firebase Live, physical-device, signing/release or 5,000-person simulation operation was performed. Historical FAIL attempts are retained as audit evidence; the final source SHA is the validated PASS baseline.
+
+
+## Article 81 identity and legacy-document reconciliation
+- [Identity and legacy-document reconciliation register](docs/governance/IDENTITY_AND_LEGACY_DOCUMENT_RECONCILIATION_REGISTER_2026-12-12.md) — binding identity rules, protected technical identifiers, first verified findings, and remaining per-file audit scope.
