@@ -1,3 +1,7 @@
+> **HISTORICAL / SUBORDINATE DOCUMENT CONTROL — 11 DECEMBER 2026:** This old branch-unification directive is historical only. Current development is main-only in the primary repository; the lab is documentation-only under Article 76. The current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Historical text and past results are preserved as evidence only.
+
+---
+
 # Super Owner :
 
 ** :** GOV-X-MOOD PLATFORM-UNIFIED-001

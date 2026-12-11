@@ -1,3 +1,7 @@
+> **HISTORICAL / SUBORDINATE DOCUMENT CONTROL — 11 DECEMBER 2026:** This issue register is a historical evidence index. Its issue statuses are not current release acceptance or operational authorization. The current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Historical text and past results are preserved as evidence only.
+
+---
+
 # GitHub Full Platform — 2026-11-26
 
 Issues (#87 #72 #69 #66 #52 #51 #49 #48 #44 #23 #20 #19 #5 #4).

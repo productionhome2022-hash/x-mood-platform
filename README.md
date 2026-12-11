@@ -40,7 +40,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-11 14:10:41 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-11 14:27:08 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -1677,7 +1677,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 14:10:41 Asia/Damascus (+03:00) — ختم توثيقي لمراجعة مواءمة الوثائق والسياسات والعقود والهوية مع الدستور؛ لا يغيّر أي حكم موضوعي.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 14:27:08 Asia/Damascus (+03:00) — ختم توثيقي لدفعة مواءمة الوثائق والسياسات والعقود والهوية وسجلات الأقسام مع الدستور؛ لا يغيّر حكماً موضوعياً.
 - **Commit SHA لعملية تصحيح الدستور والحوكمة — المستودع الأساسي:** `c76721249ae4a9047f83ab5fcb65f6cf145fd22c`.
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
@@ -1697,11 +1697,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-11 14:10:41 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-11 14:27:08 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `54e890f7340b8b138d19e2dc5517595e7898b3d4`
+- **Constitution Git Blob SHA:** `dd7f0ec38e77fbb162fbdba1c5e8cf3dffa70578`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)

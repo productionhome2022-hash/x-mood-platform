@@ -1,3 +1,7 @@
+> **HISTORICAL / SUBORDINATE DOCUMENT CONTROL — 11 DECEMBER 2026:** Termux commands must be written in English. This reporting policy is subordinate to the current constitution; no protected production, Firebase Live, physical-device or 5,000-persona simulation activity is authorized during development. The current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Historical text and past results are preserved as evidence only.
+
+---
+
 # Termux
 
 ** :** GOV-X-MOOD PLATFORM-TERMUX-EVIDENCE-001

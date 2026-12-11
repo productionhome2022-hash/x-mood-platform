@@ -10,7 +10,7 @@
 - : X-MOOD PLATFORM
 - / WhatsApp: +963 983 617 960
 - : productionhome2022@gmail.com
-- X-MOOD PLATFORM : admin@X-MOOD PLATFORM-app.com
+- X-MOOD PLATFORM : [platform mailbox not verified — do not use or publish]
 
 - : `231298.jpg`
 - : JPEG
@@ -48,3 +48,8 @@ Super Owner / .
 ## Current product/company identity control — 11 December 2026
 
 The legal company identity is `Production Home Company`. The platform/product identity is exactly `X-MOOD PLATFORM`. They are distinct legal and visual identities. Use the verified company logo only for company identity and the original complete X-MOOD PLATFORM logo only for product identity. This note does not change corporate legal details, executed agreements, or company-logo assets.
+
+
+## Current product/company identity control — 11 December 2026
+
+The legal company identity is `Production Home Company`. The product identity is exactly `X-MOOD PLATFORM`, English only. Keep the corporate identity and platform identity, logos, contracting parties and contact destinations separate. The platform email mailbox has not been verified in this record; do not invent or publish one. The complete constitution and Article 81 govern product naming and logo use.

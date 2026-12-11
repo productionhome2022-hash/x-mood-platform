@@ -1,3 +1,7 @@
+> **CURRENT CONSTITUTIONAL CONTROL — 11 DECEMBER 2026:** This feature README is subordinate to the complete X-MOOD PLATFORM constitution, identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (Articles 1–81 and Article 68 bis). Use `main` only. All engineering and code work belongs in `productionhome2022-hash/x-mood-platform`; `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation-only under Article 76. Preserve the native package/bundle ID `com.mawdda.platform.app`; `com.X-MOOD PLATFORM.platform.app` is prohibited. No production/Firebase Live, physical-device or 5,000-persona simulation activity is authorized during development. This note does not assert feature completion.
+
+---
+
 # F27 — Testing Infrastructure & Emulator Integration
 
 - **Feature ID:** F27

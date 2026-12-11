@@ -34,13 +34,16 @@ Appointment is inactive until both parties complete the approved electronic agre
 
 ## 3. Delegated permission catalogue
 
-Permissions are individual capabilities, not broad implicit role powers. Super Owner may assign any suitable subset to each supervisor. Default is deny. Permission changes are versioned, audited and enforced server-side.
+Permissions are individual capabilities, not broad implicit role powers. Super Owner may delegate an appropriate subset to assigned Media Admin accounts. The word “supervisor” in legacy permission keys/internal code is not a fourth formal platform role. Default is deny. Permission changes are versioned, audited and enforced server-side. Contract Center access remains controlled exclusively by Article 59; these permission keys do not grant full contract-content access, editing, deletion or bypass of the four approved legal-supervisor limit.
 
 ### Applicant and agreement administration
 - advertising.applicants.view
 - advertising.applicants.review_profile
 - advertising.applicants.request_information
 - advertising.applicants.discuss
+- advertising.agreements.prepare_and_send (reserved; keep unassigned until Article 59 server-side access restrictions are verified; no contract editing/deletion)
+- advertising.agreements.view_status (reserved; status-only after Article 59 authorization; no full-content access)
+- advertising.agreements.route_to_owner (routing only; does not grant Contract Center access or edit rights)
 - advertising.representatives.activate (must never bypass Super Owner countersignature)
 - advertising.representatives.suspend (within assigned scope; Super Owner retains override)
 

@@ -1,3 +1,7 @@
+> **HISTORICAL / SUBORDINATE DOCUMENT CONTROL — 11 DECEMBER 2026:** This directory is an immutable historical mirror. Its contents preserve the pre-2026-12-10 state and are not current policies or instructions. The current constitution and Article 76 control. The current governing source is [the complete X-MOOD PLATFORM constitution](../../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Historical text and past results are preserved as evidence only.
+
+---
+
 # X-MOOD PLATFORM — Central Repository Documentation Archive
 
 This directory is the consolidated, SHA-preserving mirror of the repository's pre-existing `docs/` tree as of 2026-11-23.

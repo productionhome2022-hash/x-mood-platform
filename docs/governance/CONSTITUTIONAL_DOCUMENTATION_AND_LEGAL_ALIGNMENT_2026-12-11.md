@@ -3,7 +3,7 @@
 **Audit date:** 11 December 2026, 14:10:41 `Asia/Damascus` (+03:00)  
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`  
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
-**Status:** Primary-repository documentation alignment is in progress across two batches; repository-wide substantive review remains OPEN.
+**Status:** Primary-repository documentation alignment is in progress across multiple batches; repository-wide substantive review remains OPEN. The lab stage has not started.
 
 ## 1. Inventory and method
 The current Git tree contained 3,718 files. There were 2,902 documentation-like files under `docs/` using Markdown, text, HTML, YAML, CSV, TSV or JSON extensions. A path-based first-pass classification identified 2,532 items in history/archive/audit/report/verification/testing/evidence paths and 370 candidate current documents outside those paths. These counts are inventory indicators, not proof that every file has been fully reviewed.
@@ -108,3 +108,36 @@ Commit `0dde79d66f1d845011bae589b3cc1238b86e7b4f` triggered eight push workflows
 - PENDING at the last read: Full Safe Functions Emulator Regression `48771638564` and Constitution Governance Gate `48771638534`. Their terminal states and all steps/logs must be re-read before closure.
 
 No code, Firebase configuration, production resources, Workflow definitions, lockfiles or application identifiers were changed in these documentation batches. The next commit must be rechecked against all workflows it triggers.
+
+
+## 12. Feature README alignment
+
+All 33 feature-folder `README.md` files under `docs/features/F01…F33/` received a current constitutional control notice. Each now states main-only work, primary-repository-only engineering, documentation-only lab scope, the protected native package ID, the prohibited package ID, and the development-stage production/simulation restrictions. The feature descriptions remain intact and no implementation completion is implied.
+
+## 13. Additional archive and governance controls
+
+- Added directory-level classification notices for `docs/governance/history/`, `docs/_archive/`, `docs/audit/` and `docs/reports/`, preserving dated evidence as non-operative history.
+- Updated `docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/README.md` to clarify its historical mirror status.
+- Corrected the unverified platform email entry in `docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md`; the actual platform mailbox remains unconfigured until verified by Super Owner.
+- Updated the Termux evidence-reporting policy with the English-command and current repository-scope controls.
+- Added the Article 57 60%-of-central-stage ad-player ceiling as the current rule; any older 75/25 layout entry in traceability history is non-operative.
+
+## 14. Second-commit CI review
+
+Commit `5a32f77f69d436d43e9991a48c254eb3931e5734` triggered eight push workflows:
+- PASS: Media Scanner Regression `48772597613`.
+- PASS: Dependency Security Audit `48772597824`.
+- PASS: CodeQL Static Security Analysis `48772597765`.
+- PASS: Flutter CI `48772598193`.
+- PASS: Economy Regression `48772599624`.
+- FAIL: Domain Regression `48772597650` — the permission catalogue omitted three existing agreement capability keys, and the canonical terminology guide omitted the historical `Admin Media` alias required for traceability. Both documentation omissions have been corrected in the staged next batch; the alias is explicitly classified as historical, not a formal role.
+- FAIL: Constitution Governance Gate `48772597810` — this commit did not change the constitution and root README blobs, so the gate rejected the documentation-only commit. The next batch refreshes the Damascus seal and exact embedded constitution/README together.
+- PENDING at the last read: Full Safe Functions Emulator Regression `48772597637`; terminal result and logs must be reviewed before closure.
+
+## 15. Code-level legal-access issue requiring separate remediation
+
+The documentation review identified a code-level concern outside this documentation-only batch: `functions/src/advertising-permissions.ts` still defines an internal `general_supervisor` actor type, a five-seat `ADVERTISING_GENERAL_SUPERVISOR_LIMIT`, and agreement-related permission keys. The updated specification marks agreement keys reserved and constrained by Article 59, but this audit has not verified that server-side code maps these assignments to the constitution's formal roles and the four approved legal-supervisor permissions, or that it blocks unauthorized Contract Center content access. Classify this as **BLOCKED** pending a dedicated primary-repository code/security review and tests. No code was changed in this documentation order.
+
+## 16. Current completion boundary
+
+The initial inventory of 370 candidate current documents remains a review queue, not a completed audit count. The primary repository is not complete until each candidate is individually classified, all required corrections are applied, and every triggered workflow is reviewed against its exact commit. The lab repository has not been touched; its documentation-only synchronization begins only after the primary stage is closed.

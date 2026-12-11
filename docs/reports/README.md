@@ -1,3 +1,7 @@
+> **HISTORICAL REPORT ARCHIVE — 11 DECEMBER 2026:** Reports in this directory preserve dated evidence and are not current policy or release authorization. Current governing requirements come from the complete X-MOOD PLATFORM constitution. Historical MAWADDA/MAWDDА labels, prior branches, package IDs, simulations and previous statuses must not be reused as current instructions.
+
+---
+
 > **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 81-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
 
 ---
