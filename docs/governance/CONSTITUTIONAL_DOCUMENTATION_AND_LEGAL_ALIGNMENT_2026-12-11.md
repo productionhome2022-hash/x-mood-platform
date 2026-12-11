@@ -141,3 +141,31 @@ The documentation review identified a code-level concern outside this documentat
 ## 16. Current completion boundary
 
 The initial inventory of 370 candidate current documents remains a review queue, not a completed audit count. The primary repository is not complete until each candidate is individually classified, all required corrections are applied, and every triggered workflow is reviewed against its exact commit. The lab repository has not been touched; its documentation-only synchronization begins only after the primary stage is closed.
+
+
+## 17. Current governance policies aligned
+
+- `docs/governance/DEPLOYMENT_APPROVAL_POLICY.md` — rewritten to reflect Articles 67, 70, 71, 76 and 77; the lab is documentation-only and production/device/Firebase Live operations remain separately gated.
+- `docs/governance/DUAL_REPOSITORY_REPORTING_POLICY.md` — rewritten to distinguish primary engineering from documentation-only lab synchronization and to require exact commit/workflow evidence.
+- `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md` — updated to prohibit simulation requests/preparation during development and to restrict the lab to documentation.
+- `docs/governance/VISION_AND_PLATFORM_GUIDE.md` — rewritten with the exact product/company identity, formal roles and current service/repository boundaries.
+- `docs/governance/X_MOOD_UNIFIED_GOVERNANCE_DOCUMENTATION_AND_WORKFLOW_RELIABILITY_POLICY.md` and `docs/governance/ZERO_FAILURE_BASELINE_POLICY.md` — classified as historical/superseded.
+- Added current historical-evidence indexes for branch-cleanup and device-sync governance folders; the old branch-unification, transition, owner-directive and 8 December seal records are explicitly historical-only.
+- Added `docs/operations/README.md` to clarify that historical launch/readiness reports do not authorize production actions.
+
+## 18. Third-commit CI review
+
+Commit `e98f811358c7434f8d38a01441125b609d61bff2` triggered eight primary-repository workflows. At the latest review:
+- PASS: CodeQL `48773463399`.
+- PASS: Media Scanner Regression `48773463750`.
+- PASS: Dependency Security Audit `48773463356`.
+- PASS: Economy Regression `48773463359`.
+- PASS: Flutter CI `48773463348`.
+- FAIL: Domain Regression `48773463377` — the canonical terminology document did not yet describe the historical internal category `general production supervisor`. It has now been documented as a non-formal internal category that must map to Super Owner-delegated Admin/Media Admin permissions and must not expand Article 59 access.
+- PENDING at last read: Full Safe Functions Emulator Regression `48773463542` and Constitution Governance Gate `48773463324`. Their final states and all logs/steps must be reviewed. The governance gate may also remain blocked by the required lab parity stage, which has not yet started by the user's sequencing instruction.
+
+## 19. Primary-stage blockers and boundaries
+
+1. **BLOCKED — advertising supervisor/contract access code audit:** `functions/src/advertising-permissions.ts` still defines internal `general_supervisor`, a five-seat limit and agreement-related permissions. The documentation now marks the relevant agreement keys reserved and subject to Article 59, but the server-side mapping and contract access guard have not been verified. No code changes were made in this documentation-only instruction.
+2. **OPEN — remaining document inventory:** the original 370 candidate current documents are not all substantively reviewed. Feature README and decision/policy files are aligned, but other source indexes, runbooks, privacy/retention policies, legal/company records and operational documents still require classification.
+3. **SEQUENCING:** the lab has not been touched. It will be updated only after the primary repository is fully reviewed and its workflow review is complete, as explicitly directed.

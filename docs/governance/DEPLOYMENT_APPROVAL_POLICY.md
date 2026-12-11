@@ -1,15 +1,24 @@
-# X-MOOD PLATFORM — Single Main Branch & Explicit Deployment Approval Policy
+# X-MOOD PLATFORM — Deployment Approval and Repository Scope Policy
 
-- **Updated:** 2026-12-01
-- **Canonical product repository:** `productionhome2022-hash/x-mood-platform`
-- **Supporting verification repository:** `productionhome2022-hash/x-mood-5000-simulation-lab`
-- **Sole permitted branch in both repositories:** `main`
-- **Protected iOS Bundle ID:** `com.mawdda.platform.app`
+**Status:** Current subordinate execution policy.
+**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Effective reference:** 11 December 2026.
 
-## Core Policies
-1. **Single Product Source:** `x-mood-platform` is the one canonical, integrated product source. The simulation-lab repository is supporting verification/evidence infrastructure only and is not a parallel product implementation.
-2. **Single Branch:** `main` is the only permitted branch for authorized development, builds, internal verification, and documentation. No parallel, feature, temporary, development, backup, or alternative branches may be created or used. Changes are committed directly to `main`; no PR branch integration path is authorized.
-3. **Branch Protection and Ruleset Evidence (2026-12-01):** GitHub's branch inventory endpoint currently reports `protected=true` for the sole `main` branch in both repositories. The active repository ruleset `X-MOOD-MAIN-ONLY` is also confirmed in both repositories. Its conditions exclude `refs/heads/main` and apply creation, update, and deletion restrictions to other refs, supporting the single-main policy. However, the ruleset does **not** itself protect `main`, because `main` is explicitly excluded. Direct reads of each `main` branch-protection details endpoint return HTTP 403 (`Resource not accessible by integration`). Therefore, the exact main-branch protection configuration and required status checks remain **NOT INDEPENDENTLY VERIFIED** by the connected integration. Do not interpret `protected=true` or the non-main ruleset as proof that required CI checks are enforced on `main`. Revalidate through an authorized GitHub settings view when available.
-4. **Explicit Approval Required for External Operations:** No deployment, release, hosting push, DNS/edge change, billing/Blaze activation, paid-resource creation, or mutation on Firebase, Google Cloud, Cloudflare, or any production environment may run automatically or without separate, explicit owner approval.
-5. **No Implied Production Permission:** Authorization to develop and build on `main` does not authorize production deployment, production data mutation, live destructive retention/deletion, iOS identity/signing changes, secrets operations, or 5,000-persona simulation execution/modification.
-6. **Evidence-Based Acceptance:** Every change must be tied to its exact `main` commit SHA and actual CI/test results. A successful build or CI run is not production or device acceptance.
+## 1. Repository authority
+- Primary engineering repository: `productionhome2022-hash/x-mood-platform`.
+- Authorized branch: `main` only.
+- All code, build, repair, security remediation and engineering tests are confined to the primary repository.
+- `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation and synchronization only under Article 76. No code, build, engineering test, Workflow or operational-configuration changes there.
+
+## 2. Development-stage restrictions
+During development, do not request or suggest physical-device tests, deployment, production execution, Firebase Live, live-resource access, billing/Blaze activation, production-data deletion, live retention changes, signing-identity changes, or real-member/real-balance effects.
+Do not request, suggest, prepare, configure, start, restart, resume or seek approval for a 5,000-persona simulation during development.
+
+## 3. Independent approval gates
+The following require a separate, explicit, prior and operation-specific Super Owner approval after development, and are not authorized by CI success or this policy: production deployment; Firebase Live changes; billing/Blaze; deletion of production data; live retention changes; iOS identity/signing changes; paid services or payment commitments; and any effect on real members, data or balances. The physical-device and production stages remain under Super Owner control.
+
+## 4. Verification and evidence
+All safe, available, applicable local, emulator and CI checks must be run and reviewed under Articles 68, 68 bis and 77. Every result is tied to a commit SHA and classified honestly. A passing test does not grant deployment approval.
+
+## 5. Precedence
+This policy is subordinate to the complete constitution. Historical statements in the earlier 1 December version about the lab as a verification/test repository or branch-protection evidence are not current authority. Article 76 controls the lab scope.

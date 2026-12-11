@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This dated governance/cleanup record is preserved as evidence only. It does not establish current branch, repository, lab, simulation, role, package, release or approval authority. The current and sole governing source is `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, Articles 1–81 and Article 68 bis. Current repository scope is main-only engineering in the primary repository and documentation-only synchronization in the lab under Article 76.
+
+---
+
 # Owner Decision: Final Repository Shape and E522 Cleanup
 **Decision date:** 2026-11-23  
 **Status:** OWNER-APPROVED GOVERNANCE BASELINE — EXECUTION IN PROGRESS  

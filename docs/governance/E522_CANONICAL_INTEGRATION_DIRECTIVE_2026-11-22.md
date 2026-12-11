@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This earlier integration/branch-unification record is retained as dated evidence only. Its old branch, lab engineering, package, role, testing, simulation and approval instructions are not current. The complete `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` constitution (Articles 1–81 and Article 68 bis) is the sole governing reference; Articles 76 and 77 define the current primary-only engineering, documentation-only lab and non-production test boundaries.
+
+---
+
 # E522 Canonical Integration Directive — 2026-11-22
 
 ## Owner-confirmed controlling rule

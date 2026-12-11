@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This earlier unified governance policy is retained for traceability only. Its former provisions about the simulation lab as a governing execution/testing authority, mandatory 5,000-persona simulation, and any additional role/branch permissions are superseded by the complete 10 December constitution, especially Articles 67–81. It is not a current independent policy. The current constitution `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` controls.
+
+---
+
 # X-MOOD PLATFORM — Unified Governing Policy for Reference Precedence, Documentation, Failure Closure, and Workflow Reliability
 
 - **Status:** Owner-approved and effective

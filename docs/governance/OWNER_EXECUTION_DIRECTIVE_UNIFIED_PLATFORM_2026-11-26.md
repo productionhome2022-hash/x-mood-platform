@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This dated owner directive/authorization is retained for historical traceability only. It does not override or supplement the current constitution and does not independently authorize any branch, lab, production, Firebase Live, physical-device, billing, package/signing, simulation or reward operation. The sole governing source is `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, Articles 1–81 and Article 68 bis.
+
+---
+
 # Super Owner — 2026-11-26
 
 : X-MOOD PLATFORM 2026 — HQ 2026-11-26.
