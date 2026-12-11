@@ -1,3 +1,7 @@
+> **HISTORICAL OWNER-APPROVED REQUIREMENTS — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This 19 November specification is retained as evidence of earlier approved requirements, not as a current formal-role catalogue or standalone authority. Its biometric and other requirements remain supplemental only where the current Constitution is silent and they have not been withdrawn, superseded or contradicted. Its references to `Admin 1…N`, `Admin Media`, supervisor classes, calendar-month email renewal, or other role/permission/cadence rules must not be treated as current where Articles 13, 44, 50, 51, 59 or other current provisions differ. Current formal roles are `Super Owner`, `Admin` and `Media Admin`; all current product identity follows `X-MOOD PLATFORM` and Article 81.
+
+---
+
 # X-MOOD PLATFORM 2026 — Structural Governance & Biometric Verification Decisions
 
 **Decision date:** 2026-11-19  

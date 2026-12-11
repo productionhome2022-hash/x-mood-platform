@@ -1,4 +1,4 @@
-> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This historical crosswalk does not create current legal terms, approvals or contract amendments. Article 59 and the current contract lifecycle guide control. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+> **HISTORICAL DECISION / CONTRACT CROSSWALK — 11 DECEMBER 2026:** This dated crosswalk is not a current contract, amendment, role catalogue or independent authority. Each previously approved decision recorded here remains supplemental only where the current Constitution is silent, it has not been withdrawn or superseded, and it does not conflict with later explicit Super Owner decisions. Legacy role labels such as `Admin Media` and `Team Production Supervisor` are historical terminology, not current formal roles; current formal roles are `Super Owner`, `Admin` and `Media Admin`. Contract execution status must be verified against the immutable signed original and Article 59.
 
 ---
 

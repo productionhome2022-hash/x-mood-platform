@@ -1,3 +1,7 @@
+> **HISTORICAL ENGINEERING AUDIT — 11 DECEMBER 2026:** This audit records a prior branch and prior implementation state. Its findings are historical evidence only and do not establish current code status, current permissions, or current test results. Reassess any still-relevant issue against the current `main` SHA, current Constitution and current emulator evidence before acting. Legacy role labels in this report are not current formal roles.
+
+---
+
 # Step 1 — Specialized authorization enforcement audit
 
 **Date:** 2026-11-19  

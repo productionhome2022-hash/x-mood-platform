@@ -1,3 +1,7 @@
+> **HISTORICAL AUTHORIZATION INVENTORY — 11 DECEMBER 2026:** This inventory describes a dated candidate revision, not the current authorization implementation or current role catalogue. Treat findings as historical evidence until revalidated against current `main`, the current Constitution and current emulator tests. Historical labels such as `Admin Media` do not create formal roles or permissions; current formal roles are `Super Owner`, `Admin` and `Media Admin`.
+
+---
+
 # Phase 1 — Specialized callable authorization inventory
 
 Date: 2026-11-20  
