@@ -35,7 +35,7 @@
 - Current product overview: [Platform Identity and Service Guide](docs/governance/VISION_AND_PLATFORM_GUIDE.md).
 - Contracts and governance: [Contracts Register](docs/MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md) and [Contract Access/Lifecycle Guide](docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md).
 - Product identity is exactly `X-MOOD PLATFORM`; `Production Home Company` remains a separate company identity. Use the original complete platform logo and the protected original cinematic assets under Article 81.
-- Legacy MAWADDA/MAWDDA filenames and historical report text are retained only as traceability identifiers; they are not current brand names or governing policies.
+- Legacy MAWADDA/MAWDDA filenames and archived historical brand wording are retained as traceability evidence, not current product identity. Earlier owner-approved decisions recorded in historical documents remain supplemental where the current Constitution is silent and they have not been withdrawn, superseded, or contradicted; a historical file is never a parallel constitution.
 - Executed agreements are not silently rewritten. Contract permissions and post-signature amendments follow Article 59; unverified platform contact addresses must not be published or used.
 
 ## المرجعية الحاكمة الحالية
