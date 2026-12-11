@@ -13,8 +13,8 @@ Every platform-facing contract, agreement, template, notice and annex must ident
 ## 2. Repository document register
 | Document | Classification | Control |
 |---|---|---|
-| `docs/OWNER_CONTROL_MASTER_AGREEMENT.md` | Internal owner-control/governance record | Does not bind OpenAI, Google or other providers; provider terms and law remain separate. |
-| `docs/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT.md` | Repository agreement/template record | Execution status must be checked against the signed copy in the Contract Center; do not infer signature from this Markdown file. |
+| `docs/OWNER_CONTROL_MASTER_AGREEMENT.md` | Internal owner-control/governance record; execution status not established | Not a contract binding OpenAI, Google or their personnel; preserve any executed copy and signature trail separately. Repository text alone does not prove execution. |
+| `docs/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT.md` | HISTORICAL / CORRUPTED REPOSITORY COPY; execution status unknown | Preserve unchanged. The text is materially incomplete/corrupted; do not use for signing or infer execution. Verify any separate executed original in the Contract Center. |
 | `docs/MAWDDA_ADVERTISING_CONTRACT_TEMPLATES_2026.md` | Legacy template record | Not a current signing authority; use only after owner/legal review and completion of all verified fields. |
 | `docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md` | Current subordinate lifecycle guide | Apply Article 59 and the full constitution. |
 | `docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md` | Company identity reference | Keep the company identity separate from the product identity; verify every corporate asset/contact against its approved source. |
@@ -44,5 +44,8 @@ No commission rate, price, fee, payment obligation, revenue share, or service co
 ## 6. Security and evidence
 Contract files are restricted data. Access must be server-enforced and audited. Private files use short-lived links; uploads are isolated and scanned. Preserve signed originals, timestamps, signer identity evidence and delivery logs. A documentation edit does not prove a contract was signed, sent, archived, or legally reviewed.
 
-## 7. Constitutional precedence
+## 7. Supplemental decision retention
+Previously approved owner decisions remain supplemental where the current Constitution is silent, have not been withdrawn or superseded, and do not conflict with later explicit Super Owner decisions. Historical filenames and quoted legacy identity text are not current brand identity. Do not discard a whole older policy merely because its file is historical; reconcile each provision individually.
+
+## 8. Constitutional precedence
 This register is subordinate to Articles 1–81 and Article 68 bis, especially Articles 13, 59, 61–65, 67, 76–81. If a clause or file conflicts with the constitution, stop its use and escalate the unresolved legal question to Super Owner.

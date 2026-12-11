@@ -1,4 +1,4 @@
-> **HISTORICAL ARCHIVE — SUPERSEDED 10 DECEMBER 2026.** The current and sole governing reference is [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (81 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`). This document is retained to preserve the historical record of the 9 December 2026 state. It is not an active constitution, executive baseline, decision authority, or implementation instruction where it conflicts with the 10 December constitution.
+> **HISTORICAL DECISION REGISTER SNAPSHOT — 11 DECEMBER 2026.** This is an archived 9 December snapshot, not the current controlling-decision index and not a parallel constitution. The 10 December 2026 Constitution (`XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, Articles 1–81 and Article 68 bis) controls every subject it expressly changes or contradicts. A previously approved decision recorded here remains supplemental only where the Constitution is silent, it has not been withdrawn or superseded by a later explicit Super Owner order, and it does not conflict with current authority. Its historical entries and dates are retained as evidence; current brand identity in all present use is `X-MOOD PLATFORM` with the original complete platform logo under Article 81.
 
 ---
 
@@ -9,7 +9,7 @@
 **Canonical branch:** `main`  
 **Scope:** Both official repositories and all platform applications.
 
-This register is the concise index of currently controlling decisions. It is not a substitute for the full decision text. Future decisions must be added here only after an explicit Super Owner decision is recorded in a dated decision document.
+This snapshot records decisions known on 9 December 2026. It is not the current index of controlling decisions. Use it only as historical traceability and apply the clause-specific retention rule in the banner above. Do not infer that every listed decision remains current without checking it against the 10 December Constitution and later explicit Super Owner orders.
 
 | Decision ID | Date | Status | Scope | Controlling record | Supersedes / resolves |
 |---|---|---|---|---|---|
