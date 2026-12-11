@@ -4,7 +4,7 @@
 **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`  
 **Scope:** Every human developer, AI assistant, CLI, script, workflow, and automation operating in this repository.
 
-1. Before any task, read the complete constitution (Articles 1–80, including Article 68 bis, all preliminary provisions, the complete header, and every approved integrated decision and policy), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
+1. Before any task, read the complete constitution (Articles 1–81, including Article 68 bis, all preliminary provisions, the complete header, and every approved integrated decision and policy), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
 2. The 10 December 2026 constitution, including Article 80 and the constitutional-unity principle in its header, is the sole current governing reference. Older constitutions and historical READMEs are archival or subordinate technical evidence only.
 3. Work only on `main`. Do not create, checkout, or use another branch without separate explicit Super Owner approval. Never force-push or rewrite history.
 
@@ -39,3 +39,6 @@ The workflow `.github/workflows/constitution-governance.yml` is one required gat
 
 
 19. **Full safe Functions regression on every push:** `.github/workflows/full-safe-functions-emulator-regression.yml` must run on every push to primary `main` without path filters. It is restricted to local Firebase Emulators and `contents: read`; review all suites and preserve failures. Do not treat queued or in-progress suites as PASS.
+
+
+**Constitutional Article 81 — binding visual/product identity and screen-operation governance:** The original full platform logo is the sole platform/app icon identity (technical scaling only; no substitute mark); the original day/night cinematic assets remain content-immutable (Light=day, Dark/System=night); the four language previews govern screen composition and control placement; the install button “تثبيت المنصة على جهازي” is a required code-only addition and must not be inserted into or used to alter the reference images; the cinematic scene is the persistent central operations stage for every service screen; top/bottom/vertical navigation follows authentication, guest permissions, non-duplication, and responsive device rules; old active platform names/marks must be replaced with `X-MOOD PLATFORM` and the original logo while preserving Production Home Company’s separate legal identity. Apply Article 81 together with every related constitutional article; it is original, governing, and binding, not an appendix or optional supplement. No visual or operational change may be claimed complete without evidence.
