@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-21 semantic reconciliation register is a historical snapshot. Its old roles, branch, package ID, lab and simulation statements are not current policy. The sole current governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # — X-MOOD PLATFORM 2026
 
 ## GOV-OWNER-002 / NOM-001 — 2026-11-21

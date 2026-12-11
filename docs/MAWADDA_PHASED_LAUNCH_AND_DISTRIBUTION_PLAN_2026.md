@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11 launch plan is historical only. Its former package ID, branding, release assumptions and distribution wording are superseded by the complete 10 December constitution, especially Articles 16–36, 66–77 and 81. The sole current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # — X-MOOD PLATFORM 2026
 
 ** Super Owner:** 17 2026

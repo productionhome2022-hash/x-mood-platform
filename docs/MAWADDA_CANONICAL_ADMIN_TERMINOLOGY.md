@@ -17,7 +17,7 @@
 | `Admin` | Delegated administrative role; scope is assigned by Super Owner. |
 | `Media Admin` | Delegated Media Workspace role; scope is assigned by Super Owner. |
 
-Do not present `Owner`, `Super Admin`, `Supervisor`, `Admin 1…N`, or other legacy variants as separate formal roles. Such strings may remain in historical records or internal compatibility identifiers only where technically required and must not be treated as current display labels or permissions.
+Only the three formal roles listed above are recognized. Account categories, temporary assignments, historical labels and compatibility identifiers do not create additional privileged roles or permissions.
 
 ## Canonical service and communication labels
 Use `Private Chats`, `Public Chats`, `Public Rooms`, `Rented Private Rooms`, `Media Workspace`, `Watch Ads`, `Contracts`, and `Digital Technology & Software Services` exactly as named in the current product specification and constitution.

@@ -1,15 +1,19 @@
+> **CURRENT GOVERNANCE OVERRIDE — 11 DECEMBER 2026:** This is a large implementation traceability record containing dated historical evidence. The current product authority is the complete 10 December 2026 constitution, not the legacy product constitution or old branch records. Old codex branch names, historical simulation evidence and prior package mistakes are not current instructions. The lab is documentation-only under Article 76; no 5,000-persona simulation may be requested, prepared, configured or run during development. Use `com.mawdda.platform.app` as the protected package/bundle ID and `X-MOOD PLATFORM` as the exact English-only product name.
+
+---
+
 # X-MOOD PLATFORM Constitution-to-Delivery Traceability
 
 > **NOM-001 terminology note — 2026-11-21:** User-visible currency wording in this document is normalized to BetaCoins / . Technical identifiers, API fields, ledger keys, and historical schema names are intentionally preserved.
 
 **Status:** Active engineering control document  
-**Product authority:** `docs/MAWADDA_PRODUCT_CONSTITUTION.md`  
-**Experience authority:** `docs/x_mood_BRAND_AND_PRODUCT_EXPERIENCE.md`  
+**Product authority:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`  
+**Experience/identity authority:** Article 81 of the current constitution and the approved original assets.  
 **Release gate:** `docs/RELEASE_READINESS_CHECKLIST.md`
 
 This matrix connects approved product decisions to implementation phases and objective release evidence. It is not a claim that roadmap items are complete. Update it whenever a requirement, implementation, test, risk, or release decision changes.
 
-> **Current governance supersession — 2026-12-01:** This matrix contains historical implementation notes written under earlier branch policies. Any references below to a development branch, branch pushes, pull-request targets, or a prohibition on direct commits to `main` are historical evidence only and are not current execution instructions. The Owner-approved main-only authorization requires authorized development and verification commits directly to `main`. Production deployment, live Firebase/Google Cloud mutation, billing, destructive retention, signing-identity changes, and 5,000-persona simulation remain separately approval-gated.
+> **Current governance supersession — 2026-12-01:** This matrix contains historical implementation notes written under earlier branch policies. Any references below to a development branch, branch pushes, pull-request targets, or a prohibition on direct commits to `main` are historical evidence only and are not current execution instructions. The Owner-approved main-only authorization requires authorized development and verification commits directly to `main`. Production deployment, live Firebase/Google Cloud mutation, billing, destructive retention, signing-identity changes, and any real-member/real-balance effect remain independently approval-gated. The 5,000-persona simulation must not be requested, suggested, prepared, configured or run during development.
 
 ## Non-negotiable delivery rules
 - BetaCoins transfers must reject new transactions when either account is suspended, banned, or has an unknown explicit status; preserve atomic ledger writes and idempotent replay.
@@ -215,10 +219,10 @@ Canonical detailed policy: `docs/phase1/BIOMETRIC_FINAL_OWNER_POLICY_2026-11-20.
 
 ## Continuous engineering validation and defect-response loop
 
-- The validation workflow runs on every push to `main` and the dedicated development branch `codex/X-MOOD PLATFORM-full-platform-implementation`, on pull-request updates targeting `main`, and on manual dispatch.
+- The validation workflow runs against the authorized `main` branch and applicable manual checks only. No other development branch is authorized.
 - Each run validates Flutter analysis, Flutter tests, and the release web build, plus Cloud Functions compilation/unit tests and Firestore/Storage emulator rules tests.
 - Superseded runs for the same concurrency group may be cancelled so the newest commit receives the relevant validation; each job has a bounded timeout.
-- A red or cancelled check is a development blocker: inspect the failing job and logs, reproduce the issue, fix it on the development branch, add or update a regression test, push the correction, and wait for a green run on the corrected head before marking the item complete.
+- A red or cancelled check is a development blocker: inspect the failing job and logs, reproduce the issue, fix it on the authorized `main` branch, add or update a regression test, push the correction, and wait for a green run on the corrected head before marking the item complete.
 - Security-sensitive, financial, identity, privacy, data-deletion, and authorization changes require focused negative/abuse tests in addition to happy-path tests. A green CI run is necessary but not sufficient for production readiness.
 - Do not auto-merge, auto-deploy, or automatically perform destructive remediation after a failed check. Human review and explicit owner approval remain required for merge, deployment, and high-impact operations.
 - Daily project monitoring is a separate reporting mechanism; it does not perform code changes or imply a continuously running developer. Engineering work is performed in explicit, traceable sessions and commits.
@@ -271,7 +275,7 @@ Canonical detailed policy: `docs/phase1/BIOMETRIC_FINAL_OWNER_POLICY_2026-11-20.
 - Added sole-owner + recent-MFA callable endpoints for bounded media metadata listing and 60-second attachment-only inspection URLs. Upload intent, validation, owner listing and privileged URL issuance are recorded in `mediaAccessAudit`.
 - Firestore rules deny all client access to media metadata and audit collections; Storage rules continue to deny all client reads and writes, including quarantine paths. Emulator regression tests cover these denials.
 - **Open before release:** integrate a trusted malware/content scanner and safe image/video/audio processing pipeline; enforce upload size at the signed-upload transport layer rather than only at finalization; add per-account quotas/rate limits and abandoned-upload cleanup; add owner UI; add signed URL leakage/expiry tests, storage emulator/integration tests for callable behavior, and verify the actual production bucket CORS/configuration. Do not set `security_approved` or expose media to members until scanner verdicts are authenticated and tested.
-- **Validation:** implementation commits are on the development branch. GitHub Actions validation for the latest branch head must pass before this milestone is called tested. No local tests, production Firebase changes, or deployment are claimed.
+- **Validation:** implementation commits are on the authorized `main` branch. GitHub Actions validation for the latest branch head must pass before this milestone is called tested. No local tests, production Firebase changes, or deployment are claimed.
 
 ## Owner-only member and guest media review — 13 November 2026
 
@@ -290,7 +294,7 @@ Canonical detailed policy: `docs/phase1/BIOMETRIC_FINAL_OWNER_POLICY_2026-11-20.
 - The console displays metadata only: filename, uploader classification, detected/declared type, size, status and creation time. It does not render signed URLs or media bytes.
 - Added Flutter service bindings for the owner-only listing and inspection callables.
 - Deliberately withheld an inspect/open action from the UI: signed URLs are bearer credentials, and a safe in-app preview/open handler is not yet integrated. The callable remains available for a future controlled preview flow; the UI does not expose the URL.
-- This UI work is on the development branch and requires the current CI run to pass before it is considered validated.
+- This UI work is on the authorized `main` branch and requires the current CI run to pass before it is considered validated.
 
 Remaining phase-two closure items:
 - Exercise actual signed URL HTTP behavior against the Storage emulator or a dedicated isolated test bucket: successful upload/read, expiry enforcement, generation preconditions, and replay/overwrite attempts. Do not claim single-use semantics; V4 signed URLs remain bearer links until expiry.
@@ -361,7 +365,7 @@ These additions are Phase 1/2 scope only. Phase 3 remains paused pending the own
 
 ## Unified owner-approved commercial, retention and rewards workstream — 15 November 2026
 
-Source of truth: [Master Development Charter](MAWADDA_MASTER_DEVELOPMENT_CHARTER_2026.md), [Product Constitution](MAWADDA_PRODUCT_CONSTITUTION.md), [Product Vision](MAWADDA_COMPREHENSIVE_PRODUCT_VISION_2026.md), and [Approved Decisions Register](MAWADDA_APPROVED_DECISIONS_AND_TRACEABILITY.md).
+Source of truth: [the complete current constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md). Legacy charters, product constitutions and decision registers are historical evidence only.
 
 | Requirement ID | Required engineering surfaces | Required tests/evidence | Status rule |
 |---|---|---|---|
@@ -397,7 +401,7 @@ Existing implementation records include mode-aware seven/thirty-day text retenti
 The detailed delivery rows above remain the complete requirement inventory; they are not replaced or deleted. For execution sequencing, the owner's latest direction establishes three top-level stages:
 
 1. **Stage 1 — complete platform build and engineering readiness (48-hour target):** execute all applicable requirements in this matrix across identity, member lifecycle, social, messaging, rooms/events/reservations, media/retention, wallet/economy/store/rewards, owner/Super Owner, safety, UI/UX, platform targets, and cloud-sync code/contracts. Complete debugging, security remediation, unit/integration/emulator tests, and prepare a coherent candidate SHA. The 48-hour target is for this engineering stage only; do not claim completion where evidence is missing.
-2. **Stage 2 — 5,000-persona simulation:** begin only after Stage 1 exit review and candidate SHA freeze. Use the separate simulation repository and record both repository SHAs, scenario, duration, full lifecycle counts, artifacts, and failures. Simulation is intentionally deferred and is not a Stage 1 prerequisite.
+2. **5,000-persona simulation — prohibited during development:** do not request, propose, prepare, configure, start, restart, resume or seek approval for this simulation during development. Article 70 controls; historical lab results remain evidence only.
 3. **Stage 3 — cloud synchronization, registration, deployment and launch:** after Stage 2 acceptance and separate owner authorization, complete live Firebase/Google Cloud synchronization, app/service registration as applicable, production rollout, store submission, and real-user launch. Production changes, billing, main merge, deployment, and identity changes remain separately gated by explicit owner approval.
 
 This sequence supersedes older schedule text in this matrix or linked plans wherever those texts place the 5,000-persona run, live cloud synchronization, or deployment inside Stage 1's 48-hour window. It does not remove any product requirement, approve a new price or policy, or waive a test/security gate.
@@ -420,7 +424,7 @@ Source contract: [Advertising Department & Media Workspace Specification](ADVERT
 
 The featured policy helper is preparatory code only. It must not be presented as an active serving path or as proof of reward separation until callable integration, Firestore schema/rules, Owner controls, Flutter presentation and end-to-end tests are completed. No ad campaign is published by this change, and no payment or production setting is enabled.
 
-The Creator Content & Influencer Proposals route is an approved fifth Media Workspace destination. Its first authenticated intake slice now exists on the development branch, but the route is not end-to-end complete. It must use the existing campaign, media-security, Owner approval, payment-confirmation, audit and geographic-targeting authorities; it must not create a parallel advertising or wallet subsystem.
+The Creator Content & Influencer Proposals route is an approved fifth Media Workspace destination. Its first authenticated intake slice now exists on the authorized `main` branch, but the route is not end-to-end complete. It must use the existing campaign, media-security, Owner approval, payment-confirmation, audit and geographic-targeting authorities; it must not create a parallel advertising or wallet subsystem.
 
 **Latest advertising implementation note — 16 November 2026:** The homepage featured-ad entry and sixth Media Workspace reward-guidance route are present as UI scaffolding. The dedicated featured campaign serving and wallet-credit path remain intentionally unavailable until their server-side eligibility, daily caps, rolling cooldown, payment/approval gates, audit and member-history integration are complete and tested.
 
@@ -554,7 +558,7 @@ Status: **implemented in source; automated validation pending; device/network ac
 - Static review found that `markCallConnected` returned the previously stored connected state before independently checking whether the five-minute server deadline had elapsed. Other call operations and the scheduled cleanup already expired overdue sessions, but a stale/replayed connection-confirmation request could still receive a successful idempotent response until another expiry path ran.
 - The callable now invokes the existing server-side expiry transaction before accepting a connection confirmation and rejects an expired session with `deadline-exceeded`. It also checks the persisted deadline again inside the confirmation transaction to guard the boundary race. The existing expiry helper closes the session and releases only matching participant locks.
 - Extended `call-signaling.integration.test.js` to set an expired server deadline and verify that a connection-confirmation replay is rejected before a separate active-call lookup occurs.
-- Added the call-signaling emulator integration suite to `.github/workflows/X-MOOD PLATFORM-domain-regression.yml`, so this critical lifecycle test runs on future pushes to the development branch.
+- Added the call-signaling emulator integration suite to `.github/workflows/X-MOOD PLATFORM-domain-regression.yml`, so this critical lifecycle test runs on future pushes to `main`.
 - Commits: backend fix `cc7a7c73db63e87dc29ef31e2ef93711ac809b9e`; integration regression `c67a11c2e94993eb4cf707c1c262c710e97d8acc`; CI workflow `7c8e6985ddf11ef32417e7b61c1bce9fe373cf9a`.
 - Validation status: code and test changes are committed; exact-head CI/emulator results are pending. This is a narrow signaling lifecycle hardening, not completion of paid call entitlements, metered billing, quota display, or real-device WebRTC acceptance.
 - No Firebase production resources, billing, TURN secrets, production data, merge, or deployment were changed.
@@ -820,7 +824,7 @@ This note records precedence and does not rewrite the historical run results. It
 
 Binding governance: `docs/governance/FULL_PLATFORM_FINAL_CONSTITUTION_LOCK.md`. Super Owner is the sole canonical owner identity and holds complete platform-wide operational authority. Trace every current/future owner capability through server authorization, Cloud Functions/API, security rules, Flutter unified control console, audit record and automated tests. Delegated Admin roles are scoped and revocable; no client-supplied role flag grants authority. Private-content inspection requires purpose, step-up authentication, privacy/legal compliance and audit. Account recovery must use secure reset credentials; never reveal passwords, hashes, MFA secrets or tokens.
 
-Internal CI scope is expanded to all applicable GitHub-hosted checks on the platform development branch: Flutter format/analyze/unit/widget tests/build validation; backend install/build/unit tests; Firestore/Storage emulator rules and integration tests; scanner tests; YAML/workflow validation; static analysis, CodeQL/dependency and secret scanning where configured. The 5,000-persona simulation is run only in `X-MOOD PLATFORM-5000-simulation-lab`, pinned to the exact platform SHA, with synthetic data and no production/cloud credentials. Each result must record platform SHA, lab SHA, scenario, cohort size, duration, outcome and artifact/report reference. A workflow definition or queued run is not a pass.
+Internal CI scope is expanded to all applicable GitHub-hosted checks on the authorized `main` branch: Flutter format/analyze/unit/widget tests/build validation; backend install/build/unit tests; Firestore/Storage emulator rules and integration tests; scanner tests; YAML/workflow validation; static analysis, CodeQL/dependency and secret scanning where configured. No 5,000-persona simulation is authorized during development. The lab repository is documentation-only under Article 76. A workflow definition or queued run is not a pass.
 
 
 ## F23 — PWA install and icon contract repair (2026-12-01)

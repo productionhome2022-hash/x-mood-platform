@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-30 pilot directive is historical only. Its old branch, lab, simulation and package-ID permissions are superseded by the complete current constitution. The sole current governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # X-MOOD PLATFORM — 18
 
 - ** :** X-MOOD PLATFORM-GOV-UNIFIED-PLATFORM-PILOT-2026-11-30

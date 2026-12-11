@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED CONSTITUTIONAL VERSION — 11 DECEMBER 2026:** This 9 December constitution is preserved solely as historical evidence. It is not the current governing constitution or an independent current design authority. The sole current constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (10 December 2026), comprising Articles 1–81 and Article 68 bis. Apply Article 81 and the current original assets; do not use any prior role, brand, logo, symbol-only icon, branch, package-ID or simulation wording as current authority.
+
+---
+
 > **HISTORICAL ARCHIVE — SUPERSEDED 10 DECEMBER 2026.** The current and sole governing reference is [`docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (81 articles; `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`). This document is retained to preserve the historical record of the 9 December 2026 state. It is not an active constitution, executive baseline, decision authority, or implementation instruction where it conflicts with the 10 December constitution.
 
 ---

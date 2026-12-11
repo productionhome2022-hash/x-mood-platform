@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-30 authorization is historical evidence only. Its codex branch, package identity, lab and simulation wording are superseded by Articles 67–77; current development is main-only in the primary repository, and the lab is documentation-only. The sole current governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # X-MOOD PLATFORM — Owner Execution Authorization
 - Record ID: `X-MOOD PLATFORM-OWNER-EXECUTION-AUTHORIZATION-2026-11-30`
 - Date: 2026-11-30

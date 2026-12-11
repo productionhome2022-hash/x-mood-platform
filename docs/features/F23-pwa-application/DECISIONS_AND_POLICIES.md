@@ -1,7 +1,26 @@
-# F23 — Decisions & Policies
+# F23-PWA-APPLICATION — Decisions and Policies
 
-- `AUTHORITATIVE_POLICY`: `docs/governance/SUPER_OWNER_LOCK.md`, `docs/governance/OWNER_MAIN_ONLY_EXECUTION_AUTHORIZATION_2026-12-01.md`, and `docs/governance/DEPLOYMENT_APPROVAL_POLICY.md` govern current execution. Authorized development and verification are committed directly to the sole permitted branch, `main`. No alternative branch or PR-branch integration path is authorized.
-- `AUTHORITATIVE_POLICY`: No production deployment, live Firebase/Google Cloud mutation, billing activation, destructive retention operation, signing-identity change, or 5,000-persona simulation may occur without the separate approval required by the governing policy.
-- `OWNER_APPROVED`: Phase 01 baseline, feature-centric documentation, and dual-repository reporting remain historical/active records as applicable. The Owner's 2026-12-01 instruction authorizes the focused PWA install/icon repair recorded in the linked report.
-- `PENDING_OWNER_DECISION`: Phase 02 scope and overall acceptance remain pending Owner review. The targeted PWA repair does not itself approve Phase 02.
-- `PROTECTED_IDENTITY`: Preserve Firebase project `mawda-app-2026` / `697303475139` and iOS Bundle ID `com.mawdda.platform.app`; no identity change was made.
+**Current governing baseline:** 11 December 2026  
+**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` — Articles 1–81 and Article 68 bis.
+
+## Binding repository and engineering scope
+- The authorized branch is `main` only. Do not create or use another branch; do not force-push or rewrite history.
+- All engineering, code, build, repair, security remediation and engineering tests occur only in `productionhome2022-hash/x-mood-platform`.
+- `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation/synchronization-only under Article 76. No lab code, Workflow, configuration, build or engineering-test changes.
+- GitHub Actions/CI are read-only with respect to repository writes and lockfile changes. Review every triggered run, job, step and log against the exact commit SHA.
+
+## Protected technical identity and environments
+- Preserve Android/iOS package and bundle identity exactly as `com.mawdda.platform.app`; iOS test target: `com.mawdda.platform.app.RunnerTests`.
+- `com.X-MOOD PLATFORM.platform.app` is prohibited in effective configuration.
+- Do not change Firebase project/app identifiers, protected configuration, signing identities or keys.
+- During development, use only local, emulator and verified isolated non-production environments. No production resource access, Firebase Live, billing, physical-device testing, deployment or real-member/real-balance impact.
+- Do not request, suggest, prepare, configure, start, restart or resume the 5,000-persona simulation during development.
+
+## Feature-policy precedence
+Feature-specific decisions remain applicable only to the extent that they are compatible with the complete constitution and current explicit Super Owner orders. This file does not independently authorize a permission, price, role, production operation, simulation, or implementation status. Server-side authorization and evidence-based verification remain mandatory.
+
+## Identity and terminology
+The product name is exactly `X-MOOD PLATFORM`, English only. Use the original complete platform logo and protected cinematic assets under Article 81. `Production Home Company` is a separate company identity. The only internal currency is `BetaCoins`.
+
+## Status
+This record replaces earlier branch and package-identity wording in this feature policy. It does not claim that the feature is implemented, tested, deployed or production-ready.

@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-27 lock is not a current constitution. Its codex branch, lab engineering/simulation scope, and prohibited bundle ID are superseded. The complete 10 December constitution controls, particularly Articles 67–81. The sole current governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # X-MOOD PLATFORM — Final Single-Branch, Cloud/Edge & Super-Owner Sovereignty Constitution
 
 - **Effective Timestamp (UTC):** `2026-11-27 11:09:33 UTC`

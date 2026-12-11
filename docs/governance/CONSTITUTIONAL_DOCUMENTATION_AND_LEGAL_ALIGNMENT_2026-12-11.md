@@ -3,7 +3,7 @@
 **Audit date:** 11 December 2026, 14:10:41 `Asia/Damascus` (+03:00)  
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`  
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
-**Status:** First controlled alignment batch prepared; repository-wide substantive review remains OPEN.
+**Status:** Primary-repository documentation alignment is in progress across two batches; repository-wide substantive review remains OPEN.
 
 ## 1. Inventory and method
 The current Git tree contained 3,718 files. There were 2,902 documentation-like files under `docs/` using Markdown, text, HTML, YAML, CSV, TSV or JSON extensions. A path-based first-pass classification identified 2,532 items in history/archive/audit/report/verification/testing/evidence paths and 370 candidate current documents outside those paths. These counts are inventory indicators, not proof that every file has been fully reviewed.
@@ -77,3 +77,34 @@ The 370 candidate current documents still require path-by-path classification an
 
 ## 9. Lab synchronization
 The documentation-only mirror will follow completion and workflow review of the primary-repository batch. No lab engineering, code, build, Workflow or configuration change is permitted.
+
+
+## 10. Additional primary-repository alignment batch
+
+The following 33 feature decision/policy records were replaced with current constitutional controls, correcting the obsolete branch restriction and prohibited native package identifier while preserving each feature's subordinate status: `F01` through `F33` under `docs/features/*/DECISIONS_AND_POLICIES.md`. Each now specifies `main` only, primary-repository engineering, documentation-only lab scope, protected `com.mawdda.platform.app` identity, production isolation, and no 5,000-persona simulation during development.
+
+Additional documents classified or aligned in this batch:
+- `docs/MAWADDA_PHASED_LAUNCH_AND_DISTRIBUTION_PLAN_2026.md` — historical only.
+- `docs/architecture/MAWDA_FEATURE_DEPENDENCY_REGISTRY_2026.md` — corrected protected package identity and current repository boundary.
+- `docs/governance/OWNER_EXECUTION_AUTHORIZATION_2026-11-30.md` — historical only.
+- `docs/EXECUTION_BASELINE_2026-11-16.md` — historical evidence only.
+- `docs/RELEASE_READINESS_CHECKLIST.md` — historical release text explicitly subordinated to current constitutional gates.
+- `docs/governance/FULL_PLATFORM_FINAL_CONSTITUTION_LOCK.md` — historical only.
+- `docs/governance/MAWDDA_UNIFIED_PLATFORM_INTEGRATION_AND_PILOT_GOVERNING_DIRECTIVE_2026-11-30.md` — historical only.
+- `docs/IMPLEMENTATION_TRACEABILITY.md` — current authority links and current branch/simulation instructions corrected; dated evidence retained.
+- `docs/ADVERTISING_MEDIA_WORKSPACE_SPEC.md` — formal roles, contract access, player occupancy, reward currency and owner authority aligned to Articles 13, 49, 57 and 59.
+- `docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/SEMANTIC_RECONCILIATION_REGISTER_2026.md` — historical only.
+- `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md` and `docs/governance/OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md` — explicitly marked superseded historical records.
+
+## 11. First-commit CI review
+
+Commit `0dde79d66f1d845011bae589b3cc1238b86e7b4f` triggered eight push workflows in the primary repository. At the latest completed review:
+- PASS: Flutter CI `48771638488`.
+- PASS: CodeQL Static Security Analysis `48771638458`.
+- PASS: Dependency Security Audit `48771638517`.
+- PASS: Economy Regression `48771638531`.
+- PASS: Media Scanner Regression `48771638536`.
+- FAIL: Domain Regression `48771638609` — two documentation assertions failed because the canonical terminology document mentioned deprecated role aliases and README no longer linked the legacy compatibility path. Both causes are being corrected in the next documentation commit; this failure is not treated as PASS.
+- PENDING at the last read: Full Safe Functions Emulator Regression `48771638564` and Constitution Governance Gate `48771638534`. Their terminal states and all steps/logs must be re-read before closure.
+
+No code, Firebase configuration, production resources, Workflow definitions, lockfiles or application identifiers were changed in these documentation batches. The next commit must be rechecked against all workflows it triggers.

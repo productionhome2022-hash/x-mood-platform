@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED CONSTITUTIONAL VERSION — 11 DECEMBER 2026:** This 9 December owner decision is preserved solely as historical evidence. It is not the current governing constitution or an independent current design authority. The sole current constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (10 December 2026), comprising Articles 1–81 and Article 68 bis. Apply Article 81 and the current original assets; do not use any prior role, brand, logo, symbol-only icon, branch, package-ID or simulation wording as current authority.
+
+---
+
 > **HISTORICAL / SUPERSEDED — 10 DECEMBER 2026:** This prior decision, policy, or seal is retained for historical traceability and evidence only. It is not current policy and has no independent governing authority. The sole current reference is [the complete 81-article X-MOOD PLATFORM constitution](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflicting earlier wording is superseded by the current constitution.
 
 ---

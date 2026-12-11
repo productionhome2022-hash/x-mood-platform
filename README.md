@@ -29,6 +29,7 @@
 
 - Current alignment register: [Constitutional Documentation and Legal Alignment Audit](docs/governance/CONSTITUTIONAL_DOCUMENTATION_AND_LEGAL_ALIGNMENT_2026-12-11.md).
 - Canonical names and roles: [Nomenclature and Role Catalog](docs/MAWADDA_CANONICAL_NOMENCLATURE_AND_ROLE_CATALOG_2026.md).
+- Administrative terminology compatibility reference: [Canonical Administrative Terminology](docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md).
 - Contracts and governance: [Contracts Register](docs/MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md) and [Contract Access/Lifecycle Guide](docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md).
 - Product identity is exactly `X-MOOD PLATFORM`; `Production Home Company` remains a separate company identity. Use the original complete platform logo and the protected original cinematic assets under Article 81.
 - Legacy MAWADDA/MAWDDA filenames and historical report text are retained only as traceability identifiers; they are not current brand names or governing policies.

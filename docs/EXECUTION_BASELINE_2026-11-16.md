@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-16 execution baseline is a historical record of earlier test and simulation activity. It is not current policy, branch authorization, package configuration, or permission to repeat any simulation or production operation. The sole current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+
+---
+
 # X-MOOD PLATFORM 2026 —
 
 ** :** 2026-11-16

@@ -1,5 +1,26 @@
-# F30 — Decisions & Policies
+# F30-ACCESSIBILITY-LOCALIZATION-UX — Decisions and Policies
 
-- `AUTHORITATIVE_POLICY`: Sovereign safety rules (no push/merge to `main`, preserve `mawda-app-2026` / `697303475139` and iOS bundle `com.X-MOOD PLATFORM.platform.app`, no billing enablement, no live retention deletion worker activation, no lab execution or 5,000-persona simulation).
-- `OWNER_APPROVED`: Phase 01 read-only audit, feature-centric documentation structure, and dual report delivery (`X-MOOD PLATFORM-HQ-PHASE-01-2026-11-29`).
-- `PENDING_OWNER_DECISION`: Phase 02 scope and implementation authorization following Phase 01 review.
+**Current governing baseline:** 11 December 2026  
+**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` — Articles 1–81 and Article 68 bis.
+
+## Binding repository and engineering scope
+- The authorized branch is `main` only. Do not create or use another branch; do not force-push or rewrite history.
+- All engineering, code, build, repair, security remediation and engineering tests occur only in `productionhome2022-hash/x-mood-platform`.
+- `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation/synchronization-only under Article 76. No lab code, Workflow, configuration, build or engineering-test changes.
+- GitHub Actions/CI are read-only with respect to repository writes and lockfile changes. Review every triggered run, job, step and log against the exact commit SHA.
+
+## Protected technical identity and environments
+- Preserve Android/iOS package and bundle identity exactly as `com.mawdda.platform.app`; iOS test target: `com.mawdda.platform.app.RunnerTests`.
+- `com.X-MOOD PLATFORM.platform.app` is prohibited in effective configuration.
+- Do not change Firebase project/app identifiers, protected configuration, signing identities or keys.
+- During development, use only local, emulator and verified isolated non-production environments. No production resource access, Firebase Live, billing, physical-device testing, deployment or real-member/real-balance impact.
+- Do not request, suggest, prepare, configure, start, restart or resume the 5,000-persona simulation during development.
+
+## Feature-policy precedence
+Feature-specific decisions remain applicable only to the extent that they are compatible with the complete constitution and current explicit Super Owner orders. This file does not independently authorize a permission, price, role, production operation, simulation, or implementation status. Server-side authorization and evidence-based verification remain mandatory.
+
+## Identity and terminology
+The product name is exactly `X-MOOD PLATFORM`, English only. Use the original complete platform logo and protected cinematic assets under Article 81. `Production Home Company` is a separate company identity. The only internal currency is `BetaCoins`.
+
+## Status
+This record replaces earlier branch and package-identity wording in this feature policy. It does not claim that the feature is implemented, tested, deployed or production-ready.
