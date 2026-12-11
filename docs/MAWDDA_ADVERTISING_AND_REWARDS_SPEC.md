@@ -1,4 +1,4 @@
-> **DOCUMENT CONTROL — 11 DECEMBER 2026:** Current ad-serving and reward eligibility are defined by the complete constitution, including Articles 46–50 and 55–58. Older terms or limits do not override them. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+> **HISTORICAL / SUPPLEMENTAL ADVERTISING SPECIFICATION — 11 DECEMBER 2026:** Current ad-serving, eligibility, viewing thresholds, claim limits and reward rules are controlled by the complete Constitution, especially Articles 45–50 and 55–58. Only conflicting or expressly changed clauses in this earlier specification are superseded; previously approved advertising/product requirements not addressed by the Constitution remain supplemental if still approved and non-conflicting. No historical amount or threshold is current merely because it appears below. Current currency is `BetaCoins`; current product identity is `X-MOOD PLATFORM`.
 
 ---
 

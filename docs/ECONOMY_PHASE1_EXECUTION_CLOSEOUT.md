@@ -1,3 +1,7 @@
+> **HISTORICAL ENGINEERING CLOSEOUT — 11 DECEMBER 2026:** This dated closeout describes an earlier development branch and implementation state. Its status, branch, coin wording, role names, and any completion claims are not current evidence. Reassess every still-relevant requirement against the current Constitution and current `main` SHA. Earlier approved economy requirements remain supplemental only where the Constitution is silent, have not been withdrawn or superseded, and do not conflict. Current internal currency is `BetaCoins`; current formal roles are `Super Owner`, `Admin`, and `Media Admin`.
+
+---
+
 # X-MOOD PLATFORM 2026 — Economy Phase 1 Execution Closeout
 
 **Status:** — hardening pass; .

@@ -1,3 +1,7 @@
+> **HISTORICAL AUDIT SNAPSHOT — 11 DECEMBER 2026:** This audit records findings and CI runs from November 2026. Its commit, branch, CI and phase-status statements are historical evidence, not current test results, current branch authorization or release approval. Revalidate any open issue against the current `main` SHA, the complete Constitution and current emulator/CI evidence before acting. Earlier approved non-conflicting product requirements remain supplemental only if still approved and not superseded.
+
+---
+
 # X-MOOD PLATFORM — Deep Audit of Phase 1 and Phase 2
 **Audit date:** 2026-11-14  
 **Initial audited head:** `4ed7394235ea531e4b4abbb24431731da15eaf47`. This historical audit has been reconciled by the 14 November follow-up below.  

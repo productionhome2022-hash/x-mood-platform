@@ -1,3 +1,7 @@
+> **HISTORICAL GOVERNANCE / IMPLEMENTATION AUDIT — 11 DECEMBER 2026:** This 19 November audit is a dated snapshot. Its old branches, role names, permission models, simulation assumptions and readiness findings do not establish current policy or implementation state. Reassess any relevant finding against the current Constitution and current `main` SHA. Prior owner-approved product requirements remain supplemental only where the Constitution is silent, not withdrawn or superseded, and non-conflicting.
+
+---
+
 # X-MOOD PLATFORM 2026 — Deep Governance, Constitution and Implementation Audit
 **Audit date:** 2026-11-19  
 **Audit branch:** `codex/X-MOOD PLATFORM-deep-governance-audit-2026-11-19`  

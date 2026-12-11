@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPPLEMENTAL ECONOMY PLAN — 11 DECEMBER 2026:** This earlier plan is subordinate to the current Constitution. The lab is documentation-only under Article 76; no 5,000-persona simulation may be requested, prepared, configured or run during development. Historical simulation or lab-validation wording is superseded. Previously approved non-conflicting cost-control and economy requirements remain supplemental where the Constitution is silent, have not been withdrawn, and do not conflict with current owner decisions. This plan does not authorize billing, paid-service activation, production or live-member effects.
+
+---
+
 # X-MOOD PLATFORM 2026 — Zero-Cost-First Launch Economy Plan
 
 **Status:** Approved engineering direction; implementation and production activation are gated by tests and separate release approval.  

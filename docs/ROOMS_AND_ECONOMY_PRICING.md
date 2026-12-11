@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPPLEMENTAL PRICING SPECIFICATION — 11 DECEMBER 2026:** This 16 November engineering baseline is not current price authorization or permission to run a 5,000-persona simulation. Any simulation/lab execution wording and historical `Super Admin` role label are superseded by Articles 13, 67–77. Earlier owner-approved starter-price values remain experimental development/emulator defaults only where the Constitution is silent and the owner has not withdrawn or changed them. All current prices must remain centralized, server-authoritative and subject to Super Owner approval; no live payment or production activation is authorized. Current currency is `BetaCoins` and current formal roles are `Super Owner`, `Admin`, and `Media Admin`.
+
+---
+
 # Room rentals and editable economy prices
 
 ## Owner-approved engineering baseline — 2026-11-16
