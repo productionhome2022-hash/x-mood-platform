@@ -1,4 +1,4 @@
-> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This 2026-11 snapshot is preserved as historical evidence and cannot establish current policy or branch authorization. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+> **HISTORICAL UNIFICATION SNAPSHOT — 11 DECEMBER 2026:** This dated snapshot is evidence of the 19 November state, not a current branch, role, permission or policy authority. Prior Super Owner-approved product decisions recorded here remain supplemental only where the current Constitution is silent, have not been withdrawn or superseded, and do not conflict with a later explicit decision. Legacy identity and role labels are not current brand or formal-role names; use `X-MOOD PLATFORM` and the current three formal roles.
 
 ---
 

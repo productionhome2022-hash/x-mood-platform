@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This document is retained for traceability only. Its historical change entries cannot amend or supersede the current constitution. It is not a current governing policy or implementation instruction. The sole current source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+> **HISTORICAL CONSTITUTION / VISION CHANGE REGISTER — 11 DECEMBER 2026:** This register records prior change history and is not an authority to amend the current Constitution. A prior Super Owner-approved decision evidenced here remains supplemental where the current Constitution is silent, it has not been withdrawn or superseded by a later explicit decision, and it does not conflict with the current Constitution. Supersession is clause-specific. Present-day product identity, naming, logo and visual assets must follow `X-MOOD PLATFORM` and Article 81.
 
 ---
 

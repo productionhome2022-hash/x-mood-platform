@@ -1,4 +1,4 @@
-> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This 2026-11 decision/contract traceability register is historical evidence only; current contract and decision authority follows the 10 December constitution and current register. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+> **HISTORICAL DECISION / CONTRACT TRACEABILITY REGISTER — 11 DECEMBER 2026:** This dated register is not a current contract, amendment, or independent authority. Earlier Super Owner-approved decisions recorded here remain supplemental where the current Constitution is silent, have not been withdrawn or superseded, and do not conflict with later explicit Super Owner decisions. Any changed contract or legal provision follows Article 59; signed originals remain immutable. Current platform identity is `X-MOOD PLATFORM`; historical filenames and labels are evidence only.
 
 ---
 
