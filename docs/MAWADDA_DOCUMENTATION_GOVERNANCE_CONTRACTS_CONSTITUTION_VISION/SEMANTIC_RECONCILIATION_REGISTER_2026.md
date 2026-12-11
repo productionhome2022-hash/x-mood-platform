@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This 2026-11-21 semantic reconciliation register is a historical snapshot. Its old roles, branch, package ID, lab and simulation statements are not current policy. The sole current governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Preserve this text as historical evidence only.
+> **HISTORICAL SEMANTIC RECONCILIATION SNAPSHOT — 11 DECEMBER 2026:** This 21 November register is a historical record, not a current role, branch, package, lab, simulation or permission authority. Its historical labels and superseded statements must not be used operationally. A separately evidenced prior Super Owner-approved feature decision remains supplemental only where the current Constitution is silent, has not been withdrawn or superseded, and does not conflict with later explicit Super Owner decisions. Current formal roles are `Super Owner`, `Admin` and `Media Admin`; current product identity is `X-MOOD PLATFORM` with the original complete logo under Article 81.
 
 ---
 
