@@ -64,3 +64,20 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 - تحقق الأسماء والأصول في الملفات النشطة لا يعني اكتمال مسح جميع 3172 وثيقة أو جميع العقود. تبقى مراجعة كل ملف وتصنيفه منفصلة.
 - لا يُعاد كتابة العقد التاريخي التالف `docs/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT.md` ولا أي أصل موقع؛ حالة التنفيذ غير مثبتة.
 - تحقق العرض البصري الفعلي لكل شاشة ومقاس ولغة لا يزال OPEN.
+
+## 9. Article 34 PWA install-flow correction — 2026-12-12 02:36:16 Asia/Damascus (+03:00)
+
+### Confirmed source defect
+- The current web/install-prompt.js captured beforeinstallprompt and exposed only a manual bridge; it did not display an install panel when a visitor opened the platform.
+- The existing tool/pwa_install_contract.test.cjs explicitly asserted that no automatic panel or DOM panel existed. That assertion contradicted Article 34's automatic install-window requirement.
+- The Dart/JavaScript bridge names on the current primary main head already match exactly: window.xMoodRequestInstall and window.xMoodOpenPwa. The earlier reported case mismatch was stale relative to the current head and is not an open defect.
+
+### Implemented primary-repository correction
+- Added an automatically displayed, non-modal, accessible PWA install panel for non-standalone visits. It is localized for Arabic, English, Spanish and French, uses the browser language for direction, and can be dismissed for the current tab session.
+- The panel does not call the browser's native prompt() on page load. The native prompt is invoked only after the visitor activates the panel's install button, respecting browser user-activation requirements. When no native prompt is available, the panel provides platform-specific installation instructions.
+- Updated the download/install widget copy and replaced the contradictory regression assertions with checks for automatic display, accessible dialog semantics, localization hooks, session dismissal and user-initiated native prompting.
+
+### Verification boundary
+- Source and contract changes are committed only to the primary repository. Exact-commit Flutter/Web CI and all triggered workflows must complete and be reviewed before PASS.
+- Browser runtime matrix and visual acceptance have not been executed in this cycle; classify them NOT RUN. Physical-device checks remain BLOCKED by the Constitution.
+- Lab repository receives documentation synchronization only after primary CI review; no lab code, build, engineering test or Workflow configuration is changed.

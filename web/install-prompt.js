@@ -1,13 +1,100 @@
 (() => {
- let deferredPrompt=null;
- const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
- const isIos=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- const isMacSafari=()=>/Macintosh/i.test(navigator.userAgent)&&/Safari/i.test(navigator.userAgent)&&!/Chrome|Chromium/i.test(navigator.userAgent);
- function instructions(){if(isStandalone())return "already-installed";if(isIos())return "ios-safari";if(isMacSafari())return "mac-safari";if(/Android/i.test(navigator.userAgent))return "android-menu";return "desktop-menu";}
- async function requestInstall(){if(isStandalone())return "already-installed";if(!deferredPrompt)return instructions();const promptEvent=deferredPrompt;deferredPrompt=null;try{await promptEvent.prompt();const choice=await promptEvent.userChoice;return choice&&choice.outcome==="accepted"?"accepted":"dismissed";}catch(_){return instructions();}}
- window.addEventListener("beforeinstallprompt",(event)=>{event.preventDefault();deferredPrompt=event;});
- window.addEventListener("appinstalled",()=>{deferredPrompt=null;});
- window.XMoodInstall=Object.freeze({requestInstall,instructions,isStandalone,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin + "/");}});
- window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
- window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
+  let deferredPrompt = null;
+  let panel = null;
+  const dismissedKey = "xMoodInstallPromptDismissed";
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isIos = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isMacSafari = () => /Macintosh/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/Chrome|Chromium/i.test(navigator.userAgent);
+  function instructions() {
+    if (isStandalone()) return "already-installed";
+    if (isIos()) return "ios-safari";
+    if (isMacSafari()) return "mac-safari";
+    if (/Android/i.test(navigator.userAgent)) return "android-menu";
+    return "desktop-menu";
+  }
+  async function requestInstall() {
+    if (isStandalone()) return "already-installed";
+    if (!deferredPrompt) return instructions();
+    const event = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      await event.prompt();
+      const choice = await event.userChoice;
+      return choice && choice.outcome === "accepted" ? "accepted" : "dismissed";
+    } catch (_) { return instructions(); }
+  }
+  function copy() {
+    const lang = (navigator.language || "en").toLowerCase().split("-")[0];
+    const all = {
+      ar: {title:"ثبّت X-MOOD PLATFORM على جهازك",body:"يمكنك تثبيت المنصة كتطبيق مستقل للوصول إليها بسهولة.",install:"متابعة التثبيت",later:"لاحقاً",done:"إغلاق",dismissed:"يمكنك إكمال التثبيت لاحقاً من زر التثبيت.",ios:"في Safari: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».",mac:"في Safari على Mac: اختر File ثم Add to Dock.",android:"من قائمة المتصفح اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.",desktop:"استخدم رمز التثبيت في شريط العنوان أو قائمة المتصفح لإضافة التطبيق."},
+      en: {title:"Install X-MOOD PLATFORM",body:"Add the platform as a standalone app for quick access.",install:"Continue to install",later:"Not now",done:"Close",dismissed:"You can complete installation later using the install button.",ios:"In Safari, choose Share, then Add to Home Screen.",mac:"In Safari on Mac, choose File, then Add to Dock.",android:"Open the browser menu and choose Install app or Add to Home screen.",desktop:"Use the install icon in the address bar or browser menu to add the app."},
+      es: {title:"Instalar X-MOOD PLATFORM",body:"Añade la plataforma como aplicación independiente para acceder rápidamente.",install:"Continuar con la instalación",later:"Ahora no",done:"Cerrar",dismissed:"Puedes completar la instalación más tarde con el botón de instalación.",ios:"En Safari, pulsa Compartir y después Añadir a pantalla de inicio.",mac:"En Safari para Mac, selecciona Archivo y después Añadir al Dock.",android:"Abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio.",desktop:"Usa el icono de instalación de la barra de direcciones o el menú del navegador."},
+      fr: {title:"Installer X-MOOD PLATFORM",body:"Ajoutez la plateforme comme application autonome pour y accéder rapidement.",install:"Continuer l’installation",later:"Plus tard",done:"Fermer",dismissed:"Vous pourrez terminer l’installation plus tard avec le bouton dédié.",ios:"Dans Safari, touchez Partager, puis Sur l’écran d’accueil.",mac:"Dans Safari sur Mac, choisissez Fichier, puis Ajouter au Dock.",android:"Ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil.",desktop:"Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur."}
+    };
+    return all[lang] || all.en;
+  }
+  function guidance(result, t) {
+    if (result === "ios-safari") return t.ios;
+    if (result === "mac-safari") return t.mac;
+    if (result === "android-menu") return t.android;
+    return t.desktop;
+  }
+  function closePanel() {
+    if (!panel) return;
+    panel.remove();
+    panel = null;
+    try { window.sessionStorage.setItem(dismissedKey, "1"); } catch (_) {}
+  }
+  function showAutomaticPrompt() {
+    if (isStandalone() || panel || !document.body) return;
+    try { if (window.sessionStorage.getItem(dismissedKey) === "1") return; } catch (_) {}
+    const t = copy();
+    panel = document.createElement("section");
+    panel.id = "x-mood-install-prompt";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "false");
+    panel.setAttribute("aria-labelledby", "x-mood-install-title");
+    panel.setAttribute("aria-describedby", "x-mood-install-description");
+    panel.dir = (navigator.language || "").toLowerCase().startsWith("ar") ? "rtl" : "ltr";
+    Object.assign(panel.style, {position:"fixed",insetInline:"16px",bottom:"16px",zIndex:"2147483647",boxSizing:"border-box",width:"calc(100% - 32px)",maxWidth:"460px",marginInline:"auto",padding:"18px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"18px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 16px 48px rgba(0,0,0,.42)",fontFamily:"inherit"});
+    const title = document.createElement("h2");
+    title.id = "x-mood-install-title";
+    title.textContent = t.title;
+    Object.assign(title.style,{margin:"0 0 8px",fontSize:"18px",lineHeight:"1.4"});
+    const body = document.createElement("p");
+    body.id = "x-mood-install-description";
+    body.setAttribute("aria-live","polite");
+    body.textContent = t.body;
+    Object.assign(body.style,{margin:"0 0 14px",fontSize:"14px",lineHeight:"1.6",color:"rgba(255,255,255,.82)"});
+    const actions = document.createElement("div");
+    Object.assign(actions.style,{display:"flex",gap:"10px",flexWrap:"wrap",alignItems:"center"});
+    const install = document.createElement("button");
+    install.type = "button";
+    install.textContent = t.install;
+    Object.assign(install.style,{border:"0",borderRadius:"10px",padding:"10px 14px",background:"#168CFF",color:"#fff",font:"inherit",cursor:"pointer"});
+    const later = document.createElement("button");
+    later.type = "button";
+    later.textContent = t.later;
+    Object.assign(later.style,{border:"1px solid rgba(255,255,255,.35)",borderRadius:"10px",padding:"10px 14px",background:"transparent",color:"#fff",font:"inherit",cursor:"pointer"});
+    install.addEventListener("click",async()=>{
+      install.disabled = true;
+      const result = await requestInstall();
+      install.disabled = false;
+      if (result === "accepted" || result === "already-installed") { closePanel(); return; }
+      body.textContent = result === "dismissed" ? t.dismissed : guidance(result,t);
+      install.textContent = t.done;
+      install.onclick = closePanel;
+    });
+    later.addEventListener("click",closePanel);
+    actions.append(install,later);
+    panel.append(title,body,actions);
+    document.body.appendChild(panel);
+  }
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;});
+  window.addEventListener("appinstalled",()=>{deferredPrompt=null;closePanel();});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",showAutomaticPrompt,{once:true});
+  else showAutomaticPrompt();
+  window.XMoodInstall = Object.freeze({requestInstall,instructions,isStandalone,showPrompt:showAutomaticPrompt,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin+"/");}});
+  window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
+  window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
 })();

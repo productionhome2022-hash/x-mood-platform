@@ -34,16 +34,21 @@ test("JavaScript install bridge names exactly match the Dart interop bindings", 
   assert.ok(!html.includes("xmoodShowAutoInstall"));
 });
 
-test("PWA helper exposes an explicit user-initiated install API and no automatic panel", () => {
+test("PWA install panel appears automatically and preserves user activation for the native prompt", () => {
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
   assert.ok(prompt.includes("event.preventDefault()"));
+  assert.ok(prompt.includes("function showAutomaticPrompt()"));
+  assert.ok(prompt.includes("showAutomaticPrompt,{once:true}"));
+  assert.ok(prompt.includes('panel.setAttribute("role", "dialog")'));
+  assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
+  assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
+  assert.ok(prompt.includes("document.createElement"));
+  assert.ok(prompt.includes('install.addEventListener("click"'));
+  assert.ok(prompt.includes("await requestInstall()"));
+  assert.ok(prompt.includes("event.prompt()"));
+  assert.ok(prompt.includes("window.sessionStorage"));
   assert.ok(prompt.includes("window.XMoodInstall"));
-  assert.ok(prompt.includes("async function requestInstall()"));
-  assert.ok(prompt.includes("promptEvent.prompt()"));
-  assert.ok(!prompt.includes("document.createElement"));
-  assert.ok(!prompt.includes("showPanel"));
-  assert.ok(!html.includes("x-mood-install-panel"));
-  assert.ok(!html.includes("@keyframes x-mood-install-in"));
+  assert.ok(!html.includes("x-mood-install-prompt"));
 });
 
 test("Flutter install control invokes the browser bridge only from its dedicated button", () => {
