@@ -80,4 +80,12 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 ### Verification boundary
 - Source and contract changes are committed only to the primary repository. Exact-commit Flutter/Web CI and all triggered workflows must complete and be reviewed before PASS.
 - Browser runtime matrix and visual acceptance have not been executed in this cycle; classify them NOT RUN. Physical-device checks remain BLOCKED by the Constitution.
-- Lab repository receives documentation synchronization only after primary CI review; no lab code, build, engineering test or Workflow configuration is changed.
+- Lab repository received documentation-only synchronization after the primary source commit; no lab code, build, engineering test or Workflow configuration was changed. Its automatically triggered workflows are reviewed as observed CI, not manually initiated engineering work.
+ 
+## 10. Exact-commit CI failure and source correction — 2026-12-12 02:38:30 Asia/Damascus (+03:00)
+
+- Primary commit 80ef13873861de686bd1656b6c13c70aa27bba12 triggered all eight primary workflows.
+- Flutter CI run 48899353225 failed at the PWA contract suite: one assertion expected the exact spacing in window.location.assign(window.location.origin + "/"), while the new implementation used equivalent compact formatting. The other 51 contract tests in that job passed; Flutter Analyze, Flutter tests and Web build were skipped because the contract step failed.
+- Corrected the source expression to match the explicit test contract and changed the fallback install-button handler to remove the original async listener before attaching the close action, preventing repeated native-install attempts after guidance is displayed.
+- The follow-up source SHA and its complete Workflow set must be reviewed independently. The earlier Flutter result remains FAIL and is not reclassified.
+- Lab remains documentation-only. Its automatic CI runs are reviewed, but no engineering action is taken there.

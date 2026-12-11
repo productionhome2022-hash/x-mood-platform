@@ -76,15 +76,17 @@
     later.type = "button";
     later.textContent = t.later;
     Object.assign(later.style,{border:"1px solid rgba(255,255,255,.35)",borderRadius:"10px",padding:"10px 14px",background:"transparent",color:"#fff",font:"inherit",cursor:"pointer"});
-    install.addEventListener("click",async()=>{
+    const onInstall = async () => {
       install.disabled = true;
       const result = await requestInstall();
       install.disabled = false;
       if (result === "accepted" || result === "already-installed") { closePanel(); return; }
       body.textContent = result === "dismissed" ? t.dismissed : guidance(result,t);
       install.textContent = t.done;
-      install.onclick = closePanel;
-    });
+      install.removeEventListener("click", onInstall);
+      install.addEventListener("click", closePanel, { once: true });
+    };
+    install.addEventListener("click", onInstall);
     later.addEventListener("click",closePanel);
     actions.append(install,later);
     panel.append(title,body,actions);
@@ -94,7 +96,7 @@
   window.addEventListener("appinstalled",()=>{deferredPrompt=null;closePanel();});
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",showAutomaticPrompt,{once:true});
   else showAutomaticPrompt();
-  window.XMoodInstall = Object.freeze({requestInstall,instructions,isStandalone,showPrompt:showAutomaticPrompt,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin+"/");}});
+  window.XMoodInstall = Object.freeze({requestInstall,instructions,isStandalone,showPrompt:showAutomaticPrompt,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin + "/");}});
   window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
   window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
 })();
