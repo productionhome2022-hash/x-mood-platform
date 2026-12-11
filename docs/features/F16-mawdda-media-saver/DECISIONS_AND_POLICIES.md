@@ -1,4 +1,8 @@
-# F16-MAWDDA-MEDIA-SAVER — Decisions and Policies
+> **LEGACY PATH NOTICE — 11 DECEMBER 2026:** The directory name `F16-mawdda-media-saver` is retained only for path compatibility. It is not the product brand or current feature label. The feature name is `X-MOOD PLATFORM Media Saver`; the platform name is `X-MOOD PLATFORM` and the original complete logo is governed by Article 81.
+
+---
+
+# F16 — X-MOOD PLATFORM Media Saver — Decisions and Policies
 
 **Current governing baseline:** 11 December 2026  
 **Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` — Articles 1–81 and Article 68 bis.

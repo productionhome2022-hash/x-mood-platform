@@ -1,4 +1,4 @@
-> **CURRENT CONSTITUTIONAL CONTROL — 11 DECEMBER 2026:** This feature README is subordinate to the complete X-MOOD PLATFORM constitution, identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (Articles 1–81 and Article 68 bis). Use `main` only. All engineering and code work belongs in `productionhome2022-hash/x-mood-platform`; `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation-only under Article 76. Preserve the native package/bundle ID `com.mawdda.platform.app`; `com.X-MOOD PLATFORM.platform.app` is prohibited. No production/Firebase Live, physical-device or 5,000-persona simulation activity is authorized during development. This note does not assert feature completion.
+> **CURRENT CONSTITUTIONAL CONTROL — 11 DECEMBER 2026:** This feature README is subordinate to the complete X-MOOD PLATFORM constitution, identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (Articles 1–81 and Article 68 bis). Use `main` only. All engineering and code work belongs in `productionhome2022-hash/x-mood-platform`; `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation-only under Article 76. Preserve the native package/bundle ID `com.mawdda.platform.app`; `com.X-MOOD PLATFORM.platform.app` is prohibited. No production/Firebase Live, physical-device or 5,000-persona simulation activity is authorized during development. The feature's historical audit baseline is not current acceptance evidence. Current status remains IMPLEMENTED_NOT_FULLY_VERIFIED until the pending functional end-to-end and security acceptance checks are evidenced on the current approved main SHA.
 
 ---
 
@@ -8,7 +8,7 @@
 - **Feature Name:** X-MOOD PLATFORM Media Saver
 - **Parent Subsystem:** Media & Retention
 - **Classification:** User-facing & Backend
-- **Primary Status:** IMPLEMENTED_AND_VERIFIED
+- **Primary Status:** IMPLEMENTED_NOT_FULLY_VERIFIED
 - **Audit Baseline SHA:** abc32f77 (2026-11-29T15:33:14Z)
 
 ## Mandatory Feature Dossier Links
