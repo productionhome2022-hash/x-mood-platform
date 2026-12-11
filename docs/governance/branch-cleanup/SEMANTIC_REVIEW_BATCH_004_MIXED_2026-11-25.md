@@ -1,3 +1,7 @@
+> **HISTORICAL SEMANTIC REVIEW REPORT — 11 DECEMBER 2026:** This 25 November batch documents prior candidate-commit review, not current policy or branch authorization. Its role names, implementation statuses and candidate dispositions must be revalidated against the current Constitution and current `main` SHA before reuse. Non-conflicting approved product decisions remain supplemental only where not withdrawn or superseded.
+
+---
+
 # Semantic review batch 004 — mixed biometric, governance and call-economy candidates
 Date: 2026-11-25
 Target branch: codex/X-MOOD PLATFORM-full-platform-implementation

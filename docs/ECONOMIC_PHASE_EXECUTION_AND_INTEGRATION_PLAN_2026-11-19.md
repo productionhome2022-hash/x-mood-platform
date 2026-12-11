@@ -1,3 +1,7 @@
+> **HISTORICAL ECONOMIC EXECUTION PLAN — 11 DECEMBER 2026:** This 19 November plan is a historical record of prior integration candidates. Its old branch, 5,000-persona harness/simulation, production, billing and deployment steps are not current authorization and are superseded by Articles 67–77. No 5,000-persona simulation may be requested, prepared, configured or run during development. Previously approved economy requirements remain supplemental only where the Constitution is silent, have not been withdrawn or superseded, and do not conflict.
+
+---
+
 
 ** :** 1.0
 ** :** 19 2026

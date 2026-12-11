@@ -1,3 +1,7 @@
+> **HISTORICAL SEMANTIC REVIEW REPORT — 11 DECEMBER 2026:** This 25 November biometric/call batch records prior candidate-commit review and implementation evidence. It is not current biometric, role, call or permission authority. Apply the current Constitution and revalidate implementation on current `main`; preserve prior approved non-conflicting requirements only where not withdrawn or superseded.
+
+---
+
 # Semantic review batch 005 — biometric, governance and call candidates 61–72
 Date: 2026-11-25
 Target branch: codex/X-MOOD PLATFORM-full-platform-implementation

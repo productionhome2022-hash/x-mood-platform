@@ -1,3 +1,7 @@
+> **HISTORICAL ROLE / DASHBOARD AUDIT — 11 DECEMBER 2026:** This 21 November audit records a prior branch and prior role catalogue. It is not a current role or permission authority. The current formal roles are `Super Owner`, `Admin` and `Media Admin`; historical `Admin 1…N`, `Admin Media` and other specialist labels do not create additional formal roles or permissions. Reassess any implementation finding against the current Constitution and current `main` SHA.
+
+---
+
 # — Super Owner
 
 ** :** AUD-ROLE-OWNER-2026-11-21-01

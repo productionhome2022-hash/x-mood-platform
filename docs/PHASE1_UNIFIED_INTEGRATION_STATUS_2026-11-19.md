@@ -1,3 +1,7 @@
+> **HISTORICAL INTEGRATION STATUS — 11 DECEMBER 2026:** This 19 November tracker describes an old isolated branch, candidate baseline and earlier CI state. Its branch, integration, acceptance and status statements are historical evidence only, not current instructions or test results. Current engineering scope is primary `main` only; the lab is documentation-only. Revalidate all findings against the current Constitution and exact current SHA.
+
+---
+
 # X-MOOD PLATFORM Phase 1/14 — Unified integration and acceptance tracker
 
 **Date:** 2026-11-19  

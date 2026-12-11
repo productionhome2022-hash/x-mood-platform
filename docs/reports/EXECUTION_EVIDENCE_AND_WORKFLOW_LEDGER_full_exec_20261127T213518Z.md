@@ -1,3 +1,7 @@
+> **HISTORICAL EXECUTION / WORKFLOW EVIDENCE — 11 DECEMBER 2026:** This report records a 27 November historical execution snapshot, old branches and prior workflow runs. Its links, PASS claims, lab activity and simulation evidence are not current test results or authorization to repeat those operations. Use only as immutable historical evidence; current work and evidence must be tied to the current primary `main` SHA and current Constitution.
+
+---
+
 # Execution Evidence and Workflow Ledger - full_exec_20261127T213518Z
 
 - PLATFORM_REPORT_URL: https://github.com/productionhome2022-hash/x-mood-platform/blob/codex/X-MOOD PLATFORM-full-platform-implementation/audits/comprehensive-verification/full_exec_20261127T213518Z/x_mood_PLATFORM_COMPREHENSIVE_VERIFICATION_REPORT_full_exec_20261127T213518Z.md
