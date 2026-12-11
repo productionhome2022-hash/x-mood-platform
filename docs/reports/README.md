@@ -10,14 +10,9 @@
 
 This directory is the exclusive repository destination for operational and engineering reports.
 
-## Required paired repositories
+## Phase-closeout synchronization rule
 
-Every report stored here must have an identical, byte-for-byte copy at the same path in both:
-
-- [X-MOOD PLATFORM reports](https://github.com/productionhome2022-hash/x-mood-platform/tree/main/docs/reports)
-- [X-MOOD 5000 Simulation Lab reports](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/tree/main/docs/reports)
-
-The dual-copy rule applies even when a report concerns only one repository. A report is incomplete until both copies and both indexes are verified.
+During the primary-repository phase, working notes, intermediate evidence and individual results remain in the primary repository. Do not mirror each intermediate report to the lab. At completion of the primary phase, compile one consolidated, evidence-linked final inventory and constitutional-alignment report covering every reviewed file, every change, every unchanged item, every historical/superseded item, every signed-original protection and every unresolved blocker. Only that approved closeout report and its required index entry are synchronized byte-for-byte to `productionhome2022-hash/x-mood-5000-simulation-lab/main`, which remains documentation-only under Article 76. The lab is not a second engineering workspace. The current Super Owner instruction and complete Constitution control this process.
 
 ## Contents
 

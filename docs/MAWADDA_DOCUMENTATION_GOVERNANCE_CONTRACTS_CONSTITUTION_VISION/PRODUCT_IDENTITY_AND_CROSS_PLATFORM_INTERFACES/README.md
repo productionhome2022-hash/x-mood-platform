@@ -1,4 +1,4 @@
-> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This index describes legacy design materials; Article 81 and the original assets are the only current identity/design authority. It is not an independent current authority. The sole governing source is [the complete X-MOOD PLATFORM constitution](../../../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+> **HISTORICAL PRODUCT-IDENTITY INDEX — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This index describes earlier product identity and cross-platform design materials. Article 81 supersedes conflicting identity, logo, app-icon and asset instructions only within the changed scope. Previously approved UX, accessibility, installation and cross-platform requirements remain supplemental where Article 81 is silent, have not been withdrawn or superseded, and do not conflict. Legacy labels such as `Admin Media` are not current formal roles. Current identity is `X-MOOD PLATFORM` and the original complete logo.
 
 ---
 
