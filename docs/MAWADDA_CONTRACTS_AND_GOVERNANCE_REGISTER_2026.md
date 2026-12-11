@@ -15,15 +15,16 @@ Every platform-facing contract, agreement, template, notice and annex must ident
 |---|---|---|
 | `docs/OWNER_CONTROL_MASTER_AGREEMENT.md` | Internal owner-control/governance record; execution status not established | Not a contract binding OpenAI, Google or their personnel; preserve any executed copy and signature trail separately. Repository text alone does not prove execution. |
 | `docs/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT.md` | HISTORICAL / CORRUPTED REPOSITORY COPY; execution status unknown | Preserve unchanged. The text is materially incomplete/corrupted; do not use for signing or infer execution. Verify any separate executed original in the Contract Center. |
-| `docs/MAWDDA_ADVERTISING_CONTRACT_TEMPLATES_2026.md` | Legacy template record | Not a current signing authority; use only after owner/legal review and completion of all verified fields. |
+| `docs/MAWDDA_ADVERTISING_CONTRACT_TEMPLATES_2026.md` | Historical template record | Not a current signing authority; preserve as evidence and do not infer execution. |
 | `docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md` | Current subordinate lifecycle guide | Apply Article 59 and the full constitution. |
 | `docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md` | Company identity reference | Keep the company identity separate from the product identity; verify every corporate asset/contact against its approved source. |
+| `docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md` | DRAFT — NOT FOR SIGNATURE | New placeholder-only draft; no commission, payment, jurisdiction, legal identity or authority is invented. Complete only from verified records and Super Owner approval. |
 
 This register does not establish that any agreement is signed, unsigned, enforceable, delivered, or stored outside the repository. The executed copy and its signature/evidence record in the Contract Center are authoritative for execution status.
 
 ## 3. Contract access and lifecycle
 - Super Owner has full contract-center access and exclusive authority to edit or delete contract content.
-- Exactly four Super Owner-approved legal supervisors may view full contract content, download the completed contract, and send it to the relevant member. They may not edit or delete.
+- Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts, and send them to the relevant member; they may not edit, delete or countersign for the Company. These are assignments, not a fourth formal platform role. The delegated backend callable, formal-role mapping, secure download path and verified delivery route are not yet operationally proven; do not represent these permissions as active until emulator evidence passes.
 - Other users see blank templates only, according to server-enforced permissions.
 - After signature, copies are sent to the approved company and platform email destinations and archived.
 - Any post-signature change is made by Super Owner only and must preserve the executed original and the applicable amendment/signature trail.
