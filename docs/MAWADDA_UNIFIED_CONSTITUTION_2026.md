@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This document is retained for traceability only. This draft is not the 10 December 2026 constitution and has no current constitutional authority. It is not a current governing policy or implementation instruction. The sole current source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 # X-MOOD PLATFORM — X-MOOD PLATFORM Unified Constitution 2026
 
 ** :** 2.0 — 21 2026

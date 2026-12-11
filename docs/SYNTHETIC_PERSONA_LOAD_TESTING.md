@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This is historical evidence/planning only and is not authorization to prepare, configure, start, restart or resume any 5,000-persona simulation. Article 70 controls. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 > ** — 2026-11-21:** . GOV-SIM-5000-001 5,000 / . Super Owner. : [ ](DEVELOPMENT_AND_SIMULATION_BOUNDARY.md) [ ](MAWADDA_APPROVED_DECISIONS_AND_TRACEABILITY.md).
 
 # X-MOOD PLATFORM synthetic persona load testing

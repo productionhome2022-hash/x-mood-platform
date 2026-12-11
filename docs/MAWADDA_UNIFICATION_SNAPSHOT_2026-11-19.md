@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This 2026-11 snapshot is preserved as historical evidence and cannot establish current policy or branch authorization. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 # — X-MOOD PLATFORM 2026
 
 ** :** 19 2026

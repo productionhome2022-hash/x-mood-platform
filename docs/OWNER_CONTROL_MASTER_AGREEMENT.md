@@ -1,3 +1,7 @@
+> **CURRENT LEGAL-IDENTITY CONTROL — 11 DECEMBER 2026:** This is an internal owner-control/governance record, not an agreement that binds OpenAI, Google or their personnel and not a substitute for provider terms. Preserve any executed copy and its signature trail. The product identity must be written exactly as `X-MOOD PLATFORM`; `Production Home Company` remains a separate company identity. The complete current constitution governs all platform work.
+
+---
+
 ## X-MOOD PLATFORM / OWNER-CONTROL MASTER AGREEMENT — OCA-001
 
 ** :** Super Owner .

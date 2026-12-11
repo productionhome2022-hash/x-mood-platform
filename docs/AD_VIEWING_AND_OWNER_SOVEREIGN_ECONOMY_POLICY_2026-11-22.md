@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** Current ad-viewing, featured-ad and reward requirements are defined by the complete constitution. Historical thresholds and old campaign rules are not independently operative. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 
 ** :** Super Owner 2026-11-22 . .
 

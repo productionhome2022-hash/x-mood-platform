@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This master index is a historical inventory. Current authoritative navigation is the root README and docs/governance/README.md. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 > ** :** [ ](x_mood_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/README.md) `docs/` . . / BetaCoins NOM-001 .
 
 ---

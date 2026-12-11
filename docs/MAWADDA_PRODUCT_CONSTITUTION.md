@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This document is retained for traceability only. This 2026-11 draft is superseded in full; do not use it as a parallel constitution. It is not a current governing policy or implementation instruction. The sole current source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 > ** — 21 2026:** . [ X-MOOD PLATFORM — 2.0](MAWADDA_UNIFIED_CONSTITUTION_2026.md) [ ](MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md). Super Owner .
 
 ---

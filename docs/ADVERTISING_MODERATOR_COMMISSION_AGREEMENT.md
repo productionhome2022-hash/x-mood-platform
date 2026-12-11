@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** The execution status of any separate signed instance is not established by this file. Do not modify an executed copy; apply Article 59 and the signed amendment process. This repository copy does not establish execution status. The complete current governing reference is [the X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md); Article 59 and the current contract lifecycle guide control. Preserve any executed instance and do not silently amend it.
+
+---
+
 ## Production Home Company
 ### X-MOOD PLATFORM
 

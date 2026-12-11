@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This document is retained for traceability only. Its branch and repository scope statements are superseded by Articles 69 and 76. It is not a current governing policy or implementation instruction. The sole current source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 > **STATUS: SUPERSEDED — 2026-12-01.** This document's development-branch procedure and branch name are historical evidence only. It is no longer an operational instruction. The current Owner-approved model is one permitted branch, `main`, with authorized development and verification committed directly to `main`, as defined by [OWNER_MAIN_ONLY_EXECUTION_AUTHORIZATION_2026-12-01.md](governance/OWNER_MAIN_ONLY_EXECUTION_AUTHORIZATION_2026-12-01.md) and [DEPLOYMENT_APPROVAL_POLICY.md](governance/DEPLOYMENT_APPROVAL_POLICY.md). Preserve this document for decision history; do not create or use the historical branch. Production, billing, destructive operations, signing changes, and 5,000-persona simulation remain separately approval-gated.
 
 # : — X-MOOD PLATFORM 2026

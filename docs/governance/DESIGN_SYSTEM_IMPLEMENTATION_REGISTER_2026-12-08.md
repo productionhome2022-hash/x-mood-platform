@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** Its evidence remains historical. Current logo, symbol, cinematic scene, screen composition and navigation requirements are governed by Article 81; no older logo policy may override it. It is not an independent current authority. The sole governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 # X-MOOD PLATFORM — Design System Implementation Register
 
 **Date:** 10 December 2026  

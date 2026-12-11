@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This privacy notice is subordinate to Article 61 and the full constitution. The product name must be written exactly as X-MOOD PLATFORM; no historical brand label or unsupported processing claim may be presented as current. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 # إشعار الخصوصية — X-MOOD PLATFORM
 
 **الإصدار:** `2026-12-08.1`  

@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** Its 2026-11 branch, role and identity references are historical only. Current contract authority and access are defined by Article 59 and the current lifecycle guide. It is not an independent current authority. The sole governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 # — X-MOOD PLATFORM 2026
 
 **Super Owner:** Production Home Company  

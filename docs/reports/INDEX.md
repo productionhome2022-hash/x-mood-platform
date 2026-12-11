@@ -154,3 +154,8 @@ This is the mirrored register of all reports in `docs/reports/`. Every report pa
 
 - [2026-12-09 Final Constitution Unification and Verification Seal](./2026-12-09_final_constitution_unification_and_verification_seal.md) — Establishes the sole 9 December 2026 governing edition, 90-day email renewal/reward, localized biometric challenge policy, and byte-identical cross-repository constitution verification.
 - [2026-12-09 Mobile Distribution and PWA Repair](./2026-12-09_mobile_distribution_and_pwa_repair.md) — records native application identity preservation, Android official-site APK policy and release gates, iOS coming-soon/web fallback, generated Android/iOS/PWA icons, PWA PNG metadata, CI verification and unresolved official-domain/device/signing gates.
+
+
+## 2026-12-11 — Current constitutional documentation and legal alignment
+
+- [Constitutional Documentation and Legal Alignment Audit](../governance/CONSTITUTIONAL_DOCUMENTATION_AND_LEGAL_ALIGNMENT_2026-12-11.md) — first primary-repository alignment batch, contract safeguards, historical-document classification and remaining review queue. This is a documentation audit, not evidence of product runtime or production acceptance.

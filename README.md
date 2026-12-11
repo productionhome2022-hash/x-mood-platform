@@ -24,12 +24,22 @@
 - **حظر البناء والتطوير:** يُمنع منعاً باتاً أثناء البناء والتطوير طلب اختبارات الأجهزة الفعلية أو النشر أو تشغيل الإنتاج/Firebase Live أو أي اختبار يستلزمها. تقتصر المرحلة على التطوير والاختبارات المحلية وCI والمحاكيات المصرح بها غير المرتبطة بتلك الإجراءات؛ ولا يبدأ انتقال لاحق إلا بمبادرة وقرار مستقل من Super Owner بعد انتهاء التطوير.
 - **محاكاة 5,000 شخصية:** يُحظر طلبها أو اقتراحها أو تهيئتها أو تشغيلها أو استئنافها أثناء التطوير. لا يُفتح هذا المسار إلا بعد الرجوع إلى Super Owner والحصول على موافقته المستقلة الصريحة والمسبقة والمحددة.
 
+
+## Current documentation, brand and legal alignment — 11 December 2026
+
+- Current alignment register: [Constitutional Documentation and Legal Alignment Audit](docs/governance/CONSTITUTIONAL_DOCUMENTATION_AND_LEGAL_ALIGNMENT_2026-12-11.md).
+- Canonical names and roles: [Nomenclature and Role Catalog](docs/MAWADDA_CANONICAL_NOMENCLATURE_AND_ROLE_CATALOG_2026.md).
+- Contracts and governance: [Contracts Register](docs/MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md) and [Contract Access/Lifecycle Guide](docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md).
+- Product identity is exactly `X-MOOD PLATFORM`; `Production Home Company` remains a separate company identity. Use the original complete platform logo and the protected original cinematic assets under Article 81.
+- Legacy MAWADDA/MAWDDA filenames and historical report text are retained only as traceability identifiers; they are not current brand names or governing policies.
+- Executed agreements are not silently rewritten. Contract permissions and post-signature amendments follow Article 59; unverified platform contact addresses must not be published or used.
+
 ## المرجعية الحاكمة الحالية
 
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-11 13:15:57 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-11 14:10:41 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -72,7 +82,7 @@
 
 الدستور الكامل المرتبط أعلاه هو المرجع الأعلى الحاكم للرؤية والهوية والسياسات والقرارات والصلاحيات والتنفيذ. يجب الرجوع إلى نصه الكامل، ولا يحل هذا README أو أي ملخص محله.
 
-المرجع المتخصص للمسميات والصلاحيات الإدارية: [MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md](docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md).
+المرجع المتخصص للمسميات والصلاحيات الإدارية: [Canonical nomenclature and role catalog](docs/MAWADDA_CANONICAL_NOMENCLATURE_AND_ROLE_CATALOG_2026.md).
 
 الأدوار الرسمية: `Super Owner` و`Admin` و`Media Admin` والأعضاء وفق الاستحقاق. تُفرض الصلاحيات خادمياً، ويظل Super Owner صاحب القرار النهائي في السياسات والأسعار والمدد والقيم والصلاحيات والقبول.
 
@@ -1666,7 +1676,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 13:15:57 Asia/Damascus (+03:00) — توثيق نتائج الفحوص المرتبطة بعملية التصحيح وتثبيت بصمات النسخ المتزامنة.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 14:10:41 Asia/Damascus (+03:00) — ختم توثيقي لمراجعة مواءمة الوثائق والسياسات والعقود والهوية مع الدستور؛ لا يغيّر أي حكم موضوعي.
 - **Commit SHA لعملية تصحيح الدستور والحوكمة — المستودع الأساسي:** `c76721249ae4a9047f83ab5fcb65f6cf145fd22c`.
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
@@ -1686,11 +1696,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-11 13:15:57 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-11 14:10:41 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `1bd119779a1892796c0ad42434dde4655f8c5660`
+- **Constitution Git Blob SHA:** `54e890f7340b8b138d19e2dc5517595e7898b3d4`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)

@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This document is retained for traceability only. Its prior Arabic-brand, symbol-only icon, alternate-logo, and independently generated background proposals do not govern. Apply Article 81 and the original approved assets only. It is not a current governing policy or implementation instruction. The sole current source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+
+---
+
 # X-MOOD PLATFORM Brand & Product Experience Specification
 
 Status: Approved direction / implementation roadmap (2026-11-12)

@@ -2,6 +2,8 @@
 
 ---
 
+> **CURRENT SCOPE CLARIFICATION — 11 DECEMBER 2026:** Any branch name, repository scope, simulation or engineering permission recorded in this legacy inventory is historical evidence only. The only authorized branch is `main`. Under Article 76, the primary repository is the sole engineering repository and the lab is documentation-only. This inventory does not authorize lab code changes, workflow changes, engineering tests or any 5,000-persona simulation.
+
 # X-MOOD PLATFORM —
 
 ** :** `productionhome2022-hash/x-mood-platform`

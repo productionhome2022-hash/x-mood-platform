@@ -1,3 +1,7 @@
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** Current ad-serving and reward eligibility are defined by the complete constitution, including Articles 46–50 and 55–58. Older terms or limits do not override them. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+
+---
+
 # X-MOOD PLATFORM — Owner Advertising and Rewards Specification
 
 Status: approved product direction; implementation is staged. This is a product/security contract, not a claim that every screen or integration is already implemented.
