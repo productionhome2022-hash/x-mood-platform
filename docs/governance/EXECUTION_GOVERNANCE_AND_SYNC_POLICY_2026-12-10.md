@@ -1,7 +1,7 @@
 # سياسة مراجعة GitHub Actions الإلزامية — X-MOOD PLATFORM
 
 **التاريخ:** 2026-12-10 04:27:07 Asia/Damascus (+03:00)  
-**معرف الدستور الحاكم:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`  
+**معرف الدستور الحاكم:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
 **الحالة:** تعليمات تنفيذية مشتقة من الدستور؛ لا تنشئ مرجعية موازية.
 
 ## 1. النطاق والمرجعية

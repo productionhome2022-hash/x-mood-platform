@@ -4,7 +4,7 @@ from __future__ import annotations
 import json, os, re, subprocess, sys, time, urllib.request
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
-IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL"
+IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 OTHER = {
     "productionhome2022-hash/x-mood-platform": "productionhome2022-hash/x-mood-5000-simulation-lab",
@@ -141,12 +141,14 @@ article_68_bis_errors = article_68_bis_issues(text)
 if article_68_bis_errors:
     fail("; ".join(article_68_bis_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
-if articles != list(range(1, 76)):
-    fail(f"Expected exactly articles 1..75 in order; found {len(articles)} article headings")
+if articles != list(range(1, 82)):
+    fail(f"Expected exactly articles 1..81 in order; found {len(articles)} article headings")
+if re.search(r"^### المادة \d+ —", text, flags=re.M):
+    fail("Every numbered article 1..81 must use the same level-two heading")
 for article_number in range(76, 82):
-    if not re.search(rf"^### المادة {article_number} —", text, flags=re.M):
+    if not re.search(rf"^## المادة {article_number} —", text, flags=re.M):
         fail(f"Article {article_number} is missing")
-article76_start = re.search(r"^### المادة 76 —", text, flags=re.M).start()
+article76_start = re.search(r"^## المادة 76 —", text, flags=re.M).start()
 article76 = text[article76_start:]
 for required in (
     "productionhome2022-hash/x-mood-platform",
@@ -157,14 +159,21 @@ for required in (
 ):
     if required not in article76:
         fail(f"Article 76 is missing required repository-scope term: {required}")
-article79_match = re.search(r"^### المادة 79 —", text, flags=re.M)
+article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
 article79 = text[article79_match.start():]
 for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL"):
     if required not in article79:
         fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
-article80_match = re.search(r"^### المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط", text, flags=re.M)
+article79_end = re.search(r"^## المادة 80 —", text[article79_match.end():], flags=re.M)
+if not article79_end:
+    fail("Article 79 boundary is missing")
+article79_body = text[article79_match.start():article79_match.end() + article79_end.start()]
+section_order = re.findall(r"^\*\*(أولاً|ثانياً|ثالثاً|رابعاً|خامساً|سادساً|سابعاً|ثامناً|تاسعاً) —", article79_body, flags=re.M)
+if section_order != ["أولاً", "ثانياً", "ثالثاً", "رابعاً", "خامساً", "سادساً", "سابعاً", "ثامناً", "تاسعاً"]:
+    fail(f"Article 79 sections are missing, duplicated, or out of order: {section_order}")
+article80_match = re.search(r"^## المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط", text, flags=re.M)
 if not article80_match:
     fail("Article 80 is missing or has an unexpected heading")
 if "## مبدأ وحدة الجسم الدستوري وعدم الانتقاص" not in text:
@@ -173,7 +182,7 @@ article80 = text[article80_match.start():]
 for required in ("أول حرف", "آخر حرف", "المواد 1–81", "Super Owner", "التطابق"):
     if required not in article80:
         fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
-article81_match = re.search(r"^### المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
+article81_match = re.search(r"^## المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
 if not article81_match:
     fail("Article 81 is missing or has an unexpected heading")
 article81 = text[article81_match.start():]
@@ -311,7 +320,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..75); Articles 76..81, Article 68 bis and Article 80 header principle verified")
+print(f"Articles: {len(articles)} (1..81); Articles 1..81 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")

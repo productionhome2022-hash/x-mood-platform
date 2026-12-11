@@ -13,7 +13,7 @@
 
 **مبدأ وحدة الجسم الدستوري وعدم الانتقاص:** الدستور جسم واحد كامل ومترابط من أول حرف في الترويسة إلى آخر حرف في آخر مادة؛ لا يجوز حذف أي جزء أو إسقاطه أو تجاهله أو اختصاره أو تجزئته أو الانتقاص من قوته. جميع المواد والأحكام والقرارات والسياسات المعتمدة تُقرأ وتُطبق كوحدة واحدة.
 
-- المرجع الأعلى الوحيد هو دستور 10 ديسمبر 2026 الكامل، معرف الإصدار `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. يجب قراءته قبل أي تنفيذ أو مراجعة أو تعديل أو بناء أو اختبار أو توثيق.
+- المرجع الأعلى الوحيد هو دستور 10 ديسمبر 2026 الكامل، معرف الإصدار `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. يجب قراءته قبل أي تنفيذ أو مراجعة أو تعديل أو بناء أو اختبار أو توثيق.
 - [دليل الحوكمة وسجل المرجعيات التاريخية](docs/governance/README.md).
 - تعليمات التنفيذ الملزمة موجودة في [AGENTS.md](AGENTS.md) و[سياسة الحوكمة والمزامنة](docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md).
 - بعد كل مهمة أو دفع أو بناء أو اختبار أو تغيير: حدّث ختم الدستور بتوقيت دمشق الفعلي، وحدّث Git Blob SHA في هذا README، وانشر الدستور وREADME في المستودع الأساسي للأعمال الهندسية، وفي المختبر للتوثيق فقط على `main`، ثم افحص GitHub Actions وسجّل النتيجة الفعلية.
@@ -26,10 +26,10 @@
 
 ## المرجعية الحاكمة الحالية
 
-- معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
+- معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-11 12:35:57 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-11 13:08:26 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -153,7 +153,7 @@
 
 <!-- XMOOD_LIVING_CONSTITUTION_SYNC_START -->
 ## X-MOOD PLATFORM Living Constitution & Real-Time Status
-- **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–81, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`)
+- **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–81, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`)
 - **Last Synchronized Timestamp:** `2026-12-10 19:50:31 Asia/Damascus (+03:00)`
 
 - **Enforced Branch:** `main` only in both official repositories.
@@ -185,12 +185,12 @@
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
-**معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`.
+**معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
 
 ## مبدأ وحدة الجسم الدستوري وعدم الانتقاص
 
-دستور X-MOOD PLATFORM جسم دستوري واحد كامل ومتكامل ومترابط، يبدأ من أول حرف في ترويسته وينتهي بآخر حرف في آخر مادة فيه. جميع الترويسات والأبواب والمواد والأحكام التمهيدية والفقرات والبنود والعبارات والكلمات والحروف، بما فيها المواد 1–80 والمادة 81 (أي المواد 1–81) والمادة 68 مكرر وجميع القرارات والسياسات المعتمدة والمدمجة، أجزاء أصيلة ونافذة من المرجعية الدستورية ذاتها. يُحظر حذف أي جزء أو إسقاطه أو تجاهله أو اختصاره أو تجزئته أو الانتقاص من قوته أو التعامل معه باعتباره اختيارياً أو منفصلاً. يجب قراءة الدستور وتطبيقه وصيانته كوحدة واحدة، وتظل أدوات التحقق والوثائق والنسخ المشتقة خاضعة لنصه الكامل لا العكس. ويحافظ كل تحديث على كامل النص، ويحقق التطابق الحرفي والبايتي بين ملف الدستور وREADME في المستودعين وفق المادتين 79 و80.
+دستور X-MOOD PLATFORM جسم دستوري واحد كامل ومتكامل ومترابط، يبدأ من أول حرف في ترويسته وينتهي بآخر حرف في آخر مادة فيه. جميع الترويسات والأبواب والمواد والأحكام التمهيدية والفقرات والبنود والعبارات والكلمات والحروف، بما فيها المواد 1–81 والمادة 68 مكرر وجميع القرارات والسياسات المعتمدة والمدمجة، أجزاء أصيلة ونافذة من المرجعية الدستورية ذاتها. يُحظر حذف أي جزء أو إسقاطه أو تجاهله أو اختصاره أو تجزئته أو الانتقاص من قوته أو التعامل معه باعتباره اختيارياً أو منفصلاً. يجب قراءة الدستور وتطبيقه وصيانته كوحدة واحدة، وتظل أدوات التحقق والوثائق والنسخ المشتقة خاضعة لنصه الكامل لا العكس. ويحافظ كل تحديث على كامل النص، ويحقق التطابق الحرفي والبايتي بين ملف الدستور وREADME في المستودعين وفق المادتين 79 و80.
 
 # الترويسة الدستورية الجامعة — خلاصة الأحكام الحاكمة والتنفيذ والمزامنة
 
@@ -1379,7 +1379,9 @@ Super Owner يملك الوصول الكامل.
 
 كل عمل لاحق يُنفذ وفق أحكام هذا الدستور وباعتماد Super Owner.
 
-### المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر
+# الباب الثالث عشر: الأحكام الدستورية المكملة والحوكمة الموحدة والتكامل
+
+## المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر
 
 اعتباراً من اعتماد هذا الحكم، يكون المستودع الأساسي `productionhome2022-hash/x-mood-platform` وحده المستودع المصرح به لتنفيذ جميع أعمال البناء والتطوير البرمجي والهندسي، وإنشاء الأكواد وتعديلها، وإصلاح الأخطاء، ومعالجة الثغرات الأمنية، وإغلاق الفجوات والنواقص، وتطوير الميزات والتكاملات، وإجراء الاختبارات الهندسية والتحقق الفني المرتبط بهذه الأعمال. تنفذ هذه الأعمال على فرع `main` حصراً، وضمن جميع القيود الدستورية الأخرى.
 
@@ -1397,7 +1399,7 @@ Super Owner يملك الوصول الكامل.
 
 لا يرفع تجميد مستودع المختبر ولا يعدل نطاق هذه المادة إلا أمر مستقل صريح ومحدد من Super Owner.
 
-### المادة 77 — مادة دستورية أصيلة وملزمة وجزء لا يتجزأ من الدستور الأعلى: حوكمة الاختبارات وفصل بيئات الإنتاج عن بيئات التطوير والمحاكاة
+## المادة 77 — مادة دستورية أصيلة وملزمة وجزء لا يتجزأ من الدستور الأعلى: حوكمة الاختبارات وفصل بيئات الإنتاج عن بيئات التطوير والمحاكاة
 
 **أولاً — حظر الاختبار على الخدمات والموارد الإنتاجية الحقيقية**
 
@@ -1443,7 +1445,7 @@ Super Owner يملك الوصول الكامل.
 
 تُعد هذه المادة حكماً دستورياً نافذاً وحاكماً في موضوع تصنيف الاختبارات والموارد على أي نص أو ترويسة أو سياسة أو دليل سابق عام قد يُفهم منه السماح بالاختبار على خدمات الإنتاج أو تعطيل الاختبارات غير الإنتاجية. ولا تعدل هذه المادة سياسات سلامة المحفظة أو متطلبات الإثبات الخادمي أو صلاحيات Super Owner أو حظر الأجهزة الفعلية والنشر والإنتاج والفوترة والبيانات الحقيقية، ولا تمنح أي إذن ضمني بأي منها.
 
-### المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات
+## المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات
 
 **أولاً — شمول المرجعية الدستورية وحاكميتها**
 
@@ -1473,7 +1475,7 @@ Super Owner يملك الوصول الكامل.
 
 تسري هذه المادة على جميع مواد الدستور الحالية واللاحقة، وعلى كل تحديث أو إضافة أو استبدال دستوري معتمد، وتُعد جزءاً أصيلاً ونافذاً في الجسم الدستوري الأعلى. وتُقرأ وتُطبق مع بقية مواده كوحدة دستورية متكاملة، دون أن تلغي أو تنتقص من أي صلاحية سيادية أو قيد أو حظر أو إجراء اعتماد منصوص عليه في مادة أخرى.
 
-### المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة
+## المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة
 
 **أولاً — نطاق الالتزام ووقت تفعيله**
 
@@ -1508,6 +1510,10 @@ Super Owner يملك الوصول الكامل.
 
 تُحدّث بالتزامن الوثائق المشتقة المتأثرة، بما فيها `AGENTS.md` وسياسات الحوكمة والتنفيذ والمزامنة وأدلة الحوكمة، منعاً لاستمرار تعليمات قديمة أو متعارضة. ويظل تحديث هذه الوثائق في المختبر عملاً توثيقياً مسموحاً وواجباً وفق المادة 76، ولا يجيز تعديل الأكواد أو Workflows أو إعدادات التشغيل أو إجراء اختبارات هندسية فيه.
 
+**ثامناً — الإلزام وعدم الاستثناء**
+
+هذه المادة حكم دستوري أصيل وملزم ويعمل مع أحكام المواد 3 و5 و6 و7 و72 و74 و76 و78. ولا يجوز تعطيلها أو تأجيلها أو استبدالها بإجراء يدوي غير موثق أو الاكتفاء بتحديث مستودع واحد أو README واحد. ولا تُعد أي مزامنة مكتملة إلا بعد التحقق الفعلي من المواضع الأربعة وإثبات تطابقها.
+
 **تاسعاً — آلية التحقق البرمجي الآلي الملزمة**
 
 تُنفذ بوابة الحوكمة التحقق بطريقة حتمية قائمة على Git objects عبر GitHub REST API، لا عبر نسخ raw أو CDN قابلة للتأخر أو التخزين المؤقت. ويجب عليها أن:
@@ -1522,12 +1528,8 @@ Super Owner يملك الوصول الكامل.
 
 هذه الآلية تحقق التطابق الفعلي ولا تعتمد على توقيت انتشار raw-content، وتُبقي فشل المقارنة الحقيقية فشلاً صريحاً حتى تتم المزامنة الصحيحة. وتكون بصمة Git Blob المثبتة في كل README هي البصمة المحسوبة للنسخة النهائية نفسها من ملف الدستور، ولا يجوز تحديث README ببصمة تقديرية أو مأخوذة من نسخة سابقة.
 
-**ثامناً — الإلزام وعدم الاستثناء**
 
-هذه المادة حكم دستوري أصيل وملزم ويعمل مع أحكام المواد 3 و5 و6 و7 و72 و74 و76 و78. ولا يجوز تعطيلها أو تأجيلها أو استبدالها بإجراء يدوي غير موثق أو الاكتفاء بتحديث مستودع واحد أو README واحد. ولا تُعد أي مزامنة مكتملة إلا بعد التحقق الفعلي من المواضع الأربعة وإثبات تطابقها.
-
-
-### المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط
+## المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط
 
 **أولاً — وحدة الدستور وكماله:** دستور X-MOOD PLATFORM جسم دستوري واحد كامل ومتكامل ومترابط، يبدأ من أول حرف في ترويسته وينتهي بآخر حرف في آخر مادة فيه. وتشمل وحدته جميع الترويسات والأبواب والمواد والأحكام التمهيدية والفقرات والبنود والعبارات والكلمات والحروف، والمواد 1–81، والمادة 68 مكرر، وجميع القرارات والسياسات المعتمدة والمدمجة في مواضعها. ولا ينشأ لأي جزء منها وصف أو وضع يفصله عن الجسم الدستوري الواحد.
 
@@ -1545,7 +1547,7 @@ Super Owner يملك الوصول الكامل.
 
 **ثامناً — الإلزام والنفاذ:** هذه المادة جزء أصيل ونافذ من الجسم الدستوري ذاته، وتُقرأ وتُطبق مع جميع مواده وأحكامه وترويساته وقراراته وسياساته المعتمدة. وتسري على جميع أعمال المنصة ومستودعاتها ووثائقها وأدواتها ومطوريها ومساعديها ومنفذيها، دون استثناء أو انتقاص.
 
-### المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي
+## المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي
 
 **أولاً — وحدة الاسم والشعار والرمز (One Brand — One Logo — One Symbol)**
 
@@ -1662,9 +1664,9 @@ Super Owner يملك الوصول الكامل.
 
 - **صاحب الاعتماد النهائي:** المالك — Super Owner.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
-- **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
+- **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 12:35:57 Asia/Damascus (+03:00) — تثبيت الصياغة النهائية للمادة 81 وتوافق متطلبات مدقق الحوكمة والمزامنة البايتية بين المستودعين، بناءً على اعتماد Super Owner.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-11 13:08:26 Asia/Damascus (+03:00) — تصحيح بنية المواد 1–81، ومعرّف الإصدار، وترتيب بنود المادة 79، ومزامنة الوثائق ومدقق الحوكمة.
 - **آخر تحقق تنفيذي وCI — commit المصدر** `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`: PASS — Flutter CI [48525943239](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943239)، Dependency Security Audit [48525943422](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943422)، Domain Regression [48525944052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525944052)، Economy Regression [48525943265](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943265)، Media Scanner [48525943123](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943123)، CodeQL JS/TS وActions [48525942986](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525942986)، وConstitution Governance Gate [48525943258](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943258) بعد إعادة المحاولة الثالثة إثر تأخر انتشار النسخة المتزامنة في GitHub raw. PASS — Full Safe Functions Emulator Regression [48525943061](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48525943061): **35/35 اختباراً آمناً، 0 إخفاق**. التشغيلات الثمانية على SHA المصدر نفسه ناجحة بعد اكتمال إعادة فحص الحوكمة. في المختبر، commit التوثيق `cd3f6e12ee2e6de9ec81ee9699fcc62f651b067a` اجتاز 5/5 تشغيلات تلقائية: الحوكمة [48526029094](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029094)، التبعيات [48526029260](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029260)، البريد [48526029273](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029273)، Flutter [48526029230](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029230)، والوسائط/المحاكيات [48526029109](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48526029109). التشغيلات في المختبر آثار تلقائية لتحديث الوثائق ولا تمثل استئنافاً للتطوير.
 - **تدقيق CI على الرأس `1c2471775a4a1627e09233d897a839da1a5deaa2` (10 ديسمبر 2026، 13:12 دمشق):** PASS — Media Scanner `48520769061`، Domain Regression `48520769072`، Dependency Security Audit `48520769009`، Flutter CI `48520768940`، Economy Regression `48520768889`. FAIL — Constitution Governance Gate `48520768844` بسبب غياب بصمة الدستور الحالية في README؛ سُجل السبب في تقرير التدقيق، ثم أُدرجت البصمة `714bf16cc1794874c4a2db6cf57b196c31601e78`.
 
@@ -1680,12 +1682,12 @@ Super Owner يملك الوصول الكامل.
 ## بصمة الدستور الحي المعتمدة
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
-- **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-11 12:35:57 Asia/Damascus (+03:00)`
+- **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
+- **Last governance seal:** `2026-12-11 13:08:26 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `2b0a5b4f5265ac534d83cb3b04b47584e94cdaf2`
+- **Constitution Git Blob SHA:** `1b836127ada072cd10a1a9e1d6aa27678e15bc41`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
@@ -1702,12 +1704,12 @@ The primary `main` branch runs CodeQL analysis for JavaScript/TypeScript and Git
 
 ## Governance gate hardening — 2026-12-10 15:20:34 Asia/Damascus (+03:00)
 
-The verifier rejects every push whose commit omits either the complete constitution or the root README; report-only and other documentation-only pushes receive no exemption. Missing push metadata and initial-push path discovery fail closed. It verifies both the Arabic documentation seal and the English Last governance seal against the exact latest constitutional seal, and verifies numbered Articles 76–80 and the constitutional-unity principle. The read-only CI self-test covers paired-file rejection and acceptance, report-only rejection, missing seals, and stale or mismatched Arabic/English seal values. The cross-repository Git Blob comparison remains mandatory and fail-closed.
+The verifier rejects every push whose commit omits either the complete constitution or the root README; report-only and other documentation-only pushes receive no exemption. Missing push metadata and initial-push path discovery fail closed. It verifies both the Arabic documentation seal and the English Last governance seal against the exact latest constitutional seal, and verifies numbered Articles 76–81 and the constitutional-unity principle. The read-only CI self-test covers paired-file rejection and acceptance, report-only rejection, missing seals, and stale or mismatched Arabic/English seal values. The cross-repository Git Blob comparison remains mandatory and fail-closed.
 
 
 ## Constitutional Article 78 restoration — 2026-12-10 15:23:12 Asia/Damascus (+03:00)
 
-The complete previously approved text of Article 78, “Constitutional comprehensiveness and integration of policies and amendments,” was restored from its preserved approved Git history and inserted between Articles 77 and 79. This repairs a missing constitutional section; it does not create a new policy or alter the recovered approved wording. The governance verifier now checks the presence of numbered Articles 76–80 and the constitutional-unity principle, requires the constitution and README in every pushed commit without a report-only exception, and validates both Arabic and English README seals against the constitutional seal.
+The complete previously approved text of Article 78, “Constitutional comprehensiveness and integration of policies and amendments,” was restored from its preserved approved Git history and inserted between Articles 77 and 79. This repairs a missing constitutional section; it does not create a new policy or alter the recovered approved wording. The governance verifier now checks the presence of numbered Articles 76–81 and the constitutional-unity principle, requires the constitution and README in every pushed commit without a report-only exception, and validates both Arabic and English README seals against the constitutional seal.
 
 
 ## Full safe Functions emulator regression — every main push

@@ -1,4 +1,4 @@
-> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 75-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-75ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
+> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 81-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
 
 ---
 
