@@ -43,7 +43,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-11 18:44:06 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-11 19:16:49 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -1700,7 +1700,7 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-11 18:44:06 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-11 19:16:49 Asia/Damascus (+03:00)`
 
 
 
