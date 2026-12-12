@@ -101,7 +101,7 @@ test("maximum reservation covers the largest initiator share for every allowed g
         audioCoinsPerMinute: mode === "audio" ? rate : policy.audioCoinsPerMinute,
         videoCoinsPerMinute: mode === "video" ? rate : policy.videoCoinsPerMinute,
       };
-      for (const durationMs of [60_000, mode === "audio" ? 5 * 60_000 : 3 * 60_000]) {
+      for (const durationMs of [mode === "audio" ? 5 * 60_000 : 3 * 60_000]) {
         const result = calculateGroupCallMaximumReservation(modePolicy, mode, durationMs);
         const maxTotal = rate * Math.ceil(durationMs / 60_000);
         let largestPossibleShare = 0;
@@ -122,6 +122,19 @@ test("maximum reservation covers the largest initiator share for every allowed g
       }
     }
   }
+});
+
+test("group reservation and final settlement reject any duration other than the fixed audio/video limit", () => {
+  assert.throws(() => calculateGroupCallMaximumReservation(policy, "audio", 3 * 60_000),
+    /INVALID_GROUP_CALL_MAX_DURATION/);
+  assert.throws(() => calculateGroupCallMaximumReservation(policy, "video", 5 * 60_000),
+    /INVALID_GROUP_CALL_MAX_DURATION/);
+  assert.throws(() => calculateGroupCallFinalSettlement(
+    policy, "audio", ["owner", "member"], "owner", 60_000, 3 * 60_000,
+  ), /INVALID_GROUP_CALL_ELAPSED_DURATION/);
+  assert.throws(() => calculateGroupCallFinalSettlement(
+    policy, "video", ["owner", "member"], "owner", 60_000, 5 * 60_000,
+  ), /INVALID_GROUP_CALL_ELAPSED_DURATION/);
 });
 
 test("invalid participant sets and invalid duration fail closed", () => {

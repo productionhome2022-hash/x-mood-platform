@@ -11,6 +11,17 @@ export type GroupCallPricingPolicy = {
 
 export type GroupCallCoinShare = { uid: string; amount: number };
 
+import {
+  GROUP_AUDIO_CALL_DURATION_MS,
+  GROUP_VIDEO_CALL_DURATION_MS,
+} from "./call-usage-policy";
+
+function fixedGroupCallDurationMs(mode: GroupCallMode): number {
+  if (mode === "audio") return GROUP_AUDIO_CALL_DURATION_MS;
+  if (mode === "video") return GROUP_VIDEO_CALL_DURATION_MS;
+  throw new Error("INVALID_GROUP_CALL_MODE");
+}
+
 export function validateGroupCallPricingPolicy(value: unknown): GroupCallPricingPolicy {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("INVALID_GROUP_CALL_PRICING_POLICY");
@@ -101,7 +112,7 @@ export function calculateGroupCallMaximumReservation(
   mode: GroupCallMode,
   maxDurationMs: number,
 ): { policyId: string; policyVersion: number; maxBillableMinutes: number; maxTotalAmount: number; perParticipantReserve: number } {
-  if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1 || maxDurationMs > 24 * 60 * 60 * 1000) {
+  if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs !== fixedGroupCallDurationMs(mode)) {
     throw new Error("INVALID_GROUP_CALL_MAX_DURATION");
   }
   const policy = validateGroupCallPricingPolicy(policyInput);
@@ -141,7 +152,7 @@ export function calculateGroupCallFinalSettlement(
   maxDurationMs: number,
 ): { policyId: string; policyVersion: number; billableMinutes: number; totalAmount: number; shares: GroupCallCoinShare[] } {
   if (!Number.isSafeInteger(elapsedMs) || elapsedMs < 0 ||
-      !Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1) {
+      !Number.isSafeInteger(maxDurationMs) || maxDurationMs !== fixedGroupCallDurationMs(mode)) {
     throw new Error("INVALID_GROUP_CALL_ELAPSED_DURATION");
   }
   const maxBillableMinutes = Math.ceil(maxDurationMs / 60000);
