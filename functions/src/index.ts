@@ -13,6 +13,7 @@ import { validateMemberProfile } from "./member-profile";
 import { isAllowedLegalPortalAppId } from "./legal-portal-access";
 import { FieldPath, FieldValue, Timestamp, getFirestore, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, CALL_MEDIA_PROVIDER_ID } from "./call-media-provider";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineString, defineSecret } from "firebase-functions/params";
 import { validateMediaLegalHoldInput } from "./media-legal-hold";
@@ -12069,6 +12070,9 @@ export const startCall = onCall(async (request) => {
       groupCallPricingSnapshot: immutableGroupCallPricingSnapshot,
       testPricingSnapshot,
       usagePolicySnapshot: usagePolicy,
+      ...(process.env.FIRESTORE_EMULATOR_HOST && process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED === "true"
+        ? { mediaPlaneDeploymentId: CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, mediaPlaneProvider: CALL_MEDIA_PROVIDER_ID, mediaPlaneEnvironment: "emulator" }
+        : {}),
       usagePolicyVersion: usagePolicyRecord.version,
       status: "ringing", signalCounts: {}, signalsCleanedAt: false,
       createdAt: FieldValue.serverTimestamp(),

@@ -177,6 +177,9 @@ test("featured-ad viewing, reward-policy, campaign-version, financial-ledger and
     "timedAdCampaignVersions/campaign-12345678/versions/1",
     "featuredAdFinancials/campaign-12345678",
     "featuredAdFinancials/campaign-12345678/events/event-12345678",
+    "callSessions/call_20261212_00000001/providerMediaEvents/event_20261212_00000001",
+    "callSessions/call_20261212_00000001/providerMediaIntervals/connection_20261212_00000001",
+    "callMediaProviderAudit/audit_20261212_00000001",
     "featuredAdFinancialVersions/campaign-12345678/versions/1",
     "adminAuditLogs/featured_ad_finance_event-12345678",
   ];

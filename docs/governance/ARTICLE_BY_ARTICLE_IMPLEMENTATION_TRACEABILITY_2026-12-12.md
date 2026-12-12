@@ -134,3 +134,12 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - Article 81 and Articles 16–22 remain PARTIAL; all-route visual proof and cross-device acceptance NOT RUN/BLOCKED as applicable.
 - A–E next steps: A, continue shared shell/brand-lockup coverage audit before any broad navigation refactor; B, continue server-side wallet/email/attendance/biometric review while preserving protected phrase dependency; C, continue fail-closed contract and featured-ad evidence analysis; D, verify PWA/browser contracts and Android packaging without signing-key changes; E, continue document/legal classification and article-by-article evidence mapping.
 - No code, workflow, lockfile, Firebase, production, signing, or lab configuration changes were made in this cycle. This record updates evidence only; it does not mark the platform or any article complete.
+
+
+## Current execution-cycle evidence — 2026-12-12
+
+- **Call media provider callback:** the signed `receiveCallMediaProviderEvent` endpoint remains server-only. Call sessions now bind the emulator provider identity and deployment ID only when both `FIRESTORE_EMULATOR_HOST` and `GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED=true` are present. Production sessions receive no emulator binding and the callback fails closed without an exact provider/deployment match.
+- **Trusted event lifecycle:** the callback now persists provider event receipts and connection intervals transactionally, rejects conflicting event-ID replay, and permits a departed participant's signed disconnect only when it is bounded by the server-recorded leave time. Client signaling cannot write these records.
+- **Verification boundary:** unit tests cover raw-body HMAC, freshness, schema, deployment binding and replay. A dedicated Firestore Emulator integration test covers event persistence, disconnect after participant departure, idempotent replay and conflict rejection. This does not deploy an SFU/TURN media plane or enable production calls/billing.
+- **Repository scope:** primary `main` only. The lab was not accessed or changed. The current governance gate remains blocked by cross-repository README/constitution parity; no bypass or workflow weakening is authorized.
+- **Active-work duration:** a continuous 20-minute execution window is NOT VERIFIED; no elapsed-time evidence is recorded.

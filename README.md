@@ -8,13 +8,15 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 22:11:00 Asia/Damascus (+03:00).
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 22:41:36 Asia/Damascus (+03:00).
 - ختم التوثيق الدستوري المعتمد: `2026-12-12 22:11:00 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-12 22:11:00 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `4a4e32530923e5ecbd0c0f18aa376df73cb0f073`
+- Constitution Git Blob SHA: `45697af8bc14a0bfbc3cf53ddf9da03e3c26dff4`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
+
+- **Call media provider emulator contract:** Server-side signed provider events, exact provider/deployment binding, replay protection, and connection intervals are exercised only in the Firestore Emulator. No production SFU/TURN deployment or production secret is configured.
 
 **مبدأ وحدة الجسم الدستوري وعدم الانتقاص:** الدستور جسم واحد كامل ومترابط من أول حرف في الترويسة إلى آخر حرف في آخر مادة؛ لا يجوز حذف أي جزء أو إسقاطه أو تجاهله أو اختصاره أو تجزئته أو الانتقاص من قوته. جميع المواد والأحكام والقرارات والسياسات المعتمدة تُقرأ وتُطبق كوحدة واحدة.
 
@@ -200,7 +202,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 22:11:00 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 22:41:36 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.

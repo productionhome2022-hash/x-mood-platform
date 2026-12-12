@@ -4,9 +4,11 @@ import { logger } from "firebase-functions";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret, defineString } from "firebase-functions/params";
 
+export const CALL_MEDIA_PROVIDER_ID = "x_mood_platform_sfu_v1";
+export const CALL_MEDIA_EMULATOR_DEPLOYMENT_ID = "x_mood_sfu_emulator_2026";
 const callMediaProviderSecret = defineSecret("x_mood_CALL_MEDIA_EVENT_SECRET");
 const callMediaProviderName = defineString("x_mood_CALL_MEDIA_PROVIDER", {
-  default: "x_mood_platform_sfu_v1",
+  default: CALL_MEDIA_PROVIDER_ID,
 });
 const MAX_EVENT_BYTES = 16 * 1024;
 const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
@@ -180,6 +182,105 @@ const db = () => getFirestore();
  * Signed, replay-protected SFU callback. This is the only source allowed to
  * write provider-verified call-media intervals; client signaling never does.
  */
+
+export async function applyCallMediaProviderEvent(args: {
+  event: CallMediaProviderEvent;
+  payloadHash: string;
+}): Promise<{ accepted: true; duplicate: boolean }> {
+  const { event, payloadHash } = args;
+  if (!/^[a-f0-9]{64}$/.test(payloadHash)) throw new Error("CALL_MEDIA_EVENT_INVALID");
+  const callRef = db().collection("callSessions").doc(event.callId);
+  const eventRef = callRef.collection("providerMediaEvents").doc(callMediaProviderEventDocumentId(event));
+  const intervalRef = callRef.collection("providerMediaIntervals").doc(callMediaProviderIntervalDocumentId(event));
+  return db().runTransaction(async (transaction) => {
+    const [callSnapshot, priorEvent, intervalSnapshot] = await Promise.all([
+      transaction.get(callRef), transaction.get(eventRef), transaction.get(intervalRef),
+    ]);
+    if (priorEvent.exists) {
+      const prior = priorEvent.data() ?? {};
+      if (classifyCallMediaProviderReplay(prior.payloadHash, payloadHash) === "conflict") {
+        throw new Error("CALL_MEDIA_EVENT_ID_CONFLICT");
+      }
+      return { accepted: true as const, duplicate: true };
+    }
+    if (!callSnapshot.exists) throw new Error("CALL_NOT_FOUND");
+    const call = callSnapshot.data() ?? {};
+    const participants = Array.isArray(call.participantUids) ? call.participantUids : [];
+    const accepted = Array.isArray(call.acceptedUids) ? call.acceptedUids : [];
+    const left = Array.isArray(call.leftUids) ? call.leftUids : [];
+    const rejected = Array.isArray(call.rejectedUids) ? call.rejectedUids : [];
+    const current = intervalSnapshot.exists ? intervalSnapshot.data() as CallMediaInterval : null;
+    const acceptedOrCaller = event.participantUid === call.callerUid || accepted.includes(event.participantUid);
+    const departedDisconnect = event.eventType === "participant_disconnected" && left.includes(event.participantUid);
+    const memberBound = participants.includes(event.participantUid) &&
+      (acceptedOrCaller || departedDisconnect) && !rejected.includes(event.participantUid);
+    const activeParticipant = call.status === "accepted" && !left.includes(event.participantUid);
+    const participantLeftAtMs = left.includes(event.participantUid)
+      ? (call.participantLeftAtMs && typeof call.participantLeftAtMs === "object" &&
+        !Array.isArray(call.participantLeftAtMs)
+        ? call.participantLeftAtMs[event.participantUid] ?? null : null)
+      : undefined;
+    const disconnectAfterEnd = resolveCallMediaDisconnectEvent(
+      call.status, event, current,
+      call.endedAt instanceof Date ? call.endedAt.getTime() :
+        call.endedAt && typeof call.endedAt.toMillis === "function" ? call.endedAt.toMillis() : null,
+      participantLeftAtMs,
+    );
+    const providerIdentityBound = call.mediaPlaneProvider === event.provider &&
+      call.mediaPlaneEnvironment === "emulator";
+    if (!memberBound || (!activeParticipant && !disconnectAfterEnd) ||
+        (event.eventType === "participant_connected" && !activeParticipant) ||
+        !providerIdentityBound ||
+        !isCallMediaDeploymentBound(call.mediaPlaneDeploymentId, event.deploymentId)) {
+      throw new Error("CALL_PARTICIPANT_NOT_ACTIVE_OR_MEDIA_DEPLOYMENT_MISMATCH");
+    }
+    const acceptedEvent = disconnectAfterEnd ?? event;
+    const next = transitionCallMediaInterval(current, acceptedEvent);
+    transaction.create(eventRef, {
+      ...event, payloadHash, receivedAt: FieldValue.serverTimestamp(),
+    });
+    if (event.eventType === "participant_connected") {
+      transaction.create(intervalRef, {
+        ...next, provider: event.provider, deploymentId: event.deploymentId,
+        createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(callRef, {
+        providerMediaConnectedUids: FieldValue.arrayUnion(event.participantUid),
+        providerMediaConnectedAtMs: {
+          ...(call.providerMediaConnectedAtMs && typeof call.providerMediaConnectedAtMs === "object"
+            ? call.providerMediaConnectedAtMs : {}),
+          [event.participantUid]: acceptedEvent.occurredAtMs,
+        },
+        lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
+        lastActivityAt: FieldValue.serverTimestamp(),
+      });
+    } else {
+      transaction.update(intervalRef, {
+        status: "disconnected", endedAtMs: next.endedAtMs,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(callRef, {
+        providerMediaConnectedUids: FieldValue.arrayRemove(event.participantUid),
+        providerMediaDisconnectedAtMs: {
+          ...(call.providerMediaDisconnectedAtMs && typeof call.providerMediaDisconnectedAtMs === "object"
+            ? call.providerMediaDisconnectedAtMs : {}),
+          [event.participantUid]: acceptedEvent.occurredAtMs,
+        },
+        lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
+        lastActivityAt: FieldValue.serverTimestamp(),
+      });
+    }
+    transaction.create(db().collection("callMediaProviderAudit").doc(), {
+      callId: event.callId, participantUid: event.participantUid,
+      provider: event.provider, deploymentId: event.deploymentId,
+      eventId: event.eventId, eventType: event.eventType,
+      connectionId: event.connectionId, payloadHash,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return { accepted: true as const, duplicate: false };
+  });
+}
+
 export const receiveCallMediaProviderEvent = onRequest(
   { secrets: [callMediaProviderSecret], timeoutSeconds: 30, memory: "256MiB" },
   async (request, response) => {
@@ -229,95 +330,7 @@ export const receiveCallMediaProviderEvent = onRequest(
     const payloadHash = createHash("sha256").update(rawBody).digest("hex");
 
     try {
-      const result = await db().runTransaction(async (transaction) => {
-        const [callSnapshot, priorEvent, intervalSnapshot] = await Promise.all([
-          transaction.get(callRef), transaction.get(eventRef), transaction.get(intervalRef),
-        ]);
-        if (priorEvent.exists) {
-          const prior = priorEvent.data() ?? {};
-          if (classifyCallMediaProviderReplay(prior.payloadHash, payloadHash) === "conflict") {
-            throw new Error("CALL_MEDIA_EVENT_ID_CONFLICT");
-          }
-          return { accepted: true, duplicate: true };
-        }
-        if (!callSnapshot.exists) throw new Error("CALL_NOT_FOUND");
-        const call = callSnapshot.data() ?? {};
-        const participants = Array.isArray(call.participantUids) ? call.participantUids : [];
-        const accepted = Array.isArray(call.acceptedUids) ? call.acceptedUids : [];
-        const left = Array.isArray(call.leftUids) ? call.leftUids : [];
-        const rejected = Array.isArray(call.rejectedUids) ? call.rejectedUids : [];
-        const current = intervalSnapshot.exists
-          ? intervalSnapshot.data() as CallMediaInterval
-          : null;
-        const memberBound = participants.includes(event.participantUid) &&
-          (event.participantUid === call.callerUid || accepted.includes(event.participantUid)) &&
-          !rejected.includes(event.participantUid);
-        const activeParticipant = call.status === "accepted" &&
-          !left.includes(event.participantUid);
-        const participantLeftAtMs = left.includes(event.participantUid)
-          ? (call.participantLeftAtMs &&
-            typeof call.participantLeftAtMs === "object" &&
-            !Array.isArray(call.participantLeftAtMs)
-            ? call.participantLeftAtMs[event.participantUid] ?? null
-            : null)
-          : undefined;
-        const disconnectAfterEnd = resolveCallMediaDisconnectEvent(
-          call.status, event, current,
-          call.endedAt instanceof Date ? call.endedAt.getTime() :
-            call.endedAt && typeof call.endedAt.toMillis === "function"
-              ? call.endedAt.toMillis() : null,
-          participantLeftAtMs,
-        );
-        if (!memberBound || (!activeParticipant && !disconnectAfterEnd) ||
-            (event.eventType === "participant_connected" && !activeParticipant) ||
-            !isCallMediaDeploymentBound(call.mediaPlaneDeploymentId, event.deploymentId)) {
-          throw new Error("CALL_PARTICIPANT_NOT_ACTIVE_OR_MEDIA_DEPLOYMENT_MISMATCH");
-        }
-        const acceptedEvent = disconnectAfterEnd ?? event;
-        const next = transitionCallMediaInterval(current, acceptedEvent);
-        transaction.create(eventRef, {
-          ...event, payloadHash, receivedAt: FieldValue.serverTimestamp(),
-        });
-        if (event.eventType === "participant_connected") {
-          transaction.create(intervalRef, {
-            ...next, provider: event.provider, deploymentId: event.deploymentId,
-            createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
-          });
-          transaction.update(callRef, {
-            providerMediaConnectedUids: FieldValue.arrayUnion(event.participantUid),
-            providerMediaConnectedAtMs: {
-              ...(call.providerMediaConnectedAtMs && typeof call.providerMediaConnectedAtMs === "object"
-                ? call.providerMediaConnectedAtMs : {}),
-              [event.participantUid]: acceptedEvent.occurredAtMs,
-            },
-            lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
-            lastActivityAt: FieldValue.serverTimestamp(),
-          });
-        } else {
-          transaction.update(intervalRef, {
-            status: "disconnected", endedAtMs: next.endedAtMs,
-            updatedAt: FieldValue.serverTimestamp(),
-          });
-          transaction.update(callRef, {
-            providerMediaConnectedUids: FieldValue.arrayRemove(event.participantUid),
-            providerMediaDisconnectedAtMs: {
-              ...(call.providerMediaDisconnectedAtMs && typeof call.providerMediaDisconnectedAtMs === "object"
-                ? call.providerMediaDisconnectedAtMs : {}),
-              [event.participantUid]: acceptedEvent.occurredAtMs,
-            },
-            lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
-            lastActivityAt: FieldValue.serverTimestamp(),
-          });
-        }
-        transaction.create(db().collection("callMediaProviderAudit").doc(), {
-          callId: event.callId, participantUid: event.participantUid,
-          provider: event.provider, deploymentId: event.deploymentId,
-          eventId: event.eventId, eventType: event.eventType,
-          connectionId: event.connectionId, payloadHash,
-          createdAt: FieldValue.serverTimestamp(),
-        });
-        return { accepted: true, duplicate: false };
-      });
+      const result = await applyCallMediaProviderEvent({ event, payloadHash });
       response.status(200).json(result);
     } catch (error) {
       const reason = error instanceof Error ? error.message : "CALL_MEDIA_PROVIDER_EVENT_FAILED";
