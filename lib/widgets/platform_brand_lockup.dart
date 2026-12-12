@@ -31,6 +31,7 @@ class PlatformBrandLockup extends StatelessWidget {
           width: logoWidth,
           height: logoHeight,
           fit: BoxFit.contain,
+          semanticLabel: 'X-MOOD PLATFORM',
           errorBuilder: (context, error, stackTrace) => SizedBox(
             width: logoWidth,
             height: logoHeight,
