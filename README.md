@@ -43,7 +43,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-12 02:59:30 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-12 05:01:53 Asia/Damascus (+03:00)`.
 
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
@@ -260,6 +260,19 @@
 **المرجع الكامل:** المواد 1–81، والمادة 68 مكرر، وجميع الأحكام التمهيدية والترويسات والسجلات المعتمدة. هذه الخلاصة لا تُغني مطلقاً عن القراءة الحرفية الكاملة للدستور قبل العمل وبعده.
 
 
+## خامساً — إدماج السياسة التنفيذية لصلاحيات المشرفين القانونيين ومركز العقود
+
+اعتمد Super Owner إدماج السياسة التنفيذية لصلاحيات المشرفين القانونيين ومركز العقود بنصها الحرفي داخل مواضعها الموضوعية القائمة، دون إنشاء مادة أو باب جديد. مواضع الإدماج والإحالة الدستورية هي **المادة 13** (الأدوار والصلاحيات) و**المادة 59** (مركز العقود)، وتُقرأ مع المواد **61 و65 و78 و79**. يجب تطبيق النص كاملاً لا الاكتفاء بهذا البيان أو بملخصه.
+
+**وثيقة السياسة التنفيذية المنقول نصها حرفياً داخل المادة 59:**
+`docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md`
+
+**وثائق المصدر والسجل التاريخي المرتبطة بها:**
+- `docs/legal-governance/MAWDDA_CONTRACTS_PACKAGE_APPROVAL_REGISTER_2026.md` — سجل تاريخي لمراجعة واعتماد حزمة العقود؛ لا يعد عقداً نافذاً أو توقيعاً أو منحة وصول مستقلة، وتُحفظ قراراته السابقة فقط في الحدود التي لا تتعارض مع الدستور الحالي.
+- `docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md` — مرجع هوية Production Home Company والفصل القانوني والبصري بينها وبين X-MOOD PLATFORM.
+
+يظل Super Owner صاحب السلطة الحصرية في إنشاء العقود واعتمادها وتعديلها وإبرام التعديلات والتوقيع عن الشركة وفق القانون والعقد المنفذ. ويظل المشرفون القانونيون الأربعة تكليفات تفويض محددة لا دوراً رسمياً رابعاً؛ ولا يجوز أن يؤدي إدماج السياسة إلى توسيع صلاحياتهم أو تجاوز التفويض الخادمي أو المساس بأصل موقع. وتُنفذ أعمال البرمجة والإصلاح والبناء والاختبارات الآمنة للمسارات غير المحظورة دون تعطيل بسبب حالة تنفيذ مسار العقود؛ وتظل العمليات غير المثبتة مغلقة خادمياً حتى اكتمال ضوابطها واختباراتها.
+
 # الباب الأول: المواد السيادية الحاكمة والتوقيت والدستور الحي والمرجعية العليا
 
 ## المادة 1 — السلطة السيادية المطلقة لـ Super Owner
@@ -385,6 +398,14 @@ Super Owner هو المالك وصاحب السلطة السيادية النه�
 تُفرض الصلاحيات على الخادم، ولا يكفي إخفاء الأزرار أو عناصر الواجهة.
 
 يُعيّن Super Owner المشرفين ويحدد نطاق تفويضهم. ولا يجوز لأي دور تجاوز صلاحياته.
+
+**التخصيص القانوني المحدد بموجب المادة 59 — النص الحرفي المعتمد من وثيقة السياسة التنفيذية:**
+
+Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
+
+Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
+
+تُقرأ هذه الصلاحيات وتُنفذ مع المادة 59 والمواد 61 و65 و78، ولا تنشئ دوراً رسمياً رابعاً أو صلاحية عامة مستقلة عن التفويض الخادمي المحدد.
 
 ## المادة 14 — المرجع التاريخي المؤسس بتاريخ 4 ديسمبر 2026
 
@@ -1197,6 +1218,64 @@ Super Owner يملك الوصول الكامل.
 
 تُفرض الصلاحيات خادمياً.
 
+### السياسة التنفيذية الحرفية لصلاحيات المشرفين القانونيين ودورة حياة العقود
+
+**وثيقة المصدر:** `docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md`
+
+النص التالي منقول حرفياً من وثيقة المصدر، بكامل أقسامها السبعة، ويُدرج هنا داخل المادة 59 بوصفه حكماً تنفيذياً دستورياً نافذاً. تبقى بيانات الحالة المؤرخة في القسم 2A لقطة تنفيذية مؤرخة كما كُتبت في الوثيقة، ولا تُحوّل إلى ادعاء عن حالة أحدث دون تحقق جديد.
+
+~~~text
+# X-MOOD PLATFORM — Legal Contract Access and Lifecycle Governance
+
+**Status:** Current subordinate operating guide.
+**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Company identity:** Production Home Company.
+**Product identity:** X-MOOD PLATFORM.
+
+## 1. Scope and governing rule
+This guide governs repository and Contract Center documentation for contracts, agreements, templates, signed copies, amendments and delivery evidence. It implements Article 59 and does not create additional legal powers or alter the terms of any executed agreement.
+
+## 2. Authority and access
+1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and countersign for the Company, subject to law and the executed agreement.
+2. Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
+3. Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
+4. Other users may view blank templates only, according to server-enforced permissions.
+5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
+
+## 2A. Current implementation status — 11 December 2026
+- Current contract callables enforce Super Owner access for draft creation, lifecycle transitions, Company signature and owner listing. Counterparty signing/listing is bound to the exact authenticated UID and verified email; direct client Firestore access to contract records is denied.
+- No delegated legal-supervisor callable is currently wired. The repository does not yet expose a canonical server-side formal-role source proving that the target assignee already holds `Admin` or `Media Admin`.
+- A secure completed-contract download path and verified platform-mailbox delivery path are not established. Delegated view/download/send therefore remain `BLOCKED`, not operational permissions.
+- Do not expose or activate these actions in the UI until the server-side role mapping, exact resource scope, immutable audit, secure download and verified delivery are implemented and pass the full safe emulator regression. A repository policy statement or UI control is not authorization.
+
+## 3. Drafting and identity
+- Use `X-MOOD PLATFORM` exactly as the product name, in English only.
+- Identify `Production Home Company` separately where it is the actual legal contracting party.
+- Use the complete original platform logo for product identity and the verified company logo for corporate/legal identity. Do not substitute either mark for the other.
+- Do not use the separate symbol asset as an alternate platform logo or application identity.
+- Do not invent legal names, addresses, emails, phone numbers, fees, commissions, payment terms, governing law, tax treatment or service commitments.
+- Every incomplete draft must be labelled `DRAFT — NOT FOR SIGNATURE`.
+
+## 4. Signature and post-signature lifecycle
+1. Before signature, Super Owner reviews and approves the final contract version and its parties, scope, terms, attachments and signature process.
+2. After signature, preserve the exact signed original and its signature/evidence metadata.
+3. After execution, send signed copies only to verified and approved company/platform email destinations, then archive delivery and receipt evidence. The platform mailbox is not currently verified; no send is claimed or attempted until Super Owner verifies the actual address and domain.
+4. A post-signature change is reserved to Super Owner within the platform. Preserve the original signed copy and create a traceable amendment; obtain any additional party signatures or formalities required by applicable law.
+5. Never silently overwrite a signed document or erase its prior version.
+
+## 5. Contact validation
+The legacy string `admin@X-MOOD PLATFORM-app.com` is unverified and syntactically unsuitable as a published email address. Do not use it. The platform destination must remain unpublished/unconfigured until Super Owner verifies the actual mailbox and domain. Do not infer a mailbox from the platform name or fabricate a domain.
+
+## 6. File security and audit
+Contract uploads must be isolated, scanned and type-validated. Private contract downloads use short-lived links. Access, download, sending, approval, signature, amendment and delivery events must be logged with actor, purpose, timestamp and document/version reference. No secret, password, signing key or private credential may be included in a contract record.
+
+## 7. Precedence and limitations
+The constitution controls over this guide and all templates. This guide does not establish that any file is executed, legally enforceable, delivered or approved. For uncertainty about a signed agreement or legal effect, stop the affected change and refer it to Super Owner.
+
+~~~
+
+**مراجع المصدر التاريخية والمساندة:** `docs/legal-governance/MAWDDA_CONTRACTS_PACKAGE_APPROVAL_REGISTER_2026.md` و`docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md`. يُحفظ سجل اعتماد الحزمة التاريخي ولا يُعامل بذاته كعقد موقع أو كمنحة وصول حالية؛ وتُحفظ هوية Production Home Company منفصلة عن هوية المنتج X-MOOD PLATFORM.
+
 ## المادة 60 — Digital Technology & Software Services
 
 قسم مستقل يقدم:
@@ -1680,7 +1759,7 @@ Super Owner يملك الوصول الكامل.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 02:59:30 Asia/Damascus (+03:00) — ختم متابعة تنفيذي: مراجعة جميع Workflows المرتبطة برأسي main الحاليين، وإغلاق متابعة Emulator Regression على SHA 5b918ac8، ومطابقة إشعارات Gmail بالفشل التاريخي مع التشغيلات اللاحقة الناجحة؛ لا يتضمن هذا الختم تعديلاً موضوعياً على أحكام الدستور.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 05:01:53 Asia/Damascus (+03:00) — اعتماد وإدماج السياسة التنفيذية الحرفية لصلاحيات المشرفين القانونيين ومركز العقود داخل المادتين 13 و59، مع إحالاتها في الترويسة والمواد 61 و65 و78 و79؛ لا ينشئ الإدماج دوراً رابعاً ولا يغير حدود صلاحيات Super Owner أو قيود الإنتاج.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
@@ -1700,11 +1779,11 @@ Super Owner يملك الوصول الكامل.
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-12 02:59:30 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-12 05:01:53 Asia/Damascus (+03:00)`
 
 
 
-- **Constitution Git Blob SHA:** `7ea65b7f63f5c5af5a03a015307fe7694619d31a`
+- **Constitution Git Blob SHA:** `273a279eb780fceafa9d1d907b4b05a01eed3b1e`
 
 
 ## Governance verifier reliability correction — 2026-12-10 14:52:00 Asia/Damascus (+03:00)
