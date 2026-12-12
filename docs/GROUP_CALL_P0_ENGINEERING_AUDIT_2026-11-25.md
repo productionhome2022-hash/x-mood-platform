@@ -1,3 +1,5 @@
+> **CURRENT OWNER AMENDMENT — 12 DECEMBER 2026:** This current owner decision supersedes any historical wording that audio group calls follow full rented-room capacity or have no independent fixed ceiling. The binding maximum is five audio participants and four video participants total, including the initiator; a lower room capacity still applies. X-MOOD PLATFORM is the first-party calls provider. The full policy is embedded verbatim in Constitution Article 39 and mirrored in `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md`. This amendment does not close SFU/TURN hosting, trusted media evidence, consent, settlement or runtime gaps recorded in this audit.
+
 # Group-call P0 engineering audit — Full Platform
 Date: 2026-11-25
 Repository: productionhome2022-hash/x-mood-platform
