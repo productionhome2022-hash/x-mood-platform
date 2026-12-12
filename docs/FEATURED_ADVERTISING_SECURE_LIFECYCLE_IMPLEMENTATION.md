@@ -187,3 +187,8 @@ The primary repository now contains an internal X-MOOD Platform provider-event r
 - Emulator integration tests exercise image visibility qualification, video completion below/at the configured threshold, visibility loss, wrong nonce, out-of-order events, exact-payload replay, conflicting event-ID reuse and one-time wallet settlement.
 
 This implementation is deliberately **not a production provider deployment**, is not proof that a human watched the advertisement, does not connect an external ad network, and does not configure or create a production secret. The endpoint rejects all non-emulator runtimes. Reward requirements and evidence readiness remain false; production rewards remain blocked until a separately approved production provider and deployment exist. No production Firebase, paid service, live campaign or real wallet is touched by this work.
+
+
+### Test assertion correction — 2026-12-12
+
+The first exact-head emulator run verified that 89% video progress is rejected and no wallet credit is issued. The assertion initially expected the later completion-threshold reason, but the settlement gate correctly rejects earlier because the trusted playback flag is still false and reports foreground_evidence_missing. The test now asserts that actual fail-closed reason. No reward amount, eligibility threshold, settlement logic or production configuration was changed.

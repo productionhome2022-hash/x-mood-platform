@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:52:04 Asia/Damascus (+03:00).
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:56:36 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-12 21:25:47 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-12 21:25:47 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `aa2cf3fe439dc56f7f7d0e9cb9cc4c24d726e8a9`
+- Constitution Git Blob SHA: `ea8dd413c1f55d6b6b63ba9fd2d4ddd3f90891b6`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -200,7 +200,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:52:04 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:56:36 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -2122,7 +2122,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **Last governance seal:** `2026-12-12 21:25:47 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `aa2cf3fe439dc56f7f7d0e9cb9cc4c24d726e8a9`
+- **Constitution Git Blob SHA:** `ea8dd413c1f55d6b6b63ba9fd2d4ddd3f90891b6`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 

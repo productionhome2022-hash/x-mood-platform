@@ -287,7 +287,7 @@ test("video provider evidence applies the configured completion threshold before
       memberRequest(fixture.uid, fixture.sessionId),
     );
     assert.equal(completion.rewarded, false);
-    assert.equal(completion.reason, "completion_not_met");
+    assert.equal(completion.reason, "foreground_evidence_missing");
     assert.equal((await fixture.userRef.get()).data().coins, 10);
   } finally {
     await cleanupFixture(fixture);
