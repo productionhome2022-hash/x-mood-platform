@@ -111,3 +111,34 @@ test("featured preview selection can never become a rewarded timed-ad session", 
   assert.equal(result.campaignIds[0], "featured_rewarded_ad");
   assert.equal(result.rewardEligible, false);
 });
+
+
+test("malformed campaign records fail closed before featured selection", () => {
+  const result = selectFeaturedAdShowcase({
+    campaigns: [
+      { ...base, campaignId: "" },
+      { ...base, campaignId: "   " },
+      { ...base, campaignId: "bad_placement", featuredPlacement: "external" },
+      { ...base, campaignId: "bad_approval", ownerApproved: "true" },
+      null,
+    ],
+    nowMs: 500,
+  });
+  assert.equal(result.mode, "empty");
+  assert.deepEqual(result.campaignIds, []);
+  assert.throws(() => selectFeaturedAdShowcase({ campaigns: null, nowMs: 500 }), /INPUT_INVALID/);
+});
+
+test("ambiguous duplicate campaign IDs are all excluded while unique campaigns remain selectable", () => {
+  const result = selectFeaturedAdShowcase({
+    campaigns: [
+      { ...base, campaignId: "duplicate_campaign" },
+      { ...base, campaignId: "duplicate_campaign", ownerApproved: false },
+      { ...base, campaignId: "unique_campaign" },
+    ],
+    nowMs: 500,
+  });
+  assert.equal(result.mode, "rotation");
+  assert.deepEqual(result.campaignIds, ["unique_campaign"]);
+  assert.equal(result.rewardEligible, false);
+});

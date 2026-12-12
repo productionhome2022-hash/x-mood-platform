@@ -37,11 +37,16 @@ function isEligible(
   campaign: FeaturedAdCampaignCandidate,
   nowMs: number,
 ): boolean {
-  return campaign.status === "published" &&
-    campaign.ownerApproved &&
-    !campaign.ownerWithdrawn &&
-    campaign.paymentConfirmed &&
-    campaign.creativeApproved &&
+  if (!campaign || typeof campaign !== "object") return false;
+  return typeof campaign.campaignId === "string" &&
+    campaign.campaignId.trim().length > 0 &&
+    campaign.status === "published" &&
+    campaign.ownerApproved === true &&
+    campaign.ownerWithdrawn === false &&
+    campaign.paymentConfirmed === true &&
+    campaign.creativeApproved === true &&
+    (campaign.featuredPlacement === "rotation" ||
+      campaign.featuredPlacement === "priority") &&
     Number.isSafeInteger(campaign.startsAtMs) &&
     Number.isSafeInteger(campaign.endsAtMs) &&
     campaign.startsAtMs <= nowMs &&
@@ -72,14 +77,30 @@ export function selectFeaturedAdShowcase(args: {
   rotationIntervalMs?: number;
   random?: () => number;
 }): FeaturedAdSelection {
+  if (!args || typeof args !== "object" || !Array.isArray(args.campaigns)) {
+    throw new Error("FEATURED_AD_SELECTION_INPUT_INVALID");
+  }
   const interval = args.rotationIntervalMs ?? DEFAULT_FEATURED_AD_ROTATION_INTERVAL_MS;
   if (!Number.isSafeInteger(args.nowMs) || args.nowMs < 0 ||
       !Number.isSafeInteger(interval) || interval < 1) {
     throw new Error("FEATURED_AD_SELECTION_INPUT_INVALID");
   }
 
+  // Campaign identifiers must resolve to one unambiguous record. Exclude every
+  // occurrence of a duplicated ID rather than selecting an arbitrary record.
+  const campaignIdCounts = new Map<string, number>();
+  for (const campaign of args.campaigns) {
+    const campaignId = campaign && typeof campaign === "object"
+      ? campaign.campaignId
+      : undefined;
+    if (typeof campaignId === "string" && campaignId.trim().length > 0) {
+      campaignIdCounts.set(campaignId, (campaignIdCounts.get(campaignId) ?? 0) + 1);
+    }
+  }
+
   const eligible = args.campaigns.filter((campaign) =>
-    isEligible(campaign, args.nowMs));
+    isEligible(campaign, args.nowMs) &&
+    campaignIdCounts.get(campaign.campaignId) === 1);
 
   const priority = eligible
     .filter((campaign) => campaign.featuredPlacement === "priority")
