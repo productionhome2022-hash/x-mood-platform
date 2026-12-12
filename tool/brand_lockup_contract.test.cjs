@@ -9,7 +9,8 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 test('brand lockup always pairs the approved complete logo with the exact official name', () => {
   const widget = read('lib/widgets/platform_brand_lockup.dart');
   assert.match(widget, /assets\/Xmodule platform logo web\.webp/);
-  assert.match(widget, /X-MOOD PLATFORM/);
+  assert.match(widget, /X-MOOD Platform/);
+  assert.doesNotMatch(widget, /X-MOOD PLATFORM/);
   assert.doesNotMatch(widget, /Icons\.all_inclusive/);
 });
 
