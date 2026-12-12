@@ -2121,8 +2121,8 @@ The constitution controls over this guide and all templates. This guide does not
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-12 22:10:00 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `ea8dd413c1f55d6b6b63ba9fd2d4ddd3f90891b6`
+- **Last governance seal:** `2026-12-12 22:11:00 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `4a4e32530923e5ecbd0c0f18aa376df73cb0f073`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
