@@ -2,7 +2,7 @@
 
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
 **Scope:** Complete header, preliminary provisions, Articles 1–81, Article 68 bis, all integrated decisions and the approval record.  
-**Review baseline:** 2026-12-12 02:41:44 Asia/Damascus (+03:00)  
+**Review baseline:** 2026-12-12 02:59:30 Asia/Damascus (+03:00)  
 **Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** documentation-only under Article 76.
 
 This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
@@ -109,3 +109,28 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - PWA correction commit: 2881919ec70274a0bd204237163f429ca9adbcb2; Flutter CI run 48899567389 PASS including contract tests, Dart analysis, Flutter tests and Web release build. Governance Gate run 48899567381 PASS; dependency audit 48899567406 PASS; economy regression 48899567250 PASS; media scanner regression 48899567421 PASS.
 - Domain regression run 48899567433 and CodeQL run 48899567308 remained IN_PROGRESS at record time; Full Safe Functions Emulator Regression run 48899567366 remained PENDING. Do not infer completion.
 - Selected UI source inspection confirmed original day/night cinematic assets, canonical brand lockup and fixed top/bottom navigation in the authenticated shell. Full visual and cross-device proof remains NOT RUN.
+
+
+## Current execution-cycle evidence — 2026-12-12 02:59:30 Asia/Damascus (+03:00)
+
+### Repository heads and CI
+- Primary `main`: `5b918ac8ce058c3c81a850a3691bb7ce17224ce2`; lab `main`: `efcf9a053197133da02d3e982a3b5dabeb9ab628`. Both are the live heads re-read in this cycle; no source or workflow settings were changed.
+- Primary: 9 push-triggered workflow runs on the exact primary SHA reviewed. All 9 completed with conclusion `success`; all 9 run job sets and every listed step were completed successfully. This includes Flutter CI, Constitution Governance Gate, Dependency Security Audit, media scanner, domain regression, economy regression, CodeQL (two language jobs), and Full Safe Functions Emulator Regression. Full Functions run `48900014680` completed successfully; its job and all steps were reviewed.
+- Lab: 5 push-triggered runs on the exact lab SHA reviewed; all 5 completed successfully, and all jobs/steps were completed successfully. The lab runs include Flutter, Email Verification, Media/Emulator and dependency checks automatically triggered by a documentation-only sync. No lab source, workflow, build or test configuration was changed or manually executed. The automatic engineering workflows despite the Article 76 freeze remain a governance concern for Super Owner review; do not alter lab workflows without separate authority.
+- Primary CI evidence: [Flutter CI](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014661), [Constitution Gate](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014619), [Dependency Audit](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014672), [Media Scanner](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014643), [Domain Regression](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014682), [Economy Regression](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014650), [CodeQL](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014685), [Full Functions Emulator](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014680), [CodeQL default workflow](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48900014689).
+- Lab CI evidence: [Media/Emulator](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48900053120), [Constitution Gate](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48900053060), [Dependency Audit](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48900053080), [Email Verification](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48900053131), [Flutter Safe Regression](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48900053125).
+
+### Gmail notification reconciliation
+- Reviewed the GitHub notification thread for the Flutter CI failure on commit `80ef138` (run `48899353225`). It is historical and superseded by the corrective commit `2881919ec70274a0bd204237163f429ca9adbcb2`, whose subsequent exact-SHA checks passed, and by the current primary head where all 9 runs pass. No retry or remediation of the historical run is required.
+- Reviewed the lab Constitution Gate failure notification for commit `2ce1294` (run `48537746363`). It is historical and superseded by the later lab head `efcf9a053197133da02d3e982a3b5dabeb9ab628`, whose current 5 workflows all pass. No lab engineering action is authorized.
+- Gmail search returned additional older failure notifications for older SHAs; they are not current-head failures and must be individually correlated before any action. No email was sent or altered.
+
+### Current blockers and next execution
+- Article 51 remains BLOCKED pending Super Owner-approved EN/FR/ES biometric phrase variants and locale-bound version identifiers. Do not invent translations.
+- Article 59 remains BLOCKED pending formal legal-supervisor role proof, delegated view/download/send callables, secure download and verified delivery; keep fail-closed.
+- Articles 23/27 remain OPEN pending approved Terms content and verified Support/Admin destinations; do not invent URLs or contact details.
+- Article 33 remains OPEN pending a verifiably signed APK and approved official-origin download URL; do not touch signing identities.
+- Article 34 remains PARTIAL: source contract, Flutter checks and Web release build passed on the corrective commit; browser runtime matrix NOT RUN. Physical-device checks remain BLOCKED.
+- Article 81 and Articles 16–22 remain PARTIAL; all-route visual proof and cross-device acceptance NOT RUN/BLOCKED as applicable.
+- A–E next steps: A, continue shared shell/brand-lockup coverage audit before any broad navigation refactor; B, continue server-side wallet/email/attendance/biometric review while preserving protected phrase dependency; C, continue fail-closed contract and featured-ad evidence analysis; D, verify PWA/browser contracts and Android packaging without signing-key changes; E, continue document/legal classification and article-by-article evidence mapping.
+- No code, workflow, lockfile, Firebase, production, signing, or lab configuration changes were made in this cycle. This record updates evidence only; it does not mark the platform or any article complete.
