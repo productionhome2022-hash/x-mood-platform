@@ -841,3 +841,12 @@ Internal CI scope is expanded to all applicable GitHub-hosted checks on the auth
 ### Current exact-source gap — 9 December 2026
 
 Read-only inspection confirms that `functions/src/verification-reward-policy.ts` still sets `EMAIL_VERIFICATION_CYCLE_MONTHS = 3`, `functions/src/email-verification-cycle.ts` uses calendar-month arithmetic, and the current unit tests assert three calendar months. This conflicts with the controlling fixed 90-day rule in Article 38. The 72-hour warning/block lifecycle was not established by the inspected source. Treat both as open P0 implementation gaps; do not claim the runtime policy is active. Correct source and tests, then record exact-head CI evidence before release.
+
+
+## 12 December 2026 07:35:22 Asia/Damascus — Theme selector and current verification baseline
+
+- Track A implemented: the selected theme chip was Arabic-only and did not listen to locale changes; the System option was labelled as though it followed the device even though AppThemeService.effectiveMode resolves System to Dark. The selector now listens to the locale notifier and uses one localized label in both the menu and selected chip: Arabic, English, Spanish and French explicitly disclose that System is always dark. The Light/Dark/System stored preference and effective theme behavior are unchanged.
+- Regression coverage added: test/widgets/theme_switcher_button_test.dart checks all four supported language labels and verifies the menu uses the same System label.
+- Track B verification: current primary source already uses a fixed 90-day email cycle in functions/src/verification-reward-policy.ts and functions/src/email-verification-cycle.ts; the old 9 December note above is historical and is superseded by the current exact-source implementation and the 12 December emulator run.
+- Pre-change exact-head evidence: main was 11448b25c4d7928fcbe31c30981864bef594b758; all eight push workflows on that SHA completed successfully, including Flutter CI, Full Safe Functions Emulator Regression, economy/domain emulator regressions, scanner, dependency audit, CodeQL and Constitution Governance Gate. Their jobs and steps were inspected before this change.
+- Validation boundary: the new Flutter widget regression is committed with this change; its exact-head CI result must be reviewed after the push. No device, production, Firebase Live, signing, paid-resource or lab engineering action is authorized or performed.
