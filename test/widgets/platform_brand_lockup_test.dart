@@ -8,6 +8,6 @@ void main() {
       const MaterialApp(home: Scaffold(body: PlatformBrandLockup())),
     );
     final logo = tester.widget<Image>(find.byType(Image).first);
-    expect(logo.semanticLabel, 'X-MOOD PLATFORM');
+    expect(logo.semanticLabel, 'X-MOOD Platform');
   });
 }
