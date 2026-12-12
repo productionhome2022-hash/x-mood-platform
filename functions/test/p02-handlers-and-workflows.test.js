@@ -6,8 +6,8 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || "demo-x-mood-platform-p02-repair";
-process.env.FIREBASE_PROJECT = process.env.FIREBASE_PROJECT || "demo-x-mood-platform-p02-repair";
+process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-p02-repair";
+process.env.FIREBASE_PROJECT = process.env.FIREBASE_PROJECT || "mawda-app-2026-platform-p02-repair";
 
 function loadCompiledIndex() {
   const libIndexPath = path.resolve(process.cwd(), "lib/index.js");

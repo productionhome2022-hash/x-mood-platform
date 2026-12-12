@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
 
 // Set the isolated emulator target before importing Firebase Admin or media services.
-const projectId = process.env.GCLOUD_PROJECT || "demo-x-mood-platform-legal-hold";
+const projectId = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-legal-hold";
 const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
 process.env.STORAGE_EMULATOR_HOST = `http://${rawStorageEmulatorHost.replace("https://", "").replace("http://", "")}`;
 process.env.GCLOUD_PROJECT = projectId;

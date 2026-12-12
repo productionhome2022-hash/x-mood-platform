@@ -205,7 +205,7 @@ This section supersedes earlier "latest" references above when they identify an 
 - Do not mark the phases complete based only on emulator/CI success.
 
 ### Owner-side Firebase evidence still required
-The next owner-side read-only verification is to reconcile the Storage bucket identity. The repository's historical owner-supplied configuration record lists `mawda-app-2026.appspot.com`, while the current FlutterFire-generated Android/iOS/Web options and Android services file name `mawda-app-2026.firebasestorage.app`. Neither value should be silently substituted for the other. Confirm the actual bucket(s) in Firebase Console / Google Cloud Storage, then validate Functions runtime default bucket, `x_mood_MEDIA_BUCKET_NAME`, bucket IAM, CORS and a disposable non-production upload/finalize/read/delete journey. No production bucket mutation is authorized by this checklist.
+The next owner-side read-only verification is to reconcile the Storage bucket identity. The repository's historical owner-supplied configuration record lists `mawda-app-2026.firebasestorage.app`, while the current FlutterFire-generated Android/iOS/Web options and Android services file name `mawda-app-2026.firebasestorage.app`. Neither value should be silently substituted for the other. Confirm the actual bucket(s) in Firebase Console / Google Cloud Storage, then validate Functions runtime default bucket, `x_mood_MEDIA_BUCKET_NAME`, bucket IAM, CORS and a disposable non-production upload/finalize/read/delete journey. No production bucket mutation is authorized by this checklist.
 
 ### Work still required before Phase 1/2 closure
 - Live non-production GCS signed URL, object generation, CORS, expiry/replay and deletion tests.

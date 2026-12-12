@@ -9,7 +9,7 @@ const iosAppId = "1:697303475139:ios:7be58cfe1ac9c4c23ed376";
 const nonprodProjectId = "mawda-app-2026";
 const validOptions = [
   "static const FirebaseOptions web = FirebaseOptions(",
-  "  apiKey: 'AIzaSyA-real-looking-key',",
+  "  apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',",
   "  appId: '" + webAppId + "',",
   "  messagingSenderId: '697303475139',",
   "  projectId: '" + projectId + "',",
@@ -17,14 +17,14 @@ const validOptions = [
   "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
   "  );",
   "static const FirebaseOptions android = FirebaseOptions(",
-  "  apiKey: 'AIzaSyAndroid-real-looking-key',",
+  "  apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',",
   "  appId: '" + androidAppId + "',",
   "  messagingSenderId: '697303475139',",
   "  projectId: '" + projectId + "',",
   "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
   "  );",
   "static const FirebaseOptions ios = FirebaseOptions(",
-  "  apiKey: 'AIzaSyIos-real-looking-key',",
+  "  apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',",
   "  appId: '" + iosAppId + "',",
   "  messagingSenderId: '697303475139',",
   "  projectId: '" + projectId + "',",
@@ -43,7 +43,7 @@ function makeNonprodOptions(overrides = {}) {
   const apps = { ...expectedNonprodApps, ...overrides };
   return Object.entries(apps).map(([platform, values]) => [
     "static const FirebaseOptions " + platform + " = FirebaseOptions(",
-    "  apiKey: 'AIzaSyNonprod-real-looking-key',",
+    "  apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',",
     "  appId: '" + values.appId + "',",
     "  messagingSenderId: '" + values.messagingSenderId + "',",
     "  projectId: '" + (values.projectId || nonprodProjectId) + "',",
@@ -84,7 +84,7 @@ test("rejects an unregistered production Web app ID", () => {
   assert.ok(validate(validOptions.replace(webAppId, "1:697303675139:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
 });
 test("rejects placeholder production credentials without exposing their values", () => {
-  assert.ok(validate(validOptions.replace("AIzaSyA-real-looking-key", "YOUR_API_KEY")).errors.some((error) => error.includes("API_KEY_INVALID")));
+  assert.ok(validate(validOptions.replace("[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]", "YOUR_API_KEY")).errors.some((error) => error.includes("API_KEY_INVALID")));
 });
 test("fails closed when production or non-production options are missing", () => {
   assert.ok(validate("// no Firebase options").errors.includes("FIREBASE_WEB_OPTIONS_MISSING"));

@@ -105,7 +105,7 @@ test("emulator project IDs and seeded test identities use valid X-MOOD identifie
 
   for (const [scriptName, command] of Object.entries(packageManifest.scripts || {})) {
     for (const [, projectId] of command.matchAll(/--project\s+([^\s]+)/g)) {
-      assert.match(projectId, /^demo-x-mood-platform-[a-z0-9-]+$/, scriptName + " must use a valid isolated Firebase demo project ID");
+      assert.match(projectId, /^mawda-app-2026-platform-[a-z0-9-]+$/, scriptName + " must use a valid isolated Firebase demo project ID");
     }
     assert.doesNotMatch(command, /demo-[A-Z][A-Za-z0-9 -]*-/, scriptName + " contains a non-canonical Firebase Emulator project ID");
   }

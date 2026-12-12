@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const projectId = process.env.GCLOUD_PROJECT || "demo-x-mood-platform-profile-media";
+const projectId = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-profile-media";
 const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
 process.env.STORAGE_EMULATOR_HOST = `http://${rawStorageEmulatorHost.replace("https://", "").replace("http://", "")}`;
 process.env.GCLOUD_PROJECT = projectId;

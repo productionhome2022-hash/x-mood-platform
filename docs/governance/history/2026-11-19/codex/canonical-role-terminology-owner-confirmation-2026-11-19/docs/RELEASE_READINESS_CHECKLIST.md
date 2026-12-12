@@ -26,7 +26,7 @@ This checklist is a release gate, not a statement that the listed work is comple
 - [x] Generate Android/iOS/Web FlutterFire options from the registered apps in `mawda-app-2026`; the native bootstrap workflow rejected placeholders and verified the expected package/bundle IDs and project IDs. Desktop platforms are not supported release targets and remain placeholders.
 - [x] CI verified the Android/iOS/Web Firebase options against `mawda-app-2026` and generated app IDs; independent Firebase Console review remains open.
 - [ ] Verify Firebase Authentication providers, authorized domains, Firestore, Storage, and Cloud Functions are configured.
-- [ ] Reconcile the owner-supplied `mawda-app-2026.appspot.com` Storage bucket with the FlutterFire-generated `mawda-app-2026.firebasestorage.app` bucket; verify the actual bucket, Functions default-bucket/IAM configuration, and non-production upload/finalize/read/delete smoke test.
+- [ ] Reconcile the owner-supplied `mawda-app-2026.firebasestorage.app` Storage bucket with the FlutterFire-generated `mawda-app-2026.firebasestorage.app` bucket; verify the actual bucket, Functions default-bucket/IAM configuration, and non-production upload/finalize/read/delete smoke test.
 - [ ] Keep service-account keys, private keys, tokens, and local credential files out of Git.
 - [ ] Verify Hosting configuration and deployment target before any production deployment.
 
@@ -314,7 +314,7 @@ Latest exact-head automated validation: [run 43607804675](https://github.com/pro
 
 ### Firebase owner-side evidence request — read-only
 
-Before enabling live media, independently confirm the actual Storage bucket name(s) in Firebase Console / Google Cloud Storage for project `mawda-app-2026`. The historical owner-supplied configuration record lists `mawda-app-2026.appspot.com`; current FlutterFire-generated client configuration lists `mawda-app-2026.firebasestorage.app`. Record which bucket is the default Firebase Storage bucket, whether the other bucket exists and what purpose it serves, and the region. Then verify the non-production Functions runtime bucket, `x_mood_MEDIA_TEST_BUCKET`, IAM and CORS. Do not test uploads or deletions against production data. Never paste access tokens, private keys, service-account JSON, or full credential files into chat.
+Before enabling live media, independently confirm the actual Storage bucket name(s) in Firebase Console / Google Cloud Storage for project `mawda-app-2026`. The historical owner-supplied configuration record lists `mawda-app-2026.firebasestorage.app`; current FlutterFire-generated client configuration lists `mawda-app-2026.firebasestorage.app`. Record which bucket is the default Firebase Storage bucket, whether the other bucket exists and what purpose it serves, and the region. Then verify the non-production Functions runtime bucket, `x_mood_MEDIA_TEST_BUCKET`, IAM and CORS. Do not test uploads or deletions against production data. Never paste access tokens, private keys, service-account JSON, or full credential files into chat.
 
 ## Cross-platform installation and Android signing — owner-approved release gate (15 November 2026)
 

@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBcQcOH2XnoFxl7T1CS8Ec4jFDQJniy2uQ"
+          "current_key": "[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]"
         }
       ],
       "services": {

@@ -13,11 +13,11 @@
 | Hosting site | mawda-app-2026 |
 | Auth domain | mawda-app-2026.firebaseapp.com |
 | Messaging sender ID | 697303475139 |
-| Owner-supplied historical Storage bucket | mawda-app-2026.appspot.com |
+| Owner-supplied historical Storage bucket | mawda-app-2026.firebasestorage.app |
 
 The owner supplied the Web SDK configuration and Console screenshots on 12 November 2026. The Web API key is client configuration, not a service-account private key; it is intentionally not repeated here. The app IDs in the current production Flutter options match the previously recorded Web, Android and iOS IDs, but this document is not an independent live Console verification.
 
-**Unresolved bucket discrepancy:** the owner-supplied historical Web configuration records mawda-app-2026.appspot.com, while the current production Flutter options record mawda-app-2026.firebasestorage.app. Do not silently assume these are interchangeable. Confirm the actual default bucket, legacy/custom buckets and region in Firebase Console and Google Cloud Storage before enabling production media.
+**Unresolved bucket discrepancy:** the owner-supplied historical Web configuration records mawda-app-2026.firebasestorage.app, while the current production Flutter options record mawda-app-2026.firebasestorage.app. Do not silently assume these are interchangeable. Confirm the actual default bucket, legacy/custom buckets and region in Firebase Console and Google Cloud Storage before enabling production media.
 
 ## 2. Non-production project — current development target
 

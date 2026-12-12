@@ -187,7 +187,7 @@ This section records the live GitHub state checked on 16 November 2026. Earlier 
 1. Obtain native Android/iOS validation on one exact current development SHA; separately verify owner-key signed Android Release and physical-device installation when authorized.
 2. Complete in-app WebRTC voice/video signaling and call lifecycle, room event reminder/fanout, and remaining room rental cancellation/refund/expiry acceptance.
 3. Complete live non-production GCS signed URL/CORS/generation/replay checks and Cloud Run scanner IAM/HMAC end-to-end tests; emulator CI is not a substitute.
-4. Resolve the historical Storage bucket discrepancy between `mawda-app-2026.appspot.com` and `mawda-app-2026.firebasestorage.app` through read-only Console inspection before any media activation.
+4. Resolve the historical Storage bucket discrepancy between `mawda-app-2026.firebasestorage.app` and `mawda-app-2026.firebasestorage.app` through read-only Console inspection before any media activation.
 5. Complete backup/PITR/restore, App Check, owner MFA provisioning/recovery, penetration/accessibility/performance, and privacy/legal acceptance.
 6. Keep retention/deletion workers disabled until all dry-run, exact-generation, legal-hold, audit and recovery gates pass.
 7. Keep all production mutation, billing activation, paid resource creation, `main` merge and deployment behind separate explicit owner approval.

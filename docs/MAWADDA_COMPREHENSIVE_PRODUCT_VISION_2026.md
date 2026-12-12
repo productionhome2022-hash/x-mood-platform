@@ -170,7 +170,7 @@ MFA .
 ## 14.1
 
 - Test Center GitHub Actions Firebase Emulators demo .
-- / . seed emulator demo-x-mood-platform-<scenario> (opt-in) .
+- / . seed emulator mawda-app-2026-platform-<scenario> (opt-in) .
 - AUTH/GUEST/PROFILE/CHAT/MEDIA/WALLET/STORE/ROOM/BIO/OWNER/SAFETY/PUSH/LOAD/RULES/PERSONA . 5000 .
 
 ## 15.

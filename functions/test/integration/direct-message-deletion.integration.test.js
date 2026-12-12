@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 
 // Configure the isolated Firestore/Storage Emulator before importing Firebase Admin
 // or any Functions module that can resolve the Admin SDK.
-const projectId = process.env.GCLOUD_PROJECT || "demo-x-mood-platform-message-deletion";
+const projectId = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-message-deletion";
 const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
 process.env.STORAGE_EMULATOR_HOST = `http://${rawStorageEmulatorHost.replace("https://", "").replace("http://", "")}`;
 process.env.GCLOUD_PROJECT = projectId;

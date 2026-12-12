@@ -31,7 +31,7 @@ class DefaultFirebaseOptions {
   // Values supplied from Firebase Console for the registered X-MOOD PLATFORM Web app.
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyC4L3XeavP-WSgnV-PF1oYnNq4GNzMaz2g',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303475139:web:8869603bda6f1a3c3ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
@@ -44,14 +44,14 @@ class DefaultFirebaseOptions {
   // Desktop entries below remain placeholders and are not release targets.
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCuWy9zZs6a_4_zatGiFMNAi6r0c8UcIVs',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303475139:android:0aad1a52d2276f273ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
     storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD_MQtggikmj-HaaLcdwi4wkWVPqOt4OiQ',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303475139:ios:7be58cfe1ac9c4c23ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
@@ -59,7 +59,7 @@ class DefaultFirebaseOptions {
     iosBundleId: 'com.mawdda.platform.app',
   );
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303675139:macos:abcdef123456789',
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
@@ -67,7 +67,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303675139:windows:abcdef123456789',
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
@@ -75,7 +75,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions linux = FirebaseOptions(
-    apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
+    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303675139:linux:abcdef123456789',
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',

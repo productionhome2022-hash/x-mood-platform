@@ -16,7 +16,7 @@ test("seeded X-Mood-Platform member personas can transact with each other inside
       const meta = personasFixture.personas.find((x) => x.id === pid) || {};
       const uid = "persona_uid_" + pid.replace(/[^a-zA-Z0-9]/g, "_");
       try {
-        await getAuth().createUser({ uid, email: uid + "@demo-x-mood-platform.test", emailVerified: true, displayName: fx.displayName || pid });
+        await getAuth().createUser({ uid, email: uid + "@mawda-app-2026-platform.test", emailVerified: true, displayName: fx.displayName || pid });
       } catch (_) {
         await getAuth().updateUser(uid, { emailVerified: true, displayName: fx.displayName || pid }).catch(() => {});
       }

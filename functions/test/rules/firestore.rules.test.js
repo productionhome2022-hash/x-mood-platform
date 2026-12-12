@@ -19,7 +19,7 @@ let env;
 
 test.before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-x-mood-platform-rules",
+    projectId: "mawda-app-2026-platform-rules",
     firestore: {
       rules: readFileSync(resolve(__dirname, "../../../firestore.rules"), "utf8"),
     },

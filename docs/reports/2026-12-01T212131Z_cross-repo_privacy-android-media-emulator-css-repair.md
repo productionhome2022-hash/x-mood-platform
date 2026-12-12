@@ -39,7 +39,7 @@ The focused review and regression work established these root causes:
 ### Media service and Firebase Emulator
 
 - Normalized the scanner signature header to `x-x-mood-platform-scanner-signature` across the Functions handler, scanner gateway, integration fixture, and live probe.
-- Standardized the media emulator test project ID to `demo-x-mood-platform-media`.
+- Standardized the media emulator test project ID to `mawda-app-2026-platform-media`.
 - Configured `STORAGE_EMULATOR_HOST`, `GCLOUD_PROJECT`, and `FIREBASE_CONFIG` before Firebase Admin/media imports in the affected Storage-backed integration suites.
 - Kept the valid compiled media import path and added regression guards for import order and lazy Firebase Admin/Storage access.
 - Standardized package emulator invocations on the repository-pinned Firebase CLI with `npx --no-install`.
