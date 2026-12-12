@@ -532,3 +532,23 @@ The following files are byte-identical across both repositories: root README, th
 ## Follow-up correction — README constitution Blob SHA — 2026-12-10 14:56:00 Asia/Damascus (+03:00)
 
 The governance run [48540477361](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48540477361) on primary commit `ef2b886d1005fce2193e01bb99c4c208c7ffa6e1` passed the push-pair and immutable-Article-79 checks, then correctly failed because the README still contained the preceding constitution Blob SHA `0798e7bf9d5cf0aa325e575ea9b102b9ac68810d` rather than the newly finalized constitution Blob SHA `e420730488d67c78060b65f1698b16bf93c4082c`. This is a genuine stale metadata defect. The constitution seal now makes the hash dependency explicit; README, AGENTS, policy and this report are synchronized with the exact returned Blob SHA. The failure remains historical FAIL until a new exact-HEAD run passes.
+
+<!-- XMOOD_SEALED_PUSH_REPORT_START -->
+# X-Mood Platform — Sealed Sync & GitHub Push Record (mawda-app-2026)
+
+- **Repository & Branch:** `x-mood-platform` (`main`)
+- **Project ID / Number:** `mawda-app-2026` / `697303675139`
+- **Android App ID:** `1:697303675139:android:0aa6a5262272f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303675139:ios:7be58cfetac9cac29ed576`
+- **Web App ID:** `1:697303675139:web:88d96d3bda6f3a2c3ed376`
+- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
+- **HEAD Commit:** `30e501c0` | **origin/main:** `30e501c`
+- **Constitution Files Located:** 51
+- **Secrets Policy:** Raw API keys, private signing keys, and sensitive tokens are excluded and masked.
+- **Governance:** Primary repo `main` focus; lab repo frozen; no 5,000-persona simulation; production/device/release actions require explicit prior Super Owner approval.
+
+## Seal
+- **SEAL_STATUS:** SEALED_SYNC_AND_PUSH_RECORDED
+- **SEAL_SHA256:** `9caa1c6e806a55a83dd0e07ade5ed7ee40fda2c0a9db4619155cfa7585bbd094`
+<!-- XMOOD_SEALED_PUSH_REPORT_END -->
