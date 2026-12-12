@@ -510,31 +510,40 @@ class _FeaturedAdPlayerScreenState extends State<FeaturedAdPlayerScreen>
                 ),
                 const SizedBox(height: 14),
                 Expanded(
-                  child: Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: isVideo
-                          ? (video != null && video.value.isInitialized
-                              ? AspectRatio(
-                                  aspectRatio: video.value.aspectRatio,
-                                  child: VideoPlayer(video),
-                                )
-                              : const CircularProgressIndicator())
-                          : isImage
-                              ? Image.network(
-                                  widget.mediaUrl,
-                                  fit: BoxFit.contain,
-                                  width: double.infinity,
-                                  loadingBuilder: (context, child, progress) => progress == null
-                                      ? child
-                                      : const Center(child: CircularProgressIndicator()),
-                                  errorBuilder: (context, error, stack) => const Center(
-                                    child: Text('تعذر تحميل مادة الإعلان الآمنة.'),
-                                  ),
-                                )
-                              : isText
-                                  ? _buildTextCreative(context)
-                                  : const Center(child: Text('نوع المادة الإعلانية غير مدعوم.')),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Center(
+                      child: ConstrainedBox(
+                        key: const Key('featured-ad-player-size-limit'),
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth,
+                          maxHeight: constraints.maxHeight * 0.6,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: isVideo
+                              ? (video != null && video.value.isInitialized
+                                  ? AspectRatio(
+                                      aspectRatio: video.value.aspectRatio,
+                                      child: VideoPlayer(video),
+                                    )
+                                  : const CircularProgressIndicator())
+                              : isImage
+                                  ? Image.network(
+                                      widget.mediaUrl,
+                                      fit: BoxFit.contain,
+                                      width: double.infinity,
+                                      loadingBuilder: (context, child, progress) => progress == null
+                                          ? child
+                                          : const Center(child: CircularProgressIndicator()),
+                                      errorBuilder: (context, error, stack) => const Center(
+                                        child: Text('تعذر تحميل مادة الإعلان الآمنة.'),
+                                      ),
+                                    )
+                                  : isText
+                                      ? _buildTextCreative(context)
+                                      : const Center(child: Text('نوع المادة الإعلانية غير مدعوم.')),
+                        ),
+                      ),
                     ),
                   ),
                 ),

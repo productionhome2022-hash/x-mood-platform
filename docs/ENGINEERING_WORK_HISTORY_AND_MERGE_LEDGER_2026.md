@@ -2,7 +2,7 @@
 
 **Status:** Active mandatory engineering control; historical backfill and full adoption are in progress.  
 **Repository:** `productionhome2022-hash/x-mood-platform`  
-**Development branch:** `codex/X-MOOD PLATFORM-full-platform-implementation`  
+**Authorized engineering branch:** `main` in `productionhome2022-hash/x-mood-platform` only; the lab repository remains documentation-only under Article 76.  
 **Purpose:** Preserve the complete, traceable engineering history of decisions, proposals, analysis, implementation, tests, integration, branch reconciliation and merge outcomes. This document defines the control system; it does not claim that historical records have already been reconstructed in full.
 
 ## 1. Mandatory rule
@@ -225,3 +225,10 @@ Backfill in bounded batches:
 
 
 
+
+## 2026-12-12 16:03:43 Asia/Damascus — Featured-ad player stage constraint
+
+- Work record: [2026-12-12-011-featured-ad-player-stage-cap.md](engineering/work-history/2026-12-12-011-featured-ad-player-stage-cap.md).
+- Primary baseline: `a48cbbd7225a119a3cabae37e6015249d6d956f0`; exact source defect: the featured-ad player creative occupied an unconstrained `Expanded` region, so video/image content could exceed Article 57's 60% central-stage ceiling.
+- Change: constrain the creative viewport to 60% of the available player-stage height and add a Flutter widget regression asserting the size guard exists and remains within the viewport ceiling. The screen's session, heartbeat and server settlement behavior is unchanged.
+- Status at record creation: implementation committed; exact-SHA Flutter CI, UI analysis/widget tests and all triggered workflows must complete before validation closure. No device test, production operation, Firebase Live, paid resource or signing change.

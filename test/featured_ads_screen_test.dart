@@ -38,6 +38,30 @@ void main() {
     expect(find.textContaining('تُحتسب مكافآت المشاهدة وفق تحقق الخادم المستقل'), findsOneWidget);
   });
 
+  testWidgets('featured player creative is constrained to at most 60% of its available stage', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FeaturedAdPlayerScreen(
+          sessionId: '11111111-1111-4111-8111-111111111111',
+          mediaUrl: '',
+          creativeType: 'text',
+          title: 'اختبار حد مساحة المشغل',
+          sponsorLabel: 'راعي الاختبار',
+          body: 'محتوى اختباري.',
+        ),
+      ),
+    );
+
+    final playerLimit = find.byKey(const Key('featured-ad-player-size-limit'));
+    expect(playerLimit, findsOneWidget);
+    expect(tester.getSize(playerLimit).height, lessThanOrEqualTo(480));
+  });
+
   test('featured completion notice reflects only the server settlement result', () {
     expect(
       featuredAdCompletionNotice({'rewarded': true, 'amountCoins': 7}),
