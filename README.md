@@ -21,10 +21,10 @@
 - المرجع الأعلى الوحيد هو دستور 10 ديسمبر 2026 الكامل، معرف الإصدار `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. يجب قراءته قبل أي تنفيذ أو مراجعة أو تعديل أو بناء أو اختبار أو توثيق.
 - [دليل الحوكمة وسجل المرجعيات التاريخية](docs/governance/README.md).
 - تعليمات التنفيذ الملزمة موجودة في [AGENTS.md](AGENTS.md) و[سياسة الحوكمة والمزامنة](docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md).
-- بعد كل مهمة أو دفع أو بناء أو اختبار أو تغيير: حدّث ختم الدستور بتوقيت دمشق الفعلي، وحدّث Git Blob SHA في هذا README، وانشر الدستور وREADME في المستودع الأساسي للأعمال الهندسية، وفي المختبر للتوثيق فقط على `main`، ثم افحص GitHub Actions وسجّل النتيجة الفعلية.
+- بعد كل مهمة أو دفع أو بناء أو اختبار أو تغيير: حدّث ختم الدستور بتوقيت دمشق الفعلي، وحدّث Git Blob SHA في هذا README، وانشر الدستور وREADME معاً في المستودع الأساسي فقط على `main`، ثم افحص GitHub Actions وسجّل النتيجة الفعلية.
 - صلاحيات GitHub Actions وCI تُحدد لكل Workflow بحسب الحاجة؛ لا يوجد حظر عام على الكتابة الآلية أو Commit/Push، وتُمنح صلاحيات الكتابة المحدودة فقط للمهام المصرح بها، بينما تبقى بوابات التحقق وعمليات الفحص البحتة read-only.
-- يجب أن تتطابق نسختا الدستور حرفياً وبصمة Git Blob SHA بين المستودعين.
-- تحدد المادة 76 المستودع الأساسي وحده للبناء والتطوير وإصلاح الأكواد والثغرات والفجوات والاختبارات الهندسية. ويتوقف ذلك كله في مستودع المختبر حتى أمر جديد مستقل من Super Owner، مع استمرار تحديث الدستور والسياسات وREADME وسجلات الأعمال المنجزة في المستودعين.
+- يجب أن يتطابق ملف الدستور ونسخته الكاملة المضمنة في README حرفياً وبايتياً داخل المستودع الأساسي، مع بصمة Git Blob SHA واحدة صحيحة.
+- تحدد المادة 76 المستودع الأساسي وحده للبناء والتطوير وإصلاح الأكواد والثغرات والفجوات والاختبارات الهندسية. ويُحظر في المختبر كل نشاط، بما فيه التوثيق والمزامنة والقراءة والكتابة والعمليات الآلية، حتى اكتمال المنصة وتطبيقاتها ثم صدور أمر مستقل صريح ومحدد من Super Owner.
 
 - عند الخطأ أو التعارض أو الشك أو الحاجة إلى موافقة مستقلة، أوقف الإجراء المعني وارجع إلى Super Owner. لا تستخدم فرعاً آخر ولا تنفذ إجراءً محمياً دون موافقته المحددة.
 - **حظر البناء والتطوير:** يُمنع منعاً باتاً أثناء البناء والتطوير طلب اختبارات الأجهزة الفعلية أو النشر أو تشغيل الإنتاج/Firebase Live أو أي اختبار يستلزمها. تقتصر المرحلة على التطوير والاختبارات المحلية وCI والمحاكيات المصرح بها غير المرتبطة بتلك الإجراءات؛ ولا يبدأ انتقال لاحق إلا بمبادرة وقرار مستقل من Super Owner بعد انتهاء التطوير.
@@ -59,7 +59,7 @@
 
 عند كل تعديل برمجي أو تغيير في الأكواد أو بناء أو تطوير أو إصلاح، يجب تشغيل جميع الاختبارات والفحوص المسموحة والمتاحة والملائمة، بما فيها Unit وIntegration وWidget/Component وRegression وBuild وStatic Analysis وLint والأمان والاعتماديات والجودة والحوكمة وCodeQL واختبارات المحاكيات والبيئات غير الإنتاجية، إضافة إلى فحوص CI وGitHub Actions التي لا تتصل بالإنتاج. تُصلح الإخفاقات ويعاد الاختبار، وتوثق النتائج بدليل مرتبط بـCommit SHA.
 
-أي اختبار يتطلب خدمة أو مورداً إنتاجياً حقيقياً يُصنف BLOCKED أو NOT RUN ولا يُشغّل ولا يُسجل PASS. استخدام GitHub Actions أو CI مسموح فقط ما دامت خطواته لا تستدعي أسرار الإنتاج أو عناوينه أو بياناته أو خدماته الحقيقية. تظل المادة 76 نافذة: التطوير والاختبارات الهندسية في المستودع الأساسي فقط، والمختبر للتوثيق والمزامنة الوثائقية فقط.
+أي اختبار يتطلب خدمة أو مورداً إنتاجياً حقيقياً يُصنف BLOCKED أو NOT RUN ولا يُشغّل ولا يُسجل PASS. استخدام GitHub Actions أو CI مسموح فقط ما دامت خطواته لا تستدعي أسرار الإنتاج أو عناوينه أو بياناته أو خدماته الحقيقية. تظل المادة 76 نافذة: التطوير والاختبارات الهندسية في المستودع الأساسي فقط، والمختبر مجمّد بالكامل لجميع العمليات دون استثناء.
 
 النص الكامل الملزم للمادة 77 موجود في نسخة الدستور الكاملة المضمنة أدناه، ويعلو على أي صياغة سابقة عامة قد تتعارض معه.
 
@@ -84,7 +84,7 @@
 - ملف الرمز المرفق `assets/Xmodule platform symbol web.webp` محفوظ ضمن الأصول، ولا ينشئ هوية أو أيقونة بديلة؛ أيقونة المنصة والتطبيقات تستخدم الشعار الكامل نفسه `assets/Xmodule platform logo web.webp` وفق المادة 81.
 - أصل Light: `assets/landing_cinematic_hero.webp` — Git Blob SHA: `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`.
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
-- الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
+- الأصول الأربعة أعلاه متحققة الوجود ومتطابقة داخل المستودع الأساسي على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
 - يحظر ظهور المعرف الخاطئ `com.X-MOOD PLATFORM.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
 - المرجع الحاكم التفصيلي: **المادة 21** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 
@@ -121,7 +121,7 @@
 
 ## ضوابط العمل والنشر
 
-- العمل والتطوير والاختبار والتوثيق على `main` في هذا المستودع والمختبر فقط؛ أي فرع آخر يتطلب موافقة مسبقة وصريحة ومحددة من Super Owner.
+- العمل والتطوير والاختبار والتوثيق على `main` في المستودع الأساسي فقط؛ مستودع المختبر مجمّد بالكامل ولا يجوز الوصول إليه أو إجراء أي عملية فيه.
 - لا تُشغّل محاكاة 5000 شخصية أو ما يعادلها دون موافقة مستقلة مسبقة وصريحة ومحددة للتشغيل.
 - يجب إكمال البناء والتطوير والإصلاح والمراجعة والاختبارات التقنية المتاحة وتوثيق نتائجها قبل طلب اختبار الأجهزة الفعلية.
 - النشر والإنتاج والاختبارات على الأجهزة الفعلية من اختصاص Super Owner وحده، وبعد موافقته الصريحة.
@@ -176,7 +176,7 @@
 - **Authoritative Living Constitution:** [Open the complete constitution](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md) (Articles 1–81, including Article 68 bis and all approved integrated provisions; `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`)
 - **Last Synchronized Timestamp:** `2026-12-10 19:50:31 Asia/Damascus (+03:00)`
 
-- **Enforced Branch:** `main` only in both official repositories.
+- **Enforced Branch:** `main` only in the primary repository; the lab repository is fully frozen.
 - **Universal Test Rule:** Every action/change/addition/deletion/modification/fix/feature/section/decision/policy/documentation/configuration/build/push requires running every safe, available, applicable GitHub test and check in each affected repository, including all active Actions/CI tests, security/dependency audits, CodeQL, quality/static analysis, governance checks, and manual checks. No selective omission.
 - **Required Evidence:** Review every run, job, step, and relevant log; record commit SHA, links, and PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED. Fix failures and rerun the complete required suite. No task closes with an unrun safe available check.
 - **Full Safe Functions Emulator Regression:** Runs every command in the canonical `functions/package.json` `test:all` manifest plus `test:store-catalog-integration`, continues after individual failures, and records live GCS, signed-URL and live-scanner suites as NOT RUN pending separate authorization.
