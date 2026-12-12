@@ -126,6 +126,20 @@ export function transitionCallMediaInterval(
   return { ...current, status: "disconnected", endedAtMs: event.occurredAtMs };
 }
 
+/**
+ * A provider event ID may be replayed only with the exact same signed payload.
+ * Reusing an event ID for different content is a conflict, never a duplicate.
+ */
+export function classifyCallMediaProviderReplay(
+  priorPayloadHash: unknown,
+  incomingPayloadHash: unknown,
+): "duplicate" | "conflict" {
+  const isSha256 = (value: unknown): value is string =>
+    typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  return isSha256(priorPayloadHash) && isSha256(incomingPayloadHash) &&
+    priorPayloadHash === incomingPayloadHash ? "duplicate" : "conflict";
+}
+
 const db = () => getFirestore();
 
 /**
@@ -185,7 +199,13 @@ export const receiveCallMediaProviderEvent = onRequest(
         const [callSnapshot, priorEvent, intervalSnapshot] = await Promise.all([
           transaction.get(callRef), transaction.get(eventRef), transaction.get(intervalRef),
         ]);
-        if (priorEvent.exists) return { accepted: true, duplicate: true };
+        if (priorEvent.exists) {
+          const prior = priorEvent.data() ?? {};
+          if (classifyCallMediaProviderReplay(prior.payloadHash, payloadHash) === "conflict") {
+            throw new Error("CALL_MEDIA_EVENT_ID_CONFLICT");
+          }
+          return { accepted: true, duplicate: true };
+        }
         if (!callSnapshot.exists) throw new Error("CALL_NOT_FOUND");
         const call = callSnapshot.data() ?? {};
         const participants = Array.isArray(call.participantUids) ? call.participantUids : [];

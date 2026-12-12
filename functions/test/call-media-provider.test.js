@@ -7,6 +7,7 @@ const {
   callMediaProviderEventDocumentId,
   callMediaProviderIntervalDocumentId,
   transitionCallMediaInterval,
+  classifyCallMediaProviderReplay,
 } = require("../lib/call-media-provider");
 
 const secret = "local-emulator-only-call-media-provider-secret";
@@ -95,4 +96,14 @@ test("trusted media interval opens once and closes only after a later provider d
     ...base, eventId: "event_20261212_00000003",
     eventType: "participant_disconnected", occurredAtMs: nowMs + 2000,
   }), /WITHOUT_OPEN_INTERVAL/);
+});
+
+
+test("provider event replay requires the exact original payload hash", () => {
+  const original = "a".repeat(64);
+  assert.equal(classifyCallMediaProviderReplay(original, original), "duplicate");
+  assert.equal(classifyCallMediaProviderReplay(original, "b".repeat(64)), "conflict");
+  assert.equal(classifyCallMediaProviderReplay(undefined, original), "conflict");
+  assert.equal(classifyCallMediaProviderReplay("invalid", original), "conflict");
+  assert.equal(classifyCallMediaProviderReplay(original, null), "conflict");
 });
