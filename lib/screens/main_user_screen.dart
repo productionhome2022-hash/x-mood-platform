@@ -417,7 +417,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
                 const PopupMenuDivider(),
                 PopupMenuItem(value: 'theme:light', child: Text(_mainText(ar: 'المظهر الفاتح', en: 'Light appearance', es: 'Apariencia clara', fr: 'Apparence claire'))),
                 PopupMenuItem(value: 'theme:dark', child: Text(_mainText(ar: 'المظهر الداكن', en: 'Dark appearance', es: 'Apariencia oscura', fr: 'Apparence sombre'))),
-                PopupMenuItem(value: 'theme:system', child: Text(_mainText(ar: 'حسب إعدادات النظام', en: 'Follow system', es: 'Seguir el sistema', fr: 'Suivre le système'))),
+                PopupMenuItem(value: 'theme:system', child: Text(_mainText(ar: 'النظام (داكن دائماً)', en: 'System (always dark)', es: 'Sistema (siempre oscuro)', fr: 'Système (toujours sombre)'))),
                 const PopupMenuDivider(),
                 PopupMenuItem(value: 'notifications', child: Text(_mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'))),
                 PopupMenuItem(value: 'safety', child: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'))),

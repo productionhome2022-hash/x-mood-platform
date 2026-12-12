@@ -49,6 +49,6 @@ class AppThemeService {
   static String label(ThemeMode mode) => switch (mode) {
     ThemeMode.light => 'فاتح',
     ThemeMode.dark => 'داكن',
-    ThemeMode.system => 'حسب النظام',
+    ThemeMode.system => 'النظام (داكن دائماً)',
   };
 }
