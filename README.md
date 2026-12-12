@@ -79,8 +79,8 @@
 |---|---|---|---|
 | Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
 | Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
-| Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
-| Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 
 - أصل الشعار الكامل: `assets/Xmodule platform logo web.webp` — Git Blob SHA: `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`.
 - ملف الرمز المرفق `assets/Xmodule platform symbol web.webp` محفوظ ضمن الأصول، ولا ينشئ هوية أو أيقونة بديلة؛ أيقونة المنصة والتطبيقات تستخدم الشعار الكامل نفسه `assets/Xmodule platform logo web.webp` وفق المادة 81.
@@ -607,8 +607,8 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 |---|---|---|---|
 | Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
 | Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
-| Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
-| Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 
 تظل API keys وProject IDs وApp IDs وSender IDs وStorage buckets وإعدادات التوقيع منفصلة بحسب البيئة. يُحظر استبدال إعدادات بيئة بأخرى. وأي اختلاف بين ملفات إعدادات البيئة يُعالج بالمطابقة مع سجل Firebase الخاص بالبيئة المعنية، دون تغيير معرف الحزمة الموحد أو تبديل معرفات Firebase.
 
@@ -2278,3 +2278,24 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 ## Article 81 identity and legacy-document reconciliation
 - [Identity and legacy-document reconciliation register](docs/governance/IDENTITY_AND_LEGACY_DOCUMENT_RECONCILIATION_REGISTER_2026-12-12.md) — binding identity rules, protected technical identifiers, first verified findings, and remaining per-file audit scope.
+
+<!-- XMOOD_SEALED_SYNC_REPORT_START -->
+# X-Mood Platform — Sealed Sync, Test/Emulator & Parity Report (mawda-app-2026)
+
+- **Target Repo & Branch Context:** `x-mood-platform` (`main` + test/emulator paths in primary repo)
+- **Project ID / Number:** `mawda-app-2026` / `697303675139`
+- **Android App ID:** `1:697303675139:android:0aa6a5262272f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303675139:ios:7be58cfetac9cac29ed576`
+- **Web App ID:** `1:697303675139:web:88d96d3bda6f3a2c3ed376`
+- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Updated Files Count (All Scanned Paths):** 73
+- **Updated Test/Emulator-Related Files:** 3
+- **README Two-Version Indicators:** v1/first=False, v2/second=False
+- **Constitution File Check:** FOUND (.github/workflows/constitution-governance.yml, docs/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_PRODUCT_CONSTITUTION.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_UNIFIED_CONSTITUTION_2026.md)
+- **Secrets Policy:** Raw secret keys/tokens/signing keys are excluded and masked.
+- **Governance Note:** Production deployment/device/release actions remain subject to explicit prior Super Owner approval.
+
+## Seal
+- **SEAL_STATUS:** SEALED_TERMUX_UBUNTU_TEST_EMU_SYNC_COMPLETE
+- **SEAL_SHA256:** `3e1003a34d134423419b6177a9521380ac202b82418dc2c68b5df45c23db00f0`
+<!-- XMOOD_SEALED_SYNC_REPORT_END -->

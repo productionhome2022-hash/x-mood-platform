@@ -213,7 +213,7 @@ MFA . .
 - `productionhome2022-hash/x-mood-platform` Flutter .
 - `X-MOOD PLATFORM-5000-simulation-lab` commit . scanner .
 - Emulator-first Firebase Spark/no-cost .
-- non-production `mawda-platform-nonprod-2026` `mawda-app-2026` .
+- non-production `mawda-app-2026` `mawda-app-2026` .
 - Blaze billing Cloud Run /egress .
 - CI Hosting/Functions/scanner deployment Firebase .
 - lockfiles.

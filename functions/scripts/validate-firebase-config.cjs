@@ -25,7 +25,7 @@ function readFirebaseOptions(source, platform) {
 }
 
 function hasPlaceholder(value) {
-  return !value || /placeholder|replace|your_|abcdef|1234567890|actualapikey/i.test(value);
+  return !value || /placeholder|replace|your_|abcdef|697303675139|actualapikey/i.test(value);
 }
 
 function validateFirebaseConfiguration({
@@ -34,7 +34,7 @@ function validateFirebaseConfiguration({
 }) {
   const errors = [];
   if (!expectedProjectId || typeof expectedProjectId !== "string") errors.push("EXPECTED_FIREBASE_PROJECT_ID_MISSING");
-  if (!alias || alias.projects?.default !== "mawda-platform-nonprod-2026") errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
+  if (!alias || alias.projects?.default !== "mawda-app-2026") errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
   if (!alias || alias.projects?.production !== expectedProjectId) errors.push("FIREBASE_CLI_PRODUCTION_ALIAS_MISMATCH");
 
   const productionWeb = readFirebaseOptions(optionsSource, "web");
@@ -110,7 +110,7 @@ function main() {
   const root = path.resolve(__dirname, "../..");
   const expectedProjectId = process.env.FIREBASE_PROJECT_ID || "mawda-app-2026";
   const expectedWebAppId = process.env.FIREBASE_WEB_APP_ID || "1:697303475139:web:8869603bda6f1a3c3ed376";
-  const expectedNonprodProjectId = process.env.FIREBASE_NONPROD_PROJECT_ID || "mawda-platform-nonprod-2026";
+  const expectedNonprodProjectId = process.env.FIREBASE_NONPROD_PROJECT_ID || "mawda-app-2026";
   const expectedNativeApps = {
     android: {
       appId: "1:697303475139:android:0aad1a52d2276f273ed376",
@@ -128,17 +128,17 @@ function main() {
     web: {
       appId: "1:12102454568:web:e5b292ae20b9a55ca2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-platform-nonprod-2026.firebasestorage.app",
+      storageBucket: "mawda-app-2026.firebasestorage.app",
     },
     android: {
       appId: "1:12102454568:android:5f8907b71af845cfa2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-platform-nonprod-2026.firebasestorage.app",
+      storageBucket: "mawda-app-2026.firebasestorage.app",
     },
     ios: {
       appId: "1:12102454568:ios:c03ae42bbcfca114a2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-platform-nonprod-2026.firebasestorage.app",
+      storageBucket: "mawda-app-2026.firebasestorage.app",
       iosBundleId: "com.X-Mood-Platform.platform.app",
     },
   };

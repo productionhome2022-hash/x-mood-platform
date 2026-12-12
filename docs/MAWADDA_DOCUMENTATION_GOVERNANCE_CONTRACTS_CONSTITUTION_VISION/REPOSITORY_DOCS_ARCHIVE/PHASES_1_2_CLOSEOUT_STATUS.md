@@ -143,7 +143,7 @@ CI GCS/Cloud Run . commit `0ff7211`.
 
 - : `9deba502bf4568a605637689603e1d7dd037c345`.
 - CI [43757684516](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/43757684516) . [43757684525](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/43757684525) .
-- Firebase `.firebaserc` `mawda-platform-nonprod-2026` alias `production` `mawda-app-2026`. .
+- Firebase `.firebaserc` `mawda-app-2026` alias `production` `mawda-app-2026`. .
 - CI FlutterFire Android iOS non-production. : Flutter 3.47.9 Node 22.23.4 lockfiles.
 - : . `member-access` / / CI .
 - Super Owner `functions/src/owner-access.ts` claim Super Owner UID 15 . MFA Firebase .

@@ -1514,7 +1514,7 @@
 371:    assert.equal(rooms.size, 205);
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/x-mood-platform/functions/test/integration/media-callables.integration.test.js ---
 53:const testKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
-60:  client_id: "123456789012345678901", token_uri: "https://oauth2.googleapis.com/token",
+60:  client_id: "6973036751396973036751391", token_uri: "https://oauth2.googleapis.com/token",
 61:}), { mode: 0o600 });
 150:  stale.auth.token.auth_time -= 16 * 60;
 194:        auth_time: Math.floor(Date.now() / 1000) - 16 * 60,
@@ -1965,16 +1965,16 @@
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/x-mood-platform/functions/test/validate-firebase-config.test.js ---
 5:const projectId = "mawda-app-2026";
 6:const webAppId = "1:697303475139:web:8869603bda6f1a3c3ed376";
-9:const nonprodProjectId = "mawda-platform-nonprod-2026";
+9:const nonprodProjectId = "mawda-app-2026";
 16:  "  authDomain: 'mawda-app-2026.firebaseapp.com',",
 17:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 24:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 31:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 37:  web: { appId: "1:12102454568:web:e5b292ae20b9a55ca2141d", messagingSenderId: "12102454568", storageBucket: nonprodProjectId + ".firebasestorage.app" },
 38:  android: { appId: "1:12102454568:android:5f8907b71af845cfa2141d", messagingSenderId: "12102454568", storageBucket: nonprodProjectId + ".firebasestorage.app" },
-57:  defaultAlias = "mawda-platform-nonprod-2026", nonprodSource = makeNonprodOptions(),
-84:  assert.ok(validate(validOptions.replace(webAppId, "1:1234567890:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
-118:  assert.ok(validate(validOptions.replace(androidAppId, "1:1234567890:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
+57:  defaultAlias = "mawda-app-2026", nonprodSource = makeNonprodOptions(),
+84:  assert.ok(validate(validOptions.replace(webAppId, "1:697303675139:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
+118:  assert.ok(validate(validOptions.replace(androidAppId, "1:697303675139:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/x-mood-platform/functions/test/verification-calendar.test.js ---
 6:  assert.equal(addCalendarMonthsUtc(Date.UTC(2026, 0, 31, 12), 1), Date.UTC(2026, 1, 28, 12));
 7:  assert.equal(addCalendarMonthsUtc(Date.UTC(2028, 0, 31, 12), 1), Date.UTC(2028, 1, 29, 12));
@@ -2003,22 +2003,22 @@
 51:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 57:    projectId: 'mawda-app-2026',
 58:    storageBucket: 'mawda-app-2026.firebasestorage.app',
-63:    appId: '1:1234567890:macos:abcdef123456789',
-64:    messagingSenderId: '1234567890',
-71:    appId: '1:1234567890:windows:abcdef123456789',
-72:    messagingSenderId: '1234567890',
-79:    appId: '1:1234567890:linux:abcdef123456789',
-80:    messagingSenderId: '1234567890',
+63:    appId: '1:697303675139:macos:abcdef123456789',
+64:    messagingSenderId: '697303675139',
+71:    appId: '1:697303675139:windows:abcdef123456789',
+72:    messagingSenderId: '697303675139',
+79:    appId: '1:697303675139:linux:abcdef123456789',
+80:    messagingSenderId: '697303675139',
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/x-mood-platform/lib/firebase_options_nonprod.dart ---
 51:    appId: '1:12102454568:web:e5b292ae20b9a55ca2141d',
-53:    projectId: 'mawda-platform-nonprod-2026',
-54:    authDomain: 'mawda-platform-nonprod-2026.firebaseapp.com',
-55:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+53:    projectId: 'mawda-app-2026',
+54:    authDomain: 'mawda-app-2026.firebaseapp.com',
+55:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 60:    appId: '1:12102454568:android:5f8907b71af845cfa2141d',
-62:    projectId: 'mawda-platform-nonprod-2026',
-63:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
-69:    projectId: 'mawda-platform-nonprod-2026',
-70:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+62:    projectId: 'mawda-app-2026',
+63:    storageBucket: 'mawda-app-2026.firebasestorage.app',
+69:    projectId: 'mawda-app-2026',
+70:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/x-mood-platform/lib/main.dart ---
 37:        title: 'X-MOOD PLATFORM | X-MOOD PLATFORM 2026',
 133:                  const SizedBox(height: 20),
@@ -3375,7 +3375,7 @@
 371:    assert.equal(rooms.size, 205);
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/X-MOOD PLATFORM-5000-simulation-lab/functions/test/integration/media-callables.integration.test.js ---
 53:const testKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
-60:  client_id: "123456789012345678901", token_uri: "https://oauth2.googleapis.com/token",
+60:  client_id: "6973036751396973036751391", token_uri: "https://oauth2.googleapis.com/token",
 61:}), { mode: 0o600 });
 150:  stale.auth.token.auth_time -= 16 * 60;
 194:        auth_time: Math.floor(Date.now() / 1000) - 16 * 60,
@@ -3826,16 +3826,16 @@
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/X-MOOD PLATFORM-5000-simulation-lab/functions/test/validate-firebase-config.test.js ---
 5:const projectId = "mawda-app-2026";
 6:const webAppId = "1:697303475139:web:8869603bda6f1a3c3ed376";
-9:const nonprodProjectId = "mawda-platform-nonprod-2026";
+9:const nonprodProjectId = "mawda-app-2026";
 16:  "  authDomain: 'mawda-app-2026.firebaseapp.com',",
 17:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 24:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 31:  "  storageBucket: 'mawda-app-2026.firebasestorage.app',",
 37:  web: { appId: "1:12102454568:web:e5b292ae20b9a55ca2141d", messagingSenderId: "12102454568", storageBucket: nonprodProjectId + ".firebasestorage.app" },
 38:  android: { appId: "1:12102454568:android:5f8907b71af845cfa2141d", messagingSenderId: "12102454568", storageBucket: nonprodProjectId + ".firebasestorage.app" },
-57:  defaultAlias = "mawda-platform-nonprod-2026", nonprodSource = makeNonprodOptions(),
-84:  assert.ok(validate(validOptions.replace(webAppId, "1:1234567890:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
-118:  assert.ok(validate(validOptions.replace(androidAppId, "1:1234567890:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
+57:  defaultAlias = "mawda-app-2026", nonprodSource = makeNonprodOptions(),
+84:  assert.ok(validate(validOptions.replace(webAppId, "1:697303675139:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
+118:  assert.ok(validate(validOptions.replace(androidAppId, "1:697303675139:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/X-MOOD PLATFORM-5000-simulation-lab/functions/test/verification-calendar.test.js ---
 6:  assert.equal(addCalendarMonthsUtc(Date.UTC(2026, 0, 31, 12), 1), Date.UTC(2026, 1, 28, 12));
 7:  assert.equal(addCalendarMonthsUtc(Date.UTC(2028, 0, 31, 12), 1), Date.UTC(2028, 1, 29, 12));
@@ -3864,22 +3864,22 @@
 51:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 57:    projectId: 'mawda-app-2026',
 58:    storageBucket: 'mawda-app-2026.firebasestorage.app',
-63:    appId: '1:1234567890:macos:abcdef123456789',
-64:    messagingSenderId: '1234567890',
-71:    appId: '1:1234567890:windows:abcdef123456789',
-72:    messagingSenderId: '1234567890',
-79:    appId: '1:1234567890:linux:abcdef123456789',
-80:    messagingSenderId: '1234567890',
+63:    appId: '1:697303675139:macos:abcdef123456789',
+64:    messagingSenderId: '697303675139',
+71:    appId: '1:697303675139:windows:abcdef123456789',
+72:    messagingSenderId: '697303675139',
+79:    appId: '1:697303675139:linux:abcdef123456789',
+80:    messagingSenderId: '697303675139',
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/X-MOOD PLATFORM-5000-simulation-lab/lib/firebase_options_nonprod.dart ---
 51:    appId: '1:12102454568:web:e5b292ae20b9a55ca2141d',
-53:    projectId: 'mawda-platform-nonprod-2026',
-54:    authDomain: 'mawda-platform-nonprod-2026.firebaseapp.com',
-55:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+53:    projectId: 'mawda-app-2026',
+54:    authDomain: 'mawda-app-2026.firebaseapp.com',
+55:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 60:    appId: '1:12102454568:android:5f8907b71af845cfa2141d',
-62:    projectId: 'mawda-platform-nonprod-2026',
-63:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
-69:    projectId: 'mawda-platform-nonprod-2026',
-70:    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+62:    projectId: 'mawda-app-2026',
+63:    storageBucket: 'mawda-app-2026.firebasestorage.app',
+69:    projectId: 'mawda-app-2026',
+70:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 --- POLICY FILE: /data/data/com.termux/files/home/X-MOOD PLATFORM-Workspace/X-MOOD PLATFORM-5000-simulation-lab/lib/main.dart ---
 37:        title: 'X-MOOD PLATFORM | X-MOOD PLATFORM 2026',
 133:                  const SizedBox(height: 20),

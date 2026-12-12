@@ -50,24 +50,24 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyBDOdoia2BB-de_jWDPrhrhDgeluJyFdOw',
     appId: '1:12102454568:web:e5b292ae20b9a55ca2141d',
     messagingSenderId: '12102454568',
-    projectId: 'mawda-platform-nonprod-2026',
-    authDomain: 'mawda-platform-nonprod-2026.firebaseapp.com',
-    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+    projectId: 'mawda-app-2026',
+    authDomain: 'mawda-app-2026.firebaseapp.com',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBcQcOH2XnoFxl7T1CS8Ec4jFDQJniy2uQ',
     appId: '1:12102454568:android:5f8907b71af845cfa2141d',
     messagingSenderId: '12102454568',
-    projectId: 'mawda-platform-nonprod-2026',
-    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+    projectId: 'mawda-app-2026',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDxuxLWTFJCFKgAmCtPbKj6MZQJgcq3sZs',
     appId: '1:12102454568:ios:c03ae42bbcfca114a2141d',
     messagingSenderId: '12102454568',
-    projectId: 'mawda-platform-nonprod-2026',
-    storageBucket: 'mawda-platform-nonprod-2026.firebasestorage.app',
+    projectId: 'mawda-app-2026',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
     iosBundleId: 'com.mawdda.platform.app',
   );
 }

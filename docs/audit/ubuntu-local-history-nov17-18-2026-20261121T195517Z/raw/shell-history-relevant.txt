@@ -226,43 +226,43 @@ SOURCE: /root/.bash_history
 256-
 257:  static const FirebaseOptions web = FirebaseOptions(
 258:    apiKey: '[REDACTED_API_KEY]',
-259-    appId: '1:1234567890:web:abcdef123456',
-260-    messagingSenderId: '1234567890',
+259-    appId: '1:697303675139:web:abcdef123456',
+260-    messagingSenderId: '697303675139',
 261:    projectId: 'x-mood-platform',
-262:    authDomain: 'x-mood-platform.firebaseapp.com',
-263:    storageBucket: 'x-mood-platform.appspot.com',
+262:    authDomain: 'mawda-app-2026.firebaseapp.com',
+263:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 264-  );
 265-
 266:  static const FirebaseOptions android = FirebaseOptions(
 267:    apiKey: '[REDACTED_API_KEY]',
-268-    appId: '1:1234567890:android:abcdef123456',
-269-    messagingSenderId: '1234567890',
+268-    appId: '1:697303675139:android:abcdef123456',
+269-    messagingSenderId: '697303675139',
 270:    projectId: 'x-mood-platform',
-271:    storageBucket: 'x-mood-platform.appspot.com',
+271:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 272-  );
 273-
 274:  static const FirebaseOptions ios = FirebaseOptions(
 275:    apiKey: '[REDACTED_API_KEY]',
-276-    appId: '1:1234567890:ios:abcdef123456',
-277-    messagingSenderId: '1234567890',
+276-    appId: '1:697303675139:ios:abcdef123456',
+277-    messagingSenderId: '697303675139',
 278:    projectId: 'x-mood-platform',
-279:    storageBucket: 'x-mood-platform.appspot.com',
+279:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 280-  );
 281-
 282:  static const FirebaseOptions macos = FirebaseOptions(
 283:    apiKey: '[REDACTED_API_KEY]',
-284-    appId: '1:1234567890:macos:abcdef123456',
-285-    messagingSenderId: '1234567890',
+284-    appId: '1:697303675139:macos:abcdef123456',
+285-    messagingSenderId: '697303675139',
 286:    projectId: 'x-mood-platform',
-287:    storageBucket: 'x-mood-platform.appspot.com',
+287:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 288-  );
 289-
 290:  static const FirebaseOptions windows = FirebaseOptions(
 291:    apiKey: '[REDACTED_API_KEY]',
-292-    appId: '1:1234567890:windows:abcdef123456',
-293-    messagingSenderId: '1234567890',
+292-    appId: '1:697303675139:windows:abcdef123456',
+293-    messagingSenderId: '697303675139',
 294:    projectId: 'x-mood-platform',
-295:    storageBucket: 'x-mood-platform.appspot.com',
+295:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 296-  );
 297-}
 298-EOF
@@ -294,43 +294,43 @@ SOURCE: /root/.bash_history
 333-
 334:  static const FirebaseOptions web = FirebaseOptions(
 335:    apiKey: '[REDACTED_API_KEY]',
-336-    appId: '1:1234567890:web:abcdef123456',
-337-    messagingSenderId: '1234567890',
+336-    appId: '1:697303675139:web:abcdef123456',
+337-    messagingSenderId: '697303675139',
 338:    projectId: 'x-mood-platform',
-339:    authDomain: 'x-mood-platform.firebaseapp.com',
-340:    storageBucket: 'x-mood-platform.appspot.com',
+339:    authDomain: 'mawda-app-2026.firebaseapp.com',
+340:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 341-  );
 342-
 343:  static const FirebaseOptions android = FirebaseOptions(
 344:    apiKey: '[REDACTED_API_KEY]',
-345-    appId: '1:1234567890:android:abcdef123456',
-346-    messagingSenderId: '1234567890',
+345-    appId: '1:697303675139:android:abcdef123456',
+346-    messagingSenderId: '697303675139',
 347:    projectId: 'x-mood-platform',
-348:    storageBucket: 'x-mood-platform.appspot.com',
+348:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 349-  );
 350-
 351:  static const FirebaseOptions ios = FirebaseOptions(
 352:    apiKey: '[REDACTED_API_KEY]',
-353-    appId: '1:1234567890:ios:abcdef123456',
-354-    messagingSenderId: '1234567890',
+353-    appId: '1:697303675139:ios:abcdef123456',
+354-    messagingSenderId: '697303675139',
 355:    projectId: 'x-mood-platform',
-356:    storageBucket: 'x-mood-platform.appspot.com',
+356:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 357-  );
 358-
 359:  static const FirebaseOptions macos = FirebaseOptions(
 360:    apiKey: '[REDACTED_API_KEY]',
-361-    appId: '1:1234567890:macos:abcdef123456',
-362-    messagingSenderId: '1234567890',
+361-    appId: '1:697303675139:macos:abcdef123456',
+362-    messagingSenderId: '697303675139',
 363:    projectId: 'x-mood-platform',
-364:    storageBucket: 'x-mood-platform.appspot.com',
+364:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 365-  );
 366-
 367:  static const FirebaseOptions windows = FirebaseOptions(
 368:    apiKey: '[REDACTED_API_KEY]',
-369-    appId: '1:1234567890:windows:abcdef123456',
-370-    messagingSenderId: '1234567890',
+369-    appId: '1:697303675139:windows:abcdef123456',
+370-    messagingSenderId: '697303675139',
 371:    projectId: 'x-mood-platform',
-372:    storageBucket: 'x-mood-platform.appspot.com',
+372:    storageBucket: 'mawda-app-2026.firebasestorage.app',
 373-  );
 374-}
 375-EOF
@@ -700,7 +700,7 @@ SOURCE: /root/.bash_history
 --
 1104-echo "===== 11. PROJECT IDENTITY REFERENCES ====="
 1105-grep -RniE \
-1106:  'mawda-app-2026|mawda-platform-nonprod-2026|com\.X-MOOD PLATFORM\.platform\.app' \
+1106:  'mawda-app-2026|mawda-app-2026|com\.X-MOOD PLATFORM\.platform\.app' \
 1107:  .firebaserc firebase.json android ios web lib \
 1108-  --exclude='*.lock' --exclude='*.png' --exclude='*.jpg' \
 1109-  2>/dev/null | head -n 180 || true
@@ -870,7 +870,7 @@ SOURCE: /root/.bash_history
 --
 1368-echo "===== GOOGLE CLOUD PROJECTS ====="
 1369-gcloud projects list \
-1370:  --filter="projectId=(mawda-app-2026 mawda-platform-nonprod-2026)" \
+1370:  --filter="projectId=(mawda-app-2026 mawda-app-2026)" \
 1371-  --format="table(projectId,projectNumber,lifecycleState)" 2>&1
 1372-
 1373-echo

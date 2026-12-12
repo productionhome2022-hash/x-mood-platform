@@ -458,7 +458,7 @@ Immediately before an open call, replace the generic disclosure with the exact p
 ## Approved amendment — Firebase environment and cost boundary (2026-11-15)
 
 - The approved Android/iOS application identifier is com.X-MOOD PLATFORM.platform.app.
-- Development and ordinary CI default to the isolated mawda-platform-nonprod-2026 Firebase project. The production project mawda-app-2026 must never become the default for ordinary builds, tests or simulations.
+- Development and ordinary CI default to the isolated mawda-app-2026 Firebase project. The production project mawda-app-2026 must never become the default for ordinary builds, tests or simulations.
 - Keep development Emulator-first and within the current Firebase Spark/no-cost plan. Do not upgrade to Blaze, enable billing, create billable Firebase/GCP resources, deploy Cloud Run, create paid storage/egress services, or change live project settings without a separate explicit owner approval.
 - CI is restricted to build, analysis, unit/integration/security tests and native build validation. It must not deploy Firebase Hosting, Cloud Functions, scanner services, rules or infrastructure, and must not register or mutate Firebase apps/settings.
 - The 24-month immutable audit archive/WORM module is deferred. Source code may remain documented, but no bucket creation, retention policy activation, retention lock or Terraform apply is authorized until a separate cost/legal review and explicit owner approval.

@@ -23,19 +23,19 @@ The owner supplied the Web SDK configuration and Console screenshots on 12 Novem
 
 | Field | Current repository value |
 |---|---|
-| Project ID | mawda-platform-nonprod-2026 |
+| Project ID | mawda-app-2026 |
 | Project number | 12102454568 |
 | Android app ID | 1:12102454568:android:5f8907b71af845cfa2141d |
 | iOS app ID | 1:12102454568:ios:c03ae42bbcfca114a2141d |
 | Web app ID | 1:12102454568:web:e5b292ae20b9a55ca2141d |
 | Android package / iOS bundle ID | com.X-MOOD PLATFORM.platform.app |
-| Non-production Storage bucket in current client options | mawda-platform-nonprod-2026.firebasestorage.app |
+| Non-production Storage bucket in current client options | mawda-app-2026.firebasestorage.app |
 
 The committed android/app/google-services.json and ios/Runner/GoogleService-Info.plist point to the non-production project and branded application identifier. lib/firebase_options_nonprod.dart contains the corresponding Web, Android and iOS options.
 
 ## 3. Current environment selection
 
-- .firebaserc selects mawda-platform-nonprod-2026 as the default Firebase CLI project and retains mawda-app-2026 as the separate production alias.
+- .firebaserc selects mawda-app-2026 as the default Firebase CLI project and retains mawda-app-2026 as the separate production alias.
 - lib/main.dart defaults x_mood_FIREBASE_ENV to nonprod. Production selection requires an explicit build-time define; ordinary builds and CI do not select production.
 - lib/firebase_options_nonprod.dart is the non-production Dart configuration.
 - lib/firebase_options.dart contains the production Web/Android/iOS options. macOS, Windows and Linux entries remain placeholders and are not accepted release targets.

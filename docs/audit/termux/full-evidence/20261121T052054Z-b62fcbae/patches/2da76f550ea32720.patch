@@ -381,7 +381,7 @@ index 72758426..064bf45e 100644
  
  ## Current Firebase/CI reconciliation — 15 November 2026
  
- - The default development Firebase target is mawda-platform-nonprod-2026; production mawda-app-2026 remains an explicit separate target.
+ - The default development Firebase target is mawda-app-2026; production mawda-app-2026 remains an explicit separate target.
  - Android, iOS and Web non-production options are committed and checked locally in CI. Current native CI does not register apps or mutate Firebase.
  - The old Firebase Hosting deployment workflow is removed. Current development workflows are build/test/validation only; no production deployment is run.
  - The actual production Storage bucket remains unresolved because the historical owner-supplied config and current production Flutter options use different bucket suffixes. Do not enable media until the owner independently verifies the real bucket and non-production signed URL/CORS/IAM/deletion tests pass.
@@ -4941,7 +4941,7 @@ index 295526a5..9926c3ea 100644
    type: "service_account", project_id: "demo-X-MOOD PLATFORM-media", private_key_id: "test-only",
    private_key: testKey,
    client_email: "firebase-adminsdk@demo-X-MOOD PLATFORM-media.iam.gserviceaccount.com",
-   client_id: "123456789012345678901", token_uri: "https://oauth2.googleapis.com/token",
+   client_id: "6973036751396973036751391", token_uri: "https://oauth2.googleapis.com/token",
  }), { mode: 0o600 });
  process.env.GOOGLE_APPLICATION_CREDENTIALS = testCredentialsPath;
  after(() => { try { fs.unlinkSync(testCredentialsPath); } catch {} });

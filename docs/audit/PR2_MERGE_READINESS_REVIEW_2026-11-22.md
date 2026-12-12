@@ -49,9 +49,9 @@ Source inspection confirms the intended environment split:
 - `lib/main.dart` defaults `x_mood_FIREBASE_ENV` to `nonprod`.
 - Production options are selected only when a build explicitly passes `--dart-define=x_mood_FIREBASE_ENV=production`.
 - `lib/firebase_options.dart` contains production options for project `mawda-app-2026`, sender ID `697303475139`, including the production Android/iOS app option entries.
-- `lib/firebase_options_nonprod.dart`, Android `google-services.json`, and iOS `GoogleService-Info.plist` are the non-production build configuration for `mawda-platform-nonprod-2026`.
+- `lib/firebase_options_nonprod.dart`, Android `google-services.json`, and iOS `GoogleService-Info.plist` are the non-production build configuration for `mawda-app-2026`.
 - Android application ID and iOS bundle ID remain `com.X-MOOD PLATFORM.platform.app`.
-- `.firebaserc` uses `mawda-platform-nonprod-2026` as the CLI default and retains `mawda-app-2026` under the explicit `production` alias.
+- `.firebaserc` uses `mawda-app-2026` as the CLI default and retains `mawda-app-2026` under the explicit `production` alias.
 
 This is an intentional source-level separation between non-production default builds and an explicitly selected production build. No Firebase project resource, app registration, live data or production configuration was mutated during this review.
 

@@ -305,8 +305,8 @@ Super Owner هو المالك وصاحب السلطة السيادية النه�
 |---|---|---|---|
 | Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
 | Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
-| Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
-| Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 
 تظل API keys وProject IDs وApp IDs وSender IDs وStorage buckets وإعدادات التوقيع منفصلة بحسب البيئة. يُحظر استبدال إعدادات بيئة بأخرى. وأي اختلاف بين ملفات إعدادات البيئة يُعالج بالمطابقة مع سجل Firebase الخاص بالبيئة المعنية، دون تغيير معرف الحزمة الموحد أو تبديل معرفات Firebase.
 

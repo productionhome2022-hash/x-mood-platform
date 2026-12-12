@@ -16,8 +16,8 @@ class NativeWorkflowFirebaseConfigurationTests(unittest.TestCase):
                 re.S,
             )
             self.assertIsNotNone(match, f"Missing {platform} Firebase options.")
-            self.assertIn("projectId: 'mawda-platform-nonprod-2026'", match.group(1))
-        self.assertEqual(android["project_info"]["project_id"], "mawda-platform-nonprod-2026")
+            self.assertIn("projectId: 'mawda-app-2026'", match.group(1))
+        self.assertEqual(android["project_info"]["project_id"], "mawda-app-2026")
         self.assertEqual(
             android["client"][0]["client_info"]["android_client_info"]["package_name"],
             "com.mawdda.platform.app",
@@ -45,7 +45,7 @@ class NativeWorkflowFirebaseConfigurationTests(unittest.TestCase):
         aliases = json.loads((root / ".firebaserc").read_text())["projects"]
         self.assertIn("defaultValue: 'nonprod'", main)
         self.assertIn("case 'production':", main)
-        self.assertEqual(aliases["default"], "mawda-platform-nonprod-2026")
+        self.assertEqual(aliases["default"], "mawda-app-2026")
         self.assertEqual(aliases["production"], "mawda-app-2026")
         workflows = root / ".github" / "workflows"
         production_deploy = workflows / "firebase-hosting-merge.yml"
@@ -71,7 +71,7 @@ class NativeWorkflowFirebaseConfigurationTests(unittest.TestCase):
         verification = workflow.index("Verified committed non-production iOS Firebase options without contacting Firebase.")
         build = workflow.index("flutter build ios --no-codesign")
         self.assertLess(verification, build)
-        self.assertIn("projectId: 'mawda-platform-nonprod-2026'", workflow)
+        self.assertIn("projectId: 'mawda-app-2026'", workflow)
         self.assertIn("iosBundleId: 'com.mawdda.platform.app'", workflow)
 
 

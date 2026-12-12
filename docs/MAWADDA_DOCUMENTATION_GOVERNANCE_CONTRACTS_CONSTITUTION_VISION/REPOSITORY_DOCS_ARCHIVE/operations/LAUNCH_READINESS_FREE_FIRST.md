@@ -3,7 +3,7 @@
 **Repository:** productionhome2022-hash/x-mood-platform  
 **Development branch:** codex/X-MOOD PLATFORM-full-platform-implementation  
 **Production Firebase project:** mawda-app-2026 (697303475139)  
-**Non-production Firebase project:** mawda-platform-nonprod-2026  
+**Non-production Firebase project:** mawda-app-2026  
 **Status:** Execution baseline; not a launch approval or deployment record.
 
 ## Operating objective
@@ -127,7 +127,7 @@ A release candidate is not accepted until all applicable items have evidence:
 
 ## Initial findings from source inspection
 
-- .firebaserc defaults to mawda-platform-nonprod-2026 and defines production as mawda-app-2026.
+- .firebaserc defaults to mawda-app-2026 and defines production as mawda-app-2026.
 - lib/main.dart defaults to non-production and requires an explicit production Dart define.
 - firebase.json defines Hosting, Functions, Firestore, Storage and Auth/Firestore/Storage emulator ports.
 - functions/package.json targets Node 22 and defines unit, integration, rules, media, retention, wallet, room, call-signaling and persona-load test scripts.

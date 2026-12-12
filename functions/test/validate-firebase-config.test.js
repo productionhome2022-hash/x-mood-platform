@@ -6,7 +6,7 @@ const projectId = "mawda-app-2026";
 const webAppId = "1:697303475139:web:8869603bda6f1a3c3ed376";
 const androidAppId = "1:697303475139:android:0aad1a52d2276f273ed376";
 const iosAppId = "1:697303475139:ios:7be58cfe1ac9c4c23ed376";
-const nonprodProjectId = "mawda-platform-nonprod-2026";
+const nonprodProjectId = "mawda-app-2026";
 const validOptions = [
   "static const FirebaseOptions web = FirebaseOptions(",
   "  apiKey: 'AIzaSyA-real-looking-key',",
@@ -54,7 +54,7 @@ function makeNonprodOptions(overrides = {}) {
 }
 
 function validate(optionsSource = validOptions, productionAlias = projectId,
-  defaultAlias = "mawda-platform-nonprod-2026", nonprodSource = makeNonprodOptions(),
+  defaultAlias = "mawda-app-2026", nonprodSource = makeNonprodOptions(),
   nonprodProject = nonprodProjectId) {
   return validateFirebaseConfiguration({
     alias: { projects: { default: defaultAlias, production: productionAlias } },
@@ -81,7 +81,7 @@ test("rejects a FlutterFire production project mismatch", () => {
   assert.ok(validate(validOptions.replace(projectId, "x-mood-platform")).errors.includes("FIREBASE_WEB_PROJECT_MISMATCH"));
 });
 test("rejects an unregistered production Web app ID", () => {
-  assert.ok(validate(validOptions.replace(webAppId, "1:1234567890:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
+  assert.ok(validate(validOptions.replace(webAppId, "1:697303675139:web:abcdef123456789")).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
 });
 test("rejects placeholder production credentials without exposing their values", () => {
   assert.ok(validate(validOptions.replace("AIzaSyA-real-looking-key", "YOUR_API_KEY")).errors.some((error) => error.includes("API_KEY_INVALID")));
@@ -115,7 +115,7 @@ test("rejects production and non-production aliases that resolve to the same pro
 });
 
 test("rejects mismatched production Android/iOS app identities", () => {
-  assert.ok(validate(validOptions.replace(androidAppId, "1:1234567890:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
+  assert.ok(validate(validOptions.replace(androidAppId, "1:697303675139:android:abcdef123456789")).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
   assert.ok(validate(validOptions.replace("com.X-Mood-Platform.platform.app", "com.example.wrong")).errors.includes("FIREBASE_IOS_BUNDLE_ID_MISMATCH"));
 });
 test("rejects missing production native registrations", () => {

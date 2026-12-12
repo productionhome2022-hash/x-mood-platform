@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "12102454568",
-    "project_id": "mawda-platform-nonprod-2026",
-    "storage_bucket": "mawda-platform-nonprod-2026.firebasestorage.app"
+    "project_number": "697303675139",
+    "project_id": "mawda-app-2026",
+    "storage_bucket": "mawda-app-2026.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:12102454568:android:5f8907b71af845cfa2141d",
+        "mobilesdk_app_id": "1:697303675139:android:0aa6a5262272f273ed376",
         "android_client_info": {
           "package_name": "com.mawdda.platform.app"
         }

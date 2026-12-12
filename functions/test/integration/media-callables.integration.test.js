@@ -58,7 +58,7 @@ fs.writeFileSync(testCredentialsPath, JSON.stringify({
   type: "service_account", project_id: MEDIA_TEST_PROJECT_ID, private_key_id: "test-only",
   private_key: testKey,
   client_email: `firebase-adminsdk@${MEDIA_TEST_PROJECT_ID}.iam.gserviceaccount.com`,
-  client_id: "123456789012345678901", token_uri: "https://oauth2.googleapis.com/token",
+  client_id: "6973036751396973036751391", token_uri: "https://oauth2.googleapis.com/token",
 }), { mode: 0o600 });
 process.env.GOOGLE_APPLICATION_CREDENTIALS = testCredentialsPath;
 after(() => { try { fs.unlinkSync(testCredentialsPath); } catch {} });

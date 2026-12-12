@@ -201,7 +201,7 @@ index e0232ffb..960fff31 100644
  
  ## Firebase project note
  
- `.firebaserc` defaults to the isolated non-production project `mawda-platform-nonprod-2026` and has a separate `production` alias for `mawda-app-2026`. The Flutter app defaults to non-production; selecting production requires an explicit build define and is not part of ordinary CI. `lib/firebase_options_nonprod.dart` contains the non-production Web/Android/iOS options; `lib/firebase_options.dart` contains production options. The native bootstrap workflow validates non-production app configuration and produces an Android debug APK and unsigned iOS build; it does not deploy services. macOS, Windows and Linux are not accepted release targets. Physical-device authentication, microphone, push-notification and app-integrity tests, Android/iOS release signing, and independent Firebase Console review remain required before real-user rollout.
+ `.firebaserc` defaults to the isolated non-production project `mawda-app-2026` and has a separate `production` alias for `mawda-app-2026`. The Flutter app defaults to non-production; selecting production requires an explicit build define and is not part of ordinary CI. `lib/firebase_options_nonprod.dart` contains the non-production Web/Android/iOS options; `lib/firebase_options.dart` contains production options. The native bootstrap workflow validates non-production app configuration and produces an Android debug APK and unsigned iOS build; it does not deploy services. macOS, Windows and Linux are not accepted release targets. Physical-device authentication, microphone, push-notification and app-integrity tests, Android/iOS release signing, and independent Firebase Console review remain required before real-user rollout.
  
  ## Canonical product documents
  
@@ -1606,7 +1606,7 @@ index 0c8c17a7..bfa68420 100644
  ## Approved amendment — Firebase environment and cost boundary (2026-11-15)
  
  - The approved Android/iOS application identifier is com.X-MOOD PLATFORM.platform.app.
- - Development and ordinary CI default to the isolated mawda-platform-nonprod-2026 Firebase project. The production project mawda-app-2026 must never become the default for ordinary builds, tests or simulations.
+ - Development and ordinary CI default to the isolated mawda-app-2026 Firebase project. The production project mawda-app-2026 must never become the default for ordinary builds, tests or simulations.
  - Keep development Emulator-first and within the current Firebase Spark/no-cost plan. Do not upgrade to Blaze, enable billing, create billable Firebase/GCP resources, deploy Cloud Run, create paid storage/egress services, or change live project settings without a separate explicit owner approval.
  - CI is restricted to build, analysis, unit/integration/security tests and native build validation. It must not deploy Firebase Hosting, Cloud Functions, scanner services, rules or infrastructure, and must not register or mutate Firebase apps/settings.
  - The 24-month immutable audit archive/WORM module is deferred. Source code may remain documented, but no bucket creation, retention policy activation, retention lock or Terraform apply is authorized until a separate cost/legal review and explicit owner approval.

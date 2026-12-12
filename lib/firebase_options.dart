@@ -60,25 +60,25 @@ class DefaultFirebaseOptions {
   );
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
-    appId: '1:1234567890:macos:abcdef123456789',
-    messagingSenderId: '1234567890',
-    projectId: 'x-mood-platform',
-    storageBucket: 'x-mood-platform.appspot.com',
+    appId: '1:697303675139:macos:abcdef123456789',
+    messagingSenderId: '697303675139',
+    projectId: 'mawda-app-2026',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
-    appId: '1:1234567890:windows:abcdef123456789',
-    messagingSenderId: '1234567890',
-    projectId: 'x-mood-platform',
-    storageBucket: 'x-mood-platform.appspot.com',
+    appId: '1:697303675139:windows:abcdef123456789',
+    messagingSenderId: '697303675139',
+    projectId: 'mawda-app-2026',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
 
   static const FirebaseOptions linux = FirebaseOptions(
     apiKey: 'AIzaSyActualApiKeyForx_moodPlatformReplacedSecurely',
-    appId: '1:1234567890:linux:abcdef123456789',
-    messagingSenderId: '1234567890',
-    projectId: 'x-mood-platform',
-    storageBucket: 'x-mood-platform.appspot.com',
+    appId: '1:697303675139:linux:abcdef123456789',
+    messagingSenderId: '697303675139',
+    projectId: 'mawda-app-2026',
+    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
 }

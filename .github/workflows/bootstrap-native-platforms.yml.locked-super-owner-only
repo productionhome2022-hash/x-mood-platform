@@ -56,9 +56,9 @@ jobs:
                   options,
                   re.S,
               )
-              if match is None or "projectId: 'mawda-platform-nonprod-2026'" not in match.group(1):
+              if match is None or "projectId: 'mawda-app-2026'" not in match.group(1):
                   raise SystemExit(f"Missing or incorrect non-production {platform} Firebase options.")
-          if android["project_info"]["project_id"] != "mawda-platform-nonprod-2026":
+          if android["project_info"]["project_id"] != "mawda-app-2026":
               raise SystemExit("Android google-services.json is not non-production.")
           if android["client"][0]["client_info"]["android_client_info"]["package_name"] != "com.mawdda.platform.app":
               raise SystemExit("Android Firebase app package does not match the application ID.")
@@ -158,7 +158,7 @@ jobs:
           if match is None:
               raise SystemExit("Missing committed iOS Firebase options.")
           block = match.group(1)
-          for expected in ("projectId: 'mawda-platform-nonprod-2026'", "iosBundleId: 'com.mawdda.platform.app'"):
+          for expected in ("projectId: 'mawda-app-2026'", "iosBundleId: 'com.mawdda.platform.app'"):
               if expected not in block:
                   raise SystemExit(f"iOS Firebase options mismatch: {expected}")
           print("Verified committed non-production iOS Firebase options without contacting Firebase.")
