@@ -331,7 +331,11 @@ for article_number in range(76, 82):
     if not re.search(rf"^## المادة {article_number} —", text, flags=re.M):
         fail(f"Article {article_number} is missing")
 article76_start = re.search(r"^## المادة 76 —", text, flags=re.M).start()
-article76 = text[article76_start:]
+article76_tail = text[article76_start:]
+article76_end = re.search(r"^## المادة 77 —", article76_tail, flags=re.M)
+if not article76_end:
+    fail("Article 76 boundary is missing")
+article76 = article76_tail[:article76_end.start()]
 for required in (
     "productionhome2022-hash/x-mood-platform",
     "productionhome2022-hash/x-mood-5000-simulation-lab",
