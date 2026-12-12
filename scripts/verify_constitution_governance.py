@@ -236,7 +236,7 @@ def run_seal_self_tests() -> None:
     assert embedded_call_policy_issues(policy_sample) == [
         "Article 39 embedded call-provider policy is not byte-identical to the governing policy document"
     ]
-    canonical_call_policy = Path(CALL_PROVIDER_POLICY).read_text(encoding="utf-8").rstrip("\n")
+    canonical_call_policy = Path(CALL_PROVIDER_POLICY).read_text(encoding="utf-8")
     matching_policy_sample = chr(10).join((
         "## المادة 39 — المكالمات الصوتية والمرئية",
         "### السياسة التنفيذية الحرفية لمزود المكالمات",
