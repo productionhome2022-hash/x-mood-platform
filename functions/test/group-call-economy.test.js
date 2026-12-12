@@ -91,6 +91,39 @@ test("maximum reservation and final settlement charge late joiners equally", () 
   assert.equal(result.shares.reduce((sum, item) => sum + item.amount, 0), 293);
 });
 
+
+test("maximum reservation covers the largest initiator share for every allowed group size and small/large price", () => {
+  for (const mode of ["audio", "video"]) {
+    const maxParticipants = mode === "audio" ? 5 : 4;
+    for (const rate of [1, 2, 3, 4, 5, 7, 137, 293, 10000]) {
+      const modePolicy = {
+        ...policy,
+        audioCoinsPerMinute: mode === "audio" ? rate : policy.audioCoinsPerMinute,
+        videoCoinsPerMinute: mode === "video" ? rate : policy.videoCoinsPerMinute,
+      };
+      for (const durationMs of [60_000, mode === "audio" ? 5 * 60_000 : 3 * 60_000]) {
+        const result = calculateGroupCallMaximumReservation(modePolicy, mode, durationMs);
+        const maxTotal = rate * Math.ceil(durationMs / 60_000);
+        let largestPossibleShare = 0;
+        for (let count = 2; count <= maxParticipants; count += 1) {
+          const initiatorShare = Math.floor(maxTotal / count) + (maxTotal % count);
+          largestPossibleShare = Math.max(largestPossibleShare, initiatorShare);
+          const shares = calculateGroupCallCoinShares(
+            maxTotal,
+            Array.from({ length: count }, (_, index) => index === 0 ? "owner" : `member-${index}`),
+            "owner",
+          );
+          assert.ok(shares.every((share) => share.amount <= result.perParticipantReserve),
+            `${mode} rate=${rate} duration=${durationMs} participants=${count}`);
+        }
+        assert.equal(result.maxTotalAmount, maxTotal);
+        assert.equal(result.perParticipantReserve, largestPossibleShare,
+          `${mode} rate=${rate} duration=${durationMs}`);
+      }
+    }
+  }
+});
+
 test("invalid participant sets and invalid duration fail closed", () => {
   assert.throws(() => calculateGroupCallCoinShares(10, ["owner", "owner"], "owner"));
   assert.throws(() => calculateGroupCallCoinShares(10, ["b", "c"], "owner"));

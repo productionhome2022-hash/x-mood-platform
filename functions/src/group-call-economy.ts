@@ -110,12 +110,24 @@ export function calculateGroupCallMaximumReservation(
   if (!Number.isSafeInteger(maxTotalAmount) || maxTotalAmount < 1) {
     throw new Error("GROUP_CALL_AMOUNT_OUT_OF_RANGE");
   }
+  const maxParticipants = mode === "audio" ? 5 : 4;
+  let perParticipantReserve = 0;
+  for (let participantCount = 2; participantCount <= maxParticipants; participantCount += 1) {
+    // The settlement remainder belongs to the initiator, so its share can
+    // exceed ceil(total / participantCount), especially for small totals.
+    const initiatorShare =
+      Math.floor(maxTotalAmount / participantCount) + (maxTotalAmount % participantCount);
+    perParticipantReserve = Math.max(perParticipantReserve, initiatorShare);
+  }
+  if (!Number.isSafeInteger(perParticipantReserve) || perParticipantReserve < 1) {
+    throw new Error("GROUP_CALL_RESERVATION_OUT_OF_RANGE");
+  }
   return {
     policyId: policy.policyId,
     policyVersion: policy.version,
     maxBillableMinutes,
     maxTotalAmount,
-    perParticipantReserve: Math.ceil(maxTotalAmount / 2),
+    perParticipantReserve,
   };
 }
 
