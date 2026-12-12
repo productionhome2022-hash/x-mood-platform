@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:23:07 Asia/Damascus (+03:00).
-- ختم التوثيق: `2026-12-12 21:23:07 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-12 21:23:07 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `eaaf8456d7aafc27abff9070285d78350792b690`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:24:58 Asia/Damascus (+03:00).
+- ختم التوثيق: `2026-12-12 21:24:58 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-12 21:24:58 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `c5368734bb58fabfc08fc888544c0d86eba9ac4c`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -854,7 +854,7 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 # X-MOOD PLATFORM — سياسة مزود المكالمات الصوتية والمرئية
 
 **الصفة:** سياسة تنفيذية حاكمة مدمجة حرفياً في المادة 39 من الدستور الأعلى.
-**آخر اعتماد وتوضيح للسياسة:** 2026-12-12 07:04:04 Asia/Damascus (+03:00) — قرار Super Owner.
+**آخر تعديل معتمد للسياسة:** 2026-12-12 21:24:58 Asia/Damascus (+03:00) — قرار Super Owner بشأن الأسعار التجريبية وقاعدة أولوية النصوص والوثائق الخاصة بالميزات والخدمات؛ دون تعديل المدد الحاكمة للمكالمات الجماعية.
 **الملكية:** X-MOOD PLATFORM هي مزود المكالمات عبر الموقع والتطبيقات والخدمات، ومالكة طبقة التحكم والإشارات والجلسات وطبقة نقل الوسائط. لا يعتمد المنتج على مزود مكالمات خارجي.
 
 ## 1. النطاق وحدود المشاركين
@@ -2091,6 +2091,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:14:11 Asia/Damascus (+03:00) — ربط جلسة Featured Ads بإصدار الحملة والتحقق من ثبات الإصدار عند النبض والتسوية؛ لا تغيير في سياسة الاستهداف أو المكافآت أو الأحكام الدستورية.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:24:58 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
