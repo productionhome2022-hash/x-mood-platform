@@ -188,7 +188,7 @@ def run_seal_self_tests() -> None:
     assert protected_release_workflow_issues(
         protected_release_sample.replace("github.actor == 'productionhome2022-hash' && ", "")
     )
-    assert protected_release_workflow_issues(protected_release_sample + chr(10) + "  push:")
+    assert protected_release_workflow_issues(protected_release_sample.replace("  workflow_dispatch:", "  workflow_dispatch:" + chr(10) + "  push:"))
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 
 
