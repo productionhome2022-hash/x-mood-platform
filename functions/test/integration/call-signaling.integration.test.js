@@ -530,13 +530,13 @@ test("group audio follows room capacity and group video is capped at four total 
   }
 
   try {
-    for (const count of [2, 4, 7, 9]) {
+    for (const count of [2, 4, 5, 7, 9]) {
       const audio = await seedRoom("group_audio_" + count, count, Math.max(5, count));
       const started = await startCall.run(call(audio.ownerUid, {
         callId: audio.callId, scope: "room", targetId: audio.roomId, mode: "audio",
       }));
-      assert.equal(started.participantUids.length, count,
-        "audio group size follows room capacity without an artificial fixed cap");
+      assert.equal(started.participantUids.length, Math.min(count, 5),
+        "audio group size is capped at five total participants, including the creator");
     }
 
     const audioOverCapacity = await seedRoom("group_audio_over_capacity", 8, 7);
