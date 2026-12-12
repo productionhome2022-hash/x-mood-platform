@@ -157,14 +157,19 @@ export function resolveCallMediaDisconnectEvent(
   event: CallMediaProviderEvent,
   current: CallMediaInterval | null,
   endedAtMs: unknown,
+  participantLeftAtMs?: unknown,
 ): CallMediaProviderEvent | null {
-  if (callStatus === "accepted") return event;
-  if (callStatus !== "ended" || event.eventType !== "participant_disconnected" ||
+  if (callStatus === "accepted" && participantLeftAtMs === undefined) return event;
+
+  const terminalAtMs = callStatus === "ended" ? endedAtMs : participantLeftAtMs;
+  if ((callStatus !== "ended" && callStatus !== "accepted") ||
+      event.eventType !== "participant_disconnected" ||
       !current || current.status !== "connected" ||
-      !Number.isSafeInteger(endedAtMs) || (endedAtMs as number) <= current.startedAtMs) {
+      !Number.isSafeInteger(terminalAtMs) ||
+      (terminalAtMs as number) <= current.startedAtMs) {
     return null;
   }
-  const occurredAtMs = Math.min(event.occurredAtMs, endedAtMs as number);
+  const occurredAtMs = Math.min(event.occurredAtMs, terminalAtMs as number);
   if (occurredAtMs <= current.startedAtMs) return null;
   return { ...event, occurredAtMs };
 }
@@ -249,11 +254,19 @@ export const receiveCallMediaProviderEvent = onRequest(
           !rejected.includes(event.participantUid);
         const activeParticipant = call.status === "accepted" &&
           !left.includes(event.participantUid);
+        const participantLeftAtMs = left.includes(event.participantUid)
+          ? (call.participantLeftAtMs &&
+            typeof call.participantLeftAtMs === "object" &&
+            !Array.isArray(call.participantLeftAtMs)
+            ? call.participantLeftAtMs[event.participantUid] ?? null
+            : null)
+          : undefined;
         const disconnectAfterEnd = resolveCallMediaDisconnectEvent(
           call.status, event, current,
           call.endedAt instanceof Date ? call.endedAt.getTime() :
             call.endedAt && typeof call.endedAt.toMillis === "function"
               ? call.endedAt.toMillis() : null,
+          participantLeftAtMs,
         );
         if (!memberBound || (!activeParticipant && !disconnectAfterEnd) ||
             (event.eventType === "participant_connected" && !activeParticipant) ||

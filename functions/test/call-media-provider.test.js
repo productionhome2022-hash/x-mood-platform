@@ -139,3 +139,26 @@ test("signed provider disconnect closes an open interval after call termination,
   assert.equal(resolveCallMediaDisconnectEvent("ended", lateDisconnect, current, nowMs), null);
   assert.equal(resolveCallMediaDisconnectEvent("cancelled", lateDisconnect, current, endedAtMs), null);
 });
+
+
+test("late signed disconnect after participant departure is capped at the server leave time", () => {
+  const connected = { ...base, occurredAtMs: nowMs };
+  const current = transitionCallMediaInterval(null, connected);
+  const leftAtMs = nowMs + 5_000;
+  const lateDisconnect = {
+    ...base, eventType: "participant_disconnected",
+    eventId: "event_20261212_00000010", occurredAtMs: nowMs + 8_000,
+  };
+  const resolved = resolveCallMediaDisconnectEvent(
+    "accepted", lateDisconnect, current, null, leftAtMs,
+  );
+  assert.equal(resolved.occurredAtMs, leftAtMs);
+  assert.equal(transitionCallMediaInterval(current, resolved).endedAtMs, leftAtMs);
+  assert.equal(resolveCallMediaDisconnectEvent(
+    "accepted", { ...lateDisconnect, eventType: "participant_connected" },
+    current, null, leftAtMs,
+  ), null);
+  assert.equal(resolveCallMediaDisconnectEvent(
+    "accepted", lateDisconnect, current, null, nowMs,
+  ), null);
+});

@@ -217,6 +217,8 @@ test("room call signaling is peer-targeted and one member leaving does not end t
 
     const left = await endCall.run(call(firstUid, { callId }));
     assert.equal(left.status, "accepted");
+    const leftAtMs = (await callRef.get()).data()?.participantLeftAtMs?.[firstUid];
+    assert.ok(Number.isSafeInteger(leftAtMs), "server leave timestamp is recorded for provider interval closure");
     assert.equal((await getActiveCall.run(call(firstUid))).active, false);
     assert.equal((await getActiveCall.run(call(secondUid))).active, true);
     assert.equal((await getActiveCall.run(call(callerUid))).active, true);

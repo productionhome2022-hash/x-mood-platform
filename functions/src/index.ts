@@ -12441,6 +12441,7 @@ export const endCall = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "معرف المكالمة غير صالح.");
   }
   const ref = CALL_SESSIONS.doc(callId);
+  const leaveRequestedAtMs = Date.now();
   const result = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) return { callId, status: "ended", idempotentReplay: true };
@@ -12469,9 +12470,16 @@ export const endCall = onCall(async (request) => {
         return { callId, status: allRejected ? "rejected" : "ringing", idempotentReplay: false };
       }
       if (call.status === "accepted") {
+        const participantLeftAtMs: Record<string, unknown> =
+          call.participantLeftAtMs && typeof call.participantLeftAtMs === "object" &&
+          !Array.isArray(call.participantLeftAtMs)
+            ? { ...call.participantLeftAtMs }
+            : {};
+        participantLeftAtMs[uid] = leaveRequestedAtMs;
         transaction.update(ref, {
           leftUids: FieldValue.arrayUnion(uid),
           acceptedUids: FieldValue.arrayRemove(uid),
+          participantLeftAtMs,
           lastActivityAt: FieldValue.serverTimestamp(),
         });
         if (memberLockSnapshot.exists && memberLockSnapshot.data()?.callId === callId) {
