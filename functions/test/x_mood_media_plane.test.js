@@ -79,6 +79,7 @@ test("validates TURN ICE URLs without accepting whitespace, malformed endpoints 
     "turns:us-east.turn.example:5349?transport=tcp",
   ]);
   assert.deepEqual(validatex_moodTurnUrls(""), []);
+  assert.deepEqual(validatex_moodTurnUrls("   "), []);
   for (const value of [
     "turn:turn.example:0",
     "turn:turn.example:65536",
