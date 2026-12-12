@@ -143,7 +143,7 @@ Reviewed against development-branch source at `b0f7c4af1ad739295e3778925c68134a0
 
 ### Evidence boundary — rewards remain fail-closed
 - Session creation initializes `serverValidatedVisibility` and `serverValidatedPlayback` to false. Client foreground/visibility/progress heartbeats remain telemetry only.
-- No trusted playback/visibility attestation provider is connected in this source state. Therefore the completion transaction rejects reward eligibility when trusted evidence is absent; local playback or client heartbeat cannot mint coins.
+- No production playback/visibility provider is connected. The emulator-only signed evidence receiver and its transactional tests are recorded in the 12 December 2026 implementation section below. Production settlement remains fail-closed; local playback and client heartbeat cannot mint coins.
 - The fixed ten-view cap does not enable rewards, invent a reward amount, create a budget, or override owner policy. Default reward policy remains disabled/zero until explicitly configured by the owner.
 
 ### Validation evidence
@@ -173,3 +173,17 @@ The current primary source commit is `9b9959f07f1bcf33a114977fb6b6dd2bdf9bbd80`.
 Verification on that exact SHA: economy regression PASS; Full Safe Functions Emulator Regression PASS with 35/35 safe tests; Flutter CI, Domain Regression, Dependency Security Audit, Media Scanner, CodeQL and the retried Constitution Governance Gate PASS. The four live-only suites (`test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`) remain NOT RUN because they require protected live services. No Firebase Live, production deployment, paid service, physical device or 5,000-persona simulation was used.
 
 The evidence boundary is unchanged: no trusted playback/visibility attestation provider is connected. Client heartbeat remains telemetry, not proof. Featured Ads reward settlement therefore remains fail-closed/BLOCKED until a trusted, server-verifiable provider and its replay-protected integration are available.
+
+## Emulator-only signed provider evidence — 2026-12-12
+
+The primary repository now contains an internal X-MOOD Platform provider-event receiver for safe emulator verification only.
+
+- The new provider module pins provider identity, deployment ID, environment and credential version to an emulator-only contract.
+- Session nonces are generated from 256 bits of cryptographic randomness and are bound to the member, campaign, session and active-session lock.
+- The receiver accepts only POSTed JSON signed over the exact raw request body with HMAC-SHA256 and a bounded timestamp. It rejects malformed schemas, stale/future events, invalid signatures and requests outside the Functions + Firestore Emulator runtime.
+- Provider events are transactionally bound to the active member session, campaign version, campaign eligibility, member eligibility, session nonce, provider deployment and credential version.
+- Event IDs are idempotent only for the exact original payload hash. Sequence numbers must increase monotonically; event time and visible duration are bounded. Visibility loss resets continuous image visibility.
+- Only this server-side receiver writes the trusted visibility and playback fields. Client heartbeat remains telemetry only.
+- Emulator integration tests exercise image visibility qualification, video completion below/at the configured threshold, visibility loss, wrong nonce, out-of-order events, exact-payload replay, conflicting event-ID reuse and one-time wallet settlement.
+
+This implementation is deliberately **not a production provider deployment**, is not proof that a human watched the advertisement, does not connect an external ad network, and does not configure or create a production secret. The endpoint rejects all non-emulator runtimes. Reward requirements and evidence readiness remain false; production rewards remain blocked until a separately approved production provider and deployment exist. No production Firebase, paid service, live campaign or real wallet is touched by this work.

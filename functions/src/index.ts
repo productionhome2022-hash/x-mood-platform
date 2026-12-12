@@ -41,6 +41,7 @@ import { validateFeaturedAdFinancialEvent, applyFeaturedAdFinancialEvent, featur
 import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, type FeaturedAdRewardPolicy } from "./featured-ad-rewards";
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
@@ -13907,7 +13908,13 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
     serverValidatedVisibility: false, serverValidatedPlayback: false,
     serverValidatedContinuousVisibleMs: 0, serverValidatedProgressPercent: 0,
     rewardClaimed: false,
-    serverNonce: createHash("sha256").update(uid + ":" + sessionId + ":" + now).digest("hex"),
+    providerId: FEATURED_AD_PROVIDER_ID,
+    providerDeploymentId: FEATURED_AD_PROVIDER_DEPLOYMENT_ID,
+    providerEnvironment: FEATURED_AD_PROVIDER_ENVIRONMENT,
+    providerCredentialVersion: FEATURED_AD_PROVIDER_CREDENTIAL_VERSION,
+    lastProviderSequence: 0,
+    lastProviderEventAtMs: now,
+    serverNonce: createFeaturedAdProviderNonce(),
     createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
   };
   let media: { url: string | null; creativeType: string; contentType: string | null; expiresAt: number | null } =
@@ -13954,6 +13961,7 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
   const activeRef = db.collection("activeFeaturedAdViewingSessions").doc(uid);
   sessionData.startedAtMs = sessionNow;
   sessionData.lastHeartbeatAtMs = sessionNow;
+  sessionData.lastProviderEventAtMs = sessionNow;
   const presentation = await db.runTransaction(async (transaction) => {
     const [latestCampaign, activeSnapshot] = await Promise.all([
       transaction.get(featuredAdCampaignRef(campaignId)),
@@ -14874,3 +14882,4 @@ export {
 
 
 export { receiveCallMediaProviderEvent } from "./call-media-provider";
+export { receiveFeaturedAdProviderEvent } from "./featured-ad-provider";

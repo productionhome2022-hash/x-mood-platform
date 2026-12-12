@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:42:03 Asia/Damascus (+03:00).
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:52:04 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-12 21:25:47 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-12 21:25:47 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `d46fee681bd664d49997600fcf8318ee2bcd0f8f`
+- Constitution Git Blob SHA: `aa2cf3fe439dc56f7f7d0e9cb9cc4c24d726e8a9`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -200,7 +200,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:42:03 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:52:04 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -2121,12 +2121,12 @@ The constitution controls over this guide and all templates. This guide does not
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-12 21:39:23 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `d46fee681bd664d49997600fcf8318ee2bcd0f8f`
+- **Last governance seal:** `2026-12-12 21:25:47 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `aa2cf3fe439dc56f7f7d0e9cb9cc4c24d726e8a9`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
-The source commit's previous governance failure is retained as a failed historical run. Current repository file parity was independently rechecked before this correction; the updated verifier still requires a new exact-HEAD CI result before its repair can be marked PASS. Featured Ads reward settlement remains fail-closed because the current lifecycle does not produce server-validated visibility/playback evidence. No external evidence provider is a constitutional prerequisite; closure requires an internal server-side evidence mechanism that does not trust client telemetry and is verified through a complete safe Emulator lifecycle test. Broader member-facing advertising UI-to-backend acceptance remains open.
+The source commit's previous governance failure is retained as a failed historical run. Current repository file parity was independently rechecked before this correction; the updated verifier still requires a new exact-HEAD CI result before its repair can be marked PASS. An emulator-only signed internal Featured Ads evidence receiver is implemented in the primary repository. It accepts exact raw-body HMAC events only when both the Functions and Firestore Emulators are active, binds events to the session, member, campaign version, nonce, deployment and credential version, enforces monotonic sequence and exact-payload idempotency, and writes trusted visibility/playback fields only server-side. It is not a production provider or proof of human viewing; production reward eligibility remains fail-closed, and reward requirements and evidence readiness remain false until a separately approved production provider exists. Exact-HEAD emulator verification is pending; broader member-facing advertising UI-to-backend acceptance remains open. Broader member-facing advertising UI-to-backend acceptance remains open.
 
 
 ## CodeQL static security analysis — read-only

@@ -48,7 +48,7 @@
     "test:capacity-media-integration": "npx --no-install firebase emulators:exec --config ../firebase.json --only firestore --project demo-x-mood-platform-capacity-media \"node --test test/integration/capacity-media-management.integration.test.js\"",
     "test:store-catalog-integration": "npx --no-install firebase emulators:exec --config ../firebase.json --only firestore --project demo-x-mood-platform-store-catalog \"node --test test/integration/store-catalog.integration.test.js\"",
     "test:sticker-lifecycle-integration": "npm run build && npx --no-install firebase emulators:exec --config ../firebase.json --only firestore --project demo-x-mood-platform-sticker-lifecycle \"node --test test/integration/sticker-lifecycle-gates.integration.test.js\"",
-    "test:featured-ad-reward-settlement-integration": "npm run build && npx --no-install firebase emulators:exec --config ../firebase.json --only firestore --project demo-x-mood-platform-featured-ad-reward-settlement \"node --test test/integration/featured-ad-reward-settlement.integration.test.js\""
+    "test:featured-ad-reward-settlement-integration": "npm run build && npx --no-install firebase emulators:exec --config ../firebase.json --only firestore --project demo-x-mood-platform-featured-ad-reward-settlement \"node --test --test-concurrency=1 test/integration/featured-ad-provider.integration.test.js test/integration/featured-ad-reward-settlement.integration.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
