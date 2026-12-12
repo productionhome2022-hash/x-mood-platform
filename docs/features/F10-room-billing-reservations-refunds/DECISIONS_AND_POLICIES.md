@@ -19,6 +19,10 @@
 ## Feature-policy precedence
 Feature-specific decisions remain applicable only to the extent that they are compatible with the complete constitution and current explicit Super Owner orders. This file does not independently authorize a permission, price, role, production operation, simulation, or implementation status. Server-side authorization and evidence-based verification remain mandatory.
 
+## Explicit policy and feature-history precedence
+
+Apply an explicit, current, governing text for the feature/service first. If no explicit governing text resolves the point, apply the latest approved and documented update in the records used to build that feature/service; never revive a superseded earlier implementation record. This rule cannot override the Constitution or a newer explicit Super Owner order. Price exception: every price is experimental under Article 44, even if an older feature document or catalog lists a numeric price. Duration exception: explicit governing durations remain unchanged; only durations without an explicit governing rule may be configured experimentally by Super Owner.
+
 ## Identity and terminology
 The product name is exactly `X-MOOD PLATFORM`, English only. Use the original complete platform logo and protected cinematic assets under Article 81. `Production Home Company` is a separate company identity. The only internal currency is `BetaCoins`.
 
