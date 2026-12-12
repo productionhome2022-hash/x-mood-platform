@@ -37,12 +37,12 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
     userRef.set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
     campaignRef.set({
       campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
-      paymentConfirmed: true, creativeApproved: true,
+      paymentConfirmed: true, creativeApproved: true, version: 1,
       startsAtMs: now - 60000, endsAtMs: now + 3600000,
       rewardCoinsPerView: 5, rewardBudgetCoins: 100, spentRewardCoins: 0,
     }),
     sessionRef.set({
-      uid, campaignId, creativeType: "image", status: "active",
+      uid, campaignId, campaignVersion: 1, creativeType: "image", status: "active",
       rewardClaimed: false, serverValidatedVisibility: true,
       serverValidatedPlayback: false, serverValidatedContinuousVisibleMs: 12000,
       serverValidatedProgressPercent: 100, startedAtMs: now - 15000,
@@ -272,12 +272,12 @@ test("client heartbeat cannot forge server-validated featured-ad evidence or unl
     userRef.set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
     campaignRef.set({
       campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
-      paymentConfirmed: true, creativeApproved: true,
+      paymentConfirmed: true, creativeApproved: true, version: 1,
       startsAtMs: now - 60000, endsAtMs: now + 3600000,
       rewardCoinsPerView: 5, rewardBudgetCoins: 100, spentRewardCoins: 0,
     }),
     sessionRef.set({
-      uid, campaignId, creativeType: "image", status: "active", rewardClaimed: false,
+      uid, campaignId, campaignVersion: 1, creativeType: "image", status: "active", rewardClaimed: false,
       startedAtMs: now - 10000, lastHeartbeatAtMs: now - 10000,
       expiresAtMs: now + 15 * 60 * 1000,
       visibleMs: 0, continuousVisibleMs: 0, progressPercent: 0, foregroundVisible: false,
@@ -337,6 +337,78 @@ test("client heartbeat cannot forge server-validated featured-ad evidence or unl
       activeRef.delete().catch(() => undefined),
       db.collection("featuredAdRewardClaims").doc(sessionId).delete().catch(() => undefined),
       priorPolicy.exists ? policyRef.set(priorPolicyData) : policyRef.delete(),
+    ]);
+  }
+});
+
+
+test("featured-ad sessions are invalidated when the published campaign version changes", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const tag = Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  const uidHeartbeat = "featured_version_heartbeat_" + tag;
+  const uidCompletion = "featured_version_completion_" + tag;
+  const campaignIdHeartbeat = "featured_version_heartbeat_campaign_" + tag;
+  const campaignIdCompletion = "featured_version_completion_campaign_" + tag;
+  const now = Date.now();
+  const campaignData = (campaignId) => ({
+    campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
+    paymentConfirmed: true, creativeApproved: true, creativeType: "text", mediaId: null,
+    startsAtMs: now - 60000, endsAtMs: now + 3600000, version: 1,
+    rewardCoinsPerView: 0, rewardBudgetCoins: 0, spentRewardCoins: 0,
+  });
+  const userRefs = [db.collection("users").doc(uidHeartbeat), db.collection("users").doc(uidCompletion)];
+  const campaignRefs = [
+    db.collection("featuredAdCampaigns").doc(campaignIdHeartbeat),
+    db.collection("featuredAdCampaigns").doc(campaignIdCompletion),
+  ];
+  const activeRefs = [
+    db.collection("activeFeaturedAdViewingSessions").doc(uidHeartbeat),
+    db.collection("activeFeaturedAdViewingSessions").doc(uidCompletion),
+  ];
+  const sessionIds = [];
+  try {
+    await Promise.all([
+      userRefs[0].set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
+      userRefs[1].set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
+      campaignRefs[0].set(campaignData(campaignIdHeartbeat)),
+      campaignRefs[1].set(campaignData(campaignIdCompletion)),
+    ]);
+    const [heartbeatStart, completionStart] = await Promise.all([
+      startFeaturedAdViewingSession.run(memberRequest(uidHeartbeat, { campaignId: campaignIdHeartbeat })),
+      startFeaturedAdViewingSession.run(memberRequest(uidCompletion, { campaignId: campaignIdCompletion })),
+    ]);
+    sessionIds.push(heartbeatStart.sessionId, completionStart.sessionId);
+    const heartbeatSessionRef = db.collection("featuredAdViewingSessions").doc(heartbeatStart.sessionId);
+    const completionSessionRef = db.collection("featuredAdViewingSessions").doc(completionStart.sessionId);
+    assert.equal((await heartbeatSessionRef.get()).data().campaignVersion, 1);
+    assert.equal((await completionSessionRef.get()).data().campaignVersion, 1);
+    await Promise.all(campaignRefs.map((ref) => ref.update({ version: 2, updatedAt: Timestamp.now() })));
+
+    const heartbeat = await heartbeatFeaturedAdViewingSession.run(memberRequest(uidHeartbeat, {
+      sessionId: heartbeatStart.sessionId, foregroundVisible: true, progressPercent: 100,
+    }));
+    assert.equal(heartbeat.revoked, true);
+    assert.equal(heartbeat.reason, "campaign_version_changed");
+    assert.equal((await heartbeatSessionRef.get()).data().status, "campaign_version_changed");
+    assert.equal((await activeRefs[0].get()).exists, false);
+
+    const completion = await completeFeaturedAdViewingSession.run(memberRequest(uidCompletion, {
+      sessionId: completionStart.sessionId,
+    }));
+    assert.deepEqual(completion, {
+      rewarded: false, idempotentReplay: false, amountCoins: 0,
+      reason: "campaign_version_changed",
+    });
+    assert.equal((await completionSessionRef.get()).data().status, "completed_no_reward");
+    assert.equal((await activeRefs[1].get()).exists, false);
+    assert.equal((await userRefs[0].get()).data().coins, 10);
+    assert.equal((await userRefs[1].get()).data().coins, 10);
+  } finally {
+    await Promise.all([
+      ...userRefs.map((ref) => ref.delete().catch(() => undefined)),
+      ...campaignRefs.map((ref) => ref.delete().catch(() => undefined)),
+      ...activeRefs.map((ref) => ref.delete().catch(() => undefined)),
+      ...sessionIds.map((id) => db.collection("featuredAdViewingSessions").doc(id).delete().catch(() => undefined)),
     ]);
   }
 });

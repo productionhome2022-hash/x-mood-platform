@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:08:29 Asia/Damascus (+03:00).
-- ختم التوثيق: `2026-12-12 21:08:29 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-12 21:08:29 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `16c7afcf1e8ffb18140130fe4fed5e8e568e44df`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:14:11 Asia/Damascus (+03:00).
+- ختم التوثيق: `2026-12-12 21:14:11 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-12 21:14:11 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `122e676ba711c1e35c0b6f6a665aa040a0986340`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -50,7 +50,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-12 21:08:29 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-12 21:14:11 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -200,7 +200,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:08:29 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 21:14:11 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -2080,7 +2080,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:08:29 Asia/Damascus (+03:00) — إصلاح تحقق محرك Featured Ads لاستبعاد سجلات الحملات المشوهة ومعرّفات الحملات المكررة؛ لا تغيير في الأحكام الدستورية أو سياسة المكافآت.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:14:11 Asia/Damascus (+03:00) — ربط جلسة Featured Ads بإصدار الحملة والتحقق من ثبات الإصدار عند النبض والتسوية؛ لا تغيير في سياسة الاستهداف أو المكافآت أو الأحكام الدستورية.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.

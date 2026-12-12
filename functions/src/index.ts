@@ -13886,6 +13886,9 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
   } catch {
     throw new HttpsError("failed-precondition", "تعذر قراءة شروط مكافآت الإعلان بأمان.");
   }
+  if (!Number.isSafeInteger(campaign.version) || campaign.version < 1) {
+    throw new HttpsError("failed-precondition", "نسخة الحملة غير صالحة لبدء جلسة مشاهدة.");
+  }
   const sessionId = randomUUID();
   const sessionRef = db.collection("featuredAdViewingSessions").doc(sessionId);
   const creativeType = campaign.creativeType === "video" ? "video" :
@@ -13896,7 +13899,7 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "نوع المادة الإعلانية أو ارتباطها بالحملة غير صالح.");
   }
   const sessionData = {
-    uid, campaignId, creativeType, status: "active", startedAtMs: now, lastHeartbeatAtMs: now,
+    uid, campaignId, campaignVersion: campaign.version, creativeType, status: "active", startedAtMs: now, lastHeartbeatAtMs: now,
     expiresAtMs: now + 30 * 60 * 1000,
     // Client heartbeat data is telemetry only. No trusted playback/visibility
     // attestation provider is connected, so settlement must remain fail-closed.
@@ -14046,6 +14049,14 @@ export const heartbeatFeaturedAdViewingSession = onCall(async (request) => {
       transaction.get(db.collection("users").doc(uid)),
     ]);
     const campaign = campaignSnapshot.data() ?? {};
+    if (!Number.isSafeInteger(session.campaignVersion) || session.campaignVersion < 1 ||
+        !Number.isSafeInteger(campaign.version) || campaign.version !== session.campaignVersion) {
+      transaction.update(ref, { status: "campaign_version_changed", endedAtMs: now, updatedAt: FieldValue.serverTimestamp() });
+      transaction.delete(activeRef);
+      return { revoked: true, reason: "campaign_version_changed", foregroundVisible: false,
+        visibleMs: Number(session.visibleMs) || 0, continuousVisibleMs: 0,
+        progressPercent: Number(session.progressPercent) || 0 };
+    }
     if (!userSnapshot.exists || !isMemberAccountInGoodStanding(userSnapshot.data())) {
       transaction.update(ref, { status: "member_revoked", endedAtMs: now, updatedAt: FieldValue.serverTimestamp() });
       transaction.delete(activeRef);
@@ -14182,6 +14193,15 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     }
     const campaign = campaignSnapshot.data()!;
     const user = userSnapshot.data()!;
+    if (!Number.isSafeInteger(session.campaignVersion) || session.campaignVersion < 1 ||
+        !Number.isSafeInteger(campaign.version) || campaign.version !== session.campaignVersion) {
+      transaction.update(sessionRef, {
+        status: "completed_no_reward", rewardReason: "campaign_version_changed",
+        completedAtMs: now, updatedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.delete(activeRef);
+      return { rewarded: false, idempotentReplay: false, amountCoins: 0, reason: "campaign_version_changed" };
+    }
     if (user.profileCompleted !== true || !isMemberAccountInGoodStanding(user)) {
       transaction.update(sessionRef, { status: "member_ineligible", rewardReason: "member_ineligible", completedAtMs: now, updatedAt: FieldValue.serverTimestamp() });
       transaction.delete(activeRef);
