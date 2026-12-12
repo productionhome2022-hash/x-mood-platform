@@ -11835,7 +11835,14 @@ export const startCall = onCall(async (request) => {
         "المكالمة المرئية الجماعية محدودة بأربعة مشاركين إجمالاً بمن فيهم المنشئ.",
       );
     }
-    participantUids = members.docs.slice(0, participantLimit).map((doc) => doc.id).sort();
+    const roomMemberUids = members.docs.map((doc) => doc.id);
+    if (!roomMemberUids.includes(callerUid)) {
+      throw new HttpsError("permission-denied", "يجب أن يكون منشئ المكالمة عضواً في الغرفة.");
+    }
+    participantUids = [
+      callerUid,
+      ...roomMemberUids.filter((uid) => uid !== callerUid).slice(0, participantLimit - 1),
+    ].sort();
     recipientUids = participantUids.filter((uid) => uid !== callerUid);
     const profiles = await db.getAll(...recipientUids.map((uid) => db.collection("users").doc(uid)));
     const callerData = caller.data() ?? {};

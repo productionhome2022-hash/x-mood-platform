@@ -537,6 +537,8 @@ test("group audio follows room capacity and group video is capped at four total 
       }));
       assert.equal(started.participantUids.length, Math.min(count, 5),
         "audio group size is capped at five total participants, including the creator");
+      assert.ok(started.participantUids.includes(audio.ownerUid),
+        "audio call always includes its creator");
     }
 
     const audioOverCapacity = await seedRoom("group_audio_over_capacity", 8, 7);
@@ -554,6 +556,8 @@ test("group audio follows room capacity and group video is capped at four total 
       callId: videoFour.callId, scope: "room", targetId: videoFour.roomId, mode: "video",
     }));
     assert.equal(videoStarted.participantUids.length, 4);
+    assert.ok(videoStarted.participantUids.includes(videoFour.ownerUid),
+      "video call always includes its creator");
 
     const audioSmallRoom = await seedRoom("group_audio_small_room", 3, 3);
     const audioSmallStarted = await startCall.run(call(audioSmallRoom.ownerUid, {
@@ -561,6 +565,7 @@ test("group audio follows room capacity and group video is capped at four total 
     }));
     assert.equal(audioSmallStarted.participantUids.length, 3,
       "audio group size respects a smaller rented-room capacity");
+    assert.ok(audioSmallStarted.participantUids.includes(audioSmallRoom.ownerUid));
 
     const videoSmallRoom = await seedRoom("group_video_small_room", 3, 3);
     const videoSmallStarted = await startCall.run(call(videoSmallRoom.ownerUid, {
@@ -568,6 +573,7 @@ test("group audio follows room capacity and group video is capped at four total 
     }));
     assert.equal(videoSmallStarted.participantUids.length, 3,
       "video group size respects a smaller rented-room capacity");
+    assert.ok(videoSmallStarted.participantUids.includes(videoSmallRoom.ownerUid));
 
     const videoFive = await seedRoom("group_video_five", 5, 5);
     await assert.rejects(
