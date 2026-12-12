@@ -3,6 +3,10 @@
 ---
 
 
+> **CURRENT IMPLEMENTATION OVERRIDE — 12 December 2026, 11:00:09 Asia/Damascus:** The controlling email-verification renewal interval is **90 complete days** from the last successful server-recorded verification, not three calendar months. On expiry, the server issues the required warning and enforces the **72-hour** grace/block lifecycle. The biometric track remains optional, renews every **30 days**, and grants **1,500 BetaCoins** only after Super Owner acceptance. The historical three-calendar-month and month-clamping statements below are superseded and must not be used as implementation requirements. The current controlling sources are the complete 10 December Constitution and the approved 9 December Super Owner decision, as retained where consistent with the Constitution. This notice does not change policy, amounts, authority, or eligibility; it corrects this helper document's conflicting implementation guidance.
+
+---
+
 # X-MOOD PLATFORM — Verification Reward Policy
 
 **Effective date:** 8 December 2026; clarified 9 December 2026  
