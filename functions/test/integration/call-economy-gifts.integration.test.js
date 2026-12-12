@@ -2,6 +2,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const {
+  GROUP_CALL_BILLING_COLLECTION_ENABLED,
+  commitGroupCallSettlementInTransaction,
+} = require("../../lib/group-call-settlement");
+const {
   getOwnerGroupCallPricingPolicy,
   setOwnerGroupCallPricingPolicy,
   getMyStoreGiftHistory,
@@ -25,7 +29,7 @@ const memberRequest = (uid, data = {}) => ({
 test("super-owner manages versioned test-only call rates while collection stays disabled", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const tag = suffix();
-  const ownerUid = `call_pricing_owner_${tag}`;
+  const ownerUid = `TEST_ONLY_call_pricing_owner_${tag}`;
   const settingsRef = db.doc("platformSettings/groupCallPricing");
   const prior = await settingsRef.get();
   const priorData = prior.exists ? prior.data() : null;
@@ -66,8 +70,8 @@ test("super-owner manages versioned test-only call rates while collection stays 
 test("member gift history returns only sent or received completed gifts and rejects other members", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const tag = suffix();
-  const viewerUid = `gift_history_viewer_${tag}`;
-  const otherUid = `gift_history_other_${tag}`;
+  const viewerUid = `TEST_ONLY_gift_history_viewer_${tag}`;
+  const otherUid = `TEST_ONLY_gift_history_other_${tag}`;
   const memberRef = db.collection("users").doc(viewerUid);
   const sentRef = db.collection("storeGifts").doc(`gift_sent_${tag}`);
   const receivedRef = db.collection("storeGifts").doc(`gift_received_${tag}`);
@@ -98,6 +102,83 @@ test("member gift history returns only sent or received completed gifts and reje
     await Promise.all([
       memberRef.delete(), sentRef.delete(), receivedRef.delete(),
       unrelatedRef.delete(), pendingRef.delete(),
+    ]);
+  }
+});
+
+
+test("TEST_ONLY synthetic group-call settlement remains fail-closed and cannot mutate emulator wallets", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  assert.equal(GROUP_CALL_BILLING_COLLECTION_ENABLED, false);
+
+  const tag = suffix();
+  const callId = `TEST_ONLY_group_call_${tag}`;
+  const ownerUid = `TEST_ONLY_group_call_owner_${tag}`;
+  const memberUid = `TEST_ONLY_group_call_member_${tag}`;
+  const callRef = db.collection("groupCallSessions").doc(callId);
+  const receiptRef = db.collection("groupCallSettlementReceipts").doc(callId);
+  const ownerRef = db.collection("users").doc(ownerUid);
+  const memberRef = db.collection("users").doc(memberUid);
+  const ownerLedgerRef = ownerRef.collection("walletLedger").doc(`TEST_ONLY_call_${callId}_${ownerUid}`);
+  const memberLedgerRef = memberRef.collection("walletLedger").doc(`TEST_ONLY_call_${callId}_${memberUid}`);
+  const settledAt = Timestamp.fromMillis(Date.now());
+
+  await Promise.all([
+    callRef.set({ callId, status: "ended", environment: "test_only" }),
+    ownerRef.set({ coins: 1000, isTestAccount: true }),
+    memberRef.set({ coins: 1000, isTestAccount: true }),
+  ]);
+
+  try {
+    const result = await db.runTransaction(async (transaction) => {
+      const [callSnapshot, receiptSnapshot, ownerSnapshot, memberSnapshot,
+        ownerLedgerSnapshot, memberLedgerSnapshot] = await Promise.all([
+        transaction.get(callRef),
+        transaction.get(receiptRef),
+        transaction.get(ownerRef),
+        transaction.get(memberRef),
+        transaction.get(ownerLedgerRef),
+        transaction.get(memberLedgerRef),
+      ]);
+      return commitGroupCallSettlementInTransaction({
+        transaction,
+        callRef,
+        callSnapshot,
+        receiptRef,
+        receiptSnapshot,
+        walletEntries: [
+          { uid: ownerUid, userRef: ownerRef, userSnapshot: ownerSnapshot,
+            ledgerRef: ownerLedgerRef, ledgerSnapshot: ownerLedgerSnapshot },
+          { uid: memberUid, userRef: memberRef, userSnapshot: memberSnapshot,
+            ledgerRef: memberLedgerRef, ledgerSnapshot: memberLedgerSnapshot },
+        ],
+        plan: {
+          callId, policyId: "TEST_ONLY_group_policy", policyVersion: 1,
+          mode: "audio", billableMinutes: 2, totalAmount: 120,
+          participants: [{ uid: ownerUid, amount: 60, connectedDurationMs: 120000 },
+            { uid: memberUid, amount: 60, connectedDurationMs: 120000 }],
+          mediaPlaneDeploymentId: "TEST_ONLY_sfu_emulator_01",
+          endedAtMs: settledAt.toMillis(),
+        },
+        settledAt,
+      });
+    });
+
+    assert.deepEqual(result, { settled: false, reason: "collection_disabled" });
+    const [owner, member, receipt, ownerLedger, memberLedger, call] = await Promise.all([
+      ownerRef.get(), memberRef.get(), receiptRef.get(),
+      ownerLedgerRef.get(), memberLedgerRef.get(), callRef.get(),
+    ]);
+    assert.equal(owner.data().coins, 1000);
+    assert.equal(member.data().coins, 1000);
+    assert.equal(receipt.exists, false);
+    assert.equal(ownerLedger.exists, false);
+    assert.equal(memberLedger.exists, false);
+    assert.equal(call.data().billingSettlementStatus, undefined);
+  } finally {
+    await Promise.all([
+      callRef.delete(), receiptRef.delete(), ownerRef.delete(), memberRef.delete(),
+      ownerLedgerRef.delete(), memberLedgerRef.delete(),
     ]);
   }
 });
