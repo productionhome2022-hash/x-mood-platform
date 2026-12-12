@@ -27,6 +27,10 @@ export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCal
  if(!GROUP_CALL_BILLING_COLLECTION_ENABLED)return{eligible:false,reason:"collection_disabled"};
  return{eligible:true,plan:{callId:i.callId,policyId:calc.policyId,policyVersion:calc.policyVersion,mode:i.mode,billableMinutes:calc.billableMinutes,totalAmount:calc.totalAmount,participants,mediaPlaneDeploymentId:i.mediaPlaneDeploymentId,endedAtMs:i.endedAtMs}};
 }
+export function groupCallSettlementLedgerDebitAmount(amount: number): number {
+ if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("GROUP_CALL_LEDGER_AMOUNT_INVALID");
+ return -amount;
+}
 export type GroupCallWalletEntry={uid:string;userRef:DocumentReference;userSnapshot:DocumentSnapshot;ledgerRef:DocumentReference;ledgerSnapshot:DocumentSnapshot};
 export type GroupCallAtomicInput={transaction:Transaction;callRef:DocumentReference;callSnapshot:DocumentSnapshot;receiptRef:DocumentReference;receiptSnapshot:DocumentSnapshot;walletEntries:readonly GroupCallWalletEntry[];plan:GroupCallSettlementPlan;settledAt:Timestamp};
 /** Atomic debit + member ledger + receipt + call state. All snapshots must be read in this same transaction. */
@@ -37,7 +41,7 @@ export function commitGroupCallSettlementInTransaction(i:GroupCallAtomicInput):{
  const writes:Array<{e:GroupCallWalletEntry;before:number;after:number;amount:number}>=[];
  for(const p of i.plan.participants){const e=map.get(p.uid)!,b=e.userSnapshot.data()?.coins;if(!e.userSnapshot.exists||e.ledgerSnapshot.exists||!Number.isSafeInteger(b)||(b as number)<p.amount||!Number.isSafeInteger(p.amount)||p.amount<0)return{settled:false,reason:"receipt_conflict"};writes.push({e,before:b as number,after:(b as number)-p.amount,amount:p.amount});}
  const total=i.plan.participants.reduce((n,p)=>n+p.amount,0);if(!Number.isSafeInteger(total)||total!==i.plan.totalAmount||total<1)return{settled:false,reason:"receipt_conflict"};
- for(const w of writes){const key="call_"+i.plan.callId+"_"+w.e.uid;i.transaction.update(w.e.userRef,{coins:w.after,walletUpdatedAt:FieldValue.serverTimestamp()});i.transaction.create(w.e.ledgerRef,{type:"group_call_usage",direction:"debit",amount:w.amount,reason:"group_call_settlement",requestId:key,idempotencyKey:key,balanceBefore:w.before,balanceAfter:w.after,createdAt:i.settledAt,callId:i.plan.callId,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion});}
+ for(const w of writes){const key="call_"+i.plan.callId+"_"+w.e.uid;i.transaction.update(w.e.userRef,{coins:w.after,walletUpdatedAt:FieldValue.serverTimestamp()});i.transaction.create(w.e.ledgerRef,{type:"group_call_usage",direction:"debit",amount:groupCallSettlementLedgerDebitAmount(w.amount),reason:"group_call_settlement",requestId:key,idempotencyKey:key,balanceBefore:w.before,balanceAfter:w.after,createdAt:i.settledAt,callId:i.plan.callId,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion});}
  i.transaction.create(i.receiptRef,{callId:i.plan.callId,status:"settled",policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,mode:i.plan.mode,billableMinutes:i.plan.billableMinutes,totalAmount:i.plan.totalAmount,participants:i.plan.participants,mediaPlaneDeploymentId:i.plan.mediaPlaneDeploymentId,settledAt:i.settledAt});
  i.transaction.update(i.callRef,{billingSettlementStatus:"settled",billingSettlementReceiptId:i.receiptRef.id,billingSettledAt:i.settledAt});return{settled:true,idempotentReplay:false};
 }

@@ -6,6 +6,13 @@ test("rejects group-call duration overrides instead of accepting owner-configure
  assert.equal(evaluateGroupCallSettlement({...b,mode:"video",maxDurationMs:300000}).reason,"invalid_call_identity");
  assert.equal(evaluateGroupCallSettlement({...b,maxDurationMs:180000}).reason,"invalid_call_identity");
 });
+test("group-call debit ledger amount uses the same signed convention as wallet reconciliation",()=>{
+ assert.equal(groupCallSettlementLedgerDebitAmount(1),-1);
+ assert.equal(groupCallSettlementLedgerDebitAmount(100000),-100000);
+ assert.throws(()=>groupCallSettlementLedgerDebitAmount(0),/GROUP_CALL_LEDGER_AMOUNT_INVALID/);
+ assert.throws(()=>groupCallSettlementLedgerDebitAmount(-1),/GROUP_CALL_LEDGER_AMOUNT_INVALID/);
+ assert.throws(()=>groupCallSettlementLedgerDebitAmount(Number.MAX_SAFE_INTEGER+1),/GROUP_CALL_LEDGER_AMOUNT_INVALID/);
+});
 test("requires terminal state and matching policy-version consent",()=>{assert.equal(evaluateGroupCallSettlement({...b,status:"accepted"}).reason,"call_not_terminal");assert.equal(evaluateGroupCallSettlement({...b,billingConsents:{...b.billingConsents,member:undefined}}).reason,"consent_missing_or_stale");assert.equal(evaluateGroupCallSettlement({...b,billingConsents:{...b.billingConsents,member:{...b.billingConsents.member,policyVersion:2}}}).reason,"consent_missing_or_stale");});
 test("rejects missing or mismatched provider deployment and intervals",()=>{assert.equal(evaluateGroupCallSettlement({...b,mediaPlaneDeploymentId:null}).reason,"provider_deployment_unbound");assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:[]}).reason,"provider_interval_missing_or_invalid");assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:b.providerIntervals.map(x=>({...x,deploymentId:"different_sfu_2026"}))}).reason,"provider_interval_missing_or_invalid");assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:b.providerIntervals.map(x=>({...x,status:"connected"}))}).reason,"provider_interval_missing_or_invalid");});
 test("requires every accepted member to have a closed provider interval",()=>{assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:[b.providerIntervals[0]]}).reason,"provider_interval_missing_or_invalid");assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:b.providerIntervals.map(x=>({...x,endedAtMs:x.startedAtMs}))}).reason,"provider_interval_missing_or_invalid");});
