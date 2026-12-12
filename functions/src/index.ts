@@ -11821,8 +11821,8 @@ export const startCall = onCall(async (request) => {
     if (participantLimit === null) {
       throw new HttpsError("failed-precondition", "سعة الغرفة غير صالحة لبدء المكالمة.");
     }
-    const members = await roomRef.collection("members").limit(participantLimit + 1).get();
-    if (members.size < 2 || members.size > participantLimit) {
+    const members = await roomRef.collection("members").limit(participantLimit).get();
+    if (members.size < 2) {
       throw new HttpsError(
         "failed-precondition",
         input.mode === "video"
