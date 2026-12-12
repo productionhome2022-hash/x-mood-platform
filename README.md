@@ -11,7 +11,7 @@
 - آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:33:00 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-12 21:33:00 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-12 21:33:00 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `413e0c17392a170c09b07470caac4b8ce0a3e0a7`
+- Constitution Git Blob SHA: `c58c7dc2752d55c74d11fd9d84cfed379c01b29d`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
