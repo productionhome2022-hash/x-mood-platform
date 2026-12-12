@@ -443,3 +443,87 @@ test("scheduled cleanup retries a pending guest session and finalizes it only af
   }
 });
 
+
+
+test("TEST_ONLY guest session enforces the exact 60-minute expiry and rolling 24-hour cooldown", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const uid = `TEST_ONLY_guest_expiry_${suffix()}`;
+  const profileRef = db.collection("guestProfiles").doc(uid);
+  const sessionRef = db.collection("guestSessions").doc(uid);
+  const now = Date.now();
+  const startedAtMs = now - 60 * 60 * 1000 - 1;
+  const expiresAtMs = startedAtMs + 60 * 60 * 1000;
+  const nextEligibleAtMs = now + 5 * 60 * 1000;
+
+  try {
+    await Promise.all([
+      profileRef.set({ uid, username: "test-guest-expiry", country: "CH", gender: "female" }),
+      sessionRef.set({
+        uid, status: "active",
+        startedAt: Timestamp.fromMillis(startedAtMs),
+        expiresAt: Timestamp.fromMillis(expiresAtMs),
+        nextEligibleAt: Timestamp.fromMillis(nextEligibleAtMs),
+        durationMs: 60 * 60 * 1000,
+        rollingWindowMs: 24 * 60 * 60 * 1000,
+      }),
+    ]);
+
+    const status = await getGuestSessionStatus.run(guestRequest(uid));
+    assert.equal(status.active, false);
+    assert.equal(status.hasProfile, true);
+    const expired = (await sessionRef.get()).data();
+    assert.equal(expired.status, "expired");
+    assert.equal(expired.durationMs, 60 * 60 * 1000);
+    assert.ok(expired.cleanupCompletedAt);
+
+    await assert.rejects(
+      () => startGuestSession.run(guestRequest(uid, {
+        username: "test-guest-expiry", country: "CH", gender: "female",
+      })),
+      (error) => error && error.code === "resource-exhausted",
+    );
+
+    await sessionRef.update({ nextEligibleAt: Timestamp.fromMillis(Date.now() - 1) });
+    const restarted = await startGuestSession.run(guestRequest(uid, {
+      username: "test-guest-expiry", country: "CH", gender: "female",
+    }));
+    assert.equal(restarted.active, true);
+    assert.equal(restarted.idempotentReplay, false);
+    const active = (await sessionRef.get()).data();
+    assert.equal(active.status, "active");
+    assert.equal(active.durationMs, 60 * 60 * 1000);
+    assert.equal(active.rollingWindowMs, 24 * 60 * 60 * 1000);
+    assert.equal(active.expiresAt.toMillis() - active.startedAt.toMillis(), 60 * 60 * 1000);
+    assert.equal(active.nextEligibleAt.toMillis() - active.startedAt.toMillis(), 24 * 60 * 60 * 1000);
+  } finally {
+    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined)]);
+  }
+});
+
+test("TEST_ONLY concurrent duplicate starts share one server-timed guest session", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const uid = `TEST_ONLY_guest_concurrent_${suffix()}`;
+  const profileRef = db.collection("guestProfiles").doc(uid);
+  const sessionRef = db.collection("guestSessions").doc(uid);
+  const request = guestRequest(uid, {
+    username: "test-guest-concurrent", country: "CH", gender: "female",
+  });
+
+  try {
+    const results = await Promise.all([
+      startGuestSession.run(request),
+      startGuestSession.run(request),
+    ]);
+    assert.equal(results.filter((result) => result.idempotentReplay === false).length, 1);
+    assert.equal(results.filter((result) => result.idempotentReplay === true).length, 1);
+    assert.equal(results[0].expiresAt, results[1].expiresAt);
+    assert.equal(results[0].nextEligibleAt, results[1].nextEligibleAt);
+    const [profile, session] = await Promise.all([profileRef.get(), sessionRef.get()]);
+    assert.equal(profile.exists, true);
+    assert.equal(session.data().status, "active");
+    assert.equal(session.data().durationMs, 60 * 60 * 1000);
+    assert.equal(session.data().rollingWindowMs, 24 * 60 * 60 * 1000);
+  } finally {
+    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined)]);
+  }
+});
