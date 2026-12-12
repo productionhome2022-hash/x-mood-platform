@@ -1,0 +1,98 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createHmac } = require("node:crypto");
+const {
+  verifyCallMediaProviderSignature,
+  parseCallMediaProviderEvent,
+  callMediaProviderEventDocumentId,
+  callMediaProviderIntervalDocumentId,
+  transitionCallMediaInterval,
+} = require("../lib/call-media-provider");
+
+const secret = "local-emulator-only-call-media-provider-secret";
+const nowMs = 1_800_000_000_000;
+const timestamp = String(Math.floor(nowMs / 1000));
+const base = {
+  provider: "x_mood_platform_sfu_v1",
+  deploymentId: "x_mood_sfu_local_2026",
+  eventId: "event_20261212_00000001",
+  eventType: "participant_connected",
+  callId: "call_20261212_00000001",
+  participantUid: "member_001",
+  connectionId: "connection_0001",
+  occurredAtMs: nowMs,
+};
+
+function signature(body, ts = timestamp) {
+  return createHmac("sha256", secret).update(ts + ".").update(body).digest("hex");
+}
+
+test("provider signature accepts only exact, fresh, bounded raw-body HMAC", () => {
+  const body = Buffer.from(JSON.stringify(base));
+  assert.equal(verifyCallMediaProviderSignature({
+    rawBody: body, timestampHeader: timestamp, signatureHeader: signature(body),
+    secret, nowMs,
+  }), true);
+  assert.equal(verifyCallMediaProviderSignature({
+    rawBody: Buffer.from(body.toString() + " "), timestampHeader: timestamp,
+    signatureHeader: signature(body), secret, nowMs,
+  }), false);
+  assert.equal(verifyCallMediaProviderSignature({
+    rawBody: body, timestampHeader: timestamp, signatureHeader: signature(body),
+    secret, nowMs: nowMs + 6 * 60 * 1000,
+  }), false);
+  assert.equal(verifyCallMediaProviderSignature({
+    rawBody: body, timestampHeader: timestamp, signatureHeader: "bad",
+    secret, nowMs,
+  }), false);
+  assert.equal(verifyCallMediaProviderSignature({
+    rawBody: Buffer.alloc(0), timestampHeader: timestamp, signatureHeader: signature(Buffer.alloc(0)),
+    secret, nowMs,
+  }), false);
+});
+
+test("provider event parser rejects mismatched provider, malformed identity and stale event time", () => {
+  assert.deepEqual(parseCallMediaProviderEvent(base, base.provider, nowMs), base);
+  for (const altered of [
+    { ...base, provider: "untrusted_provider" },
+    { ...base, eventType: "client_connected" },
+    { ...base, callId: "../other" },
+    { ...base, participantUid: "member/other" },
+    { ...base, connectionId: "short" },
+    { ...base, occurredAtMs: nowMs - 6 * 60 * 1000 },
+  ]) {
+    assert.throws(() => parseCallMediaProviderEvent(altered, base.provider, nowMs), /CALL_MEDIA_EVENT_INVALID/);
+  }
+});
+
+test("provider event and interval document IDs are deterministic hashes", () => {
+  assert.equal(callMediaProviderEventDocumentId(base), callMediaProviderEventDocumentId({ ...base }));
+  assert.match(callMediaProviderEventDocumentId(base), /^[a-f0-9]{64}$/);
+  assert.match(callMediaProviderIntervalDocumentId(base), /^[a-f0-9]{64}$/);
+  assert.notEqual(callMediaProviderEventDocumentId(base), callMediaProviderIntervalDocumentId(base));
+});
+
+test("trusted media interval opens once and closes only after a later provider disconnect", () => {
+  const opened = transitionCallMediaInterval(null, base);
+  assert.deepEqual(opened, {
+    participantUid: base.participantUid,
+    connectionId: base.connectionId,
+    status: "connected",
+    startedAtMs: nowMs,
+  });
+  assert.throws(() => transitionCallMediaInterval(opened, base), /ALREADY_RECORDED/);
+  assert.throws(() => transitionCallMediaInterval(opened, {
+    ...base, eventType: "participant_disconnected", occurredAtMs: nowMs,
+  }), /WITHOUT_OPEN_INTERVAL/);
+  const closed = transitionCallMediaInterval(opened, {
+    ...base, eventId: "event_20261212_00000002",
+    eventType: "participant_disconnected", occurredAtMs: nowMs + 1000,
+  });
+  assert.equal(closed.status, "disconnected");
+  assert.equal(closed.startedAtMs, nowMs);
+  assert.equal(closed.endedAtMs, nowMs + 1000);
+  assert.throws(() => transitionCallMediaInterval(closed, {
+    ...base, eventId: "event_20261212_00000003",
+    eventType: "participant_disconnected", occurredAtMs: nowMs + 2000,
+  }), /WITHOUT_OPEN_INTERVAL/);
+});

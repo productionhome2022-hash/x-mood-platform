@@ -14843,3 +14843,6 @@ export {
   enforceChatTextRetention,
   enforceMediaOperationalAuditRetention,
 } from "./retention";
+
+
+export { receiveCallMediaProviderEvent } from "./call-media-provider";
