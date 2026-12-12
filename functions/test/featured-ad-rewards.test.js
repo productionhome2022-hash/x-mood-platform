@@ -114,6 +114,27 @@ test("rejects invalid server evidence rather than granting a reward", () => {
   assert.throws(() => decideFeaturedAdReward(policy, { ...base, rewardedViewsToday: -1 }));
 });
 
+test("requires strict boolean server proof fields and rejects missing or coerced values", () => {
+  for (const field of [
+    "campaignEligible",
+    "rewardBudgetAvailable",
+    "foregroundAndVisibilityValidated",
+  ]) {
+    for (const value of [undefined, null, 0, 1, "true", "false"]) {
+      const evidence = { ...base, [field]: value };
+      assert.throws(
+        () => decideFeaturedAdReward(policy, evidence),
+        /FEATURED_AD_REWARD_EVIDENCE_INVALID/,
+        field + " must be a boolean; rejected value: " + String(value),
+      );
+    }
+  }
+  assert.throws(
+    () => decideFeaturedAdReward(policy, null),
+    /FEATURED_AD_REWARD_EVIDENCE_INVALID/,
+  );
+});
+
 test("campaign reward cannot exceed the owner ceiling and must fit its remaining budget", () => {
   assert.equal(featuredAdCampaignRewardPolicy(policy, 2).rewardCoinsPerView, 2);
   assert.equal(featuredAdCampaignRewardPolicy(policy, 1).rewardCoinsPerView, 1);

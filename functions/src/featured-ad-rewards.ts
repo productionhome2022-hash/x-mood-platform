@@ -125,7 +125,11 @@ export function decideFeaturedAdReward(
   if (!policy.enabled || policy.rewardCoinsPerView === 0) {
     return { eligible: false, amountCoins: 0, reason: "policy_disabled" };
   }
-  if (!Number.isSafeInteger(evidence.nowMs) || evidence.nowMs < 0 ||
+  if (!evidence || typeof evidence !== "object" || Array.isArray(evidence) ||
+      typeof evidence.campaignEligible !== "boolean" ||
+      typeof evidence.rewardBudgetAvailable !== "boolean" ||
+      typeof evidence.foregroundAndVisibilityValidated !== "boolean" ||
+      !Number.isSafeInteger(evidence.nowMs) || evidence.nowMs < 0 ||
       !Number.isSafeInteger(evidence.rewardedViewsToday) || evidence.rewardedViewsToday < 0 ||
       !Number.isSafeInteger(evidence.rewardCoinsToday) || evidence.rewardCoinsToday < 0 ||
       !Number.isSafeInteger(evidence.sameCampaignRewardedViewsToday) ||
