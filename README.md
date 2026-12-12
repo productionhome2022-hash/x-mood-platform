@@ -9,9 +9,9 @@
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
 - آخر ختم مزامنة وتنفيذ توثيقي: 12 ديسمبر 2026 18:26:41 — بتوقيت دمشق الفعلي `Asia/Damascus`.
-- ختم التوثيق: `2026-12-12 18:26:41 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-12 18:26:41 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `826d42da76eb6494f037264cb7de057c62d48cc7`
+- ختم التوثيق: `2026-12-12 18:39:25 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-12 18:39:25 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `b0e55a2ec76055e01377ec94e0e5787350704447`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -50,7 +50,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-12 18:26:41 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-12 18:39:25 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -2080,7 +2080,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 18:26:41 Asia/Damascus (+03:00) — إصلاح تحقق إعادة إرسال أحداث مزود المكالمات: لا يُقبل eventId مكرر إلا إذا تطابقت بصمة الحمولة الموقعة؛ إعادة استخدام المعرف بحمولة مختلفة تُرفض كتعارض، مع اختبار انحدار؛ دون اتصال بالإنتاج أو تغيير سياسات التسعير أو الصلاحيات.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 18:39:25 Asia/Damascus (+03:00) — تشديد ربط أحداث مزود وسائط المكالمات: لا يُقبل callback إلا إذا حمل سجل المكالمة deploymentId صالحاً ومطابقاً تماماً لمعرف النشر في الحدث؛ غياب الربط أو اختلافه يرفض الحدث fail-closed، مع اختبارات انحدار؛ لا يثبت ذلك نشر SFU/TURN أو جاهزيته الفعلية.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
 - **نتائج GitHub Actions المرتبطة بعملية التصحيح — المستودع الأساسي:** PASS — Constitution Governance Gate [48761270161](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270161)، Flutter CI [48761270364](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270364)، Economy Regression [48761270183](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270183)، Dependency Security Audit [48761270222](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270222)، Media Scanner Regression [48761270335](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270335)، CodeQL JS/TS وActions [48761270257](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270257)، Domain Regression [48761270209](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270209). PENDING — Full Safe Functions Emulator Regression [48761270261](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48761270261) عند إعداد هذا الختم؛ لا يُحسب PASS قبل اكتماله.
@@ -2110,7 +2110,7 @@ The constitution controls over this guide and all templates. This guide does not
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-12 18:26:41 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-12 18:39:25 Asia/Damascus (+03:00)`
 - **Constitution Git Blob SHA:** `ae12a63ff953791b8142c32d132eeba0e2d8b3d5`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
@@ -2258,9 +2258,9 @@ Exact source commit validation is pending. The implementation register will be u
 
 ## Final Owner Contract Center and Article 68 bis remediation — exact-SHA PASS
 
-The final engineering source commit is `b0b787586dacde8c9f689e39b3575ff508d78ca5`. Main repository validation is 8/8 PASS with every Job/Step completed. Flutter CI: 49 source-contract checks passed, Dart Analyze clean, 50 Flutter tests passed and Web release build succeeded. Full Safe Functions Emulator Regression: 35/35 passed, 0 failed. CodeQL, governance, dependency audit, media scanner, economy and domain regressions all passed. Exact workflow run links and the five lab PASS results are recorded in Section 36 of the design implementation register.
+The latest verified engineering baseline before this change is `c713c97af52de70f340265e6786beaa025a37c27`. Main repository validation is 8/8 PASS with every Job/Step completed. Flutter CI: 49 source-contract checks passed, Dart Analyze clean, 50 Flutter tests passed and Web release build succeeded. Full Safe Functions Emulator Regression: 35/35 passed, 0 failed. CodeQL, governance, dependency audit, media scanner, economy and domain regressions all passed. Exact workflow run links and the five lab PASS results are recorded in Section 36 of the design implementation register.
 
-The lab sync commit is `831cb7f18c278df4e6a9fa81fb8a0541458a8919`; all five documentation-triggered workflows passed. Constitution, README, AGENTS and execution governance policy blobs are identical across both repositories. The four protected live/GCS suites remain NOT RUN under governance; no production, Firebase Live, physical-device, signing/release or 5,000-person simulation operation was performed. Historical FAIL attempts are retained as audit evidence; the final source SHA is the validated PASS baseline.
+The lab documentation sync is maintained on `main`; the previous sync commit is `8e356a85e4ec566dc5344e6d6f7a09910821a673`. all five documentation-triggered workflows passed. Constitution, README, AGENTS and execution governance policy blobs are identical across both repositories. The four protected live/GCS suites remain NOT RUN under governance; no production, Firebase Live, physical-device, signing/release or 5,000-person simulation operation was performed. Historical FAIL attempts are retained as audit evidence; the final source SHA is the validated PASS baseline.
 
 
 ## Article 81 identity and legacy-document reconciliation

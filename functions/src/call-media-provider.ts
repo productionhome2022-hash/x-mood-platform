@@ -130,6 +130,17 @@ export function transitionCallMediaInterval(
  * A provider event ID may be replayed only with the exact same signed payload.
  * Reusing an event ID for different content is a conflict, never a duplicate.
  */
+/** Provider callbacks are accepted only for the deployment pinned to the call. */
+export function isCallMediaDeploymentBound(
+  expectedDeploymentId: unknown,
+  eventDeploymentId: unknown,
+): boolean {
+  const valid = (value: unknown): value is string =>
+    typeof value === "string" && /^[A-Za-z0-9_-]{8,100}$/.test(value);
+  return valid(expectedDeploymentId) && valid(eventDeploymentId) &&
+    expectedDeploymentId === eventDeploymentId;
+}
+
 export function classifyCallMediaProviderReplay(
   priorPayloadHash: unknown,
   incomingPayloadHash: unknown,
@@ -215,9 +226,8 @@ export const receiveCallMediaProviderEvent = onRequest(
         if (call.status !== "accepted" || !participants.includes(event.participantUid) ||
             (event.participantUid !== call.callerUid && !accepted.includes(event.participantUid)) ||
             left.includes(event.participantUid) || rejected.includes(event.participantUid) ||
-            (typeof call.mediaPlaneDeploymentId === "string" &&
-              call.mediaPlaneDeploymentId !== event.deploymentId)) {
-          throw new Error("CALL_PARTICIPANT_NOT_ACTIVE");
+            !isCallMediaDeploymentBound(call.mediaPlaneDeploymentId, event.deploymentId)) {
+          throw new Error("CALL_PARTICIPANT_NOT_ACTIVE_OR_MEDIA_DEPLOYMENT_MISMATCH");
         }
         const current = intervalSnapshot.exists
           ? intervalSnapshot.data() as CallMediaInterval

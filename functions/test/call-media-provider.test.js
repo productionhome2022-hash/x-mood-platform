@@ -8,6 +8,7 @@ const {
   callMediaProviderIntervalDocumentId,
   transitionCallMediaInterval,
   classifyCallMediaProviderReplay,
+  isCallMediaDeploymentBound,
 } = require("../lib/call-media-provider");
 
 const secret = "local-emulator-only-call-media-provider-secret";
@@ -106,4 +107,14 @@ test("provider event replay requires the exact original payload hash", () => {
   assert.equal(classifyCallMediaProviderReplay(undefined, original), "conflict");
   assert.equal(classifyCallMediaProviderReplay("invalid", original), "conflict");
   assert.equal(classifyCallMediaProviderReplay(original, null), "conflict");
+});
+
+
+test("provider callback requires an exact, valid deployment binding on the call record", () => {
+  assert.equal(isCallMediaDeploymentBound(base.deploymentId, base.deploymentId), true);
+  assert.equal(isCallMediaDeploymentBound(undefined, base.deploymentId), false);
+  assert.equal(isCallMediaDeploymentBound(null, base.deploymentId), false);
+  assert.equal(isCallMediaDeploymentBound("another_sfu_2026", base.deploymentId), false);
+  assert.equal(isCallMediaDeploymentBound(base.deploymentId, "../other"), false);
+  assert.equal(isCallMediaDeploymentBound("", base.deploymentId), false);
 });
