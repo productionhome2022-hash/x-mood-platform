@@ -850,3 +850,11 @@ Read-only inspection confirms that `functions/src/verification-reward-policy.ts`
 - Track B verification: current primary source already uses a fixed 90-day email cycle in functions/src/verification-reward-policy.ts and functions/src/email-verification-cycle.ts; the old 9 December note above is historical and is superseded by the current exact-source implementation and the 12 December emulator run.
 - Pre-change exact-head evidence: main was 11448b25c4d7928fcbe31c30981864bef594b758; all eight push workflows on that SHA completed successfully, including Flutter CI, Full Safe Functions Emulator Regression, economy/domain emulator regressions, scanner, dependency audit, CodeQL and Constitution Governance Gate. Their jobs and steps were inspected before this change.
 - Validation boundary: the new Flutter widget regression is committed with this change; its exact-head CI result must be reviewed after the push. No device, production, Firebase Live, signing, paid-resource or lab engineering action is authorized or performed.
+
+
+## 12 December 2026 07:42:42 Asia/Damascus — Exact-head correction follow-up
+
+- Flutter CI on SHA 89d918b41de9384e523b490cc123994ddf340ad5 failed in the pre-analysis Node contract suite because tool/brand_lockup_contract.test.cjs still asserted the former literal System labels. The corrected assertion now requires the explicit always-dark labels in Arabic, English, Spanish and French.
+- The Flutter UI regression job also found a real narrow-menu layout defect: the longer System label overflowed its PopupMenu Row by 72 px. The menu now constrains the label with Expanded, one line and ellipsis, while retaining the selected check icon. The widget regression exercises locale changes and menu rendering.
+- The Constitution Governance Gate failure root cause was a stale second ISO-formatted constitutional update seal. The paired commit updates both current constitutional seal fields, the full embedded README constitution and the README Git Blob SHA in both repositories. The verifier remains unchanged and fail-closed.
+- Domain regression and full safe Functions emulator runs on SHA 89d918b41de9384e523b490cc123994ddf340ad5 were still in progress at this checkpoint and are not cancelled. No physical device, production, Firebase Live, paid-resource, signing or lab engineering action is performed.

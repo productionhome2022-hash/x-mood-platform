@@ -61,11 +61,14 @@ class ThemeSwitcherButton extends StatelessWidget {
                         size: 18,
                       ),
                       const SizedBox(width: 10),
-                      Text(_label(option)),
-                      if (option == mode) ...[
-                        const Spacer(),
-                        const Icon(Icons.check, size: 18),
-                      ],
+                      Expanded(
+                        child: Text(
+                          _label(option),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (option == mode) const Icon(Icons.check, size: 18),
                     ],
                   ),
                 ),

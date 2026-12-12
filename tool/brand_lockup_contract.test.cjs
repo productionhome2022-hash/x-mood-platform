@@ -501,9 +501,10 @@ test('authenticated member navigation adapts its actions and labels to narrow sc
   assert.ok(theme.includes('AppLanguageService.tr'));
   for (const copy of [
     'Change appearance', 'Cambiar apariencia', 'Changer l’apparence',
-    "'Light'", "'Dark'", "'System'",
-    "'Claro'", "'Oscuro'", "'Sistema'",
-    "'Clair'", "'Sombre'", "'Système'",
+    "'Light'", "'Dark'", "'System (always dark)'",
+    "'Claro'", "'Oscuro'", "'Sistema (siempre oscuro)'",
+    "'Clair'", "'Sombre'", "'Système (toujours sombre)'",
+    "'النظام (داكن دائماً)'",
   ]) {
     assert.ok(theme.includes(copy), `theme switcher localization is missing ${copy}`);
   }
