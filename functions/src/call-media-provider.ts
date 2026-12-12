@@ -151,6 +151,24 @@ export function classifyCallMediaProviderReplay(
     priorPayloadHash === incomingPayloadHash ? "duplicate" : "conflict";
 }
 
+/** A signed disconnect may arrive after endCall; cap its trusted interval at the server terminal time. */
+export function resolveCallMediaDisconnectEvent(
+  callStatus: unknown,
+  event: CallMediaProviderEvent,
+  current: CallMediaInterval | null,
+  endedAtMs: unknown,
+): CallMediaProviderEvent | null {
+  if (callStatus === "accepted") return event;
+  if (callStatus !== "ended" || event.eventType !== "participant_disconnected" ||
+      !current || current.status !== "connected" ||
+      !Number.isSafeInteger(endedAtMs) || (endedAtMs as number) <= current.startedAtMs) {
+    return null;
+  }
+  const occurredAtMs = Math.min(event.occurredAtMs, endedAtMs as number);
+  if (occurredAtMs <= current.startedAtMs) return null;
+  return { ...event, occurredAtMs };
+}
+
 const db = () => getFirestore();
 
 /**
@@ -223,16 +241,27 @@ export const receiveCallMediaProviderEvent = onRequest(
         const accepted = Array.isArray(call.acceptedUids) ? call.acceptedUids : [];
         const left = Array.isArray(call.leftUids) ? call.leftUids : [];
         const rejected = Array.isArray(call.rejectedUids) ? call.rejectedUids : [];
-        if (call.status !== "accepted" || !participants.includes(event.participantUid) ||
-            (event.participantUid !== call.callerUid && !accepted.includes(event.participantUid)) ||
-            left.includes(event.participantUid) || rejected.includes(event.participantUid) ||
-            !isCallMediaDeploymentBound(call.mediaPlaneDeploymentId, event.deploymentId)) {
-          throw new Error("CALL_PARTICIPANT_NOT_ACTIVE_OR_MEDIA_DEPLOYMENT_MISMATCH");
-        }
         const current = intervalSnapshot.exists
           ? intervalSnapshot.data() as CallMediaInterval
           : null;
-        const next = transitionCallMediaInterval(current, event);
+        const memberBound = participants.includes(event.participantUid) &&
+          (event.participantUid === call.callerUid || accepted.includes(event.participantUid)) &&
+          !rejected.includes(event.participantUid);
+        const activeParticipant = call.status === "accepted" &&
+          !left.includes(event.participantUid);
+        const disconnectAfterEnd = resolveCallMediaDisconnectEvent(
+          call.status, event, current,
+          call.endedAt instanceof Date ? call.endedAt.getTime() :
+            call.endedAt && typeof call.endedAt.toMillis === "function"
+              ? call.endedAt.toMillis() : null,
+        );
+        if (!memberBound || (!activeParticipant && !disconnectAfterEnd) ||
+            (event.eventType === "participant_connected" && !activeParticipant) ||
+            !isCallMediaDeploymentBound(call.mediaPlaneDeploymentId, event.deploymentId)) {
+          throw new Error("CALL_PARTICIPANT_NOT_ACTIVE_OR_MEDIA_DEPLOYMENT_MISMATCH");
+        }
+        const acceptedEvent = disconnectAfterEnd ?? event;
+        const next = transitionCallMediaInterval(current, acceptedEvent);
         transaction.create(eventRef, {
           ...event, payloadHash, receivedAt: FieldValue.serverTimestamp(),
         });
@@ -246,9 +275,9 @@ export const receiveCallMediaProviderEvent = onRequest(
             providerMediaConnectedAtMs: {
               ...(call.providerMediaConnectedAtMs && typeof call.providerMediaConnectedAtMs === "object"
                 ? call.providerMediaConnectedAtMs : {}),
-              [event.participantUid]: event.occurredAtMs,
+              [event.participantUid]: acceptedEvent.occurredAtMs,
             },
-            lastTrustedMediaEventAtMs: event.occurredAtMs,
+            lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
             lastActivityAt: FieldValue.serverTimestamp(),
           });
         } else {

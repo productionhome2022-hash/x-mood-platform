@@ -9,6 +9,7 @@ const {
   transitionCallMediaInterval,
   classifyCallMediaProviderReplay,
   isCallMediaDeploymentBound,
+  resolveCallMediaDisconnectEvent,
 } = require("../lib/call-media-provider");
 
 const secret = "local-emulator-only-call-media-provider-secret";
@@ -117,4 +118,24 @@ test("provider callback requires an exact, valid deployment binding on the call 
   assert.equal(isCallMediaDeploymentBound("another_sfu_2026", base.deploymentId), false);
   assert.equal(isCallMediaDeploymentBound(base.deploymentId, "../other"), false);
   assert.equal(isCallMediaDeploymentBound("", base.deploymentId), false);
+});
+
+test("signed provider disconnect closes an open interval after call termination, capped at server end", () => {
+  const connected = { ...base, occurredAtMs: nowMs };
+  const current = transitionCallMediaInterval(null, connected);
+  const endedAtMs = nowMs + 5_000;
+  const lateDisconnect = {
+    ...base, eventType: "participant_disconnected",
+    eventId: "event_20261212_00000009", occurredAtMs: nowMs + 8_000,
+  };
+  assert.equal(resolveCallMediaDisconnectEvent("accepted", lateDisconnect, current, endedAtMs), lateDisconnect);
+  const resolved = resolveCallMediaDisconnectEvent("ended", lateDisconnect, current, endedAtMs);
+  assert.equal(resolved.occurredAtMs, endedAtMs);
+  assert.equal(transitionCallMediaInterval(current, resolved).endedAtMs, endedAtMs);
+  assert.equal(resolveCallMediaDisconnectEvent("ended", {
+    ...lateDisconnect, eventType: "participant_connected",
+  }, current, endedAtMs), null);
+  assert.equal(resolveCallMediaDisconnectEvent("ended", lateDisconnect, null, endedAtMs), null);
+  assert.equal(resolveCallMediaDisconnectEvent("ended", lateDisconnect, current, nowMs), null);
+  assert.equal(resolveCallMediaDisconnectEvent("cancelled", lateDisconnect, current, endedAtMs), null);
 });
