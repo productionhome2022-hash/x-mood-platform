@@ -95,8 +95,8 @@ export function areDirectCallParticipantsEligible(
 
 
 /**
- * Audio group calls follow the room's configured capacity. Video group calls
- * are capped at four participants total, including the initiator.
+ * Fixed owner-approved maxima: five audio and four video participants total,
+ * including the initiator. A smaller room capacity still applies.
  */
 export function roomCallParticipantLimit(mode: unknown, roomCapacity: unknown): number | null {
   if ((mode !== "audio" && mode !== "video") ||
@@ -104,5 +104,5 @@ export function roomCallParticipantLimit(mode: unknown, roomCapacity: unknown): 
       (roomCapacity as number) < 5 || (roomCapacity as number) > 1000) {
     return null;
   }
-  return mode === "video" ? Math.min(roomCapacity as number, 4) : roomCapacity as number;
+  return mode === "video" ? Math.min(roomCapacity as number, 4) : Math.min(roomCapacity as number, 5);
 }

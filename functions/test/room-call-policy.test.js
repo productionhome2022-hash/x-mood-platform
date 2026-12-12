@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible } = require("../lib/room-call-policy");
+const { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } = require("../lib/room-call-policy");
 
 function stamp(ms) { return { toMillis: () => ms }; }
 
@@ -85,4 +85,15 @@ test("direct-call relationship revalidation fails closed on missing snapshots an
   assert.equal(areDirectCallParticipantsEligible("caller", "peer", ["caller", "peer"], null, peer), false);
   assert.equal(areDirectCallParticipantsEligible("caller", "peer", ["caller", "peer"], caller, null), false);
   assert.equal(areDirectCallParticipantsEligible("caller", "peer", ["caller", "peer"], [], peer), false);
+});
+
+
+test("rented-room group-call participant ceilings are fixed at five audio and four video", () => {
+  assert.equal(roomCallParticipantLimit("audio", 5), 5);
+  assert.equal(roomCallParticipantLimit("audio", 12), 5);
+  assert.equal(roomCallParticipantLimit("video", 5), 4);
+  assert.equal(roomCallParticipantLimit("video", 12), 4);
+  assert.equal(roomCallParticipantLimit("audio", 4), null);
+  assert.equal(roomCallParticipantLimit("video", 4), null);
+  assert.equal(roomCallParticipantLimit("invalid", 5), null);
 });
