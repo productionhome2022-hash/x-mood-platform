@@ -555,6 +555,20 @@ test("group audio follows room capacity and group video is capped at four total 
     }));
     assert.equal(videoStarted.participantUids.length, 4);
 
+    const audioSmallRoom = await seedRoom("group_audio_small_room", 3, 3);
+    const audioSmallStarted = await startCall.run(call(audioSmallRoom.ownerUid, {
+      callId: audioSmallRoom.callId, scope: "room", targetId: audioSmallRoom.roomId, mode: "audio",
+    }));
+    assert.equal(audioSmallStarted.participantUids.length, 3,
+      "audio group size respects a smaller rented-room capacity");
+
+    const videoSmallRoom = await seedRoom("group_video_small_room", 3, 3);
+    const videoSmallStarted = await startCall.run(call(videoSmallRoom.ownerUid, {
+      callId: videoSmallRoom.callId, scope: "room", targetId: videoSmallRoom.roomId, mode: "video",
+    }));
+    assert.equal(videoSmallStarted.participantUids.length, 3,
+      "video group size respects a smaller rented-room capacity");
+
     const videoFive = await seedRoom("group_video_five", 5, 5);
     await assert.rejects(
       () => startCall.run(call(videoFive.ownerUid, {

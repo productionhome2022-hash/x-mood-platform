@@ -2,6 +2,7 @@
 """Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
 from __future__ import annotations
 import json, os, re, subprocess, sys, time, urllib.request
+from pathlib import Path
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL"
@@ -61,6 +62,49 @@ def article_68_bis_issues(text: str) -> list[str]:
     return [f"Article 68 bis is missing required clause: {item}" for item in required if item not in normalized_article]
 
 
+def article_39_issues(text: str) -> list[str]:
+    headings = list(re.finditer(r"^## المادة 39 — المكالمات الصوتية والمرئية$", text, flags=re.M))
+    if len(headings) != 1:
+        return [f"Expected exactly one Article 39 heading; found {len(headings)}"]
+    following = re.search(r"^## المادة \d+ —", text[headings[0].end():], flags=re.M)
+    end = headings[0].end() + following.start() if following else len(text)
+    article = re.sub(r"[*_\`]+", "", text[headings[0].start():end])
+    required = (
+        "المكالمة الثنائية طرفان",
+        "الصوت الجماعي خمسة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ",
+        "الفيديو الجماعي أربعة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ",
+        "إذا كانت سعة الغرفة أقل تُحترم السعة الأقل",
+        "لا تعتمد الخدمة على مزود مكالمات خارجي",
+        "Rented Private Rooms النشطة والمستأجرة فقط",
+        "لا توجد مكالمات في Public Rooms أو Public Chats",
+        "لا يثبت الخصم أو المكافأة إلا بدليل اتصال موثوق وموافقة مالية وتسوية ذرية",
+    )
+    return [f"Article 39 is missing required call-policy clause: {item}" for item in required if item not in article]
+
+
+def workflow_permissions_issues(content: str) -> list[str]:
+    lines = content.splitlines()
+    indices = [index for index, line in enumerate(lines) if line == "permissions:"]
+    if len(indices) != 1:
+        return [f"Expected exactly one explicit top-level permissions block; found {len(indices)}"]
+    permissions = {}
+    for line in lines[indices[0] + 1:]:
+        if line and not line.startswith(" "):
+            break
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"\s{2}([A-Za-z0-9_-]+):\s*(read|none|write)\s*", line)
+        if not match:
+            return [f"Unrecognized or non-explicit permission entry: {line.strip()}"]
+        permissions[match.group(1)] = match.group(2)
+    if permissions.get("contents") != "read":
+        return ["contents permission must be explicitly read-only"]
+    elevated = sorted(scope for scope, value in permissions.items() if value not in ("read", "none"))
+    if elevated:
+        return ["write-capable workflow token permissions are forbidden: " + ", ".join(elevated)]
+    return []
+
+
 def run_seal_self_tests() -> None:
     stamp = "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
     sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** " + stamp + " — test"
@@ -91,6 +135,21 @@ def run_seal_self_tests() -> None:
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
     assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
+    article39_sample = chr(10).join((
+        "## المادة 39 — المكالمات الصوتية والمرئية",
+        "المكالمة الثنائية طرفان. الصوت الجماعي خمسة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ.",
+        "الفيديو الجماعي أربعة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ.",
+        "إذا كانت سعة الغرفة أقل تُحترم السعة الأقل. لا تعتمد الخدمة على مزود مكالمات خارجي.",
+        "Rented Private Rooms النشطة والمستأجرة فقط. لا توجد مكالمات في Public Rooms أو Public Chats.",
+        "لا يثبت الخصم أو المكافأة إلا بدليل اتصال موثوق وموافقة مالية وتسوية ذرية.",
+        "## المادة 40 — التالي",
+    ))
+    assert article_39_issues(article39_sample) == []
+    assert article_39_issues(article39_sample.replace("أربعة مشاركين", "خمسة مشاركين"))
+    valid_permissions = "name: test\npermissions:\n  contents: read\n  actions: none\n"
+    assert workflow_permissions_issues(valid_permissions) == []
+    assert workflow_permissions_issues("name: test\n")
+    assert workflow_permissions_issues("name: test\npermissions:\n  contents: write\n")
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 
 
@@ -140,6 +199,9 @@ if IDENTIFIER not in text:
 article_68_bis_errors = article_68_bis_issues(text)
 if article_68_bis_errors:
     fail("; ".join(article_68_bis_errors))
+article_39_errors = article_39_issues(text)
+if article_39_errors:
+    fail("; ".join(article_39_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 82)):
     fail(f"Expected exactly articles 1..81 in order; found {len(articles)} article headings")
@@ -230,6 +292,19 @@ policy = open(POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy)):
     if IDENTIFIER not in body:
         fail(f"{label} does not reference the current constitution")
+
+workflow_paths = sorted(Path(".github/workflows").glob("*.yml")) + sorted(Path(".github/workflows").glob("*.yaml"))
+if not workflow_paths:
+    fail("No active GitHub Actions workflow files were found")
+for workflow_path in workflow_paths:
+    try:
+        workflow_text = workflow_path.read_text(encoding="utf-8")
+    except Exception as exc:
+        fail(f"Cannot read active workflow {workflow_path}: {exc}")
+    permission_errors = workflow_permissions_issues(workflow_text)
+    if permission_errors:
+        fail(f"{workflow_path}: " + "; ".join(permission_errors))
+print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
 other = OTHER[repo]
 api_base = f"https://api.github.com/repos/{other}"
