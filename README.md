@@ -8,6 +8,9 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - آخر ختم مزامنة وتنفيذ توثيقي: 12 ديسمبر 2026 05:44:00 — بتوقيت دمشق الفعلي `Asia/Damascus`.
+- ختم التوثيق: `2026-12-12 05:44:00 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-12 05:44:00 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `ddbcd2f6c23cd8f7366eb5dcbc1fe42877d2e3a8`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
