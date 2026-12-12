@@ -26,9 +26,7 @@ void main() {
     await AppThemeService.setMode(ThemeMode.dark);
     expect(AppThemeService.effectiveMode, ThemeMode.dark);
   });
-}
-
-
   test('System appearance label states that the approved theme is always dark', () {
     expect(AppThemeService.label(ThemeMode.system), 'النظام (داكن دائماً)');
   });
+}
