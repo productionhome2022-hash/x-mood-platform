@@ -20,17 +20,17 @@ class XMoodPlatformHubService {
     switch (kind) {
       case AdStreamKind.featuredPremium:
         return AppLanguageService.tr(
-          ar: 'مشغل الإعلانات المميزة للمنصة',
-          en: 'X-Mood Featured Ad Player',
-          es: 'Reproductor de anuncios destacados X-Mood',
-          fr: 'Lecteur d’annonces premium X-Mood',
+          ar: 'مشغل الإعلانات المميزة — X-MOOD Platform',
+          en: 'X-MOOD Platform Featured Ad Player',
+          es: 'Reproductor de anuncios destacados de X-MOOD Platform',
+          fr: 'Lecteur d’annonces premium de X-MOOD Platform',
         );
       case AdStreamKind.standardCommercial:
         return AppLanguageService.tr(
-          ar: 'مشغل الإعلانات التجارية للمنصة',
-          en: 'X-Mood Standard Commercial Ad Player',
-          es: 'Reproductor de anuncios comerciales X-Mood',
-          fr: 'Lecteur d’annonces commerciales X-Mood',
+          ar: 'مشغل الإعلانات التجارية — X-MOOD Platform',
+          en: 'X-MOOD Platform Standard Commercial Ad Player',
+          es: 'Reproductor de anuncios comerciales de X-MOOD Platform',
+          fr: 'Lecteur d’annonces commerciales de X-MOOD Platform',
         );
     }
   }
