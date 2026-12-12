@@ -45,6 +45,41 @@ test("owner verified authority is distinct from specialized grants", () => {
   }), true);
 });
 
+test("Article 59 contract permissions remain fail-closed through generic specialized grants", () => {
+  const grant = validateSpecializedRoleGrant({
+    uid: "legal_uid_0001",
+    role: "legal_administrative_supervisor",
+    permissions: [
+      "contracts.view_full",
+      "contracts.download_completed",
+      "contracts.send_to_member",
+    ],
+    resourceScopes: ["contract:contract_123"],
+    status: "active",
+    startsAtMs: 100,
+    endsAtMs: 1000,
+    version: 1,
+  });
+  for (const permission of grant.permissions) {
+    assert.equal(hasAdvertisingPermission({
+      ownerVerified: false,
+      grants: [grant],
+      uid: grant.uid,
+      permission,
+      resourceScope: "contract:contract_123",
+      nowMs: 200,
+    }), false, permission + " must remain unavailable until the dedicated Article 59 authorization path is proven");
+  }
+  assert.equal(hasAdvertisingPermission({
+    ownerVerified: true,
+    grants: [],
+    uid: "owner_uid_0001",
+    permission: "contracts.view_full",
+    resourceScope: "contract:contract_123",
+    nowMs: 200,
+  }), true, "Super Owner authority remains separate");
+});
+
 test("delegated contract signing requires a live exact-scope delegation", () => {
   const delegation = {
     delegateUid: "legal_uid_0001", contractTypes: ["advertiser_direct"],

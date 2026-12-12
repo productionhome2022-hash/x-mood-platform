@@ -170,6 +170,13 @@ export function hasAdvertisingPermission(args: {
   // Owner bypass is explicit, but never turns malformed permission names or
   // malformed request context into an authorization success.
   if (args.ownerVerified === true) return true;
+
+  // Contract Center delegation is governed exclusively by Article 59.
+  // Until a dedicated callable verifies the assignee's formal Admin/Media Admin
+  // role, the exact four owner-approved assignments, resource scope, immutable
+  // audit, secure download and verified delivery, specialized grants must not
+  // authorize any contract operation.
+  if (args.permission.startsWith("contracts.")) return false;
   if (!Array.isArray(args.grants)) return false;
 
   // Firestore is an untyped boundary: never trust a TypeScript annotation
