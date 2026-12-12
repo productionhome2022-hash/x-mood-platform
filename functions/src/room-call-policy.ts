@@ -95,14 +95,11 @@ export function areDirectCallParticipantsEligible(
 
 
 /**
- * Fixed owner-approved maxima: five audio and four video participants total,
- * including the initiator. A smaller room capacity still applies.
+ * Fixed owner-approved group-call maxima are independent of rented-room capacity:
+ * five audio and four video participants total, including the initiator.
+ * Room capacity governs room membership only and never reduces these call maxima.
  */
-export function roomCallParticipantLimit(mode: unknown, roomCapacity: unknown): number | null {
-  if ((mode !== "audio" && mode !== "video") ||
-      !Number.isSafeInteger(roomCapacity) ||
-      (roomCapacity as number) < 2 || (roomCapacity as number) > 1000) {
-    return null;
-  }
-  return mode === "video" ? Math.min(roomCapacity as number, 4) : Math.min(roomCapacity as number, 5);
+export function roomCallParticipantLimit(mode: unknown): number | null {
+  if (mode !== "audio" && mode !== "video") return null;
+  return mode === "video" ? 4 : 5;
 }

@@ -88,18 +88,15 @@ test("direct-call relationship revalidation fails closed on missing snapshots an
 });
 
 
-test("room-call limits enforce constitutional maxima and respect smaller room capacity", () => {
-  assert.equal(roomCallParticipantLimit("audio", 5), 5);
-  assert.equal(roomCallParticipantLimit("audio", 12), 5);
-  assert.equal(roomCallParticipantLimit("video", 5), 4);
-  assert.equal(roomCallParticipantLimit("video", 12), 4);
-  assert.equal(roomCallParticipantLimit("audio", 4), 4);
-  assert.equal(roomCallParticipantLimit("audio", 3), 3);
-  assert.equal(roomCallParticipantLimit("audio", 2), 2);
-  assert.equal(roomCallParticipantLimit("video", 4), 4);
-  assert.equal(roomCallParticipantLimit("video", 3), 3);
-  assert.equal(roomCallParticipantLimit("video", 2), 2);
-  assert.equal(roomCallParticipantLimit("audio", 1), null);
-  assert.equal(roomCallParticipantLimit("video", 1), null);
-  assert.equal(roomCallParticipantLimit("invalid", 5), null);
+test("group-call maxima are fixed independently of rented-room capacity", () => {
+  assert.equal(roomCallParticipantLimit("audio"), 5);
+  assert.equal(roomCallParticipantLimit("video"), 4);
+  // Extra legacy arguments representing room capacity are intentionally ignored.
+  assert.equal(roomCallParticipantLimit("audio", 2), 5);
+  assert.equal(roomCallParticipantLimit("video", 2), 4);
+  assert.equal(roomCallParticipantLimit("audio", 1), 5);
+  assert.equal(roomCallParticipantLimit("video", 1), 4);
+  assert.equal(roomCallParticipantLimit("audio", 1000), 5);
+  assert.equal(roomCallParticipantLimit("video", 1000), 4);
+  assert.equal(roomCallParticipantLimit("invalid"), null);
 });

@@ -1,3 +1,7 @@
+> **CURRENT SUPER OWNER LOCK-MODEL SUPERSESSION — 2026-12-12 07:04:04 Asia/Damascus (+03:00):** This 2026-11-25 report describes the pre-split lock model. Current implementation uses separate server-side namespaces for direct one-to-one calls and rented-room group calls, while retaining the former `activeCallMemberLocks` collection only for legacy sessions and migration compatibility. A group lock blocks a second group call or addition to another group call, but never blocks an eligible direct one-to-one call; direct-call cleanup must never release a group lock, and group-call cleanup must never release a direct lock. The historical batch analysis below remains evidence of the prior implementation only.
+
+---
+
 # Semantic review batch 016 — group-call settlement blockers and bounded lock cleanup, candidates 193–204
 Date: 2026-11-25
 Repository: productionhome2022-hash/x-mood-platform

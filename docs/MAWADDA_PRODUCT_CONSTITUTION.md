@@ -1,3 +1,7 @@
+> **CURRENT CALL-POLICY SUPERSESSION — 12 ديسمبر 2026 07:04:04 (Asia/Damascus):** Any historical call-related wording in this pre-constitution product document is subordinate to current Supreme Constitution Article 39 and its verbatim governing policy `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md`. The current rules are: group audio maximum five and group video maximum four participants total including the initiator, independently of `room.capacity`; one active group-call lock per member; direct one-to-one calls remain permitted while a group-call lock is active; direct and group locks are independent; group calls only in active rented private rooms; no calls in public rooms/chats. This notice does not change unrelated historical product decisions.
+
+---
+
 > **HISTORICAL CONSTITUTIONAL DRAFT — NOT A PARALLEL CONSTITUTION — 11 DECEMBER 2026:** This earlier product-constitution draft is retained intact as historical evidence. It cannot govern independently or override the current Constitution. Each prior Super Owner-approved decision recorded in it remains supplemental and effective only if it has not been withdrawn or superseded, the current Constitution does not expressly change it, and it does not conflict with a later approved decision. Where the current Constitution is silent, preserve approved, non-conflicting prior decisions. Current platform identity in all present-day use is `X-MOOD PLATFORM`, with the original complete platform logo under Article 81. Historical wording below is not current brand copy.
 
 ---

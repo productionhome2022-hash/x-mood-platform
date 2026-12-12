@@ -135,8 +135,8 @@ test("direct call lifecycle enforces membership, callee acceptance, sequenced si
     await db.recursiveDelete(callRef).catch(() => undefined);
     await Promise.all([
       callerRef, calleeRef, outsiderRef, chatRef,
-      db.collection("activeCallMemberLocks").doc(callerUid),
-      db.collection("activeCallMemberLocks").doc(calleeUid),
+      db.collection("activeDirectCallMemberLocks").doc(callerUid),
+      db.collection("activeDirectCallMemberLocks").doc(calleeUid),
     ].map((ref) => db.recursiveDelete(ref).catch(() => undefined)));
   }
 });
@@ -229,11 +229,131 @@ test("room call signaling is peer-targeted and one member leaving does not end t
     await Promise.all([
       ...memberRefs,
       ...[callerUid, firstUid, secondUid].map((memberUid) =>
-        db.collection("activeCallMemberLocks").doc(memberUid)),
+        db.collection("activeRoomGroupCallMemberLocks").doc(memberUid)),
     ].map((ref) => db.recursiveDelete(ref).catch(() => undefined)));
   }
 });
  
+test("fixed group-call maxima ignore room capacity and group locks do not block direct calls", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const callerUid = uid("fixed_group_caller");
+  const groupUids = Array.from({ length: 4 }, (_, index) => uid("fixed_group_member_" + index));
+  const allGroupUids = [callerUid, ...groupUids];
+  const directPeerOne = uid("fixed_direct_peer_one");
+  const directPeerTwo = uid("fixed_direct_peer_two");
+  const roomId = uid("fixed_group_room");
+  const roomIdTwo = uid("fixed_second_group_room");
+  const callId = uid("fixed_group_audio_call");
+  const directCallId = uid("direct_during_group_call");
+  const incomingDirectCallId = uid("incoming_direct_during_group_call");
+  const secondGroupCallId = uid("second_group_call_blocked");
+  const roomRef = db.collection("rooms").doc(roomId);
+  const roomRefTwo = db.collection("rooms").doc(roomIdTwo);
+  const rentalId = "rental_" + roomId;
+  const rentalIdTwo = "rental_" + roomIdTwo;
+  const rentalRef = db.collection("roomRentals").doc(rentalId);
+  const rentalRefTwo = db.collection("roomRentals").doc(rentalIdTwo);
+  const groupCallRef = db.collection("callSessions").doc(callId);
+  const directChatOneId = uid("fixed_direct_chat_one");
+  const directChatTwoId = uid("fixed_direct_chat_two");
+  const directChatOne = db.collection("directChats").doc(directChatOneId);
+  const directChatTwo = db.collection("directChats").doc(directChatTwoId);
+  const allUsers = [...allGroupUids, directPeerOne, directPeerTwo];
+  const userRefs = allUsers.map((memberUid) => db.collection("users").doc(memberUid));
+  const roomExpiry = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
+  await Promise.all([
+    ...userRefs.map((ref) => ref.set({
+      profileCompleted: true, accountStatus: "active", age: 30,
+    })),
+    // Deliberately keep room.capacity below the group-call maximum:
+    // call admission is governed by the fixed call limit, not room.capacity.
+    roomRef.set({
+      roomId, name: "fixed-capacity-call-room", ownerUid: callerUid,
+      kind: "private", audience: "adult", status: "active", capacity: 2,
+      memberCount: 5, isRented: true, rentalId, expiresAt: roomExpiry,
+    }),
+    rentalRef.set({
+      rentalId, roomId, ownerUid: callerUid, status: "active", expiresAt: roomExpiry,
+    }),
+    ...allGroupUids.map((memberUid) =>
+      roomRef.collection("members").doc(memberUid).set({ uid: memberUid, role: "member" })),
+    roomRefTwo.set({
+      roomId: roomIdTwo, name: "second-group-room", ownerUid: directPeerTwo,
+      kind: "private", audience: "adult", status: "active", capacity: 2,
+      memberCount: 2, isRented: true, rentalId: rentalIdTwo, expiresAt: roomExpiry,
+    }),
+    rentalRefTwo.set({
+      rentalId: rentalIdTwo, roomId: roomIdTwo, ownerUid: directPeerTwo,
+      status: "active", expiresAt: roomExpiry,
+    }),
+    roomRefTwo.collection("members").doc(directPeerTwo).set({ uid: directPeerTwo, role: "owner" }),
+    roomRefTwo.collection("members").doc(groupUids[0]).set({ uid: groupUids[0], role: "member" }),
+    directChatOne.set({ participantUids: [groupUids[0], directPeerOne].sort() }),
+    directChatTwo.set({ participantUids: [groupUids[1], directPeerTwo].sort() }),
+  ]);
+  await grantCallEntitlements(allUsers);
+  try {
+    const started = await startCall.run(call(callerUid, {
+      callId, scope: "room", targetId: roomId, mode: "audio",
+    }));
+    assert.equal(started.participantUids.length, 5,
+      "audio group call supports five participants even when room.capacity is two");
+    await respondToCall.run(call(groupUids[0], { callId, response: "accept" }));
+    await respondToCall.run(call(groupUids[1], { callId, response: "accept" }));
+
+    await assert.rejects(
+      () => startCall.run(call(groupUids[0], {
+        callId: secondGroupCallId, scope: "room", targetId: roomIdTwo, mode: "audio",
+      })),
+      (error) => error && error.code === "resource-exhausted",
+      "a member already added to a group call cannot start or join another group call",
+    );
+
+    const outgoingDirect = await startCall.run(call(groupUids[0], {
+      callId: directCallId, scope: "direct", targetId: directChatOneId, mode: "audio",
+    }));
+    assert.equal(outgoingDirect.status, "ringing",
+      "group-call membership must not block an outgoing one-to-one call");
+    await respondToCall.run(call(directPeerOne, { callId: directCallId, response: "accept" }));
+    assert.equal((await getActiveCall.run(call(groupUids[0]))).scope, "direct");
+    await endCall.run(call(groupUids[0], { callId: directCallId }));
+    const groupAfterOutgoing = await getActiveCall.run(call(groupUids[0]));
+    assert.equal(groupAfterOutgoing.active, true);
+    assert.equal(groupAfterOutgoing.scope, "room");
+
+    const incomingDirect = await startCall.run(call(directPeerTwo, {
+      callId: incomingDirectCallId, scope: "direct", targetId: directChatTwoId, mode: "video",
+    }));
+    assert.equal(incomingDirect.status, "ringing");
+    await respondToCall.run(call(groupUids[1], { callId: incomingDirectCallId, response: "accept" }));
+    assert.equal((await getActiveCall.run(call(groupUids[1]))).scope, "direct",
+      "a group-call participant may answer an incoming one-to-one call");
+    await endCall.run(call(groupUids[1], { callId: incomingDirectCallId }));
+    assert.equal((await getActiveCall.run(call(groupUids[1]))).scope, "room");
+
+    await endCall.run(call(callerUid, { callId }));
+    assert.equal((await getActiveCall.run(call(groupUids[0]))).active, false);
+  } finally {
+    await Promise.all([
+      db.recursiveDelete(groupCallRef).catch(() => undefined),
+      db.recursiveDelete(roomRef).catch(() => undefined),
+      db.recursiveDelete(roomRefTwo).catch(() => undefined),
+      rentalRef.delete().catch(() => undefined),
+      rentalRefTwo.delete().catch(() => undefined),
+      directChatOne.delete().catch(() => undefined),
+      directChatTwo.delete().catch(() => undefined),
+      ...allUsers.map((memberUid) => db.recursiveDelete(db.collection("users").doc(memberUid)).catch(() => undefined)),
+      ...allUsers.flatMap((memberUid) => [
+        db.collection("activeCallMemberLocks").doc(memberUid),
+        db.collection("activeDirectCallMemberLocks").doc(memberUid),
+        db.collection("activeRoomGroupCallMemberLocks").doc(memberUid),
+      ].map((ref) => db.recursiveDelete(ref).catch(() => undefined))),
+      ...[callId, directCallId, incomingDirectCallId, secondGroupCallId].map((id) =>
+        db.recursiveDelete(db.collection("callSessions").doc(id)).catch(() => undefined)),
+    ]);
+  }
+});
+
 test("group room calls fail closed for public rooms and missing or expired rentals", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const callerUid = uid("room_call_rental_guard");
@@ -433,8 +553,8 @@ test("server enforces rolling audio and video attempt quotas without charging re
       db.recursiveDelete(calleeRef).catch(() => undefined),
       db.recursiveDelete(chatRef).catch(() => undefined),
       db.recursiveDelete(quotaRef).catch(() => undefined),
-      db.recursiveDelete(db.collection("activeCallMemberLocks").doc(callerUid)).catch(() => undefined),
-      db.recursiveDelete(db.collection("activeCallMemberLocks").doc(calleeUid)).catch(() => undefined),
+      db.recursiveDelete(db.collection("activeDirectCallMemberLocks").doc(callerUid)).catch(() => undefined),
+      db.recursiveDelete(db.collection("activeDirectCallMemberLocks").doc(calleeUid)).catch(() => undefined),
     ]);
   }
 });
@@ -446,10 +566,10 @@ test("server starts a non-resettable five-minute call ceiling only after both en
   const calleeUid = uid("call_timer_callee");
   const callId = uid("call_timer_session");
   const callRef = db.collection("callSessions").doc(callId);
-  const callerLock = db.collection("activeCallMemberLocks").doc(callerUid);
-  const calleeLock = db.collection("activeCallMemberLocks").doc(calleeUid);
+  const callerLock = db.collection("activeDirectCallMemberLocks").doc(callerUid);
+  const calleeLock = db.collection("activeDirectCallMemberLocks").doc(calleeUid);
   await callRef.set({
-    callId, scope: "direct", status: "accepted", callerUid,
+    callId, scope: "direct", lockCollectionVersion: 2, status: "accepted", callerUid,
     participantUids: [callerUid, calleeUid], acceptedUids: [calleeUid],
     rejectedUids: [], leftUids: [], connectedUids: [],
     usagePolicySnapshot: CALL_USAGE_POLICY_FIXTURE.policy,
@@ -497,7 +617,7 @@ test("server starts a non-resettable five-minute call ceiling only after both en
 });
 
 
-test("group audio follows room capacity and group video is capped at four total participants", async () => {
+test("group audio and video use fixed participant maxima independently of room capacity", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const fixtures = [];
   async function seedRoom(prefix, count, capacity) {
@@ -531,59 +651,39 @@ test("group audio follows room capacity and group video is capped at four total 
 
   try {
     for (const count of [2, 4, 5, 7, 9]) {
-      const audio = await seedRoom("group_audio_" + count, count, Math.max(5, count));
+      const capacity = count === 5 ? 2 : Math.max(5, count);
+      const audio = await seedRoom("group_audio_" + count, count, capacity);
       const started = await startCall.run(call(audio.ownerUid, {
         callId: audio.callId, scope: "room", targetId: audio.roomId, mode: "audio",
       }));
       assert.equal(started.participantUids.length, Math.min(count, 5),
-        "audio group size is capped at five total participants, including the creator");
+        "audio group-call maximum is five total participants, independent of room.capacity");
       assert.ok(started.participantUids.includes(audio.ownerUid),
         "audio call always includes its creator");
     }
 
-    const audioOverCapacity = await seedRoom("group_audio_over_capacity", 8, 7);
-    await assert.rejects(
-      () => startCall.run(call(audioOverCapacity.ownerUid, {
-        callId: audioOverCapacity.callId, scope: "room", targetId: audioOverCapacity.roomId, mode: "audio",
-      })),
-      (error) => error && error.code === "failed-precondition",
-      "audio groups cannot exceed configured room capacity",
-    );
-    assert.equal((await audioOverCapacity.callRef.get()).exists, false);
+    const audioOverLimit = await seedRoom("group_audio_over_limit", 6, 8);
+    const audioCapped = await startCall.run(call(audioOverLimit.ownerUid, {
+      callId: audioOverLimit.callId, scope: "room", targetId: audioOverLimit.roomId, mode: "audio",
+    }));
+    assert.equal(audioCapped.participantUids.length, 5,
+      "six eligible room members still produce a five-person audio call, never a sixth participant");
 
-    const videoFour = await seedRoom("group_video_four", 4, 5);
+    const videoFour = await seedRoom("group_video_four", 4, 2);
     const videoStarted = await startCall.run(call(videoFour.ownerUid, {
       callId: videoFour.callId, scope: "room", targetId: videoFour.roomId, mode: "video",
     }));
-    assert.equal(videoStarted.participantUids.length, 4);
+    assert.equal(videoStarted.participantUids.length, 4,
+      "video group-call maximum is four total participants, independent of room.capacity");
     assert.ok(videoStarted.participantUids.includes(videoFour.ownerUid),
       "video call always includes its creator");
 
-    const audioSmallRoom = await seedRoom("group_audio_small_room", 3, 3);
-    const audioSmallStarted = await startCall.run(call(audioSmallRoom.ownerUid, {
-      callId: audioSmallRoom.callId, scope: "room", targetId: audioSmallRoom.roomId, mode: "audio",
+    const videoFive = await seedRoom("group_video_five", 5, 2);
+    const videoCapped = await startCall.run(call(videoFive.ownerUid, {
+      callId: videoFive.callId, scope: "room", targetId: videoFive.roomId, mode: "video",
     }));
-    assert.equal(audioSmallStarted.participantUids.length, 3,
-      "audio group size respects a smaller rented-room capacity");
-    assert.ok(audioSmallStarted.participantUids.includes(audioSmallRoom.ownerUid));
-
-    const videoSmallRoom = await seedRoom("group_video_small_room", 3, 3);
-    const videoSmallStarted = await startCall.run(call(videoSmallRoom.ownerUid, {
-      callId: videoSmallRoom.callId, scope: "room", targetId: videoSmallRoom.roomId, mode: "video",
-    }));
-    assert.equal(videoSmallStarted.participantUids.length, 3,
-      "video group size respects a smaller rented-room capacity");
-    assert.ok(videoSmallStarted.participantUids.includes(videoSmallRoom.ownerUid));
-
-    const videoFive = await seedRoom("group_video_five", 5, 5);
-    await assert.rejects(
-      () => startCall.run(call(videoFive.ownerUid, {
-        callId: videoFive.callId, scope: "room", targetId: videoFive.roomId, mode: "video",
-      })),
-      (error) => error && error.code === "failed-precondition",
-      "video group calls reject the fifth participant including the initiator",
-    );
-    assert.equal((await videoFive.callRef.get()).exists, false);
+    assert.equal(videoCapped.participantUids.length, 4,
+      "five eligible room members still produce a four-person video call, never a fifth participant");
   } finally {
     for (const fixture of fixtures) {
       await Promise.all([
@@ -592,13 +692,12 @@ test("group audio follows room capacity and group video is capped at four total 
         fixture.rentalRef.delete().catch(() => undefined),
         ...fixture.memberUids.map((memberUid) => Promise.all([
           db.recursiveDelete(db.collection("users").doc(memberUid)).catch(() => undefined),
-          db.collection("activeCallMemberLocks").doc(memberUid).delete().catch(() => undefined),
+          db.collection("activeRoomGroupCallMemberLocks").doc(memberUid).delete().catch(() => undefined),
         ])),
       ]);
     }
   }
 });
-
 
 test("room-call join admission requires creator approval and version-bound consent from both parties", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
@@ -613,8 +712,8 @@ test("room-call join admission requires creator approval and version-bound conse
   const callRef = db.collection("callSessions").doc(callId);
   const creatorRef = db.collection("users").doc(creatorUid);
   const requesterRef = db.collection("users").doc(requesterUid);
-  const creatorLock = db.collection("activeCallMemberLocks").doc(creatorUid);
-  const requesterLock = db.collection("activeCallMemberLocks").doc(requesterUid);
+  const creatorLock = db.collection("activeRoomGroupCallMemberLocks").doc(creatorUid);
+  const requesterLock = db.collection("activeRoomGroupCallMemberLocks").doc(requesterUid);
   const pricingSnapshot = {
     active: true, policyId: "owner-policy-test-v1", version: 1,
     audioCoinsPerMinute: 2, videoCoinsPerMinute: 3,
@@ -629,7 +728,7 @@ test("room-call join admission requires creator approval and version-bound conse
     rentalRef.set({ rentalId, roomId, ownerUid: creatorUid, status: "active", expiresAt }),
     roomRef.collection("members").doc(requesterUid).set({ uid: requesterUid, role: "member" }),
     callRef.set({
-      callId, scope: "room", targetId: roomId, rentalId, mode: "audio",
+      callId, scope: "room", lockCollectionVersion: 2, targetId: roomId, rentalId, mode: "audio",
       callerUid: creatorUid, status: "accepted",
       participantUids: [creatorUid], acceptedUids: [creatorUid],
       rejectedUids: [], leftUids: [], groupCallPricingSnapshot: pricingSnapshot,

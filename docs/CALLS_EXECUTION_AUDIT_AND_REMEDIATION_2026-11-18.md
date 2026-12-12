@@ -1,3 +1,7 @@
+> **CURRENT OWNER AMENDMENT — 12 ديسمبر 2026 07:04:04 (Asia/Damascus):** This amendment supersedes any earlier interpretation that ties the group-call participant maximum to rented-room capacity or uses one shared lock to block all call types. Group audio is capped at five total participants including the initiator; group video is capped at four total participants including the initiator; neither cap is derived from `room.capacity`. Group-call locks are independent from direct-call locks. A member attached to one group call cannot start or be added to another group call, but may initiate or answer an eligible direct one-to-one audio/video call while the group call remains active. Direct calls remain exactly two participants and group calls remain restricted to active rented private rooms. The historical audit below is retained as historical evidence only; conflicting implementation observations and earlier owner clarifications are superseded to the extent of this amendment.
+
+---
+
 # — 2026-11-18
 
 : `productionhome2022-hash/x-mood-platform`

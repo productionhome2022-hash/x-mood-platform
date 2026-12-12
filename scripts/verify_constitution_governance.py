@@ -7,6 +7,17 @@ from pathlib import Path
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
+CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
+CALL_POLICY_SUPERSESSION_MARKERS = {
+    "docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md": "CURRENT OWNER AMENDMENT",
+    "docs/CALLS_EXECUTION_AUDIT_AND_REMEDIATION_2026-11-18.md": "CURRENT OWNER AMENDMENT",
+    "docs/MAWADDA_APPROVED_DECISIONS_AND_TRACEABILITY.md": "Current Super Owner amendment — group-call limits",
+    "docs/ECONOMIC_PHASE_REMAINING_WORK_REGISTER_2026-11-18.md": "CURRENT SUPER OWNER AMENDMENT",
+    "docs/MAWADDA_PRODUCT_CONSTITUTION.md": "CURRENT CALL-POLICY SUPERSESSION",
+    "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_006_CALLS_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
+    "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_008_CALLS_73_84_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
+    "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_016_CALL_LOCK_CLEANUP_2026-11-25.md": "CURRENT SUPER OWNER LOCK-MODEL SUPERSESSION",
+}
 OTHER = {
     "productionhome2022-hash/x-mood-platform": "productionhome2022-hash/x-mood-5000-simulation-lab",
     "productionhome2022-hash/x-mood-5000-simulation-lab": "productionhome2022-hash/x-mood-platform",
@@ -71,15 +82,58 @@ def article_39_issues(text: str) -> list[str]:
     article = re.sub(r"[*_\`]+", "", text[headings[0].start():end])
     required = (
         "المكالمة الثنائية طرفان",
-        "الصوت الجماعي خمسة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ",
-        "الفيديو الجماعي أربعة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ",
-        "إذا كانت سعة الغرفة أقل تُحترم السعة الأقل",
-        "لا تعتمد الخدمة على مزود مكالمات خارجي",
+        "الحد الأقصى الثابت للمكالمة الجماعية الصوتية هو خمسة مشاركين إجمالاً بمن فيهم منشئ المكالمة",
+        "الحد الأقصى الثابت للفيديو الجماعي أربعة مشاركين إجمالاً بمن فيهم منشئ المكالمة",
+        "لا ترتبط حدود المشاركين الجماعيين بسعة الغرفة المستأجرة ولا تُخفض بسبب قيمة room.capacity",
+        "لا يجوز لأي عضو أن يكون مشاركاً أو مضافاً أو مدعواً إلى أكثر من مكالمة جماعية صوتية أو مرئية نشطة واحدة في الوقت نفسه",
+        "الاستثناء الثنائي الصريح",
+        "لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة",
+        "أقفال المكالمات الثنائية والجماعية في نطاقين مستقلين",
+        "لا يعتمد المنتج على مزود مكالمات خارجي",
         "Rented Private Rooms النشطة والمستأجرة فقط",
-        "لا توجد مكالمات في Public Rooms أو Public Chats",
+        "لا توجد مكالمات صوتية أو مرئية، ثنائية أو جماعية، في Public Rooms أو Public Chats",
         "لا يثبت الخصم أو المكافأة إلا بدليل اتصال موثوق وموافقة مالية وتسوية ذرية",
     )
     return [f"Article 39 is missing required call-policy clause: {item}" for item in required if item not in article]
+
+
+def embedded_call_policy_issues(text: str) -> list[str]:
+    headings = list(re.finditer(r"^## المادة 39 — المكالمات الصوتية والمرئية$", text, flags=re.M))
+    if len(headings) != 1:
+        return ["Cannot locate the unique Article 39 policy embedding"]
+    following = re.search(r"^## المادة \d+ —", text[headings[0].end():], flags=re.M)
+    end = headings[0].end() + following.start() if following else len(text)
+    article = text[headings[0].start():end]
+    match = re.search(
+        r"### السياسة التنفيذية الحرفية لمزود المكالمات[\s\S]*?~~~text\n([\s\S]*?)\n~~~",
+        article,
+    )
+    if not match:
+        return ["Article 39 does not embed the complete literal call-provider policy"]
+    try:
+        canonical = Path(CALL_PROVIDER_POLICY).read_bytes()
+    except Exception as exc:
+        return [f"Cannot read canonical call-provider policy: {exc}"]
+    embedded = match.group(1).encode("utf-8")
+    if embedded != canonical:
+        return ["Article 39 embedded call-provider policy is not byte-identical to the governing policy document"]
+    return []
+
+
+def call_policy_marker_issues(label: str, content: str, marker: str) -> list[str]:
+    return [] if marker in content else [f"{label} is missing current call-policy supersession marker: {marker}"]
+
+
+def historical_call_policy_issues() -> list[str]:
+    issues = []
+    for path, marker in CALL_POLICY_SUPERSESSION_MARKERS.items():
+        try:
+            content = Path(path).read_text(encoding="utf-8")
+        except Exception as exc:
+            issues.append(f"Cannot read historical call-policy record {path}: {exc}")
+            continue
+        issues.extend(call_policy_marker_issues(path, content, marker))
+    return issues
 
 
 def workflow_permissions_issues(content: str) -> list[str]:
@@ -161,15 +215,39 @@ def run_seal_self_tests() -> None:
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
     article39_sample = chr(10).join((
         "## المادة 39 — المكالمات الصوتية والمرئية",
-        "المكالمة الثنائية طرفان. الصوت الجماعي خمسة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ.",
-        "الفيديو الجماعي أربعة مشاركين كحد أقصى إجمالاً بمن فيهم المنشئ.",
-        "إذا كانت سعة الغرفة أقل تُحترم السعة الأقل. لا تعتمد الخدمة على مزود مكالمات خارجي.",
-        "Rented Private Rooms النشطة والمستأجرة فقط. لا توجد مكالمات في Public Rooms أو Public Chats.",
+        "المكالمة الثنائية طرفان.",
+        "الحد الأقصى الثابت للمكالمة الجماعية الصوتية هو خمسة مشاركين إجمالاً بمن فيهم منشئ المكالمة.",
+        "الحد الأقصى الثابت للفيديو الجماعي أربعة مشاركين إجمالاً بمن فيهم منشئ المكالمة.",
+        "لا ترتبط حدود المشاركين الجماعيين بسعة الغرفة المستأجرة ولا تُخفض بسبب قيمة room.capacity.",
+        "لا يجوز لأي عضو أن يكون مشاركاً أو مضافاً أو مدعواً إلى أكثر من مكالمة جماعية صوتية أو مرئية نشطة واحدة في الوقت نفسه.",
+        "الاستثناء الثنائي الصريح: لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة.",
+        "أقفال المكالمات الثنائية والجماعية في نطاقين مستقلين. لا يعتمد المنتج على مزود مكالمات خارجي.",
+        "Rented Private Rooms النشطة والمستأجرة فقط. لا توجد مكالمات صوتية أو مرئية، ثنائية أو جماعية، في Public Rooms أو Public Chats.",
         "لا يثبت الخصم أو المكافأة إلا بدليل اتصال موثوق وموافقة مالية وتسوية ذرية.",
+        "### السياسة التنفيذية الحرفية لمزود المكالمات",
+        "~~~text",
+        "POLICY",
+        "~~~",
         "## المادة 40 — التالي",
     ))
     assert article_39_issues(article39_sample) == []
     assert article_39_issues(article39_sample.replace("أربعة مشاركين", "خمسة مشاركين"))
+    policy_sample = article39_sample.replace("POLICY", "POLICY")
+    assert embedded_call_policy_issues(policy_sample) == [
+        "Article 39 embedded call-provider policy is not byte-identical to the governing policy document"
+    ]
+    canonical_call_policy = Path(CALL_PROVIDER_POLICY).read_text(encoding="utf-8").rstrip("\n")
+    matching_policy_sample = chr(10).join((
+        "## المادة 39 — المكالمات الصوتية والمرئية",
+        "### السياسة التنفيذية الحرفية لمزود المكالمات",
+        "~~~text",
+        canonical_call_policy,
+        "~~~",
+        "## المادة 40 — التالي",
+    ))
+    assert embedded_call_policy_issues(matching_policy_sample) == []
+    assert call_policy_marker_issues("sample", "CURRENT AMENDMENT", "CURRENT AMENDMENT") == []
+    assert call_policy_marker_issues("sample", "historical only", "CURRENT AMENDMENT")
     valid_permissions = "name: test\npermissions:\n  contents: read\n  actions: none\n"
     assert workflow_permissions_issues(valid_permissions) == []
     assert workflow_permissions_issues("name: test\n")
@@ -241,6 +319,12 @@ if article_68_bis_errors:
 article_39_errors = article_39_issues(text)
 if article_39_errors:
     fail("; ".join(article_39_errors))
+call_policy_errors = embedded_call_policy_issues(text)
+if call_policy_errors:
+    fail("; ".join(call_policy_errors))
+history_policy_errors = historical_call_policy_issues()
+if history_policy_errors:
+    fail("; ".join(history_policy_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
 if articles != list(range(1, 82)):
     fail(f"Expected exactly articles 1..81 in order; found {len(articles)} article headings")

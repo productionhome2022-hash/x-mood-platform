@@ -8,9 +8,9 @@
 
 تتضمن الترويسة أحكام التطوير والبناء والاختبار على `main` والفصل بين التطوير والإنتاج وضوابط CI والاختبارات ومراحل العمل. وتضيف الأحكام 14 و15 التزاماً حاكماً بمطابقة جميع أعمال وسياسات ووثائق وأقسام وميزات المنصة للدستور كاملاً، وواجب الصيانة المستمرة والوقائية والتصحيحية للأكواد في المستودع الأساسي وحده، مع تجميد التطوير في المختبر وقصره على التوثيق ومزامنة الدستور والسياسات وسجلات الأعمال المنجزة. كما تم تعزيز المواد 8 و68 و69 و73 بنطاق الدستور والصيانة الهندسية ومراجعة المستودعين والمراجعة الدورية. تتكون النسخة النافذة من المواد المرقمة 1–81 والمادة 68 مكرر، وتُحفظ جميع المواد بنصوصها وترتيبها دون إعادة ترقيم أو حذف.
 
-**آخر تحديث موثق للدليل:** 2026-12-11 20:19:39 Asia/Damascus (+03:00)
-**آخر تحديث للدستور المضمن:** 2026-12-11 18:00:51 Asia/Damascus (+03:00)
-**Git Blob SHA لملف الدستور:** `a4d1cdd4c7bc3aab7c781bdb7a09bb70e5755b5e`
+**آخر تحديث موثق للدليل:** 2026-12-12 07:04:04 Asia/Damascus (+03:00)
+**آخر تحديث للدستور المضمن:** 2026-12-12 07:04:04 Asia/Damascus (+03:00)
+**Git Blob SHA لملف الدستور:** `3b0c3608844518f30ddceb95242538ba995cc567`
 
 
 ## نقطة البدء الوحيدة
@@ -50,6 +50,11 @@
 
 Legacy filenames and archived report wording are evidence/path identifiers only, not current product identity or governing policy. The full constitution controls.
 
+
+## Call provider and lifecycle policy
+
+- [Call provider, participant limits, group/direct lock separation and lifecycle policy](../CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md). Article 39 embeds the exact current text; this historical policy is subordinate and must remain byte-identical to the embedded policy body.
+- [Group-call engineering audit and remaining blockers](../GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md).
 
 ## Current repository and approval policies
 

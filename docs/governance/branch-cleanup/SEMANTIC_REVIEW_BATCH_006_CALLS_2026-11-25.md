@@ -1,3 +1,7 @@
+> **CURRENT SUPER OWNER POLICY SUPERSESSION — 2026-12-12 07:04:04 Asia/Damascus (+03:00):** This report records a 2026-11-25 historical review and must not be used as current call policy. Its statements that group audio follows rented-room capacity, that there is no fixed independent audio maximum, or that a five-person cap must not be used are superseded by the current Article 39 decision: group audio maximum five and group video maximum four participants total including the initiator, independent of `room.capacity`; room membership remains a separate eligibility condition. A group-call lock blocks a second group call or addition to another group call, but does not block eligible direct one-to-one audio/video calls. See `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md` and the current constitution. The historical analysis below is retained as dated evidence only.
+
+---
+
 # Semantic review batch 006 — call economy documentation and fixture candidates 73–84
 Date: 2026-11-25
 Repository: productionhome2022-hash/x-mood-platform

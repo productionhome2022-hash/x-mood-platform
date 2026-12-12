@@ -2,6 +2,23 @@
 
 ---
 
+## Current Super Owner amendment — group-call limits and independent direct-call access (12 ديسمبر 2026 07:04:04, Asia/Damascus)
+
+This decision supersedes the conflicting scope of the 2026-11-18 owner amendment below and all earlier records that derive the group-audio maximum from rented-room capacity.
+
+- Group audio: maximum **five participants total**, including the initiator.
+- Group video: maximum **four participants total**, including the initiator.
+- These are fixed call maxima and are independent of `room.capacity`. Room membership and active rental remain separate eligibility checks; room capacity is not used to calculate or reduce the call maximum.
+- A member may be attached to only one active group call at a time. Being the creator, invited/added, or accepted participant establishes the group-call lock. While that lock is active, the member cannot start or be added to another group call.
+- The group-call lock does not prevent the member from initiating or accepting a direct one-to-one audio/video call with a friend in an eligible private chat.
+- Direct-call and group-call locks are independent, are stored in separate server-side namespaces, and must never overwrite or clear one another.
+- Direct calls remain exactly two participants. Group calls remain restricted to active rented private rooms; Public Rooms and Public Chats have no calls.
+- The provider remains X-MOOD PLATFORM; no external calling or media provider is introduced.
+- Existing owner-configured prices, durations, entitlements, consent, trusted media evidence, and settlement rules are unchanged. This decision changes only participant maxima, their independence from room capacity, and concurrency/lock semantics.
+- Documentation is not proof of implementation. Runtime, emulator and CI results must be recorded against exact commit SHAs.
+
+---
+
 # — X-MOOD PLATFORM 2026
 
 Super Owner . . « » .

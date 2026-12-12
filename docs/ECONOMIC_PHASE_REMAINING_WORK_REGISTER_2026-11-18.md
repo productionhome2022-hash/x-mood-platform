@@ -1,3 +1,7 @@
+> **CURRENT SUPER OWNER AMENDMENT — 12 ديسمبر 2026 07:04:04 (Asia/Damascus):** This amendment supersedes earlier entries that tie group-call audio capacity to rented-room capacity or apply a single shared call lock. The fixed maxima are five audio and four video participants total, including the initiator, independent of `room.capacity`. A member may be attached to only one group call at a time; the group lock blocks a second group call or addition to another group call, but does not block initiating or answering an eligible direct one-to-one call. Direct and group locks are independent. The historical entries below remain evidence only where consistent with this amendment.
+
+---
+
 : 2026-11-18
 : `codex/economic-phase1-closeout-2026-11-18`
 : `11d1488ca5f9dcb056153345eb7227441936f2bd` : `3a459cf3847b3335ba58a35ca78a28ce3ae05df9`

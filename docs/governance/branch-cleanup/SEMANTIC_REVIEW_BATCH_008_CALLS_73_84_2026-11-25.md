@@ -1,3 +1,7 @@
+> **CURRENT SUPER OWNER POLICY SUPERSESSION — 2026-12-12 07:04:04 Asia/Damascus (+03:00):** This 2026-11-25 semantic review is historical evidence, not current policy. The later owner decision is now: group audio maximum five and group video maximum four participants total including the initiator, independent of `room.capacity`; room membership remains a separate eligibility condition. One active group-call lock per member prevents another group call or addition to another group call, while direct one-to-one audio/video calls may be initiated or answered during a group call using independent lock namespaces. The earlier conclusion that the capacity-following rule is current is superseded. See Article 39 and `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md`.
+
+---
+
 # Semantic review batch 008 — group-call economy documentation and fixtures
 Date: 2026-11-25
 Target branch: codex/X-MOOD PLATFORM-full-platform-implementation

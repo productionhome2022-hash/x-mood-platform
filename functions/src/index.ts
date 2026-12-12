@@ -11688,8 +11688,21 @@ export const listMyContracts = onCall(
 /* -------------------------------------------------------------------------- */
 
 const CALL_SESSIONS = db.collection("callSessions");
-const ACTIVE_CALL_MEMBER_LOCKS = db.collection("activeCallMemberLocks");
+const ACTIVE_CALL_MEMBER_LOCKS = db.collection("activeCallMemberLocks"); // Legacy lock collection for pre-v2 sessions.
+const ACTIVE_DIRECT_CALL_MEMBER_LOCKS = db.collection("activeDirectCallMemberLocks");
+const ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS = db.collection("activeRoomGroupCallMemberLocks");
 const CALL_QUOTA_WINDOWS = db.collection("callQuotaWindows");
+
+function activeCallMemberLockRef(
+  scope: unknown,
+  uid: string,
+  lockCollectionVersion: unknown = 2,
+): DocumentReference {
+  if (lockCollectionVersion !== 2) return ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
+  return scope === "room"
+    ? ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS.doc(uid)
+    : ACTIVE_DIRECT_CALL_MEMBER_LOCKS.doc(uid);
+}
 
 /**
  * Enforce the five-minute ceiling from the server timestamp created only
@@ -11703,10 +11716,16 @@ async function clearCallMemberLocks(callRef: DocumentReference): Promise<void> {
     ? [...new Set((snapshot.data()!.participantUids as unknown[])
         .filter((uid): uid is string => typeof uid === "string" && uid.length > 0))]
     : [];
+  const lockCollections = [
+    ACTIVE_CALL_MEMBER_LOCKS,
+    ACTIVE_DIRECT_CALL_MEMBER_LOCKS,
+    ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS,
+  ];
   for (let offset = 0; offset < participantUids.length; offset += 100) {
     const batchUids = participantUids.slice(offset, offset + 100);
     await db.runTransaction(async (transaction) => {
-      const lockRefs = batchUids.map((uid) => ACTIVE_CALL_MEMBER_LOCKS.doc(uid));
+      const lockRefs = batchUids.flatMap((uid) =>
+        lockCollections.map((collection) => collection.doc(uid)));
       const locks = await Promise.all(lockRefs.map((lockRef) => transaction.get(lockRef)));
       lockRefs.forEach((lockRef, index) => {
         if (locks[index].exists && locks[index].data()?.callId === callRef.id) {
@@ -11716,6 +11735,7 @@ async function clearCallMemberLocks(callRef: DocumentReference): Promise<void> {
     });
   }
 }
+
 
 async function expireCallIfDurationElapsed(callRef: DocumentReference): Promise<string | null> {
   const status = await db.runTransaction(async (transaction) => {
@@ -11817,31 +11837,21 @@ export const startCall = onCall(async (request) => {
     if (!isActiveRentedPrivateRoom(roomData, rental.data(), Date.now())) {
       throw new HttpsError("failed-precondition", "استئجار الغرفة غير نشط أو انتهت مدته؛ تعذر بدء المكالمة.");
     }
-    const participantLimit = roomCallParticipantLimit(input.mode, roomData.capacity);
+    const participantLimit = roomCallParticipantLimit(input.mode);
     if (participantLimit === null) {
-      throw new HttpsError("failed-precondition", "سعة الغرفة غير صالحة لبدء المكالمة.");
+      throw new HttpsError("failed-precondition", "حد المشاركين لنوع المكالمة غير صالح.");
     }
-    const roomCapacity = roomData.capacity as number;
-    const members = await roomRef.collection("members").limit(roomCapacity + 1).get();
-    if (members.size < 2 || members.size > roomCapacity) {
-      throw new HttpsError(
-        "failed-precondition",
-        "عدد المشاركين يتجاوز سعة الغرفة أو يقل عن الحد الأدنى للمكالمة.",
-      );
-    }
-    if (input.mode === "video" && members.size > participantLimit) {
-      throw new HttpsError(
-        "failed-precondition",
-        "المكالمة المرئية الجماعية محدودة بأربعة مشاركين إجمالاً بمن فيهم المنشئ.",
-      );
-    }
-    const roomMemberUids = members.docs.map((doc) => doc.id);
-    if (!roomMemberUids.includes(callerUid)) {
-      throw new HttpsError("permission-denied", "يجب أن يكون منشئ المكالمة عضواً في الغرفة.");
+    // Room capacity governs room membership only; group-call maxima are fixed independently.
+    const members = await roomRef.collection("members").limit(participantLimit).get();
+    const availableRoomMembers = members.docs
+      .map((doc) => doc.id)
+      .filter((memberUid) => memberUid !== callerUid);
+    if (availableRoomMembers.length < 1) {
+      throw new HttpsError("failed-precondition", "يلزم وجود عضو مؤهل آخر لبدء المكالمة الجماعية.");
     }
     participantUids = [
       callerUid,
-      ...roomMemberUids.filter((uid) => uid !== callerUid).slice(0, participantLimit - 1),
+      ...availableRoomMembers.slice(0, participantLimit - 1),
     ].sort();
     recipientUids = participantUids.filter((uid) => uid !== callerUid);
     const profiles = await db.getAll(...recipientUids.map((uid) => db.collection("users").doc(uid)));
@@ -11905,11 +11915,9 @@ export const startCall = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "الغرفة أو استئجارها لم يعد نشطاً؛ تم رفض بدء المكالمة.");
     }
     if (input.scope === "room") {
-      const currentParticipantLimit = roomSnapshot?.exists
-        ? roomCallParticipantLimit(input.mode, roomSnapshot.data()?.capacity)
-        : null;
+      const currentParticipantLimit = roomCallParticipantLimit(input.mode);
       if (currentParticipantLimit === null || participantUids.length > currentParticipantLimit) {
-        throw new HttpsError("failed-precondition", "تغيرت سعة الغرفة قبل إنشاء المكالمة؛ أعد المحاولة.");
+        throw new HttpsError("failed-precondition", "تجاوز عدد المشاركين الحد الثابت لهذا النوع من المكالمات.");
       }
     }
     if (input.scope === "room" && !areRoomCallParticipantsMembers(roomMemberSnapshots)) {
@@ -11961,23 +11969,42 @@ export const startCall = onCall(async (request) => {
         !isMemberAccountInGoodStanding(caller.data())) {
       throw new HttpsError("permission-denied", "حالة الحساب لا تسمح ببدء المكالمة.");
     }
-    const memberLockRefs = participantUids.map((memberUid) => ACTIVE_CALL_MEMBER_LOCKS.doc(memberUid));
-    const memberLocks = await Promise.all(memberLockRefs.map((lockRef) => transaction.get(lockRef)));
-    const lockCallRefs = memberLocks.map((lock) => {
+    const memberLockRefs = participantUids.map((memberUid) =>
+      activeCallMemberLockRef(input.scope, memberUid, 2));
+    const legacyLockRefs = participantUids.map((memberUid) =>
+      ACTIVE_CALL_MEMBER_LOCKS.doc(memberUid));
+    const [memberLocks, legacyLocks] = await Promise.all([
+      Promise.all(memberLockRefs.map((lockRef) => transaction.get(lockRef))),
+      Promise.all(legacyLockRefs.map((lockRef) => transaction.get(lockRef))),
+    ]);
+    const allLocks = [
+      ...memberLocks.map((lock, index) => ({
+        lock, memberUid: participantUids[index], legacy: false,
+      })),
+      ...legacyLocks.map((lock, index) => ({
+        lock, memberUid: participantUids[index], legacy: true,
+      })),
+    ];
+    const lockCallRefs = allLocks.map(({ lock }) => {
       const lockCallId = lock.data()?.callId;
       return lock.exists && typeof lockCallId === "string" && lockCallId !== input.callId
         ? CALL_SESSIONS.doc(lockCallId) : null;
     });
     const lockedCalls = await Promise.all(lockCallRefs.map((lockCallRef) =>
       lockCallRef ? transaction.get(lockCallRef) : Promise.resolve(null)));
-    for (let index = 0; index < memberLocks.length; index += 1) {
-      const lock = memberLocks[index];
+    for (let index = 0; index < allLocks.length; index += 1) {
+      const { lock, memberUid, legacy } = allLocks[index];
       const lockedCall = lockedCalls[index];
       if (!lock.exists || !lockedCall?.exists) continue;
       const lockedData = lockedCall.data() ?? {};
-      const memberUid = participantUids[index];
+      if (legacy && lockedData.scope !== input.scope) continue;
       if (isCallMemberBusyInSession(memberUid, lockedData)) {
-        throw new HttpsError("resource-exhausted", "أحد المشاركين لديه مكالمة نشطة بالفعل.");
+        throw new HttpsError(
+          "resource-exhausted",
+          input.scope === "room"
+            ? "العضو مشارك أو مضاف بالفعل إلى مكالمة جماعية نشطة."
+            : "لدى العضو مكالمة ثنائية نشطة بالفعل.",
+        );
       }
     }
     const quotaNow = Date.now();
@@ -12036,6 +12063,7 @@ export const startCall = onCall(async (request) => {
     );
     transaction.create(callRef, {
       callId: input.callId, scope: input.scope, targetId: input.targetId, mode: input.mode,
+      lockCollectionVersion: 2,
       callerUid, participantUids, acceptedUids: [], rejectedUids: [], leftUids: [],
       groupCallPricingSnapshot: immutableGroupCallPricingSnapshot,
       testPricingSnapshot,
@@ -12071,12 +12099,11 @@ export const respondToCall = onCall(async (request) => {
   const ref = CALL_SESSIONS.doc(callId);
   await expireCallIfDurationElapsed(ref);
   return db.runTransaction(async (transaction) => {
-    const lockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
-    const [snapshot, lockSnapshot] = await Promise.all([
-      transaction.get(ref), transaction.get(lockRef),
-    ]);
+    const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw new HttpsError("not-found", "المكالمة غير موجودة.");
     const call = snapshot.data()!;
+    const lockRef = activeCallMemberLockRef(call.scope, uid, call.lockCollectionVersion);
+    const lockSnapshot = await transaction.get(lockRef);
     if (!Array.isArray(call.participantUids) || !call.participantUids.includes(uid) ||
         uid === call.callerUid ||
         (Array.isArray(call.leftUids) && call.leftUids.includes(uid)) ||
@@ -12424,7 +12451,7 @@ export const endCall = onCall(async (request) => {
     const leftUids = Array.isArray(call.leftUids) ? call.leftUids as string[] : [];
     if (leftUids.includes(uid)) return { callId, status: call.status, idempotentReplay: true };
     if (call.scope === "room" && uid !== call.callerUid) {
-      const memberLockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
+      const memberLockRef = activeCallMemberLockRef(call.scope, uid, call.lockCollectionVersion);
       const memberLockSnapshot = await transaction.get(memberLockRef);
       if (call.status === "ringing") {
         const rejected = Array.isArray(call.rejectedUids) ? call.rejectedUids as string[] : [];
@@ -12547,39 +12574,73 @@ export const getCallIceConfiguration = onCall(
 
 export const getActiveCall = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
-  const lockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
-  const initialLock = await lockRef.get();
-  const initialCallId = initialLock.data()?.callId;
-  if (typeof initialCallId === "string") {
-    await expireCallIfDurationElapsed(CALL_SESSIONS.doc(initialCallId));
-  }
+  const candidates = [
+    { lockRef: ACTIVE_DIRECT_CALL_MEMBER_LOCKS.doc(uid), order: 0 },
+    { lockRef: ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS.doc(uid), order: 1 },
+    { lockRef: ACTIVE_CALL_MEMBER_LOCKS.doc(uid), order: 2 },
+  ];
+  const initialLocks = await Promise.all(candidates.map(({ lockRef }) => lockRef.get()));
+  const initialCallIds = [...new Set(initialLocks
+    .map((lock) => lock.data()?.callId)
+    .filter((callId): callId is string => typeof callId === "string"))];
+  await Promise.all(initialCallIds.map((callId) =>
+    expireCallIfDurationElapsed(CALL_SESSIONS.doc(callId))));
+
   return db.runTransaction(async (transaction) => {
-    const lockSnapshot = await transaction.get(lockRef);
-    const callId = lockSnapshot.data()?.callId;
-    if (!lockSnapshot.exists || typeof callId !== "string") return { active: false };
-    const callRef = CALL_SESSIONS.doc(callId);
-    const callSnapshot = await transaction.get(callRef);
-    if (!callSnapshot.exists) {
-      transaction.delete(lockRef);
-      return { active: false };
+    const lockSnapshots = await Promise.all(candidates.map(({ lockRef }) =>
+      transaction.get(lockRef)));
+    const callRefs = lockSnapshots.map((lock) => {
+      const callId = lock.data()?.callId;
+      return lock.exists && typeof callId === "string"
+        ? CALL_SESSIONS.doc(callId) : null;
+    });
+    const callSnapshots = await Promise.all(callRefs.map((callRef) =>
+      callRef ? transaction.get(callRef) : Promise.resolve(null)));
+    const cleanupRefs: DocumentReference[] = [];
+    const expiredCallRefs: DocumentReference[] = [];
+    const valid: Array<{ data: Record<string, unknown>; callId: string; order: number }> = [];
+
+    for (let index = 0; index < candidates.length; index += 1) {
+      const lockSnapshot = lockSnapshots[index];
+      const callId = lockSnapshot.data()?.callId;
+      if (!lockSnapshot.exists || typeof callId !== "string") continue;
+      const callSnapshot = callSnapshots[index];
+      const callRef = callRefs[index];
+      if (!callSnapshot?.exists || !callRef) {
+        cleanupRefs.push(candidates[index].lockRef);
+        continue;
+      }
+      const data = callSnapshot.data()!;
+      const isParticipant = Array.isArray(data.participantUids) && data.participantUids.includes(uid);
+      const isRejected = Array.isArray(data.rejectedUids) && data.rejectedUids.includes(uid);
+      const hasLeft = Array.isArray(data.leftUids) && data.leftUids.includes(uid);
+      const expiredRinging = data.status === "ringing" &&
+        (!(data.expiresAt instanceof Timestamp) || data.expiresAt.toMillis() <= Date.now());
+      const expiredDuration = data.status === "accepted" &&
+        data.maxDurationEndsAt instanceof Timestamp && data.maxDurationEndsAt.toMillis() <= Date.now();
+      if (!isParticipant || isRejected || hasLeft ||
+          !["ringing", "accepted"].includes(String(data.status)) ||
+          (data.scope !== "direct" && data.scope !== "room") ||
+          expiredRinging || expiredDuration) {
+        if (expiredRinging) expiredCallRefs.push(callRef);
+        cleanupRefs.push(candidates[index].lockRef);
+        continue;
+      }
+      valid.push({ data, callId, order: candidates[index].order });
     }
-    const data = callSnapshot.data()!;
-    const isParticipant = Array.isArray(data.participantUids) && data.participantUids.includes(uid);
-    const isRejected = Array.isArray(data.rejectedUids) && data.rejectedUids.includes(uid);
-    const hasLeft = Array.isArray(data.leftUids) && data.leftUids.includes(uid);
-    const expiredRinging = data.status === "ringing" &&
-      (!(data.expiresAt instanceof Timestamp) || data.expiresAt.toMillis() <= Date.now());
-    if (!isParticipant || isRejected || hasLeft ||
-        !["ringing", "accepted"].includes(String(data.status)) || expiredRinging) {
-      if (expiredRinging) transaction.update(callRef, {
-        status: "missed", endedAt: FieldValue.serverTimestamp(),
-        lastActivityAt: FieldValue.serverTimestamp(),
-      });
-      transaction.delete(lockRef);
-      return { active: false };
-    }
+    expiredCallRefs.forEach((callRef) => transaction.update(callRef, {
+      status: "missed", endedAt: FieldValue.serverTimestamp(),
+      lastActivityAt: FieldValue.serverTimestamp(),
+    }));
+    cleanupRefs.forEach((lockRef) => transaction.delete(lockRef));
+    valid.sort((left, right) =>
+      (left.data.scope === "direct" ? 0 : 1) - (right.data.scope === "direct" ? 0 : 1) ||
+      left.order - right.order);
+    const selected = valid[0];
+    if (!selected) return { active: false };
+    const data = selected.data;
     return {
-      active: true, callId, scope: data.scope, targetId: data.targetId,
+      active: true, callId: selected.callId, scope: data.scope, targetId: data.targetId,
       mode: data.mode, status: data.status, callerUid: data.callerUid,
       testPricingSnapshot: data.testPricingSnapshot ?? null,
       participantUids: data.participantUids,
@@ -12591,7 +12652,6 @@ export const getActiveCall = onCall(async (request) => {
     };
   });
 });
-
 
 export const cleanupExpiredCallSignals = onSchedule("every 5 minutes", async () => {
   const now = Timestamp.now();
@@ -14322,6 +14382,8 @@ export const requestRoomCallJoin = onCall(async (request) => {
     if (call.scope !== "room" || typeof call.targetId !== "string" ||
         uid === call.callerUid ||
         !Array.isArray(call.participantUids) || call.participantUids.includes(uid) ||
+        roomCallParticipantLimit(call.mode) === null ||
+        call.participantUids.length >= (roomCallParticipantLimit(call.mode) ?? 0) ||
         !["ringing", "accepted"].includes(String(call.status)) ||
         (call.status === "ringing" &&
           (!(call.expiresAt instanceof Timestamp) || call.expiresAt.toMillis() <= Date.now())) ||
@@ -14339,10 +14401,12 @@ export const requestRoomCallJoin = onCall(async (request) => {
     const memberRef = roomRef.collection("members").doc(uid);
     const userRef = db.collection("users").doc(uid);
     const creatorRef = db.collection("users").doc(String(call.callerUid ?? ""));
-    const lockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
-    const [room, rental, member, user, creator, lock] = await Promise.all([
+    const lockRef = activeCallMemberLockRef("room", uid, call.lockCollectionVersion);
+    const legacyLockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(uid);
+    const [room, rental, member, user, creator, lock, legacyLock] = await Promise.all([
       transaction.get(roomRef), transaction.get(rentalRef), transaction.get(memberRef),
       transaction.get(userRef), transaction.get(creatorRef), transaction.get(lockRef),
+      transaction.get(legacyLockRef),
     ]);
     if (!room.exists || !rental.exists ||
         !isActiveRentedPrivateRoom(room.data(), rental.data(), Date.now()) ||
@@ -14355,7 +14419,15 @@ export const requestRoomCallJoin = onCall(async (request) => {
       throw new HttpsError("permission-denied", "لا تستوفي شروط الانضمام إلى هذه الغرفة أو المكالمة.");
     }
     if (lock.exists && lock.data()?.callId !== callId) {
-      throw new HttpsError("resource-exhausted", "لديك مكالمة أخرى نشطة بالفعل.");
+      throw new HttpsError("resource-exhausted", "أنت مشارك أو مضاف إلى مكالمة جماعية أخرى.");
+    }
+    const legacyCallId = legacyLock.data()?.callId;
+    if (legacyLock.exists && typeof legacyCallId === "string" && legacyCallId !== callId) {
+      const legacyCall = await transaction.get(CALL_SESSIONS.doc(legacyCallId));
+      if (legacyCall.exists && legacyCall.data()?.scope === "room" &&
+          isCallMemberBusyInSession(uid, legacyCall.data() ?? {})) {
+        throw new HttpsError("resource-exhausted", "أنت مشارك أو مضاف إلى مكالمة جماعية أخرى.");
+      }
     }
     transaction.create(requestRef, {
       uid, callId, roomId: call.targetId, status: "requested",
@@ -14472,7 +14544,8 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
     const memberRef = roomRef.collection("members").doc(requesterUid);
     const userRef = db.collection("users").doc(requesterUid);
     const creatorRef = db.collection("users").doc(creatorUid);
-    const lockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(requesterUid);
+    const lockRef = activeCallMemberLockRef("room", requesterUid, call.lockCollectionVersion);
+    const legacyLockRef = ACTIVE_CALL_MEMBER_LOCKS.doc(requesterUid);
     const callEntitlementItemIds = call.mode === "audio"
       ? ["voice_call_24h", "voice_call_7d", "voice_call_30d"]
       : call.mode === "video"
@@ -14484,11 +14557,11 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
     const callEntitlementRefs = [creatorUid, requesterUid].flatMap((memberUid) =>
       callEntitlementItemIds.map((itemId) =>
         db.collection("users").doc(memberUid).collection("entitlements").doc(itemId)));
-    const [joinRequest, room, rental, member, user, creator, lock, callEntitlementSnapshots] = await Promise.all([
+    const [joinRequest, room, rental, member, user, creator, lock, legacyLock, callEntitlementSnapshots] = await Promise.all([
       transaction.get(requestRef), transaction.get(roomRef), transaction.get(rentalRef),
       transaction.get(memberRef), transaction.get(userRef), transaction.get(creatorRef),
-      transaction.get(lockRef), Promise.all(callEntitlementRefs.map((entitlementRef) =>
-        transaction.get(entitlementRef))),
+      transaction.get(lockRef), transaction.get(legacyLockRef),
+      Promise.all(callEntitlementRefs.map((entitlementRef) => transaction.get(entitlementRef))),
     ]);
     if (!joinRequest.exists || joinRequest.data()?.status !== "requested") {
       if (joinRequest.exists && joinRequest.data()?.status === "approved" &&
@@ -14538,14 +14611,13 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
       );
     }
     const roomData = room.data() ?? {};
-    const capacity = roomData.capacity;
     const participantUids = Array.isArray(call.participantUids)
       ? call.participantUids.filter((value): value is string => typeof value === "string")
       : [];
+    const participantLimit = roomCallParticipantLimit(call.mode);
     if (!room.exists || !rental.exists ||
         !isActiveRentedPrivateRoom(roomData, rental.data(), Date.now()) ||
-        !Number.isSafeInteger(capacity) || capacity < 2 || capacity > 1000 ||
-        participantUids.length >= capacity ||
+        participantLimit === null || participantUids.length >= participantLimit ||
         !member.exists || !user.exists || !creator.exists ||
         user.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(user.data()) ||
         !Number.isSafeInteger(user.data()?.age) || !Number.isSafeInteger(creator.data()?.age) ||
@@ -14554,11 +14626,16 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
         (Array.isArray(creator.data()?.blockedUids) && creator.data()!.blockedUids.includes(requesterUid))) {
       throw new HttpsError("permission-denied", "لم يعد العضو أو الغرفة مؤهلاً للانضمام.");
     }
-    if (call.mode === "video" && participantUids.length >= 4) {
-      throw new HttpsError("resource-exhausted", "المكالمة المرئية محدودة بأربعة مشاركين إجمالاً بمن فيهم المنشئ.");
-    }
     if (lock.exists && lock.data()?.callId !== callId) {
-      throw new HttpsError("resource-exhausted", "لدى العضو مكالمة أخرى نشطة بالفعل.");
+      throw new HttpsError("resource-exhausted", "العضو مشارك أو مضاف إلى مكالمة جماعية أخرى.");
+    }
+    const legacyCallId = legacyLock.data()?.callId;
+    if (legacyLock.exists && typeof legacyCallId === "string" && legacyCallId !== callId) {
+      const legacyCall = await transaction.get(CALL_SESSIONS.doc(legacyCallId));
+      if (legacyCall.exists && legacyCall.data()?.scope === "room" &&
+          isCallMemberBusyInSession(requesterUid, legacyCall.data() ?? {})) {
+        throw new HttpsError("resource-exhausted", "العضو مشارك أو مضاف إلى مكالمة جماعية أخرى.");
+      }
     }
     transaction.update(callRef, {
       participantUids: FieldValue.arrayUnion(requesterUid),
