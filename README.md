@@ -9,8 +9,8 @@
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
 - آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 21:39:23 Asia/Damascus (+03:00).
-- ختم التوثيق: `2026-12-12 21:39:23 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-12 21:39:23 Asia/Damascus (+03:00)`
+- ختم التوثيق: `2026-12-12 21:25:47 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-12 21:25:47 Asia/Damascus (+03:00)`
 - Constitution Git Blob SHA: `cf483fee7898de2e249a63df6c01d713493f87ff`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
@@ -50,7 +50,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-12 21:23:07 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-12 21:25:47 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
