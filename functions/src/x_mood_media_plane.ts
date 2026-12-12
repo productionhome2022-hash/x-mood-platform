@@ -14,7 +14,7 @@ export function validatex_moodTurnUrls(value: unknown): string[] {
   if (typeof value !== "string" || value.length > 16_384) {
     throw new Error("x_mood_TURN_URLS_INVALID");
   }
-  if (value.trim().length === 0) throw new Error("x_mood_TURN_URLS_INVALID");
+  if (value.trim().length === 0) return [];
   const urls = value.split(",").map((entry) => entry.trim());
   if (urls.length < 1 || urls.length > 8 || urls.some((entry) => entry.length === 0)) {
     throw new Error("x_mood_TURN_URLS_INVALID");
