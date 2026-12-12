@@ -290,9 +290,9 @@ export const receiveCallMediaProviderEvent = onRequest(
             providerMediaDisconnectedAtMs: {
               ...(call.providerMediaDisconnectedAtMs && typeof call.providerMediaDisconnectedAtMs === "object"
                 ? call.providerMediaDisconnectedAtMs : {}),
-              [event.participantUid]: event.occurredAtMs,
+              [event.participantUid]: acceptedEvent.occurredAtMs,
             },
-            lastTrustedMediaEventAtMs: event.occurredAtMs,
+            lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
             lastActivityAt: FieldValue.serverTimestamp(),
           });
         }
