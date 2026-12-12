@@ -105,6 +105,30 @@ def workflow_permissions_issues(content: str) -> list[str]:
     return []
 
 
+def protected_release_workflow_issues(content: str) -> list[str]:
+    lines = content.splitlines()
+    on_indices = [index for index, line in enumerate(lines) if line == "on:"]
+    if len(on_indices) != 1:
+        return [f"Expected one top-level workflow trigger block; found {len(on_indices)}"]
+    triggers = []
+    for line in lines[on_indices[0] + 1:]:
+        if line and not line.startswith(" "):
+            break
+        match = re.fullmatch(r"  ([A-Za-z0-9_-]+):.*", line)
+        if match:
+            triggers.append(match.group(1))
+    if triggers != ["workflow_dispatch"]:
+        return ["Production signing workflow must be manual-dispatch only"]
+    owner_gate = re.compile(
+        r"^\s+if:\s*github\.actor\s*==\s*'productionhome2022-hash'\s*&&\s*"
+        r"github\.ref\s*==\s*'refs/heads/main'\s*$",
+        flags=re.M,
+    )
+    if not owner_gate.search(content):
+        return ["Production signing job must require the Super Owner actor and main ref"]
+    return []
+
+
 def run_seal_self_tests() -> None:
     stamp = "2026-12-10 15:00:00 Asia/Damascus (+03:00)"
     sample_constitution = "- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** " + stamp + " — test"
@@ -150,6 +174,21 @@ def run_seal_self_tests() -> None:
     assert workflow_permissions_issues(valid_permissions) == []
     assert workflow_permissions_issues("name: test\n")
     assert workflow_permissions_issues("name: test\npermissions:\n  contents: write\n")
+    protected_release_sample = chr(10).join((
+        "name: protected",
+        "on:",
+        "  workflow_dispatch:",
+        "permissions:",
+        "  contents: read",
+        "jobs:",
+        "  signed-release:",
+        "    if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'",
+    ))
+    assert protected_release_workflow_issues(protected_release_sample) == []
+    assert protected_release_workflow_issues(
+        protected_release_sample.replace("github.actor == 'productionhome2022-hash' && ", "")
+    )
+    assert protected_release_workflow_issues(protected_release_sample + chr(10) + "  push:")
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 
 
@@ -304,6 +343,10 @@ for workflow_path in workflow_paths:
     permission_errors = workflow_permissions_issues(workflow_text)
     if permission_errors:
         fail(f"{workflow_path}: " + "; ".join(permission_errors))
+    if workflow_path.name == "android-signed-release.yml":
+        release_errors = protected_release_workflow_issues(workflow_text)
+        if release_errors:
+            fail(f"{workflow_path}: " + "; ".join(release_errors))
 print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
 other = OTHER[repo]

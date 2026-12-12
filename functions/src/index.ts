@@ -11821,16 +11821,21 @@ export const startCall = onCall(async (request) => {
     if (participantLimit === null) {
       throw new HttpsError("failed-precondition", "سعة الغرفة غير صالحة لبدء المكالمة.");
     }
-    const members = await roomRef.collection("members").limit(participantLimit).get();
-    if (members.size < 2) {
+    const roomCapacity = roomData.capacity as number;
+    const members = await roomRef.collection("members").limit(roomCapacity + 1).get();
+    if (members.size < 2 || members.size > roomCapacity) {
       throw new HttpsError(
         "failed-precondition",
-        input.mode === "video"
-          ? "المكالمة المرئية الجماعية محدودة بأربعة مشاركين إجمالاً بمن فيهم المنشئ."
-          : "عدد المشاركين يتجاوز سعة الغرفة أو يقل عن الحد الأدنى للمكالمة.",
+        "عدد المشاركين يتجاوز سعة الغرفة أو يقل عن الحد الأدنى للمكالمة.",
       );
     }
-    participantUids = members.docs.map((doc) => doc.id).sort();
+    if (input.mode === "video" && members.size > participantLimit) {
+      throw new HttpsError(
+        "failed-precondition",
+        "المكالمة المرئية الجماعية محدودة بأربعة مشاركين إجمالاً بمن فيهم المنشئ.",
+      );
+    }
+    participantUids = members.docs.slice(0, participantLimit).map((doc) => doc.id).sort();
     recipientUids = participantUids.filter((uid) => uid !== callerUid);
     const profiles = await db.getAll(...recipientUids.map((uid) => db.collection("users").doc(uid)));
     const callerData = caller.data() ?? {};
