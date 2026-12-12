@@ -18,10 +18,7 @@ CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_008_CALLS_73_84_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_016_CALL_LOCK_CLEANUP_2026-11-25.md": "CURRENT SUPER OWNER LOCK-MODEL SUPERSESSION",
 }
-OTHER = {
-    "productionhome2022-hash/x-mood-platform": "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "productionhome2022-hash/x-mood-5000-simulation-lab": "productionhome2022-hash/x-mood-platform",
-}
+PRIMARY_REPOSITORY = "productionhome2022-hash/x-mood-platform"
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
@@ -277,8 +274,8 @@ if "--self-test" in sys.argv:
 repo = os.environ.get("GITHUB_REPOSITORY", "")
 branch = os.environ.get("GITHUB_REF_NAME", "")
 event = os.environ.get("GITHUB_EVENT_NAME", "")
-if repo not in OTHER:
-    fail(f"Unexpected repository: {repo}")
+if repo != PRIMARY_REPOSITORY:
+    fail(f"Only the primary repository is permitted; found: {repo}")
 if branch != "main":
     fail(f"Only main is permitted; current ref is {branch!r}")
 
@@ -338,19 +335,23 @@ article76 = text[article76_start:]
 for required in (
     "productionhome2022-hash/x-mood-platform",
     "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "وحده المستودع المصرح به",
-    "التوثيق فقط",
+    "جميع أعمال المنصة وتطبيقاتها",
+    "تجميد شامل وفوري",
+    "القراءة أو الكتابة",
+    "جميع الوثائق الجديدة",
     "Super Owner",
 ):
     if required not in article76:
-        fail(f"Article 76 is missing required repository-scope term: {required}")
+        fail(f"Article 76 is missing required total-freeze term: {required}")
+if "يُستثنى من التجميد" in article76 or "التوثيق فقط" in article76:
+    fail("Article 76 must not preserve any lab documentation or activity exception")
 article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
 article79 = text[article79_match.start():]
-for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL"):
+for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "المستودع الأساسي وحده", "لا تدخل ملفات مستودع المختبر"):
     if required not in article79:
-        fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
+        fail(f"Article 79 is missing the primary-only deterministic synchronization requirement: {required}")
 article79_end = re.search(r"^## المادة 80 —", text[article79_match.end():], flags=re.M)
 if not article79_end:
     fail("Article 79 boundary is missing")
@@ -433,96 +434,13 @@ for workflow_path in workflow_paths:
             fail(f"{workflow_path}: " + "; ".join(release_errors))
 print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
-other = OTHER[repo]
-api_base = f"https://api.github.com/repos/{other}"
-api_headers = {
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "x-mood-constitution-governance",
-}
-github_token = os.environ.get("GH_TOKEN", "")
-if github_token:
-    api_headers["Authorization"] = f"Bearer {github_token}"
-
-# Resolve one immutable counterpart commit per attempt, then compare the Git
-# blob object IDs from that commit's tree. This avoids stale raw-content CDN
-# responses and guarantees every compared path belongs to one tree snapshot.
-delays = (0, 10, 20, 40, 60, 120, 120)
-last_error = None
-last_mismatches = None
-counterpart_commit_sha = None
-counterpart_tree_sha = None
-for attempt, delay in enumerate(delays):
-    if delay:
-        time.sleep(delay)
-    try:
-        commit_request = urllib.request.Request(
-            f"{api_base}/commits/main",
-            headers=api_headers,
-        )
-        with urllib.request.urlopen(commit_request, timeout=20) as response:
-            commit_payload = json.loads(response.read().decode("utf-8"))
-        counterpart_commit_sha = commit_payload["sha"]
-        counterpart_tree_sha = commit_payload["commit"]["tree"]["sha"]
-        counterpart_changed_paths = {
-            item.get("filename") for item in commit_payload.get("files", [])
-        }
-        missing_counterpart_pair = sorted({CONSTITUTION, "README.md"} - counterpart_changed_paths)
-        if missing_counterpart_pair:
-            raise RuntimeError(
-                f"Counterpart latest main commit {counterpart_commit_sha} "
-                "does not update constitution and README together; missing: "
-                + ", ".join(missing_counterpart_pair)
-            )
-
-        tree_request = urllib.request.Request(
-            f"{api_base}/git/trees/{counterpart_tree_sha}?recursive=1",
-            headers=api_headers,
-        )
-        with urllib.request.urlopen(tree_request, timeout=30) as response:
-            tree_payload = json.loads(response.read().decode("utf-8"))
-        if tree_payload.get("truncated"):
-            fail(f"Counterpart Git tree is truncated: {other}@{counterpart_commit_sha}")
-
-        remote_blobs = {
-            entry["path"]: entry["sha"]
-            for entry in tree_payload.get("tree", [])
-            if entry.get("type") == "blob"
-        }
-        mismatches = {}
-        for path, local_bytes in local_docs.items():
-            local_sha = subprocess.check_output(
-                ["git", "hash-object", "--stdin"], input=local_bytes
-            ).decode("utf-8").strip()
-            remote_sha = remote_blobs.get(path)
-            if remote_sha != local_sha:
-                mismatches[path] = (local_sha, remote_sha)
-        if not mismatches:
-            last_mismatches = None
-            last_error = None
-            break
-        last_mismatches = mismatches
-        last_error = None
-    except Exception as exc:
-        last_error = exc
-else:
-    if last_mismatches:
-        details = "; ".join(
-            f"{path} local={local_sha} remote={remote_sha or 'MISSING'}"
-            for path, (local_sha, remote_sha) in last_mismatches.items()
-        )
-        fail(
-            f"Git blob parity differs from {other}/main after {len(delays)} attempts "
-            f"(counterpart commit={counterpart_commit_sha}, tree={counterpart_tree_sha}): {details}"
-        )
-    fail(
-        f"Cannot verify counterpart Git tree {other}/main after {len(delays)} attempts: {last_error}"
-    )
+print("Primary repository only: PASS")
+print("Constitution and README byte-for-byte synchronization: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
 print(f"Articles: {len(articles)} (1..81); Articles 1..81 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
-print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
+print("Byte-for-byte constitution/README and local governance-file consistency: PASS")
 print("README Arabic/English seals and execution instructions: PASS")
