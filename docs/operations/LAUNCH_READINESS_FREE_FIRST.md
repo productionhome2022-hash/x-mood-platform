@@ -6,8 +6,8 @@
 
 **Repository:** productionhome2022-hash/x-mood-platform  
 **Development branch:** codex/X-MOOD PLATFORM-full-platform-implementation  
-**Production Firebase project:** mawda-app-2026 (697303475139)  
-**Non-production Firebase project:** mawda-app-2026  
+**Production Firebase project:** mawda-app-2026 (697303675139)  
+**Non-production Firebase project:** mawda-platform-nonprod-2026  
 **Status:** Execution baseline; not a launch approval or deployment record.
 
 ## Operating objective

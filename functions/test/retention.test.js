@@ -94,7 +94,7 @@ test("production retention requires explicit enablement and an exact project all
 
 test("non-production retention still requires explicit enablement", () => {
   const { canRunRetentionJobs } = require("../lib/retention");
-  assert.equal(canRunRetentionJobs("mawda-app-2026-platform-retention", false, ""), false);
-  assert.equal(canRunRetentionJobs("mawda-app-2026-platform-retention", true, ""), true);
+  assert.equal(canRunRetentionJobs("mawda-platform-nonprod-2026", false, ""), false);
+  assert.equal(canRunRetentionJobs("mawda-platform-nonprod-2026", true, ""), true);
   assert.equal(canRunRetentionJobs("mawda-app-2026", true, ""), false);
 });

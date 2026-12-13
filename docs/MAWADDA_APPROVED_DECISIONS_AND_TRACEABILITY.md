@@ -1,3 +1,13 @@
+# Current Firebase Identity Supersession — 13 December 2026
+
+The owner-verified active Production project is `mawda-app-2026` / `697303675139`, with Android `1:697303675139:android:0aa01a52d2276f273ed376`, iOS `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303675139:web:8869603bda6f1a3c3e0376`, and Hosting URL `https://mawda-app-2026.web.app`.
+
+The isolated Non-production project is `mawda-platform-nonprod-2026` / `12102454568`, with Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, and Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket was supplied; do not infer one or reuse Production Storage.
+
+The earlier entries below are retained as historical decision evidence only. They are not active Firebase configuration and must not be copied into current code, app settings, CI checks, or release configuration.
+
+---
+
 > **HISTORICAL APPROVED-DECISION REGISTER — CLAUSE-SPECIFIC RETENTION — 11 DECEMBER 2026:** This file records prior approved decisions and is not a parallel constitution. A decision expressly approved by Super Owner and recorded here remains supplemental and effective where the current Constitution is silent, it has not been withdrawn or superseded by a later explicit decision, and it does not conflict with the Constitution. Where the Constitution changes a decision, only the conflicting scope is superseded. Historical role names and branding in the entries are not current labels; current identity is `X-MOOD PLATFORM` and current formal roles are `Super Owner`, `Admin`, and `Media Admin`.
 
 ---
@@ -233,9 +243,9 @@ These tasks do not authorize merge, publication, deployment, production Firebase
 **Owner decision — mandatory preservation rule:** deferring the native iOS application from the current launch does not authorize deleting, disabling, recreating, renaming, or casually changing its Firebase registration or configuration. The already-created Firebase iOS app is a retained platform asset and must remain intact for the future iOS release.
 
 Known identity to preserve:
-- Firebase project: `mawda-app-2026` (project number `697303475139`).
-- iOS Firebase App ID: `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
-- iOS Bundle ID: `com.X-MOOD PLATFORM.platform.app`.
+- Firebase project (historical record; superseded 13 December 2026): `mawda-app-2026` (project number `697303475139`).
+- iOS Firebase App ID (historical record; superseded 13 December 2026): `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
+- iOS Bundle ID: `com.mawdda.platform.app`.
 - The iOS `GoogleService-Info.plist` was downloaded by the owner to the local Termux workspace at `~/X-MOOD PLATFORM-firebase-check/GoogleService-Info.plist` during the registration/configuration work.
 - The current committed `lib/firebase_options.dart` contains the matching iOS App ID, project ID and bundle ID. Preserve these values; do not replace them with placeholders or values from another Firebase project.
 

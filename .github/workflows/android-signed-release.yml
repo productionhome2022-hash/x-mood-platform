@@ -72,7 +72,7 @@ jobs:
               "messagingSenderId": option("messagingSenderId"),
               "storageBucket": option("storageBucket"),
           }
-          if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
+          if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303675139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
           if any(not value or re.search(r"placeholder|replace|your_|abcdef|697303675139|actualapikey", value, re.I) for value in expected.values()):
               raise SystemExit("Production Android FirebaseOptions contain missing or placeholder values.")

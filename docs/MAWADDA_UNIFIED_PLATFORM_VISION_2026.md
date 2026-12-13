@@ -88,7 +88,7 @@ Super Owner Media Saver . MFA . .
 
 ## 15.
 
-Flutter/Dart Firebase Authentication Firestore Storage Cloud Functions Android iOS /PWA. Firebase `mawda-app-2026` `697303475139`. iOS `com.X-MOOD PLATFORM.platform.app` . Android Cache PWA . Debug Release CI .
+Flutter/Dart Firebase Authentication Firestore Storage Cloud Functions Android iOS /PWA. Firebase `mawda-app-2026` `697303675139`. iOS `com.mawdda.platform.app` . Android Cache PWA . Debug Release CI .
 
 ## 16.
 

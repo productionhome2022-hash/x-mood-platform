@@ -67,7 +67,7 @@ test("all Firebase Emulator package scripts use isolated valid demo project IDs 
     assert.equal(projects.length, 1, name + " must specify exactly one emulator project");
     assert.match(
       projects[0],
-      /^mawda-app-2026-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      /^demo-x-mood-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/,
       name + " must use a lowercase isolated demo project ID",
     );
     assert.doesNotMatch(

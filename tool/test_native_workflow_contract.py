@@ -16,7 +16,7 @@ class NativeWorkflowFirebaseConfigurationTests(unittest.TestCase):
                 re.S,
             )
             self.assertIsNotNone(match, f"Missing {platform} Firebase options.")
-            self.assertIn("projectId: 'mawda-app-2026'", match.group(1))
+            self.assertIn("projectId: 'mawda-platform-nonprod-2026'", match.group(1))
         self.assertEqual(android["project_info"]["project_id"], "mawda-app-2026")
         self.assertEqual(
             android["client"][0]["client_info"]["android_client_info"]["package_name"],
@@ -71,7 +71,7 @@ class NativeWorkflowFirebaseConfigurationTests(unittest.TestCase):
         verification = workflow.index("Verified committed non-production iOS Firebase options without contacting Firebase.")
         build = workflow.index("flutter build ios --no-codesign")
         self.assertLess(verification, build)
-        self.assertIn("projectId: 'mawda-app-2026'", workflow)
+        self.assertIn("projectId: 'mawda-platform-nonprod-2026'", workflow)
         self.assertIn("iosBundleId: 'com.mawdda.platform.app'", workflow)
 
 

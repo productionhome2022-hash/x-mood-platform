@@ -28,7 +28,7 @@ This checklist is a release gate, not a statement that the listed work is comple
 - [ ] Re-run all checks against the final release candidate commit.
 
 ## 2. Firebase project configuration
-- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303475139`, Android App ID and package `com.mawdda.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
+- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303675139`, Android App ID and package `com.mawdda.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
 - [ ] Confirm every signed APK/AAB build explicitly uses `x_mood_FIREBASE_ENV=production`; retain `nonprod` only for debug/emulator builds.
 
 - [ ] Independently confirm the production Firebase project is `mawda-app-2026`.

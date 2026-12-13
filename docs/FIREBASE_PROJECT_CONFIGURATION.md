@@ -49,6 +49,11 @@ The report observed both service accounts enabled. This does not grant permissio
 - Storj CLI was installed but no access was configured.
 - These are observed check outcomes, not proof that resources do not exist.
 
+## Unprovided client registrations and credentials
+
+- The owner report includes Android, iOS and Web registrations only. No desktop Firebase App IDs were supplied; Production desktop initialization is explicitly fail-closed in `lib/firebase_options.dart` until the owner supplies verified desktop registrations.
+- The report contains secret-reference names only, not API-key values or signing-key material. Existing redacted client-key placeholders are not treated as verified credentials. Do not invent, rotate, or replace keys; runtime/release paths that require those values remain BLOCKED until they are supplied through the approved secure configuration channel.
+
 ## Repository environment boundaries
 
 - Production Dart options: `lib/firebase_options.dart`; must match Production identifiers above.

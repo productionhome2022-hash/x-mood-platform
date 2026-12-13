@@ -4,7 +4,7 @@
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **Repository/branch:** `productionhome2022-hash/x-mood-platform` / `main`.
 **Protected iOS/Android package identity:** `com.mawdda.platform.app`.
-**Firebase Production project:** `mawda-app-2026` — project number `697303475139` (do not mutate during development).
+**Firebase Production project:** `mawda-app-2026` — project number `697303675139` (do not mutate during development).
 
 ## Cross-feature and subsystem relationships
 - `F01-platform-architecture` underpins client and backend configuration across `F02`–`F33`.

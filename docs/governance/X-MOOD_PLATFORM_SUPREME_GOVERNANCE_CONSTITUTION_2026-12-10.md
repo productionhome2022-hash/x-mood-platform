@@ -418,7 +418,7 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 
 **Production:** Project `mawda-app-2026`, Number `697303675139`, Display Name `Mawda Platform`; Android `1:697303675139:android:0aa01a52d2276f273ed376`, iOS `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303675139:web:8869603bda6f1a3c3e0376`; Hosting Site `mawda-app-2026`, URL `https://mawda-app-2026.web.app`.
 
-**Non-production:** Project `mawda-platform-nonprod-2026`, Number `12102454568`, Display Name `Mawda Non-Production`; Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket identifier was supplied; do not infer one or reuse Production Storage.
+**Non-production:** Project `mawda-platform-nonprod-2026`, Number `12102454568`, Display Name `Mawda Non-Production`; Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket identifier was supplied; do not infer one or reuse Production Storage. No desktop Firebase App IDs were supplied; desktop Firebase initialization is fail-closed until verified desktop registrations are supplied. The report contains secret-reference names only, not API-key values or signing-key material. Existing redacted client-key placeholders are not verified credentials; any runtime/release path requiring actual key values remains BLOCKED until the owner supplies them through the approved secure configuration channel.
 
 **Production IAM service-account identifiers:** `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `114820384974768871442`); `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `109189557266140644928`).
 
@@ -1911,7 +1911,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-13 11:38:48 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-13 11:45:30 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:24:58 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
