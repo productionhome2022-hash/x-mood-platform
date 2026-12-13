@@ -1,0 +1,107 @@
+# Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
+
+**Reconciled:** 13 December 2026 13:34:04 Asia/Damascus (+03:00).  
+**Evidence:** Super Owner-approved verbatim terminal output supplied in this conversation on 13 December 2026. Approved final Production Project Number, Firebase App IDs and Firebase Admin service-account Unique ID supersede all earlier values. This register does not authorize live access or mutation.
+
+## Production Firebase / Google Cloud
+
+**Approved verbatim terminal identifiers:** Android App ID `1:697303475139:android:0aad1a52d2276f273ed376`; iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`; Web/Hosting App ID `1:697303475139:web:8869603bda6f1a3c3ed376`. Preserve every character exactly.
+
+| Field | Value |
+|---|---|
+| Firebase Android display name | Mawdda Platform Android |
+| Firebase iOS display name | Mawdda Platform iOS |
+| Firebase Web display name | Mawda Platform |
+| Google Cloud lifecycleState | ACTIVE |
+| Google Cloud project name | X-MOOD PLATFORM |
+| Project ID / Number | `mawda-app-2026` / `697303475139` |
+| Android App ID | `1:697303475139:android:0aad1a52d2276f273ed376` |
+| iOS App ID | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
+| Web App ID | `1:697303475139:web:8869603bda6f1a3c3ed376` |
+| Android applicationId / iOS Bundle ID | `com.mawdda.platform.app` |
+| Hosting Site ID | `mawda-app-2026` |
+| Hosting default URL | `https://mawda-app-2026.web.app` |
+| Auth domain in existing Production client config | `mawda-app-2026.firebaseapp.com` |
+| Storage bucket | NOT VERIFIED — no bucket identifier confirmed |
+
+## Non-production Firebase
+
+| Field | Value |
+|---|---|
+| Display name | Mawda Non-Production |
+| Project ID / Number | `mawda-platform-nonprod-2026` / `12102454568` |
+| Android App ID | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| iOS App ID | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Web App ID | `1:12102454568:web:e5b292ae20b9a55ca2141d` |
+| Android applicationId / iOS Bundle ID | `com.mawdda.platform.app` |
+| Storage bucket | NOT PROVIDED — do not infer or reuse Production |
+
+The prior repository value `mawda-app-2026` for project number `12102454568` was incorrect and is superseded by `mawda-platform-nonprod-2026`.
+
+## Other projects in the owner's Firebase account — excluded
+
+The account inventory also listed `al-ghaith-487f3` / `425276776029` and `syriacash-app` / `339855889165`. These are unrelated projects, not X-MOOD environments, and must never be used in X-MOOD app, CI, Firebase or Google Cloud configuration.
+
+## Google Cloud IAM identifiers — Production
+
+| Service account | Unique ID |
+|---|---|
+| `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768871442` |
+| `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | `109189557266140644928` |
+
+The terminal output reports both service accounts as `Disabled: False`. This does not establish their effective permissions or authorize credential use.
+
+## Observed service status (not proof of absence)
+
+- Cloud Storage listing returned zero items in the supplied check; no bucket name, region, IAM policy or default bucket was confirmed.
+- Cloud Run Admin API `run.googleapis.com` was reported as `SERVICE_DISABLED`.
+- Firebase Functions listing failed; no Functions inventory or deployment state is confirmed.
+- Cloudflare live API inspection was skipped because its API token was not exported; its account/configuration was not verified.
+- Storj CLI was installed but no access was configured.
+- These are observed check outcomes, not proof that resources do not exist.
+
+## Unprovided client registrations and credentials
+
+- The owner report includes Android, iOS and Web registrations only. No desktop Firebase App IDs were supplied; Production desktop initialization is explicitly fail-closed in `lib/firebase_options.dart` until the owner supplies verified desktop registrations.
+- The report contains secret-reference names only, not API-key values or signing-key material. Existing redacted client-key placeholders are not treated as verified credentials. Do not invent, rotate, or replace keys; runtime/release paths that require those values remain BLOCKED until they are supplied through the approved secure configuration channel.
+
+## Repository environment boundaries
+
+- Production Dart options: `lib/firebase_options.dart`; must match Production identifiers above.
+- Non-production Dart options: `lib/firebase_options_nonprod.dart`; must use project `mawda-platform-nonprod-2026` and the three Non-production App IDs above.
+- Committed Android `google-services.json` and iOS `GoogleService-Info.plist` are Non-production configuration only; they must never target Production.
+- The Non-production Storage bucket was not supplied. Its configuration is intentionally omitted; storage-dependent features remain fail-closed until isolated bucket and IAM evidence are available.
+- Production Android release configuration is injected from `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64`; never place its value in Git or documentation.
+- `.firebaserc` retains the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` Production guard. Do not add a default live project or run Firebase CLI operations against Production.
+
+## Secret references and environment/configuration names — names only
+
+GitHub Actions references: `MAWDDA_IDENTITY_KEY_B64`, `MAWDDA_KEY_ALIAS`, `MAWDDA_KEY_PASSWORD`, `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64`, `MAWDDA_STORE_PASSWORD`.
+
+All reported names: `GCS_TEST`, `XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET`, `x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS`, `x_mood_ANDROID_DOWNLOAD_URL`, `x_mood_APP_CHECK_WEB_SITE_KEY`, `x_mood_AUDIT_ARCHIVE_BUCKET`, `x_mood_AUDIT_ARCHIVE_BUCKET_REQUIRED`, `x_mood_AUDIT_ARCHIVE_ENABLED`, `x_mood_CALL_MEDIA_EVENT_SECRET`, `x_mood_CALL_MEDIA_PROVIDER`, `x_mood_FCM_VAPID_KEY`, `x_mood_FIREBASE_ENV`, `x_mood_LEGAL_HOLD_EXPIRY_ENABLED`, `x_mood_LEGAL_PORTAL_APP_IDS`, `x_mood_MEDIA_BUCKET_NAME`, `x_mood_MEDIA_PLANE_CLOCK_INVALID`, `x_mood_MEDIA_PLANE_CONFIG_INVALID`, `x_mood_MEDIA_SCANNER_API_TOKEN`, `x_mood_MEDIA_SCANNER_CALLBACK_URL`, `x_mood_MEDIA_SCANNER_HMAC_SECRET`, `x_mood_MEDIA_SCANNER_PROVIDER`, `x_mood_MEDIA_SCANNER_URL`, `x_mood_RETENTION_JOBS_ENABLED`, `x_mood_RETENTION_PRODUCTION_PROJECT_ID`, `x_mood_TURN_SHARED_SECRET`, `x_mood_TURN_URLS`, `x_mood_TURN_URLS_INVALID`, `x_mood_WEB_APP_URL`, `x_mood_admin`, `x_mood_app_downloads`, `x_mood_call_screen`, `x_mood_featured_ad_emulator_2026`, `x_mood_language`, `x_mood_media`, `x_mood_media_plane`, `x_mood_messages`, `x_mood_platform_featured_ad_v1`, `x_mood_platform_sfu_v1`, `x_mood_room_media`, `x_mood_sfu_emulator_2026`, `x_mood_sticker_widgets`, `x_mood_theme_mode`.
+
+Only names are recorded. API keys, private signing keys, passwords, access tokens and secret values are excluded.
+
+## Evidence correction
+
+The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` contains invalid characters. The GitHub API returned the actual `main` HEAD `b8ce65ba99e25d24632d1f4bfd1939147380da5e`; this reconciliation uses that verified SHA.
+
+## Restrictions
+
+No Firebase Live query, Production Google Cloud query, deployment, billing change, service enablement, IAM mutation, resource creation, key rotation or physical-device test is authorized by this register. Development tests must use local emulators or the verified isolated Non-production project.
+
+## Historical record supersession
+
+Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `NOT VERIFIED — no authorized Storage bucket identifier` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
+
+
+## Cloudflare and local CLI observations — 13 December 2026
+
+The supplied Termux inspection did not establish a verified Cloudflare account or Zone identifier. Termux `wrangler whoami` failed because Wrangler's `workerd` dependency does not support Android ARM64. The Ubuntu proot environment has a Wrangler binary, but no Wrangler authentication/configuration directory was found there. A `.cloudflared` directory and `cloudflared` binary exist in Termux, but their presence alone does not establish a Cloudflare account, tunnel, zone, or active session. Do not inspect or print the contents of `.cloudflare.env`, `secrets/cloudflare.env`, or any credential file; use variable names only. Cloudflare account/zone IDs remain NOT VERIFIED until supplied by a safe, authenticated read-only output that excludes tokens.
+
+The supplied account inventory also lists unrelated Firebase projects `al-ghaith-487f3` and `syriacash-app`; they are excluded from X-MOOD configuration.
+
+
+## Current constitutional authority and exact report
+
+The complete, verbatim owner-approved identifier report and its constitutional implementation rules are incorporated in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` and reproduced byte-for-byte in the root `README.md`. This register is subordinate to that constitution. Production App IDs and IAM Unique IDs are exactly those recorded above. The report contains no signing-key fingerprints, signing-key material, API-key values or tokens; those remain protected and NOT PROVIDED. Do not infer them.
