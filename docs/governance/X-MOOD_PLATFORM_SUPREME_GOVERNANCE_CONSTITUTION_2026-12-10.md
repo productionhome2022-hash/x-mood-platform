@@ -2049,3 +2049,5 @@ Note: No secrets, keys, tokens, or access grants are included.
 **هذا الملحق نافذ بتوقيع اعتماد Super Owner أعلاه، ويعلو على أي مرجع تقني سابق متعارض في حدود المعرفات الحالية فقط؛ ولا يعدل بقية الأحكام أو الصلاحيات أو المحظورات.**
 
 **Governance synchronization note — 13 December 2026 13:34:04 Asia/Damascus (+03:00):** This commit carries the complete constitution and its byte-identical root README copy together, as required by Article 79 and the repository governance gate.
+
+**Governance synchronization note — test-fixture correction, 13 December 2026:** The current constitution and root README are included together in this commit; the storage-bucket regression fixtures inject real newline-separated properties across each platform configuration.
