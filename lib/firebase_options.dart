@@ -32,8 +32,8 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:web:8869603bda6f1a3c3e0376',
-    messagingSenderId: '697303675139',
+    appId: '1:697303475139:web:8869603bda6f1a3c3ed376',
+    messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
     authDomain: 'mawda-app-2026.firebaseapp.com',
     measurementId: 'G-G9PJ9DFEBJ',
@@ -44,14 +44,14 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:android:0aa01a52d2276f273ed376',
-    messagingSenderId: '697303675139',
+    appId: '1:697303475139:android:0aao1a5202276f273e0376',
+    messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:ios:7be58cfe1ac9c4c23ed376',
-    messagingSenderId: '697303675139',
+    appId: '1:697303475139:ios:7be58cfelac9c4c23e0376',
+    messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
     iosBundleId: 'com.mawdda.platform.app',
   );
