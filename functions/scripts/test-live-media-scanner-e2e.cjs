@@ -3,6 +3,7 @@ const { FieldValue, Timestamp, getFirestore } = require("firebase-admin/firestor
 const { getStorage } = require("firebase-admin/storage");
 const { deleteMediaAssetForMessage } = require("../lib/media");
 const { isExplicitNonProductionTarget } = require("../lib/nonproduction-target");
+const { isExpectedNonProductionScannerCallbackUrl } = require("./scanner-callback-target.cjs");
 const { randomUUID } = require("node:crypto");
 const { deflateSync } = require("node:zlib");
 
@@ -260,11 +261,8 @@ async function verifyCallbackRejectsUnauthenticatedRequests() {
   if (!callbackUrl) {
     throw new Error("Set x_mood_MEDIA_TEST_CALLBACK_URL to the exact non-production callback endpoint.");
   }
-  const parsed = new URL(callbackUrl);
-  if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".cloudfunctions.net") ||
-      parsed.pathname !== "/receiveMediaScanVerdict" || parsed.search || parsed.hash ||
-      parsed.username || parsed.password) {
-    throw new Error("Refusing to probe an unrecognized scanner callback endpoint.");
+  if (!isExpectedNonProductionScannerCallbackUrl(callbackUrl, projectId)) {
+    throw new Error("Refusing to probe a scanner callback outside the exact selected non-production project.");
   }
 
   const body = JSON.stringify({});
