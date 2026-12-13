@@ -14,7 +14,7 @@
 - آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 19:13:39 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-13 19:13:39 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-13 19:13:39 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `3b919487909129fd38defce4c48d8a1eabc9813f`
+- Constitution Git Blob SHA: `844b3f1da24a94284b4649c92c29692e92b34705`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–82 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -204,7 +204,7 @@
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`
 - **Last governance seal:** `2026-12-13 19:13:39 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `3b919487909129fd38defce4c48d8a1eabc9813f`
+- **Constitution Git Blob SHA:** `844b3f1da24a94284b4649c92c29692e92b34705`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
