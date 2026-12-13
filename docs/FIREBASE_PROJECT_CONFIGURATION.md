@@ -1,18 +1,23 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**Reconciled:** 13 December 2026 12:22:46 Asia/Damascus (+03:00).  
-**Evidence:** Owner-supplied non-secret identifier report; GitHub baseline `main` HEAD inspected immediately before this reconciliation commit: `31cc0fd52d5479d693cf914e3a746130621bb7e0`. This register does not authorize live access or mutation.
+**Reconciled:** 13 December 2026 13:03:50 Asia/Damascus (+03:00).  
+**Evidence:** Super Owner-approved verbatim terminal output supplied in this conversation on 13 December 2026. Approved final Production Project Number, Firebase App IDs and Firebase Admin service-account Unique ID supersede all earlier values. This register does not authorize live access or mutation.
 
 ## Production Firebase / Google Cloud
 
+**Approved verbatim terminal identifiers:** Android App ID `1:697303475139:android:0aao1a5202276f273e0376`; iOS App ID `1:697303475139:ios:7be58cfelac9c4c23e0376`; Web/Hosting App ID `1:697303475139:web:8869603bda6f1a3c3ed376`. Preserve every character exactly.
+
 | Field | Value |
 |---|---|
-| Firebase display name | Mawda Platform |
+| Firebase Android display name | Mawdda Platform Android |
+| Firebase iOS display name | Mawdda Platform iOS |
+| Firebase Web display name | Mawdda Flatform |
+| Google Cloud lifecycleState | ACTIVE |
 | Google Cloud project name | X-MOOD PLATFORM |
-| Project ID / Number | `mawda-app-2026` / `697303675139` |
-| Android App ID | `1:697303675139:android:0aa01a52d2276f273ed376` |
-| iOS App ID | `1:697303675139:ios:7be58cfe1ac9c4c23ed376` |
-| Web App ID | `1:697303675139:web:8869603bda6f1a3c3e0376` |
+| Project ID / Number | `mawda-app-2026` / `697303475139` |
+| Android App ID | `1:697303475139:android:0aao1a5202276f273e0376` |
+| iOS App ID | `1:697303475139:ios:7be58cfelac9c4c23e0376` |
+| Web App ID | `1:697303475139:web:8869603bda6f1a3c3ed376` |
 | Android applicationId / iOS Bundle ID | `com.mawdda.platform.app` |
 | Hosting Site ID | `mawda-app-2026` |
 | Hosting default URL | `https://mawda-app-2026.web.app` |
@@ -41,10 +46,10 @@ The account inventory also listed `al-ghaith-487f3` / `425276776029` and `syriac
 
 | Service account | Unique ID |
 |---|---|
-| `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768871442` |
+| `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768671442` |
 | `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | `109189557266140644928` |
 
-The report observed both service accounts enabled. This does not grant permissions or authorize credential use.
+The terminal output reports both service accounts as `Disabled: False`. This does not establish their effective permissions or authorize credential use.
 
 ## Observed service status (not proof of absence)
 
@@ -87,4 +92,4 @@ No Firebase Live query, Production Google Cloud query, deployment, billing chang
 
 ## Historical record supersession
 
-Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `mawda-app-2026.firebasestorage.app` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
+Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `NOT VERIFIED — no authorized Storage bucket identifier` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
