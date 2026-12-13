@@ -13,7 +13,7 @@
 - آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 12:22:46 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-13 12:22:46 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-13 12:22:46 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `4014e76a9c8c39cc3bb6a96fff9ab2261f2896f9`
+- Constitution Git Blob SHA: `988b18e1ee63482f8457c759333af15053b3922b`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -203,7 +203,7 @@
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **Last governance seal:** `2026-12-13 12:22:46 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `4014e76a9c8c39cc3bb6a96fff9ab2261f2896f9`
+- **Constitution Git Blob SHA:** `988b18e1ee63482f8457c759333af15053b3922b`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
@@ -2300,7 +2300,7 @@ The constitution controls over this guide and all templates. This guide does not
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–81 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **تاريخ الاعتماد والتثبيت (بتوقيت دمشق حصراً):** 10 ديسمبر 2026، 04:27:07 (`Asia/Damascus`).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-13 11:53:03 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-13 12:22:46 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-12 21:24:58 Asia/Damascus (+03:00) — اعتماد قاعدة النص الصريح أولاً، والرجوع إلى آخر تحديث معتمد في وثائق بناء الميزة عند غياب النص الصريح؛ تعميم الأسعار التجريبية على جميع المنتجات والخدمات والمتاجر، مع إبقاء المدد الحاكمة الصريحة كما هي وتقييد ضبط المدد بما لا يتعارض معها.
 - **Commit SHA للتوضيح التنفيذي للمادة 68 — المستودع الأساسي:** `190798bae14bbdaaa5280a117f8d5d6358f74e5e` (التغيير الموضوعي؛ يتبعه Commit ختم ومزامنة).
 - **Commit SHA للمزامنة الوثائقية — المستودع المختبري:** `278184eb94922a86e89c5d65c33e8f900fb6e523`.
