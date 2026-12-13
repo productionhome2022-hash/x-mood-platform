@@ -4,7 +4,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:30:35 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:36:11 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -433,7 +433,7 @@ The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` is malformed
 
 ### التصحيح الإلزامي ومنع عودة انحراف المعرفات
 
-أي ظهور للمعرف `com.mawdda.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
+أي ظهور للمعرف القديم غير المعتمد `com.X-MOOD PLATFORM.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
 
 يجب أن تتحقق الاختبارات من صحة `namespace` و`applicationId` و`MainActivity` و`PRODUCT_BUNDLE_IDENTIFIER` ومعرفات Firebase الخاصة بكل بيئة، وأن تفشل عند عودة أي قيمة غير صالحة. يجب ألا يغيّر سكربت تهيئة المنصات معرفاً غير معروف بصمت، بل يتوقف برسالة واضحة.
 
@@ -1936,9 +1936,9 @@ The constitution controls over this guide and all templates. This guide does not
 - **Android App ID:** `1:697303675139:android:0aa01a52d2276f273ed376` (`com.mawdda.platform.app`)
 - **iOS App ID:** `1:697303675139:ios:7be58cfe1ac9c4c23ed376`
 - **Web App ID:** `1:697303675139:web:8869603bda6f1a3c3e0376`
-- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Storage bucket:** NOT VERIFIED — the supplied check listed zero buckets and confirmed no bucket identifier. **Auth domain:** `mawda-app-2026.firebaseapp.com` (existing client configuration; not independently verified).
 - **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
-- **HEAD Commit:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e` | **origin/main:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e`
+- **HEAD Commit:** `74da50752516465e06b903cf47c67bec04cde421` | **origin/main:** `74da50752516465e06b903cf47c67bec04cde421`
 - **Constitution Files Located:** 51
 - **Secrets Policy:** Raw API keys, private signing keys, and sensitive tokens are excluded and masked.
 - **Governance:** Primary repo `main` focus; lab repo frozen; no 5,000-persona simulation; production/device/release actions require explicit prior Super Owner approval.

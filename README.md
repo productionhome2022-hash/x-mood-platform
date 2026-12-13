@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 11:30:35 Asia/Damascus (+03:00).
-- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:30:35 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-13 11:30:35 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `18224008c5d6d5bd9d1f6c197110a95580c25d3e`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 11:36:11 Asia/Damascus (+03:00).
+- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:36:11 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-13 11:36:11 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `3e0efe25205d7a3c4c52428d239e26e9cde190dd`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -52,7 +52,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:30:35 Asia/Damascus (+03:00)`.
+- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:36:11 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -198,8 +198,8 @@
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-13 11:30:35 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `18224008c5d6d5bd9d1f6c197110a95580c25d3e`
+- **Last governance seal:** `2026-12-13 11:36:11 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `3e0efe25205d7a3c4c52428d239e26e9cde190dd`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
@@ -385,7 +385,7 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:30:35 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:36:11 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -814,7 +814,7 @@ The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` is malformed
 
 ### التصحيح الإلزامي ومنع عودة انحراف المعرفات
 
-أي ظهور للمعرف `com.mawdda.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
+أي ظهور للمعرف القديم غير المعتمد `com.X-MOOD PLATFORM.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
 
 يجب أن تتحقق الاختبارات من صحة `namespace` و`applicationId` و`MainActivity` و`PRODUCT_BUNDLE_IDENTIFIER` ومعرفات Firebase الخاصة بكل بيئة، وأن تفشل عند عودة أي قيمة غير صالحة. يجب ألا يغيّر سكربت تهيئة المنصات معرفاً غير معروف بصمت، بل يتوقف برسالة واضحة.
 
@@ -2317,9 +2317,9 @@ The constitution controls over this guide and all templates. This guide does not
 - **Android App ID:** `1:697303675139:android:0aa01a52d2276f273ed376` (`com.mawdda.platform.app`)
 - **iOS App ID:** `1:697303675139:ios:7be58cfe1ac9c4c23ed376`
 - **Web App ID:** `1:697303675139:web:8869603bda6f1a3c3e0376`
-- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Storage bucket:** NOT VERIFIED — the supplied check listed zero buckets and confirmed no bucket identifier. **Auth domain:** `mawda-app-2026.firebaseapp.com` (existing client configuration; not independently verified).
 - **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
-- **HEAD Commit:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e` | **origin/main:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e`
+- **HEAD Commit:** `74da50752516465e06b903cf47c67bec04cde421` | **origin/main:** `74da50752516465e06b903cf47c67bec04cde421`
 - **Constitution Files Located:** 51
 - **Secrets Policy:** Raw API keys, private signing keys, and sensitive tokens are excluded and masked.
 - **Governance:** Primary repo `main` focus; lab repo frozen; no 5,000-persona simulation; production/device/release actions require explicit prior Super Owner approval.
