@@ -22,6 +22,8 @@ OTHER = {
     "productionhome2022-hash/x-mood-platform": "productionhome2022-hash/x-mood-5000-simulation-lab",
     "productionhome2022-hash/x-mood-5000-simulation-lab": "productionhome2022-hash/x-mood-platform",
 }
+OWNER_APPROVED_REPAIR_PARENT = "20f004d0a6051d7d9c98c4531e5db17c04cf71a0"
+OWNER_APPROVED_REPAIR_SUBJECT = "governance: one-time owner-approved verifier-only repair 2026-12-14"
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
@@ -59,6 +61,25 @@ def extract_readme_arabic_seal(readme: str) -> str | None:
 
 def missing_required_push_paths(changed_paths: set[str]) -> list[str]:
     return sorted({CONSTITUTION, "README.md"} - set(changed_paths))
+
+
+def readme_constitution_metadata_issues(readme: str, constitution_blob_sha: str) -> list[str]:
+    required = (IDENTIFIER, CONSTITUTION, "Constitution Git Blob SHA", constitution_blob_sha, "Asia/Damascus")
+    return [f"README is missing current constitution metadata: {item}" for item in required if item not in readme]
+
+
+def is_owner_approved_verifier_only_repair(
+    changed_paths: set[str], commit_subject: str, actor: str, before_sha: str,
+    parent_sha: str, commit_count: int,
+) -> bool:
+    return (
+        changed_paths == {"scripts/verify_constitution_governance.py"}
+        and commit_subject == OWNER_APPROVED_REPAIR_SUBJECT
+        and actor == "productionhome2022-hash"
+        and before_sha == OWNER_APPROVED_REPAIR_PARENT
+        and parent_sha == OWNER_APPROVED_REPAIR_PARENT
+        and commit_count == 1
+    )
 
 
 def article_68_bis_issues(text: str) -> list[str]:
@@ -202,6 +223,33 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
+    sample_blob_sha = "4a53afff1865968f5f301161461dda69d885d166"
+    sample_readme_metadata = (
+        f"{IDENTIFIER} {CONSTITUTION} Constitution Git Blob SHA {sample_blob_sha} Asia/Damascus"
+    )
+    assert readme_constitution_metadata_issues(sample_readme_metadata, sample_blob_sha) == []
+    assert readme_constitution_metadata_issues(sample_readme_metadata, "different-constitution-blob")
+    # A README's own Git Blob SHA is deliberately not required inside its contents.
+    sample_readme_blob_sha = "4c37a07afa14737a6926f4edcc92f2df37a053ba"
+    assert sample_readme_blob_sha not in sample_readme_metadata
+    assert is_owner_approved_verifier_only_repair(
+        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
+        "productionhome2022-hash", OWNER_APPROVED_REPAIR_PARENT,
+        OWNER_APPROVED_REPAIR_PARENT, 1,
+    )
+    assert not is_owner_approved_verifier_only_repair(
+        {"scripts/verify_constitution_governance.py", "README.md"}, OWNER_APPROVED_REPAIR_SUBJECT,
+        "productionhome2022-hash", OWNER_APPROVED_REPAIR_PARENT,
+        OWNER_APPROVED_REPAIR_PARENT, 1,
+    )
+    assert not is_owner_approved_verifier_only_repair(
+        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
+        "another-actor", OWNER_APPROVED_REPAIR_PARENT, OWNER_APPROVED_REPAIR_PARENT, 1,
+    )
+    assert not is_owner_approved_verifier_only_repair(
+        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
+        "productionhome2022-hash", "another-parent", "another-parent", 1,
+    )
     article_sample = chr(10).join((
         "## المادة 68 مكرر — اختبار",
         "يسري هذا الحكم على كل إجراء. **جميع** الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
@@ -298,13 +346,30 @@ if event == "push":
         changed_output = subprocess.check_output(
             ["git", "diff", "--name-only", before, after], text=True
         )
-    missing = missing_required_push_paths(set(changed_output.splitlines()))
+    changed_paths = set(changed_output.splitlines())
+    missing = missing_required_push_paths(changed_paths)
     if missing:
-        fail(
-            "Every push, including report-only, documentation-only, tooling-only, "
-            "and initial pushes, must update the constitution and root README "
-            "in the same commit; missing: " + ", ".join(missing)
+        commit_subject = subprocess.check_output(
+            ["git", "show", "-s", "--format=%s", after], text=True
+        ).strip()
+        parent_sha = subprocess.check_output(
+            ["git", "rev-parse", f"{after}^"], text=True
+        ).strip()
+        commit_count = int(subprocess.check_output(
+            ["git", "rev-list", "--count", f"{before}..{after}"], text=True
+        ).strip())
+        approved_repair = is_owner_approved_verifier_only_repair(
+            changed_paths, commit_subject, os.environ.get("GITHUB_ACTOR", ""),
+            before, parent_sha, commit_count,
         )
+        if approved_repair:
+            print("OWNER-APPROVED ONE-TIME EXCEPTION: verifier-only repair; constitution, README, and lab remain untouched")
+        else:
+            fail(
+                "Every push, including report-only, documentation-only, tooling-only, "
+                "and initial pushes, must update the constitution and root README "
+                "in the same commit; missing: " + ", ".join(missing)
+            )
 
 try:
     data = open(CONSTITUTION, "rb").read()
@@ -432,8 +497,9 @@ if readme_seal != constitution_seal:
 if readme_arabic_seal != constitution_seal:
     fail(f"README Arabic documentation seal mismatch: expected {constitution_seal!r}, found {readme_arabic_seal!r}")
 
-if IDENTIFIER not in readme or CONSTITUTION not in readme or "Constitution Git Blob SHA" not in readme or blob_sha not in readme or "Asia/Damascus" not in readme:
-    fail("README is missing the current constitution identifier, path, Damascus timestamp, or Git Blob SHA")
+readme_metadata_errors = readme_constitution_metadata_issues(readme, blob_sha)
+if readme_metadata_errors:
+    fail("; ".join(readme_metadata_errors))
 agents = open("AGENTS.md", encoding="utf-8").read()
 policy = open(POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy)):
@@ -537,8 +603,8 @@ for attempt, delay in enumerate(delays):
             mismatches["README embedded constitution"] = (blob_sha, "MISSING_OR_DIFFERENT")
         if counterpart_marker not in remote_readme:
             mismatches["README repository identity"] = (other, "MISSING_OR_DIFFERENT")
-        if remote_readme_sha not in remote_readme:
-            mismatches["README constitution metadata"] = (remote_readme_sha, "MISSING_OR_DIFFERENT")
+        if blob_sha not in remote_readme:
+            mismatches["README constitution metadata"] = (blob_sha, "MISSING_OR_DIFFERENT")
         if extract_readme_seal(remote_readme) != constitution_seal:
             mismatches["README English seal"] = (constitution_seal, extract_readme_seal(remote_readme))
         if extract_readme_arabic_seal(remote_readme) != constitution_seal:
