@@ -7,6 +7,56 @@ Timezone: Asia/Damascus (UTC+03:00)
 Consolidation of the four supplied Termux evidence reports.
 This is an evidence compilation, not a governance decision.
 
+## Canonical reconciliation register — Article 82 cross-reference
+
+**Purpose:** This register is the canonical, source-adjudicated index for current X-MOOD identifiers. The evidence items and original source reports below remain preserved verbatim as historical command output. Where a raw scan, stale local string, failed command, or earlier snapshot differs from the direct project/Firebase/IAM results, the discrepancy is disclosed here and in Article 82; it is not silently rewritten.
+
+**Authority and provenance:** The current constitutional decision is Article 82 in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`. This report is the evidence provenance for that decision, not a substitute for the Constitution. README must point to both this report and Article 82. The original source SHA-256 values and extraction timestamps remain in the Source report register below.
+
+### Canonical Production identifiers supported by direct Termux output
+
+| Field | Exact value | Direct evidence in this report |
+|---|---|---|
+| Google Cloud/Firebase Project Name | `X-MOOD PLATFORM` | Evidence item 19; gcloud project description |
+| Project ID | `mawda-app-2026` | Evidence items 13, 19 and 69 |
+| Project Number | `697303475139` | Evidence items 13, 14 and 19; Firebase projects list and gcloud/IAM |
+| Lifecycle State | `ACTIVE` | Evidence item 19 |
+| Android Firebase App ID | `1:697303475139:android:0aad1a52d2276f273ed376` | Evidence item 14 |
+| iOS Firebase App ID | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` | Evidence item 14 |
+| Web Firebase App ID | `1:697303475139:web:8869603bda6f1a3c3ed376` | Evidence item 14 |
+| Hosting Site ID | `mawda-app-2026` | Evidence item 17 |
+| Hosting default URL | `https://mawda-app-2026.web.app` | Evidence item 17 |
+| Firebase Admin service account | `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | Evidence item 19 |
+| Firebase Admin Disabled | `False` | Evidence item 19 |
+| Firebase Admin Unique ID | `114820384974768871442` | Evidence item 19 |
+| GitHub Actions deployer service account | `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | Evidence item 19 |
+| GitHub Actions deployer Disabled | `False` | Evidence item 19 |
+| GitHub Actions deployer Unique ID | `109189557268140644928` | Evidence item 19 |
+
+### Canonical Non-production identifiers supported by direct Termux output
+
+| Field | Exact value |
+|---|---|
+| Project ID | `mawda-platform-nonprod-2026` |
+| Project Number | `12102454568` |
+| Android Firebase App ID | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| iOS Firebase App ID | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Web Firebase App ID | `1:12102454568:web:e5b292ae20b9a55ca2141d` |
+
+### Discrepancies and evidence limitations — must not be hidden
+
+1. The string `697303675139` appears in a repository/local environment-variable scan (Evidence item 22 and related scan output). It is not the Project Number returned by the direct Firebase project list, project description and IAM results for `mawda-app-2026`. The current canonical Project Number is `697303475139`. Preserve the differing scan string as historical evidence only; do not use it as an active project or App ID prefix.
+2. Storage bucket names are **NOT VERIFIED / NOT PROVIDED**. The report does not establish a Production or Non-production bucket identifier. Empty listing output or failed/incorrectly invoked commands do not prove that no bucket exists.
+3. Cloudflare is intentionally outside this reconciliation's change scope at Super Owner direction. Earlier evidence items include a successful account/token metadata response, but later consolidated shell checks skipped live API verification or failed. No Cloudflare setting or identifier is changed or newly authorized by this report.
+4. Cloud Functions listing failed; this does not prove that no Functions exist.
+5. The attempt to enable Cloud Run/Artifact Registry/Cloud Build related APIs failed because the report returned a missing Billing Account precondition. This is not authorization to enable billing or services.
+6. Storj returned `No accesses configured` in the inspected Termux session. This is not proof that no Storj account or access exists elsewhere.
+7. Secret values, API keys, tokens, private keys, signing credentials and passwords are intentionally excluded. Names of environment variables or GitHub secrets do not prove that a value exists or is valid.
+8. Provider identifiers for Featured Ads and call media are test/emulator identifiers only; the report does not establish a live production provider deployment.
+
+**Reconciliation rule:** Article 82 and README must reproduce the canonical values above character-for-character. The raw evidence entries below remain immutable evidence snapshots; historical conflicting strings and failed-command output must remain visible and be classified, not edited to simulate agreement.
+
+
 ## Source report register
 ### /data/data/com.termux/files/home/XMOOD-UNIFIED-REPORTS-20261213-184326.md
 - Original size: 459099 bytes
