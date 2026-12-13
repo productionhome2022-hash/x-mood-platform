@@ -356,7 +356,7 @@ These additions are Phase 1/2 scope only. Phase 3 remains paused pending the own
 
 ## Current Firebase/CI reconciliation — 15 November 2026
 
-- The default development Firebase project is mawda-platform-nonprod-2026 (project number 12102454568); Production mawda-app-2026 (project number 697303675139) remains locked and must never be the default target.
+- The default development Firebase project is mawda-platform-nonprod-2026 (project number 12102454568); Production mawda-app-2026 (project number 697303475139) remains locked and must never be the default target.
 - Android, iOS and Web non-production options are committed and checked locally in CI. Current native CI does not register apps or mutate Firebase.
 - The old Firebase Hosting deployment workflow is removed. Current development workflows are build/test/validation only; no production deployment is run.
 - The actual production Storage bucket remains unresolved because the historical owner-supplied config and current production Flutter options use different bucket suffixes. Do not enable media until the owner independently verifies the real bucket and non-production signed URL/CORS/IAM/deletion tests pass.

@@ -1,6 +1,6 @@
 # Current Firebase Identity Supersession — 13 December 2026
 
-The owner-verified active Production project is `mawda-app-2026` / `697303675139`, with Android `1:697303675139:android:0aa01a52d2276f273ed376`, iOS `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303675139:web:8869603bda6f1a3c3e0376`, and Hosting URL `https://mawda-app-2026.web.app`.
+The owner-verified active Production project is `mawda-app-2026` / `697303475139`, with Android `1:697303475139:android:0aad1a52d2276f273ed376`, iOS `1:697303475139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303475139:web:8869603bda6f1a3c3ed376`, and Hosting URL `https://mawda-app-2026.web.app`.
 
 The isolated Non-production project is `mawda-platform-nonprod-2026` / `12102454568`, with Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, and Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket was supplied; do not infer one or reuse Production Storage.
 

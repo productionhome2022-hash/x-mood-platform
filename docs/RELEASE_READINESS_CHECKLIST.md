@@ -28,7 +28,7 @@ This checklist is a release gate, not a statement that the listed work is comple
 - [ ] Re-run all checks against the final release candidate commit.
 
 ## 2. Firebase project configuration
-- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303675139`, Android App ID and package `com.mawdda.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
+- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303475139`, Android App ID and package `com.mawdda.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
 - [ ] Confirm every signed APK/AAB build explicitly uses `x_mood_FIREBASE_ENV=production`; retain `nonprod` only for debug/emulator builds.
 
 - [ ] Independently confirm the production Firebase project is `mawda-app-2026`.
@@ -356,7 +356,7 @@ No merge to `main`, public APK release, production deployment, Firebase mutation
 ## Firebase iOS registration preservation — mandatory non-destructive rule
 
 - [x] Owner decision recorded: the existing Firebase iOS app registration is retained even though native iOS build/signing/distribution is deferred.
-- [x] Record the identity to preserve: project `mawda-app-2026`, Firebase iOS App ID `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Bundle ID `com.mawdda.platform.app`.
+- [x] Record the identity to preserve: project `mawda-app-2026`, Firebase iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`, Bundle ID `com.mawdda.platform.app`.
 - [x] Current `lib/firebase_options.dart` contains matching iOS App ID, project ID and Bundle ID; do not replace with placeholders or another project's settings.
 - [ ] Owner to confirm the downloaded `GoogleService-Info.plist` remains present in the protected Termux workspace and that an encrypted owner-controlled backup exists before any future credential migration.
 - [ ] Before native iOS release work, compare the plist and FlutterFire options against Firebase Console without deleting/recreating the app registration.

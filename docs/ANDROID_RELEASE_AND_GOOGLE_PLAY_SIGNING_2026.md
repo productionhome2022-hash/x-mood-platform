@@ -76,7 +76,7 @@ The Android release is **not ready for public launch** until all applicable item
 
 - [ ] Owner confirms encrypted backups of the original JKS and recovery information.
 - [ ] Owner provisions the four signing secrets and the production Android google-services JSON secret directly in GitHub Actions.
-- [ ] Production Android FirebaseOptions and injected google-services.json match project `mawda-app-2026`, project number `697303675139`, app ID and package `com.mawdda.platform.app`; every build command explicitly selects `x_mood_FIREBASE_ENV=production`.
+- [ ] Production Android FirebaseOptions and injected google-services.json match project `mawda-app-2026`, project number `697303475139`, app ID and package `com.mawdda.platform.app`; every build command explicitly selects `x_mood_FIREBASE_ENV=production`.
 - [ ] Manual signed-release workflow completes successfully on the exact candidate SHA.
 - [ ] Universal APK, ABI APKs and AAB all pass signature checks and use the expected X-MOOD PLATFORM certificate.
 - [ ] AAB signature is valid and its certificate matches the intended Play app-signing identity.
