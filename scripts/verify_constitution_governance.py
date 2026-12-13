@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
 from __future__ import annotations
-import json, os, re, subprocess, sys, time, urllib.request
+import base64, json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
@@ -334,16 +334,22 @@ for article_number in range(76, 83):
     if not re.search(rf"^## المادة {article_number} —", text, flags=re.M):
         fail(f"Article {article_number} is missing")
 article76_start = re.search(r"^## المادة 76 —", text, flags=re.M).start()
-article76 = text[article76_start:]
+article76_next = re.search(r"^## المادة 77 —", text[article76_start:], flags=re.M)
+if not article76_next:
+    fail("Article 76 boundary is missing")
+article76 = text[article76_start:article76_start + article76_next.start()]
 for required in (
     "productionhome2022-hash/x-mood-platform",
     "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "وحده المستودع المصرح به",
-    "التوثيق فقط",
+    "التجميد الكامل",
+    "كل نشاط",
+    "التوثيق",
+    "Workflows",
+    "أمر جديد مستقل وصريح ومحدد",
     "Super Owner",
 ):
     if required not in article76:
-        fail(f"Article 76 is missing required repository-scope term: {required}")
+        fail(f"Article 76 is missing required full-freeze term: {required}")
 article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
@@ -407,13 +413,15 @@ if "{date_damascus_ar}" in text or "{seal_line}" in text:
 blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
 local_docs = {
     CONSTITUTION: data,
-    "README.md": open("README.md", "rb").read(),
     "AGENTS.md": open("AGENTS.md", "rb").read(),
     POLICY: open(POLICY, "rb").read(),
 }
-readme = local_docs["README.md"].decode("utf-8")
+readme = open("README.md", "rb").read().decode("utf-8")
 if text not in readme:
     fail("README does not contain the complete current constitution byte-for-byte")
+repository_marker = f"**المستودع والفرع:** `{repo}` — `main`."
+if repository_marker not in readme:
+    fail(f"README repository identity does not match this checkout: {repo}")
 constitution_seal = extract_constitution_seal(text)
 if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
@@ -513,6 +521,29 @@ for attempt, delay in enumerate(delays):
             remote_sha = remote_blobs.get(path)
             if remote_sha != local_sha:
                 mismatches[path] = (local_sha, remote_sha)
+
+        remote_readme_sha = remote_blobs.get("README.md")
+        if not remote_readme_sha:
+            raise RuntimeError(f"Counterpart README is missing: {other}@{counterpart_commit_sha}")
+        readme_request = urllib.request.Request(
+            f"{api_base}/git/blobs/{remote_readme_sha}",
+            headers=api_headers,
+        )
+        with urllib.request.urlopen(readme_request, timeout=20) as response:
+            readme_payload = json.loads(response.read().decode("utf-8"))
+        remote_readme = base64.b64decode(readme_payload["content"]).decode("utf-8")
+        counterpart_marker = f"**المستودع والفرع:** `{other}` — `main`."
+        if text not in remote_readme:
+            mismatches["README embedded constitution"] = (blob_sha, "MISSING_OR_DIFFERENT")
+        if counterpart_marker not in remote_readme:
+            mismatches["README repository identity"] = (other, "MISSING_OR_DIFFERENT")
+        if remote_readme_sha not in remote_readme:
+            mismatches["README constitution metadata"] = (remote_readme_sha, "MISSING_OR_DIFFERENT")
+        if extract_readme_seal(remote_readme) != constitution_seal:
+            mismatches["README English seal"] = (constitution_seal, extract_readme_seal(remote_readme))
+        if extract_readme_arabic_seal(remote_readme) != constitution_seal:
+            mismatches["README Arabic seal"] = (constitution_seal, extract_readme_arabic_seal(remote_readme))
+
         if not mismatches:
             last_mismatches = None
             last_error = None
@@ -540,5 +571,5 @@ print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
 print(f"Articles: {len(articles)} (1..82); Articles 1..82 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
-print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
+print(f"Byte-for-byte constitution, AGENTS and policy parity; repository-specific README with exact embedded constitution: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")
