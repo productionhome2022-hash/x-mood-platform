@@ -1,22 +1,22 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**Reconciled:** 13 December 2026 13:03:50 Asia/Damascus (+03:00).  
+**Reconciled:** 13 December 2026 13:30:08 Asia/Damascus (+03:00).  
 **Evidence:** Super Owner-approved verbatim terminal output supplied in this conversation on 13 December 2026. Approved final Production Project Number, Firebase App IDs and Firebase Admin service-account Unique ID supersede all earlier values. This register does not authorize live access or mutation.
 
 ## Production Firebase / Google Cloud
 
-**Approved verbatim terminal identifiers:** Android App ID `1:697303475139:android:0aao1a5202276f273e0376`; iOS App ID `1:697303475139:ios:7be58cfelac9c4c23e0376`; Web/Hosting App ID `1:697303475139:web:8869603bda6f1a3c3ed376`. Preserve every character exactly.
+**Approved verbatim terminal identifiers:** Android App ID `1:697303475139:android:0aad1a52d2276f273ed376`; iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`; Web/Hosting App ID `1:697303475139:web:8869603bda6f1a3c3ed376`. Preserve every character exactly.
 
 | Field | Value |
 |---|---|
 | Firebase Android display name | Mawdda Platform Android |
 | Firebase iOS display name | Mawdda Platform iOS |
-| Firebase Web display name | Mawdda Flatform |
+| Firebase Web display name | Mawda Platform |
 | Google Cloud lifecycleState | ACTIVE |
 | Google Cloud project name | X-MOOD PLATFORM |
 | Project ID / Number | `mawda-app-2026` / `697303475139` |
-| Android App ID | `1:697303475139:android:0aao1a5202276f273e0376` |
-| iOS App ID | `1:697303475139:ios:7be58cfelac9c4c23e0376` |
+| Android App ID | `1:697303475139:android:0aad1a52d2276f273ed376` |
+| iOS App ID | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
 | Web App ID | `1:697303475139:web:8869603bda6f1a3c3ed376` |
 | Android applicationId / iOS Bundle ID | `com.mawdda.platform.app` |
 | Hosting Site ID | `mawda-app-2026` |
@@ -46,7 +46,7 @@ The account inventory also listed `al-ghaith-487f3` / `425276776029` and `syriac
 
 | Service account | Unique ID |
 |---|---|
-| `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768671442` |
+| `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768871442` |
 | `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | `109189557266140644928` |
 
 The terminal output reports both service accounts as `Disabled: False`. This does not establish their effective permissions or authorize credential use.
@@ -93,3 +93,10 @@ No Firebase Live query, Production Google Cloud query, deployment, billing chang
 ## Historical record supersession
 
 Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `NOT VERIFIED — no authorized Storage bucket identifier` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
+
+
+## Cloudflare and local CLI observations — 13 December 2026
+
+The supplied Termux inspection did not establish a verified Cloudflare account or Zone identifier. Termux `wrangler whoami` failed because Wrangler's `workerd` dependency does not support Android ARM64. The Ubuntu proot environment has a Wrangler binary, but no Wrangler authentication/configuration directory was found there. A `.cloudflared` directory and `cloudflared` binary exist in Termux, but their presence alone does not establish a Cloudflare account, tunnel, zone, or active session. Do not inspect or print the contents of `.cloudflare.env`, `secrets/cloudflare.env`, or any credential file; use variable names only. Cloudflare account/zone IDs remain NOT VERIFIED until supplied by a safe, authenticated read-only output that excludes tokens.
+
+The supplied account inventory also lists unrelated Firebase projects `al-ghaith-487f3` and `syriacash-app`; they are excluded from X-MOOD configuration.
