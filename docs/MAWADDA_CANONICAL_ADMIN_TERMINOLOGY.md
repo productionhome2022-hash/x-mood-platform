@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — Canonical Administrative Terminology
 
 **Status:** Current subordinate terminology guide.
-**Authority:** Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Authority:** Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **Scope:** Display labels and documentation only; this file does not grant permissions or authorize role migration.
 
 ## Canonical platform identity

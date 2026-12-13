@@ -1,10 +1,10 @@
 # Mandatory instructions for X-MOOD PLATFORM work
 
 **Current supreme constitution:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`  
-**Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
+**Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`  
 **Scope:** Every human developer, AI assistant, CLI, script, workflow, and automation operating in this repository.
 
-1. Before any task, read the complete constitution (Articles 1–81, including Article 68 bis, all preliminary provisions, the complete header, and every approved integrated decision and policy), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
+1. Before any task, read the complete constitution (Articles 1–82, including Article 68 bis, all preliminary provisions, the complete header, and every approved integrated decision and policy), this file, the root `README.md`, and `docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`.
 2. The 10 December 2026 constitution, including Article 80 and the constitutional-unity principle in its header, is the sole current governing reference. Older constitutions and historical READMEs are archival or subordinate technical evidence only.
 3. Work only on `main`. Do not create, checkout, or use another branch without separate explicit Super Owner approval. Never force-push or rewrite history.
 

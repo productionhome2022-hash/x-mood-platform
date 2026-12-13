@@ -5,7 +5,7 @@ import json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
-IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL"
+IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
 CALL_POLICY_SUPERSESSION_MARKERS = {
@@ -326,11 +326,11 @@ history_policy_errors = historical_call_policy_issues()
 if history_policy_errors:
     fail("; ".join(history_policy_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
-if articles != list(range(1, 82)):
-    fail(f"Expected exactly articles 1..81 in order; found {len(articles)} article headings")
+if articles != list(range(1, 83)):
+    fail(f"Expected exactly articles 1..82 in order; found {len(articles)} article headings")
 if re.search(r"^### المادة \d+ —", text, flags=re.M):
-    fail("Every numbered article 1..81 must use the same level-two heading")
-for article_number in range(76, 82):
+    fail("Every numbered article 1..82 must use the same level-two heading")
+for article_number in range(76, 83):
     if not re.search(rf"^## المادة {article_number} —", text, flags=re.M):
         fail(f"Article {article_number} is missing")
 article76_start = re.search(r"^## المادة 76 —", text, flags=re.M).start()
@@ -364,7 +364,7 @@ if not article80_match:
 if "## مبدأ وحدة الجسم الدستوري وعدم الانتقاص" not in text:
     fail("The constitutional header is missing the unity and non-diminution principle")
 article80 = text[article80_match.start():]
-for required in ("أول حرف", "آخر حرف", "المواد 1–81", "Super Owner", "التطابق"):
+for required in ("أول حرف", "آخر حرف", "المواد 1–82", "Super Owner", "التطابق"):
     if required not in article80:
         fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
 article81_match = re.search(r"^## المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
@@ -385,6 +385,22 @@ for required in (
 ):
     if required not in article81:
         fail(f"Article 81 is missing a required identity/design clause: {required}")
+article82_match = re.search(r"^## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة$", text, flags=re.M)
+if not article82_match:
+    fail("Article 82 is missing or has an unexpected heading")
+article82 = text[article82_match.start():]
+for required in (
+    "mawda-app-2026", "697303475139",
+    "1:697303475139:android:0aad1a52d2276f273ed376",
+    "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
+    "1:697303475139:web:8869603bda6f1a3c3ed376",
+    "114820384974768871442", "109189557268140644928",
+    "69cb2c74e4f02e4b3addb134a5ad3a63",
+    "x_mood_platform_featured_ad_v1", "x_mood_platform_sfu_v1",
+):
+    if required not in article82:
+        fail(f"Article 82 is missing an approved identifier or provider value: {required}")
+
 if "{date_damascus_ar}" in text or "{seal_line}" in text:
     fail("Unresolved date/seal template placeholders remain")
 
@@ -522,7 +538,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..81); Articles 1..81 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
+print(f"Articles: {len(articles)} (1..81); Articles 1..82 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print(f"Byte-for-byte constitution, README, AGENTS and policy parity: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
 print("README Arabic/English seals and execution instructions: PASS")
