@@ -306,7 +306,7 @@ async function main() {
   await runCase("clean-png", clean, "security_approved");
   await runCase("eicar-in-png", maliciousPng, "rejected");
   console.log("Live Firebase Functions → private Cloud Run ClamAV → signed callback E2E passed.");
-
+}
 
 main().catch((error) => {
   console.error(error);
