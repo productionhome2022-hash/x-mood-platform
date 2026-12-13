@@ -12,10 +12,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 13:32:00 Asia/Damascus (+03:00).
-- ختم التوثيق: `2026-12-13 13:32:00 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-13 13:32:00 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `PENDING`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 19:08:46 Asia/Damascus (+03:00).
+- ختم التوثيق: `2026-12-13 19:08:46 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-13 19:08:46 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `db689ac900b8a09d2cd70c62d43f39c18c40d774`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–82 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -56,7 +56,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–82 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-13 13:32:00 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-13 19:08:46 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -204,8 +204,8 @@
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-13 13:32:00 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `7310b914d847adc5481fc27b06da2297c1d07b7a`
+- **Last governance seal:** `2026-12-13 19:08:46 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `db689ac900b8a09d2cd70c62d43f39c18c40d774`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
