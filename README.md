@@ -2436,3 +2436,5 @@ Note: No secrets, keys, tokens, or access grants are included.
 يُدرج هذا النص كاملاً في الدستور وREADME الجذري بحيث يحتوي README على نسخة الدستور الكاملة المطابقة حرفياً، ويُحدّث سجل `docs/FIREBASE_PROJECT_CONFIGURATION.md`. يجب إجراء مسح للمراجع التنفيذية الحالية وتحديث ما يلزم دون المساس بالسجلات التاريخية أو ملفات الإعداد المحمية. بعد كل Commit، تُراجع جميع GitHub Actions المرتبطة بالـCommit SHA نفسه، بما في ذلك Runs وJobs وSteps والسجلات. تسجل الحالات PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED كما أثبتتها الأدلة فقط. لا تعلن المطابقة النهائية أو اكتمال المنصة قبل نجاح الفحوص ومطابقة Git Blob وREADME والدستور.
 
 **هذا الملحق نافذ بتوقيع اعتماد Super Owner أعلاه، ويعلو على أي مرجع تقني سابق متعارض في حدود المعرفات الحالية فقط؛ ولا يعدل بقية الأحكام أو الصلاحيات أو المحظورات.**
+
+**Governance synchronization note — 13 December 2026 13:34:04 Asia/Damascus (+03:00):** This commit carries the complete constitution and its byte-identical root README copy together, as required by Article 79 and the repository governance gate.

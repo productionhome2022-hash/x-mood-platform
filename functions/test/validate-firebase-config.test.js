@@ -78,7 +78,7 @@ test("rejects a Non-production registration reusing the Production Web App ID", 
 });
 
 test("rejects unverified Production Storage bucket values", () => {
-  const result = validate(productionOptions.replace(
+  const result = validate(productionOptions.replaceAll(
     "projectId: '" + projectId + "',",
     "projectId: '" + projectId + "',\\n  storageBucket: 'mawda-app-2026.firebasestorage.app',",
   ));
@@ -87,7 +87,7 @@ test("rejects unverified Production Storage bucket values", () => {
   assert.ok(result.errors.includes("FIREBASE_IOS_STORAGE_BUCKET_UNVERIFIED"));
 });
 test("rejects any unverified Non-production Storage bucket value", () => {
-  const result = validate(productionOptions, nonproductionOptions.replace(
+  const result = validate(productionOptions, nonproductionOptions.replaceAll(
     "projectId: '" + nonprodProjectId + "',",
     "projectId: '" + nonprodProjectId + "',\\n  storageBucket: 'unverified-nonprod-bucket',",
   ));
