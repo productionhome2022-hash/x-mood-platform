@@ -1,10 +1,11 @@
 from pathlib import Path
+import json
+import plistlib
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/android-signed-release.yml").read_text()
-BOOTSTRAP_WORKFLOW = (ROOT / ".github/workflows/bootstrap-native-platforms.yml").read_text()
 GRADLE = (ROOT / "android/app/build.gradle.kts").read_text()
 ANDROID_GITIGNORE = (ROOT / "android/.gitignore").read_text()
 RELEASE_METADATA = (ROOT / "tool/verify_android_release_metadata.py").read_text()
@@ -47,10 +48,18 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("clamav-release-scan.log", WORKFLOW)
         self.assertIn("--scan-archive=yes", WORKFLOW)
 
-    def test_nonproduction_debug_aab_packaging_is_exercised_in_ci(self):
-        self.assertIn("flutter build appbundle --debug", BOOTSTRAP_WORKFLOW)
-        self.assertIn("app-debug.aab", BOOTSTRAP_WORKFLOW)
-        self.assertIn("X-MOOD PLATFORM-android-debug-aab-nonprod", BOOTSTRAP_WORKFLOW)
+    def test_nonproduction_is_the_safe_default_and_native_registrations_stay_isolated(self):
+        main = (ROOT / "lib/main.dart").read_text()
+        android = json.loads((ROOT / "android/app/google-services.json").read_text())
+        ios = plistlib.loads((ROOT / "ios/Runner/GoogleService-Info.plist").read_bytes())
+        self.assertIn("defaultValue: 'nonprod'", main)
+        self.assertEqual(android["project_info"]["project_id"], "mawda-platform-nonprod-2026")
+        self.assertEqual(android["project_info"]["project_number"], "12102454568")
+        android_app = android["client"][0]["client_info"]
+        self.assertEqual(android_app["mobilesdk_app_id"], "1:12102454568:android:5f8907b71af845cfa2141d")
+        self.assertEqual(ios["PROJECT_ID"], "mawda-platform-nonprod-2026")
+        self.assertEqual(ios["GCM_SENDER_ID"], "12102454568")
+        self.assertEqual(ios["GOOGLE_APP_ID"], "1:12102454568:ios:c03ae42bbcfca114a2141d")
 
     def test_both_artifact_types_are_verified_against_the_owner_certificate(self):
         self.assertIn('"$APKSIGNER" verify --verbose', WORKFLOW)
