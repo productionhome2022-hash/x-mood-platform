@@ -50,6 +50,17 @@ function validate(opts = productionOptions, nonprod = nonproductionOptions, alia
 test("accepts exact owner-reported Production and Non-production registrations", () => {
   assert.deepEqual(validate(), { valid: true, errors: [] });
 });
+test("requires an explicit non-production Firebase CLI default", () => {
+  const result = validate(productionOptions, nonproductionOptions, { default: undefined });
+  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION"));
+});
+test("rejects non-production app registrations reusing any Production App ID", () => {
+  const result = validate(productionOptions, nonproductionOptions.replace(
+    "1:12102454568:android:5f8907b71af845cfa2141d",
+    "1:697303475139:android:0aad1a52d2276f273ed376",
+  ));
+  assert.ok(result.errors.includes("NONPRODUCTION_ANDROID_REUSES_PRODUCTION_APP_ID"));
+});
 test("rejects a production default Firebase CLI target", () => {
   const result = validate(productionOptions, nonproductionOptions, { default: projectId });
   assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION"));
