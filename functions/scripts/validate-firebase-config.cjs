@@ -47,7 +47,7 @@ function validateFirebaseConfiguration({
     if (productionWeb.projectId !== expectedProjectId) errors.push("FIREBASE_WEB_PROJECT_MISMATCH");
     if (expectedWebAppId && productionWeb.appId !== expectedWebAppId) errors.push("FIREBASE_WEB_APP_ID_MISMATCH");
     for (const key of ["apiKey", "appId", "messagingSenderId"]) {
-      if (hasPlaceholder(productionWeb[key]) {
+      if (hasPlaceholder(productionWeb[key])) {
         errors.push("FIREBASE_WEB_" + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
       }
     }
@@ -67,7 +67,7 @@ function validateFirebaseConfiguration({
       }
       if (actual.projectId !== expectedProjectId) errors.push(prefix + "PROJECT_MISMATCH");
       for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
-        if (hasPlaceholder(actual[key]) errors.push(prefix + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
+        if (hasPlaceholder(actual[key])) errors.push(prefix + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
       }
       if (actual.appId !== expected.appId) errors.push(prefix + "APP_ID_MISMATCH");
       if (actual.messagingSenderId !== expected.messagingSenderId) errors.push(prefix + "SENDER_ID_MISMATCH");
@@ -97,7 +97,7 @@ function validateFirebaseConfiguration({
       }
       if (actual.projectId !== expectedNonprodProjectId) errors.push(prefix + "PROJECT_MISMATCH");
       for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
-        if (hasPlaceholder(actual[key]) errors.push(prefix + key.toUpperCase() + "_INVALID");
+        if (hasPlaceholder(actual[key])) errors.push(prefix + key.toUpperCase() + "_INVALID");
       }
       if (actual.appId !== expected.appId) errors.push(prefix + "APP_ID_MISMATCH");
       if (actual.messagingSenderId !== expected.messagingSenderId) errors.push(prefix + "SENDER_ID_MISMATCH");
