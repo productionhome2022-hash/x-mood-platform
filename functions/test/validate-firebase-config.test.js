@@ -108,3 +108,20 @@ test("rejects superseded iOS and Web Production App IDs", () => {
   assert.ok(validate(oldIos).errors.includes("FIREBASE_IOS_APP_ID_MISMATCH"));
   assert.ok(validate(oldWeb).errors.includes("FIREBASE_WEB_APP_ID_MISMATCH"));
 });
+
+
+test("rejects the immediately preceding mis-transcribed Android App ID", () => {
+  const incorrect = productionOptions.replace(
+    "1:697303475139:android:0aad1a52d2276f273ed376",
+    "1:697303475139:android:0aao1a5202276f273e0376",
+  );
+  assert.ok(validate(incorrect).errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
+});
+
+test("rejects the immediately preceding mis-transcribed iOS App ID", () => {
+  const incorrect = productionOptions.replace(
+    "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
+    "1:697303475139:ios:7be58cfelac9c4c23e0376",
+  );
+  assert.ok(validate(incorrect).errors.includes("FIREBASE_IOS_APP_ID_MISMATCH"));
+});
