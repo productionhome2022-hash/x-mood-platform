@@ -147,14 +147,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-output release-evidence
-          flutter build apk --release --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production
           install -m 644 build/app/outputs/flutter-apk/app-release.apk \
             release-output/mawdda-universal-release.apk
 
       - name: Build ABI-specific release APKs
         run: |
           set -euo pipefail
-          flutter build apk --release --split-per-abi --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build apk --release --split-per-abi --dart-define=x_mood_FIREBASE_ENV=production
           shopt -s nullglob
           apks=(build/app/outputs/flutter-apk/app-*-release.apk)
           test "${#apks[@]}" -gt 0
@@ -165,7 +165,7 @@ jobs:
       - name: Build Google Play Android App Bundle
         run: |
           set -euo pipefail
-          flutter build appbundle --release --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build appbundle --release --dart-define=x_mood_FIREBASE_ENV=production
           install -m 644 build/app/outputs/bundle/release/app-release.aab \
             release-output/mawdda-google-play-release.aab
 
