@@ -37,7 +37,7 @@ function validateFirebaseConfiguration({
   const lockedProductionProject = alias?.projects?.LOCKED_SUPER_OWNER_APPROVAL_REQUIRED;
   const configuredDefaultProject = alias?.projects?.default;
   if (lockedProductionProject !== expectedProjectId) errors.push("FIREBASE_PRODUCTION_PROJECT_LOCK_MISMATCH");
-  if (configuredDefaultProject && configuredDefaultProject !== expectedNonprodProjectId) errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
+  if (configuredDefaultProject !== expectedNonprodProjectId) errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
   if (configuredDefaultProject === expectedProjectId) errors.push("FIREBASE_CLI_DEFAULT_POINTS_TO_PRODUCTION");
 
   const productionWeb = readFirebaseOptions(optionsSource, "web");
@@ -55,7 +55,7 @@ function validateFirebaseConfiguration({
   }
 
   if (!expectedNativeApps || typeof expectedNativeApps !== "object" ||
-      Object.keys(expectedNativeApps).length !== 2) {
+      Object.keys(expectedNativeApps).sort().join(",") !== "android,ios") {
     errors.push("EXPECTED_PRODUCTION_NATIVE_APP_IDENTITIES_MISSING");
   } else {
     for (const platform of ["android", "ios"]) {
@@ -87,7 +87,7 @@ function validateFirebaseConfiguration({
   if (typeof nonprodOptionsSource !== "string") {
     errors.push("NONPRODUCTION_FIREBASE_OPTIONS_MISSING");
   } else if (!expectedNonprodApps || typeof expectedNonprodApps !== "object" ||
-      Object.keys(expectedNonprodApps).length !== 3) {
+      Object.keys(expectedNonprodApps).sort().join(",") !== "android,ios,web") {
     errors.push("EXPECTED_NONPRODUCTION_APP_IDENTITIES_MISSING");
   } else {
     for (const [platform, expected] of Object.entries(expectedNonprodApps)) {
@@ -106,7 +106,7 @@ function validateFirebaseConfiguration({
       if (actual.messagingSenderId !== expected.messagingSenderId) errors.push(prefix + "SENDER_ID_MISMATCH");
       if (expected.storageBucket !== undefined && actual.storageBucket !== expected.storageBucket) errors.push(prefix + "STORAGE_BUCKET_MISMATCH");
       if (platform === "ios" && actual.iosBundleId !== expected.iosBundleId) errors.push(prefix + "BUNDLE_ID_MISMATCH");
-      if (actual.appId === expectedWebAppId) errors.push(prefix + "REUSES_PRODUCTION_APP_ID");
+      if (actual.appId === expectedWebAppId || Object.values(expectedNativeApps).some((app) => actual.appId === app.appId)) errors.push(prefix + "REUSES_PRODUCTION_APP_ID");
     }
   }
   return { valid: errors.length === 0, errors };
