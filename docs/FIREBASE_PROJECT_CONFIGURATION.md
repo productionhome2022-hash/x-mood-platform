@@ -1,6 +1,6 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**Reconciled:** 13 December 2026 13:30:08 Asia/Damascus (+03:00).  
+**Reconciled:** 13 December 2026 13:34:04 Asia/Damascus (+03:00).  
 **Evidence:** Super Owner-approved verbatim terminal output supplied in this conversation on 13 December 2026. Approved final Production Project Number, Firebase App IDs and Firebase Admin service-account Unique ID supersede all earlier values. This register does not authorize live access or mutation.
 
 ## Production Firebase / Google Cloud
@@ -100,3 +100,8 @@ Older sealed reports, dated constitutions, audit logs, patches and repository ar
 The supplied Termux inspection did not establish a verified Cloudflare account or Zone identifier. Termux `wrangler whoami` failed because Wrangler's `workerd` dependency does not support Android ARM64. The Ubuntu proot environment has a Wrangler binary, but no Wrangler authentication/configuration directory was found there. A `.cloudflared` directory and `cloudflared` binary exist in Termux, but their presence alone does not establish a Cloudflare account, tunnel, zone, or active session. Do not inspect or print the contents of `.cloudflare.env`, `secrets/cloudflare.env`, or any credential file; use variable names only. Cloudflare account/zone IDs remain NOT VERIFIED until supplied by a safe, authenticated read-only output that excludes tokens.
 
 The supplied account inventory also lists unrelated Firebase projects `al-ghaith-487f3` and `syriacash-app`; they are excluded from X-MOOD configuration.
+
+
+## Current constitutional authority and exact report
+
+The complete, verbatim owner-approved identifier report and its constitutional implementation rules are incorporated in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` and reproduced byte-for-byte in the root `README.md`. This register is subordinate to that constitution. Production App IDs and IAM Unique IDs are exactly those recorded above. The report contains no signing-key fingerprints, signing-key material, API-key values or tokens; those remain protected and NOT PROVIDED. Do not infer them.
