@@ -1,5 +1,5 @@
 # X-MOOD PLATFORM
-**Constitution Git Blob SHA:** `3387d374551cef70d61a84874b777b997a4e0351`.
+**Constitution Git Blob SHA:** `e5339df3535f8e60ee1127c383f446b935e2f694`.
 
 **المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
 
