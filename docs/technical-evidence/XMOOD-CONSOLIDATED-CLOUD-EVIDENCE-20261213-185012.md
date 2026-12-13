@@ -43,11 +43,21 @@ This is an evidence compilation, not a governance decision.
 | iOS Firebase App ID | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 | Web Firebase App ID | `1:12102454568:web:e5b292ae20b9a55ca2141d` |
 
+### Direct Cloudflare account identity — configuration unchanged
+
+| Field | Exact value | Direct evidence |
+|---|---|---|
+| Cloudflare Account ID | `69cb2c74e4f02e4b3addb134a5ad3a63` | Evidence item 99 — Cloudflare API `/accounts`, HTTP 200 |
+| Cloudflare Account Name | `Productionhome2022@gmail.com's Account` | Evidence item 99 — Cloudflare API `/accounts`, HTTP 200 |
+| Cloudflare Account Type | `standard` | Evidence item 99 — Cloudflare API `/accounts`, HTTP 200 |
+
+Evidence item 100 records a successful zones request (HTTP 200) but contains no returned zone identifiers. No Zone ID or Tunnel ID is established by that output. These observations do not authorize any Cloudflare configuration change.
+
 ### Discrepancies and evidence limitations — must not be hidden
 
 1. The string `697303675139` appears in a repository/local environment-variable scan (Evidence item 22 and related scan output). It is not the Project Number returned by the direct Firebase project list, project description and IAM results for `mawda-app-2026`. The current canonical Project Number is `697303475139`. Preserve the differing scan string as historical evidence only; do not use it as an active project or App ID prefix.
 2. Storage bucket names are **NOT VERIFIED / NOT PROVIDED**. The report does not establish a Production or Non-production bucket identifier. Empty listing output or failed/incorrectly invoked commands do not prove that no bucket exists.
-3. Cloudflare is intentionally outside this reconciliation's change scope at Super Owner direction. Earlier evidence items include a successful account/token metadata response, but later consolidated shell checks skipped live API verification or failed. No Cloudflare setting or identifier is changed or newly authorized by this report.
+3. Cloudflare configuration remains outside the change scope: no DNS, zone, tunnel, Worker, R2, Pages, WAF, routing, or credential setting is modified or reconfigured. However, the report does contain a direct, successful Cloudflare API account response: Evidence item 99 returns Account ID `69cb2c74e4f02e4b3addb134a5ad3a63`, account name `Productionhome2022@gmail.com's Account`, and type `standard` (HTTP 200). Evidence item 100 records HTTP 200 for the zones query but supplies no zone identifier in the captured output. The account ID is source-confirmed metadata and may be recorded in Article 82; it does not authorize changing Cloudflare settings. No Zone ID or Tunnel ID is inferred.
 4. Cloud Functions listing failed; this does not prove that no Functions exist.
 5. The attempt to enable Cloud Run/Artifact Registry/Cloud Build related APIs failed because the report returned a missing Billing Account precondition. This is not authorization to enable billing or services.
 6. Storj returned `No accesses configured` in the inspected Termux session. This is not proof that no Storj account or access exists elsewhere.
