@@ -47,7 +47,7 @@ The account inventory also listed `al-ghaith-487f3` / `425276776029` and `syriac
 | Service account | Unique ID |
 |---|---|
 | `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` | `114820384974768871442` |
-| `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | `109189557266140644928` |
+| `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` | `109189557268140644928` |
 
 The terminal output reports both service accounts as `Disabled: False`. This does not establish their effective permissions or authorize credential use.
 
@@ -56,7 +56,7 @@ The terminal output reports both service accounts as `Disabled: False`. This doe
 - Cloud Storage listing returned zero items in the supplied check; no bucket name, region, IAM policy or default bucket was confirmed.
 - Cloud Run Admin API `run.googleapis.com` was reported as `SERVICE_DISABLED`.
 - Firebase Functions listing failed; no Functions inventory or deployment state is confirmed.
-- Cloudflare live API inspection was skipped because its API token was not exported; its account/configuration was not verified.
+- Cloudflare account identity was verified read-only in Termux report Evidence item 99 (HTTP 200): Account ID `69cb2c74e4f02e4b3addb134a5ad3a63`, Account Name `Productionhome2022@gmail.com's Account`, Account Type `standard`. No settings were changed.
 - Storj CLI was installed but no access was configured.
 - These are observed check outcomes, not proof that resources do not exist.
 
@@ -92,12 +92,12 @@ No Firebase Live query, Production Google Cloud query, deployment, billing chang
 
 ## Historical record supersession
 
-Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `NOT VERIFIED — no authorized Storage bucket identifier` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
+Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `NOT VERIFIED — no authorized Storage bucket identifier` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory returned no bucket names in the supplied listing. The later Firebase Storage API request returned HTTP 403 SERVICE_DISABLED and Firebase Admin SDK Config returned HTTP 403 PERMISSION_DENIED; these outcomes do not prove that no bucket exists. No bucket name is authorized by inference.
 
 
 ## Cloudflare and local CLI observations — 13 December 2026
 
-The supplied Termux inspection did not establish a verified Cloudflare account or Zone identifier. Termux `wrangler whoami` failed because Wrangler's `workerd` dependency does not support Android ARM64. The Ubuntu proot environment has a Wrangler binary, but no Wrangler authentication/configuration directory was found there. A `.cloudflared` directory and `cloudflared` binary exist in Termux, but their presence alone does not establish a Cloudflare account, tunnel, zone, or active session. Do not inspect or print the contents of `.cloudflare.env`, `secrets/cloudflare.env`, or any credential file; use variable names only. Cloudflare account/zone IDs remain NOT VERIFIED until supplied by a safe, authenticated read-only output that excludes tokens.
+Cloudflare Account ID, Account Name and Account Type are confirmed by the authenticated read-only API response in Evidence item 99 (HTTP 200). The Zones request in Evidence item 100 returned HTTP 200 but no Zone IDs or Zone names in the saved output; no Tunnel ID is established. Earlier local `wrangler whoami` failure on Android ARM64 and the absence of local Wrangler authentication files do not override the direct API account evidence. Do not inspect or print `.cloudflare.env`, `secrets/cloudflare.env`, or any credential file. Preserve all existing Cloudflare settings without modification.
 
 The supplied account inventory also lists unrelated Firebase projects `al-ghaith-487f3` and `syriacash-app`; they are excluded from X-MOOD configuration.
 
