@@ -1,7 +1,7 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**Reconciled:** 13 December 2026 11:53:03 Asia/Damascus (+03:00).  
-**Evidence:** Owner-supplied non-secret identifier report; GitHub independently verified `main` HEAD `b8ce65ba99e25d24632d1f4bfd1939147380da5e`. This register does not authorize live access or mutation.
+**Reconciled:** 13 December 2026 12:20:41 Asia/Damascus (+03:00).  
+**Evidence:** Owner-supplied non-secret identifier report; GitHub baseline `main` HEAD inspected immediately before this reconciliation commit: `31cc0fd52d5479d693cf914e3a746130621bb7e0`. This register does not authorize live access or mutation.
 
 ## Production Firebase / Google Cloud
 
@@ -17,6 +17,7 @@
 | Hosting Site ID | `mawda-app-2026` |
 | Hosting default URL | `https://mawda-app-2026.web.app` |
 | Auth domain in existing Production client config | `mawda-app-2026.firebaseapp.com` |
+| Storage bucket | NOT VERIFIED — no bucket identifier confirmed |
 
 ## Non-production Firebase
 

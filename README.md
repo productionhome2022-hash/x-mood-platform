@@ -81,15 +81,17 @@
 |---|---|---|---|
 | Production | Android | `mawda-app-2026` | `1:697303675139:android:0aa01a52d2276f273ed376` |
 | Production | iOS | `mawda-app-2026` | `1:697303675139:ios:7be58cfe1ac9c4c23ed376` |
-| Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
-| Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Production | Web | `mawda-app-2026` | `1:697303675139:web:8869603bda6f1a3c3e0376` |
+| Non-production | Web | `mawda-platform-nonprod-2026` | `1:12102454568:web:e5b292ae20b9a55ca2141d` |
 
 - أصل الشعار الكامل: `assets/Xmodule platform logo web.webp` — Git Blob SHA: `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`.
 - ملف الرمز المرفق `assets/Xmodule platform symbol web.webp` محفوظ ضمن الأصول، ولا ينشئ هوية أو أيقونة بديلة؛ أيقونة المنصة والتطبيقات تستخدم الشعار الكامل نفسه `assets/Xmodule platform logo web.webp` وفق المادة 81.
 - أصل Light: `assets/landing_cinematic_hero.webp` — Git Blob SHA: `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`.
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
-- يحظر ظهور المعرف الخاطئ `com.mawdda.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
+- يجب أن يتطابق `com.mawdda.platform.app` مع معرف الحزمة المعتمد في إعدادات Android وiOS؛ وهو ليس Firebase App ID. يُحظر أي Firebase App ID أو Project ID قديم أو خلط بين Production وNon-production في الإعدادات الفعالة وسكربتات التهيئة والاختبارات ووثائق الإطلاق. تحفظ الأدلة التاريخية المختومة دون تعديل.
 - المرجع الحاكم التفصيلي: **المادة 21** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 
 ## المرجعية والحوكمة
@@ -357,6 +359,8 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 - [Identity and legacy-document reconciliation register](docs/governance/IDENTITY_AND_LEGACY_DOCUMENT_RECONCILIATION_REGISTER_2026-12-12.md) — binding identity rules, protected technical identifiers, first verified findings, and remaining per-file audit scope.
 
 <!-- XMOOD_SEALED_SYNC_REPORT_START -->
+### Historical audit evidence — retained as recorded; not current executable configuration
+
 # X-Mood Platform — Sealed Sync, Test/Emulator & Parity Report (mawda-app-2026)
 
 - **Target Repo & Branch Context:** `x-mood-platform` (`main` + test/emulator paths in primary repo)
@@ -387,7 +391,7 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:37:39 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 12:20:41 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -801,7 +805,7 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 
 **Production:** Firebase Display Name `Mawda Platform`; Google Cloud Project Name `X-MOOD PLATFORM`; Project ID `mawda-app-2026`, Number `697303675139`. Android `1:697303675139:android:0aa01a52d2276f273ed376`, iOS `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303675139:web:8869603bda6f1a3c3e0376`; Hosting Site `mawda-app-2026`, URL `https://mawda-app-2026.web.app`.
 
-**Non-production:** Project `mawda-platform-nonprod-2026`, Number `12102454568`, Display Name `Mawda Non-Production`; Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket identifier was supplied; do not infer one or reuse Production Storage. No desktop Firebase App IDs were supplied; desktop Firebase initialization is fail-closed until verified desktop registrations are supplied. The report contains secret-reference names only, not API-key values or signing-key material. Existing redacted client-key placeholders are not verified credentials; any runtime/release path requiring actual key values remains BLOCKED until the owner supplies them through the approved secure configuration channel.
+**Non-production:** Project `mawda-platform-nonprod-2026`, Number `12102454568`, Display Name `Mawda Non-Production`; Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket identifier was supplied; do not infer one or reuse Production Storage. The owner evidence did not confirm a Production Storage bucket either; no Storage bucket identifier is authorized for either environment, and any previous bucket literal is superseded and must not remain in executable FirebaseOptions or runtime configuration. No desktop Firebase App IDs were supplied; desktop Firebase initialization is fail-closed until verified desktop registrations are supplied. The report contains secret-reference names only, not API-key values or signing-key material. Existing redacted client-key placeholders are not verified credentials; any runtime/release path requiring actual key values remains BLOCKED until the owner supplies them through the approved secure configuration channel.
 
 **Production IAM service-account identifiers:** `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `114820384974768871442`); `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `109189557266140644928`).
 

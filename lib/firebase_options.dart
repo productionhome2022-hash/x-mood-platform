@@ -36,7 +36,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
     authDomain: 'mawda-app-2026.firebaseapp.com',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
     measurementId: 'G-G9PJ9DFEBJ',
   );
   // Production Android/iOS identities are pinned and validated by the repository
@@ -48,14 +47,12 @@ class DefaultFirebaseOptions {
     appId: '1:697303675139:android:0aa01a52d2276f273ed376',
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
     appId: '1:697303675139:ios:7be58cfe1ac9c4c23ed376',
     messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
     iosBundleId: 'com.mawdda.platform.app',
   );
 }

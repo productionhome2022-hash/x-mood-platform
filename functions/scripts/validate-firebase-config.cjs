@@ -45,6 +45,7 @@ function validateFirebaseConfiguration({
     errors.push(typeof optionsSource === "string" ? "FIREBASE_WEB_OPTIONS_MISSING" : "FIREBASE_OPTIONS_MISSING");
   } else {
     if (productionWeb.projectId !== expectedProjectId) errors.push("FIREBASE_WEB_PROJECT_MISMATCH");
+    if (productionWeb.storageBucket) errors.push("FIREBASE_WEB_STORAGE_BUCKET_UNVERIFIED");
     if (expectedWebAppId && productionWeb.appId !== expectedWebAppId) errors.push("FIREBASE_WEB_APP_ID_MISMATCH");
     for (const key of ["apiKey", "appId", "messagingSenderId"]) {
       if (hasPlaceholder(productionWeb[key])) {
@@ -66,6 +67,7 @@ function validateFirebaseConfiguration({
         continue;
       }
       if (actual.projectId !== expectedProjectId) errors.push(prefix + "PROJECT_MISMATCH");
+      if (actual.storageBucket) errors.push(prefix + "STORAGE_BUCKET_UNVERIFIED");
       for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
         if (hasPlaceholder(actual[key])) errors.push(prefix + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
       }
@@ -96,6 +98,7 @@ function validateFirebaseConfiguration({
         continue;
       }
       if (actual.projectId !== expectedNonprodProjectId) errors.push(prefix + "PROJECT_MISMATCH");
+      if (actual.storageBucket) errors.push(prefix + "STORAGE_BUCKET_UNVERIFIED");
       for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
         if (hasPlaceholder(actual[key])) errors.push(prefix + key.toUpperCase() + "_INVALID");
       }
