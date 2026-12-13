@@ -1,3 +1,5 @@
+> **Authoritative Firebase identifier notice — 13 December 2026:** The current identifiers and environment split are defined only by `docs/FIREBASE_PROJECT_CONFIGURATION.md` and the matching current constitution section below. Older sealed reports, dated constitutions, audit logs, patches, and repository archives preserve the identifiers recorded when those historical artifacts were created; they are not current configuration and must not be copied into executable settings. In particular, any older Android/iOS/Web App ID variants and the previously reported Storage Bucket name are superseded. The Non-production Storage bucket is not provided and must not be inferred. See the current register before changing any client, server, emulator, or CI configuration.
+
 # X-MOOD Platform
 
 **الرؤية:** عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية.

@@ -83,3 +83,7 @@ The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` contains inv
 ## Restrictions
 
 No Firebase Live query, Production Google Cloud query, deployment, billing change, service enablement, IAM mutation, resource creation, key rotation or physical-device test is authorized by this register. Development tests must use local emulators or the verified isolated Non-production project.
+
+## Historical record supersession
+
+Older sealed reports, dated constitutions, audit logs, patches and repository archives may retain earlier Firebase App IDs or the previously reported `mawda-app-2026.firebasestorage.app` Storage Bucket name. Those values are historical evidence only and are not current executable configuration. Do not rewrite sealed evidence or copy its old values into code. Current Production and Non-production IDs are exclusively the tables above. The latest owner report did not provide a Non-production Storage Bucket; it remains NOT PROVIDED. Production Storage inventory was not confirmed by the supplied check, which listed zero buckets. No bucket name is authorized by inference.
