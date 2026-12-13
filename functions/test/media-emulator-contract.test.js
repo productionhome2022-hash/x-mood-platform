@@ -21,10 +21,10 @@ const mediaPlaneTest = fs.readFileSync(
 test("media integration uses the same valid demo project as the locked local Firebase CLI", () => {
   const command = packageJson.scripts["test:media-integration"];
   const project = command.match(/--project\s+(\S+)/)?.[1];
-  assert.equal(project, "mawda-app-2026-platform-media");
+  assert.equal(project, "demo-x-mood-platform-media");
   assert.match(command, /npx --no-install firebase emulators:exec/);
   assert.match(command, /--only firestore,storage/);
-  assert.match(integration, /const MEDIA_TEST_PROJECT_ID = "mawda-app-2026-platform-media"/);
+  assert.match(integration, /const MEDIA_TEST_PROJECT_ID = "demo-x-mood-platform-media"/);
   assert.match(integration, /project_id:\s*MEDIA_TEST_PROJECT_ID/);
   assert.match(integration, /initializeApp\(\{ projectId: MEDIA_TEST_PROJECT_ID/);
   assert.doesNotMatch(integration, /demo-[A-Za-z0-9_-]*[ \t]+[A-Za-z0-9_-]+/);
@@ -131,7 +131,7 @@ test("emulator backup/restore smoke script uses a valid isolated demo project", 
   );
   const projectId = source.match(/const projectId = ["']([^"']+)["'];/)?.[1];
   assert.ok(projectId, "backup/restore script must declare its emulator project ID");
-  assert.match(projectId, /^mawda-app-2026-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.match(projectId, /^demo-x-mood-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/);
   assert.match(source, /"emulators:start"/);
   assert.match(source, /"firestore,storage"/);
   assert.match(source, /"--config", "\.\.\/firebase\.json"/);

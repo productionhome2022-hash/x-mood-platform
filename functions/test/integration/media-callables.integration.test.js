@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
 const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
 const storageEmulatorHost = rawStorageEmulatorHost.replace("https://", "").replace("http://", "");
 process.env.STORAGE_EMULATOR_HOST = `http://${storageEmulatorHost}`;
-const MEDIA_TEST_PROJECT_ID = "mawda-app-2026-platform-media";
+const MEDIA_TEST_PROJECT_ID = "demo-x-mood-platform-media";
 const testScannerSecret = "scanner-callback-test-secret-".padEnd(48, "x");
 const testScannerProvider = "clamav-x-mood-platform-gateway";
 // defineString defaults are deployment configuration; explicitly seed the
