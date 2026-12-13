@@ -37,8 +37,7 @@ function validateFirebaseConfiguration({
   const lockedProductionProject = alias?.projects?.LOCKED_SUPER_OWNER_APPROVAL_REQUIRED;
   const configuredDefaultProject = alias?.projects?.default;
   if (lockedProductionProject !== expectedProjectId) errors.push("FIREBASE_PRODUCTION_PROJECT_LOCK_MISMATCH");
-  if (configuredDefaultProject !== expectedNonprodProjectId) errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
-  if (configuredDefaultProject === expectedProjectId) errors.push("FIREBASE_CLI_DEFAULT_POINTS_TO_PRODUCTION");
+  if (configuredDefaultProject !== undefined) errors.push("FIREBASE_CLI_DEFAULT_ALIAS_MUST_REMAIN_UNSET");
 
   const productionWeb = readFirebaseOptions(optionsSource, "web");
   if (!productionWeb) {

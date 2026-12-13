@@ -37,7 +37,7 @@ const productionOptions = [
 const nonproductionOptions = options(nonprodProjectId, nonprodApps);
 function validate(opts = productionOptions, nonprod = nonproductionOptions, alias = {}) {
   return validateFirebaseConfiguration({
-    alias: { projects: { LOCKED_SUPER_OWNER_APPROVAL_REQUIRED: projectId, default: nonprodProjectId, ...alias } },
+    alias: { projects: { LOCKED_SUPER_OWNER_APPROVAL_REQUIRED: projectId, ...alias } },
     optionsSource: opts,
     expectedProjectId: projectId,
     expectedWebAppId: webAppId,
@@ -50,9 +50,12 @@ function validate(opts = productionOptions, nonprod = nonproductionOptions, alia
 test("accepts exact owner-reported Production and Non-production registrations", () => {
   assert.deepEqual(validate(), { valid: true, errors: [] });
 });
-test("requires an explicit non-production Firebase CLI default", () => {
-  const result = validate(productionOptions, nonproductionOptions, { default: undefined });
-  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION"));
+test("accepts fail-closed Firebase CLI config with no default project", () => {
+  assert.deepEqual(validate(productionOptions, nonproductionOptions), { valid: true, errors: [] });
+});
+test("rejects any implicit Firebase CLI default project", () => {
+  const result = validate(productionOptions, nonproductionOptions, { default: nonprodProjectId });
+  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_ALIAS_MUST_REMAIN_UNSET"));
 });
 test("rejects non-production app registrations reusing any Production App ID", () => {
   const result = validate(productionOptions, nonproductionOptions.replace(
@@ -61,10 +64,9 @@ test("rejects non-production app registrations reusing any Production App ID", (
   ));
   assert.ok(result.errors.includes("NONPRODUCTION_ANDROID_REUSES_PRODUCTION_APP_ID"));
 });
-test("rejects a production default Firebase CLI target", () => {
+test("rejects a Production default Firebase CLI target", () => {
   const result = validate(productionOptions, nonproductionOptions, { default: projectId });
-  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION"));
-  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_POINTS_TO_PRODUCTION"));
+  assert.ok(result.errors.includes("FIREBASE_CLI_DEFAULT_ALIAS_MUST_REMAIN_UNSET"));
 });
 test("rejects an incorrect locked Production project", () => {
   const result = validate(productionOptions, nonproductionOptions, { LOCKED_SUPER_OWNER_APPROVAL_REQUIRED: "wrong-project" });

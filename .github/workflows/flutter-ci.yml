@@ -50,5 +50,8 @@ jobs:
       - name: Run tests
         run: flutter test --no-pub
 
+      - name: Verify protected Android release Firebase environment contract
+        run: python3 tool/test_android_release_contract.py
+
       - name: Build web release
         run: flutter build web --release --no-wasm-dry-run 2>/dev/null || flutter build web --release --no-wasm-dry-run
