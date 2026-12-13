@@ -392,6 +392,8 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 # X-MOOD PLATFORM
 
+# X-MOOD PLATFORM
+
 # دستور X-MOOD PLATFORM — الرؤية والقرارات والمرجعية العليا الحاكمة
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
