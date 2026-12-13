@@ -2,12 +2,13 @@
 
 **المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
 
-**مصدر المعرفات السحابية:** تقرير Termux الشامل `docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md`، المستخرج بتاريخ `2026-12-13T18:50:12.599572+03:00` بتوقيت دمشق. المعرفات الواردة في المادة 82 منقولة من مخرجات Google Cloud وFirebase وGoogle IAM المباشرة، مع الإشارة إلى Evidence item لكل قيمة.
+**مصدر المعرفات السحابية:** تقرير Termux الشامل `docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md`، المستخرج بتاريخ `2026-12-13T18:50:12.599572+03:00` بتوقيت دمشق. المعرفات السحابية مدعومة بمخرجات مباشرة من منصاتها الأصلية مع Evidence item لكل قيمة. يتضمن ذلك Cloudflare Account ID المستخرج مباشرة في Evidence item 99؛ ولم يُجر أي تعديل على إعدادات Cloudflare.
+
+**Storage:** لم يقدم تقرير Termux اسم Bucket موثقاً؛ لذلك تبقى إعدادات وقيم Cloud Storage/Firebase Storage السابقة كما هي دون حذف أو استبدال أو إعادة تهيئة أو اختراع قيمة جديدة.
 
 **المستودع والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 **نطاق التطوير:** المستودع الأساسي فقط. مستودع المختبر مجمّد وفق المادة 76.
 **مزود الإعلانات والمكالمات:** X-MOOD PLATFORM هي المزود والمالك؛ معرفات Featured Ads وCall Media المذكورة في المواد 39 و55–58 و82 هي معرفات TEST/Emulator داخلية محفوظة كما اعتمدها Super Owner.
-**Cloudflare وCloud Storage/Firebase Storage:** الإعدادات والمعرفات الموجودة مسبقاً محفوظة كما هي دون تعديل أو إعادة تهيئة أو استبدال.
 
 ---
 
@@ -1983,7 +1984,7 @@ The constitution controls over this guide and all templates. This guide does not
 4. لا يُدرج في هذا السجل أي رقم مشروع أو Firebase App ID أو Service Account ID لا يثبته مخرج مباشر من المنصة المالكة. ولا تُستخدم نتائج مسح النصوص المحلية بديلاً عن مخرجات Google Cloud أو Firebase أو IAM.
 5. README الجذري يعرض نص الدستور الكامل نفسه، ويشير إلى تقرير Termux نفسه ووقت استخراجه. يجب أن تتطابق نسخة الدستور المضمنة فيه مع هذا الملف بايتياً.
 6. لا تُدرج كلمات مرور أو مفاتيح API أو Tokens أو أسرار أو مفاتيح توقيع أو قيم اعتماد حساسة في الدستور أو README.
-7. إعدادات Cloudflare وCloud Storage/Firebase Storage القائمة في المستودع تبقى كما هي تماماً وفق توجيه Super Owner؛ لا تعديل ولا إعادة تهيئة ولا استبدال ولا إعادة فحص تشغيلي لهذه الإعدادات.
+7. إعدادات Cloudflare وCloud Storage/Firebase Storage القائمة تبقى كما هي تماماً وفق توجيه Super Owner؛ لا تعديل ولا إعادة تهيئة ولا استبدال ولا إعادة فحص تشغيلي للإعدادات. هذا الحظر لا يمنع تسجيل معرّف حساب Cloudflare الذي أعاده مصدره مباشرة في Evidence item 99، دون إجراء أي تغيير على الحساب أو إعداداته.
 
 ### ثانياً — معرفات Google Cloud وFirebase لبيئة Production
 
@@ -2015,7 +2016,21 @@ The constitution controls over this guide and all templates. This guide does not
 | iOS Firebase App ID | `1:12102454568:ios:c03ae42bbcfca114a2141d` | تقرير Termux — Firebase app registrations |
 | Web Firebase App ID | `1:12102454568:web:e5b292ae20b9a55ca2141d` | تقرير Termux — Firebase app registrations |
 
-### رابعاً — معرفات مزودي المنصة للاختبار
+### رابعاً — هوية حساب Cloudflare المثبتة مباشرة مع حفظ الإعدادات
+
+| الحقل | القيمة المصدرية | دليل Termux |
+|---|---|---|
+| Cloudflare Account ID | `69cb2c74e4f02e4b3addb134a5ad3a63` | Evidence item 99 — Cloudflare API accounts، HTTP 200 |
+| Cloudflare Account Name | `Productionhome2022@gmail.com's Account` | Evidence item 99 — Cloudflare API accounts، HTTP 200 |
+| Cloudflare Account Type | `standard` | Evidence item 99 — Cloudflare API accounts، HTTP 200 |
+
+أعاد طلب Cloudflare zones في Evidence item 100 الحالة HTTP 200، لكن المخرجات المحفوظة لا تتضمن Zone ID أو أسماء Zones؛ لذلك لا يُختلق Zone ID أو Tunnel ID. تبقى إعدادات Cloudflare التي أعدها Super Owner كما هي دون أي تعديل أو إعادة تهيئة أو استبدال أو فحص تشغيلي. إدراج Account ID أعلاه تسجيل توثيقي للقيمة التي استخرجها Termux من مصدر Cloudflare مباشرة، وليس إذناً للمساس بالإعدادات.
+
+### خامساً — حالة Google Cloud Storage وFirebase Storage القائمة
+
+لم يستخرج تقرير Termux الشامل اسماً أو معرفاً موثقاً لأي Storage Bucket في Production أو Non-production. سجل Evidence item 106 نتيجة `gsutil ls` دون أسماء Buckets، وسجل Evidence items 78 و1515 و3603 و4655 و4931 و5599 و5753 نتائج استعلامات لا تثبت أسماء Bucket؛ كما أن بعض أوامر `gcloud storage buckets list` انتهت بـHTTP 403 بسبب تقييد الموقع. لذلك لا تُستبدل أي قيمة Storage قديمة موجودة في إعدادات المشروع، ولا يُحذف أو يُعاد تسمية أو يُنشأ Bucket، ولا تُعامل أي قيمة اختبارية أو Placeholder كمعرف فعلي. تبقى إعدادات Cloud Storage/Firebase Storage السابقة كما هي تماماً دون تعديل. ولا يثبت هذا التقرير اسم Bucket جديداً أو ينفي وجود Bucket قائم خارج نطاق المخرجات المتاحة.
+
+### سادساً — معرفات مزودي المنصة للاختبار
 
 تظل X-MOOD PLATFORM هي مالك ومزود الإعلانات والمكالمات وفق المادتين 39 و55–58. المعرفات التالية معرفات داخلية للاختبار وEmulator، محفوظة كما اعتمدها Super Owner، وليست معرفات مزود خارجي ولا تثبت نشر خدمة إنتاجية.
 
@@ -2037,7 +2052,7 @@ The constitution controls over this guide and all templates. This guide does not
 - `CALL_SIGNAL_MAX_AGE_MS = 2 * 60_000`.
 - `CALL_SIGNAL_MAX_PER_CALLER = 256`.
 
-### خامساً — التطبيق على المواد ذات الصلة
+### سابعاً — التطبيق على المواد ذات الصلة
 
 1. المواد 32–36: تستخدم إعدادات التطبيقات وHosting قيم Production وNon-production المحددة أعلاه، مع الفصل الصارم بين البيئتين وعدم تبديل ملفات إعداد Non-production بمعرفات Production.
 2. المادة 39: تُستخدم معرفات اختبار المكالمات والوسائط المحددة في القسم الرابع أعلاه حصراً ضمن الاختبار والمحاكيات، ولا تُعامل كدليل على نشر SFU أو TURN حي.
@@ -2048,7 +2063,7 @@ The constitution controls over this guide and all templates. This guide does not
 7. لا يُستنتج من هذا السجل وجود Desktop Firebase App ID أو Auth domain أو Storage bucket أو موارد Cloud Run أو Functions غير مثبتة بمخرجات مصدر مباشرة؛ ولا تُنشأ قيم بديلة.
 8. المرجع المصدر وتاريخ ووقت الاستخراج لهذه المعرفات هو تقرير Termux الشامل المحدد في صدر هذه المادة، ولا تُضاف إحالات إلى نسخ سابقة أو أرقام قديمة ضمن سجل المعرفات الحالي.
 
-### سادساً — الإلزام بالمطابقة في جميع المواضع
+### ثامناً — الإلزام بالمطابقة في جميع المواضع
 
 تُراجع جميع المواد والترويسات والوثائق والإعدادات الفعالة التي تذكر معرفات Google Cloud أو Firebase أو IAM أو التطبيقات أو مزودي الإعلانات والمكالمات. يجب أن تستخدم كل مواضع Production وNon-production القيم الصحيحة المحددة في هذه المادة، وأن تستخدم المواد 39 و55–58 معرفات الاختبار نفسها حرفياً. تزال القيم القديمة أو الخاطئة من المواضع الحالية الفعالة، ولا تُنسخ إلى إعدادات حالية أو ترويسات أو README. لا يجوز تغيير أي معرف تقني آخر خارج هذا النطاق، ولا سيما إعدادات Cloudflare وCloud Storage/Firebase Storage المحفوظة، دون أمر مستقل من Super Owner.
 
