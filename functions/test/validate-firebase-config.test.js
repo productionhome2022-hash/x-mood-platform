@@ -6,8 +6,8 @@ const projectId = "mawda-app-2026";
 const nonprodProjectId = "mawda-platform-nonprod-2026";
 const webAppId = "1:697303475139:web:8869603bda6f1a3c3ed376";
 const productionApps = {
-  android: { appId: "1:697303475139:android:0aao1a5202276f273e0376", messagingSenderId: "697303475139" },
-  ios: { appId: "1:697303475139:ios:7be58cfelac9c4c23e0376", messagingSenderId: "697303475139", iosBundleId: "com.mawdda.platform.app" },
+  android: { appId: "1:697303475139:android:0aad1a52d2276f273ed376", messagingSenderId: "697303475139" },
+  ios: { appId: "1:697303475139:ios:7be58cfe1ac9c4c23ed376", messagingSenderId: "697303475139", iosBundleId: "com.mawdda.platform.app" },
 };
 const nonprodApps = {
   web: { appId: "1:12102454568:web:e5b292ae20b9a55ca2141d", messagingSenderId: "12102454568" },
@@ -64,7 +64,7 @@ test("rejects a Non-production project ID mismatch", () => {
   assert.ok(result.errors.includes("NONPRODUCTION_WEB_PROJECT_MISMATCH"));
 });
 test("rejects the superseded Android Production App ID", () => {
-  const result = validate(productionOptions.replace("1:697303475139:android:0aao1a5202276f273e0376", "1:697303675139:android:0aa01a52d2276f273ed376"));
+  const result = validate(productionOptions.replace("1:697303475139:android:0aad1a52d2276f273ed376", "1:697303675139:android:0aa01a52d2276f273ed376"));
   assert.ok(result.errors.includes("FIREBASE_ANDROID_APP_ID_MISMATCH"));
 });
 test("rejects an incorrect iOS bundle identifier", () => {
@@ -98,7 +98,7 @@ test("rejects any unverified Non-production Storage bucket value", () => {
 
 test("rejects superseded iOS and Web Production App IDs", () => {
   const oldIos = productionOptions.replace(
-    "1:697303475139:ios:7be58cfelac9c4c23e0376",
+    "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
     "1:697303675139:ios:7be58cfe1ac9c4c23ed376",
   );
   const oldWeb = oldIos.replace(
