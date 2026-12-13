@@ -2356,3 +2356,83 @@ The later owner-supplied Termux CLI output confirms the current Production ident
 - Web app display name is `Mawda Platform`.
 
 These values supersede the immediately preceding mis-transcribed values in the current register. Earlier sealed records remain historical. The evidence does not authorize Production access by assistants, credential use, IAM changes, Billing, service activation, resource creation, or deployment.
+
+## ملحق دستوري نافذ — اعتماد معرّفات Firebase وGoogle Cloud غير السرية
+
+**تاريخ الاعتماد والتحديث:** 13 ديسمبر 2026، 13:34:04 بتوقيت دمشق `Asia/Damascus`.
+**المرجع:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**صاحب الاعتماد:** Super Owner.
+**النطاق:** سجل المعرفات غير السرية الملزم للتهيئات والبرمجيات والتطبيقات والخدمات والاختبارات والوثائق في X-MOOD PLATFORM. هذا الملحق يفسر وينفذ المواد القائمة ولا يحذف أو يستبدل أي مادة من المواد 1–81 أو المادة 68 مكرر.
+
+### أولاً — التقرير المعتمد حرفياً
+
+```text
+VERBATIM NON-SECRET IDENTIFIERS — mawda-app-2026 (X-MOOD PLATFORM)
+
+[PROJECT]
+projectId: mawda-app-2026
+projectNumber: 697303475139
+name: X-MOOD PLATFORM
+lifecycleState: ACTIVE
+
+[SERVICE ACCOUNTS]
+firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com  False   114820384974768871442
+github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com  False   109189557268140644928
+
+[FIREBASE APPS]
+Mawdda Platform Android | 1:697303475139:android:0aad1a52d2276f273ed376 | ANDROID
+Mawdda Platform iOS     | 1:697303475139:ios:7be58cfe1ac9c4c23ed376     | IOS
+Mawda Platform         | 1:697303475139:web:8869603bda6f1a3c3ed376     | WEB
+
+[FIREBASE HOSTING]
+Site ID: mawda-app-2026
+Default URL: https://mawda-app-2026.web.app
+App ID: 1:697303475139:web:8869603bda6f1a3c3ed376
+
+Note: No secrets, keys, tokens, or access grants are included.
+```
+
+### ثانياً — المرجع الحالي الوحيد لمعرفات Production
+
+1. Google Cloud/Firebase Project: الاسم `X-MOOD PLATFORM`، وProject ID `mawda-app-2026`، وProject Number/Messaging Sender ID `697303475139`، والحالة المبلغ عنها `ACTIVE`.
+2. Android Firebase App: الاسم `Mawdda Platform Android`، والمعرف `1:697303475139:android:0aad1a52d2276f273ed376`.
+3. iOS Firebase App: الاسم `Mawdda Platform iOS`، والمعرف `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
+4. Web Firebase App: الاسم `Mawda Platform`، والمعرف `1:697303475139:web:8869603bda6f1a3c3ed376`.
+5. Firebase Hosting Site ID: `mawda-app-2026`؛ العنوان الافتراضي `https://mawda-app-2026.web.app`؛ وHosting App ID يساوي Web App ID أعلاه.
+6. حسابا الخدمة الظاهران في تقرير CLI، ومعرفاهما غير السريين فقط:
+   - `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` — `Disabled=False` — Unique ID `114820384974768871442`.
+   - `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` — `Disabled=False` — Unique ID `109189557268140644928`.
+   حالة Disabled لا تثبت الأذونات الفعلية ولا تمنح حق استخدام الحسابين.
+
+### ثالثاً — نطاق المطابقة الدستورية
+
+هذا السجل يُطبق مترابطاً مع المواد ذات الصلة، دون إنشاء صلاحيات أو تغيير حدودها:
+- المواد 16–22: هوية المنصة وأسماؤها وأصولها؛ لا يغيّر أي معرف تقني الاسم الرسمي أو الشعار أو الأيقونة.
+- المواد 23–31: تطبيقات الويب والواجهات واللغات والتنقل؛ يجب أن تستخدم كل تهيئة العميل معرف التطبيق الصحيح لبيئتها.
+- المواد 32–36: الموقع الرسمي والتوزيع وAndroid وiOS وPWA؛ Hosting Site وURL وWeb App ID أعلاه هي القيم المرجعية المبلغ عنها، ولا يُعلن رابط توزيع أو نشر ناجح دون تحقق مستقل.
+- المواد 37–40: الحسابات والخدمات والاتصالات؛ ترتبط خدمات العميل والخادم بالمشروع والبيئة الصحيحة، مع تطبيق صلاحيات الخادم.
+- المواد 41–60: الاقتصاد والخدمات والتكاملات؛ لا يجيز هذا السجل الاتصال ببيانات أو أرصدة إنتاجية أو إنشاء موارد أو تشغيل خدمات مدفوعة.
+- المواد 61–65: الأمن والخصوصية وحماية البيانات؛ أسماء الحسابات ومعرفاتها ليست تفويضاً، ويحظر استخراج أو طباعة أو إيداع الأسرار أو مفاتيح التوقيع أو الرموز الخاصة.
+- المواد 66–77: الإنفاق والتطوير والبيئات؛ يحظر استخدام Production أثناء التطوير أو تفعيل Billing/Blaze أو تغيير IAM أو الخدمات أو الموارد أو النشر دون موافقة مستقلة محددة مسبقة. المختبر مجمد بالكامل ولا يجوز الوصول إليه.
+- المواد 78–81: سمو الدستور ووحدته ومزامنته وهوية المنصة؛ يجب إدماج هذا الملحق في النسخ الحاكمة وREADME مع مطابقة البصمات، ولا يُعلن اكتمال المزامنة قبل تحقق Git objects ونتائج CI الفعلية.
+
+### رابعاً — قواعد المطابقة الإلزامية عبر المنصة
+
+1. يجب أن تتطابق كل المراجع التنفيذية الحالية الخاصة ببيئة Production — بما فيها Flutter Firebase options، إعدادات العملاء، تعريفات التطبيقات، إعدادات الخادم، Cloud Functions، قوائم السماح والمنع، التحقق من الهوية، CI، اختبارات التكوين، سجلات التشغيل والوثائق الحالية — مع المعرفات الدقيقة أعلاه. لا تستخدم أي Project Number أو App ID متعارض معها في تهيئة Production الفعالة.
+2. يجب أن يميز كل مكوّن وخدمة واختبار بين Production وNon-production تمييزاً صريحاً. Non-production يبقى مستقلاً دون تغيير: Project ID `mawda-platform-nonprod-2026`، Project Number `12102454568`، Android `1:12102454568:android:5f8907b71af845cfa2141d`، iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`، Web `1:12102454568:web:e5b292ae20b9a55ca2141d`.
+3. ملفات Android وiOS الملتزمة والمخصصة للتطوير يجب أن تبقى على Non-production IDs. لا تستبدل `google-services.json` أو `GoogleService-Info.plist` بمعرفات Production. تبقى إعدادات Production محمية ولا تُقرأ أو تُعدل أثناء التطوير.
+4. معرف الحزمة Android `applicationId` ومعرف iOS `Bundle ID` يظلان `com.mawdda.platform.app`؛ واختبارات iOS تبقى `com.mawdda.platform.app.RunnerTests`. هذه معرفات حزم وليست Firebase App IDs ولا يجوز الخلط بينها.
+5. يمنع إدخال معرفات Production السابقة أو المتعارضة إلى إعداد تنفيذي فعال أو توقعات CI أو وثائق الحالة الحالية. تبقى السجلات والأختام التاريخية كما هي ولا يعاد تحريرها؛ ويجب تمييزها بوضوح كسجلات تاريخية غير نافذة عند عرضها أو الرجوع إليها.
+6. Storage Bucket لكلتا البيئتين: `NOT VERIFIED / NOT PROVIDED`. لا تستنتج اسماً من Project ID أو نطاق Firebase، ولا تنشئ أو تعيد استخدام Bucket. كل ميزة تعتمد على Bucket غير موثق تبقى BLOCKED حتى يقدم المالك دليلاً صالحاً ويُتحقق من العزل والصلاحيات ضمن بيئة مسموح بها.
+7. Auth domain `mawda-app-2026.firebaseapp.com` مذكور في إعداد عميل سابق، لكنه ليس جزءاً من تقرير الاعتماد الحالي ولم يُثبت مستقلاً هنا؛ يصنف `REPORTED / NOT INDEPENDENTLY VERIFIED` ولا يُعامل كتأكيد جديد.
+8. Cloudflare Account ID وZone ID وبيانات الجلسات: `NOT VERIFIED`. فشل Wrangler على Android ARM64 وعدم وجود إعداد مصادقة ظاهر في Ubuntu proot لا يثبت وجود حساب أو Zone أو Tunnel نشط. لا تفتح ملفات `.cloudflare.env` أو `secrets/cloudflare.env` ولا تطبع محتواها.
+9. لا يتضمن التقرير أي قيمة مفتاح API أو Token أو سر أو مفتاح توقيع أو شهادة أو بصمة توقيع. لا تخترع أو تستنتج أي قيمة منها. تبقى مفاتيح التوقيع والهوية وملفات الأسرار محمية دون تغيير؛ وتوثق أسماء المتغيرات فقط. بصمات شهادات التوقيع العامة وأي معرفات Key/Keystore غير واردة في التقرير وتظل `NOT PROVIDED` إلى حين تقديم دليل غير سري صالح.
+10. يجب أن تستخدم كل تهيئة وخدمة وميزة معرف البيئة الصحيح؛ ويجب أن تفشل اختبارات الحماية مغلقة عند اختلاف Project ID أو Project Number أو App ID أو Bundle ID أو عند غياب إثبات البيئة. لا نجاح وهمياً ولا اتصال تلقائي ببيئة Production.
+11. هذه الموافقة تعتمد سجل المعرفات وتحديث المرجع البرمجي والوثائقي فقط. لا تشكل موافقة على دخول Production أو إجراء استعلام حي إليه، أو استخدام حسابات الخدمة، أو تغيير IAM، أو إنشاء موارد، أو تفعيل APIs أو Billing/Blaze، أو تعديل المفاتيح/التوقيع، أو النشر، أو اختبار أجهزة فعلية.
+12. لا يجوز الوصول إلى المستودع المختبري `x-mood-5000-simulation-lab` لأي غرض، ولا إجراء محاكاة 5,000 شخصية. جميع أعمال التطوير والتحقق المسموح بها تقتصر على المستودع الأساسي `productionhome2022-hash/x-mood-platform` والفرع `main`، والاختبارات المحلية وCI والمحاكيات والبيئات غير الإنتاجية المعزولة.
+
+### خامساً — واجب المزامنة والتحقق
+
+يُدرج هذا النص كاملاً في الدستور وREADME الجذري بحيث يحتوي README على نسخة الدستور الكاملة المطابقة حرفياً، ويُحدّث سجل `docs/FIREBASE_PROJECT_CONFIGURATION.md`. يجب إجراء مسح للمراجع التنفيذية الحالية وتحديث ما يلزم دون المساس بالسجلات التاريخية أو ملفات الإعداد المحمية. بعد كل Commit، تُراجع جميع GitHub Actions المرتبطة بالـCommit SHA نفسه، بما في ذلك Runs وJobs وSteps والسجلات. تسجل الحالات PASS/FAIL/PENDING/CANCELLED/SKIPPED/NOT RUN/BLOCKED كما أثبتتها الأدلة فقط. لا تعلن المطابقة النهائية أو اكتمال المنصة قبل نجاح الفحوص ومطابقة Git Blob وREADME والدستور.
+
+**هذا الملحق نافذ بتوقيع اعتماد Super Owner أعلاه، ويعلو على أي مرجع تقني سابق متعارض في حدود المعرفات الحالية فقط؛ ولا يعدل بقية الأحكام أو الصلاحيات أو المحظورات.**
