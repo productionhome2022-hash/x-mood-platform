@@ -15,7 +15,7 @@
 - آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 13:30:08 Asia/Damascus (+03:00).
 - ختم التوثيق: `2026-12-13 13:30:08 Asia/Damascus (+03:00)`.
 - **Last governance seal:** `2026-12-13 13:30:08 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `65b9522f8cb92d47549033162a2a73b150559860`
+- Constitution Git Blob SHA: `7310b914d847adc5481fc27b06da2297c1d07b7a`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -205,7 +205,7 @@
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
 - **Last governance seal:** `2026-12-13 13:30:08 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `65b9522f8cb92d47549033162a2a73b150559860`
+- **Constitution Git Blob SHA:** `7310b914d847adc5481fc27b06da2297c1d07b7a`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
 
@@ -393,7 +393,7 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 13:03:50 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 13:30:08 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -2341,3 +2341,18 @@ The constitution controls over this guide and all templates. This guide does not
 - **SEAL_STATUS:** SEALED_SYNC_AND_PUSH_RECORDED
 - **SEAL_SHA256:** `9caa1c6e806a55a83dd0e07ade5ed7ee40fda2c0a9db4619155cfa7585bbd094`
 <!-- XMOOD_SEALED_PUSH_REPORT_END -->
+
+
+### Evidence reconciliation — Firebase CLI confirmation, 13 December 2026
+
+The later owner-supplied Termux CLI output confirms the current Production identifiers verbatim:
+- Project Number: `697303475139`.
+- Android App ID: `1:697303475139:android:0aad1a52d2276f273ed376`.
+- iOS App ID: `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
+- Web/Hosting App ID: `1:697303475139:web:8869603bda6f1a3c3ed376`.
+- Firebase Admin service-account Unique ID: `114820384974768871442`.
+- GitHub Actions service-account Unique ID: `109189557266140644928`.
+- Hosting Site ID: `mawda-app-2026`; URL: `https://mawda-app-2026.web.app`.
+- Web app display name is `Mawda Platform`.
+
+These values supersede the immediately preceding mis-transcribed values in the current register. Earlier sealed records remain historical. The evidence does not authorize Production access by assistants, credential use, IAM changes, Billing, service activation, resource creation, or deployment.
