@@ -24,10 +24,10 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("flutter build apk --release", WORKFLOW)
         self.assertIn("flutter build apk --release --split-per-abi", WORKFLOW)
         self.assertIn("flutter build appbundle --release --dart-define=x_mood_FIREBASE_ENV=production", WORKFLOW)
-        self.assertIn("x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64", WORKFLOW)
+        self.assertIn("MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64", WORKFLOW)
         self.assertEqual(WORKFLOW.count("--dart-define=x_mood_FIREBASE_ENV=production"), 3)
-        self.assertIn("X-MOOD PLATFORM-google-play-release.aab", WORKFLOW)
-        self.assertIn("X-MOOD PLATFORM-universal-release.apk", WORKFLOW)
+        self.assertIn("mawdda-google-play-release.aab", WORKFLOW)
+        self.assertIn("mawdda-universal-release.apk", WORKFLOW)
 
     def test_release_workflow_validates_aab_and_apk_package_versions(self):
         self.assertIn("tool/verify_android_release_metadata.py", WORKFLOW)
@@ -66,14 +66,14 @@ class AndroidReleaseContractTests(unittest.TestCase):
     def test_signing_material_is_excluded_from_source_control(self):
         self.assertIn("key.properties", ANDROID_GITIGNORE)
         self.assertIn("**/*.jks", ANDROID_GITIGNORE)
-        self.assertIn("x_mood_IDENTITY_KEY_B64", WORKFLOW)
-        self.assertIn("x_mood_STORE_PASSWORD", WORKFLOW)
-        self.assertIn("x_mood_KEY_ALIAS", WORKFLOW)
-        self.assertIn("x_mood_KEY_PASSWORD", WORKFLOW)
+        self.assertIn("MAWDDA_IDENTITY_KEY_B64", WORKFLOW)
+        self.assertIn("MAWDDA_STORE_PASSWORD", WORKFLOW)
+        self.assertIn("MAWDDA_KEY_ALIAS", WORKFLOW)
+        self.assertIn("MAWDDA_KEY_PASSWORD", WORKFLOW)
 
     def test_workflow_is_manual_and_does_not_publish_to_google_play(self):
         self.assertIn("workflow_dispatch:", WORKFLOW)
-        self.assertIn("if: github.ref == 'refs/heads/codex/X-MOOD PLATFORM-full-platform-implementation'", WORKFLOW)
+        self.assertIn("if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'", WORKFLOW)
         self.assertNotIn("gradle-play-publisher", WORKFLOW)
         self.assertNotIn("publishBundle", WORKFLOW)
         self.assertNotIn("play.google.com", WORKFLOW)
