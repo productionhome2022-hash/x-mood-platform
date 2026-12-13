@@ -115,16 +115,16 @@ function validateFirebaseConfiguration({
 function main() {
   const root = path.resolve(__dirname, "../..");
   const expectedProjectId = process.env.FIREBASE_PROJECT_ID || "mawda-app-2026";
-  const expectedWebAppId = process.env.FIREBASE_WEB_APP_ID || "1:697303675139:web:8869603bda6f1a3c3e0376";
+  const expectedWebAppId = process.env.FIREBASE_WEB_APP_ID || "1:697303475139:web:8869603bda6f1a3c3ed376";
   const expectedNonprodProjectId = process.env.FIREBASE_NONPROD_PROJECT_ID || "mawda-platform-nonprod-2026";
   const expectedNativeApps = {
     android: {
-      appId: "1:697303675139:android:0aa01a52d2276f273ed376",
-      messagingSenderId: "697303675139",
+      appId: "1:697303475139:android:0aao1a5202276f273e0376",
+      messagingSenderId: "697303475139",
           },
     ios: {
-      appId: "1:697303675139:ios:7be58cfe1ac9c4c23ed376",
-      messagingSenderId: "697303675139",
+      appId: "1:697303475139:ios:7be58cfelac9c4c23e0376",
+      messagingSenderId: "697303475139",
             iosBundleId: "com.mawdda.platform.app",
     },
   };
