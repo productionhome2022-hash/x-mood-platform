@@ -1,4 +1,4 @@
-> **Super Owner-approved final Firebase identifiers — 13 December 2026 13:03:50 Asia/Damascus (+03:00):** Production project `mawda-app-2026`, Project Number `697303475139`, lifecycle `ACTIVE`. Android `1:697303475139:android:0aao1a5202276f273e0376`; iOS `1:697303475139:ios:7be58cfelac9c4c23e0376`; Web/Hosting `1:697303475139:web:8869603bda6f1a3c3ed376`. Hosting Site `mawda-app-2026`, URL `https://mawda-app-2026.web.app`. IAM identifiers: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` / Unique ID `114820384974768671442`; `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` / Unique ID `109189557266140644928`. Preserve the supplied strings verbatim. This replaces earlier Production identifiers; historical sealed records remain historical. No Storage bucket identifier is authorized. Non-production remains `mawda-platform-nonprod-2026` and must remain isolated.
+> **Super Owner-approved final Firebase identifiers — 13 December 2026 13:03:50 Asia/Damascus (+03:00):** Production project `mawda-app-2026`, Project Number `697303475139`, lifecycle `ACTIVE`. Android `1:697303475139:android:0aad1a52d2276f273ed376`; iOS `1:697303475139:ios:7be58cfe1ac9c4c23ed376`; Web/Hosting `1:697303475139:web:8869603bda6f1a3c3ed376`. Hosting Site `mawda-app-2026`, URL `https://mawda-app-2026.web.app`. IAM identifiers: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` / Unique ID `114820384974768871442`; `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` / Unique ID `109189557266140644928`. Preserve the supplied strings verbatim. This replaces earlier Production identifiers; historical sealed records remain historical. No Storage bucket identifier is authorized. Non-production remains `mawda-platform-nonprod-2026` and must remain isolated.
 
 > **Authoritative Firebase identifier notice — 13 December 2026:** The current identifiers and environment split are defined only by `docs/FIREBASE_PROJECT_CONFIGURATION.md` and the matching current constitution section below. Older sealed reports, dated constitutions, audit logs, patches, and repository archives preserve the identifiers recorded when those historical artifacts were created; they are not current configuration and must not be copied into executable settings. In particular, any older Android/iOS/Web App ID variants and the previously reported Storage Bucket name are superseded. The Non-production Storage bucket is not provided and must not be inferred. See the current register before changing any client, server, emulator, or CI configuration.
 
@@ -12,9 +12,9 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 13:03:50 Asia/Damascus (+03:00).
-- ختم التوثيق: `2026-12-13 13:03:50 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-13 13:03:50 Asia/Damascus (+03:00)`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 13:30:08 Asia/Damascus (+03:00).
+- ختم التوثيق: `2026-12-13 13:30:08 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-13 13:30:08 Asia/Damascus (+03:00)`
 - Constitution Git Blob SHA: `65b9522f8cb92d47549033162a2a73b150559860`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
@@ -56,7 +56,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق: `2026-12-13 13:03:50 Asia/Damascus (+03:00)`.
+- ختم التوثيق: `2026-12-13 13:30:08 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -81,8 +81,8 @@
 
 | البيئة | المنصة | Firebase Project | Firebase App ID |
 |---|---|---|---|
-| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aao1a5202276f273e0376` |
-| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfelac9c4c23e0376` |
+| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
+| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
 | Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
 | Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 | Production | Web | `mawda-app-2026` | `1:697303475139:web:8869603bda6f1a3c3ed376` |
@@ -204,7 +204,7 @@
 
 - **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
 - **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-13 13:03:50 Asia/Damascus (+03:00)`
+- **Last governance seal:** `2026-12-13 13:30:08 Asia/Damascus (+03:00)`
 - **Constitution Git Blob SHA:** `65b9522f8cb92d47549033162a2a73b150559860`
 
 The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
@@ -367,8 +367,8 @@ The lab documentation sync is maintained on `main`; the previous sync commit is 
 
 - **Target Repo & Branch Context:** `x-mood-platform` (`main` + test/emulator paths in primary repo)
 - **Project ID / Number:** `mawda-app-2026` / `697303475139`
-- **Android App ID:** `1:697303475139:android:0aao1a5202276f273e0376` (`com.mawdda.platform.app`)
-- **iOS App ID:** `1:697303475139:ios:7be58cfelac9c4c23e0376`
+- **Android App ID:** `1:697303475139:android:0aad1a52d2276f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303475139:ios:7be58cfe1ac9c4c23ed376`
 - **Web App ID:** `1:697303475139:web:8869603bda6f1a3c3ed376`
 - **Storage / Auth Domains:** `NOT VERIFIED — no authorized Storage bucket identifier` / `mawda-app-2026.firebaseapp.com`
 - **Updated Files Count (All Scanned Paths):** 73
@@ -796,8 +796,8 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 
 | البيئة | المنصة | Firebase Project | Firebase App ID |
 |---|---|---|---|
-| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aao1a5202276f273e0376` |
-| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfelac9c4c23e0376` |
+| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
+| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
 | Production | Web | `mawda-app-2026` | `1:697303475139:web:8869603bda6f1a3c3ed376` |
 | Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
 | Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
@@ -810,14 +810,14 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 **Google Cloud Production project:** lifecycleState `ACTIVE`; project name `X-MOOD PLATFORM`; Project ID `mawda-app-2026`; Project Number `697303475139`.
 
 **Firebase app registrations (verbatim terminal labels and IDs):**
-- Android — display name `Mawdda Platform Android`; App ID `1:697303475139:android:0aao1a5202276f273e0376`.
-- iOS — display name `Mawdda Platform iOS`; App ID `1:697303475139:ios:7be58cfelac9c4c23e0376`.
-- Web — display name `Mawdda Flatform`; App ID `1:697303475139:web:8869603bda6f1a3c3ed376`.
+- Android — display name `Mawdda Platform Android`; App ID `1:697303475139:android:0aad1a52d2276f273ed376`.
+- iOS — display name `Mawdda Platform iOS`; App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
+- Web — display name `Mawda Platform`; App ID `1:697303475139:web:8869603bda6f1a3c3ed376`.
 
 **Firebase Hosting:** Site ID `mawda-app-2026`; default URL `https://mawda-app-2026.web.app`; Hosting App ID equals the Web App ID above.
 
 **Production IAM service accounts (identifiers only):**
-- `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` — Disabled: `False`; Unique ID `114820384974768671442`.
+- `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` — Disabled: `False`; Unique ID `114820384974768871442`.
 - `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` — Disabled: `False`; Unique ID `109189557266140644928`.
 
 **Non-production remains separate and unchanged:** Project `mawda-platform-nonprod-2026`, Number `12102454568`; Android `1:12102454568:android:5f8907b71af845cfa2141d`; iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`; Web `1:12102454568:web:e5b292ae20b9a55ca2141d`.
@@ -2327,8 +2327,8 @@ The constitution controls over this guide and all templates. This guide does not
 
 - **Repository & Branch:** `x-mood-platform` (`main`)
 - **Project ID / Number:** `mawda-app-2026` / `697303475139`
-- **Android App ID:** `1:697303475139:android:0aao1a5202276f273e0376` (`com.mawdda.platform.app`)
-- **iOS App ID:** `1:697303475139:ios:7be58cfelac9c4c23e0376`
+- **Android App ID:** `1:697303475139:android:0aad1a52d2276f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303475139:ios:7be58cfe1ac9c4c23ed376`
 - **Web App ID:** `1:697303475139:web:8869603bda6f1a3c3ed376`
 - **Storage bucket:** NOT VERIFIED — the supplied check listed zero buckets and confirmed no bucket identifier. **Auth domain:** `mawda-app-2026.firebaseapp.com` (existing client configuration; not independently verified).
 - **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
