@@ -1,13 +1,14 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**Reconciled:** 13 December 2026 11:30:35 Asia/Damascus (+03:00).  
+**Reconciled:** 13 December 2026 11:53:03 Asia/Damascus (+03:00).  
 **Evidence:** Owner-supplied non-secret identifier report; GitHub independently verified `main` HEAD `b8ce65ba99e25d24632d1f4bfd1939147380da5e`. This register does not authorize live access or mutation.
 
 ## Production Firebase / Google Cloud
 
 | Field | Value |
 |---|---|
-| Display name | Mawda Platform |
+| Firebase display name | Mawda Platform |
+| Google Cloud project name | X-MOOD PLATFORM |
 | Project ID / Number | `mawda-app-2026` / `697303675139` |
 | Android App ID | `1:697303675139:android:0aa01a52d2276f273ed376` |
 | iOS App ID | `1:697303675139:ios:7be58cfe1ac9c4c23ed376` |
@@ -30,6 +31,10 @@
 | Storage bucket | NOT PROVIDED — do not infer or reuse Production |
 
 The prior repository value `mawda-app-2026` for project number `12102454568` was incorrect and is superseded by `mawda-platform-nonprod-2026`.
+
+## Other projects in the owner's Firebase account — excluded
+
+The account inventory also listed `al-ghaith-487f3` / `425276776029` and `syriacash-app` / `339855889165`. These are unrelated projects, not X-MOOD environments, and must never be used in X-MOOD app, CI, Firebase or Google Cloud configuration.
 
 ## Google Cloud IAM identifiers — Production
 
