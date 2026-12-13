@@ -1950,7 +1950,7 @@ The constitution controls over this guide and all templates. This guide does not
 ### ثانياً — سجل المعرفات المعتمد لبيئة Production
 1. Google Cloud / Firebase Project Name: `X-MOOD PLATFORM`.
 2. Firebase Project ID: `mawda-app-2026`.
-3. Firebase Firebase Project Number: `697303675139`.
+3. Firebase Project Number: `697303475139`.
 4. الحالة المبلغ عنها في تقرير Super Owner: `ACTIVE`؛ ولا تعني هذه الحالة إذناً بالاتصال أو الاستخدام.
 5. Android Firebase App Display Name: `Mawdda Platform Android`؛ App ID: `1:697303475139:android:0aad1a52d2276f273ed376`.
 6. iOS Firebase App Display Name: `Mawdda Platform iOS`؛ App ID: `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
@@ -1958,8 +1958,8 @@ The constitution controls over this guide and all templates. This guide does not
 8. Firebase Hosting Site ID: `mawda-app-2026`.
 9. Firebase Hosting default URL: `https://mawda-app-2026.web.app`.
 10. Hosting App ID هو Web App ID نفسه: `1:697303475139:web:8869603bda6f1a3c3ed376`.
-11. Firebase Admin service account email: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`؛ الحالة المبلغ عنها `Disabled=False`؛ Unique ID: `114820384974768671442`.
-12. GitHub Actions service account email: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`؛ الحالة المبلغ عنها `Disabled=False`؛ Unique ID: `109189557266140644928`.
+11. Firebase Admin service account email: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`؛ الحالة المبلغ عنها `Disabled=False`؛ Unique ID: `114820384768871442`.
+12. GitHub Actions service account email: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`؛ الحالة المبلغ عنها `Disabled=False`؛ Unique ID: `109189557268140644928`.
 13. حالة Disabled لا تثبت الأذونات الفعلية ولا تمنح حق استخدام حساب الخدمة أو impersonation أو تعديل IAM.
 
 ### ثالثاً — سجل المعرفات المعتمد لبيئة Non-production
