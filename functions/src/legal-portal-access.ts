@@ -14,8 +14,8 @@ export function isAllowedLegalPortalAppId(
   // Native app identities are permanently excluded from the legal portal,
   // even if an operator accidentally includes one in the runtime allowlist.
   const nativeAppIds = new Set([
-    "1:697303675139:android:0aa01a52d2276f273ed376",
-    "1:697303675139:ios:7be58cfe1ac9c4c23ed376",
+    "1:697303475139:android:0aao1a5202276f273e0376",
+    "1:697303475139:ios:7be58cfelac9c4c23e0376",
   ]);
   if (nativeAppIds.has(actualAppId)) return false;
   if (typeof configuredAppIds !== "string" || configuredAppIds.length === 0) return false;
