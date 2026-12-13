@@ -2,9 +2,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { isAllowedLegalPortalAppId } = require("../lib/legal-portal-access");
 
-const WEB_APP_ID = "1:697303475139:web:8869603bda6f1a3c3ed376";
-const ANDROID_APP_ID = "1:697303475139:android:0aad1a52d2276f273ed376";
-const IOS_APP_ID = "1:697303475139:ios:7be58cfe1ac9c4c23ed376";
+const WEB_APP_ID = "1:697303675139:web:8869603bda6f1a3c3e0376";
+const ANDROID_APP_ID = "1:697303675139:android:0aa01a52d2276f273ed376";
+const IOS_APP_ID = "1:697303675139:ios:7be58cfe1ac9c4c23ed376";
 
 test("legal portal access fails closed for missing identity or empty configuration", () => {
   for (const actual of [undefined, null, "", 42]) {

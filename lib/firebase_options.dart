@@ -16,11 +16,11 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
       case TargetPlatform.windows:
-        return windows;
       case TargetPlatform.linux:
-        return linux;
+        throw UnsupportedError(
+          'Production Firebase registrations for desktop platforms are not provided.',
+        );
       default:
         throw UnsupportedError(
           'DefaultFirebaseOptions are not supported for this platform.',
@@ -32,8 +32,8 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303475139:web:8869603bda6f1a3c3ed376',
-    messagingSenderId: '697303475139',
+    appId: '1:697303675139:web:8869603bda6f1a3c3e0376',
+    messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
     authDomain: 'mawda-app-2026.firebaseapp.com',
     storageBucket: 'mawda-app-2026.firebasestorage.app',
@@ -45,40 +45,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303475139:android:0aad1a52d2276f273ed376',
-    messagingSenderId: '697303475139',
+    appId: '1:697303675139:android:0aa01a52d2276f273ed376',
+    messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
     storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303475139:ios:7be58cfe1ac9c4c23ed376',
-    messagingSenderId: '697303475139',
+    appId: '1:697303675139:ios:7be58cfe1ac9c4c23ed376',
+    messagingSenderId: '697303675139',
     projectId: 'mawda-app-2026',
     storageBucket: 'mawda-app-2026.firebasestorage.app',
     iosBundleId: 'com.mawdda.platform.app',
-  );
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:macos:abcdef123456789',
-    messagingSenderId: '697303675139',
-    projectId: 'mawda-app-2026',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:windows:abcdef123456789',
-    messagingSenderId: '697303675139',
-    projectId: 'mawda-app-2026',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
-  );
-
-  static const FirebaseOptions linux = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
-    appId: '1:697303675139:linux:abcdef123456789',
-    messagingSenderId: '697303675139',
-    projectId: 'mawda-app-2026',
-    storageBucket: 'mawda-app-2026.firebasestorage.app',
   );
 }

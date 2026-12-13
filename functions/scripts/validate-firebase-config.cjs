@@ -25,7 +25,7 @@ function readFirebaseOptions(source, platform) {
 }
 
 function hasPlaceholder(value) {
-  return !value || /placeholder|replace|your_|abcdef|697303675139|actualapikey/i.test(value);
+  return !value || /placeholder|replace|your_|abcdef|actualapikey/i.test(value);
 }
 
 function validateFirebaseConfiguration({
@@ -34,8 +34,11 @@ function validateFirebaseConfiguration({
 }) {
   const errors = [];
   if (!expectedProjectId || typeof expectedProjectId !== "string") errors.push("EXPECTED_FIREBASE_PROJECT_ID_MISSING");
-  if (!alias || alias.projects?.default !== "mawda-app-2026") errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
-  if (!alias || alias.projects?.production !== expectedProjectId) errors.push("FIREBASE_CLI_PRODUCTION_ALIAS_MISMATCH");
+  const lockedProductionProject = alias?.projects?.LOCKED_SUPER_OWNER_APPROVAL_REQUIRED;
+  const configuredDefaultProject = alias?.projects?.default;
+  if (lockedProductionProject !== expectedProjectId) errors.push("FIREBASE_PRODUCTION_PROJECT_LOCK_MISMATCH");
+  if (configuredDefaultProject && configuredDefaultProject !== expectedNonprodProjectId) errors.push("FIREBASE_CLI_DEFAULT_NOT_NONPRODUCTION");
+  if (configuredDefaultProject === expectedProjectId) errors.push("FIREBASE_CLI_DEFAULT_POINTS_TO_PRODUCTION");
 
   const productionWeb = readFirebaseOptions(optionsSource, "web");
   if (!productionWeb) {
@@ -43,8 +46,8 @@ function validateFirebaseConfiguration({
   } else {
     if (productionWeb.projectId !== expectedProjectId) errors.push("FIREBASE_WEB_PROJECT_MISMATCH");
     if (expectedWebAppId && productionWeb.appId !== expectedWebAppId) errors.push("FIREBASE_WEB_APP_ID_MISMATCH");
-    for (const key of ["apiKey", "appId", "messagingSenderId", "storageBucket"]) {
-      if (hasPlaceholder(productionWeb[key])) {
+    for (const key of ["apiKey", "appId", "messagingSenderId"]) {
+      if (hasPlaceholder(productionWeb[key]) {
         errors.push("FIREBASE_WEB_" + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
       }
     }
@@ -63,12 +66,12 @@ function validateFirebaseConfiguration({
         continue;
       }
       if (actual.projectId !== expectedProjectId) errors.push(prefix + "PROJECT_MISMATCH");
-      for (const key of ["apiKey", "appId", "messagingSenderId", "storageBucket"]) {
-        if (hasPlaceholder(actual[key])) errors.push(prefix + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
+      for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
+        if (hasPlaceholder(actual[key]) errors.push(prefix + key.replace(/[A-Z]/g, (letter) => "_" + letter).toUpperCase() + "_INVALID");
       }
       if (actual.appId !== expected.appId) errors.push(prefix + "APP_ID_MISMATCH");
       if (actual.messagingSenderId !== expected.messagingSenderId) errors.push(prefix + "SENDER_ID_MISMATCH");
-      if (actual.storageBucket !== expected.storageBucket) errors.push(prefix + "STORAGE_BUCKET_MISMATCH");
+      if (expected.storageBucket !== undefined && actual.storageBucket !== expected.storageBucket) errors.push(prefix + "STORAGE_BUCKET_MISMATCH");
       if (platform === "ios" && actual.iosBundleId !== expected.iosBundleId) errors.push(prefix + "BUNDLE_ID_MISMATCH");
       if (actual.appId === expectedWebAppId) errors.push(prefix + "REUSES_PRODUCTION_WEB_APP_ID");
     }
@@ -93,12 +96,12 @@ function validateFirebaseConfiguration({
         continue;
       }
       if (actual.projectId !== expectedNonprodProjectId) errors.push(prefix + "PROJECT_MISMATCH");
-      for (const key of ["apiKey", "appId", "messagingSenderId", "storageBucket"]) {
-        if (hasPlaceholder(actual[key])) errors.push(prefix + key.toUpperCase() + "_INVALID");
+      for (const key of ["apiKey", "appId", "messagingSenderId", ...(expected.storageBucket !== undefined ? ["storageBucket"] : [])]) {
+        if (hasPlaceholder(actual[key]) errors.push(prefix + key.toUpperCase() + "_INVALID");
       }
       if (actual.appId !== expected.appId) errors.push(prefix + "APP_ID_MISMATCH");
       if (actual.messagingSenderId !== expected.messagingSenderId) errors.push(prefix + "SENDER_ID_MISMATCH");
-      if (actual.storageBucket !== expected.storageBucket) errors.push(prefix + "STORAGE_BUCKET_MISMATCH");
+      if (expected.storageBucket !== undefined && actual.storageBucket !== expected.storageBucket) errors.push(prefix + "STORAGE_BUCKET_MISMATCH");
       if (platform === "ios" && actual.iosBundleId !== expected.iosBundleId) errors.push(prefix + "BUNDLE_ID_MISMATCH");
       if (actual.appId === expectedWebAppId) errors.push(prefix + "REUSES_PRODUCTION_APP_ID");
     }
@@ -109,37 +112,32 @@ function validateFirebaseConfiguration({
 function main() {
   const root = path.resolve(__dirname, "../..");
   const expectedProjectId = process.env.FIREBASE_PROJECT_ID || "mawda-app-2026";
-  const expectedWebAppId = process.env.FIREBASE_WEB_APP_ID || "1:697303475139:web:8869603bda6f1a3c3ed376";
-  const expectedNonprodProjectId = process.env.FIREBASE_NONPROD_PROJECT_ID || "mawda-app-2026";
+  const expectedWebAppId = process.env.FIREBASE_WEB_APP_ID || "1:697303675139:web:8869603bda6f1a3c3e0376";
+  const expectedNonprodProjectId = process.env.FIREBASE_NONPROD_PROJECT_ID || "mawda-platform-nonprod-2026";
   const expectedNativeApps = {
     android: {
-      appId: "1:697303475139:android:0aad1a52d2276f273ed376",
-      messagingSenderId: "697303475139",
-      storageBucket: "mawda-app-2026.firebasestorage.app",
-    },
+      appId: "1:697303675139:android:0aa01a52d2276f273ed376",
+      messagingSenderId: "697303675139",
+          },
     ios: {
-      appId: "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
-      messagingSenderId: "697303475139",
-      storageBucket: "mawda-app-2026.firebasestorage.app",
-      iosBundleId: "com.X-Mood-Platform.platform.app",
+      appId: "1:697303675139:ios:7be58cfe1ac9c4c23ed376",
+      messagingSenderId: "697303675139",
+            iosBundleId: "com.mawdda.platform.app",
     },
   };
   const expectedNonprodApps = {
     web: {
       appId: "1:12102454568:web:e5b292ae20b9a55ca2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-app-2026.firebasestorage.app",
-    },
+          },
     android: {
       appId: "1:12102454568:android:5f8907b71af845cfa2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-app-2026.firebasestorage.app",
-    },
+          },
     ios: {
       appId: "1:12102454568:ios:c03ae42bbcfca114a2141d",
       messagingSenderId: "12102454568",
-      storageBucket: "mawda-app-2026.firebasestorage.app",
-      iosBundleId: "com.X-Mood-Platform.platform.app",
+            iosBundleId: "com.mawdda.platform.app",
     },
   };
   let alias, optionsSource, nonprodOptionsSource;

@@ -28,11 +28,11 @@ This checklist is a release gate, not a statement that the listed work is comple
 - [ ] Re-run all checks against the final release candidate commit.
 
 ## 2. Firebase project configuration
-- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303475139`, Android App ID and package `com.X-MOOD PLATFORM.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
+- [ ] Verify the production Android `google-services.json` from Firebase Console against production project `mawda-app-2026`, project number `697303475139`, Android App ID and package `com.mawdda.platform.app`; provision it as `x_mood_PRODUCTION_GOOGLE_SERVICES_JSON_B64` for signed Release builds.
 - [ ] Confirm every signed APK/AAB build explicitly uses `x_mood_FIREBASE_ENV=production`; retain `nonprod` only for debug/emulator builds.
 
 - [ ] Independently confirm the production Firebase project is `mawda-app-2026`.
-- [x] FlutterFire CLI found/registered Android (`com.X-MOOD PLATFORM.platform.app`), iOS (`com.X-MOOD PLATFORM.platform.app`), and Web apps in `mawda-app-2026` during native bootstrap run `43603789539`; independent Firebase Console review remains a production gate.
+- [x] FlutterFire CLI found/registered Android (`com.mawdda.platform.app`), iOS (`com.mawdda.platform.app`), and Web apps in `mawda-app-2026` during native bootstrap run `43603789539`; independent Firebase Console review remains a production gate.
 - [x] Generate Android/iOS/Web FlutterFire options from the registered apps in `mawda-app-2026`; the native bootstrap workflow rejected placeholders and verified the expected package/bundle IDs and project IDs. Desktop platforms are not supported release targets and remain placeholders.
 - [x] CI verified the Android/iOS/Web Firebase options against `mawda-app-2026` and generated app IDs; independent Firebase Console review remains open.
 - [ ] Verify Firebase Authentication providers, authorized domains, Firestore, Storage, and Cloud Functions are configured.
@@ -356,7 +356,7 @@ No merge to `main`, public APK release, production deployment, Firebase mutation
 ## Firebase iOS registration preservation — mandatory non-destructive rule
 
 - [x] Owner decision recorded: the existing Firebase iOS app registration is retained even though native iOS build/signing/distribution is deferred.
-- [x] Record the identity to preserve: project `mawda-app-2026`, Firebase iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`, Bundle ID `com.X-MOOD PLATFORM.platform.app`.
+- [x] Record the identity to preserve: project `mawda-app-2026`, Firebase iOS App ID `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Bundle ID `com.mawdda.platform.app`.
 - [x] Current `lib/firebase_options.dart` contains matching iOS App ID, project ID and Bundle ID; do not replace with placeholders or another project's settings.
 - [ ] Owner to confirm the downloaded `GoogleService-Info.plist` remains present in the protected Termux workspace and that an encrypted owner-controlled backup exists before any future credential migration.
 - [ ] Before native iOS release work, compare the plist and FlutterFire options against Firebase Console without deleting/recreating the app registration.

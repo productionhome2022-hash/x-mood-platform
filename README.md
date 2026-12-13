@@ -8,10 +8,10 @@
 - فرع العمل المعتمد: `main`
 - صاحب القرار النهائي: **Super Owner**
 - هوية المالك الأعلى المعتمدة: حساب GitHub `productionhome2022-hash` والبريد `productionhome2022@gmail.com` والاسم المرتبط بـGmail `Production Home 2022`؛ وتشمل الحوكمة جميع المستودعات الحالية والمستقبلية ذات الصلة.
-- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-12 22:41:36 Asia/Damascus (+03:00).
-- ختم التوثيق الدستوري المعتمد: `2026-12-12 22:11:00 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-12 22:11:00 Asia/Damascus (+03:00)`
-- Constitution Git Blob SHA: `45697af8bc14a0bfbc3cf53ddf9da03e3c26dff4`
+- آخر ختم مزامنة وتنفيذ توثيقي: 2026-12-13 11:30:35 Asia/Damascus (+03:00).
+- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:30:35 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-13 11:30:35 Asia/Damascus (+03:00)`
+- Constitution Git Blob SHA: `18224008c5d6d5bd9d1f6c197110a95580c25d3e`
 - الدستور الحاكم الوحيد: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر)](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)
 
 ## إلزامية المرجعية أثناء التنفيذ
@@ -52,7 +52,7 @@
 - معرف الإصدار: `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 - الدستور المستقل الكامل: [دستور X-MOOD PLATFORM — 10 ديسمبر 2026](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 - يتضمن المواد 1–81 والمادة 68 مكرر وجميع الأحكام والترويسات المعتمدة، وهو المرجع الأعلى الحالي؛ دستور 9 ديسمبر والقرارات السابقة محفوظة كسجلات تاريخية فقط ولا تحكم الأعمال الجديدة.
-- ختم التوثيق الدستوري المعتمد: `2026-12-12 22:11:00 Asia/Damascus (+03:00)`.
+- ختم التوثيق الدستوري المعتمد: `2026-12-13 11:30:35 Asia/Damascus (+03:00)`.
 ## المادة 77 — سياسة الاختبارات الإنتاجية وغير الإنتاجية
 
 يُحظر تشغيل أي اختبار أو فحص يتصل بخدمات أو موارد الإنتاج الحقيقية التي تستخدمها المنصة أو أعضاؤها، بما فيها Firebase Production وGoogle Cloud Production وGoogle AI الفعلي وCloudflare Production وCloud Storage الإنتاجي وأي خادم أو API أو قاعدة بيانات أو خدمة خلفية حقيقية. يشمل الحظر القراءة والكتابة والتعديل والحذف والمعاملات واستخدام بيانات الأعضاء أو أسرار الإنتاج.
@@ -77,8 +77,8 @@
 
 | البيئة | المنصة | Firebase Project | Firebase App ID |
 |---|---|---|---|
-| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
-| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
+| Production | Android | `mawda-app-2026` | `1:697303675139:android:0aa01a52d2276f273ed376` |
+| Production | iOS | `mawda-app-2026` | `1:697303675139:ios:7be58cfe1ac9c4c23ed376` |
 | Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
 | Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
 
@@ -87,7 +87,7 @@
 - أصل Light: `assets/landing_cinematic_hero.webp` — Git Blob SHA: `d6e1cbc99cc54cdcbc27ae6f6291d5d1c1640f15`.
 - أصل Dark وSystem: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — Git Blob SHA: `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - الأصول الأربعة أعلاه متحققة الوجود ومتطابقة بين المستودعين على `main`. يمنع استبدالها أو إعادة إنشائها دون قرار Super Owner.
-- يحظر ظهور المعرف الخاطئ `com.X-MOOD PLATFORM.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
+- يحظر ظهور المعرف الخاطئ `com.mawdda.platform.app` في الإعدادات الفعالة أو سكربتات التهيئة أو اختبارات العقود أو وثائق الإطلاق الحالية. تحفظ السجلات التاريخية دون تعديل.
 - المرجع الحاكم التفصيلي: **المادة 21** من [دستور X-MOOD PLATFORM الكامل](docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md).
 
 ## المرجعية والحوكمة
@@ -194,6 +194,189 @@
 
 ---
 
+## بصمة الدستور الحي المعتمدة
+
+- **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
+- **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
+- **Last governance seal:** `2026-12-13 11:30:35 Asia/Damascus (+03:00)`
+- **Constitution Git Blob SHA:** `18224008c5d6d5bd9d1f6c197110a95580c25d3e`
+
+The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
+
+The source commit's previous governance failure is retained as a failed historical run. Current repository file parity was independently rechecked before this correction; the updated verifier still requires a new exact-HEAD CI result before its repair can be marked PASS. An emulator-only signed internal Featured Ads evidence receiver is implemented in the primary repository. It accepts exact raw-body HMAC events only when both the Functions and Firestore Emulators are active, binds events to the session, member, campaign version, nonce, deployment and credential version, enforces monotonic sequence and exact-payload idempotency, and writes trusted visibility/playback fields only server-side. It is not a production provider or proof of human viewing; production reward eligibility remains fail-closed, and reward requirements and evidence readiness remain false until a separately approved production provider exists. Exact-HEAD emulator verification is pending; broader member-facing advertising UI-to-backend acceptance remains open. Broader member-facing advertising UI-to-backend acceptance remains open.
+
+
+## CodeQL static security analysis — read-only
+
+The primary `main` branch runs CodeQL analysis for JavaScript/TypeScript and GitHub Actions on pushes and the scheduled security cycle. The workflow retains `contents: read`, sets CodeQL SARIF upload to `never`, disables database upload, and stores local SARIF evidence as a workflow artifact. It does not request `security-events: write`, modify repository files, create commits, update lockfiles, or publish deployments. A CodeQL result is PASS only when both language-matrix jobs complete and their SARIF artifacts are produced; otherwise the result is FAIL, PENDING, or NOT RUN as evidenced.
+
+
+## Governance gate hardening — 2026-12-10 15:20:34 Asia/Damascus (+03:00)
+
+The verifier rejects every push whose commit omits either the complete constitution or the root README; report-only and other documentation-only pushes receive no exemption. Missing push metadata and initial-push path discovery fail closed. It verifies both the Arabic documentation seal and the English Last governance seal: 2026-12-12 05:44:00 Asia/Damascus (+03:00)nst the exact latest constitutional seal, and verifies numbered Articles 76–81 and the constitutional-unity principle. The read-only CI self-test covers paired-file rejection and acceptance, report-only rejection, missing seals, and stale or mismatched Arabic/English seal values. The cross-repository Git Blob comparison remains mandatory and fail-closed.
+
+
+## Constitutional Article 78 restoration — 2026-12-10 15:23:12 Asia/Damascus (+03:00)
+
+The complete previously approved text of Article 78, “Constitutional comprehensiveness and integration of policies and amendments,” was restored from its preserved approved Git history and inserted between Articles 77 and 79. This repairs a missing constitutional section; it does not create a new policy or alter the recovered approved wording. The governance verifier now checks the presence of numbered Articles 76–81 and the constitutional-unity principle, requires the constitution and README in every pushed commit without a report-only exception, and validates both Arabic and English README seals against the constitutional seal.
+
+
+## Full safe Functions emulator regression — every main push
+
+The complete safe Functions/Firebase Emulator regression workflow is now triggered on every push to `main`, without a path filter, so governance, documentation, tooling and application changes all receive the available safe backend regression coverage. The workflow uses only local Firebase Emulators, has read-only repository permissions, and does not connect to production or live Firebase. Its result must be reviewed on the exact commit SHA; if it is still running, classify it as PENDING rather than PASS.
+
+
+## Responsive member-shell correction — 10 December 2026
+
+- Source commit: `b790c993680d9d824b14e1fa25212474b99a2c69`.
+- The authenticated member AppBar now switches to a single overflow menu at widths of 720 logical pixels or less. Language selection (Arabic, English, Spanish and French), Light/Dark/System appearance, notifications, safety and privacy, and sign-out remain available in that compact menu.
+- At widths below 420 logical pixels, the bottom navigation shows only the selected destination label to reduce four-label crowding while retaining all four destinations.
+- The first source-push governance check failed because the source-only commit did not include the constitution and root README in the same commit. This is recorded as FAIL, not hidden or reclassified. A paired-document correction is being committed with the unchanged constitutional provisions and refreshed Damascus seal.
+- All other exact-source workflow results are to be classified from their actual run records. No visual/device/browser acceptance is claimed by this source-level change.
+
+
+## Current verified baseline — 10 December 2026
+
+- Baseline commit: `c2eb4a58431809f0ae9a4594aa798d4b92567695`.
+- All eight push-triggered workflows completed PASS on that exact SHA: Governance [48587852752](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852752), Flutter CI [48587852707](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852707), CodeQL [48587852802](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852802), Domain Regression [48587852808](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852808), Economy Regression [48587853020](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587853020), Media Scanner [48587852828](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852828), Dependency Security Audit [48587852650](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852650), and Full Safe Functions Emulator Regression [48587852875](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852875).
+- The full safe emulator suite reported 35 passed and 0 failed. Four protected suites (signed-URL HTTP, GCS retention, and live media scanner E2E) were NOT RUN under the non-production boundary; they are not reported as PASS.
+- The Watch Ads four-locale/responsive source patch is recorded in the Design System Implementation Register. Its exact-commit validation is recorded in the evidence section below.
+- No browser installation/runtime, screenshot visual acceptance, physical-device, native release/signing, production or Firebase Live validation is claimed.
+
+
+## Watch Ads source patch — exact commit validation
+
+- Source commit: `f42d2878987b270e8f4b121e43fcfc7455f02435`.
+- All eight push-triggered workflows completed PASS on that exact SHA: Governance [48592437948](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437948); Flutter CI [48592437739](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437739); CodeQL [48592437805](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437805); Domain Regression [48592437900](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437900); Economy Regression [48592438004](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592438004); Media Scanner [48592437508](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437508); Dependency Audit [48592437584](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437584); Full Safe Emulator [48592437638](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437638).
+- Flutter CI evidence: Watch Ads contract test passed; contract failures 0; Dart Analyze reported no issues; 50 Flutter tests passed; Web release build completed.
+- Full Safe Emulator evidence: 35 passed, 0 failed. Protected NOT RUN suites: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`.
+- Media scanner evidence: 24 tests passed, 0 failed; scanner npm audit critical/high/moderate/low/total all 0. Functions dependency audit also reported critical/high/moderate/low/total all 0.
+- Domain Regression and Economy Regression completed successfully. Expected negative-path log messages and Node deprecation/metadata warnings did not cause workflow failures; all corresponding steps concluded successfully.
+- Documentation-only lab sync commit `a449299277949179fa2961871560d2bbbe927e72` completed all five automatic workflows PASS: Governance [48592614522](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614522), Email Regression [48592614543](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614543), Flutter Safe Regression [48592614585](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614585), Media/Emulator Regression [48592614571](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614571), Dependency Audit [48592614500](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614500).
+- This is automated source/CI/emulator evidence only. No screenshot-based visual acceptance, browser installation/runtime acceptance, physical-device acceptance, native release/signing, production deployment or Firebase Live acceptance is claimed.
+
+
+## 28. 10 December 2026 — Contracts, shop, Media Workspace and administration audit backlog
+
+A read-only source audit after the Watch Ads tranche identified additional four-locale and responsive-layout gaps. The following screens do not currently call the shared `AppLanguageService.tr` helper and contain member-facing Arabic-only copy or labels requiring a complete locale review:
+
+- `lib/screens/my_contracts_screen.dart` — contract status labels, loading/error states, contract detail dialog, signature action and metadata labels.
+- `lib/screens/owner_contract_center_screen.dart` — contract types/statuses, form labels, legal data fields, validation and owner workflow actions.
+- `lib/screens/shop_screen.dart` — purchase confirmation/receipt, store categories, descriptions, prices/durations, purchase and gifting guidance.
+- `lib/screens/media_workspace_screen.dart` — workspace entry descriptions, advertising/production actions, application and submission forms.
+- `lib/screens/super_admin_screen.dart` — extensive administrative labels, status mappings, error feedback and owner control surfaces; requires a segmented audit preserving Super Owner-only authorization and existing server-side controls.
+
+The first source scan found 37 Arabic-containing lines in the member contracts screen, 91 in the owner contract center, 41 in the shop, 59 in Media Workspace and 290 in the Super Admin screen. These are triage indicators, not a count of unique untranslated strings; each visible string must be reviewed in context before modification. None of these five files currently imports the shared language service or uses `LayoutBuilder`/`MediaQuery` for explicit responsive adaptation.
+
+These items remain OPEN for the next engineering tranches. Preserve callable names, role authorization, contract signatures, wallet/reward rules, store entitlements, legal constraints and existing navigation semantics. Add source-contract coverage and run the full safe GitHub suite for every tranche. No visual screenshot acceptance is implied by this static source audit.
+
+
+## Contracts and Shop UI tranche — source prepared, exact-SHA validation pending
+
+- `lib/screens/my_contracts_screen.dart`: four-language labels and status mapping (Arabic, English, Spanish, French), loading/error/empty states, contract detail and signature confirmation copy, and bounded responsive content width. Preserved `listMyContracts`, `signContractAsCounterparty`, expected contract version, content hash and acceptance arguments.
+- `lib/screens/shop_screen.dart`: four-language category/store labels, purchase confirmation, receipt, errors, empty/catalog explanations, price/duration labels and gifting guidance. Moved the language switcher into the catalog view and constrained wide layouts. Preserved `getStoreCatalog`, `purchaseStoreItem`, request IDs, expected price/catalog version and server-side atomic wallet/entitlement flow.
+- Added source-contract tests for four-locale coverage, responsive constraints, and preservation of the existing callable contracts. Source and test blobs: contracts `438061b5652abe17d8a0dee75a93083ba811f0c0`; shop `81667825ffd25f05ce6447e358b972c0d057998e`; contract tests `c6a24f0fb134197e8dbd946841164f27384f5f91`.
+- No backend, callable, pricing, wallet, entitlement, contract-signature, authorization or reward logic was changed. Exact-commit CI validation remains pending until the source commit's workflows finish.
+- Prior documentation commit `357c086ce2ab889d20dc0595b7218c2bc42d6277` had all eight main-repository workflows PASS; documentation-only lab sync `458637edd32ebdd338c4515824afec0697acab9e` had all five lab workflows PASS. All jobs and steps completed successfully.
+- Visual screenshot acceptance, browser/PWA runtime acceptance, physical-device acceptance, native release/signing, production deployment and Firebase Live acceptance remain unclaimed.
+
+
+## 29. 10 December 2026 — Contracts and Shop localization/responsive implementation
+
+The member-facing Contracts and Shop screens now have prepared four-locale UI source changes. The member Contracts screen translates visible status labels, signature confirmation, detail dialog, metadata labels, errors and empty states, and constrains wide layouts while preserving the server-issued contract content and signature preconditions. The Shop screen translates all static user-facing purchase/catalog/category copy, exposes the language selector in the catalog, and constrains wide layouts while retaining the server as the authority for catalog data, pricing, purchase validation, wallet debit, receipt and entitlement fulfillment.
+
+Exact source commit validation is pending. The implementation register will be updated with the final run IDs and PASS/FAIL classifications after the new source commit's GitHub workflows complete. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.
+
+
+## Contracts and Shop UI tranche — exact commit validation
+
+- Source commit: `03279eb29398406b9656002239520844e5e6510e`.
+- All eight push-triggered main workflows completed PASS on that exact SHA: CodeQL [48595335869](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335869); Economy Regression [48595335776](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335776); Full Safe Emulator [48595335857](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335857); Dependency Audit [48595335858](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335858); Governance [48595335822](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335822); Flutter CI [48595335881](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335881); Media Scanner [48595335863](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335863); Domain Regression [48595335831](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335831).
+- Flutter CI: member Contracts and Shop localization/responsive contract tests both passed; contract failures 0; Dart Analyze clean; 50 Flutter tests passed; Web build completed.
+- Full Safe Emulator: 35 passed, 0 failed. Protected NOT RUN suites remained `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`.
+- Documentation-only lab sync commit `ba42800c45d84c5664233acc869a6f88671f1ebb` completed all five automatic workflows PASS: Media/Emulator [48595421820](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421820); Flutter Safe [48595421847](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421847); Governance [48595421867](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421867); Email Regression [48595421882](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421882); Dependency Audit [48595421838](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421838).
+- All jobs and steps completed successfully. No production, Firebase Live, physical-device or native release validation is claimed.
+
+
+## Media Workspace UI tranche — source prepared, exact-SHA validation pending
+
+- `lib/screens/media_workspace_screen.dart` now has prepared four-locale copy for the workspace entry cards, creator proposal flow, field labels, geography selector, validation, rights acknowledgement, submission status and errors. The language switcher is visible in the workspace and proposal form.
+- The root workspace and creator form are bounded to maximum widths of 1040 and 840 logical pixels respectively. Geographic identifiers remain unchanged: `all_arab_countries`, `syria`, `lebanon_palestine`, `iraq_jordan`, `gcc`, `egypt`, `tunisia_libya_sudan`, `algeria_morocco`, `europe_turkey`, `asia_middle_east`.
+- Preserved `submitCreatorProposal`, sorted `targetGeographies`, `idempotencyKey`, `rightsConfirmed`, quote-request semantics and existing server-side validation. No campaign creation, booking, publication, pricing, or backend behavior was added or changed.
+- Added a source-contract test for four-locale copy and the existing submission/geography contract. Source/test blobs: `9bedc05612af74a9ef3b74bfc84138101e746cbf` and `fa598caaa84fe83e3bd78ab8226c3835beb43579`.
+- The initial exact-SHA run and its FAIL classification are recorded below; a correction commit is being validated.
+
+
+## Media Workspace CI failure and correction record
+
+- Initial source commit: `3cb3758261c9a07ea49e68cd5d97972738594f85`.
+- Flutter CI run [48596640096](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640096) failed in `tool/brand_lockup_contract.test.cjs`: 47/48 contract tests passed. The failing existing test was `conversations list empty, loading and retry states are localized`; three Media Workspace layout assertions had been inserted into that unrelated test instead of the Media Workspace contract test. Because this gate failed, Analyze, Flutter tests and Web build were SKIPPED in that run.
+- The failure was isolated to test assertion placement. The source-contract checks for Watch Ads, member Contracts and Shop passed in the same test execution. No backend or product behavior failure was observed in this run.
+- The correction moves `BoxConstraints(maxWidth: 1040)`, `BoxConstraints(maxWidth: 840)` and `_geographyKeys` assertions into the Media Workspace contract test and restores the Conversations test to its original assertions. Corrected test blob: `29592d1fd0e1be48d3b5d6683f854b50e7b51b59`.
+- The other seven main workflows on the initial Media Workspace commit passed: scanner [48596640169](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640169), CodeQL [48596640141](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640141), dependency audit [48596640367](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640367), full safe emulator [48596640237](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640237), economy [48596639971](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596639971), governance [48596640012](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640012), and domain [48596640036](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640036). Full safe emulator reported 35 passed, 0 failed; four protected live/signed-URL suites remained NOT RUN.
+- All five documentation-only lab workflows passed on `2d115218e750e1b5c6604b458cdd4560d43630a0`. The correction commit's exact-SHA validation is pending and will be recorded separately; the initial Flutter CI failure remains permanently classified as FAIL.
+
+
+## Owner Contract Center and Article 68 bis validator remediation — exact-SHA validation pending
+
+- Owner Contract Center: four-locale interface, locale-change rebuilds, bounded responsive layout, viewport-aware dialogs and narrow-screen currency/amount stacking. Server-issued contract body remains verbatim.
+- Preserved all existing owner contract callable names, idempotency, version/content-hash preconditions, signature acceptance and MFA requirements. No backend or legal contract content was changed.
+- Governance validator: explicit fail-closed verification of the unique Article 68 bis heading and required clauses, with valid/missing/duplicate/incomplete self-tests.
+- Source-contract tests were added. Exact-SHA GitHub workflow validation is pending; previous baseline workflow results are not evidence for this commit.
+
+
+## Article 68 bis validator self-test correction — previous FAIL retained
+
+- The governance gate on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed in the self-test because the duplicate-heading fixture encoded escaped backslash characters instead of real line breaks; the article-boundary regular expression also had an over-escaped digit token.
+- Corrected the boundary expression and rebuilt the self-test fixture with explicit line joining. The valid, missing-clause, duplicate-heading and missing-heading cases are retained as fail-closed checks. The original run remains classified FAIL; the correction commit requires its own complete exact-SHA workflow review.
+
+
+## Follow-up correction — owner-contract translation lookup and Article 68 bis fixture
+
+- Flutter Analyze on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed because the locale translation table was list-valued while the helper indexed it by string keys. The helper now uses the three explicit locale indexes.
+- Governance self-test on `21875a74f05e00194c1ac77666bf4ac21d944a76` failed because the duplicate-heading test still used literal escaped newline text. The fixture now constructs real line separators with `chr(10)`.
+- Both original failures remain classified FAIL; the current correction SHA must independently pass all workflows before the tranche can be closed.
+
+
+## Article 68 bis enforcement normalization correction
+
+- The governance enforcement run on `c77522471b7354064c06ed6cf3d1c84ff06c74be` reached the validator enforcement step but failed a required-clause comparison: Markdown bold markers interrupted the literal phrase, and the repository-scope phrase did not exactly match the constitutional wording.
+- The validator now normalizes Markdown emphasis/code delimiters before checking the required clauses and verifies the exact text `المستودع الأساسي ومستودع المختبر`. Its self-test includes the bold-marked valid clause and exact repository wording. Earlier failures remain classified FAIL.
+
+
+## Final Owner Contract Center and Article 68 bis remediation — exact-SHA PASS
+
+The latest verified engineering baseline before this change is `c713c97af52de70f340265e6786beaa025a37c27`. Main repository validation is 8/8 PASS with every Job/Step completed. Flutter CI: 49 source-contract checks passed, Dart Analyze clean, 50 Flutter tests passed and Web release build succeeded. Full Safe Functions Emulator Regression: 35/35 passed, 0 failed. CodeQL, governance, dependency audit, media scanner, economy and domain regressions all passed. Exact workflow run links and the five lab PASS results are recorded in Section 36 of the design implementation register.
+
+The lab documentation sync is maintained on `main`; the previous sync commit is `8e356a85e4ec566dc5344e6d6f7a09910821a673`. all five documentation-triggered workflows passed. Constitution, README, AGENTS and execution governance policy blobs are identical across both repositories. The four protected live/GCS suites remain NOT RUN under governance; no production, Firebase Live, physical-device, signing/release or 5,000-person simulation operation was performed. Historical FAIL attempts are retained as audit evidence; the final source SHA is the validated PASS baseline.
+
+
+## Article 81 identity and legacy-document reconciliation
+- [Identity and legacy-document reconciliation register](docs/governance/IDENTITY_AND_LEGACY_DOCUMENT_RECONCILIATION_REGISTER_2026-12-12.md) — binding identity rules, protected technical identifiers, first verified findings, and remaining per-file audit scope.
+
+<!-- XMOOD_SEALED_SYNC_REPORT_START -->
+# X-Mood Platform — Sealed Sync, Test/Emulator & Parity Report (mawda-app-2026)
+
+- **Target Repo & Branch Context:** `x-mood-platform` (`main` + test/emulator paths in primary repo)
+- **Project ID / Number:** `mawda-app-2026` / `697303675139`
+- **Android App ID:** `1:697303675139:android:0aa01a52d2276f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303675139:ios:7be58cfe1ac9c4c23ed376`
+- **Web App ID:** `1:697303675139:web:8869603bda6f1a3c3e0376`
+- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Updated Files Count (All Scanned Paths):** 73
+- **Updated Test/Emulator-Related Files:** 3
+- **README Two-Version Indicators:** v1/first=False, v2/second=False
+- **Constitution File Check:** FOUND (.github/workflows/constitution-governance.yml, docs/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_PRODUCT_CONSTITUTION.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_UNIFIED_CONSTITUTION_2026.md)
+- **Secrets Policy:** Raw secret keys/tokens/signing keys are excluded and masked.
+- **Governance Note:** Production deployment/device/release actions remain subject to explicit prior Super Owner approval.
+
+## Seal
+- **SEAL_STATUS:** SEALED_TERMUX_UBUNTU_TEST_EMU_SYNC_COMPLETE
+- **SEAL_SHA256:** `3e1003a34d134423419b6177a9521380ac202b82418dc2c68b5df45c23db00f0`
+<!-- XMOOD_SEALED_SYNC_REPORT_END -->
+
+
+
 # النص الكامل للدستور الأعلى — نسخة حرفية
 
 # X-MOOD PLATFORM
@@ -202,7 +385,7 @@
 
 **التاريخ الدستوري:** 10 ديسمبر 2026 — بتوقيت دمشق الفعلي `Asia/Damascus`.
 **الحالة:** دستور معتمد ونافذ وحي؛ المرجعية العليا الحاكمة.
-**آخر ختم مزامنة وتنفيذ توثيقي:** 12 ديسمبر 2026 22:41:36 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
+**آخر ختم مزامنة وتنفيذ توثيقي:** 13 ديسمبر 2026 11:30:35 — بتوقيت دمشق الفعلي `Asia/Damascus`. لا يغير هذا الختم الأحكام الموضوعية أو الصلاحيات.
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
@@ -605,16 +788,33 @@ Legal supervisors may not edit, amend, delete, approve commercial terms or count
 
 | البيئة | المنصة | Firebase Project | Firebase App ID |
 |---|---|---|---|
-| Production | Android | `mawda-app-2026` | `1:697303475139:android:0aad1a52d2276f273ed376` |
-| Production | iOS | `mawda-app-2026` | `1:697303475139:ios:7be58cfe1ac9c4c23ed376` |
-| Non-production | Android | `mawda-app-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
-| Non-production | iOS | `mawda-app-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Production | Android | `mawda-app-2026` | `1:697303675139:android:0aa01a52d2276f273ed376` |
+| Production | iOS | `mawda-app-2026` | `1:697303675139:ios:7be58cfe1ac9c4c23ed376` |
+| Production | Web | `mawda-app-2026` | `1:697303675139:web:8869603bda6f1a3c3e0376` |
+| Non-production | Android | `mawda-platform-nonprod-2026` | `1:12102454568:android:5f8907b71af845cfa2141d` |
+| Non-production | iOS | `mawda-platform-nonprod-2026` | `1:12102454568:ios:c03ae42bbcfca114a2141d` |
+| Non-production | Web | `mawda-platform-nonprod-2026` | `1:12102454568:web:e5b292ae20b9a55ca2141d` |
+
+### Owner-verified Firebase / Google Cloud identifiers — 13 December 2026
+
+**Production:** Project `mawda-app-2026`, Number `697303675139`, Display Name `Mawda Platform`; Android `1:697303675139:android:0aa01a52d2276f273ed376`, iOS `1:697303675139:ios:7be58cfe1ac9c4c23ed376`, Web `1:697303675139:web:8869603bda6f1a3c3e0376`; Hosting Site `mawda-app-2026`, URL `https://mawda-app-2026.web.app`.
+
+**Non-production:** Project `mawda-platform-nonprod-2026`, Number `12102454568`, Display Name `Mawda Non-Production`; Android `1:12102454568:android:5f8907b71af845cfa2141d`, iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`, Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. No Non-production Storage bucket identifier was supplied; do not infer one or reuse Production Storage.
+
+**Production IAM service-account identifiers:** `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `114820384974768871442`); `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com` (Unique ID `109189557266140644928`).
+
+**Observed status only:** Cloud Storage listing returned zero items; Cloud Run Admin API `run.googleapis.com` was `SERVICE_DISABLED`; Firebase Functions listing failed. Cloudflare API inspection was skipped because the token was not exported; Storj had no configured access. These observations do not prove resource absence and do not authorize activation.
+
+**Secret references and configuration names only:** `MAWDDA_IDENTITY_KEY_B64`, `MAWDDA_KEY_ALIAS`, `MAWDDA_KEY_PASSWORD`, `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64`, `MAWDDA_STORE_PASSWORD`; `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `GCS_TEST`, `XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET`, `x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS`, `x_mood_ANDROID_DOWNLOAD_URL`, `x_mood_APP_CHECK_WEB_SITE_KEY`, `x_mood_AUDIT_ARCHIVE_BUCKET`, `x_mood_AUDIT_ARCHIVE_BUCKET_REQUIRED`, `x_mood_AUDIT_ARCHIVE_ENABLED`, `x_mood_CALL_MEDIA_EVENT_SECRET`, `x_mood_CALL_MEDIA_PROVIDER`, `x_mood_FCM_VAPID_KEY`, `x_mood_FIREBASE_ENV`, `x_mood_LEGAL_HOLD_EXPIRY_ENABLED`, `x_mood_LEGAL_PORTAL_APP_IDS`, `x_mood_MEDIA_BUCKET_NAME`, `x_mood_MEDIA_PLANE_CLOCK_INVALID`, `x_mood_MEDIA_PLANE_CONFIG_INVALID`, `x_mood_MEDIA_SCANNER_API_TOKEN`, `x_mood_MEDIA_SCANNER_CALLBACK_URL`, `x_mood_MEDIA_SCANNER_HMAC_SECRET`, `x_mood_MEDIA_SCANNER_PROVIDER`, `x_mood_MEDIA_SCANNER_URL`, `x_mood_RETENTION_JOBS_ENABLED`, `x_mood_RETENTION_PRODUCTION_PROJECT_ID`, `x_mood_TURN_SHARED_SECRET`, `x_mood_TURN_URLS`, `x_mood_TURN_URLS_INVALID`, `x_mood_WEB_APP_URL`, `x_mood_admin`, `x_mood_app_downloads`, `x_mood_call_screen`, `x_mood_featured_ad_emulator_2026`, `x_mood_language`, `x_mood_media`, `x_mood_media_plane`, `x_mood_messages`, `x_mood_platform_featured_ad_v1`, `x_mood_platform_sfu_v1`, `x_mood_room_media`, `x_mood_sfu_emulator_2026`, `x_mood_sticker_widgets`, `x_mood_theme_mode`. Values of secrets are never recorded.
+
+The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` is malformed. GitHub independently verified the inspected `main` HEAD as `b8ce65ba99e25d24632d1f4bfd1939147380da5e`; this valid SHA is the evidence anchor. Identifier reconciliation does not authorize Production execution, deployment, billing, IAM mutation, resource creation or key rotation.
+
 
 تظل API keys وProject IDs وApp IDs وSender IDs وStorage buckets وإعدادات التوقيع منفصلة بحسب البيئة. يُحظر استبدال إعدادات بيئة بأخرى. وأي اختلاف بين ملفات إعدادات البيئة يُعالج بالمطابقة مع سجل Firebase الخاص بالبيئة المعنية، دون تغيير معرف الحزمة الموحد أو تبديل معرفات Firebase.
 
 ### التصحيح الإلزامي ومنع عودة انحراف المعرفات
 
-أي ظهور للمعرف `com.X-MOOD PLATFORM.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
+أي ظهور للمعرف `com.mawdda.platform.app` في إعدادات البناء الفعالة أو ملفات Firebase الفعالة أو سكربتات إنشاء المنصات أو اختبارات العقود أو وثائق الإطلاق الحالية يعد انحرافاً يجب تصحيحه إلى `com.mawdda.platform.app`. لا تُعدّل السجلات التاريخية المؤرشفة لمجرد احتفاظها بوصف ما حدث في الماضي؛ تحفظ كسجلات تاريخية ولا تستخدم كإعدادات بناء أو مرجع تنفيذي حالي.
 
 يجب أن تتحقق الاختبارات من صحة `namespace` و`applicationId` و`MainActivity` و`PRODUCT_BUNDLE_IDENTIFIER` ومعرفات Firebase الخاصة بكل بيئة، وأن تفشل عند عودة أي قيمة غير صالحة. يجب ألا يغيّر سكربت تهيئة المنصات معرفاً غير معروف بصمت، بل يتوقف برسالة واضحة.
 
@@ -2109,208 +2309,17 @@ The constitution controls over this guide and all templates. This guide does not
 
 **المرجعية العليا الحاكمة الوحيدة: X-MOOD PLATFORM — دستور 10 ديسمبر 2026 (المواد 1–81 والمادة 68 مكرر، بتوقيت دمشق).**
 
-
-
-
-
-
-
-
-
-
-
-## بصمة الدستور الحي المعتمدة
-
-- **Constitution path:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`
-- **Release identifier:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`
-- **Last governance seal:** `2026-12-12 22:11:00 Asia/Damascus (+03:00)`
-- **Constitution Git Blob SHA:** `4a4e32530923e5ecbd0c0f18aa376df73cb0f073`
-
-The primary governance gate now resolves the counterpart `main` branch to one immutable Git commit, reads that commit's recursive Git tree through the GitHub REST API, and compares the Git Blob SHA for the constitution, root README, `AGENTS.md`, and execution-governance policy. This replaces raw-content CDN byte downloads, which were observed returning stale content after the counterpart repository already contained the matching Git objects. The gate remains fail-closed: a missing path, truncated tree, API error, or mismatched Blob SHA is not a pass.
-
-The source commit's previous governance failure is retained as a failed historical run. Current repository file parity was independently rechecked before this correction; the updated verifier still requires a new exact-HEAD CI result before its repair can be marked PASS. An emulator-only signed internal Featured Ads evidence receiver is implemented in the primary repository. It accepts exact raw-body HMAC events only when both the Functions and Firestore Emulators are active, binds events to the session, member, campaign version, nonce, deployment and credential version, enforces monotonic sequence and exact-payload idempotency, and writes trusted visibility/playback fields only server-side. It is not a production provider or proof of human viewing; production reward eligibility remains fail-closed, and reward requirements and evidence readiness remain false until a separately approved production provider exists. Exact-HEAD emulator verification is pending; broader member-facing advertising UI-to-backend acceptance remains open. Broader member-facing advertising UI-to-backend acceptance remains open.
-
-
-## CodeQL static security analysis — read-only
-
-The primary `main` branch runs CodeQL analysis for JavaScript/TypeScript and GitHub Actions on pushes and the scheduled security cycle. The workflow retains `contents: read`, sets CodeQL SARIF upload to `never`, disables database upload, and stores local SARIF evidence as a workflow artifact. It does not request `security-events: write`, modify repository files, create commits, update lockfiles, or publish deployments. A CodeQL result is PASS only when both language-matrix jobs complete and their SARIF artifacts are produced; otherwise the result is FAIL, PENDING, or NOT RUN as evidenced.
-
-
-## Governance gate hardening — 2026-12-10 15:20:34 Asia/Damascus (+03:00)
-
-The verifier rejects every push whose commit omits either the complete constitution or the root README; report-only and other documentation-only pushes receive no exemption. Missing push metadata and initial-push path discovery fail closed. It verifies both the Arabic documentation seal and the English Last governance seal: 2026-12-12 05:44:00 Asia/Damascus (+03:00)nst the exact latest constitutional seal, and verifies numbered Articles 76–81 and the constitutional-unity principle. The read-only CI self-test covers paired-file rejection and acceptance, report-only rejection, missing seals, and stale or mismatched Arabic/English seal values. The cross-repository Git Blob comparison remains mandatory and fail-closed.
-
-
-## Constitutional Article 78 restoration — 2026-12-10 15:23:12 Asia/Damascus (+03:00)
-
-The complete previously approved text of Article 78, “Constitutional comprehensiveness and integration of policies and amendments,” was restored from its preserved approved Git history and inserted between Articles 77 and 79. This repairs a missing constitutional section; it does not create a new policy or alter the recovered approved wording. The governance verifier now checks the presence of numbered Articles 76–81 and the constitutional-unity principle, requires the constitution and README in every pushed commit without a report-only exception, and validates both Arabic and English README seals against the constitutional seal.
-
-
-## Full safe Functions emulator regression — every main push
-
-The complete safe Functions/Firebase Emulator regression workflow is now triggered on every push to `main`, without a path filter, so governance, documentation, tooling and application changes all receive the available safe backend regression coverage. The workflow uses only local Firebase Emulators, has read-only repository permissions, and does not connect to production or live Firebase. Its result must be reviewed on the exact commit SHA; if it is still running, classify it as PENDING rather than PASS.
-
-
-## Responsive member-shell correction — 10 December 2026
-
-- Source commit: `b790c993680d9d824b14e1fa25212474b99a2c69`.
-- The authenticated member AppBar now switches to a single overflow menu at widths of 720 logical pixels or less. Language selection (Arabic, English, Spanish and French), Light/Dark/System appearance, notifications, safety and privacy, and sign-out remain available in that compact menu.
-- At widths below 420 logical pixels, the bottom navigation shows only the selected destination label to reduce four-label crowding while retaining all four destinations.
-- The first source-push governance check failed because the source-only commit did not include the constitution and root README in the same commit. This is recorded as FAIL, not hidden or reclassified. A paired-document correction is being committed with the unchanged constitutional provisions and refreshed Damascus seal.
-- All other exact-source workflow results are to be classified from their actual run records. No visual/device/browser acceptance is claimed by this source-level change.
-
-
-## Current verified baseline — 10 December 2026
-
-- Baseline commit: `c2eb4a58431809f0ae9a4594aa798d4b92567695`.
-- All eight push-triggered workflows completed PASS on that exact SHA: Governance [48587852752](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852752), Flutter CI [48587852707](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852707), CodeQL [48587852802](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852802), Domain Regression [48587852808](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852808), Economy Regression [48587853020](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587853020), Media Scanner [48587852828](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852828), Dependency Security Audit [48587852650](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852650), and Full Safe Functions Emulator Regression [48587852875](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48587852875).
-- The full safe emulator suite reported 35 passed and 0 failed. Four protected suites (signed-URL HTTP, GCS retention, and live media scanner E2E) were NOT RUN under the non-production boundary; they are not reported as PASS.
-- The Watch Ads four-locale/responsive source patch is recorded in the Design System Implementation Register. Its exact-commit validation is recorded in the evidence section below.
-- No browser installation/runtime, screenshot visual acceptance, physical-device, native release/signing, production or Firebase Live validation is claimed.
-
-
-## Watch Ads source patch — exact commit validation
-
-- Source commit: `f42d2878987b270e8f4b121e43fcfc7455f02435`.
-- All eight push-triggered workflows completed PASS on that exact SHA: Governance [48592437948](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437948); Flutter CI [48592437739](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437739); CodeQL [48592437805](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437805); Domain Regression [48592437900](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437900); Economy Regression [48592438004](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592438004); Media Scanner [48592437508](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437508); Dependency Audit [48592437584](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437584); Full Safe Emulator [48592437638](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48592437638).
-- Flutter CI evidence: Watch Ads contract test passed; contract failures 0; Dart Analyze reported no issues; 50 Flutter tests passed; Web release build completed.
-- Full Safe Emulator evidence: 35 passed, 0 failed. Protected NOT RUN suites: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`.
-- Media scanner evidence: 24 tests passed, 0 failed; scanner npm audit critical/high/moderate/low/total all 0. Functions dependency audit also reported critical/high/moderate/low/total all 0.
-- Domain Regression and Economy Regression completed successfully. Expected negative-path log messages and Node deprecation/metadata warnings did not cause workflow failures; all corresponding steps concluded successfully.
-- Documentation-only lab sync commit `a449299277949179fa2961871560d2bbbe927e72` completed all five automatic workflows PASS: Governance [48592614522](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614522), Email Regression [48592614543](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614543), Flutter Safe Regression [48592614585](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614585), Media/Emulator Regression [48592614571](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614571), Dependency Audit [48592614500](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48592614500).
-- This is automated source/CI/emulator evidence only. No screenshot-based visual acceptance, browser installation/runtime acceptance, physical-device acceptance, native release/signing, production deployment or Firebase Live acceptance is claimed.
-
-
-## 28. 10 December 2026 — Contracts, shop, Media Workspace and administration audit backlog
-
-A read-only source audit after the Watch Ads tranche identified additional four-locale and responsive-layout gaps. The following screens do not currently call the shared `AppLanguageService.tr` helper and contain member-facing Arabic-only copy or labels requiring a complete locale review:
-
-- `lib/screens/my_contracts_screen.dart` — contract status labels, loading/error states, contract detail dialog, signature action and metadata labels.
-- `lib/screens/owner_contract_center_screen.dart` — contract types/statuses, form labels, legal data fields, validation and owner workflow actions.
-- `lib/screens/shop_screen.dart` — purchase confirmation/receipt, store categories, descriptions, prices/durations, purchase and gifting guidance.
-- `lib/screens/media_workspace_screen.dart` — workspace entry descriptions, advertising/production actions, application and submission forms.
-- `lib/screens/super_admin_screen.dart` — extensive administrative labels, status mappings, error feedback and owner control surfaces; requires a segmented audit preserving Super Owner-only authorization and existing server-side controls.
-
-The first source scan found 37 Arabic-containing lines in the member contracts screen, 91 in the owner contract center, 41 in the shop, 59 in Media Workspace and 290 in the Super Admin screen. These are triage indicators, not a count of unique untranslated strings; each visible string must be reviewed in context before modification. None of these five files currently imports the shared language service or uses `LayoutBuilder`/`MediaQuery` for explicit responsive adaptation.
-
-These items remain OPEN for the next engineering tranches. Preserve callable names, role authorization, contract signatures, wallet/reward rules, store entitlements, legal constraints and existing navigation semantics. Add source-contract coverage and run the full safe GitHub suite for every tranche. No visual screenshot acceptance is implied by this static source audit.
-
-
-## Contracts and Shop UI tranche — source prepared, exact-SHA validation pending
-
-- `lib/screens/my_contracts_screen.dart`: four-language labels and status mapping (Arabic, English, Spanish, French), loading/error/empty states, contract detail and signature confirmation copy, and bounded responsive content width. Preserved `listMyContracts`, `signContractAsCounterparty`, expected contract version, content hash and acceptance arguments.
-- `lib/screens/shop_screen.dart`: four-language category/store labels, purchase confirmation, receipt, errors, empty/catalog explanations, price/duration labels and gifting guidance. Moved the language switcher into the catalog view and constrained wide layouts. Preserved `getStoreCatalog`, `purchaseStoreItem`, request IDs, expected price/catalog version and server-side atomic wallet/entitlement flow.
-- Added source-contract tests for four-locale coverage, responsive constraints, and preservation of the existing callable contracts. Source and test blobs: contracts `438061b5652abe17d8a0dee75a93083ba811f0c0`; shop `81667825ffd25f05ce6447e358b972c0d057998e`; contract tests `c6a24f0fb134197e8dbd946841164f27384f5f91`.
-- No backend, callable, pricing, wallet, entitlement, contract-signature, authorization or reward logic was changed. Exact-commit CI validation remains pending until the source commit's workflows finish.
-- Prior documentation commit `357c086ce2ab889d20dc0595b7218c2bc42d6277` had all eight main-repository workflows PASS; documentation-only lab sync `458637edd32ebdd338c4515824afec0697acab9e` had all five lab workflows PASS. All jobs and steps completed successfully.
-- Visual screenshot acceptance, browser/PWA runtime acceptance, physical-device acceptance, native release/signing, production deployment and Firebase Live acceptance remain unclaimed.
-
-
-## 29. 10 December 2026 — Contracts and Shop localization/responsive implementation
-
-The member-facing Contracts and Shop screens now have prepared four-locale UI source changes. The member Contracts screen translates visible status labels, signature confirmation, detail dialog, metadata labels, errors and empty states, and constrains wide layouts while preserving the server-issued contract content and signature preconditions. The Shop screen translates all static user-facing purchase/catalog/category copy, exposes the language selector in the catalog, and constrains wide layouts while retaining the server as the authority for catalog data, pricing, purchase validation, wallet debit, receipt and entitlement fulfillment.
-
-Exact source commit validation is pending. The implementation register will be updated with the final run IDs and PASS/FAIL classifications after the new source commit's GitHub workflows complete. Server-provided item names/descriptions and contract body text remain data supplied by their respective services; this UI tranche does not mutate or fabricate them.
-
-
-## Contracts and Shop UI tranche — exact commit validation
-
-- Source commit: `03279eb29398406b9656002239520844e5e6510e`.
-- All eight push-triggered main workflows completed PASS on that exact SHA: CodeQL [48595335869](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335869); Economy Regression [48595335776](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335776); Full Safe Emulator [48595335857](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335857); Dependency Audit [48595335858](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335858); Governance [48595335822](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335822); Flutter CI [48595335881](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335881); Media Scanner [48595335863](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335863); Domain Regression [48595335831](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48595335831).
-- Flutter CI: member Contracts and Shop localization/responsive contract tests both passed; contract failures 0; Dart Analyze clean; 50 Flutter tests passed; Web build completed.
-- Full Safe Emulator: 35 passed, 0 failed. Protected NOT RUN suites remained `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`.
-- Documentation-only lab sync commit `ba42800c45d84c5664233acc869a6f88671f1ebb` completed all five automatic workflows PASS: Media/Emulator [48595421820](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421820); Flutter Safe [48595421847](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421847); Governance [48595421867](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421867); Email Regression [48595421882](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421882); Dependency Audit [48595421838](https://github.com/productionhome2022-hash/x-mood-5000-simulation-lab/actions/runs/48595421838).
-- All jobs and steps completed successfully. No production, Firebase Live, physical-device or native release validation is claimed.
-
-
-## Media Workspace UI tranche — source prepared, exact-SHA validation pending
-
-- `lib/screens/media_workspace_screen.dart` now has prepared four-locale copy for the workspace entry cards, creator proposal flow, field labels, geography selector, validation, rights acknowledgement, submission status and errors. The language switcher is visible in the workspace and proposal form.
-- The root workspace and creator form are bounded to maximum widths of 1040 and 840 logical pixels respectively. Geographic identifiers remain unchanged: `all_arab_countries`, `syria`, `lebanon_palestine`, `iraq_jordan`, `gcc`, `egypt`, `tunisia_libya_sudan`, `algeria_morocco`, `europe_turkey`, `asia_middle_east`.
-- Preserved `submitCreatorProposal`, sorted `targetGeographies`, `idempotencyKey`, `rightsConfirmed`, quote-request semantics and existing server-side validation. No campaign creation, booking, publication, pricing, or backend behavior was added or changed.
-- Added a source-contract test for four-locale copy and the existing submission/geography contract. Source/test blobs: `9bedc05612af74a9ef3b74bfc84138101e746cbf` and `fa598caaa84fe83e3bd78ab8226c3835beb43579`.
-- The initial exact-SHA run and its FAIL classification are recorded below; a correction commit is being validated.
-
-
-## Media Workspace CI failure and correction record
-
-- Initial source commit: `3cb3758261c9a07ea49e68cd5d97972738594f85`.
-- Flutter CI run [48596640096](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640096) failed in `tool/brand_lockup_contract.test.cjs`: 47/48 contract tests passed. The failing existing test was `conversations list empty, loading and retry states are localized`; three Media Workspace layout assertions had been inserted into that unrelated test instead of the Media Workspace contract test. Because this gate failed, Analyze, Flutter tests and Web build were SKIPPED in that run.
-- The failure was isolated to test assertion placement. The source-contract checks for Watch Ads, member Contracts and Shop passed in the same test execution. No backend or product behavior failure was observed in this run.
-- The correction moves `BoxConstraints(maxWidth: 1040)`, `BoxConstraints(maxWidth: 840)` and `_geographyKeys` assertions into the Media Workspace contract test and restores the Conversations test to its original assertions. Corrected test blob: `29592d1fd0e1be48d3b5d6683f854b50e7b51b59`.
-- The other seven main workflows on the initial Media Workspace commit passed: scanner [48596640169](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640169), CodeQL [48596640141](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640141), dependency audit [48596640367](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640367), full safe emulator [48596640237](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640237), economy [48596639971](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596639971), governance [48596640012](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640012), and domain [48596640036](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48596640036). Full safe emulator reported 35 passed, 0 failed; four protected live/signed-URL suites remained NOT RUN.
-- All five documentation-only lab workflows passed on `2d115218e750e1b5c6604b458cdd4560d43630a0`. The correction commit's exact-SHA validation is pending and will be recorded separately; the initial Flutter CI failure remains permanently classified as FAIL.
-
-
-## Owner Contract Center and Article 68 bis validator remediation — exact-SHA validation pending
-
-- Owner Contract Center: four-locale interface, locale-change rebuilds, bounded responsive layout, viewport-aware dialogs and narrow-screen currency/amount stacking. Server-issued contract body remains verbatim.
-- Preserved all existing owner contract callable names, idempotency, version/content-hash preconditions, signature acceptance and MFA requirements. No backend or legal contract content was changed.
-- Governance validator: explicit fail-closed verification of the unique Article 68 bis heading and required clauses, with valid/missing/duplicate/incomplete self-tests.
-- Source-contract tests were added. Exact-SHA GitHub workflow validation is pending; previous baseline workflow results are not evidence for this commit.
-
-
-## Article 68 bis validator self-test correction — previous FAIL retained
-
-- The governance gate on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed in the self-test because the duplicate-heading fixture encoded escaped backslash characters instead of real line breaks; the article-boundary regular expression also had an over-escaped digit token.
-- Corrected the boundary expression and rebuilt the self-test fixture with explicit line joining. The valid, missing-clause, duplicate-heading and missing-heading cases are retained as fail-closed checks. The original run remains classified FAIL; the correction commit requires its own complete exact-SHA workflow review.
-
-
-## Follow-up correction — owner-contract translation lookup and Article 68 bis fixture
-
-- Flutter Analyze on `738ba4b2f3de3e8ecf1f4340308431de60138b8a` failed because the locale translation table was list-valued while the helper indexed it by string keys. The helper now uses the three explicit locale indexes.
-- Governance self-test on `21875a74f05e00194c1ac77666bf4ac21d944a76` failed because the duplicate-heading test still used literal escaped newline text. The fixture now constructs real line separators with `chr(10)`.
-- Both original failures remain classified FAIL; the current correction SHA must independently pass all workflows before the tranche can be closed.
-
-
-## Article 68 bis enforcement normalization correction
-
-- The governance enforcement run on `c77522471b7354064c06ed6cf3d1c84ff06c74be` reached the validator enforcement step but failed a required-clause comparison: Markdown bold markers interrupted the literal phrase, and the repository-scope phrase did not exactly match the constitutional wording.
-- The validator now normalizes Markdown emphasis/code delimiters before checking the required clauses and verifies the exact text `المستودع الأساسي ومستودع المختبر`. Its self-test includes the bold-marked valid clause and exact repository wording. Earlier failures remain classified FAIL.
-
-
-## Final Owner Contract Center and Article 68 bis remediation — exact-SHA PASS
-
-The latest verified engineering baseline before this change is `c713c97af52de70f340265e6786beaa025a37c27`. Main repository validation is 8/8 PASS with every Job/Step completed. Flutter CI: 49 source-contract checks passed, Dart Analyze clean, 50 Flutter tests passed and Web release build succeeded. Full Safe Functions Emulator Regression: 35/35 passed, 0 failed. CodeQL, governance, dependency audit, media scanner, economy and domain regressions all passed. Exact workflow run links and the five lab PASS results are recorded in Section 36 of the design implementation register.
-
-The lab documentation sync is maintained on `main`; the previous sync commit is `8e356a85e4ec566dc5344e6d6f7a09910821a673`. all five documentation-triggered workflows passed. Constitution, README, AGENTS and execution governance policy blobs are identical across both repositories. The four protected live/GCS suites remain NOT RUN under governance; no production, Firebase Live, physical-device, signing/release or 5,000-person simulation operation was performed. Historical FAIL attempts are retained as audit evidence; the final source SHA is the validated PASS baseline.
-
-
-## Article 81 identity and legacy-document reconciliation
-- [Identity and legacy-document reconciliation register](docs/governance/IDENTITY_AND_LEGACY_DOCUMENT_RECONCILIATION_REGISTER_2026-12-12.md) — binding identity rules, protected technical identifiers, first verified findings, and remaining per-file audit scope.
-
-<!-- XMOOD_SEALED_SYNC_REPORT_START -->
-# X-Mood Platform — Sealed Sync, Test/Emulator & Parity Report (mawda-app-2026)
-
-- **Target Repo & Branch Context:** `x-mood-platform` (`main` + test/emulator paths in primary repo)
-- **Project ID / Number:** `mawda-app-2026` / `697303675139`
-- **Android App ID:** `1:697303675139:android:0aa6a5262272f273ed376` (`com.mawdda.platform.app`)
-- **iOS App ID:** `1:697303675139:ios:7be58cfetac9cac29ed576`
-- **Web App ID:** `1:697303675139:web:88d96d3bda6f3a2c3ed376`
-- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
-- **Updated Files Count (All Scanned Paths):** 73
-- **Updated Test/Emulator-Related Files:** 3
-- **README Two-Version Indicators:** v1/first=False, v2/second=False
-- **Constitution File Check:** FOUND (.github/workflows/constitution-governance.yml, docs/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_CONSTITUTION_VISION_CHANGE_REGISTER_2026.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_PRODUCT_CONSTITUTION.md, docs/MAWADDA_DOCUMENTATION_GOVERNANCE_CONTRACTS_CONSTITUTION_VISION/REPOSITORY_DOCS_ARCHIVE/MAWADDA_UNIFIED_CONSTITUTION_2026.md)
-- **Secrets Policy:** Raw secret keys/tokens/signing keys are excluded and masked.
-- **Governance Note:** Production deployment/device/release actions remain subject to explicit prior Super Owner approval.
-
-## Seal
-- **SEAL_STATUS:** SEALED_TERMUX_UBUNTU_TEST_EMU_SYNC_COMPLETE
-- **SEAL_SHA256:** `3e1003a34d134423419b6177a9521380ac202b82418dc2c68b5df45c23db00f0`
-<!-- XMOOD_SEALED_SYNC_REPORT_END -->
-
 <!-- XMOOD_SEALED_PUSH_REPORT_START -->
 # X-Mood Platform — Sealed Sync & GitHub Push Record (mawda-app-2026)
 
 - **Repository & Branch:** `x-mood-platform` (`main`)
 - **Project ID / Number:** `mawda-app-2026` / `697303675139`
-- **Android App ID:** `1:697303675139:android:0aa6a5262272f273ed376` (`com.mawdda.platform.app`)
-- **iOS App ID:** `1:697303675139:ios:7be58cfetac9cac29ed576`
-- **Web App ID:** `1:697303675139:web:88d96d3bda6f3a2c3ed376`
+- **Android App ID:** `1:697303675139:android:0aa01a52d2276f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303675139:ios:7be58cfe1ac9c4c23ed376`
+- **Web App ID:** `1:697303675139:web:8869603bda6f1a3c3e0376`
 - **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
 - **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
-- **HEAD Commit:** `30e501c0` | **origin/main:** `30e501c`
+- **HEAD Commit:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e` | **origin/main:** `b8ce65ba99e25d24632d1f4bfd1939147380da5e`
 - **Constitution Files Located:** 51
 - **Secrets Policy:** Raw API keys, private signing keys, and sensitive tokens are excluded and masked.
 - **Governance:** Primary repo `main` focus; lab repo frozen; no 5,000-persona simulation; production/device/release actions require explicit prior Super Owner approval.
