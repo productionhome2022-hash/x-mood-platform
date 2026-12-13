@@ -1,8 +1,7 @@
-> **Super Owner-approved identifiers verified against Termux CLI report — 13 December 2026:** Project Name=X-MOOD PLATFORM; Project ID=mawda-app-2026; Project Number=697303475139; lifecycleState=ACTIVE. Firebase Android App ID=1:697303475139:android:0aad1a52d2276f273ed376; Firebase iOS App ID=1:697303475139:ios:7be58cfe1ac9c4c23ed376; Firebase Web App ID=1:697303475139:web:8869603bda6f1a3c3ed376. Hosting Site ID=mawda-app-2026; default URL=https://mawda-app-2026.web.app; Hosting App ID=1:697303475139:web:8869603bda6f1a3c3ed376. Firebase Admin SA=firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com; Disabled=False; Unique ID=114820384974768871442. GitHub Actions deployer SA=github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com; Disabled=False; Unique ID=109189557268140644928. هذه القيم من تقرير Termux المباشر: gcloud projects describe وgcloud iam service-accounts list وfirebase apps:list وfirebase hosting:sites:list. رقم المشروع وأرقام App IDs متطابقة هنا جميعاً: 697303475139. لا تُعدّل أو تُطبّع أي جزء من App IDs.
-
-> **Authoritative Firebase identifier notice — 13 December 2026:** The current identifiers and environment split are defined only by `docs/FIREBASE_PROJECT_CONFIGURATION.md` and the matching current constitution section below. Older sealed reports, dated constitutions, audit logs, patches, and repository archives preserve the identifiers recorded when those historical artifacts were created; they are not current configuration and must not be copied into executable settings. In particular, any older Android/iOS/Web App ID variants and the previously reported Storage Bucket name are superseded. The Non-production Storage bucket is not provided and must not be inferred. See the current register before changing any client, server, emulator, or CI configuration.
+> **Current cloud identifier authority — 13 December 2026:** The exact, source-adjudicated Production and Non-production identifiers, provider/test classifications, evidence limitations, and discrepancy explanations are recorded in **Article 82** of the full Constitution below and in the matching **Termux evidence reconciliation register**: [Consolidated Termux Cloud Evidence Report](docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md). The report preserves original Termux source outputs and SHA-256 provenance; Article 82 records the canonical values supported by direct source output. The two records must match character-for-character. Do not infer missing Storage identifiers or copy secret values. Cloudflare remains excluded from changes and reconfiguration by Super Owner direction.
 
 # X-MOOD Platform
+
 
 **الرؤية:** عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية.
 
@@ -2343,15 +2342,23 @@ The constitution controls over this guide and all templates. This guide does not
 ## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة
 
 **تاريخ الإدماج والاعتماد:** 13 ديسمبر 2026 — 2026-12-13T13:47:43 Asia/Damascus (+03:00).
-**آخر مطابقة توثيقية لمخرجات التقرير الموحد:** 2026-12-13T18:50:12+03:00 — Asia/Damascus؛ المصدر: `docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md`؛ Git Blob SHA: `4d3af0110f50f433df8f186f712bddb643d12bc9`؛ المستودع الأساسي على Commit `8a3e0567df65f874d70bcc9d50c8dd6c28b776d0`.
+**مرجع الأدلة المصدرية الملزم للمادة 82:** تقرير Termux الموحد `docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md`؛ وقت الاستخراج الأصلي 2026-12-13T18:50:12.599572+03:00 — Asia/Damascus؛ Git Blob SHA بعد إضافة سجل المطابقة المرجعي: `35ae9f997b8616eaf030ffc02a45c6284b807291`؛ Commit التقرير: `fb272e95332640b7f5c22f283838aa1c08c52ac2`. يتضمن التقرير سجل مصادر Termux الأصلية وبصمات SHA-256 ومخرجات Firebase وGoogle Cloud وIAM وStorage وCloudflare، مع إبقاء نتائج الفشل والتعارضات كما ظهرت.
 **معرف الإصدار الدستوري بعد الإدماج:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **صاحب الاعتماد والقرار النهائي:** Super Owner.
 **الصفة:** هذه المادة أصل دستوري نافذ داخل متن الدستور، وليست ملحقاً أو مرفقاً أو وثيقة مكملة أو سجلاً خارجياً. وهي جزء من الوحدة الدستورية نفسها، وتُقرأ مع الترويسة والمواد 1–81 والمادة 68 مكرر وجميع القرارات والأحكام والسياسات المدمجة.
 
 ### أولاً — الترويسة والإحالة الدستورية العليا
 1. تُعد الترويسة الدستورية معدلة ومقروءة على أن هذا الدستور يتكون من المواد 1–82 والمادة 68 مكرر، وأن المادة 82 هي المرجع الدستوري الوحيد والملزم للمعرفات التقنية غير السرية الواردة أدناه.
-2. تُحظر الإحالة إلى أي ملحق أو مكمل أو تقرير منفصل باعتباره مصدراً موازياً للمعرفات. إذا وردت قيمة تقنية في موضع آخر، فيجب مطابقتها مع المادة 82؛ وعند التعارض تكون قيمة المادة 82 هي المعتمدة، مع بقاء السجلات التاريخية المختومة محفوظة بوصفها تاريخية لا إعدادات نافذة.
+2. تقرير Termux الموحد المشار إليه في ترويسة هذه المادة هو مرجع الأدلة المصدرية المباشر الذي تُحال إليه جميع المعرفات والأرقام والرموز والنتائج الواردة هنا. ويجب أن يكون لكل قيمة مرجع إلى مخرج الأمر أو Evidence item ومصدر المنصة التي أصدرتها. المادة 82 هي سجل القرار الدستوري المعياري الذي ينقل القيم التي أثبتتها المصادر المباشرة ويصنف حدودها؛ وREADME يعرض النص نفسه ويحيل إلى التقرير نفسه. لا يُعامل أي ملخص أو تقرير آخر كمصدر بديل. تحفظ المخرجات الخام والتعارضات والفشل كما وردت دون تزوير أو محو، وتُشرح التسوية صراحة في سجل المطابقة داخل التقرير. إذا تعارض مسح نصي محلي أو قيمة قديمة مع استجابة مباشرة من Firebase أو Google Cloud أو IAM، فلا تُعتمد القيمة المتعارضة كإعداد نافذ، ويجب أن يظهر سبب الاستبعاد في التقرير والمادة 82.
 3. لا تنشئ هذه المادة صلاحية وصول أو تفويضاً تقنياً، ولا تغيّر صلاحيات Super Owner أو حدود الموافقات المستقلة أو فصل البيئات أو المحظورات المنصوص عليها في المواد الأخرى.
+
+### سجل الربط إلى تقرير Termux ومبدأ المطابقة الحرفية
+1. المرجع المصدر لجميع بيانات هذه المادة هو تقرير Termux الموحد أعلاه، وبالأخص قسم `Canonical reconciliation register — Article 82 cross-reference` وسجل الأدلة الخام الذي يليه.
+2. يجب أن تتطابق القيم المعيارية في المادة 82 وREADME مع سجل المطابقة في التقرير حرفياً، بما في ذلك الأحرف والأرقام والشرطات والنقاط والبادئات واللاحقات وحالة الأحرف.
+3. كل معرف يجب أن يحتفظ ببيئة انتمائه (Production أو Non-production) وبمصدره المحدد؛ لا يُنقل معرف من بيئة إلى أخرى ولا يُعاد توليده أو تطبيعه.
+4. لا يجوز تعديل المخرجات الخام للتقرير لإخفاء تعارض أو فشل. عند وجود تعارض، يُحتفظ بالأثر الخام ويضاف تفسير واضح إلى سجل المطابقة؛ وتُحدّث القيم المعيارية فقط إذا أثبت مصدر المنصة المباشر قيمة بديلة.
+5. Cloudflare مستثنى من أي تعديل أو إعادة تهيئة أو إعادة تحقق تشغيلي بموجب توجيه Super Owner؛ وتبقى الأدلة التاريخية المتاحة كما هي دون استنتاج معرفات جديدة.
+6. القيم السرية ومفاتيح API وTokens وكلمات المرور ومفاتيح التوقيع لا تُنسخ إلى الدستور أو README أو سجل المطابقة؛ يقتصر التوثيق على أسماء المتغيرات والمعرفات غير السرية المسموح بها.
 
 ### ثانياً — سجل المعرفات المعتمد لبيئة Production
 1. Google Cloud / Firebase Project Name: `X-MOOD PLATFORM`.
