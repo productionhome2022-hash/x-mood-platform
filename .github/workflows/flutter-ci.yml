@@ -33,6 +33,32 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Prepare isolated non-production Firebase client configuration
+        run: |
+          python3 - <<'PY'
+          import json, os, plistlib
+          from pathlib import Path
+          plist = plistlib.loads(Path("ios/Runner/GoogleService-Info.plist").read_bytes())
+          project_id = plist.get("PROJECT_ID")
+          bundle_id = plist.get("BUNDLE_ID")
+          api_key = plist.get("API_KEY")
+          if project_id != "mawda-platform-nonprod-2026" or bundle_id != "com.mawdda.platform.app":
+              raise SystemExit("Non-production iOS Firebase identity mismatch.")
+          if not isinstance(api_key, str) or not api_key.startswith("AIza"):
+              raise SystemExit("Non-production Firebase API key is missing or invalid.")
+          path = Path("android/app/google-services.json")
+          config = json.loads(path.read_text())
+          if config.get("project_info", {}).get("project_id") != project_id:
+              raise SystemExit("Non-production Android Firebase project mismatch.")
+          client = next((item for item in config.get("client", []) if item.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.mawdda.platform.app"), None)
+          if client is None or not client.get("api_key"):
+              raise SystemExit("Approved Android Firebase client registration is missing.")
+          client["api_key"][0]["current_key"] = api_key
+          path.write_text(json.dumps(config, indent=2) + "\n")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\n")
+          PY
+
       - name: Generate Android, iOS and PWA launcher icons from the complete approved logo
         run: |
           python3 -m pip install --disable-pip-version-check Pillow
@@ -58,7 +84,7 @@ jobs:
       - name: Build Android debug APK against isolated non-production Firebase
         run: |
           set -euo pipefail
-          flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=nonprod
+          flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
           apk=build/app/outputs/flutter-apk/app-debug.apk
           test -s "$apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
@@ -66,7 +92,7 @@ jobs:
           "$aapt" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
 
       - name: Build web release
-        run: flutter build web --release --no-wasm-dry-run 2>/dev/null || flutter build web --release --no-wasm-dry-run
+        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY" 2>/dev/null || flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
   ios-simulator:
     runs-on: macos-latest
     steps:
@@ -86,8 +112,23 @@ jobs:
           plutil -lint ios/Runner/Info.plist
           plutil -lint ios/Runner/GoogleService-Info.plist
 
+      - name: Prepare non-production iOS Firebase API key
+        run: |
+          python3 - <<'PY'
+          import os, plistlib
+          from pathlib import Path
+          plist = plistlib.loads(Path("ios/Runner/GoogleService-Info.plist").read_bytes())
+          if plist.get("PROJECT_ID") != "mawda-platform-nonprod-2026" or plist.get("BUNDLE_ID") != "com.mawdda.platform.app":
+              raise SystemExit("Non-production iOS Firebase identity mismatch.")
+          api_key = plist.get("API_KEY")
+          if not isinstance(api_key, str) or not api_key.startswith("AIza"):
+              raise SystemExit("Non-production Firebase API key is missing or invalid.")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\n")
+          PY
+
       - name: Install locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
       - name: Build unsigned iOS simulator app with non-production Firebase
-        run: flutter build ios --simulator --no-codesign --dart-define=x_mood_FIREBASE_ENV=nonprod
+        run: flutter build ios --simulator --no-codesign --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"

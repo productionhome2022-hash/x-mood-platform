@@ -51,6 +51,7 @@ jobs:
           printf '%s' "$PRODUCTION_GOOGLE_SERVICES_BASE64" | base64 --decode > android/app/google-services.json
           python3 - <<'PY'
           import json
+          import os
           import re
           from pathlib import Path
 
@@ -68,7 +69,6 @@ jobs:
           expected = {
               "projectId": option("projectId"),
               "appId": option("appId"),
-              "apiKey": option("apiKey"),
               "messagingSenderId": option("messagingSenderId"),
               "storageBucket": option("storageBucket"),
           }
@@ -91,8 +91,12 @@ jobs:
           if client.get("client_info", {}).get("mobilesdk_app_id") != expected["appId"]:
               raise SystemExit("Production Android Firebase App ID does not match google-services.json.")
           api_keys = [item.get("current_key") for item in client.get("api_key", [])]
-          if expected["apiKey"] not in api_keys:
-              raise SystemExit("Production Android API key does not match google-services.json.")
+          if len(api_keys) != 1 or not isinstance(api_keys[0], str) or not api_keys[0].startswith("AIza"):
+              raise SystemExit("Production Android Firebase API key is missing or invalid.")
+          api_key = api_keys[0]
+          print(f"::add-mask::{api_key}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"PRODUCTION_FIREBASE_API_KEY={api_key}\\n")
           print("Verified production Android Firebase project, app ID, package, API key and storage bucket.")
           PY
 
@@ -147,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-output release-evidence
-          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production
+          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"
           install -m 644 build/app/outputs/flutter-apk/app-release.apk \
             release-output/x-mood-platform-universal-release.apk
 

@@ -47,7 +47,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
+    apiKey: const String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: ''),
     appId: '1:12102454568:web:e5b292ae20b9a55ca2141d',
     messagingSenderId: '12102454568',
     projectId: 'mawda-platform-nonprod-2026',

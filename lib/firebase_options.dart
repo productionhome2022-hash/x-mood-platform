@@ -31,7 +31,7 @@ class DefaultFirebaseOptions {
   // Values supplied from Firebase Console for the registered X-MOOD PLATFORM Web app.
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
+    apiKey: const String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: ''),
     appId: '1:697303475139:web:8869603bda6f1a3c3ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',

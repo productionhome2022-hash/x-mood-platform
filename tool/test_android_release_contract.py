@@ -6,12 +6,27 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/android-signed-release.yml").read_text()
+FLUTTER_CI = (ROOT / ".github/workflows/flutter-ci.yml").read_text()
+PRODUCTION_FIREBASE_OPTIONS = (ROOT / "lib/firebase_options.dart").read_text()
+NONPROD_FIREBASE_OPTIONS = (ROOT / "lib/firebase_options_nonprod.dart").read_text()
+MAIN_DART = (ROOT / "lib/main.dart").read_text()
 GRADLE = (ROOT / "android/app/build.gradle.kts").read_text()
 ANDROID_GITIGNORE = (ROOT / "android/.gitignore").read_text()
 RELEASE_METADATA = (ROOT / "tool/verify_android_release_metadata.py").read_text()
 
 
 class AndroidReleaseContractTests(unittest.TestCase):
+    def test_firebase_api_keys_are_injected_at_build_time(self):
+        expected = "String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: '')"
+        self.assertIn(expected, PRODUCTION_FIREBASE_OPTIONS)
+        self.assertIn(expected, NONPROD_FIREBASE_OPTIONS)
+        self.assertNotIn("[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]", PRODUCTION_FIREBASE_OPTIONS + NONPROD_FIREBASE_OPTIONS)
+        self.assertIn("options.apiKey.trim().isEmpty", MAIN_DART)
+        self.assertIn("XMOOD_NONPROD_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"', FLUTTER_CI)
+        self.assertIn('x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"', WORKFLOW)
+        self.assertIn("PRODUCTION_FIREBASE_API_KEY", WORKFLOW)
+
     def test_application_id_and_release_signing_identity_are_fixed(self):
         self.assertIn('applicationId = "com.mawdda.platform.app"', GRADLE)
         self.assertIn('signingConfig = signingConfigs.getByName("release")', GRADLE)

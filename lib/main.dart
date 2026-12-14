@@ -17,16 +17,25 @@ FirebaseOptions _firebaseOptionsForBuild() {
     'x_mood_FIREBASE_ENV',
     defaultValue: 'nonprod',
   );
+  late final FirebaseOptions options;
   switch (environment) {
     case 'production':
-      return production_firebase.DefaultFirebaseOptions.currentPlatform;
+      options = production_firebase.DefaultFirebaseOptions.currentPlatform;
+      break;
     case 'nonprod':
-      return nonproduction_firebase.DefaultFirebaseOptions.currentPlatform;
+      options = nonproduction_firebase.DefaultFirebaseOptions.currentPlatform;
+      break;
     default:
       throw UnsupportedError(
         'Unsupported X-MOOD PLATFORM Firebase environment. Use nonprod or production.',
       );
   }
+  if (options.apiKey.trim().isEmpty) {
+    throw StateError(
+      'x_mood_FIREBASE_API_KEY must be injected at build time; Firebase initialization is blocked.',
+    );
+  }
+  return options;
 }
 
 Future<void> main() async {
