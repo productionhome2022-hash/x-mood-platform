@@ -10,7 +10,7 @@ export type GroupCallSettlementDecision={eligible:true;plan:GroupCallSettlementP
 const uidOk=(v:unknown):v is string=>typeof v==="string"&&v.trim().length>0&&v.length<=128&&!v.includes("/");
 const deploymentOk=(v:unknown):v is string=>typeof v==="string"&&/^[A-Za-z0-9_-]{8,100}$/.test(v);
 /** Ignores client connectivity telemetry; accepts only policy-bound consent and closed signed-provider intervals. */
-export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCallSettlementDecision{
+function evaluateGroupCallSettlementInternal(i:GroupCallSettlementInput,allowEmulatorSimulation:boolean):GroupCallSettlementDecision{
  if(!i||i.status!=="ended")return{eligible:false,reason:"call_not_terminal"};
  if(typeof i.callId!=="string"||!/^[A-Za-z0-9_-]{16,80}$/.test(i.callId)||!uidOk(i.initiatorUid)||!Array.isArray(i.participantUids)||!Array.isArray(i.acceptedUids)||!Array.isArray(i.leftUids)||!Array.isArray(i.rejectedUids)||(i.mode!=="audio"&&i.mode!=="video")||i.participantUids.length<2||i.participantUids.length>(i.mode==="audio"?5:4)||new Set(i.participantUids).size!==i.participantUids.length||!i.participantUids.every(uidOk)||!i.participantUids.includes(i.initiatorUid)||[i.acceptedUids,i.leftUids,i.rejectedUids].some(a=>new Set(a).size!==a.length||!a.every(uidOk)||a.some(uid=>!i.participantUids.includes(uid)))||i.acceptedUids.some(uid=>i.leftUids.includes(uid)||i.rejectedUids.includes(uid))||i.leftUids.some(uid=>i.rejectedUids.includes(uid))||!Number.isSafeInteger(i.connectedAtMs)||i.connectedAtMs<1||!Number.isSafeInteger(i.endedAtMs)||i.endedAtMs<=i.connectedAtMs||!Number.isSafeInteger(i.maxDurationMs)||i.maxDurationMs!==(i.mode==="audio"?GROUP_AUDIO_CALL_DURATION_MS:GROUP_VIDEO_CALL_DURATION_MS))return{eligible:false,reason:"invalid_call_identity"};
  let p;try{p=validateGroupCallPricingPolicy(i.pricingPolicy);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
@@ -25,9 +25,20 @@ export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCal
  let calc;try{calc=calculateGroupCallFinalSettlement(p,i.mode,members,i.initiatorUid,Math.min(i.endedAtMs-i.connectedAtMs,i.maxDurationMs),i.maxDurationMs);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
  const participants=calc.shares.map(s=>({uid:s.uid,amount:s.amount,connectedDurationMs:(byUid.get(s.uid)||[]).reduce((n,v)=>n+v.endedAtMs-v.startedAtMs,0)}));
  if(participants.some(x=>!Number.isSafeInteger(x.connectedDurationMs)||x.connectedDurationMs<1))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
- if(!GROUP_CALL_BILLING_COLLECTION_ENABLED)return{eligible:false,reason:"collection_disabled"};
+ if(!GROUP_CALL_BILLING_COLLECTION_ENABLED&&!allowEmulatorSimulation)return{eligible:false,reason:"collection_disabled"};
  return{eligible:true,plan:{callId:i.callId,policyId:calc.policyId,policyVersion:calc.policyVersion,mode:i.mode,billableMinutes:calc.billableMinutes,totalAmount:calc.totalAmount,participants,mediaPlaneDeploymentId:i.mediaPlaneDeploymentId,endedAtMs:i.endedAtMs}};
 }
+/** Production decision remains hard-disabled; this variant only computes a plan inside Firestore Emulator. */
+export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCallSettlementDecision{
+ return evaluateGroupCallSettlementInternal(i,false);
+}
+
+/** TEST-only settlement planning; it cannot run without the Firestore Emulator. */
+export function evaluateGroupCallSettlementForEmulator(i:GroupCallSettlementInput):GroupCallSettlementDecision{
+ if(!process.env.FIRESTORE_EMULATOR_HOST)throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ return evaluateGroupCallSettlementInternal(i,true);
+}
+
 export function groupCallSettlementLedgerDebitAmount(amount: number): number {
  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("GROUP_CALL_LEDGER_AMOUNT_INVALID");
  return -amount;
@@ -45,4 +56,21 @@ export function commitGroupCallSettlementInTransaction(i:GroupCallAtomicInput):{
  for(const w of writes){const key="call_"+i.plan.callId+"_"+w.e.uid;i.transaction.update(w.e.userRef,{coins:w.after,walletUpdatedAt:FieldValue.serverTimestamp()});i.transaction.create(w.e.ledgerRef,{type:"group_call_usage",direction:"debit",amount:groupCallSettlementLedgerDebitAmount(w.amount),reason:"group_call_settlement",requestId:key,idempotencyKey:key,balanceBefore:w.before,balanceAfter:w.after,createdAt:i.settledAt,callId:i.plan.callId,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion});}
  i.transaction.create(i.receiptRef,{callId:i.plan.callId,status:"settled",policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,mode:i.plan.mode,billableMinutes:i.plan.billableMinutes,totalAmount:i.plan.totalAmount,participants:i.plan.participants,mediaPlaneDeploymentId:i.plan.mediaPlaneDeploymentId,settledAt:i.settledAt});
  i.transaction.update(i.callRef,{billingSettlementStatus:"settled",billingSettlementReceiptId:i.receiptRef.id,billingSettledAt:i.settledAt});return{settled:true,idempotentReplay:false};
+}
+
+/**
+ * Simulated BetaCoins debit for TEST/Emulator only. It writes a separately
+ * namespaced emulator receipt and ledger entry; production collection remains
+ * permanently disabled by GROUP_CALL_BILLING_COLLECTION_ENABLED.
+ */
+export function commitGroupCallSettlementInEmulatorTransaction(i:GroupCallAtomicInput):{settled:true;idempotentReplay:false}|{settled:false;reason:"receipt_conflict"}{
+ if(!process.env.FIRESTORE_EMULATOR_HOST)throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ if(!i.callSnapshot.exists||i.receiptSnapshot.exists||i.callSnapshot.data()?.status!=="ended"||i.callSnapshot.data()?.callId!==i.plan.callId||i.walletEntries.length!==i.plan.participants.length)return{settled:false,reason:"receipt_conflict"};
+ const map=new Map(i.walletEntries.map(e=>[e.uid,e]));if(map.size!==i.walletEntries.length||i.plan.participants.some(p=>!map.has(p.uid)))return{settled:false,reason:"receipt_conflict"};
+ const writes:Array<{e:GroupCallWalletEntry;before:number;after:number;amount:number}>=[];
+ for(const p of i.plan.participants){const e=map.get(p.uid)!,b=e.userSnapshot.data()?.coins;if(!e.userSnapshot.exists||e.ledgerSnapshot.exists||!Number.isSafeInteger(b)||(b as number)<p.amount||!Number.isSafeInteger(p.amount)||p.amount<=0)return{settled:false,reason:"receipt_conflict"};writes.push({e,before:b as number,after:(b as number)-p.amount,amount:p.amount});}
+ const total=i.plan.participants.reduce((n,p)=>n+p.amount,0);if(!Number.isSafeInteger(total)||total!==i.plan.totalAmount||total<1)return{settled:false,reason:"receipt_conflict"};
+ for(const w of writes){const key="emulator_call_"+i.plan.callId+"_"+w.e.uid;i.transaction.update(w.e.userRef,{coins:w.after,walletUpdatedAt:FieldValue.serverTimestamp()});i.transaction.create(w.e.ledgerRef,{type:"group_call_usage_emulator",direction:"debit",amount:groupCallSettlementLedgerDebitAmount(w.amount),reason:"group_call_emulator_simulation",requestId:key,idempotencyKey:key,balanceBefore:w.before,balanceAfter:w.after,createdAt:i.settledAt,callId:i.plan.callId,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,environment:"emulator",provider:CALL_MEDIA_PROVIDER_ID,deploymentId:CALL_MEDIA_EMULATOR_DEPLOYMENT_ID});}
+ i.transaction.create(i.receiptRef,{callId:i.plan.callId,status:"simulated_settled",environment:"emulator",provider:CALL_MEDIA_PROVIDER_ID,deploymentId:CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,mode:i.plan.mode,billableMinutes:i.plan.billableMinutes,totalAmount:i.plan.totalAmount,participants:i.plan.participants,settledAt:i.settledAt});
+ i.transaction.update(i.callRef,{billingSettlementStatus:"emulator_simulated",billingSettlementReceiptId:i.receiptRef.id,billingSettledAt:i.settledAt});return{settled:true,idempotentReplay:false};
 }

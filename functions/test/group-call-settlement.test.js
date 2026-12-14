@@ -1,4 +1,4 @@
-const test=require("node:test"),assert=require("node:assert/strict");const{GROUP_CALL_BILLING_COLLECTION_ENABLED,evaluateGroupCallSettlement,groupCallSettlementLedgerDebitAmount}=require("../lib/group-call-settlement");
+const test=require("node:test"),assert=require("node:assert/strict");const{GROUP_CALL_BILLING_COLLECTION_ENABLED,evaluateGroupCallSettlement,evaluateGroupCallSettlementForEmulator,groupCallSettlementLedgerDebitAmount}=require("../lib/group-call-settlement");
 const p={policyId:"group_call_policy_1",version:3,active:true,audioCoinsPerMinute:60,videoCoinsPerMinute:120,updatedAtMs:1800000000000};
 const b={callId:"call_20261212_00000001",status:"ended",mode:"audio",initiatorUid:"owner",participantUids:["owner","member"],acceptedUids:["member"],leftUids:[],rejectedUids:[],connectedAtMs:1800000000000,endedAtMs:1800000120000,maxDurationMs:300000,pricingPolicy:p,billingConsents:{owner:{consented:true,policyId:p.policyId,policyVersion:3,consentedAtMs:1799999999000},member:{consented:true,policyId:p.policyId,policyVersion:3,consentedAtMs:1799999999000}},mediaPlaneDeploymentId:"x_mood_sfu_emulator_2026",providerIntervals:[{participantUid:"owner",connectionId:"owner_conn_001",deploymentId:"x_mood_sfu_emulator_2026",provider:"x_mood_platform_sfu_v1",status:"disconnected",startedAtMs:1800000000000,endedAtMs:1800000120000},{participantUid:"member",connectionId:"member_conn_001",deploymentId:"x_mood_sfu_emulator_2026",provider:"x_mood_platform_sfu_v1",status:"disconnected",startedAtMs:1800000000000,endedAtMs:1800000120000}]};
 test("hard-disabled collection remains blocked even with synthetic complete evidence",()=>{assert.equal(GROUP_CALL_BILLING_COLLECTION_ENABLED,false);assert.deepEqual(evaluateGroupCallSettlement(b),{eligible:false,reason:"collection_disabled"});});
@@ -24,4 +24,18 @@ test("rejects group settlements beyond fixed audio/video limits and inconsistent
 test("rejects non-canonical internal provider and emulator deployment identifiers",()=>{
  assert.equal(evaluateGroupCallSettlement({...b,mediaPlaneDeploymentId:"x_mood_sfu_emulator_01"}).reason,"provider_deployment_unbound");
  assert.equal(evaluateGroupCallSettlement({...b,providerIntervals:b.providerIntervals.map(x=>({...x,provider:"third_party_sfu"}))}).reason,"provider_interval_missing_or_invalid");
+});
+
+
+test("emulator settlement planning is explicitly isolated and does not change the production collection gate",()=>{
+ const prior=process.env.FIRESTORE_EMULATOR_HOST;
+ try {
+  delete process.env.FIRESTORE_EMULATOR_HOST;
+  assert.throws(()=>evaluateGroupCallSettlementForEmulator(b),/GROUP_CALL_EMULATOR_ONLY/);
+  process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080";
+  assert.equal(GROUP_CALL_BILLING_COLLECTION_ENABLED,false);
+  const result=evaluateGroupCallSettlementForEmulator(b);
+  assert.equal(result.eligible,true);
+  if(result.eligible){assert.equal(result.plan.mediaPlaneDeploymentId,"x_mood_sfu_emulator_2026");assert.equal(result.plan.totalAmount,120);}
+ } finally { if(prior===undefined)delete process.env.FIRESTORE_EMULATOR_HOST;else process.env.FIRESTORE_EMULATOR_HOST=prior; }
 });
