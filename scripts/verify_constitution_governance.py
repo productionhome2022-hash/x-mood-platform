@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
+"""Validate the current X-MOOD PLATFORM supreme constitution and primary-repository governance."""
 from __future__ import annotations
 import json, os, re, subprocess, sys
 from pathlib import Path
@@ -321,8 +321,8 @@ if "--self-test" in sys.argv:
 repo = os.environ.get("GITHUB_REPOSITORY", "")
 branch = os.environ.get("GITHUB_REF_NAME", "")
 event = os.environ.get("GITHUB_EVENT_NAME", "")
-if repo not in OTHER:
-    fail(f"Unexpected repository: {repo}")
+if repo != "productionhome2022-hash/x-mood-platform":
+    fail(f"This local governance gate is authorized only for the primary repository: {repo}")
 if branch != "main":
     fail(f"Only main is permitted; current ref is {branch!r}")
 
