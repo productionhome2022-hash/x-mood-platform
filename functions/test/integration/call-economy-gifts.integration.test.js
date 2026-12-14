@@ -213,7 +213,7 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
     callRef.set({
       callId,scope:"room",mode:"audio",status:"accepted",callerUid:ownerUid,
       participantUids:[ownerUid,memberUid,departedUid,neverConnectedUid],
-      acceptedUids:[memberUid,neverConnectedUid],leftUids:[departedUid],rejectedUids:[],
+      acceptedUids:[memberUid,departedUid,neverConnectedUid],leftUids:[],rejectedUids:[],
       connectedAt:Timestamp.fromMillis(start),endedAt:Timestamp.fromMillis(end),
       groupCallPricingSnapshot:policy,
       billingConsents:{
