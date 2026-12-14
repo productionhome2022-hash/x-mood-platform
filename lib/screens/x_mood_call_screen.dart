@@ -73,6 +73,19 @@ class _x_moodCallScreenState extends State<x_moodCallScreen> {
   }
 
   Future<void> _initializeCall() async {
+    // Refuse unsupported group media before creating a server session, accepting
+    // an invitation, requesting microphone/camera access, or acquiring resources.
+    // The P2P signaling implementation is for eligible direct calls only.
+    if (x_moodGroupCallsRequireSfu(widget.scope)) {
+      if (!mounted) return;
+      setState(() {
+        _initializing = false;
+        _failure = 'مكالمات الغرف الجماعية تتطلب ناقل SFU التابع للمنصة؛ '
+            'لا يُسمح بالرجوع إلى اتصال P2P Mesh.';
+        _status = 'خدمة المكالمات الجماعية غير متاحة حالياً';
+      });
+      return;
+    }
     try {
       await _localRenderer.initialize();
       if (widget.outgoing) {
@@ -112,12 +125,6 @@ class _x_moodCallScreenState extends State<x_moodCallScreen> {
             'response': 'accept',
           });
         }
-      }
-      if (x_moodGroupCallsRequireSfu(widget.scope)) {
-        throw StateError(
-          'مكالمات الغرف الجماعية تتطلب ناقل SFU التابع للمنصة؛ '
-          'لا يُسمح بالرجوع إلى اتصال P2P Mesh.',
-        );
       }
       if (_remoteUids.isEmpty && !(widget.scope == 'room' && widget.outgoing)) {
         throw StateError('لا يوجد طرف آخر متاح للمكالمة.');
