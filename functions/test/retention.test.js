@@ -12,6 +12,7 @@ const {
   isSupportedChatMessagePath,
   shouldSuspendMediaDeletion,
   isSafeMediaOriginalObjectPath,
+  resolveSafeMediaOriginalObjectPath,
   isKnownDeletedMediaObjectPath,
 } = require("../lib/retention");
 
@@ -111,4 +112,8 @@ test("retention accepts only the exact quarantine object path for the owning med
   assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/../other`, ownerUid, mediaId), false);
   assert.equal(isSafeMediaOriginalObjectPath(null, ownerUid, mediaId), false);
   assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/${mediaId}`, "../owner", mediaId), false);
+  assert.equal(resolveSafeMediaOriginalObjectPath(ownerUid, mediaId, undefined), `quarantine/${ownerUid}/${mediaId}`);
+  assert.equal(resolveSafeMediaOriginalObjectPath(ownerUid, mediaId, null), `quarantine/${ownerUid}/${mediaId}`);
+  assert.throws(() => resolveSafeMediaOriginalObjectPath(ownerUid, mediaId, `quarantine/other/${mediaId}`), /UNSAFE_MEDIA_ORIGINAL_PATH/);
+  assert.throws(() => resolveSafeMediaOriginalObjectPath("../owner", mediaId, undefined), /INVALID_MEDIA_OWNER_OR_ID_FOR_RETENTION/);
 });
