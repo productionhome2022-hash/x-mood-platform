@@ -1,14 +1,14 @@
 # X-MOOD PLATFORM — Deployment Approval and Repository Scope Policy
 
 **Status:** Current subordinate execution policy.
-**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **Effective reference:** 11 December 2026.
 
 ## 1. Repository authority
 - Primary engineering repository: `productionhome2022-hash/x-mood-platform`.
 - Authorized branch: `main` only.
 - All code, build, repair, security remediation and engineering tests are confined to the primary repository.
-- `productionhome2022-hash/x-mood-5000-simulation-lab` is documentation and synchronization only under Article 76. No code, build, engineering test, Workflow or operational-configuration changes there.
+- `productionhome2022-hash/x-mood-5000-simulation-lab` is fully frozen under Article 76. No reading, inspection, query, API access, code, build, test, Workflow, configuration, documentation, report, synchronization or other activity is permitted there.
 
 ## 2. Development-stage restrictions
 During development, do not request or suggest physical-device tests, deployment, production execution, Firebase Live, live-resource access, billing/Blaze activation, production-data deletion, live retention changes, signing-identity changes, or real-member/real-balance effects.

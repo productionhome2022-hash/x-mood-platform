@@ -2,7 +2,7 @@
 
 ---
 
-> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 81-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
+> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** Reports and execution evidence are subordinate to [the complete 82-article constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`. Reporting procedures must not override its approval, timing, branch, or evidence requirements.
 
 ---
 
@@ -10,16 +10,16 @@
 
 This directory is the exclusive repository destination for operational and engineering reports.
 
-## Phase-closeout synchronization rule
+## Primary-repository reporting rule
 
-During the primary-repository phase, working notes, intermediate evidence and individual results remain in the primary repository. Do not mirror each intermediate report to the lab. At completion of the primary phase, compile one consolidated, evidence-linked final inventory and constitutional-alignment report covering every reviewed file, every change, every unchanged item, every historical/superseded item, every signed-original protection and every unresolved blocker. Only that approved closeout report and its required index entry are synchronized byte-for-byte to `productionhome2022-hash/x-mood-5000-simulation-lab/main`, which remains documentation-only under Article 76. The lab is not a second engineering workspace. The current Super Owner instruction and complete Constitution control this process.
+All current working notes, intermediate evidence, reports, indexes and final closeout records remain in `productionhome2022-hash/x-mood-platform/main`. The lab is frozen completely under Article 76; no report, index entry, documentation, synchronization, read, inspection, query, commit or workflow is permitted there. Cross-repository parity remains `SUSPENDED_BY_SUPER_OWNER` until a separate explicit Super Owner order. This reporting rule does not authorize any lab access.
 
 ## Contents
 
 - `INDEX.md` — mirrored register of all reports.
 - `YYYY-MM-DDTHHMMSSZ_<scope>_<category>_<short-slug>.md` — individual reports.
 
-Allowed scopes: `platform`, `lab`, `cross-repo`.
+Allowed scope for new current reports: `platform` only. Historical `lab` and `cross-repo` labels remain unchanged in existing records.
 
 ## Required evidence
 
