@@ -33,6 +33,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Test and align resolved Android plugin compile SDK
+        run: |
+          python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v
+          python3 tool/patch_android_plugin_compile_sdk.py
+
       - name: Prepare isolated non-production Firebase client configuration
         run: |
           python3 - <<'PY'
