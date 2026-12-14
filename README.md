@@ -1,5 +1,5 @@
 # X-MOOD PLATFORM
-**Constitution Git Blob SHA:** `e2ec6c55798966e0f46f142d9c4daea66d36e622`.
+**Constitution Git Blob SHA:** `fd274d013cf9fa8590bb4170fd1ac0fe4f2468e1`.
 
 **المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
 
@@ -9,8 +9,8 @@
 
 **المستودع والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 **نطاق التطوير:** المستودع الأساسي وحده مفتوح للأعمال الهندسية المصرح بها؛ المختبر مجمّد بالكامل. تدقيق المزامنة الآلي العابر للمستودعين معلّق بالحالة `SUSPENDED_BY_SUPER_OWNER`، بينما تستمر جميع الفحوص المحلية والإصلاحات والاختبارات الآمنة في المستودع الأساسي.
-- ختم التوثيق: `2026-12-14 22:53:59 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-14 22:53:59 Asia/Damascus (+03:00)`
+- ختم التوثيق: `2026-12-14 23:31:03 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-14 23:31:03 Asia/Damascus (+03:00)`
 **الدليل الإداري المعتمد:** `docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md`.
 **مزود الإعلانات والمكالمات:** X-MOOD PLATFORM هي المزود والمالك؛ معرفات Featured Ads وCall Media المذكورة في المواد 39 و55–58 و82 هي معرفات TEST/Emulator داخلية محفوظة كما اعتمدها Super Owner.
 
@@ -1962,6 +1962,7 @@ The constitution controls over this guide and all templates. This guide does not
 
 ### سجل الاعتماد وتثبيت النشر
 
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-14 23:31:03 Asia/Damascus (+03:00) — ختم متابعة تنفيذية لتوثيق إصلاح حد الصوت البيومتري وفحص مدة مشتقات الصوت والفيديو بعد المعالجة على commit `a5dfb54794c6933f547e72690fb266069fbf392d`، مع تسجيل فشل بوابة الحوكمة على ذلك الدفع بسبب شرط تحديث الدستور وREADME معاً؛ دون تغيير الأحكام الموضوعية أو أي إعداد إنتاجي.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-14 22:53:59 Asia/Damascus (+03:00) — ختم متابعة تنفيذية بعد إصلاح تشغيل فيديو الإعلان المميز وإضافة اختبار منع التكرار، وتوثيق نتائج CI على الالتزام `4bed8754b1f5bc4327ddfb91b177031ff4d50562`؛ اكتملت فحوص Functions Emulator وDomain وEconomy وCodeQL والأمان وFlutter Validate، مع بقاء Constitution Governance Gate فاشلاً بسبب عدم تضمين زوج الدستور وREADME في commit السابق، وبقاء iOS Simulator في الانتظار؛ دون تعديل الأحكام الموضوعية أو فتح أي بيئة محمية.
 
 - **صاحب الاعتماد النهائي:** المالك — Super Owner.
