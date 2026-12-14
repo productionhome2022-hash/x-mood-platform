@@ -1,6 +1,7 @@
 import {FieldValue,type DocumentReference,type DocumentSnapshot,type Timestamp,type Transaction} from "firebase-admin/firestore";
 import {calculateGroupCallFinalSettlement,validateGroupCallPricingPolicy,type GroupCallMode} from "./group-call-economy";
 import {GROUP_AUDIO_CALL_DURATION_MS,GROUP_VIDEO_CALL_DURATION_MS} from "./call-usage-policy";
+import {CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,CALL_MEDIA_PROVIDER_ID} from "./call-media-provider";
 /** Hard-disabled until independently approved provider deployment and billing transition. */
 export const GROUP_CALL_BILLING_COLLECTION_ENABLED=false as const;
 export type GroupCallSettlementInput={callId:string;status:string;mode:GroupCallMode;initiatorUid:string;participantUids:readonly string[];acceptedUids:readonly string[];leftUids:readonly string[];rejectedUids:readonly string[];connectedAtMs:number;endedAtMs:number;maxDurationMs:number;pricingPolicy:unknown;billingConsents:Record<string,unknown>;mediaPlaneDeploymentId:unknown;providerIntervals:readonly unknown[]};
@@ -15,10 +16,10 @@ export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCal
  let p;try{p=validateGroupCallPricingPolicy(i.pricingPolicy);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
  const accepted=new Set(i.acceptedUids),left=new Set(i.leftUids),rejected=new Set(i.rejectedUids),members=i.participantUids.filter(u=>u===i.initiatorUid||accepted.has(u));
  if(members.length<2||members.some(u=>left.has(u)||rejected.has(u)||!i.billingConsents?.[u]||(i.billingConsents[u] as any).consented!==true||(i.billingConsents[u] as any).policyId!==p.policyId||(i.billingConsents[u] as any).policyVersion!==p.version||!Number.isSafeInteger((i.billingConsents[u] as any).consentedAtMs)||(i.billingConsents[u] as any).consentedAtMs>i.connectedAtMs))return{eligible:false,reason:"consent_missing_or_stale"};
- if(!deploymentOk(i.mediaPlaneDeploymentId))return{eligible:false,reason:"provider_deployment_unbound"};
+ if(!deploymentOk(i.mediaPlaneDeploymentId)||i.mediaPlaneDeploymentId!==CALL_MEDIA_EMULATOR_DEPLOYMENT_ID)return{eligible:false,reason:"provider_deployment_unbound"};
  const byUid=new Map<string,Array<{connectionId:string;startedAtMs:number;endedAtMs:number}>>();const connectionIds=new Set<string>();
  for(const raw of i.providerIntervals){if(!raw||typeof raw!=="object"||Array.isArray(raw))return{eligible:false,reason:"provider_interval_missing_or_invalid"};const x=raw as any;
- if(!uidOk(x.participantUid)||!members.includes(x.participantUid)||x.deploymentId!==i.mediaPlaneDeploymentId||typeof x.connectionId!=="string"||!/^[A-Za-z0-9_-]{8,128}$/.test(x.connectionId)||typeof x.provider!=="string"||!/^[a-z0-9_-]{8,80}$/.test(x.provider)||x.status!=="disconnected"||!Number.isSafeInteger(x.startedAtMs)||x.startedAtMs<i.connectedAtMs||!Number.isSafeInteger(x.endedAtMs)||x.endedAtMs<=x.startedAtMs||x.endedAtMs>i.endedAtMs)return{eligible:false,reason:"provider_interval_missing_or_invalid"};
+ if(!uidOk(x.participantUid)||!members.includes(x.participantUid)||x.deploymentId!==i.mediaPlaneDeploymentId||typeof x.connectionId!=="string"||!/^[A-Za-z0-9_-]{8,128}$/.test(x.connectionId)||x.provider!==CALL_MEDIA_PROVIDER_ID||x.status!=="disconnected"||!Number.isSafeInteger(x.startedAtMs)||x.startedAtMs<i.connectedAtMs||!Number.isSafeInteger(x.endedAtMs)||x.endedAtMs<=x.startedAtMs||x.endedAtMs>i.endedAtMs)return{eligible:false,reason:"provider_interval_missing_or_invalid"};
  const a=byUid.get(x.participantUid)||[];if(connectionIds.has(x.connectionId)||a.some(v=>v.startedAtMs<x.endedAtMs&&x.startedAtMs<v.endedAtMs))return{eligible:false,reason:"provider_interval_missing_or_invalid"};connectionIds.add(x.connectionId);a.push({connectionId:x.connectionId,startedAtMs:x.startedAtMs,endedAtMs:x.endedAtMs});byUid.set(x.participantUid,a);}
  if(members.some(u=>!byUid.has(u)))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
  let calc;try{calc=calculateGroupCallFinalSettlement(p,i.mode,members,i.initiatorUid,Math.min(i.endedAtMs-i.connectedAtMs,i.maxDurationMs),i.maxDurationMs);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
