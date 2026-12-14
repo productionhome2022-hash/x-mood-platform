@@ -3,6 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:x_mood_app/screens/featured_ads_screen.dart';
 
 void main() {
+  test('featured video playback is single-pass and cannot loop', () {
+    expect(featuredAdVideoLoopingEnabled(), isFalse);
+  });
+
   testWidgets('featured ads use a separate non-geographic showcase with an honest empty state', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: FeaturedAdsScreen()));
 

@@ -7,6 +7,11 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+
+/// Featured-ad video creatives must play once so playback progress cannot wrap.
+@visibleForTesting
+bool featuredAdVideoLoopingEnabled() => false;
+
 typedef FeaturedAdCompletionAction = Future<Map<String, dynamic>> Function(String sessionId);
 
 String featuredAdCompletionNotice(Map<String, dynamic> result) {
@@ -333,7 +338,7 @@ class _FeaturedAdPlayerScreenState extends State<FeaturedAdPlayerScreen>
       _videoController = controller;
       controller.initialize().then((_) {
         if (!mounted) return;
-        controller.setLooping(true);
+        controller.setLooping(featuredAdVideoLoopingEnabled());
         controller.play();
         setState(() {});
       }).catchError((Object error) {
