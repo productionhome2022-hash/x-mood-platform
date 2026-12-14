@@ -28,6 +28,8 @@ const { generateKeyPairSync } = require("node:crypto");
 // against eager Admin SDK access during the Functions entry-point import phase.
 const {
   createMediaUploadIntent,
+  saveStickerPack,
+  getStickerAssetUrl,
   listOwnerMediaAssets,
   finalizeMediaUpload,
   getOwnerMediaInspectionUrl,
@@ -1466,5 +1468,123 @@ test("biometric upload intents bind one audio and one video asset to an open mem
     }
     await requestRef.delete().catch(() => undefined);
     await db.collection("mediaUploadQuotas").doc(uid).delete().catch(() => undefined);
+  }
+});
+
+
+test("Super Owner sticker upload preserves explicit expiry through scan, publication and member delivery", async () => {
+  const ownerUid = "sticker-owner-" + randomUUID();
+  const memberUid = "sticker-member-" + randomUUID();
+  const retentionExpiresAtMs = Date.now() + 2 * 60 * 60 * 1000;
+  const sourceBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x00]);
+  const previewBytes = Buffer.from("RIFF0000WEBP-safe-sticker-preview");
+  const memberRef = db.collection("users").doc(memberUid);
+  let mediaId, objectFile, previewFile;
+  const packId = "owner-sticker-pack-" + randomUUID().replaceAll("-", "").slice(0, 12);
+  const stickerId = "approved-static";
+  try {
+    await memberRef.set({
+      uid: memberUid, profileCompleted: true, accountStatus: "active",
+      fullName: "Sticker Delivery Member", username: "sticker_" + randomUUID().slice(0, 10),
+    });
+    await assert.rejects(() => createMediaUploadIntent.run(ownerRequest(ownerUid, {
+      originalName: "sticker.png", contentType: "image/png", sizeBytes: sourceBytes.length,
+      purpose: "sticker",
+    })), error => error && error.code === "invalid-argument");
+    await assert.rejects(() => createMediaUploadIntent.run({
+      data: { originalName: "sticker.png", contentType: "image/png", sizeBytes: sourceBytes.length,
+        purpose: "sticker", retentionExpiresAtMs },
+      auth: { uid: memberUid, token: { firebase: { sign_in_provider: "password" } } },
+    }), error => error && error.code === "permission-denied");
+
+    const intent = await createMediaUploadIntent.run(ownerRequest(ownerUid, {
+      originalName: "sticker.png", contentType: "image/png", sizeBytes: sourceBytes.length,
+      purpose: "sticker", retentionExpiresAtMs,
+    }));
+    mediaId = intent.mediaId;
+    const assetRef = db.collection("mediaAssets").doc(mediaId);
+    let asset = (await assetRef.get()).data();
+    assert.equal(asset.uploaderRole, "platform_owner");
+    assert.equal(asset.retentionPolicyStatus, "owner_defined_sticker_expiry");
+    assert.equal(asset.retentionExpiresAt.toMillis(), retentionExpiresAtMs);
+
+    objectFile = getStorage().bucket().file(asset.objectPath);
+    await objectFile.save(sourceBytes, { resumable: false, metadata: { contentType: "image/png" } });
+    const finalized = await finalizeMediaUpload.run(ownerRequest(ownerUid, { mediaId }));
+    assert.equal(finalized.status, "pending_security_scan");
+    asset = (await assetRef.get()).data();
+    assert.equal(asset.retentionExpiresAt.toMillis(), retentionExpiresAtMs);
+    const objectGeneration = String(asset.storageGeneration);
+    const sourceSha256 = createHash("sha256").update(sourceBytes).digest("hex");
+
+    const previewPath = "processed/" + ownerUid + "/" + mediaId + "/preview.webp";
+    previewFile = getStorage().bucket().file(previewPath);
+    await previewFile.save(previewBytes, { resumable: false, metadata: {
+      contentType: "image/webp",
+      metadata: {
+        mediaId, sourceGeneration: objectGeneration, sourceSha256,
+        scannerProvider: testScannerProvider, processing: "sharp-decode-reencode-v1",
+      },
+    } });
+    const [previewMetadata] = await previewFile.getMetadata();
+    const payload = {
+      mediaId, purpose: "sticker", provider: testScannerProvider, verdict: "clean",
+      objectGeneration, sha256: sourceSha256, scannedAtMs: Date.now(),
+      scanEngine: "ClamAV", engineVersion: "1.4.6",
+      signatureDatabaseVersion: "28202", signatureDatabaseAgeMs: 60 * 60 * 1000,
+      stickerMetadata: { kind: "static", contentType: "image/png", width: 64, height: 64, sizeBytes: sourceBytes.length },
+      safePreviewPath: previewPath, safePreviewGeneration: String(previewMetadata.generation),
+      safePreviewSha256: createHash("sha256").update(previewBytes).digest("hex"),
+    };
+    const rawBody = Buffer.from(JSON.stringify(payload));
+    const signature = createHmac("sha256", testScannerSecret).update(rawBody).digest("hex");
+    const request = {
+      method: "POST", rawBody,
+      get: name => name.toLowerCase() === "x-x-mood-platform-scanner-signature" ? signature : undefined,
+    };
+    const response = new EventEmitter();
+    Object.assign(response, {
+      statusCode: 200, headers: {}, body: undefined,
+      status(code) { this.statusCode = code; return this; },
+      set(name, value) { this.headers[name.toLowerCase()] = value; return this; },
+      send(value) { this.body = value; this.emit("finish"); return this; },
+      json(value) { this.body = value; this.emit("finish"); return this; },
+    });
+    await createMediaScanVerdictHandler(() => testScannerSecret, () => testScannerProvider)(request, response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.status, "security_approved");
+
+    asset = (await assetRef.get()).data();
+    assert.equal(asset.retentionExpiresAt.toMillis(), retentionExpiresAtMs);
+    assert.ok(asset.stickerAcceptedAt);
+    const published = await saveStickerPack.run(ownerRequest(ownerUid, {
+      packId, title: "Owner Approved Pack", status: "published",
+      stickers: [{
+        stickerId, assetId: mediaId, kind: "static", contentType: "image/png",
+        width: 64, height: 64, sizeBytes: sourceBytes.length,
+      }],
+    }));
+    assert.equal(published.status, "published");
+    const delivered = await getStickerAssetUrl.run({
+      data: { packId, stickerId },
+      auth: { uid: memberUid, token: { firebase: { sign_in_provider: "password" } } },
+    });
+    assert.equal(delivered.contentType, "image/webp");
+    assert.ok(typeof delivered.url === "string" && delivered.url.length > 0);
+    assert.ok(delivered.expiresAt <= retentionExpiresAtMs);
+    assert.equal((await assetRef.get()).data().retentionExpiresAt.toMillis(), retentionExpiresAtMs);
+  } finally {
+    const cleanupOps = [memberRef.delete().catch(() => undefined),
+      db.collection("stickerPacks").doc(packId).delete().catch(() => undefined)];
+    if (mediaId) {
+      cleanupOps.push(db.collection("mediaAssets").doc(mediaId).delete().catch(() => undefined));
+      cleanupOps.push(db.collection("mediaUploadQuotas").doc(ownerUid).delete().catch(() => undefined));
+      cleanupOps.push(db.collection("mediaScanJobs").doc(mediaId).delete().catch(() => undefined));
+      const audits = await db.collection("mediaAccessAudit").where("mediaId", "==", mediaId).get();
+      cleanupOps.push(...audits.docs.map(doc => doc.ref.delete().catch(() => undefined)));
+    }
+    if (objectFile) cleanupOps.push(objectFile.delete({ ignoreNotFound: true }).catch(() => undefined));
+    if (previewFile) cleanupOps.push(previewFile.delete({ ignoreNotFound: true }).catch(() => undefined));
+    await Promise.all(cleanupOps);
   }
 });

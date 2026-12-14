@@ -184,7 +184,7 @@ async function processGif({ sourcePath, tempDir, request, sourceSha256, storage,
   const durationMs = Math.round(outputProbe.durationSeconds * 1000), frameCount = outputProbe.frames;
   if (isSticker && (outputSticker?.kind !== "animated" || outputSticker.durationMs !== durationMs || outputSticker.frameCount !== frameCount)) throw new Error("STICKER_OUTPUT_METADATA_INVALID");
   const artifact = await uploadDerivative({ storage, bucketName, outputPath: output, request, sourceSha256, provider,
-    filename: isSticker ? "sticker-animation-v2.gif" : "animation-v2.gif", contentType: "image/gif",
+    filename: isSticker ? "animation-sticker-v2.gif" : "animation-v2.gif", contentType: "image/gif",
     pipelineVersion: isSticker ? "gif-sticker-sanitize-preserve-animation-v2" : "gif-sanitize-preserve-animation-v2",
     maxBytes: isSticker ? 512 * 1024 : LIMITS.gif.maxBytes, durationMs, frameCount });
   return { safeDerivative: { category: "gif", ...artifact }, processingStatus: "safe_animation_derivative_ready" };

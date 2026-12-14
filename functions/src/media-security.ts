@@ -1,6 +1,6 @@
 export type MediaCategory = "image" | "video" | "audio" | "document";
-export type MediaPurpose = "chat" | "room" | "profile_album" | "avatar_cover" | "story" | "advertisement" | "biometric";
-const MEDIA_PURPOSES: ReadonlySet<string> = new Set(["chat", "room", "profile_album", "avatar_cover", "story", "advertisement", "biometric"]);
+export type MediaPurpose = "chat" | "room" | "profile_album" | "avatar_cover" | "story" | "advertisement" | "sticker" | "biometric";
+const MEDIA_PURPOSES: ReadonlySet<string> = new Set(["chat", "room", "profile_album", "avatar_cover", "story", "advertisement", "sticker", "biometric"]);
 
 // Upload purpose is validated here; server-side media finalization assigns the
 // approved purpose-specific retention deadline and the retention worker enforces it.
@@ -59,6 +59,10 @@ export function mediaUploadAllowedForRole(
   if (input.purpose === "advertisement") {
     return isPlatformOwner && (policy.category === "image" || policy.category === "video");
   }
+  if (input.purpose === "sticker") {
+    return isPlatformOwner && policy.category === "image" &&
+      ["image/png", "image/webp", "image/gif"].includes(input.contentType);
+  }
   if (input.purpose === "biometric") {
     return !isPlatformOwner && (policy.category === "audio" || policy.category === "video");
   }
@@ -74,6 +78,7 @@ export function normalizeMediaRequest(input: Record<string, unknown>): {
   declaredSizeBytes: number;
   purpose: MediaPurpose;
   storyExpiresAtMs?: number;
+  retentionExpiresAtMs?: number;
   biometricRequestId?: string;
 } {
   const originalName = typeof input.originalName === "string" ? input.originalName.trim() : "";
@@ -85,6 +90,7 @@ export function normalizeMediaRequest(input: Record<string, unknown>): {
   }
   const purpose = purposeValue as MediaPurpose;
   const storyExpiresAtMs = input.storyExpiresAtMs;
+  const retentionExpiresAtMs = input.retentionExpiresAtMs;
   const biometricRequestId = input.biometricRequestId;
   if (purpose === "biometric") {
     if (typeof biometricRequestId !== "string" || !/^[0-9a-f-]{36}$/i.test(biometricRequestId)) {
@@ -101,12 +107,25 @@ export function normalizeMediaRequest(input: Record<string, unknown>): {
   } else if (storyExpiresAtMs !== undefined) {
     throw new Error("موعد انتهاء القصة لا يقبل إلا لغرض القصة.");
   }
+  if (purpose === "sticker") {
+    if (typeof retentionExpiresAtMs !== "number" || !Number.isSafeInteger(retentionExpiresAtMs) || retentionExpiresAtMs <= Date.now()) {
+      throw new Error("يجب أن يحدد Super Owner موعد احتفاظ مستقبلياً صريحاً لكل أصل ملصق.");
+    }
+  } else if (retentionExpiresAtMs !== undefined) {
+    throw new Error("موعد احتفاظ الملصق لا يقبل إلا لغرض الملصق.");
+  }
   if (!originalName || originalName.length > 180 || /[\\/\u0000-\u001f]/.test(originalName)) {
     throw new Error("اسم الملف غير صالح.");
   }
   if (!mediaPolicyFor(contentType)) throw new Error("نوع الملف غير مسموح به.");
   if (typeof declaredSizeBytes !== "number" || !Number.isSafeInteger(declaredSizeBytes) || declaredSizeBytes <= 0) {
     throw new Error("حجم الملف المعلن غير صالح.");
+  }
+  if (purpose === "sticker") {
+    const stickerMaxBytes = contentType === "image/gif" ? 512 * 1024 : 256 * 1024;
+    if (!["image/png", "image/webp", "image/gif"].includes(contentType) || declaredSizeBytes > stickerMaxBytes) {
+      throw new Error("نوع أو حجم أصل الملصق يتجاوز الحدود المعتمدة.");
+    }
   }
   const category = mediaPolicyFor(contentType)!.category;
   if (purpose === "advertisement" && category !== "image" && category !== "video") {
@@ -118,6 +137,7 @@ export function normalizeMediaRequest(input: Record<string, unknown>): {
   return {
     originalName, contentType, declaredSizeBytes, purpose,
     ...(purpose === "story" ? { storyExpiresAtMs: storyExpiresAtMs as number } : {}),
+    ...(purpose === "sticker" ? { retentionExpiresAtMs: retentionExpiresAtMs as number } : {}),
     ...(purpose === "biometric" ? { biometricRequestId: biometricRequestId as string } : {}),
   };
 }

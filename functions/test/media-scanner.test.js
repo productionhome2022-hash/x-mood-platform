@@ -126,10 +126,10 @@ test("scanner callback validates exact GIF, audio, video and flattened-PDF deriv
 test("scanner callback enforces separate sticker GIF path, pipeline, duration and frame bounds", () => {
   const now = 1_800_000_000_000;
   const base = { mediaId: "123e4567-e89b-12d3-a456-426614174000", purpose: "sticker", provider: "clamav-x-mood-platform-gateway", verdict: "clean", objectGeneration: "123456", sha256: "a".repeat(64), scannedAtMs: now, scanEngine: "ClamAV", engineVersion: "1.4.6", signatureDatabaseVersion: "28202", signatureDatabaseAgeMs: 60 * 60 * 1000, processingStatus: "safe_animation_derivative_ready", stickerMetadata: { kind: "animated", contentType: "image/gif", width: 32, height: 32, sizeBytes: 1024, durationMs: 1_000, frameCount: 2 } };
-  const safeDerivative = { category: "gif", path: `processed/member_1/${base.mediaId}/sticker-animation-v2.gif`, generation: "987654", sha256: "b".repeat(64), contentType: "image/gif", pipelineVersion: "gif-sticker-sanitize-preserve-animation-v2", durationMs: 1_000, frameCount: 2 };
+  const safeDerivative = { category: "gif", path: `processed/member_1/${base.mediaId}/animation-sticker-v2.gif`, generation: "987654", sha256: "b".repeat(64), contentType: "image/gif", pipelineVersion: "gif-sticker-sanitize-preserve-animation-v2", durationMs: 1_000, frameCount: 2 };
   assert.equal(validateScannerVerdict({ ...base, safeDerivative }, base.provider, now).safeDerivative.path, safeDerivative.path);
   assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, durationMs: 5_001 } }, base.provider, now), null);
-  assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, path: `processed/member_1/${base.mediaId}/animation-v2.gif` } }, base.provider, now), null);
+  assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, path: `processed/member_1/${base.mediaId}/sticker-animation-v2.gif` } }, base.provider, now), null);
   assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, frameCount: 51 } }, base.provider, now), null);
 });
 

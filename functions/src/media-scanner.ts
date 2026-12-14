@@ -85,7 +85,7 @@ export function validateScannerVerdict(
     if (!v.safeDerivative || typeof v.safeDerivative !== "object" || Array.isArray(v.safeDerivative)) return null;
     const d = v.safeDerivative as Record<string, unknown>;
     const route = {
-      gif: v.purpose === "sticker" ? { filename: "sticker-animation-v2.gif", contentType: "image/gif", version: "gif-sticker-sanitize-preserve-animation-v2" } : { filename: "animation-v2.gif", contentType: "image/gif", version: "gif-sanitize-preserve-animation-v2" },
+      gif: v.purpose === "sticker" ? { filename: "animation-sticker-v2.gif", contentType: "image/gif", version: "gif-sticker-sanitize-preserve-animation-v2" } : { filename: "animation-v2.gif", contentType: "image/gif", version: "gif-sanitize-preserve-animation-v2" },
       audio: { filename: "audio-v3.mp3", contentType: "audio/mpeg", version: "ffmpeg-audio-purpose-limit-v3" },
       video: { filename: "video-v2.mp4", contentType: "video/mp4", version: "ffmpeg-video-transcode-v2" },
       document: { filename: "document.pdf", contentType: "application/pdf", version: "pdf-raster-flatten-v1" },

@@ -169,3 +169,20 @@ test("biometric uploads require a request binding and permit only member audio/v
     purpose: "chat", biometricRequestId: requestId,
   }));
 });
+
+test("sticker upload is Super Owner-only, size-bounded and requires an explicit future expiry", () => {
+  const now = Date.now();
+  const base = { originalName: "sticker.png", contentType: "image/png", sizeBytes: 1024, purpose: "sticker" };
+  assert.throws(() => normalizeMediaRequest(base));
+  assert.throws(() => normalizeMediaRequest({ ...base, retentionExpiresAtMs: now - 1 }));
+  assert.throws(() => normalizeMediaRequest({ ...base, retentionExpiresAtMs: now + 60_000, contentType: "image/jpeg" }));
+  assert.throws(() => normalizeMediaRequest({ ...base, retentionExpiresAtMs: now + 60_000, sizeBytes: 256 * 1024 + 1 }));
+  assert.throws(() => normalizeMediaRequest({ ...base, retentionExpiresAtMs: now + 60_000, storyExpiresAtMs: now + 120_000 }));
+  const normalized = normalizeMediaRequest({ ...base, retentionExpiresAtMs: now + 60_000 });
+  assert.equal(normalized.purpose, "sticker");
+  assert.equal(normalized.retentionExpiresAtMs, now + 60_000);
+  assert.equal(mediaUploadAllowedForRole({ contentType: "image/png", purpose: "sticker" }, true), true);
+  assert.equal(mediaUploadAllowedForRole({ contentType: "image/gif", purpose: "sticker" }, true), true);
+  assert.equal(mediaUploadAllowedForRole({ contentType: "image/png", purpose: "sticker" }, false), false);
+  assert.equal(mediaUploadAllowedForRole({ contentType: "image/jpeg", purpose: "sticker" }, true), false);
+});

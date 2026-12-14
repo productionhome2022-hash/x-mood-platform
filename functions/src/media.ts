@@ -230,6 +230,11 @@ export function createMediaScanVerdictHandler(
     response.status(409).send("Scanner media purpose mismatch");
     return;
   }
+  if (asset.mediaPurpose === "sticker" &&
+      (!(asset.retentionExpiresAt instanceof Timestamp) || asset.retentionExpiresAt.toMillis() <= Date.now())) {
+    response.status(409).send("Sticker retention expiry must be explicitly set by Super Owner and remain in the future");
+    return;
+  }
   if (asset.status !== "pending_security_scan") {
     const sameVerdict = ["scanner_clean_pending_processing", "security_approved", "rejected"].includes(String(asset.status)) &&
       asset.scannerProvider === verdict.provider &&
@@ -456,7 +461,6 @@ export function createMediaScanVerdictHandler(
       ...(verdict.verdict === "malicious" ? { rejectionCode: "MALWARE_DETECTED" } : {}),
       ...(verdict.verdict === "clean" && latest.data()?.mediaPurpose === "sticker" && safeDerivativeReady ? {
         stickerAcceptedAt: FieldValue.serverTimestamp(),
-        retentionExpiresAt: Timestamp.fromMillis(Date.now() + 60 * 60 * 1000),
       } : {}),
       updatedAt: FieldValue.serverTimestamp(),
     });
@@ -1412,12 +1416,16 @@ export const createMediaUploadIntent = onCall(async (request) => {
             ? "delete_at_story_expiry"
             : input.purpose === "avatar_cover"
               ? "thirty_day_avatar_cover"
-              : "owner_approval_required",
+              : input.purpose === "sticker"
+                ? "owner_defined_sticker_expiry"
+                : "owner_approval_required",
       ...(input.purpose === "story" && input.storyExpiresAtMs !== undefined ? {
         storyExpiresAt: Timestamp.fromMillis(input.storyExpiresAtMs),
       } : {}),
       // Start the four-hour clock after the uploaded object is validated, not at intent creation.
-      retentionExpiresAt: null,
+      retentionExpiresAt: input.purpose === "sticker" && input.retentionExpiresAtMs !== undefined
+        ? Timestamp.fromMillis(input.retentionExpiresAtMs)
+        : null,
       status: "upload_authorized",
       uploadUrlExpiresAt: new Date(expiresAt),
       createdAt: now,
@@ -2290,7 +2298,7 @@ export const saveStickerPack = onCall(async (request) => { enforceCallableGuard(
       }
       const derivativeReady = scanned.kind === "animated"
         ? asset.processingStatus === "safe_animation_derivative_ready" &&
-          asset.safeAnimationPath === `processed/${actorUid}/${assetSnapshot.id}/sticker-animation-v2.gif` &&
+          asset.safeAnimationPath === `processed/${actorUid}/${assetSnapshot.id}/animation-sticker-v2.gif` &&
           asset.safeAnimationDurationMs === sticker.durationMs && asset.safeAnimationFrameCount === sticker.frameCount
         : asset.processingStatus === "safe_raster_derivative_ready" &&
           asset.safePreviewPath === `processed/${actorUid}/${assetSnapshot.id}/preview.webp`;
@@ -2356,7 +2364,7 @@ export const getStickerAssetUrl = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "انتهت صلاحية الملصق أو لم يعد أصله آمناً.");
   }
   const animated = sticker.kind === "animated";
-  const expectedPath = "processed/" + String(asset.ownerUid) + "/" + sticker.assetId + "/" + (animated ? "sticker-animation-v2.gif" : "preview.webp");
+  const expectedPath = "processed/" + String(asset.ownerUid) + "/" + sticker.assetId + "/" + (animated ? "animation-sticker-v2.gif" : "preview.webp");
   const generation = animated ? asset.safeAnimationGeneration : asset.safePreviewGeneration;
   const expectedType = animated ? "image/gif" : "image/webp";
   const expectedHash = animated ? asset.safeAnimationSha256 : asset.safePreviewSha256;
@@ -2373,6 +2381,9 @@ export const getStickerAssetUrl = onCall(async (request) => {
       !Number.isSafeInteger(Number(metadata.size)) || Number(metadata.size) < 1 || Number(metadata.size) > maxBytes ||
       custom?.mediaId !== sticker.assetId || custom?.sourceGeneration !== String(asset.storageGeneration) ||
       custom?.scannerProvider !== String(asset.scannerProvider) || custom?.processing !== expectedPipeline ||
+      (animated && (Number(custom?.durationMs) !== sticker.durationMs ||
+        Number(custom?.frameCount) !== sticker.frameCount ||
+        asset.safeAnimationDurationMs !== sticker.durationMs || asset.safeAnimationFrameCount !== sticker.frameCount)) ||
       typeof expectedHash !== "string" || await sha256Object(file) !== expectedHash) {
     throw new HttpsError("failed-precondition", "تعذر إثبات سلامة النسخة الآمنة للملصق.");
   }

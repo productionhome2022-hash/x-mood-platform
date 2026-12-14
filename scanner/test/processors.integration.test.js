@@ -302,7 +302,7 @@ test("animated sticker GIF receives a separate bounded, versioned derivative", a
     const sourceSha256 = createHash("sha256").update(await fs.readFile(sourcePath)).digest("hex");
     const storage = fakeStorage();
     const result = await processSafeDerivative({ sourcePath, tempDir, request: { mediaId, objectPath: `quarantine/member_1/${mediaId}`, objectGeneration: "123456", contentType: "image/gif", purpose: "sticker" }, sourceSha256, storage, bucketName: "x-mood-platform-test", provider });
-    assert.equal(result.safeDerivative.path, `processed/member_1/${mediaId}/sticker-animation-v2.gif`);
+    assert.equal(result.safeDerivative.path, `processed/member_1/${mediaId}/animation-sticker-v2.gif`);
     assert.equal(result.safeDerivative.pipelineVersion, "gif-sticker-sanitize-preserve-animation-v2");
     assert.ok(result.safeDerivative.durationMs > 0 && result.safeDerivative.durationMs <= 5_000);
     assert.ok(result.safeDerivative.frameCount > 0 && result.safeDerivative.frameCount <= 50);

@@ -16,7 +16,7 @@ test("trusted media callback keeps the established non-audio derivative contract
   assert.equal(expectedSafeDerivativeContract("video", "chat").pipeline, "ffmpeg-video-transcode-v2");
   assert.equal(expectedSafeDerivativeContract("document", "chat").pipeline, "pdf-raster-flatten-v1");
   assert.equal(expectedSafeDerivativeContract("unknown", "chat"), null);
-  assert.deepEqual(expectedSafeDerivativeContract("gif", "sticker"), { filename: "sticker-animation-v2.gif", contentType: "image/gif", pipeline: "gif-sticker-sanitize-preserve-animation-v2", maxBytes: 512 * 1024 });
+  assert.deepEqual(expectedSafeDerivativeContract("gif", "sticker"), { filename: "animation-sticker-v2.gif", contentType: "image/gif", pipeline: "gif-sticker-sanitize-preserve-animation-v2", maxBytes: 512 * 1024 });
 });
 
 test("safe derivative categories accept only purposes allowed by the media upload policy", () => {
@@ -26,7 +26,8 @@ test("safe derivative categories accept only purposes allowed by the media uploa
   }
   assert.equal(safeDerivativePurposeAllowed("gif", "advertisement", "platform_owner"), true);
   assert.equal(safeDerivativePurposeAllowed("gif", "advertisement", "member"), false);
-  assert.equal(safeDerivativePurposeAllowed("gif", "sticker", "member"), true);
+  assert.equal(safeDerivativePurposeAllowed("gif", "sticker", "member"), false);
+  assert.equal(safeDerivativePurposeAllowed("gif", "sticker", "platform_owner"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "chat", "member"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "room", "member"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "biometric", "member"), true);
