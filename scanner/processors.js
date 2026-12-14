@@ -184,7 +184,8 @@ async function processGif({ sourcePath, tempDir, request, sourceSha256, storage,
 }
 
 function audioDurationLimitForPurpose(purpose) {
-  if (purpose === "room" || purpose === "chat" || purpose === "biometric") return 60;
+  if (purpose === "biometric") return 20;
+  if (purpose === "room" || purpose === "chat") return 60;
   throw new Error("AUDIO_PURPOSE_INVALID");
 }
 
@@ -207,6 +208,10 @@ async function processAudio({ sourcePath, tempDir, request, sourceSha256, storag
     "-t", String(maxDurationSeconds), "-ac", "1", "-ar", "44100",
     "-c:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", output,
   ], { timeout: 120_000, maxBuffer: 64 * 1024 });
+  const outputProbe = await probeMedia(output);
+  if (!outputProbe.hasAudio || outputProbe.hasVideo || outputProbe.duration > maxDurationSeconds) {
+    throw new Error("AUDIO_OUTPUT_DURATION_INVALID");
+  }
   const artifact = await uploadDerivative({
     storage, bucketName, outputPath: output, request, sourceSha256, provider,
     filename: "audio.mp3", contentType: "audio/mpeg",
@@ -229,6 +234,10 @@ async function processVideo({ sourcePath, tempDir, request, sourceSha256, storag
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-threads", "2",
     "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-f", "mp4", output,
   ], { timeout: 180_000, maxBuffer: 64 * 1024 });
+  const outputProbe = await probeMedia(output);
+  if (!outputProbe.hasVideo || !videoDurationAllowedForPurpose(request.purpose, outputProbe.duration)) {
+    throw new Error("VIDEO_OUTPUT_DURATION_INVALID");
+  }
   const artifact = await uploadDerivative({
     storage, bucketName, outputPath: output, request, sourceSha256, provider,
     filename: "video.mp4", contentType: "video/mp4",
