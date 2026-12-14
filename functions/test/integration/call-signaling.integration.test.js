@@ -145,8 +145,8 @@ test("direct call lifecycle enforces membership, callee acceptance, sequenced si
 });
 
 
-test("room call signaling is peer-targeted and one member leaving does not end the room call", async () => {
-  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+test("room group calls reject client P2P signaling and preserve room member lifecycle", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore Emulator is required");
   const callerUid = uid("room_call_caller");
   const firstUid = uid("room_call_first");
   const secondUid = uid("room_call_second");
@@ -180,43 +180,43 @@ test("room call signaling is peer-targeted and one member leaving does not end t
       callId, scope: "room", targetId: roomId, mode: "video",
     }));
     assert.equal(started.participantUids.length, 3);
-    await sendCallSignal.run(call(callerUid, {
-      callId, toUid: firstUid,
-      signal: { kind: "offer", payload: JSON.stringify({ type: "offer", sdp: "v=0" }), sequence: 0 },
-    }));
-    await sendCallSignal.run(call(callerUid, {
-      callId, toUid: secondUid,
-      signal: { kind: "offer", payload: JSON.stringify({ type: "offer", sdp: "v=0" }), sequence: 0 },
-    }));
-    await respondToCall.run(call(firstUid, { callId, response: "accept" }));
+
     await assert.rejects(
-      () => sendCallSignal.run(call(firstUid, {
+      () => sendCallSignal.run(call(callerUid, {
+        callId, toUid: firstUid,
+        signal: { kind: "offer", payload: JSON.stringify({ type: "offer", sdp: "v=0" }), sequence: 0 },
+      })),
+      (error) => error && error.code === "failed-precondition",
+      "room calls must not create peer-to-peer SDP offers",
+    );
+    await respondToCall.run(call(firstUid, { callId, response: "accept" }));
+    await respondToCall.run(call(secondUid, { callId, response: "accept" }));
+
+    await assert.rejects(
+      () => sendCallSignal.run(call(callerUid, {
         callId, toUid: secondUid,
         signal: { kind: "ice", payload: JSON.stringify({ candidate: "candidate:2" }), sequence: 0 },
       })),
-      (error) => error && error.code === "permission-denied",
-      "an accepted peer cannot signal to a room participant who has not accepted yet",
+      (error) => error && error.code === "failed-precondition",
+      "room calls must not expose peer-to-peer ICE signaling",
     );
-    await respondToCall.run(call(secondUid, { callId, response: "accept" }));
-    const firstSignals = await getCallSignals.run(call(firstUid, { callId, afterSequence: -1 }));
-    const secondSignals = await getCallSignals.run(call(secondUid, { callId, afterSequence: -1 }));
-    assert.equal(firstSignals.signals.length, 1);
-    assert.equal(firstSignals.signals[0].recipientUid, firstUid);
-    assert.equal(secondSignals.signals.length, 1);
-    assert.equal(secondSignals.signals[0].recipientUid, secondUid);
-
-    await sendCallSignal.run(call(firstUid, {
-      callId, toUid: callerUid,
-      signal: { kind: "answer", payload: JSON.stringify({ type: "answer", sdp: "v=0" }), sequence: 0 },
-    }));
-    await sendCallSignal.run(call(secondUid, {
-      callId, toUid: callerUid,
-      signal: { kind: "answer", payload: JSON.stringify({ type: "answer", sdp: "v=0" }), sequence: 0 },
-    }));
-    const callerSignals = await getCallSignals.run(call(callerUid, { callId, afterSequence: -1 }));
-    assert.equal(callerSignals.signals.length, 2);
-    assert.deepEqual(new Set(callerSignals.signals.map((item) => item.senderUid)),
-      new Set([firstUid, secondUid]));
+    await assert.rejects(
+      () => getCallSignals.run(call(firstUid, { callId, afterSequence: -1 })),
+      (error) => error && error.code === "failed-precondition",
+      "room calls must not expose a client peer-signaling stream",
+    );
+    await assert.rejects(
+      () => getCallIceConfiguration.run(call(firstUid, { callId })),
+      (error) => error && error.code === "failed-precondition",
+      "group ICE configuration is private to the platform-owned SFU",
+    );
+    await assert.rejects(
+      () => markCallConnected.run(call(firstUid, { callId })),
+      (error) => error && error.code === "failed-precondition",
+      "client connectivity reports cannot start the group-call timer",
+    );
+    assert.equal((await callRef.collection("signals").get()).size, 0,
+      "no room-call P2P signaling documents may be persisted");
 
     const left = await endCall.run(call(firstUid, { callId }));
     assert.equal(left.status, "accepted");
@@ -238,7 +238,7 @@ test("room call signaling is peer-targeted and one member leaving does not end t
     ].map((ref) => db.recursiveDelete(ref).catch(() => undefined)));
   }
 });
- 
+
 test("fixed group-call maxima ignore room capacity and group locks do not block direct calls", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const callerUid = uid("fixed_group_caller");

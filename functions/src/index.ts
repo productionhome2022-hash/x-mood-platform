@@ -12245,6 +12245,9 @@ export const markCallConnected = onCall(async (request) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw new HttpsError("not-found", "المكالمة غير موجودة.");
     const call = snapshot.data() ?? {};
+    if (call.scope === "room") {
+      throw new HttpsError("failed-precondition", "Group-call media connection state must come from the trusted platform SFU provider, not a client report.");
+    }
     const participantUids = Array.isArray(call.participantUids) ? call.participantUids as string[] : [];
     const acceptedUids = Array.isArray(call.acceptedUids) ? call.acceptedUids as string[] : [];
     const rejectedUids = Array.isArray(call.rejectedUids) ? call.rejectedUids as string[] : [];
@@ -12354,6 +12357,9 @@ export const sendCallSignal = onCall(async (request) => {
     ]);
     if (!snapshot.exists) throw new HttpsError("not-found", "المكالمة غير موجودة.");
     const call = snapshot.data()!;
+    if (call.scope === "room") {
+      throw new HttpsError("failed-precondition", "Room group calls cannot use member-to-member WebRTC signaling; they require the platform-owned SFU transport.");
+    }
     const acceptedUids = Array.isArray(call.acceptedUids) ? call.acceptedUids : [];
     if (!Array.isArray(call.participantUids) || !call.participantUids.includes(uid) ||
         !call.participantUids.includes(toUid) ||
@@ -12420,6 +12426,9 @@ export const getCallSignals = onCall(async (request) => {
   const ref = CALL_SESSIONS.doc(callId);
   await expireCallIfDurationElapsed(ref);
   const call = await ref.get();
+  if (call.data()?.scope === "room") {
+    throw new HttpsError("failed-precondition", "Room group calls do not expose peer-to-peer signaling streams.");
+  }
   if (!call.exists || !Array.isArray(call.data()?.participantUids) ||
       !call.data()!.participantUids.includes(uid) ||
       (call.data()?.scope === "room" && uid !== call.data()?.callerUid &&
@@ -12570,17 +12579,8 @@ export const getCallIceConfiguration = onCall(
     const callRef = CALL_SESSIONS.doc(callId);
     await expireCallIfDurationElapsed(callRef);
     const call = await callRef.get();
-    if (call.data()?.scope === "room" && (
-      !process.env.FIRESTORE_EMULATOR_HOST ||
-      process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED !== "true" ||
-      call.data()?.mediaPlaneProvider !== CALL_MEDIA_PROVIDER_ID ||
-      call.data()?.mediaPlaneDeploymentId !== CALL_MEDIA_EMULATOR_DEPLOYMENT_ID ||
-      call.data()?.mediaPlaneEnvironment !== "emulator"
-    )) {
-      throw new HttpsError(
-        "failed-precondition",
-        "ناقل SFU الخاص بهذه المكالمة غير مهيأ أو غير مرتبط بنشر الاختبار المعتمد.",
-      );
+    if (call.data()?.scope === "room") {
+      throw new HttpsError("failed-precondition", "Group-call ICE credentials are private to the platform SFU; client P2P ICE configuration is not available.");
     }
     if (!call.exists || !Array.isArray(call.data()?.participantUids) ||
         !call.data()!.participantUids.includes(uid) ||

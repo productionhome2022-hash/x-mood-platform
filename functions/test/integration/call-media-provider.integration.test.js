@@ -48,22 +48,34 @@ test("emulator-bound call media provider persists intervals, handles departed me
     mediaPlaneEnvironment: "emulator",
     mediaPlaneDeploymentId: CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,
     providerMediaConnectedUids: [],
+    usagePolicySnapshot: { active: true, quotaWindowMs: 86400000, audioCallsPerWindow: 5, videoCallsPerWindow: 3, maxCallDurationMs: 300000 },
   });
   try {
-    const connected = providerEvent(base, "participant_connected", base.eventId, now);
+    const callerConnected = providerEvent(
+      { ...base, participantUid: callerUid, connectionId: "connection_" + tag + "_00" },
+      "participant_connected", "event_" + tag + "_0001", now,
+    );
+    await applyCallMediaProviderEvent({ event: callerConnected, payloadHash: "0".repeat(64) });
+    assert.equal((await callRef.get()).data().maxDurationEndsAt, undefined,
+      "one connected endpoint must not start the group-call timer");
+    const connected = providerEvent(base, "participant_connected", "event_" + tag + "_0002", now + 1000);
     const opened = await applyCallMediaProviderEvent({ event: connected, payloadHash: "a".repeat(64) });
     assert.deepEqual(opened, { accepted: true, duplicate: false });
     const intervalRef = callRef.collection("providerMediaIntervals")
       .doc(callMediaProviderIntervalDocumentId(connected));
     assert.equal((await intervalRef.get()).data().status, "connected");
-    assert.equal((await callRef.get()).data().providerMediaConnectedUids.includes(memberUid), true);
+    const connectedCall = (await callRef.get()).data();
+    assert.equal(connectedCall.providerMediaConnectedUids.includes(memberUid), true);
+    assert.equal(connectedCall.connectedAt.toMillis(), now + 1000);
+    assert.equal(connectedCall.maxDurationEndsAt.toMillis(), now + 1000 + 5 * 60 * 1000);
+    assert.equal(connectedCall.durationStartSource, "signed_media_provider");
 
     const leftAtMs = now + 1000;
     await callRef.update({
       acceptedUids: [], leftUids: [memberUid],
       participantLeftAtMs: { [memberUid]: leftAtMs },
     });
-    const disconnect = providerEvent(base, "participant_disconnected", "event_" + tag + "_0002", now + 3000);
+    const disconnect = providerEvent(base, "participant_disconnected", "event_" + tag + "_0003", now + 3000);
     const closed = await applyCallMediaProviderEvent({ event: disconnect, payloadHash: "b".repeat(64) });
     assert.deepEqual(closed, { accepted: true, duplicate: false });
     const interval = (await intervalRef.get()).data();
@@ -73,7 +85,7 @@ test("emulator-bound call media provider persists intervals, handles departed me
 
     const duplicate = await applyCallMediaProviderEvent({ event: disconnect, payloadHash: "b".repeat(64) });
     assert.deepEqual(duplicate, { accepted: true, duplicate: true });
-    const conflict = providerEvent(base, "participant_disconnected", "event_" + tag + "_0002", now + 4000);
+    const conflict = providerEvent(base, "participant_disconnected", "event_" + tag + "_0003", now + 4000);
     await assert.rejects(
       () => applyCallMediaProviderEvent({ event: conflict, payloadHash: "c".repeat(64) }),
       /CALL_MEDIA_EVENT_ID_CONFLICT/,
@@ -85,7 +97,7 @@ test("emulator-bound call media provider persists intervals, handles departed me
     });
     const wrongDeployment = providerEvent(
       { ...base, participantUid: callerUid, connectionId: "connection_" + tag + "_02" },
-      "participant_connected", "event_" + tag + "_0003", now + 5000,
+      "participant_connected", "event_" + tag + "_0004", now + 5000,
     );
     await assert.rejects(
       () => applyCallMediaProviderEvent({ event: wrongDeployment, payloadHash: "d".repeat(64) }),
@@ -93,7 +105,7 @@ test("emulator-bound call media provider persists intervals, handles departed me
     );
 
     const audits = await db.collection("callMediaProviderAudit").where("callId", "==", callId).get();
-    assert.equal(audits.size, 2);
+    assert.equal(audits.size, 3);
     assert.equal((await callRef.collection("providerMediaEvents")
       .doc(callMediaProviderEventDocumentId(connected)).get()).exists, true);
   } finally {

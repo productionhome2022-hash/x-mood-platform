@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
+import { callMaxDurationEnd, validateCallUsagePolicy } from "./call-usage-policy";
 import { logger } from "firebase-functions";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret, defineString } from "firebase-functions/params";
@@ -228,7 +229,8 @@ export async function applyCallMediaProviderEvent(args: {
         call.endedAt && typeof call.endedAt.toMillis === "function" ? call.endedAt.toMillis() : null,
       participantLeftAtMs,
     );
-    const providerIdentityBound = call.mediaPlaneProvider === event.provider &&
+    const providerIdentityBound = call.scope === "room" &&
+      call.mediaPlaneProvider === event.provider &&
       call.mediaPlaneEnvironment === "emulator";
     if (!memberBound || (!activeParticipant && !disconnectAfterEnd) ||
         (event.eventType === "participant_connected" && !activeParticipant) ||
@@ -246,6 +248,36 @@ export async function applyCallMediaProviderEvent(args: {
         ...next, provider: event.provider, deploymentId: event.deploymentId,
         createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       });
+      const connectedUids = new Set([
+        ...(Array.isArray(call.providerMediaConnectedUids)
+          ? call.providerMediaConnectedUids.filter((uid: unknown): uid is string => typeof uid === "string")
+          : []),
+        event.participantUid,
+      ]);
+      const callerAndAcceptedConnected = connectedUids.has(String(call.callerUid)) &&
+        accepted.some((uid: unknown) => typeof uid === "string" && connectedUids.has(uid));
+      let trustedDurationFields: Record<string, unknown> = {};
+      if (call.status === "accepted" && callerAndAcceptedConnected &&
+          !(call.durationStartSource === "signed_media_provider" &&
+            call.maxDurationEndsAt instanceof Timestamp)) {
+        let usagePolicy;
+        try {
+          usagePolicy = validateCallUsagePolicy(call.usagePolicySnapshot);
+        } catch {
+          throw new Error("CALL_USAGE_POLICY_INVALID");
+        }
+        const maxDurationEndsAtMs = callMaxDurationEnd(
+          acceptedEvent.occurredAtMs, usagePolicy, "room", call.mode,
+        );
+        if (!Number.isSafeInteger(maxDurationEndsAtMs) || maxDurationEndsAtMs <= acceptedEvent.occurredAtMs) {
+          throw new Error("CALL_GROUP_DURATION_DEADLINE_INVALID");
+        }
+        trustedDurationFields = {
+          connectedAt: Timestamp.fromMillis(acceptedEvent.occurredAtMs),
+          maxDurationEndsAt: Timestamp.fromMillis(maxDurationEndsAtMs),
+          durationStartSource: "signed_media_provider",
+        };
+      }
       transaction.update(callRef, {
         providerMediaConnectedUids: FieldValue.arrayUnion(event.participantUid),
         providerMediaConnectedAtMs: {
@@ -253,6 +285,7 @@ export async function applyCallMediaProviderEvent(args: {
             ? call.providerMediaConnectedAtMs : {}),
           [event.participantUid]: acceptedEvent.occurredAtMs,
         },
+        ...trustedDurationFields,
         lastTrustedMediaEventAtMs: acceptedEvent.occurredAtMs,
         lastActivityAt: FieldValue.serverTimestamp(),
       });

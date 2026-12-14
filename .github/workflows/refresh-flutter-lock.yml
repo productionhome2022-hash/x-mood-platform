@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - pubspec.yaml
-      - pubspec.lock
-      - .github/workflows/refresh-flutter-lock.yml
   workflow_dispatch:
 
 permissions:
