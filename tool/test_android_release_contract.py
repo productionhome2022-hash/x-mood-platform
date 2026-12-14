@@ -73,6 +73,9 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("mawda-app-2026", WORKFLOW)
         self.assertIn('"697303475139"', WORKFLOW)
         self.assertNotIn('"697303675139"', WORKFLOW)
+        self.assertNotIn("abcdef|697303475139|actualapikey", WORKFLOW)
+        self.assertIn("placeholder|replace|your_|abcdef|actualapikey", WORKFLOW)
+        self.assertIn("x-mood-platform-release-artifact-scanner:ci", WORKFLOW)
         self.assertIn("Verified production Android Firebase project", WORKFLOW)
 
     def test_signing_material_is_excluded_from_source_control(self):

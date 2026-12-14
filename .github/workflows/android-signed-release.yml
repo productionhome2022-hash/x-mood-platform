@@ -74,7 +74,7 @@ jobs:
           }
           if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
-          if any(not value or re.search(r"placeholder|replace|your_|abcdef|697303475139|actualapikey", value, re.I) for value in expected.values()):
+          if any(not value or re.search(r"placeholder|replace|your_|abcdef|actualapikey", value, re.I) for value in expected.values()):
               raise SystemExit("Production Android FirebaseOptions contain missing or placeholder values.")
 
           info = project.get("project_info", {})
@@ -185,10 +185,10 @@ jobs:
       - name: Scan signed APK and AAB artifacts with fresh ClamAV signatures
         run: |
           set -euo pipefail
-          docker build --tag mawda-release-artifact-scanner:ci scanner
+          docker build --tag x-mood-platform-release-artifact-scanner:ci scanner
           docker run --rm --entrypoint sh \
             -v "$PWD/release-output:/scan:ro" \
-            mawda-release-artifact-scanner:ci -c '
+            x-mood-platform-release-artifact-scanner:ci -c '
               set -eu
               freshclam --stdout --log=/tmp/freshclam-release.log
               clamscan --infected --no-summary --alert-exceeds-max=yes \
