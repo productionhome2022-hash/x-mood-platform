@@ -1,3 +1,5 @@
+> **CURRENT GOVERNANCE OVERRIDE — 14 DECEMBER 2026:** The sole effective Constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` (Articles 1–82 plus Article 68 bis). The 81-article references in this superseded policy remain historical evidence only. The lab is fully frozen under Article 76, including documentation and synchronization; cross-repository parity is `SUSPENDED_BY_SUPER_OWNER`.
+
 > **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This earlier unified governance policy is retained for traceability only. Its former provisions about the simulation lab as a governing execution/testing authority, mandatory 5,000-persona simulation, and any additional role/branch permissions are superseded by the complete 10 December constitution, especially Articles 67–81. It is not a current independent policy. The current constitution `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` controls.
 
 ---

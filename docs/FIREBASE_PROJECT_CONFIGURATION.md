@@ -105,3 +105,14 @@ The supplied account inventory also lists unrelated Firebase projects `al-ghaith
 ## Current constitutional authority and exact report
 
 The complete, verbatim owner-approved identifier report and its constitutional implementation rules are incorporated in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` and reproduced byte-for-byte in the root `README.md`. This register is subordinate to that constitution. Production App IDs and IAM Unique IDs are exactly those recorded above. The report contains no signing-key fingerprints, signing-key material, API-key values or tokens; those remain protected and NOT PROVIDED. Do not infer them.
+
+
+## Current constitutional and environment guard — 14 December 2026
+
+The Firebase project identifiers and settings above are configuration inventory only; this record does not authorize Firebase Live access, production mutation, billing activation or real-member data use. Development and validation remain confined to local Firebase Emulators and demo project IDs.
+
+Article 82 provider identifiers for safe development are:
+- Featured Ads: `x_mood_platform_featured_ad_v1`, `x_mood_featured_ad_emulator_2026`, environment `emulator`, signature profile `emulator-hmac-v1`.
+- Call Media: `x_mood_platform_sfu_v1`, `x_mood_sfu_emulator_2026`.
+
+These are internal TEST/Emulator identifiers, not production deployment evidence. No external commercial production advertising or calling provider is required for build, development or emulator testing.

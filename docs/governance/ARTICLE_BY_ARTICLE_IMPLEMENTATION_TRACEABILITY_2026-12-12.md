@@ -161,3 +161,18 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - **Article 65:** sticker catalog/publication/send remains disabled by explicit safety gates. The complete upload, scan, publish, delivery, render and retention lifecycle is not implemented; do not enable it.
 - **Article 82:** internal Featured Ads and Call Media TEST/Emulator identifiers are present. They permit safe development and testing and do not imply production deployment or require an external commercial provider. Full identifier-to-runtime/config/test traceability remains open.
 - **No release or production claims:** no production, Firebase Live, billing, physical-device, signing, paid-resource or lab operation was performed or authorized. This ledger records evidence and open engineering work; it does not certify platform completion.
+
+## Verified CI evidence — commit e7f41f28c7257aa20ecc64fb4da2ed93b646bb00
+
+All eight push-triggered workflows for this exact primary `main` commit completed SUCCESS; all Jobs and Steps were reviewed:
+
+- Constitution Governance Gate: run `49274460542` — SUCCESS.
+- Flutter CI: run `49274460359` — SUCCESS.
+- Dependency Security Audit: run `49274460493` — SUCCESS; 8 tests passed; primary and remediation-preview npm audits reported zero vulnerabilities; preview install/audit exited 0 and did not change package.json or package-lock.json.
+- Media Scanner Regression: run `49274460931` — SUCCESS; 24 tests passed.
+- Economy Regression: run `49274460399` — SUCCESS; 42 tests passed.
+- Domain Regression: run `49274460564` — SUCCESS; 687 tests, 686 passed, zero failed, one skipped. The specialized-role capacity integration passed, including the legal-supervisor four-seat cap and accurate limit message.
+- CodeQL Static Security Analysis (read-only): run `49274460549` — SUCCESS; scanned 158 JavaScript, 85 TypeScript, 12 GitHub Actions and 2 HTML files. SARIF remains an artifact; upload is disabled by policy.
+- Full Safe Functions Emulator Regression: run `49274460514` — SUCCESS; 36 safe scripts passed, zero failed. Four cloud-dependent suites were protected and not run: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`. No 5,000-persona simulation ran.
+
+Non-failing log noise: 36 Firebase Admin `MetadataLookupWarning` entries (404/ENOTFOUND), two Node `punycode` deprecation warnings and one `url.parse()` deprecation warning. The expected negative-path retention and permission-denied logs occurred inside passing tests. CodeQL's read-only workflow produced API/cache warnings; analysis itself completed successfully. These warnings remain test/workflow hygiene items, not failed tests.

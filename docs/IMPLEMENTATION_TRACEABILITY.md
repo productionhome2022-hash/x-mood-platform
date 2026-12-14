@@ -877,3 +877,18 @@ This dated addendum supersedes only current-status interpretations; all earlier 
 ## Capacity-seat validation correction — 2026-12-14
 
 The specialized-role capacity transaction already applies `platformRoleCapacity` to every capacity-limited role, including `legal_administrative_supervisor` (4 seats). The rejection message incorrectly stated a universal maximum of five. The primary-source correction now renders the actual configured maximum and extends the emulator regression to prove that legal-supervisor assignment stops at four while Media Admin and Production General Supervisor remain at five. This is a message/test correction; it does not grant legal contract access or change formal role requirements.
+
+## Verified CI evidence — commit e7f41f28c7257aa20ecc64fb4da2ed93b646bb00
+
+All eight push-triggered workflows for this exact primary `main` commit completed SUCCESS; all Jobs and Steps were reviewed:
+
+- Constitution Governance Gate: run `49274460542` — SUCCESS.
+- Flutter CI: run `49274460359` — SUCCESS.
+- Dependency Security Audit: run `49274460493` — SUCCESS; 8 tests passed; primary and remediation-preview npm audits reported zero vulnerabilities; preview install/audit exited 0 and did not change package.json or package-lock.json.
+- Media Scanner Regression: run `49274460931` — SUCCESS; 24 tests passed.
+- Economy Regression: run `49274460399` — SUCCESS; 42 tests passed.
+- Domain Regression: run `49274460564` — SUCCESS; 687 tests, 686 passed, zero failed, one skipped. The specialized-role capacity integration passed, including the legal-supervisor four-seat cap and accurate limit message.
+- CodeQL Static Security Analysis (read-only): run `49274460549` — SUCCESS; scanned 158 JavaScript, 85 TypeScript, 12 GitHub Actions and 2 HTML files. SARIF remains an artifact; upload is disabled by policy.
+- Full Safe Functions Emulator Regression: run `49274460514` — SUCCESS; 36 safe scripts passed, zero failed. Four cloud-dependent suites were protected and not run: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`. No 5,000-persona simulation ran.
+
+Non-failing log noise: 36 Firebase Admin `MetadataLookupWarning` entries (404/ENOTFOUND), two Node `punycode` deprecation warnings and one `url.parse()` deprecation warning. The expected negative-path retention and permission-denied logs occurred inside passing tests. CodeQL's read-only workflow produced API/cache warnings; analysis itself completed successfully. These warnings remain test/workflow hygiene items, not failed tests.

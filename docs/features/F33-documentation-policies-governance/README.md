@@ -2,7 +2,7 @@
 
 ---
 
-> **CURRENT GOVERNANCE AUTHORITY — 10 DECEMBER 2026:** All governance and documentation implementation must follow [the complete 81-article constitution](../../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. The feature status and audit baseline below are historical snapshots, not evidence of present-day compliance.
+> **HISTORICAL GOVERNANCE AUTHORITY SNAPSHOT — 10 DECEMBER 2026 (SUPERSEDED):** All governance and documentation implementation must follow [the complete 81-article constitution](../../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (historical; superseded by the 82-article constitution in the current-control banner above). The feature status and audit baseline below are historical snapshots, not evidence of present-day compliance.
 
 ---
 
