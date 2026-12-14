@@ -300,7 +300,9 @@ export const receiveCallMediaProviderEvent = onRequest(
     }
     const rawBody = request.rawBody;
     const secret = process.env.x_mood_CALL_MEDIA_EVENT_SECRET ?? callMediaProviderSecret.value();
-    if (callMediaProviderName.value() !== CALL_MEDIA_PROVIDER_ID) {
+    const configuredProviderName = process.env.x_mood_CALL_MEDIA_PROVIDER ||
+      callMediaProviderName.value() || CALL_MEDIA_PROVIDER_ID;
+    if (configuredProviderName !== CALL_MEDIA_PROVIDER_ID) {
       response.status(503).json({ error: "provider_identity_not_configured" });
       return;
     }
