@@ -39,3 +39,27 @@ test("emulator settlement planning is explicitly isolated and does not change th
   if(result.eligible){assert.equal(result.plan.mediaPlaneDeploymentId,"x_mood_sfu_emulator_2026");assert.equal(result.plan.totalAmount,120);}
  } finally { if(prior===undefined)delete process.env.FIRESTORE_EMULATOR_HOST;else process.env.FIRESTORE_EMULATOR_HOST=prior; }
 });
+
+test("provider intervals may start before group media start but billable duration is clamped to that start", () => {
+ const preJoin = {
+  ...b,
+  providerIntervals: [
+   { ...b.providerIntervals[0], startedAtMs: b.connectedAtMs - 10_000 },
+   { ...b.providerIntervals[1] },
+  ],
+ };
+ assert.equal(evaluateGroupCallSettlement(preJoin).reason, "collection_disabled");
+ const prior = process.env.FIRESTORE_EMULATOR_HOST;
+ try {
+  process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
+  const result = evaluateGroupCallSettlementForEmulator(preJoin);
+  assert.equal(result.eligible, true);
+  if (result.eligible) {
+   assert.equal(result.plan.participants.find(x => x.uid === "owner").connectedDurationMs, b.endedAtMs - b.connectedAtMs);
+   assert.equal(result.plan.participants.find(x => x.uid === "member").connectedDurationMs, b.endedAtMs - b.connectedAtMs);
+  }
+ } finally {
+  if (prior === undefined) delete process.env.FIRESTORE_EMULATOR_HOST;
+  else process.env.FIRESTORE_EMULATOR_HOST = prior;
+ }
+});
