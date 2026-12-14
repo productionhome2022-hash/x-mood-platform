@@ -1535,6 +1535,7 @@ test("Super Owner sticker upload preserves explicit expiry through scan, publica
       stickerMetadata: { kind: "static", contentType: "image/png", width: 64, height: 64, sizeBytes: sourceBytes.length },
       safePreviewPath: previewPath, safePreviewGeneration: String(previewMetadata.generation),
       safePreviewSha256: createHash("sha256").update(previewBytes).digest("hex"),
+      safePreviewContentType: "image/webp",
     };
     const rawBody = Buffer.from(JSON.stringify(payload));
     const signature = createHmac("sha256", testScannerSecret).update(rawBody).digest("hex");
