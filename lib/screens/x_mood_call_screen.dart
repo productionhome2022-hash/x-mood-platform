@@ -8,6 +8,12 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
+/// Group calls require the platform-owned SFU transport. The current client
+/// signaling implementation is peer-to-peer and must never be used as a
+/// group-call fallback while the SFU deployment is unavailable.
+@visibleForTesting
+bool x_moodGroupCallsRequireSfu(String scope) => scope == 'room';
+
 class x_moodCallScreen extends StatefulWidget {
   const x_moodCallScreen({
     super.key,
@@ -106,6 +112,12 @@ class _x_moodCallScreenState extends State<x_moodCallScreen> {
             'response': 'accept',
           });
         }
+      }
+      if (x_moodGroupCallsRequireSfu(widget.scope)) {
+        throw StateError(
+          'مكالمات الغرف الجماعية تتطلب ناقل SFU التابع للمنصة؛ '
+          'لا يُسمح بالرجوع إلى اتصال P2P Mesh.',
+        );
       }
       if (_remoteUids.isEmpty && !(widget.scope == 'room' && widget.outgoing)) {
         throw StateError('لا يوجد طرف آخر متاح للمكالمة.');
