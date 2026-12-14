@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — Canonical Nomenclature and Role Catalog
 
 **Status:** Current terminology reference subordinate to the complete Supreme Constitution.
-**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **Effective reference date:** 11 December 2026 — `Asia/Damascus`.
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`.
 

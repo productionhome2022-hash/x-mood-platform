@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — Contracts and Governance Register
 
 **Status:** Current register; not itself a contract, signature, approval, or grant of authority.
-**Governing source:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Governing source:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **Company:** Production Home Company.
 **Platform:** X-MOOD PLATFORM.
 

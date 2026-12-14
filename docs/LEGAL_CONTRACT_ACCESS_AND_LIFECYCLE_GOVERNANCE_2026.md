@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — Legal Contract Access and Lifecycle Governance
 
 **Status:** Current subordinate operating guide.
-**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`.
+**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 **Company identity:** Production Home Company.
 **Product identity:** X-MOOD PLATFORM.
 
