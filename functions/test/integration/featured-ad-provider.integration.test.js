@@ -358,6 +358,36 @@ test("featured-ad HTTP provider receiver is exported and accepts signed emulator
     assert.equal(accepted.statusCode, 200);
     assert.equal(accepted.body.accepted, true);
     assert.equal((await fixture.sessionRef.get()).data().serverValidatedVisibility, true);
+
+    const completion = await completeFeaturedAdViewingSession.run(
+      memberRequest(fixture.uid, fixture.sessionId),
+    );
+    assert.equal(completion.rewarded, true);
+    assert.equal(completion.amountCoins, 5);
+    const replay = await completeFeaturedAdViewingSession.run(
+      memberRequest(fixture.uid, fixture.sessionId),
+    );
+    assert.equal(replay.rewarded, true);
+    assert.equal(replay.idempotentReplay, true);
+
+    const [user, ledger, claim, session, eventDocs, campaign] = await Promise.all([
+      fixture.userRef.get(),
+      fixture.userRef.collection("walletLedger").doc("featured_ad_reward_" + fixture.sessionId).get(),
+      db.collection("featuredAdRewardClaims").doc(fixture.sessionId).get(),
+      fixture.sessionRef.get(),
+      fixture.sessionRef.collection("providerEvents").get(),
+      fixture.campaignRef.get(),
+    ]);
+    assert.equal(user.data().coins, 15);
+    assert.ok(user.data().walletUpdatedAt);
+    assert.equal(ledger.exists, true);
+    assert.equal(ledger.data().amount, 5);
+    assert.equal(ledger.data().type, "featured_ad_reward");
+    assert.equal(claim.exists, true);
+    assert.equal(session.data().rewardClaimed, true);
+    assert.equal(campaign.data().spentRewardCoins, 5);
+    assert.equal(eventDocs.size, 1);
+    assert.equal((await fixture.activeRef.get()).exists, false);
   } finally {
     if (priorFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
     else process.env.FUNCTIONS_EMULATOR = priorFunctionsEmulator;
