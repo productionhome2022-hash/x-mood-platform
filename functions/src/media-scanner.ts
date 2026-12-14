@@ -85,9 +85,9 @@ export function validateScannerVerdict(
     if (!v.safeDerivative || typeof v.safeDerivative !== "object" || Array.isArray(v.safeDerivative)) return null;
     const d = v.safeDerivative as Record<string, unknown>;
     const route = {
-      gif: { filename: "animation.gif", contentType: "image/gif", version: "gif-sanitize-preserve-animation-v1" },
-      audio: { filename: "audio.mp3", contentType: "audio/mpeg", version: "ffmpeg-audio-purpose-limit-v2" },
-      video: { filename: "video.mp4", contentType: "video/mp4", version: "ffmpeg-video-transcode-v1" },
+      gif: v.purpose === "sticker" ? { filename: "sticker-animation-v2.gif", contentType: "image/gif", version: "gif-sticker-sanitize-preserve-animation-v2" } : { filename: "animation-v2.gif", contentType: "image/gif", version: "gif-sanitize-preserve-animation-v2" },
+      audio: { filename: "audio-v3.mp3", contentType: "audio/mpeg", version: "ffmpeg-audio-purpose-limit-v3" },
+      video: { filename: "video-v2.mp4", contentType: "video/mp4", version: "ffmpeg-video-transcode-v2" },
       document: { filename: "document.pdf", contentType: "application/pdf", version: "pdf-raster-flatten-v1" },
     } as const;
     const category = typeof d.category === "string" &&
@@ -112,17 +112,12 @@ export function validateScannerVerdict(
         v.processingStatus !== expectedProcessingStatus[category]) return null;
     const durationMs = d.durationMs;
     const frameCount = d.frameCount;
-    if (category === "gif" &&
-        (!Number.isSafeInteger(durationMs) || (durationMs as number) < 1 ||
-         (durationMs as number) > 20_000 ||
-         !Number.isSafeInteger(frameCount) || (frameCount as number) < 1 ||
-         (frameCount as number) > 50)) return null;
-    if ((category === "video" || category === "audio") &&
-        (!Number.isSafeInteger(durationMs) || (durationMs as number) < 1 ||
-         (durationMs as number) > (category === "video" ? 90_000 :
-           (v.purpose === "biometric" ? 20_000 : 60_000)))) return null;
-    if (category !== "gif" && category !== "video" && category !== "audio" &&
-        (durationMs !== undefined || frameCount !== undefined)) return null;
+    if (category === "gif" && (!Number.isSafeInteger(durationMs) || (durationMs as number) < 1 || (durationMs as number) > (v.purpose === "sticker" ? 5_000 : 20_000) || !Number.isSafeInteger(frameCount) || (frameCount as number) < 1 || (frameCount as number) > 50)) return null;
+    if ((category === "video" || category === "audio") && (!Number.isSafeInteger(durationMs) || (durationMs as number) < 1 || (category === "video" ? (v.purpose === "biometric" ? (durationMs as number) < 3_000 || (durationMs as number) > 5_000 : (durationMs as number) > 90_000) : (durationMs as number) > (v.purpose === "biometric" ? 20_000 : 60_000)))) return null;
+    if (category !== "gif" && category !== "video" && category !== "audio" && (durationMs !== undefined || frameCount !== undefined)) return null;
+    if (category === "gif" && frameCount === undefined) return null;
+    if (v.purpose === "sticker" && category !== "gif") return null;
+    if (category === "gif" && v.purpose === "biometric") return null;
     if (category === "audio" && frameCount !== undefined) return null;
     safeDerivative = {
       category, path: d.path as string, generation: d.generation as string,

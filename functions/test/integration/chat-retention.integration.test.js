@@ -328,9 +328,9 @@ test("manual message-media deletion pending state is retried and reconciled", as
   const objectPath = `quarantine/${ownerUid}/${mediaId}`;
   const previewPath = `processed/${ownerUid}/${mediaId}/preview.webp`;
   const derivativePaths = [
-    `processed/${ownerUid}/${mediaId}/animation.gif`,
-    `processed/${ownerUid}/${mediaId}/audio.mp3`,
-    `processed/${ownerUid}/${mediaId}/video.mp4`,
+    `processed/${ownerUid}/${mediaId}/animation-v2.gif`,
+    `processed/${ownerUid}/${mediaId}/audio-v3.mp3`,
+    `processed/${ownerUid}/${mediaId}/video-v2.mp4`,
     `processed/${ownerUid}/${mediaId}/document.pdf`,
   ];
   const original = bucket.file(objectPath);

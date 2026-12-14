@@ -143,12 +143,14 @@ async function deleteEvidence(requestId: string): Promise<void> {
       if (asset.legalHoldStatus === "active") throw new Error("BIOMETRIC_MEDIA_LEGAL_HOLD_ACTIVE");
       const expectedOriginal = "quarantine/" + data.uid + "/" + mediaId;
       if (asset.objectPath && asset.objectPath !== expectedOriginal) throw new Error("BIOMETRIC_MEDIA_OBJECT_PATH_MISMATCH");
-      const expectedAudio = "processed/" + data.uid + "/" + mediaId + "/audio.mp3";
-      const expectedVideo = "processed/" + data.uid + "/" + mediaId + "/video.mp4";
-      if (asset.safeAudioPath && asset.safeAudioPath !== expectedAudio) throw new Error("BIOMETRIC_AUDIO_DERIVATIVE_PATH_MISMATCH");
-      if (asset.safeVideoPath && asset.safeVideoPath !== expectedVideo) throw new Error("BIOMETRIC_VIDEO_DERIVATIVE_PATH_MISMATCH");
+      const expectedAudio = "processed/" + data.uid + "/" + mediaId + "/audio-v3.mp3";
+      const expectedVideo = "processed/" + data.uid + "/" + mediaId + "/video-v2.mp4";
+      const legacyAudio = "processed/" + data.uid + "/" + mediaId + "/audio.mp3";
+      const legacyVideo = "processed/" + data.uid + "/" + mediaId + "/video.mp4";
+      if (asset.safeAudioPath && ![expectedAudio, legacyAudio].includes(asset.safeAudioPath)) throw new Error("BIOMETRIC_AUDIO_DERIVATIVE_PATH_MISMATCH");
+      if (asset.safeVideoPath && ![expectedVideo, legacyVideo].includes(asset.safeVideoPath)) throw new Error("BIOMETRIC_VIDEO_DERIVATIVE_PATH_MISMATCH");
       const paths = [asset.objectPath, asset.safeAudioPath, asset.safeVideoPath].filter((path): path is string =>
-        typeof path === "string" && (path === expectedOriginal || path === expectedAudio || path === expectedVideo));
+        typeof path === "string" && (path === expectedOriginal || path === expectedAudio || path === expectedVideo || path === legacyAudio || path === legacyVideo));
       for (const objectPath of paths) {
         await mediaBucket().file(objectPath).delete({ ignoreNotFound: true });
       }
@@ -373,8 +375,8 @@ export const submitBiometricVerificationRequest = onCall(async (request) => {
   const videoAsset = videoAssetSnapshot.data() ?? {};
   const expectedAudioOriginal = "quarantine/" + uid + "/" + audioMediaId;
   const expectedVideoOriginal = "quarantine/" + uid + "/" + videoMediaId;
-  const expectedAudioSafe = "processed/" + uid + "/" + audioMediaId + "/audio.mp3";
-  const expectedVideoSafe = "processed/" + uid + "/" + videoMediaId + "/video.mp4";
+  const expectedAudioSafe = "processed/" + uid + "/" + audioMediaId + "/audio-v3.mp3";
+  const expectedVideoSafe = "processed/" + uid + "/" + videoMediaId + "/video-v2.mp4";
   const commonValid = (asset: Record<string, any>, mediaId: string) =>
     asset.ownerUid === uid && asset.mediaPurpose === "biometric" &&
     asset.biometricRequestId === requestId && asset.status === "security_approved" &&
@@ -513,8 +515,8 @@ export const getOwnerBiometricEvidencePlayback = onCall(async request => {
   ]);
   const audioAsset = audioAssetSnapshot.data() ?? {};
   const videoAsset = videoAssetSnapshot.data() ?? {};
-  const expectedAudio = "processed/" + value.uid + "/" + audioMediaId + "/audio.mp3";
-  const expectedVideo = "processed/" + value.uid + "/" + videoMediaId + "/video.mp4";
+  const expectedAudio = "processed/" + value.uid + "/" + audioMediaId + "/audio-v3.mp3";
+  const expectedVideo = "processed/" + value.uid + "/" + videoMediaId + "/video-v2.mp4";
   if (!audioAssetSnapshot.exists || !videoAssetSnapshot.exists ||
       audioAsset.ownerUid !== value.uid || videoAsset.ownerUid !== value.uid ||
       audioAsset.biometricRequestId !== requestId || videoAsset.biometricRequestId !== requestId ||

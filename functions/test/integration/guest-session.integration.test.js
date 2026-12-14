@@ -247,9 +247,9 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       mediaId: memberAudioMediaId, ownerUid: emailUid, uploaderType: "member", uploaderRole: "member",
       mediaPurpose: "room", mediaCategory: "audio", detectedContentType: "audio/mpeg",
       status: "security_approved", processingStatus: "safe_audio_derivative_ready",
-      safeAudioPath: `processed/${emailUid}/${memberAudioMediaId}/audio.mp3`,
+      safeAudioPath: `processed/${emailUid}/${memberAudioMediaId}/audio-v3.mp3`,
       safeAudioGeneration: "1", safeAudioSha256: "c".repeat(64),
-      processingPipelineVersion: "ffmpeg-audio-purpose-limit-v2",
+      processingPipelineVersion: "ffmpeg-audio-purpose-limit-v3",
     };
     await db.collection("mediaAssets").doc(memberAudioMediaId).set(memberAudioAsset);
     await sendChatMediaAttachment.run({
@@ -269,9 +269,9 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       mediaId: audioMediaId, ownerUid: uid, uploaderType: "guest", uploaderRole: "guest",
       mediaPurpose: "room", mediaCategory: "audio", detectedContentType: "audio/mpeg",
       status: "security_approved", processingStatus: "safe_audio_derivative_ready",
-      safeAudioPath: `processed/${uid}/${audioMediaId}/audio.mp3`,
+      safeAudioPath: `processed/${uid}/${audioMediaId}/audio-v3.mp3`,
       safeAudioGeneration: "1", safeAudioSha256: "a".repeat(64),
-      processingPipelineVersion: "ffmpeg-audio-purpose-limit-v2",
+      processingPipelineVersion: "ffmpeg-audio-purpose-limit-v3",
     };
     await db.collection("mediaAssets").doc(audioMediaId).set(safeAudioAsset);
     const audioSend = await sendChatMediaAttachment.run(guestRequest(uid, {

@@ -190,7 +190,7 @@ export async function runChatMediaRetentionSweep(
         const originalPath = `quarantine/${ownerUid}/${mediaId}`;
         objects += await deleteAllObjectGenerations(originalPath);
         for (const filename of [
-          "preview.webp", "animation.gif", "audio.mp3", "video.mp4", "document.pdf",
+          "preview.webp", "animation.gif", "animation-v2.gif", "sticker-animation-v2.gif", "audio.mp3", "audio-v3.mp3", "video.mp4", "video-v2.mp4", "document.pdf",
         ]) {
           objects += await deleteAllObjectGenerations(`processed/${ownerUid}/${mediaId}/${filename}`);
         }
@@ -440,20 +440,18 @@ export async function runChatMediaRetentionSweep(
 
         const paths = new Set<string>();
         paths.add(resolveSafeMediaOriginalObjectPath(ownerUid, mediaId, asset.objectPath));
-        const derivativeFields: Record<string, string> = {
-          safePreviewPath: `processed/${ownerUid}/${mediaId}/preview.webp`,
-          safeAnimationPath: `processed/${ownerUid}/${mediaId}/animation.gif`,
-          safeAudioPath: `processed/${ownerUid}/${mediaId}/audio.mp3`,
-          safeVideoPath: `processed/${ownerUid}/${mediaId}/video.mp4`,
-          safeDocumentPath: `processed/${ownerUid}/${mediaId}/document.pdf`,
+        const derivativeFields: Record<string, string[]> = {
+          safePreviewPath: [`processed/${ownerUid}/${mediaId}/preview.webp`],
+          safeAnimationPath: [`processed/${ownerUid}/${mediaId}/animation.gif`, `processed/${ownerUid}/${mediaId}/animation-v2.gif`, `processed/${ownerUid}/${mediaId}/sticker-animation-v2.gif`],
+          safeAudioPath: [`processed/${ownerUid}/${mediaId}/audio.mp3`, `processed/${ownerUid}/${mediaId}/audio-v3.mp3`],
+          safeVideoPath: [`processed/${ownerUid}/${mediaId}/video.mp4`, `processed/${ownerUid}/${mediaId}/video-v2.mp4`],
+          safeDocumentPath: [`processed/${ownerUid}/${mediaId}/document.pdf`],
         };
-        for (const [field, expectedPath] of Object.entries(derivativeFields)) {
+        for (const [field, expectedPaths] of Object.entries(derivativeFields)) {
           const candidate = asset[field];
-          if (typeof candidate === "string" && candidate !== expectedPath) {
-            throw new Error("UNSAFE_MEDIA_DERIVATIVE_PATH");
-          }
+          if (typeof candidate === "string" && !expectedPaths.includes(candidate)) throw new Error("UNSAFE_MEDIA_DERIVATIVE_PATH");
           if (typeof candidate === "string") paths.add(candidate);
-          paths.add(expectedPath);
+          for (const expectedPath of expectedPaths) paths.add(expectedPath);
         }
 
         try {
@@ -1015,7 +1013,7 @@ export function isKnownDeletedMediaObjectPath(
 ): boolean {
   const deterministicOriginal = `quarantine/${ownerUid}/${mediaId}`;
   const deterministicDerivatives = [
-    "preview.webp", "animation.gif", "audio.mp3", "video.mp4", "document.pdf",
+    "preview.webp", "animation.gif", "animation-v2.gif", "sticker-animation-v2.gif", "audio.mp3", "audio-v3.mp3", "video.mp4", "video-v2.mp4", "document.pdf",
   ].map((filename) => `processed/${ownerUid}/${mediaId}/${filename}`);
   const candidates = [
     asset.objectPath,
@@ -1033,7 +1031,7 @@ async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onO
   const parts = objectPath.split("/");
   const isOriginal = parts.length === 3 && parts[0] === "quarantine";
   const isDerived = parts.length === 4 && parts[0] === "processed" &&
-    ["preview.webp", "animation.gif", "audio.mp3", "video.mp4", "document.pdf"].includes(parts[3]);
+    ["preview.webp", "animation.gif", "animation-v2.gif", "sticker-animation-v2.gif", "audio.mp3", "audio-v3.mp3", "video.mp4", "video-v2.mp4", "document.pdf"].includes(parts[3]);
   if (!isOriginal && !isDerived) return;
   const ownerUid = parts[1];
   const mediaId = parts[2];

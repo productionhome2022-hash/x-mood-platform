@@ -85,9 +85,9 @@ test("scanner callback validates exact GIF, audio, video and flattened-PDF deriv
     signatureDatabaseAgeMs: 60 * 60 * 1000,
   };
   const derivatives = [
-    { category: "gif", path: "animation.gif", contentType: "image/gif", pipelineVersion: "gif-sanitize-preserve-animation-v1", processingStatus: "safe_animation_derivative_ready" },
-    { category: "audio", path: "audio.mp3", contentType: "audio/mpeg", pipelineVersion: "ffmpeg-audio-purpose-limit-v2", processingStatus: "safe_audio_derivative_ready" },
-    { category: "video", path: "video.mp4", contentType: "video/mp4", pipelineVersion: "ffmpeg-video-transcode-v1", processingStatus: "safe_video_derivative_ready" },
+    { category: "gif", path: "animation-v2.gif", contentType: "image/gif", pipelineVersion: "gif-sanitize-preserve-animation-v2", processingStatus: "safe_animation_derivative_ready" },
+    { category: "audio", path: "audio-v3.mp3", contentType: "audio/mpeg", pipelineVersion: "ffmpeg-audio-purpose-limit-v3", processingStatus: "safe_audio_derivative_ready" },
+    { category: "video", path: "video-v2.mp4", contentType: "video/mp4", pipelineVersion: "ffmpeg-video-transcode-v2", processingStatus: "safe_video_derivative_ready" },
     { category: "document", path: "document.pdf", contentType: "application/pdf", pipelineVersion: "pdf-raster-flatten-v1", processingStatus: "safe_document_derivative_ready" },
   ];
   for (const item of derivatives) {
@@ -102,7 +102,7 @@ test("scanner callback validates exact GIF, audio, video and flattened-PDF deriv
         contentType: item.contentType,
         pipelineVersion: item.pipelineVersion,
         ...(item.category === "gif" ? { durationMs: 10_000, frameCount: 10 } :
-          item.category === "video" ? { durationMs: 30_000 } :
+          item.category === "video" ? { durationMs: 4_000 } :
             item.category === "audio" ? { durationMs: 60_000 } : {}),
       },
     };
@@ -122,6 +122,16 @@ test("scanner callback validates exact GIF, audio, video and flattened-PDF deriv
   }
 });
 
+
+test("scanner callback enforces separate sticker GIF path, pipeline, duration and frame bounds", () => {
+  const now = 1_800_000_000_000;
+  const base = { mediaId: "123e4567-e89b-12d3-a456-426614174000", purpose: "sticker", provider: "clamav-x-mood-platform-gateway", verdict: "clean", objectGeneration: "123456", sha256: "a".repeat(64), scannedAtMs: now, scanEngine: "ClamAV", engineVersion: "1.4.6", signatureDatabaseVersion: "28202", signatureDatabaseAgeMs: 60 * 60 * 1000, processingStatus: "safe_animation_derivative_ready", stickerMetadata: { kind: "animated", contentType: "image/gif", width: 32, height: 32, sizeBytes: 1024, durationMs: 1_000, frameCount: 2 } };
+  const safeDerivative = { category: "gif", path: `processed/member_1/${base.mediaId}/sticker-animation-v2.gif`, generation: "987654", sha256: "b".repeat(64), contentType: "image/gif", pipelineVersion: "gif-sticker-sanitize-preserve-animation-v2", durationMs: 1_000, frameCount: 2 };
+  assert.equal(validateScannerVerdict({ ...base, safeDerivative }, base.provider, now).safeDerivative.path, safeDerivative.path);
+  assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, durationMs: 5_001 } }, base.provider, now), null);
+  assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, path: `processed/member_1/${base.mediaId}/animation-v2.gif` } }, base.provider, now), null);
+  assert.equal(validateScannerVerdict({ ...base, safeDerivative: { ...safeDerivative, frameCount: 51 } }, base.provider, now), null);
+});
 
 test("scanner malicious and error verdicts are valid only without safe derivatives", () => {
   const now = 1_800_000_000_000;
@@ -162,11 +172,11 @@ test("scanner malicious and error verdicts are valid only without safe derivativ
         processingStatus: "safe_video_derivative_ready",
         safeDerivative: {
           category: "video",
-          path: `processed/member_1/${base.mediaId}/video.mp4`,
+          path: `processed/member_1/${base.mediaId}/video-v2.mp4`,
           generation: "987654",
           sha256: "b".repeat(64),
           contentType: "video/mp4",
-          pipelineVersion: "ffmpeg-video-transcode-v1",
+          pipelineVersion: "ffmpeg-video-transcode-v2",
         },
       }, base.provider, now),
       null,
@@ -186,15 +196,15 @@ test("scanner callback validates clean biometric media and defers advertisement 
     signatureDatabaseVersion: "28202", signatureDatabaseAgeMs: 60 * 60 * 1000,
   };
   for (const [category, filename, contentType, pipeline, status] of [
-    ["audio", "audio.mp3", "audio/mpeg", "ffmpeg-audio-purpose-limit-v2", "safe_audio_derivative_ready"],
-    ["video", "video.mp4", "video/mp4", "ffmpeg-video-transcode-v1", "safe_video_derivative_ready"],
+    ["audio", "audio-v3.mp3", "audio/mpeg", "ffmpeg-audio-purpose-limit-v3", "safe_audio_derivative_ready"],
+    ["video", "video-v2.mp4", "video/mp4", "ffmpeg-video-transcode-v2", "safe_video_derivative_ready"],
   ]) {
     const payload = {
       ...base, processingStatus: status,
       safeDerivative: {
         category, path: `processed/member_1/${base.mediaId}/${filename}`,
         generation: "987654", sha256: "b".repeat(64), contentType, pipelineVersion: pipeline,
-        ...(category === "video" ? { durationMs: 30_000 } : { durationMs: 20_000 }),
+        ...(category === "video" ? { durationMs: 4_000 } : { durationMs: 20_000 }),
       },
     };
     assert.equal(validateScannerVerdict(payload, base.provider, now).purpose, "biometric");
@@ -225,9 +235,9 @@ test("scanner callback enforces the 60-second audio derivative limit and rejects
     processingStatus: "safe_audio_derivative_ready",
   };
   const safeDerivative = {
-    category: "audio", path: `processed/member_1/${base.mediaId}/audio.mp3`,
+    category: "audio", path: `processed/member_1/${base.mediaId}/audio-v3.mp3`,
     generation: "987654", sha256: "b".repeat(64), contentType: "audio/mpeg",
-    pipelineVersion: "ffmpeg-audio-purpose-limit-v2", durationMs: 60_000,
+    pipelineVersion: "ffmpeg-audio-purpose-limit-v3", durationMs: 60_000,
   };
   assert.equal(validateScannerVerdict({ ...base, safeDerivative }, base.provider, now).safeDerivative.durationMs, 60_000);
   for (const durationMs of [60_001, 0, -1, 1.5, Number.NaN]) {

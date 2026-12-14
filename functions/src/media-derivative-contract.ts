@@ -36,8 +36,13 @@ const SAFE_DERIVATIVE_CONTRACTS: Readonly<Record<SafeDerivativeCategory, SafeDer
 
 export function expectedSafeDerivativeContract(
   category: string,
+  purpose: string,
 ): SafeDerivativeContract | null {
   if (!Object.prototype.hasOwnProperty.call(SAFE_DERIVATIVE_CONTRACTS, category)) return null;
+  if (category === "gif" && purpose === "sticker") return { filename: "sticker-animation-v2.gif", contentType: "image/gif", pipeline: "gif-sticker-sanitize-preserve-animation-v2", maxBytes: 512 * 1024 };
+  if (category === "gif") return { filename: "animation-v2.gif", contentType: "image/gif", pipeline: "gif-sanitize-preserve-animation-v2", maxBytes: 3 * 1024 * 1024 };
+  if (category === "audio") return { filename: "audio-v3.mp3", contentType: "audio/mpeg", pipeline: "ffmpeg-audio-purpose-limit-v3", maxBytes: 5 * 1024 * 1024 };
+  if (category === "video") return { filename: "video-v2.mp4", contentType: "video/mp4", pipeline: "ffmpeg-video-transcode-v2", maxBytes: 15 * 1024 * 1024 };
   return SAFE_DERIVATIVE_CONTRACTS[category as SafeDerivativeCategory];
 }
 
@@ -55,5 +60,5 @@ export function safeDerivativePurposeAllowed(
     return (purpose === "chat" || purpose === "room") && uploaderRole === "platform_owner";
   }
   if (purpose === "advertisement") return uploaderRole === "platform_owner";
-  return ["chat", "room", "profile_album", "avatar_cover", "story"].includes(purpose);
+  return ["chat", "room", "profile_album", "avatar_cover", "story", "sticker"].includes(purpose);
 }

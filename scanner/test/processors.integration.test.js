@@ -107,9 +107,9 @@ async function makeFixture(type, dir) {
 }
 
 const cases = [
-  { fixture: "gif", contentType: "image/gif", category: "gif", path: "animation.gif", content: "image/gif", field: "safe_animation_derivative_ready" },
-  { fixture: "wav", contentType: "audio/wav", category: "audio", path: "audio.mp3", content: "audio/mpeg", field: "safe_audio_derivative_ready" },
-  { fixture: "mp4", contentType: "video/mp4", category: "video", path: "video.mp4", content: "video/mp4", field: "safe_video_derivative_ready" },
+  { fixture: "gif", contentType: "image/gif", category: "gif", path: "animation-v2.gif", content: "image/gif", field: "safe_animation_derivative_ready" },
+  { fixture: "wav", contentType: "audio/wav", category: "audio", path: "audio-v3.mp3", content: "audio/mpeg", field: "safe_audio_derivative_ready" },
+  { fixture: "mp4", contentType: "video/mp4", category: "video", path: "video-v2.mp4", content: "video/mp4", field: "safe_video_derivative_ready" },
   { fixture: "pdf", contentType: "application/pdf", category: "document", path: "document.pdf", content: "application/pdf", field: "safe_document_derivative_ready" },
 ];
 
@@ -140,9 +140,17 @@ for (const item of cases) {
       assert.equal(saved.metadata.metadata.sourceSha256, sourceSha256);
       assert.equal(saved.metadata.metadata.scannerProvider, provider);
       assert.equal(saved.metadata.metadata.processing, result.safeDerivative.pipelineVersion);
+      if (item.category === "gif" || item.category === "audio" || item.category === "video") {
+        assert.ok(Number.isSafeInteger(result.safeDerivative.durationMs) && result.safeDerivative.durationMs > 0);
+        assert.equal(Number(saved.metadata.metadata.durationMs), result.safeDerivative.durationMs);
+      }
+      if (item.category === "gif") {
+        assert.ok(Number.isSafeInteger(result.safeDerivative.frameCount) && result.safeDerivative.frameCount > 0);
+        assert.equal(Number(saved.metadata.metadata.frameCount), result.safeDerivative.frameCount);
+      }
       assert.ok(Number(saved.metadata.size) > 0);
       if (item.category === "gif") {
-        const outputGif = path.join(tempDir, "saved-animation.gif");
+        const outputGif = path.join(tempDir, "saved-animation-v2.gif");
         await fs.writeFile(outputGif, saved.data);
         const probe = await execFileAsync("ffprobe", [
           "-v", "error", "-count_frames", "-select_streams", "v:0",
@@ -184,7 +192,7 @@ for (const purpose of ["chat", "room"]) {
         sourceSha256, storage, bucketName: "x-mood-platform-test", provider,
       });
       assert.equal(result.safeDerivative.category, "audio");
-      assert.equal(result.safeDerivative.path, `processed/member_1/${mediaId}/audio.mp3`);
+      assert.equal(result.safeDerivative.path, `processed/member_1/${mediaId}/audio-v3.mp3`);
       assert.ok(storage.objects.has(result.safeDerivative.path));
     } finally {
       await fs.rm(tempDir, { recursive: true, force: true });
@@ -285,4 +293,22 @@ test("sticker inspection derives actual GIF metadata and sanitized animation sta
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
   }
+});
+
+test("animated sticker GIF receives a separate bounded, versioned derivative", async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "x-mood-platform-sticker-processor-test-"));
+  try {
+    const sourcePath = await makeFixture("gif", tempDir);
+    const sourceSha256 = createHash("sha256").update(await fs.readFile(sourcePath)).digest("hex");
+    const storage = fakeStorage();
+    const result = await processSafeDerivative({ sourcePath, tempDir, request: { mediaId, objectPath: `quarantine/member_1/${mediaId}`, objectGeneration: "123456", contentType: "image/gif", purpose: "sticker" }, sourceSha256, storage, bucketName: "x-mood-platform-test", provider });
+    assert.equal(result.safeDerivative.path, `processed/member_1/${mediaId}/sticker-animation-v2.gif`);
+    assert.equal(result.safeDerivative.pipelineVersion, "gif-sticker-sanitize-preserve-animation-v2");
+    assert.ok(result.safeDerivative.durationMs > 0 && result.safeDerivative.durationMs <= 5_000);
+    assert.ok(result.safeDerivative.frameCount > 0 && result.safeDerivative.frameCount <= 50);
+    const saved = storage.objects.get(result.safeDerivative.path);
+    assert.ok(Number(saved.metadata.size) <= 512 * 1024);
+    assert.equal(Number(saved.metadata.metadata.durationMs), result.safeDerivative.durationMs);
+    assert.equal(Number(saved.metadata.metadata.frameCount), result.safeDerivative.frameCount);
+  } finally { await fs.rm(tempDir, { recursive: true, force: true }); }
 });

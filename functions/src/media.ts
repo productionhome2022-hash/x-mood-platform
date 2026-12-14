@@ -338,11 +338,11 @@ export function createMediaScanVerdictHandler(
   let safeNonImageDerivative: {
     category: "gif" | "audio" | "video" | "document";
     path: string; generation: string; sha256: string;
-    contentType: string; pipelineVersion: string; sizeBytes: number;
+    contentType: string; pipelineVersion: string; sizeBytes: number; durationMs?: number; frameCount?: number;
   } | null = null;
   if (verdict.safeDerivative) {
     const derivative = verdict.safeDerivative;
-    const expected = expectedSafeDerivativeContract(derivative.category);
+    const expected = expectedSafeDerivativeContract(derivative.category, String(asset.mediaPurpose ?? ""));
     if (!expected) {
       response.status(409).send("Unsupported safe media derivative category");
       return;
@@ -372,8 +372,9 @@ export function createMediaScanVerdictHandler(
         custom?.mediaId !== verdict.mediaId ||
         custom?.sourceGeneration !== verdict.objectGeneration ||
         custom?.sourceSha256 !== verdict.sha256 ||
-        custom?.scannerProvider !== verdict.provider ||
-        custom?.processing !== derivative.pipelineVersion) {
+        custom?.scannerProvider !== verdict.provider || custom?.processing !== derivative.pipelineVersion ||
+        (derivative.durationMs !== undefined && Number(custom?.durationMs) !== derivative.durationMs) ||
+        (derivative.frameCount !== undefined && Number(custom?.frameCount) !== derivative.frameCount)) {
       response.status(409).send("Safe media derivative metadata mismatch");
       return;
     }
@@ -423,6 +424,8 @@ export function createMediaScanVerdictHandler(
           safeAnimationGeneration: safeNonImageDerivative.generation,
           safeAnimationSha256: safeNonImageDerivative.sha256,
           safeAnimationContentType: safeNonImageDerivative.contentType,
+          safeAnimationDurationMs: safeNonImageDerivative.durationMs,
+          safeAnimationFrameCount: safeNonImageDerivative.frameCount,
           processingStatus: "safe_animation_derivative_ready",
         } : {}),
         ...(safeNonImageDerivative.category === "audio" ? {
@@ -430,6 +433,7 @@ export function createMediaScanVerdictHandler(
           safeAudioGeneration: safeNonImageDerivative.generation,
           safeAudioSha256: safeNonImageDerivative.sha256,
           safeAudioContentType: safeNonImageDerivative.contentType,
+          safeAudioDurationMs: safeNonImageDerivative.durationMs,
           processingStatus: "safe_audio_derivative_ready",
         } : {}),
         ...(safeNonImageDerivative.category === "video" ? {
@@ -437,6 +441,7 @@ export function createMediaScanVerdictHandler(
           safeVideoGeneration: safeNonImageDerivative.generation,
           safeVideoSha256: safeNonImageDerivative.sha256,
           safeVideoContentType: safeNonImageDerivative.contentType,
+          safeVideoDurationMs: safeNonImageDerivative.durationMs,
           processingStatus: "safe_video_derivative_ready",
         } : {}),
         ...(safeNonImageDerivative.category === "document" ? {
@@ -1627,7 +1632,7 @@ export const getTimedAdCreativeUrl = onCall(async (request) => {
     : isGif ? asset.safeAnimationPath : asset.safePreviewPath;
   const derivativeGeneration = isVideo ? asset.safeVideoGeneration
     : isGif ? asset.safeAnimationGeneration : asset.safePreviewGeneration;
-  const filename = isVideo ? "video.mp4" : isGif ? "animation.gif" : "preview.webp";
+  const filename = isVideo ? "video-v2.mp4" : isGif ? "animation-v2.gif" : "preview.webp";
   const expectedPath = `processed/${asset.ownerUid}/${mediaId}/${filename}`;
   const generation = Number(derivativeGeneration);
   const expectedContentType = isVideo ? "video/mp4" : isGif ? "image/gif" : "image/webp";
@@ -1643,8 +1648,8 @@ export const getTimedAdCreativeUrl = onCall(async (request) => {
   const custom = metadata.metadata as Record<string, unknown> | undefined;
   const derivativeSha256 = isVideo ? asset.safeVideoSha256
     : isGif ? asset.safeAnimationSha256 : asset.safePreviewSha256;
-  const processingPipeline = isVideo ? "ffmpeg-video-transcode-v1"
-    : isGif ? "gif-sanitize-preserve-animation-v1" : "sharp-decode-reencode-v1";
+  const processingPipeline = isVideo ? "ffmpeg-video-transcode-v2"
+    : isGif ? "gif-sanitize-preserve-animation-v2" : "sharp-decode-reencode-v1";
   const maximumBytes = isVideo ? 15 * 1024 * 1024
     : isGif ? 3 * 1024 * 1024 : 2 * 1024 * 1024;
   if (String(metadata.generation) !== derivativeGeneration ||
@@ -2285,7 +2290,8 @@ export const saveStickerPack = onCall(async (request) => { enforceCallableGuard(
       }
       const derivativeReady = scanned.kind === "animated"
         ? asset.processingStatus === "safe_animation_derivative_ready" &&
-          asset.safeAnimationPath === `processed/${actorUid}/${assetSnapshot.id}/animation.gif`
+          asset.safeAnimationPath === `processed/${actorUid}/${assetSnapshot.id}/sticker-animation-v2.gif` &&
+          asset.safeAnimationDurationMs === sticker.durationMs && asset.safeAnimationFrameCount === sticker.frameCount
         : asset.processingStatus === "safe_raster_derivative_ready" &&
           asset.safePreviewPath === `processed/${actorUid}/${assetSnapshot.id}/preview.webp`;
       if (!derivativeReady) {
@@ -2350,11 +2356,11 @@ export const getStickerAssetUrl = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "انتهت صلاحية الملصق أو لم يعد أصله آمناً.");
   }
   const animated = sticker.kind === "animated";
-  const expectedPath = "processed/" + String(asset.ownerUid) + "/" + sticker.assetId + "/" + (animated ? "animation.gif" : "preview.webp");
+  const expectedPath = "processed/" + String(asset.ownerUid) + "/" + sticker.assetId + "/" + (animated ? "sticker-animation-v2.gif" : "preview.webp");
   const generation = animated ? asset.safeAnimationGeneration : asset.safePreviewGeneration;
   const expectedType = animated ? "image/gif" : "image/webp";
   const expectedHash = animated ? asset.safeAnimationSha256 : asset.safePreviewSha256;
-  const expectedPipeline = animated ? "gif-sanitize-preserve-animation-v1" : "sharp-decode-reencode-v1";
+  const expectedPipeline = animated ? "gif-sticker-sanitize-preserve-animation-v2" : "sharp-decode-reencode-v1";
   if ((animated ? asset.safeAnimationPath : asset.safePreviewPath) !== expectedPath ||
       typeof generation !== "string" || !Number.isSafeInteger(Number(generation)) || Number(generation) <= 0) {
     throw new HttpsError("failed-precondition", "النسخة الآمنة للملصق غير مكتملة.");

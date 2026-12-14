@@ -34,7 +34,7 @@ async function probeMedia(sourcePath) {
     hasVideo: streams.some((s) => s.codec_type === "video") };
 }
 
-async function uploadDerivative({ storage, bucketName, outputPath, request, sourceSha256, provider, filename, contentType, pipelineVersion, maxBytes }) {
+async function uploadDerivative({ storage, bucketName, outputPath, request, sourceSha256, provider, filename, contentType, pipelineVersion, maxBytes, durationMs, frameCount }) {
   const stat = await fs.stat(outputPath);
   if (!stat.isFile() || stat.size <= 0 || stat.size > maxBytes) throw new Error("DERIVATIVE_SIZE_INVALID");
   const uid = request.objectPath.split("/")[1];
@@ -46,6 +46,8 @@ async function uploadDerivative({ storage, bucketName, outputPath, request, sour
     sourceSha256,
     scannerProvider: provider,
     processing: pipelineVersion,
+    ...(durationMs !== undefined ? { durationMs: String(durationMs) } : {}),
+    ...(frameCount !== undefined ? { frameCount: String(frameCount) } : {}),
   };
   try {
     await file.save(await fs.readFile(outputPath), {
@@ -67,12 +69,14 @@ async function uploadDerivative({ storage, bucketName, outputPath, request, sour
         String(custom.sourceSha256) !== sourceSha256 ||
         String(custom.scannerProvider) !== provider ||
         String(custom.processing) !== pipelineVersion ||
+        (durationMs !== undefined && Number(custom.durationMs) !== durationMs) ||
+        (frameCount !== undefined && Number(custom.frameCount) !== frameCount) ||
         Number(existing.size) <= 0 || Number(existing.size) > maxBytes) {
       throw new Error("EXISTING_DERIVATIVE_PROVENANCE_MISMATCH");
     }
     return {
-      path: objectPath, generation: String(existing.generation),
-      sha256: await sha256StorageObject(file), contentType, pipelineVersion,
+      path: objectPath, generation: String(existing.generation), sha256: await sha256StorageObject(file), contentType, pipelineVersion,
+      ...(durationMs !== undefined ? { durationMs } : {}), ...(frameCount !== undefined ? { frameCount } : {}),
     };
   }
   const [saved] = await file.getMetadata();
@@ -82,12 +86,14 @@ async function uploadDerivative({ storage, bucketName, outputPath, request, sour
       String(custom.sourceGeneration) !== request.objectGeneration ||
       String(custom.sourceSha256) !== sourceSha256 ||
       String(custom.scannerProvider) !== provider ||
-      String(custom.processing) !== pipelineVersion) {
+      String(custom.processing) !== pipelineVersion ||
+      (durationMs !== undefined && Number(custom.durationMs) !== durationMs) ||
+      (frameCount !== undefined && Number(custom.frameCount) !== frameCount)) {
     throw new Error("DERIVATIVE_METADATA_MISMATCH");
   }
   return {
-    path: objectPath, generation: String(saved.generation),
-    sha256: await sha256StorageObject(file), contentType, pipelineVersion,
+    path: objectPath, generation: String(saved.generation), sha256: await sha256StorageObject(file), contentType, pipelineVersion,
+    ...(durationMs !== undefined ? { durationMs } : {}), ...(frameCount !== undefined ? { frameCount } : {}),
   };
 }
 
@@ -161,25 +167,26 @@ async function inspectStickerMedia({ sourcePath, contentType }) {
 }
 
 async function processGif({ sourcePath, tempDir, request, sourceSha256, storage, bucketName, provider }) {
-  const { frames } = await probeGif(sourcePath);
+  const isSticker = request.purpose === "sticker";
+  const sourceSticker = isSticker ? await inspectStickerMedia({ sourcePath, contentType: "image/gif" }) : null;
+  const sourceProbe = await probeGif(sourcePath);
+  if (isSticker && sourceSticker?.kind !== "animated") throw new Error("STICKER_ANIMATION_REQUIRED");
   const output = path.join(tempDir, "safe-animation.gif");
   await execFileAsync("ffmpeg", [
     "-nostdin", "-v", "error", "-y", "-i", sourcePath,
     "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1",
-    "-vf", "scale=2048:2048:force_original_aspect_ratio=decrease:flags=lanczos",
-    "-fps_mode", "passthrough", "-frames:v", String(LIMITS.gif.maxFrames),
-    "-loop", "0", "-f", "gif", output,
+    "-vf", isSticker ? "scale=512:512:force_original_aspect_ratio=decrease:flags=lanczos" : "scale=2048:2048:force_original_aspect_ratio=decrease:flags=lanczos",
+    "-fps_mode", "passthrough", "-frames:v", String(LIMITS.gif.maxFrames), "-loop", "0", "-f", "gif", output,
   ], { timeout: 120_000, maxBuffer: 64 * 1024 });
-  const outputFrames = await probeGif(output);
-  if (outputFrames.frames !== frames) throw new Error("GIF_ANIMATION_FRAME_COUNT_CHANGED");
-  const artifact = await uploadDerivative({
-    storage, bucketName, outputPath: output, request, sourceSha256, provider,
-    filename: "animation.gif", contentType: "image/gif",
-    pipelineVersion: request.purpose === "sticker"
-      ? "gif-sticker-sanitize-preserve-animation-v1"
-      : "gif-sanitize-preserve-animation-v1",
-    maxBytes: request.purpose === "sticker" ? 512 * 1024 : LIMITS.gif.maxBytes,
-  });
+  const outputProbe = await probeGif(output);
+  if (outputProbe.frames !== sourceProbe.frames) throw new Error("GIF_ANIMATION_FRAME_COUNT_CHANGED");
+  const outputSticker = isSticker ? await inspectStickerMedia({ sourcePath: output, contentType: "image/gif" }) : null;
+  const durationMs = Math.round(outputProbe.durationSeconds * 1000), frameCount = outputProbe.frames;
+  if (isSticker && (outputSticker?.kind !== "animated" || outputSticker.durationMs !== durationMs || outputSticker.frameCount !== frameCount)) throw new Error("STICKER_OUTPUT_METADATA_INVALID");
+  const artifact = await uploadDerivative({ storage, bucketName, outputPath: output, request, sourceSha256, provider,
+    filename: isSticker ? "sticker-animation-v2.gif" : "animation-v2.gif", contentType: "image/gif",
+    pipelineVersion: isSticker ? "gif-sticker-sanitize-preserve-animation-v2" : "gif-sanitize-preserve-animation-v2",
+    maxBytes: isSticker ? 512 * 1024 : LIMITS.gif.maxBytes, durationMs, frameCount });
   return { safeDerivative: { category: "gif", ...artifact }, processingStatus: "safe_animation_derivative_ready" };
 }
 
@@ -214,8 +221,9 @@ async function processAudio({ sourcePath, tempDir, request, sourceSha256, storag
   }
   const artifact = await uploadDerivative({
     storage, bucketName, outputPath: output, request, sourceSha256, provider,
-    filename: "audio.mp3", contentType: "audio/mpeg",
-    pipelineVersion: "ffmpeg-audio-purpose-limit-v2", maxBytes: LIMITS.audio.maxBytes,
+    filename: "audio-v3.mp3", contentType: "audio/mpeg",
+    pipelineVersion: "ffmpeg-audio-purpose-limit-v3", maxBytes: LIMITS.audio.maxBytes,
+    durationMs: Math.round(outputProbe.duration * 1000),
   });
   return { safeDerivative: { category: "audio", ...artifact }, processingStatus: "safe_audio_derivative_ready" };
 }
@@ -240,8 +248,9 @@ async function processVideo({ sourcePath, tempDir, request, sourceSha256, storag
   }
   const artifact = await uploadDerivative({
     storage, bucketName, outputPath: output, request, sourceSha256, provider,
-    filename: "video.mp4", contentType: "video/mp4",
-    pipelineVersion: "ffmpeg-video-transcode-v1", maxBytes: LIMITS.video.maxBytes,
+    filename: "video-v2.mp4", contentType: "video/mp4",
+    pipelineVersion: "ffmpeg-video-transcode-v2", maxBytes: LIMITS.video.maxBytes,
+    durationMs: Math.round(outputProbe.duration * 1000),
   });
   return { safeDerivative: { category: "video", ...artifact }, processingStatus: "safe_video_derivative_ready" };
 }

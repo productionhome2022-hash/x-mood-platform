@@ -86,20 +86,20 @@ test("each non-raster category requires its own exact sanitized derivative and p
     {
       category: "gif", contentType: "image/gif", path: "safeAnimationPath",
       generation: "safeAnimationGeneration", hash: "safeAnimationSha256",
-      status: "safe_animation_derivative_ready", pipeline: "gif-sanitize-preserve-animation-v1",
-      suffix: "animation.gif",
+      status: "safe_animation_derivative_ready", pipeline: "gif-sanitize-preserve-animation-v2",
+      suffix: "animation-v2.gif",
     },
     {
       category: "audio", contentType: "audio/wav", path: "safeAudioPath",
       generation: "safeAudioGeneration", hash: "safeAudioSha256",
-      status: "safe_audio_derivative_ready", pipeline: "ffmpeg-audio-purpose-limit-v2",
-      suffix: "audio.mp3",
+      status: "safe_audio_derivative_ready", pipeline: "ffmpeg-audio-purpose-limit-v3",
+      suffix: "audio-v3.mp3",
     },
     {
       category: "video", contentType: "video/mp4", path: "safeVideoPath",
       generation: "safeVideoGeneration", hash: "safeVideoSha256",
-      status: "safe_video_derivative_ready", pipeline: "ffmpeg-video-transcode-v1",
-      suffix: "video.mp4",
+      status: "safe_video_derivative_ready", pipeline: "ffmpeg-video-transcode-v2",
+      suffix: "video-v2.mp4",
     },
     {
       category: "document", contentType: "application/pdf", path: "safeDocumentPath",
@@ -148,10 +148,10 @@ test("guest uploads can only resolve to safe audio derivatives in room scope", (
     detectedContentType: "audio/mpeg",
     status: "security_approved",
     processingStatus: "safe_audio_derivative_ready",
-    safeAudioPath: "processed/guest-uid/123e4567-e89b-12d3-a456-426614174000/audio.mp3",
+    safeAudioPath: "processed/guest-uid/123e4567-e89b-12d3-a456-426614174000/audio-v3.mp3",
     safeAudioGeneration: "3",
     safeAudioSha256: "a".repeat(64),
-    processingPipelineVersion: "ffmpeg-audio-purpose-limit-v2",
+    processingPipelineVersion: "ffmpeg-audio-purpose-limit-v3",
   };
   assert.equal(resolveChatMediaDeliveryArtifact(base, false)?.category, "audio");
   assert.equal(resolveChatMediaDeliveryArtifact({ ...base, mediaPurpose: "chat" }, false), null);

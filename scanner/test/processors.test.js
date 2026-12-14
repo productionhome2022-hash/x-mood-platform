@@ -25,12 +25,12 @@ test("media processors enforce bounded complexity, duration, page and output bud
 
 test("derivative object paths are canonical and cannot escape the owner's media namespace", () => {
   const id = "123e4567-e89b-42d3-a456-426614174000";
-  assert.equal(safeOutputPath("member_1", id, "audio.mp3"),
-    `processed/member_1/${id}/audio.mp3`);
+  assert.equal(safeOutputPath("member_1", id, "audio-v3.mp3"),
+    `processed/member_1/${id}/audio-v3.mp3`);
   for (const args of [
-    ["../other", id, "audio.mp3"],
+    ["../other", id, "audio-v3.mp3"],
     ["member", id, "../outside"],
-    ["member", "not-a-uuid", "video.mp4"],
+    ["member", "not-a-uuid", "video-v2.mp4"],
     ["member", id, "/outside.pdf"],
   ]) {
     assert.throws(() => safeOutputPath(...args), /INVALID_DERIVATIVE_PATH/);

@@ -3,19 +3,20 @@ const assert = require("node:assert/strict");
 const { expectedSafeDerivativeContract } = require("../lib/media-derivative-contract");
 
 test("trusted media callback expects the purpose-aware audio pipeline contract", () => {
-  assert.deepEqual(expectedSafeDerivativeContract("audio"), {
-    filename: "audio.mp3",
+  assert.deepEqual(expectedSafeDerivativeContract("audio", "room"), {
+    filename: "audio-v3.mp3",
     contentType: "audio/mpeg",
-    pipeline: "ffmpeg-audio-purpose-limit-v2",
+    pipeline: "ffmpeg-audio-purpose-limit-v3",
     maxBytes: 5 * 1024 * 1024,
   });
 });
 
 test("trusted media callback keeps the established non-audio derivative contracts", () => {
-  assert.equal(expectedSafeDerivativeContract("gif").pipeline, "gif-sanitize-preserve-animation-v1");
-  assert.equal(expectedSafeDerivativeContract("video").pipeline, "ffmpeg-video-transcode-v1");
-  assert.equal(expectedSafeDerivativeContract("document").pipeline, "pdf-raster-flatten-v1");
-  assert.equal(expectedSafeDerivativeContract("unknown"), null);
+  assert.equal(expectedSafeDerivativeContract("gif", "chat").pipeline, "gif-sanitize-preserve-animation-v1");
+  assert.equal(expectedSafeDerivativeContract("video", "chat").pipeline, "ffmpeg-video-transcode-v1");
+  assert.equal(expectedSafeDerivativeContract("document", "chat").pipeline, "pdf-raster-flatten-v1");
+  assert.equal(expectedSafeDerivativeContract("unknown", "chat"), null);
+  assert.deepEqual(expectedSafeDerivativeContract("gif", "sticker"), { filename: "sticker-animation-v2.gif", contentType: "image/gif", pipeline: "gif-sticker-sanitize-preserve-animation-v2", maxBytes: 512 * 1024 });
 });
 
 test("safe derivative categories accept only purposes allowed by the media upload policy", () => {
@@ -25,6 +26,7 @@ test("safe derivative categories accept only purposes allowed by the media uploa
   }
   assert.equal(safeDerivativePurposeAllowed("gif", "advertisement", "platform_owner"), true);
   assert.equal(safeDerivativePurposeAllowed("gif", "advertisement", "member"), false);
+  assert.equal(safeDerivativePurposeAllowed("gif", "sticker", "member"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "chat", "member"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "room", "member"), true);
   assert.equal(safeDerivativePurposeAllowed("audio", "biometric", "member"), true);

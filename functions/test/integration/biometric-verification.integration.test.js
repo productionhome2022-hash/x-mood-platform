@@ -51,7 +51,7 @@ async function save(path, bytes, contentType) {
 async function makeBiometricAsset(uid, requestId, kind, sourceBytes, status = "security_approved") {
   const mediaId = randomUUID();
   const objectPath = "quarantine/" + uid + "/" + mediaId;
-  const derivativePath = "processed/" + uid + "/" + mediaId + (kind === "audio" ? "/audio.mp3" : "/video.mp4");
+  const derivativePath = "processed/" + uid + "/" + mediaId + (kind === "audio" ? "/audio-v3.mp3" : "/video-v2.mp4");
   const declaredContentType = kind === "audio" ? "audio/mp4" : "video/mp4";
   const safeContentType = kind === "audio" ? "audio/mpeg" : "video/mp4";
   const safeBytes = Buffer.from(kind === "audio" ? "safe-mp3-derivative" : "safe-mp4-derivative");

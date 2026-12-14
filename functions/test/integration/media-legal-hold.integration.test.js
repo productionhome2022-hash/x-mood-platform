@@ -129,7 +129,7 @@ test("active legal hold protects every typed derivative; release deletes them an
   const ownerUid = "legal-hold-storage-owner-" + suffix;
   const mediaId = randomUUID();
   const originalPath = "quarantine/" + ownerUid + "/" + mediaId;
-  const names = ["preview.webp", "animation.gif", "audio.mp3", "video.mp4", "document.pdf"];
+  const names = ["preview.webp", "animation-v2.gif", "audio-v3.mp3", "video-v2.mp4", "document.pdf"];
   const derivativePaths = names.map((name) =>
     "processed/" + ownerUid + "/" + mediaId + "/" + name);
   const files = [originalPath, ...derivativePaths].map((objectPath) => bucket.file(objectPath));
