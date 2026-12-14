@@ -4,7 +4,7 @@ import { isStoreGiftReplayCompatible, isEligibleStoreGiftMemberRecord, isEligibl
 import { validateGroupCallEntitlementPolicy, isGroupCallBillingCollectionEnabled, projectStoreGiftHistoryEntry, projectGroupCallTestPricingSnapshot, evaluateCallParticipantEntitlements } from "./call-entitlements";
 import { assertPlatformRoleCapacity, platformRoleCapacity, PLATFORM_ROLE_CAPACITY, type NumberedPlatformRole } from "./platform-role-identities";
 import { getApps, initializeApp } from "firebase-admin/app";
-import { validateCallRequest, validateCallSignal, canTransitionCall, isCallMemberBusyInSession, CALL_RING_TIMEOUT_MS, CALL_SIGNAL_MAX_AGE_MS, CALL_SIGNAL_MAX_PER_CALLER } from "./call-signaling";
+import { validateCallRequest, validateCallSignal, canTransitionCall, canStartCallWithTransport, isCallMemberBusyInSession, CALL_RING_TIMEOUT_MS, CALL_SIGNAL_MAX_AGE_MS, CALL_SIGNAL_MAX_PER_CALLER } from "./call-signaling";
 import { validatex_moodTurnUrls } from "./x_mood_media_plane";
 import { getAuth, type UserRecord } from "firebase-admin/auth";
 import { getMessaging } from "firebase-admin/messaging";
@@ -11775,6 +11775,16 @@ export const startCall = onCall(async (request) => {
   let input;
   try { input = validateCallRequest(request.data); }
   catch { throw new HttpsError("invalid-argument", "بيانات المكالمة غير صالحة."); }
+  if (!canStartCallWithTransport(
+    input.scope,
+    Boolean(process.env.FIRESTORE_EMULATOR_HOST),
+    process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED === "true",
+  )) {
+    throw new HttpsError(
+      "failed-precondition",
+      "خدمة نقل المكالمات الجماعية عبر SFU التابعة للمنصة غير مهيأة؛ لم تُنشأ جلسة المكالمة.",
+    );
+  }
   const callerRef = db.collection("users").doc(callerUid);
   const callRef = CALL_SESSIONS.doc(input.callId);
   let participantUids: string[] = [];
@@ -12530,6 +12540,18 @@ export const getCallIceConfiguration = onCall(
     const callRef = CALL_SESSIONS.doc(callId);
     await expireCallIfDurationElapsed(callRef);
     const call = await callRef.get();
+    if (call.data()?.scope === "room" && (
+      !process.env.FIRESTORE_EMULATOR_HOST ||
+      process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED !== "true" ||
+      call.data()?.mediaPlaneProvider !== CALL_MEDIA_PROVIDER_ID ||
+      call.data()?.mediaPlaneDeploymentId !== CALL_MEDIA_EMULATOR_DEPLOYMENT_ID ||
+      call.data()?.mediaPlaneEnvironment !== "emulator"
+    )) {
+      throw new HttpsError(
+        "failed-precondition",
+        "ناقل SFU الخاص بهذه المكالمة غير مهيأ أو غير مرتبط بنشر الاختبار المعتمد.",
+      );
+    }
     if (!call.exists || !Array.isArray(call.data()?.participantUids) ||
         !call.data()!.participantUids.includes(uid) ||
         (call.data()?.scope === "room" && uid !== call.data()?.callerUid &&

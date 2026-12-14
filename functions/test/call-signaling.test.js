@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   validateCallRequest,
+  canStartCallWithTransport,
   canTransitionCall,
   validateCallSignal,
   CALL_RING_TIMEOUT_MS,
@@ -48,4 +49,11 @@ test("call policy exposes conservative server-enforced expiry and signaling boun
   assert.equal(CALL_RING_TIMEOUT_MS, 45_000);
   assert.equal(CALL_SIGNAL_MAX_AGE_MS, 120_000);
   assert.equal(CALL_SIGNAL_MAX_PER_CALLER, 256);
+});
+
+test("group calls fail closed unless the platform SFU emulator is explicitly enabled", () => {
+  assert.equal(canStartCallWithTransport("direct", false, false), true);
+  assert.equal(canStartCallWithTransport("room", false, true), false);
+  assert.equal(canStartCallWithTransport("room", true, false), false);
+  assert.equal(canStartCallWithTransport("room", true, true), true);
 });

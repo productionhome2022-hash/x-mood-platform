@@ -28,6 +28,15 @@ export function validateCallRequest(value: unknown): CallRequest {
   };
 }
 
+/** Group calls must never start unless the platform SFU test transport is explicitly enabled. */
+export function canStartCallWithTransport(
+  scope: CallScope,
+  firestoreEmulatorAvailable: boolean,
+  groupMediaPlaneEmulatorEnabled: boolean,
+): boolean {
+  return scope === "direct" || (firestoreEmulatorAvailable && groupMediaPlaneEmulatorEnabled);
+}
+
 export function canTransitionCall(status: CallStatus, next: CallStatus, actorUid: string,
   callerUid: string, participantUids: readonly string[]): boolean {
   if (!participantUids.includes(actorUid)) return false;
