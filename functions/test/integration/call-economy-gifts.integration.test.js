@@ -256,13 +256,19 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
       new Set([ownerUid,memberUid,departedUid]), "settlement must include the provider-connected member who left");
     assert.deepEqual(new Set(call.data().leftUids), new Set([departedUid]));
     assert.deepEqual(new Set(call.data().acceptedUids), new Set([memberUid,neverConnectedUid]));
-    assert.equal(owner.data().coins,960);
-    assert.equal(member.data().coins,960);
-    assert.equal(departed.data().coins,960);
+    const expectedBillableMinutes = Math.max(1, Math.min(5,
+      Math.ceil((call.data().endedAt.toMillis() - start) / 60000)));
+    const expectedShare = (60 * expectedBillableMinutes) / 3;
+    assert.equal(Number.isSafeInteger(expectedShare), true);
+    assert.equal(receipt.data().billableMinutes, expectedBillableMinutes);
+    assert.equal(receipt.data().totalAmount, 60 * expectedBillableMinutes);
+    assert.equal(owner.data().coins,1000-expectedShare);
+    assert.equal(member.data().coins,1000-expectedShare);
+    assert.equal(departed.data().coins,1000-expectedShare);
     assert.equal(neverConnected.data().coins,1000);
-    assert.equal(ownerEntry.data().amount,-40);
-    assert.equal(memberEntry.data().amount,-40);
-    assert.equal(departedEntry.data().amount,-40);
+    assert.equal(ownerEntry.data().amount,-expectedShare);
+    assert.equal(memberEntry.data().amount,-expectedShare);
+    assert.equal(departedEntry.data().amount,-expectedShare);
     assert.equal(receipt.data().status,"simulated_settled");
     assert.equal(receipt.data().environment,"emulator");
     assert.deepEqual(new Set(receipt.data().participants.map((participant) => participant.uid)),
