@@ -10,6 +10,7 @@ const {
   getOwnerGroupCallPricingPolicy,
   setOwnerGroupCallPricingPolicy,
   getMyStoreGiftHistory,
+  endCall,
 } = require("../../lib/index");
 
 const db = getFirestore();
@@ -210,7 +211,7 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
     departedRef.set({coins:1000,isTestAccount:true}),
     neverConnectedRef.set({coins:1000,isTestAccount:true}),
     callRef.set({
-      callId,scope:"room",mode:"audio",status:"ended",callerUid:ownerUid,
+      callId,scope:"room",mode:"audio",status:"accepted",callerUid:ownerUid,
       participantUids:[ownerUid,memberUid,departedUid,neverConnectedUid],
       acceptedUids:[memberUid,neverConnectedUid],leftUids:[departedUid],rejectedUids:[],
       connectedAt:Timestamp.fromMillis(start),endedAt:Timestamp.fromMillis(end),
@@ -240,7 +241,13 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
   const memberLedger=memberRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+memberUid);
   const departedLedger=departedRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+departedUid);
   try {
-    assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:false});
+    const departure = await endCall.run(memberRequest(departedUid,{callId}));
+    assert.equal(departure.status,"accepted");
+    assert.equal(departure.idempotentReplay,false);
+    const ended = await endCall.run(memberRequest(ownerUid,{callId}));
+    assert.equal(ended.status,"ended");
+    assert.equal(ended.idempotentReplay,false);
+    assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:true});
     const [owner,member,departed,neverConnected,receipt,ownerEntry,memberEntry,departedEntry,call]=await Promise.all([
       ownerRef.get(),memberRef.get(),departedRef.get(),neverConnectedRef.get(),receiptRef.get(),
       ownerLedger.get(),memberLedger.get(),departedLedger.get(),callRef.get(),
@@ -257,6 +264,8 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
     assert.deepEqual(new Set(receipt.data().participants.map((participant) => participant.uid)),
       new Set([ownerUid,memberUid,departedUid]));
     assert.equal(call.data().billingSettlementStatus,"emulator_simulated");
+    assert.ok(call.data().leftUids.includes(departedUid));
+    assert.ok(!call.data().acceptedUids.includes(departedUid));
     assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:true});
     assert.equal((await ownerRef.get()).data().coins,960);
     assert.equal((await memberRef.get()).data().coins,960);
