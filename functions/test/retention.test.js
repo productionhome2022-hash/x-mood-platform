@@ -11,6 +11,7 @@ const {
   isRetentionDue,
   isSupportedChatMessagePath,
   shouldSuspendMediaDeletion,
+  isSafeMediaOriginalObjectPath,
   isKnownDeletedMediaObjectPath,
 } = require("../lib/retention");
 
@@ -97,4 +98,17 @@ test("non-production retention still requires explicit enablement", () => {
   assert.equal(canRunRetentionJobs("mawda-platform-nonprod-2026", false, ""), false);
   assert.equal(canRunRetentionJobs("mawda-platform-nonprod-2026", true, ""), true);
   assert.equal(canRunRetentionJobs("mawda-app-2026", true, ""), false);
+});
+
+
+test("retention accepts only the exact quarantine object path for the owning media asset", () => {
+  const ownerUid = "member-123";
+  const mediaId = "12345678-1234-1234-1234-123456789abc";
+  assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/${mediaId}`, ownerUid, mediaId), true);
+  assert.equal(isSafeMediaOriginalObjectPath(`quarantine/other/${mediaId}`, ownerUid, mediaId), false);
+  assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/other`, ownerUid, mediaId), false);
+  assert.equal(isSafeMediaOriginalObjectPath(`processed/${ownerUid}/${mediaId}/preview.webp`, ownerUid, mediaId), false);
+  assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/../other`, ownerUid, mediaId), false);
+  assert.equal(isSafeMediaOriginalObjectPath(null, ownerUid, mediaId), false);
+  assert.equal(isSafeMediaOriginalObjectPath(`quarantine/${ownerUid}/${mediaId}`, "../owner", mediaId), false);
 });

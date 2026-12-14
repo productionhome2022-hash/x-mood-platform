@@ -20,6 +20,17 @@ export function shouldSuspendMediaDeletion(asset: Record<string, unknown>): bool
   return asset.legalHoldStatus === "active";
 }
 
+/** Only delete the original upload object belonging to this exact media asset. */
+export function isSafeMediaOriginalObjectPath(
+  objectPath: unknown,
+  ownerUid: unknown,
+  mediaId: unknown,
+): objectPath is string {
+  if (typeof ownerUid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(ownerUid) ||
+      typeof mediaId !== "string" || !/^[0-9a-f-]{36}$/i.test(mediaId)) return false;
+  return objectPath === `quarantine/${ownerUid}/${mediaId}`;
+}
+
 export function retentionDeadline(createdAtMs: number, lifetimeMs: number): number {
   if (!Number.isSafeInteger(createdAtMs) || createdAtMs < 0 ||
       !Number.isSafeInteger(lifetimeMs) || lifetimeMs <= 0) {
@@ -409,9 +420,14 @@ export async function runChatMediaRetentionSweep(
         if (!deletionPrepared) continue;
 
         const paths = new Set<string>();
-        if (typeof asset.objectPath === "string") paths.add(asset.objectPath);
         if (!ownerUid || !/^[0-9a-f-]{36}$/i.test(mediaId)) {
           throw new Error("INVALID_MEDIA_OWNER_OR_ID_FOR_RETENTION");
+        }
+        if (asset.objectPath !== undefined && asset.objectPath !== null) {
+          if (!isSafeMediaOriginalObjectPath(asset.objectPath, ownerUid, mediaId)) {
+            throw new Error("UNSAFE_MEDIA_ORIGINAL_PATH");
+          }
+          paths.add(asset.objectPath);
         }
         const derivativeFields: Record<string, string> = {
           safePreviewPath: `processed/${ownerUid}/${mediaId}/preview.webp`,
