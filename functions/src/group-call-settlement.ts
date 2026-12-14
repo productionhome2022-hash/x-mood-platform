@@ -14,14 +14,14 @@ function evaluateGroupCallSettlementInternal(i:GroupCallSettlementInput,allowEmu
  if(!i||i.status!=="ended")return{eligible:false,reason:"call_not_terminal"};
  if(typeof i.callId!=="string"||!/^[A-Za-z0-9_-]{16,80}$/.test(i.callId)||!uidOk(i.initiatorUid)||!Array.isArray(i.participantUids)||!Array.isArray(i.acceptedUids)||!Array.isArray(i.leftUids)||!Array.isArray(i.rejectedUids)||(i.mode!=="audio"&&i.mode!=="video")||i.participantUids.length<2||i.participantUids.length>(i.mode==="audio"?5:4)||new Set(i.participantUids).size!==i.participantUids.length||!i.participantUids.every(uidOk)||!i.participantUids.includes(i.initiatorUid)||[i.acceptedUids,i.leftUids,i.rejectedUids].some(a=>new Set(a).size!==a.length||!a.every(uidOk)||a.some(uid=>!i.participantUids.includes(uid)))||i.acceptedUids.some(uid=>i.leftUids.includes(uid)||i.rejectedUids.includes(uid))||i.leftUids.some(uid=>i.rejectedUids.includes(uid))||!Number.isSafeInteger(i.connectedAtMs)||i.connectedAtMs<1||!Number.isSafeInteger(i.endedAtMs)||i.endedAtMs<=i.connectedAtMs||!Number.isSafeInteger(i.maxDurationMs)||i.maxDurationMs!==(i.mode==="audio"?GROUP_AUDIO_CALL_DURATION_MS:GROUP_VIDEO_CALL_DURATION_MS))return{eligible:false,reason:"invalid_call_identity"};
  let p;try{p=validateGroupCallPricingPolicy(i.pricingPolicy);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
- const accepted=new Set(i.acceptedUids),left=new Set(i.leftUids),rejected=new Set(i.rejectedUids),members=i.participantUids.filter(u=>u===i.initiatorUid||accepted.has(u));
- if(members.length<2||members.some(u=>left.has(u)||rejected.has(u)||!i.billingConsents?.[u]||(i.billingConsents[u] as any).consented!==true||(i.billingConsents[u] as any).policyId!==p.policyId||(i.billingConsents[u] as any).policyVersion!==p.version||!Number.isSafeInteger((i.billingConsents[u] as any).consentedAtMs)||(i.billingConsents[u] as any).consentedAtMs>i.connectedAtMs))return{eligible:false,reason:"consent_missing_or_stale"};
+ const accepted=new Set(i.acceptedUids),left=new Set(i.leftUids),rejected=new Set(i.rejectedUids),candidates=i.participantUids.filter(u=>u===i.initiatorUid||accepted.has(u)||left.has(u));
+ if(candidates.length<2||candidates.some(u=>rejected.has(u)))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
  if(!deploymentOk(i.mediaPlaneDeploymentId)||i.mediaPlaneDeploymentId!==CALL_MEDIA_EMULATOR_DEPLOYMENT_ID)return{eligible:false,reason:"provider_deployment_unbound"};
  const byUid=new Map<string,Array<{connectionId:string;startedAtMs:number;endedAtMs:number}>>();const connectionIds=new Set<string>();
  for(const raw of i.providerIntervals){if(!raw||typeof raw!=="object"||Array.isArray(raw))return{eligible:false,reason:"provider_interval_missing_or_invalid"};const x=raw as any;
- if(!uidOk(x.participantUid)||!members.includes(x.participantUid)||x.deploymentId!==i.mediaPlaneDeploymentId||typeof x.connectionId!=="string"||!/^[A-Za-z0-9_-]{8,128}$/.test(x.connectionId)||x.provider!==CALL_MEDIA_PROVIDER_ID||x.status!=="disconnected"||!Number.isSafeInteger(x.startedAtMs)||x.startedAtMs<i.connectedAtMs||!Number.isSafeInteger(x.endedAtMs)||x.endedAtMs<=x.startedAtMs||x.endedAtMs>i.endedAtMs)return{eligible:false,reason:"provider_interval_missing_or_invalid"};
+ if(!uidOk(x.participantUid)||!candidates.includes(x.participantUid)||x.deploymentId!==i.mediaPlaneDeploymentId||typeof x.connectionId!=="string"||!/^[A-Za-z0-9_-]{8,128}$/.test(x.connectionId)||x.provider!==CALL_MEDIA_PROVIDER_ID||x.status!=="disconnected"||!Number.isSafeInteger(x.startedAtMs)||x.startedAtMs<i.connectedAtMs||!Number.isSafeInteger(x.endedAtMs)||x.endedAtMs<=x.startedAtMs||x.endedAtMs>i.endedAtMs)return{eligible:false,reason:"provider_interval_missing_or_invalid"};
  const a=byUid.get(x.participantUid)||[];if(connectionIds.has(x.connectionId)||a.some(v=>v.startedAtMs<x.endedAtMs&&x.startedAtMs<v.endedAtMs))return{eligible:false,reason:"provider_interval_missing_or_invalid"};connectionIds.add(x.connectionId);a.push({connectionId:x.connectionId,startedAtMs:x.startedAtMs,endedAtMs:x.endedAtMs});byUid.set(x.participantUid,a);}
- if(members.some(u=>!byUid.has(u)))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
+ const members=candidates.filter(u=>byUid.has(u));\n if(members.length<2||!members.includes(i.initiatorUid))return{eligible:false,reason:"provider_interval_missing_or_invalid"};\n if(members.some(u=>!i.billingConsents?.[u]||(i.billingConsents[u] as any).consented!==true||(i.billingConsents[u] as any).policyId!==p.policyId||(i.billingConsents[u] as any).policyVersion!==p.version||!Number.isSafeInteger((i.billingConsents[u] as any).consentedAtMs)||(i.billingConsents[u] as any).consentedAtMs>i.connectedAtMs))return{eligible:false,reason:"consent_missing_or_stale"};
  let calc;try{calc=calculateGroupCallFinalSettlement(p,i.mode,members,i.initiatorUid,Math.min(i.endedAtMs-i.connectedAtMs,i.maxDurationMs),i.maxDurationMs);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
  const participants=calc.shares.map(s=>({uid:s.uid,amount:s.amount,connectedDurationMs:(byUid.get(s.uid)||[]).reduce((n,v)=>n+v.endedAtMs-v.startedAtMs,0)}));
  if(participants.some(x=>!Number.isSafeInteger(x.connectedDurationMs)||x.connectedDurationMs<1))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
@@ -130,7 +130,7 @@ export async function settleEndedGroupCallInEmulator(callId: string): Promise<
   }
   const participantUids=Array.isArray(call.participantUids)?call.participantUids as string[]:[];
   const acceptedUids=Array.isArray(call.acceptedUids)?call.acceptedUids as string[]:[];
-  const billableUids=participantUids.filter(uid=>uid===call.callerUid||acceptedUids.includes(uid));
+  const leftUids=Array.isArray(call.leftUids)?call.leftUids as string[]:[];\n  const billableUids=participantUids.filter(uid=>uid===call.callerUid||acceptedUids.includes(uid)||leftUids.includes(uid));
   const providerIntervals=intervalSnapshot.docs
    .map(doc=>doc.data())
    .filter(interval=>billableUids.includes(String(interval.participantUid)))
@@ -142,7 +142,7 @@ export async function settleEndedGroupCallInEmulator(callId: string): Promise<
   const decision=evaluateGroupCallSettlementForEmulator({
    callId,status:String(call.status),mode,initiatorUid:String(call.callerUid??""),
    participantUids,acceptedUids,
-   leftUids:Array.isArray(call.leftUids)?call.leftUids as string[]:[],
+   leftUids,
    rejectedUids:Array.isArray(call.rejectedUids)?call.rejectedUids as string[]:[],
    connectedAtMs,endedAtMs,
    maxDurationMs:mode==="audio"?GROUP_AUDIO_CALL_DURATION_MS:GROUP_VIDEO_CALL_DURATION_MS,

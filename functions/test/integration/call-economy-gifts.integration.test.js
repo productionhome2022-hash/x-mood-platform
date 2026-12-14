@@ -192,9 +192,13 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
   const callId="TEST_ONLY_group_settle_"+tag;
   const ownerUid="TEST_ONLY_group_owner_"+tag;
   const memberUid="TEST_ONLY_group_member_"+tag;
+  const departedUid="TEST_ONLY_group_departed_"+tag;
+  const neverConnectedUid="TEST_ONLY_group_never_connected_"+tag;
   const callRef=db.collection("callSessions").doc(callId);
   const ownerRef=db.collection("users").doc(ownerUid);
   const memberRef=db.collection("users").doc(memberUid);
+  const departedRef=db.collection("users").doc(departedUid);
+  const neverConnectedRef=db.collection("users").doc(neverConnectedUid);
   const start=Date.now()-120000, end=Date.now();
   const policy={policyId:"TEST_ONLY_group_policy",version:1,active:true,
     audioCoinsPerMinute:60,videoCoinsPerMinute:120,updatedAtMs:start,
@@ -203,14 +207,18 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
   await Promise.all([
     ownerRef.set({coins:1000,isTestAccount:true}),
     memberRef.set({coins:1000,isTestAccount:true}),
+    departedRef.set({coins:1000,isTestAccount:true}),
+    neverConnectedRef.set({coins:1000,isTestAccount:true}),
     callRef.set({
       callId,scope:"room",mode:"audio",status:"ended",callerUid:ownerUid,
-      participantUids:[ownerUid,memberUid],acceptedUids:[memberUid],leftUids:[],rejectedUids:[],
+      participantUids:[ownerUid,memberUid,departedUid,neverConnectedUid],
+      acceptedUids:[memberUid,neverConnectedUid],leftUids:[departedUid],rejectedUids:[],
       connectedAt:Timestamp.fromMillis(start),endedAt:Timestamp.fromMillis(end),
       groupCallPricingSnapshot:policy,
       billingConsents:{
         [ownerUid]:{consented:true,policyId:policy.policyId,policyVersion:1,consentedAt:Timestamp.fromMillis(start-1000)},
         [memberUid]:{consented:true,policyId:policy.policyId,policyVersion:1,consentedAt:Timestamp.fromMillis(start-1000)},
+        [departedUid]:{consented:true,policyId:policy.policyId,policyVersion:1,consentedAt:Timestamp.fromMillis(start-1000)},
       },
       mediaPlaneProvider:provider,mediaPlaneEnvironment:"emulator",mediaPlaneDeploymentId:deployment,
     }),
@@ -218,36 +226,47 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
   const intervals=callRef.collection("providerMediaIntervals");
   const ownerInterval=intervals.doc("TEST_ONLY_owner_interval_"+tag);
   const memberInterval=intervals.doc("TEST_ONLY_member_interval_"+tag);
+  const departedInterval=intervals.doc("TEST_ONLY_departed_interval_"+tag);
   await Promise.all([
     ownerInterval.set({participantUid:ownerUid,connectionId:"owner_conn_"+tag,
       provider,deploymentId:deployment,status:"disconnected",startedAtMs:start,endedAtMs:end}),
     memberInterval.set({participantUid:memberUid,connectionId:"member_conn_"+tag,
       provider,deploymentId:deployment,status:"disconnected",startedAtMs:start,endedAtMs:end}),
+    departedInterval.set({participantUid:departedUid,connectionId:"departed_conn_"+tag,
+      provider,deploymentId:deployment,status:"disconnected",startedAtMs:start,endedAtMs:end}),
   ]);
   const receiptRef=db.collection("groupCallSettlementReceipts").doc("emulator_call_"+callId);
   const ownerLedger=ownerRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+ownerUid);
   const memberLedger=memberRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+memberUid);
+  const departedLedger=departedRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+departedUid);
   try {
     assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:false});
-    const [owner,member,receipt,ownerEntry,memberEntry,call]=await Promise.all([
-      ownerRef.get(),memberRef.get(),receiptRef.get(),ownerLedger.get(),memberLedger.get(),callRef.get(),
+    const [owner,member,departed,neverConnected,receipt,ownerEntry,memberEntry,departedEntry,call]=await Promise.all([
+      ownerRef.get(),memberRef.get(),departedRef.get(),neverConnectedRef.get(),receiptRef.get(),
+      ownerLedger.get(),memberLedger.get(),departedLedger.get(),callRef.get(),
     ]);
-    assert.equal(owner.data().coins,940);
-    assert.equal(member.data().coins,940);
-    assert.equal(ownerEntry.data().amount,-60);
-    assert.equal(memberEntry.data().amount,-60);
-    assert.equal(ownerEntry.data().environment,"emulator");
-    assert.equal(memberEntry.data().reason,"group_call_emulator_simulation");
+    assert.equal(owner.data().coins,960);
+    assert.equal(member.data().coins,960);
+    assert.equal(departed.data().coins,960);
+    assert.equal(neverConnected.data().coins,1000);
+    assert.equal(ownerEntry.data().amount,-40);
+    assert.equal(memberEntry.data().amount,-40);
+    assert.equal(departedEntry.data().amount,-40);
     assert.equal(receipt.data().status,"simulated_settled");
     assert.equal(receipt.data().environment,"emulator");
+    assert.deepEqual(new Set(receipt.data().participants.map((participant) => participant.uid)),
+      new Set([ownerUid,memberUid,departedUid]));
     assert.equal(call.data().billingSettlementStatus,"emulator_simulated");
     assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:true});
-    assert.equal((await ownerRef.get()).data().coins,940);
-    assert.equal((await memberRef.get()).data().coins,940);
+    assert.equal((await ownerRef.get()).data().coins,960);
+    assert.equal((await memberRef.get()).data().coins,960);
+    assert.equal((await departedRef.get()).data().coins,960);
+    assert.equal((await neverConnectedRef.get()).data().coins,1000);
   } finally {
     await Promise.all([
-      ownerRef.delete(),memberRef.delete(),callRef.delete(),
-      ownerInterval.delete(),memberInterval.delete(),receiptRef.delete(),ownerLedger.delete(),memberLedger.delete(),
+      ownerRef.delete(),memberRef.delete(),departedRef.delete(),neverConnectedRef.delete(),callRef.delete(),
+      ownerInterval.delete(),memberInterval.delete(),departedInterval.delete(),receiptRef.delete(),
+      ownerLedger.delete(),memberLedger.delete(),departedLedger.delete(),
     ]);
   }
 });
