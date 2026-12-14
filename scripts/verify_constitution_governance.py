@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current X-MOOD PLATFORM supreme constitution and repository parity."""
 from __future__ import annotations
-import base64, json, os, re, subprocess, sys, time, urllib.request
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
@@ -17,10 +17,6 @@ CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_006_CALLS_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_008_CALLS_73_84_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_016_CALL_LOCK_CLEANUP_2026-11-25.md": "CURRENT SUPER OWNER LOCK-MODEL SUPERSESSION",
-}
-OTHER = {
-    "productionhome2022-hash/x-mood-platform": "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "productionhome2022-hash/x-mood-5000-simulation-lab": "productionhome2022-hash/x-mood-platform",
 }
 OWNER_APPROVED_REPAIR_PARENT = "20f004d0a6051d7d9c98c4531e5db17c04cf71a0"
 OWNER_APPROVED_REPAIR_SUBJECT = "governance: one-time owner-approved verifier-only repair 2026-12-14"
@@ -523,119 +519,17 @@ for workflow_path in workflow_paths:
             fail(f"{workflow_path}: " + "; ".join(release_errors))
 print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
-other = OTHER[repo]
-api_base = f"https://api.github.com/repos/{other}"
-api_headers = {
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "x-mood-constitution-governance",
-}
-github_token = os.environ.get("GH_TOKEN", "")
-if github_token:
-    api_headers["Authorization"] = f"Bearer {github_token}"
-
-# Resolve one immutable counterpart commit per attempt, then compare the Git
-# blob object IDs from that commit's tree. This avoids stale raw-content CDN
-# responses and guarantees every compared path belongs to one tree snapshot.
-delays = (0, 10, 20, 40, 60, 120, 120)
-last_error = None
-last_mismatches = None
-counterpart_commit_sha = None
-counterpart_tree_sha = None
-for attempt, delay in enumerate(delays):
-    if delay:
-        time.sleep(delay)
-    try:
-        commit_request = urllib.request.Request(
-            f"{api_base}/commits/main",
-            headers=api_headers,
-        )
-        with urllib.request.urlopen(commit_request, timeout=20) as response:
-            commit_payload = json.loads(response.read().decode("utf-8"))
-        counterpart_commit_sha = commit_payload["sha"]
-        counterpart_tree_sha = commit_payload["commit"]["tree"]["sha"]
-        counterpart_changed_paths = {
-            item.get("filename") for item in commit_payload.get("files", [])
-        }
-        missing_counterpart_pair = sorted({CONSTITUTION, "README.md"} - counterpart_changed_paths)
-        if missing_counterpart_pair:
-            raise RuntimeError(
-                f"Counterpart latest main commit {counterpart_commit_sha} "
-                "does not update constitution and README together; missing: "
-                + ", ".join(missing_counterpart_pair)
-            )
-
-        tree_request = urllib.request.Request(
-            f"{api_base}/git/trees/{counterpart_tree_sha}?recursive=1",
-            headers=api_headers,
-        )
-        with urllib.request.urlopen(tree_request, timeout=30) as response:
-            tree_payload = json.loads(response.read().decode("utf-8"))
-        if tree_payload.get("truncated"):
-            fail(f"Counterpart Git tree is truncated: {other}@{counterpart_commit_sha}")
-
-        remote_blobs = {
-            entry["path"]: entry["sha"]
-            for entry in tree_payload.get("tree", [])
-            if entry.get("type") == "blob"
-        }
-        mismatches = {}
-        for path, local_bytes in local_docs.items():
-            local_sha = subprocess.check_output(
-                ["git", "hash-object", "--stdin"], input=local_bytes
-            ).decode("utf-8").strip()
-            remote_sha = remote_blobs.get(path)
-            if remote_sha != local_sha:
-                mismatches[path] = (local_sha, remote_sha)
-
-        remote_readme_sha = remote_blobs.get("README.md")
-        if not remote_readme_sha:
-            raise RuntimeError(f"Counterpart README is missing: {other}@{counterpart_commit_sha}")
-        readme_request = urllib.request.Request(
-            f"{api_base}/git/blobs/{remote_readme_sha}",
-            headers=api_headers,
-        )
-        with urllib.request.urlopen(readme_request, timeout=20) as response:
-            readme_payload = json.loads(response.read().decode("utf-8"))
-        remote_readme = base64.b64decode(readme_payload["content"]).decode("utf-8")
-        counterpart_marker = f"**المستودع والفرع:** `{other}` — `main`."
-        if text not in remote_readme:
-            mismatches["README embedded constitution"] = (blob_sha, "MISSING_OR_DIFFERENT")
-        if counterpart_marker not in remote_readme:
-            mismatches["README repository identity"] = (other, "MISSING_OR_DIFFERENT")
-        if blob_sha not in remote_readme:
-            mismatches["README constitution metadata"] = (blob_sha, "MISSING_OR_DIFFERENT")
-        if extract_readme_seal(remote_readme) != constitution_seal:
-            mismatches["README English seal"] = (constitution_seal, extract_readme_seal(remote_readme))
-        if extract_readme_arabic_seal(remote_readme) != constitution_seal:
-            mismatches["README Arabic seal"] = (constitution_seal, extract_readme_arabic_seal(remote_readme))
-
-        if not mismatches:
-            last_mismatches = None
-            last_error = None
-            break
-        last_mismatches = mismatches
-        last_error = None
-    except Exception as exc:
-        last_error = exc
-else:
-    if last_mismatches:
-        details = "; ".join(
-            f"{path} local={local_sha} remote={remote_sha or 'MISSING'}"
-            for path, (local_sha, remote_sha) in last_mismatches.items()
-        )
-        fail(
-            f"Git blob parity differs from {other}/main after {len(delays)} attempts "
-            f"(counterpart commit={counterpart_commit_sha}, tree={counterpart_tree_sha}): {details}"
-        )
-    fail(
-        f"Cannot verify counterpart Git tree {other}/main after {len(delays)} attempts: {last_error}"
-    )
+suspension_marker = "CROSS_REPOSITORY_PARITY_AUDIT = SUSPENDED_BY_SUPER_OWNER"
+if suspension_marker not in article79_body:
+    fail("Article 79 does not explicitly authorize suspension of cross-repository parity audit")
+print("Cross-repository constitution/README parity audit: SUSPENDED_BY_SUPER_OWNER (no request to or inspection of the frozen lab)")
+print("Local constitution and README byte-for-byte parity: PASS")
+print("Local AGENTS.md, execution policy, and active workflow permission checks: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
 print(f"Articles: {len(articles)} (1..82); Articles 1..82 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
-print(f"Byte-for-byte constitution, AGENTS and policy parity; repository-specific README with exact embedded constitution: PASS ({other}@{counterpart_commit_sha}; tree {counterpart_tree_sha})")
+print("Local constitution/README exact embedded parity and local governance policy checks: PASS")
 print("README Arabic/English seals and execution instructions: PASS")
