@@ -69,7 +69,7 @@ import { validateAdvertisingIntake, advertisingIntakeAuditEventId, advertisingIn
 import { validateProductionApplication, ProductionApplicationValidationError } from "./production-applications";
 import { applyContractSignature, assertContractStatusTransition, canMakeContractEffective, computeContractContentHash, validateContractDraftInput, validateContractReadyForSignature, type ContractDraftInput, type ContractSignatureEvidence, type ContractSigningState, type ContractStatus } from "./contracts-workflow";
 import { validateSpecializedRoleGrant, specializedRoleGrantId, applySpecializedPermissionDelta } from "./advertising-governance";
-import { defaultAttendanceRewardPolicy, validateAttendanceRewardPolicy, utcRewardPeriod, validateTimedAdCampaignInput, eligibleHeartbeatDelta, timedAdMemberCounterId, TIMED_AD_MAX_CLAIMS_PER_CAMPAIGN_MEMBER, AttendanceRewardType, MEMBER_PRESENCE_REQUIRED_MS, MEMBER_PRESENCE_HEARTBEAT_MIN_INTERVAL_MS, splitVerifiedPresenceInterval, findWeeklyAttendanceCycle, weeklyAttendanceStreakDays, utcDayKey } from "./engagement-rewards";
+import { canUseTimedAdRewardEvidence, defaultAttendanceRewardPolicy, validateAttendanceRewardPolicy, utcRewardPeriod, validateTimedAdCampaignInput, eligibleHeartbeatDelta, timedAdMemberCounterId, TIMED_AD_MAX_CLAIMS_PER_CAMPAIGN_MEMBER, AttendanceRewardType, MEMBER_PRESENCE_REQUIRED_MS, MEMBER_PRESENCE_HEARTBEAT_MIN_INTERVAL_MS, splitVerifiedPresenceInterval, findWeeklyAttendanceCycle, weeklyAttendanceStreakDays, utcDayKey } from "./engagement-rewards";
 import { projectPublishedStickerPack } from "./sticker-catalog";
 import { selectFeaturedAdShowcase, type FeaturedAdCampaignCandidate } from "./featured-advertising";
 import { validateGroupCallPricingPolicy, calculateGroupCallFinalSettlement } from "./group-call-economy";
@@ -9740,8 +9740,25 @@ function campaignMatchesTimedAdAudience(
   return targets.some((target) => memberMatchesTimedAdGeography(user, target));
 }
 
+function timedAdRewardEvidenceEnabled(): boolean {
+  return canUseTimedAdRewardEvidence(
+    typeof process.env.FIRESTORE_EMULATOR_HOST === "string" && process.env.FIRESTORE_EMULATOR_HOST.trim().length > 0,
+    process.env.XMOOD_TIMED_AD_REWARD_EMULATOR_ENABLED === "true",
+  );
+}
+
+function requireTimedAdRewardEvidence(): void {
+  if (!timedAdRewardEvidenceEnabled()) {
+    throw new HttpsError(
+      "failed-precondition",
+      "خدمة إثبات مشاهدة الإعلانات الخادمية غير مهيأة؛ لن تُعرض جلسة مكافأة ولن تُصرف BetaCoins اعتماداً على نبضات العميل وحدها.",
+    );
+  }
+}
+
 export const getActiveTimedAdCampaigns = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  if (!timedAdRewardEvidenceEnabled()) return { campaigns: [], rewardEvidenceUnavailable: true };
   const userSnapshot = await db.collection("users").doc(uid).get();
   if (!userSnapshot.exists || userSnapshot.data()?.profileCompleted !== true ||
       !isMemberAccountInGoodStanding(userSnapshot.data())) {
@@ -9801,6 +9818,7 @@ export const getActiveTimedAdCampaigns = onCall(async (request) => {
 
 export const startTimedAdvertisement = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  requireTimedAdRewardEvidence();
   if (request.data?.adType === "featured") {
     throw new HttpsError("failed-precondition", "الإعلانات المميزة لا تستخدم جلسات الإعلانات العادية.");
   }
@@ -9941,6 +9959,7 @@ export const startTimedAdvertisement = onCall(async (request) => {
 
 export const getActiveTimedAdSession = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  if (!timedAdRewardEvidenceEnabled()) return { active: false, rewardEvidenceUnavailable: true };
   const active = await db.collection("activeTimedAdSessions").doc(uid).get();
   if (!active.exists || typeof active.data()?.sessionId !== "string") return { active: false };
   const sessionId = active.data()!.sessionId as string;
@@ -9966,6 +9985,7 @@ export const getActiveTimedAdSession = onCall(async (request) => {
 
 export const heartbeatTimedAdvertisement = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  requireTimedAdRewardEvidence();
   const sessionId = request.data?.sessionId;
   const sequence = request.data?.sequence;
   const foreground = request.data?.foreground;
@@ -10039,6 +10059,7 @@ export const heartbeatTimedAdvertisement = onCall(async (request) => {
 
 export const completeTimedAdvertisement = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  requireTimedAdRewardEvidence();
   const sessionId = request.data?.sessionId;
   if (typeof sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
     throw new HttpsError("invalid-argument", "معرف جلسة الإعلان غير صالح.");

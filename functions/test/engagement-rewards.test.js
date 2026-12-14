@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  canUseTimedAdRewardEvidence,
   defaultAttendanceRewardPolicy,
   validateAttendanceRewardPolicy,
   utcRewardPeriod,
@@ -162,4 +163,11 @@ test("weekly attendance cannot borrow unused minutes from another UTC day", () =
     presenceMs: index === 0 ? 24 * 60 * 60 * 1000 : 179 * 60 * 1000,
   }));
   assert.equal(findWeeklyAttendanceCycle(records, null, "2026-02-07"), null);
+});
+
+test("timed-ad client heartbeat evidence is test-emulator-only", () => {
+  assert.equal(canUseTimedAdRewardEvidence(false, false), false);
+  assert.equal(canUseTimedAdRewardEvidence(false, true), false);
+  assert.equal(canUseTimedAdRewardEvidence(true, false), false);
+  assert.equal(canUseTimedAdRewardEvidence(true, true), true);
 });

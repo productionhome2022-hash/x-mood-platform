@@ -322,3 +322,11 @@ export function timedAdMemberCounterId(uid: string, campaignId: string): string 
     .update("X-MOOD PLATFORM-timed-ad-member-counter-v1:" + uid + ":" + campaignId)
     .digest("hex");
 }
+
+/** Client heartbeat data is accepted as reward evidence only in an explicitly enabled test emulator. */
+export function canUseTimedAdRewardEvidence(
+  firestoreEmulatorConfigured: boolean,
+  explicitEmulatorProviderEnabled: boolean,
+): boolean {
+  return firestoreEmulatorConfigured === true && explicitEmulatorProviderEnabled === true;
+}
