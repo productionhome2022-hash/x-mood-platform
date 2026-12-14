@@ -188,6 +188,7 @@ export async function applyCallMediaProviderEvent(args: {
   payloadHash: string;
 }): Promise<{ accepted: true; duplicate: boolean }> {
   const { event, payloadHash } = args;
+  if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("CALL_MEDIA_PROVIDER_EMULATOR_ONLY");
   if (!/^[a-f0-9]{64}$/.test(payloadHash)) throw new Error("CALL_MEDIA_EVENT_INVALID");
   const callRef = db().collection("callSessions").doc(event.callId);
   const eventRef = callRef.collection("providerMediaEvents").doc(callMediaProviderEventDocumentId(event));
@@ -288,8 +289,21 @@ export const receiveCallMediaProviderEvent = onRequest(
       response.status(405).json({ error: "method_not_allowed" });
       return;
     }
+    if (process.env.FUNCTIONS_EMULATOR !== "true" || !process.env.FIRESTORE_EMULATOR_HOST) {
+      response.status(403).json({ error: "emulator_only" });
+      return;
+    }
+    const contentType = request.get("content-type") ?? "";
+    if (!contentType.toLowerCase().includes("application/json")) {
+      response.status(415).json({ error: "application_json_required" });
+      return;
+    }
     const rawBody = request.rawBody;
-    const secret = callMediaProviderSecret.value();
+    const secret = process.env.x_mood_CALL_MEDIA_EVENT_SECRET ?? callMediaProviderSecret.value();
+    if (callMediaProviderName.value() !== CALL_MEDIA_PROVIDER_ID) {
+      response.status(503).json({ error: "provider_identity_not_configured" });
+      return;
+    }
     if (!rawBody || rawBody.length > MAX_EVENT_BYTES || !secret) {
       response.status(503).json({ error: "provider_not_configured" });
       return;
@@ -314,7 +328,7 @@ export const receiveCallMediaProviderEvent = onRequest(
 
     let event: CallMediaProviderEvent;
     try {
-      event = parseCallMediaProviderEvent(decoded, callMediaProviderName.value(), now);
+      event = parseCallMediaProviderEvent(decoded, CALL_MEDIA_PROVIDER_ID, now);
     } catch {
       response.status(400).json({ error: "invalid_provider_event" });
       return;

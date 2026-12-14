@@ -1,10 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createHash, randomUUID } = require("node:crypto");
+const { createHash, createHmac, randomUUID } = require("node:crypto");
 const { getApps, initializeApp } = require("firebase-admin/app");
 if (getApps().length === 0) initializeApp();
 const { getFirestore } = require("firebase-admin/firestore");
-const { completeFeaturedAdViewingSession } = require("../../lib/index");
+const { completeFeaturedAdViewingSession, receiveFeaturedAdProviderEvent } = require("../../lib/index");
+const { featuredAdCampaignMemberCounterId } = require("../../lib/featured-ad-rewards");
 const {
   FEATURED_AD_PROVIDER_ID,
   FEATURED_AD_PROVIDER_DEPLOYMENT_ID,
@@ -16,6 +17,12 @@ const {
 } = require("../../lib/featured-ad-provider");
 
 const db = getFirestore();
+const previousFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+process.env.FUNCTIONS_EMULATOR = "true";
+test.after(() => {
+  if (previousFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
+  else process.env.FUNCTIONS_EMULATOR = previousFunctionsEmulator;
+});
 
 function memberRequest(uid, sessionId) {
   return {
@@ -131,6 +138,8 @@ async function cleanupFixture(fixture) {
   const dayRef = fixture.userRef.collection("featuredAdRewardDays")
     .doc(new Date(fixture.now).toISOString().slice(0, 10));
   const memberRef = db.collection("featuredAdCampaignMembers")
+    .doc(featuredAdCampaignMemberCounterId(fixture.uid, fixture.campaignId));
+  const legacyMemberRef = db.collection("featuredAdCampaignMembers")
     .doc(fixture.uid + "_" + fixture.campaignId);
   const ledgerRef = fixture.userRef.collection("walletLedger")
     .doc("featured_ad_reward_" + fixture.sessionId);
@@ -143,6 +152,7 @@ async function cleanupFixture(fixture) {
     fixture.activeRef.delete().catch(() => undefined),
     dayRef.delete().catch(() => undefined),
     memberRef.delete().catch(() => undefined),
+    legacyMemberRef.delete().catch(() => undefined),
     ledgerRef.delete().catch(() => undefined),
     claimRef.delete().catch(() => undefined),
     fixture.priorPolicy.exists
@@ -222,6 +232,7 @@ test("signed emulator provider evidence qualifies an image session and credits o
       fixture.sessionRef.collection("providerEvents").get(),
     ]);
     assert.equal(user.data().coins, 15);
+    assert.ok(user.data().walletUpdatedAt);
     assert.equal(ledger.exists, true);
     assert.equal(ledger.data().amount, 5);
     assert.equal(claim.exists, true);
@@ -316,6 +327,80 @@ test("video provider evidence at the configured threshold unlocks only one settl
     assert.equal(completion.amountCoins, 5);
     assert.equal((await fixture.userRef.get()).data().coins, 15);
   } finally {
+    await cleanupFixture(fixture);
+  }
+});
+
+
+test("featured-ad HTTP provider receiver is exported and accepts signed emulator evidence only", async () => {
+  const fixture = await seedFixture("image");
+  const priorFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+  const priorSecret = process.env.XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET;
+  const secret = "local-featured-ad-provider-secret-32-characters";
+  const headers = {};
+  const makeResponse = () => ({ statusCode: 0, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } });
+  try {
+    process.env.XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET = secret;
+    process.env.FUNCTIONS_EMULATOR = "false";
+    const blocked = makeResponse();
+    await receiveFeaturedAdProviderEvent({ method: "POST", rawBody: Buffer.from("{}"), get: () => "application/json" }, blocked);
+    assert.equal(blocked.statusCode, 403);
+
+    process.env.FUNCTIONS_EMULATOR = "true";
+    const event = makeEvent(fixture, Date.now());
+    const rawBody = Buffer.from(JSON.stringify(event));
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    headers["content-type"] = "application/json";
+    headers["x-x-mood-platform-featured-ad-timestamp"] = timestamp;
+    headers["x-x-mood-platform-featured-ad-signature"] = createHmac("sha256", secret).update(timestamp + ".").update(rawBody).digest("hex");
+    const accepted = makeResponse();
+    await receiveFeaturedAdProviderEvent({ method: "POST", rawBody, get: (name) => headers[name.toLowerCase()] ?? null }, accepted);
+    assert.equal(accepted.statusCode, 200);
+    assert.equal(accepted.body.accepted, true);
+    assert.equal((await fixture.sessionRef.get()).data().serverValidatedVisibility, true);
+  } finally {
+    if (priorFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
+    else process.env.FUNCTIONS_EMULATOR = priorFunctionsEmulator;
+    if (priorSecret === undefined) delete process.env.XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET;
+    else process.env.XMOOD_FEATURED_AD_PROVIDER_HMAC_SECRET = priorSecret;
+    await cleanupFixture(fixture);
+  }
+});
+
+test("production environment cannot settle featured-ad rewards even when persisted session flags claim provider validation", async () => {
+  const fixture = await seedFixture("image");
+  const priorFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+  try {
+    await fixture.sessionRef.update({ serverValidatedVisibility: true, serverValidatedPlayback: true, serverValidatedProgressPercent: 100, serverValidatedContinuousVisibleMs: 15000 });
+    process.env.FUNCTIONS_EMULATOR = "false";
+    const result = await completeFeaturedAdViewingSession.run(memberRequest(fixture.uid, fixture.sessionId));
+    assert.equal(result.rewarded, false);
+    assert.equal((await fixture.userRef.get()).data().coins, 10);
+    assert.equal((await fixture.userRef.collection("walletLedger").doc("featured_ad_reward_" + fixture.sessionId).get()).exists, false);
+  } finally {
+    if (priorFunctionsEmulator === undefined) process.env.FUNCTIONS_EMULATOR = "true";
+    else process.env.FUNCTIONS_EMULATOR = priorFunctionsEmulator;
+    await cleanupFixture(fixture);
+  }
+});
+
+test("legacy featured campaign counters are read during hash-key migration and cannot reset reward caps", async () => {
+  const fixture = await seedFixture("image");
+  const legacyRef = db.collection("featuredAdCampaignMembers").doc(fixture.uid + "_" + fixture.campaignId);
+  try {
+    await legacyRef.set({ rewardedViews: 5, rewardTimestampsMs: [fixture.now - 5000, fixture.now - 4000, fixture.now - 3000, fixture.now - 2000, fixture.now - 1000] });
+    const event = makeEvent(fixture, fixture.now);
+    await applyFeaturedAdProviderEvent({ event, payloadHash: payloadHash(event), nowMs: fixture.now });
+    const result = await completeFeaturedAdViewingSession.run(memberRequest(fixture.uid, fixture.sessionId));
+    assert.equal(result.rewarded, false);
+    assert.equal(result.reason, "campaign_rolling_cap");
+    assert.equal((await fixture.userRef.get()).data().coins, 10);
+    assert.equal((await fixture.userRef.collection("walletLedger").doc("featured_ad_reward_" + fixture.sessionId).get()).exists, false);
+    assert.equal((await legacyRef.get()).exists, true);
+    const migratedRef = db.collection("featuredAdCampaignMembers").doc(featuredAdCampaignMemberCounterId(fixture.uid, fixture.campaignId));
+    assert.equal((await migratedRef.get()).exists, false);
+  } finally {
+    await legacyRef.delete().catch(() => undefined);
     await cleanupFixture(fixture);
   }
 });

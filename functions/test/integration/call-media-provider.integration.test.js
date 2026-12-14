@@ -1,8 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { createHmac, randomUUID } = require("node:crypto");
 const { initializeApp, getApps } = require("firebase-admin/app");
 if (getApps().length === 0) initializeApp();
 const { getFirestore } = require("firebase-admin/firestore");
+const { receiveCallMediaProviderEvent } = require("../../lib/index");
 const {
   CALL_MEDIA_PROVIDER_ID,
   CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,
@@ -106,5 +108,63 @@ test("emulator-bound call media provider persists intervals, handles departed me
       ...audits.docs.map((doc) => doc.ref.delete().catch(() => undefined)),
       callRef.delete().catch(() => undefined),
     ]);
+  }
+});
+
+
+test("HTTP call-media provider receiver is exported and accepts signed emulator events only", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const priorFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+  const priorSecret = process.env.x_mood_CALL_MEDIA_EVENT_SECRET;
+  const secret = "local-call-media-provider-secret-32-characters";
+  const headers = {};
+  let callRef = null;
+  const makeRequest = (rawBody) => ({ method: "POST", rawBody, get: (name) => headers[name.toLowerCase()] ?? null });
+  const makeResponse = () => ({ statusCode: 0, body: null, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } });
+  try {
+    process.env.FUNCTIONS_EMULATOR = "false";
+    process.env.x_mood_CALL_MEDIA_EVENT_SECRET = secret;
+    const blockedResponse = makeResponse();
+    await receiveCallMediaProviderEvent(makeRequest(Buffer.from("{}")), blockedResponse);
+    assert.equal(blockedResponse.statusCode, 403);
+
+    process.env.FUNCTIONS_EMULATOR = "true";
+    const tag = randomUUID().replace(/-/g, "");
+    const callId = "call_media_http_" + tag;
+    const callerUid = "call_media_http_owner_" + tag;
+    const memberUid = "call_media_http_member_" + tag;
+    callRef = db.collection("callSessions").doc(callId);
+    const now = Date.now();
+    await callRef.set({
+      callId, scope: "room", mode: "audio", status: "accepted", callerUid,
+      participantUids: [callerUid, memberUid], acceptedUids: [memberUid],
+      leftUids: [], rejectedUids: [],
+      mediaPlaneProvider: CALL_MEDIA_PROVIDER_ID,
+      mediaPlaneEnvironment: "emulator",
+      mediaPlaneDeploymentId: CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,
+      providerMediaConnectedUids: [],
+    });
+    const event = {
+      provider: CALL_MEDIA_PROVIDER_ID, deploymentId: CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,
+      eventId: "provider_event_" + randomUUID(), eventType: "participant_connected", callId,
+      participantUid: memberUid, connectionId: "connection_" + randomUUID().replace(/-/g, ""), occurredAtMs: now,
+    };
+    const rawBody = Buffer.from(JSON.stringify(event));
+    const timestamp = String(Math.floor(now / 1000));
+    headers["content-type"] = "application/json";
+    headers["x-x-mood-platform-media-timestamp"] = timestamp;
+    headers["x-x-mood-platform-media-signature"] = createHmac("sha256", secret).update(timestamp + ".").update(rawBody).digest("hex");
+    const response = makeResponse();
+    await receiveCallMediaProviderEvent(makeRequest(rawBody), response);
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.accepted, true);
+    assert.equal((await callRef.get()).data().providerMediaConnectedUids.includes(memberUid), true);
+    assert.equal((await callRef.collection("providerMediaIntervals").get()).size, 1);
+  } finally {
+    if (callRef) await db.recursiveDelete(callRef).catch(() => undefined);
+    if (priorFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
+    else process.env.FUNCTIONS_EMULATOR = priorFunctionsEmulator;
+    if (priorSecret === undefined) delete process.env.x_mood_CALL_MEDIA_EVENT_SECRET;
+    else process.env.x_mood_CALL_MEDIA_EVENT_SECRET = priorSecret;
   }
 });

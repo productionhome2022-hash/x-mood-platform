@@ -14,6 +14,7 @@ import { isAllowedLegalPortalAppId } from "./legal-portal-access";
 import { FieldPath, FieldValue, Timestamp, getFirestore, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, CALL_MEDIA_PROVIDER_ID } from "./call-media-provider";
+export { receiveCallMediaProviderEvent } from "./call-media-provider";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineString, defineSecret } from "firebase-functions/params";
 import { validateMediaLegalHoldInput } from "./media-legal-hold";
@@ -39,10 +40,11 @@ import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
 import { CAPACITY_MEDIA_DEFAULTS, projectCapacityMediaPolicy, projectCapacityMediaMeasurement, validateCapacityMediaQuotaInput, type CapacityMediaPolicy } from "./capacity-media-management";
 import { validateFeaturedAdFinancialEvent, applyFeaturedAdFinancialEvent, featuredAdFinancialIdempotencyId, defaultFeaturedAdFinancialSnapshot } from "./featured-ad-finance";
-import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, type FeaturedAdRewardPolicy } from "./featured-ad-rewards";
+import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, featuredAdCampaignMemberCounterId, type FeaturedAdRewardPolicy } from "./featured-ad-rewards";
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
+export { receiveFeaturedAdProviderEvent } from "./featured-ad-provider";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
@@ -12738,6 +12740,7 @@ export const cleanupExpiredCallSignals = onSchedule("every 5 minutes", async () 
     }
   }
   const durationExpiredCalls = await CALL_SESSIONS
+    .where("status", "==", "accepted")
     .where("maxDurationEndsAt", "<=", now)
     .limit(200).get();
   for (const doc of durationExpiredCalls.docs) {
@@ -12875,6 +12878,12 @@ export const setOwnerFeaturedAdRewardPolicy = onCall(async (request) => {
     policy = validateFeaturedAdRewardPolicy(request.data?.policy);
   } catch {
     throw new HttpsError("invalid-argument", "إعدادات سياسة مكافآت الإعلانات غير صالحة.");
+  }
+  if (policy.enabled && (process.env.FUNCTIONS_EMULATOR !== "true" || !process.env.FIRESTORE_EMULATOR_HOST)) {
+    throw new HttpsError(
+      "failed-precondition",
+      "لا يمكن تفعيل مكافآت الإعلانات قبل اعتماد مزود إثبات إنتاجي؛ مزود الأدلة الحالي محصور في Functions وFirestore Emulator.",
+    );
   }
   const version = await db.runTransaction(async (transaction) => {
     const previous = await transaction.get(FEATURED_AD_REWARD_POLICY_SETTINGS);
@@ -14238,10 +14247,12 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
       return { rewarded: false, idempotentReplay: false, amountCoins: 0, reason: "session_expired" };
     }
     const dayRef = userRef.collection("featuredAdRewardDays").doc(featuredAdRewardDayKey(now));
-    const campaignMemberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + String(session.campaignId));
-    const [campaignSnapshot, userSnapshot, policySnapshot, daySnapshot, campaignMemberSnapshot] = await Promise.all([
+    const campaignMemberId = featuredAdCampaignMemberCounterId(uid, String(session.campaignId));
+    const campaignMemberRef = db.collection("featuredAdCampaignMembers").doc(campaignMemberId);
+    const legacyCampaignMemberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + String(session.campaignId));
+    const [campaignSnapshot, userSnapshot, policySnapshot, daySnapshot, campaignMemberSnapshot, legacyCampaignMemberSnapshot] = await Promise.all([
       transaction.get(campaignRef), transaction.get(userRef), transaction.get(FEATURED_AD_REWARD_POLICY),
-      transaction.get(dayRef), transaction.get(campaignMemberRef),
+      transaction.get(dayRef), transaction.get(campaignMemberRef), transaction.get(legacyCampaignMemberRef),
     ]);
     if (!campaignSnapshot.exists || !userSnapshot.exists) {
       transaction.update(sessionRef, { status: "completed_no_reward", rewardReason: "campaign_or_member_missing", completedAtMs: now, updatedAt: FieldValue.serverTimestamp() });
@@ -14267,6 +14278,28 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     const policy: FeaturedAdRewardPolicy = policySnapshot.exists ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy) : defaultFeaturedAdRewardPolicy();
     const daily = daySnapshot.data() ?? {};
     const member = campaignMemberSnapshot.data() ?? {};
+    const legacyMember = legacyCampaignMemberSnapshot.data() ?? {};
+    const readCampaignRewardCount = (value: unknown, field: string): number => {
+      if (value === undefined) return 0;
+      if (!Number.isSafeInteger(value) || (value as number) < 0) {
+        throw new HttpsError("data-loss", `عداد ${field} غير صالح؛ أوقفنا التسوية لحماية سقف المكافآت.`);
+      }
+      return value as number;
+    };
+    const readCampaignRewardTimestamps = (value: unknown, field: string): number[] => {
+      if (value === undefined) return [];
+      if (!Array.isArray(value) || value.some((entry) => !Number.isSafeInteger(entry) || (entry as number) < 0)) {
+        throw new HttpsError("data-loss", `سجل ${field} غير صالح؛ أوقفنا التسوية لحماية سقف المكافآت.`);
+      }
+      return value as number[];
+    };
+    const previousCampaignRewardedViews = Math.max(
+      readCampaignRewardCount(member.rewardedViews, "memberRewardedViews"),
+      readCampaignRewardCount(legacyMember.rewardedViews, "legacyMemberRewardedViews"),
+    );
+    if (previousCampaignRewardedViews >= Number.MAX_SAFE_INTEGER) {
+      throw new HttpsError("resource-exhausted", "بلغ عداد مكافآت الحملة الحد العددي الآمن.");
+    }
     const effectivePolicy = featuredAdCampaignRewardPolicy(policy, campaign.rewardCoinsPerView);
     const campaignRewardCoins = effectivePolicy.rewardCoinsPerView;
     const campaignRewardConfigured = campaignRewardCoins > 0;
@@ -14274,10 +14307,13 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     // shorter rolling window, so the immutable ten-view daily ceiling cannot
     // be bypassed by changing the rolling-window duration.
     const timestampRetentionMs = Math.max(policy.sameCampaignWindowMs, 24 * 60 * 60 * 1000);
-    const retainedCampaignRewardTimestamps = Array.isArray(member.rewardTimestampsMs)
-      ? member.rewardTimestampsMs.filter((value: unknown) =>
-          Number.isSafeInteger(value) && (value as number) >= now - timestampRetentionMs)
-      : [];
+    const retainedCampaignRewardTimestamps = [...new Set([
+      ...readCampaignRewardTimestamps(member.rewardTimestampsMs, "memberRewardTimestamps"),
+      ...readCampaignRewardTimestamps(legacyMember.rewardTimestampsMs, "legacyMemberRewardTimestamps"),
+    ])]
+      .filter((value) => value >= now - timestampRetentionMs)
+      .sort((left, right) => left - right)
+      .slice(-1000);
     const rewardTimestamps = retainedCampaignRewardTimestamps.filter((value) =>
       value >= now - policy.sameCampaignWindowMs);
     const utcDayStartMs = Date.UTC(
@@ -14285,6 +14321,8 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     );
     const sameCampaignRewardedViewsToday = retainedCampaignRewardTimestamps.filter((value) =>
       value >= utcDayStartMs).length;
+    const emulatorEvidenceAvailable = process.env.FUNCTIONS_EMULATOR === "true" &&
+      Boolean(process.env.FIRESTORE_EMULATOR_HOST);
     const decision = decideFeaturedAdReward(effectivePolicy, {
       nowMs: now, campaignEligible: (session.creativeType === "image" || session.creativeType === "video") &&
         campaignRewardConfigured && campaign.status === "published" && campaign.ownerWithdrawn !== true &&
@@ -14297,7 +14335,8 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
           campaign.spentRewardCoins ?? 0,
           campaignRewardCoins,
         ),
-      foregroundAndVisibilityValidated: session.serverValidatedVisibility === true &&
+      foregroundAndVisibilityValidated: emulatorEvidenceAvailable &&
+        session.serverValidatedVisibility === true &&
         (session.creativeType !== "video" || session.serverValidatedPlayback === true),
       creativeType: session.creativeType === "video" ? "video" : "image",
       // Never use client-reported heartbeat progress or visibility for wallet credit.
@@ -14319,7 +14358,10 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
         !Number.isSafeInteger(currentCoins + amount)) {
       throw new HttpsError("failed-precondition", "رصيد المحفظة أو مبلغ المكافأة خارج الحدود الآمنة.");
     }
-    transaction.set(userRef, { coins: currentCoins + amount }, { merge: true });
+    transaction.set(userRef, {
+      coins: currentCoins + amount,
+      walletUpdatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
     const rewardPolicyVersion = policySnapshot.exists ? policySnapshot.data()?.version ?? 1 : 1;
     transaction.create(ledgerRef, {
       type: "featured_ad_reward", source: "featured_ad", amount, campaignId: session.campaignId,
@@ -14332,7 +14374,12 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
       ledgerId, policyVersion: rewardPolicyVersion, createdAt: FieldValue.serverTimestamp(),
     });
     transaction.set(dayRef, { rewardedViews: (Number(daily.rewardedViews) || 0) + 1, rewardCoins: (Number(daily.rewardCoins) || 0) + amount, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    transaction.set(campaignMemberRef, { rewardedViews: (Number(member.rewardedViews) || 0) + 1, rewardTimestampsMs: [...retainedCampaignRewardTimestamps, now].slice(-1000), lastRewardAtMs: now, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    transaction.set(campaignMemberRef, {
+      rewardedViews: previousCampaignRewardedViews + 1,
+      rewardTimestampsMs: [...retainedCampaignRewardTimestamps, now].slice(-1000),
+      lastRewardAtMs: now,
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
     transaction.update(campaignRef, { spentRewardCoins: FieldValue.increment(amount), updatedAt: FieldValue.serverTimestamp() });
     transaction.update(sessionRef, { rewardClaimed: true, status: "rewarded", rewardCoins: amount, rewardLedgerId: ledgerId, completedAtMs: now, updatedAt: FieldValue.serverTimestamp() });
     transaction.delete(activeRef);

@@ -7,6 +7,7 @@ const {
   decideFeaturedAdReward,
   featuredAdCampaignRewardPolicy,
   featuredAdRewardBudgetAvailable,
+  featuredAdCampaignMemberCounterId,
 } = require("../lib/featured-ad-rewards");
 
 const defaults = defaultFeaturedAdRewardPolicy();
@@ -155,4 +156,14 @@ test("rejects video completion evidence outside the valid 0–100 percent range"
       "out-of-range or non-finite server completion evidence must never qualify",
     );
   }
+});
+
+
+test("featured-ad campaign/member counter IDs cannot collide across ambiguous legacy concatenations", () => {
+  const first = featuredAdCampaignMemberCounterId("member_a_b", "campaign_c_123456");
+  const second = featuredAdCampaignMemberCounterId("member_a", "b_campaign_c_123456");
+  assert.match(first, /^[a-f0-9]{64}$/);
+  assert.match(second, /^[a-f0-9]{64}$/);
+  assert.notEqual(first, second);
+  assert.equal(first, featuredAdCampaignMemberCounterId("member_a_b", "campaign_c_123456"));
 });

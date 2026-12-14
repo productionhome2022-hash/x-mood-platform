@@ -8,6 +8,7 @@ const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const {
   startCall, respondToCall, markCallConnected, sendCallSignal, getCallSignals, endCall, getActiveCall, getCallIceConfiguration,
   requestRoomCallJoin, respondToRoomCallJoinRequest, consentToRoomCallBilling,
+  cleanupExpiredCallSignals,
 } = require("../../lib/index");
 
 const db = getFirestore();
@@ -790,6 +791,46 @@ test("room-call join admission requires creator approval and version-bound conse
       db.recursiveDelete(requesterRef).catch(() => undefined),
       creatorLock.delete().catch(() => undefined),
       requesterLock.delete().catch(() => undefined),
+    ]);
+  }
+});
+
+
+test("duration-expiry scheduler filters accepted calls so old terminal records cannot starve active expirations", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
+  const now = Date.now();
+  const olderDeadline = Timestamp.fromMillis(now - 120000);
+  const acceptedDeadline = Timestamp.fromMillis(now - 60000);
+  const oldEndedRefs = Array.from({ length: 205 }, (_, index) =>
+    db.collection("callSessions").doc(uid(`ended_before_expiry_${index}`)));
+  const acceptedRef = db.collection("callSessions").doc(uid("accepted_expiry_target"));
+  const batch = db.batch();
+  for (const ref of oldEndedRefs) {
+    batch.set(ref, {
+      callId: ref.id, scope: "room", mode: "audio", status: "ended",
+      maxDurationEndsAt: olderDeadline, signalsCleanedAt: true,
+      participantUids: [], acceptedUids: [], leftUids: [], rejectedUids: [],
+      createdAt: Timestamp.fromMillis(now),
+    });
+  }
+  batch.set(acceptedRef, {
+    callId: acceptedRef.id, scope: "room", mode: "audio", status: "accepted",
+    maxDurationEndsAt: acceptedDeadline, signalsCleanedAt: true,
+    participantUids: [], acceptedUids: [], leftUids: [], rejectedUids: [],
+    createdAt: Timestamp.fromMillis(now),
+  });
+  await batch.commit();
+  try {
+    await cleanupExpiredCallSignals.run();
+    const expired = await acceptedRef.get();
+    assert.equal(expired.data().status, "ended");
+    assert.equal(expired.data().endReason, "maximum_duration_reached");
+    const terminalSample = await oldEndedRefs[0].get();
+    assert.equal(terminalSample.data().status, "ended");
+  } finally {
+    await Promise.all([
+      acceptedRef.delete().catch(() => undefined),
+      ...oldEndedRefs.map((ref) => ref.delete().catch(() => undefined)),
     ]);
   }
 });

@@ -1,6 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const previousFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+process.env.FUNCTIONS_EMULATOR = "true";
+test.after(() => {
+  if (previousFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
+  else process.env.FUNCTIONS_EMULATOR = previousFunctionsEmulator;
+});
+const { featuredAdCampaignMemberCounterId } = require("../../lib/featured-ad-rewards");
 const {
   completeFeaturedAdViewingSession,
   startFeaturedAdViewingSession,
@@ -64,7 +71,8 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
     const ledgerRef = userRef.collection("walletLedger").doc(ledgerId);
     const claimRef = db.collection("featuredAdRewardClaims").doc(sessionId);
     const dayRef = userRef.collection("featuredAdRewardDays").doc(new Date(now).toISOString().slice(0, 10));
-    const memberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + campaignId);
+    const memberRef = db.collection("featuredAdCampaignMembers").doc(featuredAdCampaignMemberCounterId(uid, campaignId));
+    const legacyMemberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + campaignId);
     const [user, ledger, claim, session, campaign, day, member, active] = await Promise.all([
       userRef.get(), ledgerRef.get(), claimRef.get(), sessionRef.get(),
       campaignRef.get(), dayRef.get(), memberRef.get(), activeRef.get(),
@@ -84,7 +92,8 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
     assert.equal(member.data().rewardedViews, 1);
   } finally {
     const dayRef = userRef.collection("featuredAdRewardDays").doc(new Date(now).toISOString().slice(0, 10));
-    const memberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + campaignId);
+    const memberRef = db.collection("featuredAdCampaignMembers").doc(featuredAdCampaignMemberCounterId(uid, campaignId));
+    const legacyMemberRef = db.collection("featuredAdCampaignMembers").doc(uid + "_" + campaignId);
     await Promise.all([
       userRef.delete().catch(() => undefined),
       campaignRef.delete().catch(() => undefined),
@@ -94,6 +103,7 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
       userRef.collection("walletLedger").doc(`featured_ad_reward_${sessionId}`).delete().catch(() => undefined),
       dayRef.delete().catch(() => undefined),
       memberRef.delete().catch(() => undefined),
+      legacyMemberRef.delete().catch(() => undefined),
       priorPolicyData ? policyRef.set(priorPolicyData) : policyRef.delete(),
     ]);
   }

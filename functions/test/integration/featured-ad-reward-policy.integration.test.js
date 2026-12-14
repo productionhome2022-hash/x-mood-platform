@@ -4,6 +4,8 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { getOwnerFeaturedAdRewardPolicy, setOwnerFeaturedAdRewardPolicy } = require("../../lib/index");
 
 const db = getFirestore();
+const previousFunctionsEmulator = process.env.FUNCTIONS_EMULATOR;
+process.env.FUNCTIONS_EMULATOR = "true";
 const ownerRequest = (uid, data = {}) => ({
   data,
   auth: {
@@ -25,6 +27,19 @@ test("featured-ad reward policy is owner-only, versioned, audited and rejects st
   const priorPolicyData = priorPolicy.exists ? priorPolicy.data() : null;
   try {
   const initial = await getOwnerFeaturedAdRewardPolicy.run(ownerRequest(uid));
+  process.env.FUNCTIONS_EMULATOR = "false";
+  await assert.rejects(
+    () => setOwnerFeaturedAdRewardPolicy.run(ownerRequest(uid, {
+      expectedVersion: initial.version, policy: {
+        enabled: true, rewardCoinsPerView: 1,
+        maxRewardedViewsPerUtcDay: 1, maxRewardCoinsPerUtcDay: 1,
+        maxRewardsPerCampaignRolling24h: 1, sameCampaignWindowMs: 86400000,
+        videoCompletionPercent: 90, imageContinuousVisibleMs: 10000,
+      },
+    })),
+    (error) => error && error.code === "failed-precondition",
+  );
+  process.env.FUNCTIONS_EMULATOR = "true";
   const policy = {
     enabled: true,
     rewardCoinsPerView: 12,
@@ -66,5 +81,7 @@ test("featured-ad reward policy is owner-only, versioned, audited and rejects st
       ...audit.docs.map((doc) => doc.ref.delete().catch(() => undefined)),
       priorPolicy.exists ? policyRef.set(priorPolicyData) : policyRef.delete(),
     ]);
+    if (previousFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
+    else process.env.FUNCTIONS_EMULATOR = previousFunctionsEmulator;
   }
 });

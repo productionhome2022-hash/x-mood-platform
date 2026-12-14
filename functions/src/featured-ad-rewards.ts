@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export const FEATURED_AD_REWARD_DEFAULTS = {
   // No reward amount or quota is assumed until the owner explicitly configures it.
   enabled: false,
@@ -75,6 +77,17 @@ export function validateFeaturedAdRewardPolicy(value: unknown): FeaturedAdReward
 
 export function defaultFeaturedAdRewardPolicy(): FeaturedAdRewardPolicy {
   return { ...FEATURED_AD_REWARD_DEFAULTS };
+}
+
+/** Collision-resistant campaign/member counter identity with an explicit namespace. */
+export function featuredAdCampaignMemberCounterId(uid: string, campaignId: string): string {
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 || uid.includes("/") ||
+      typeof campaignId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(campaignId)) {
+    throw new Error("FEATURED_AD_CAMPAIGN_MEMBER_ID_INVALID");
+  }
+  return createHash("sha256")
+    .update("X-MOOD PLATFORM-featured-ad-member-counter-v1:" + JSON.stringify([uid, campaignId]))
+    .digest("hex");
 }
 
 /** Resolve an immutable campaign reward under the owner's global per-view ceiling. */
