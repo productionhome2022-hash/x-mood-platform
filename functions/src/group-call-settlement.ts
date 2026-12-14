@@ -21,7 +21,9 @@ function evaluateGroupCallSettlementInternal(i:GroupCallSettlementInput,allowEmu
  for(const raw of i.providerIntervals){if(!raw||typeof raw!=="object"||Array.isArray(raw))return{eligible:false,reason:"provider_interval_missing_or_invalid"};const x=raw as any;
  if(!uidOk(x.participantUid)||!candidates.includes(x.participantUid)||x.deploymentId!==i.mediaPlaneDeploymentId||typeof x.connectionId!=="string"||!/^[A-Za-z0-9_-]{8,128}$/.test(x.connectionId)||x.provider!==CALL_MEDIA_PROVIDER_ID||x.status!=="disconnected"||!Number.isSafeInteger(x.startedAtMs)||x.startedAtMs<i.connectedAtMs||!Number.isSafeInteger(x.endedAtMs)||x.endedAtMs<=x.startedAtMs||x.endedAtMs>i.endedAtMs)return{eligible:false,reason:"provider_interval_missing_or_invalid"};
  const a=byUid.get(x.participantUid)||[];if(connectionIds.has(x.connectionId)||a.some(v=>v.startedAtMs<x.endedAtMs&&x.startedAtMs<v.endedAtMs))return{eligible:false,reason:"provider_interval_missing_or_invalid"};connectionIds.add(x.connectionId);a.push({connectionId:x.connectionId,startedAtMs:x.startedAtMs,endedAtMs:x.endedAtMs});byUid.set(x.participantUid,a);}
- const members=candidates.filter(u=>byUid.has(u));\n if(members.length<2||!members.includes(i.initiatorUid))return{eligible:false,reason:"provider_interval_missing_or_invalid"};\n if(members.some(u=>!i.billingConsents?.[u]||(i.billingConsents[u] as any).consented!==true||(i.billingConsents[u] as any).policyId!==p.policyId||(i.billingConsents[u] as any).policyVersion!==p.version||!Number.isSafeInteger((i.billingConsents[u] as any).consentedAtMs)||(i.billingConsents[u] as any).consentedAtMs>i.connectedAtMs))return{eligible:false,reason:"consent_missing_or_stale"};
+ const members=candidates.filter(u=>byUid.has(u));
+ if(members.length<2||!members.includes(i.initiatorUid))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
+ if(members.some(u=>!i.billingConsents?.[u]||(i.billingConsents[u] as any).consented!==true||(i.billingConsents[u] as any).policyId!==p.policyId||(i.billingConsents[u] as any).policyVersion!==p.version||!Number.isSafeInteger((i.billingConsents[u] as any).consentedAtMs)||(i.billingConsents[u] as any).consentedAtMs>i.connectedAtMs))return{eligible:false,reason:"consent_missing_or_stale"};
  let calc;try{calc=calculateGroupCallFinalSettlement(p,i.mode,members,i.initiatorUid,Math.min(i.endedAtMs-i.connectedAtMs,i.maxDurationMs),i.maxDurationMs);}catch{return{eligible:false,reason:"invalid_pricing_policy"};}
  const participants=calc.shares.map(s=>({uid:s.uid,amount:s.amount,connectedDurationMs:(byUid.get(s.uid)||[]).reduce((n,v)=>n+v.endedAtMs-v.startedAtMs,0)}));
  if(participants.some(x=>!Number.isSafeInteger(x.connectedDurationMs)||x.connectedDurationMs<1))return{eligible:false,reason:"provider_interval_missing_or_invalid"};
@@ -130,7 +132,8 @@ export async function settleEndedGroupCallInEmulator(callId: string): Promise<
   }
   const participantUids=Array.isArray(call.participantUids)?call.participantUids as string[]:[];
   const acceptedUids=Array.isArray(call.acceptedUids)?call.acceptedUids as string[]:[];
-  const leftUids=Array.isArray(call.leftUids)?call.leftUids as string[]:[];\n  const billableUids=participantUids.filter(uid=>uid===call.callerUid||acceptedUids.includes(uid)||leftUids.includes(uid));
+  const leftUids=Array.isArray(call.leftUids)?call.leftUids as string[]:[];
+  const billableUids=participantUids.filter(uid=>uid===call.callerUid||acceptedUids.includes(uid)||leftUids.includes(uid));
   const providerIntervals=intervalSnapshot.docs
    .map(doc=>doc.data())
    .filter(interval=>billableUids.includes(String(interval.participantUid)))
