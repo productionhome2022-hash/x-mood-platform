@@ -27,8 +27,8 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("flutter build appbundle --release --dart-define=x_mood_FIREBASE_ENV=production", WORKFLOW)
         self.assertIn("MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64", WORKFLOW)
         self.assertEqual(WORKFLOW.count("--dart-define=x_mood_FIREBASE_ENV=production"), 3)
-        self.assertIn("mawdda-google-play-release.aab", WORKFLOW)
-        self.assertIn("mawdda-universal-release.apk", WORKFLOW)
+        self.assertIn("x-mood-platform-google-play-release.aab", WORKFLOW)
+        self.assertIn("x-mood-platform-universal-release.apk", WORKFLOW)
 
     def test_release_workflow_validates_aab_and_apk_package_versions(self):
         self.assertIn("tool/verify_android_release_metadata.py", WORKFLOW)
@@ -41,6 +41,7 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn('"app-arm64-v8a-release.apk": 2000', RELEASE_METADATA)
         self.assertIn('"app-x86_64-release.apk": 4000', RELEASE_METADATA)
         self.assertIn("actual_names != expected_names", RELEASE_METADATA)
+        self.assertIn('PACKAGE_ID = "com.mawdda.platform.app"', RELEASE_METADATA)
 
     def test_signed_artifacts_are_scanned_with_fresh_clamav_signatures(self):
         self.assertIn("freshclam --stdout", WORKFLOW)
@@ -70,6 +71,8 @@ class AndroidReleaseContractTests(unittest.TestCase):
     def test_production_build_cannot_fall_back_to_nonproduction_firebase(self):
         self.assertIn("refusing to build a production release with non-production Firebase settings", WORKFLOW)
         self.assertIn("mawda-app-2026", WORKFLOW)
+        self.assertIn('"697303475139"', WORKFLOW)
+        self.assertNotIn('"697303675139"', WORKFLOW)
         self.assertIn("Verified production Android Firebase project", WORKFLOW)
 
     def test_signing_material_is_excluded_from_source_control(self):

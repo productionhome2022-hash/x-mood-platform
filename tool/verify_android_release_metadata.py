@@ -11,9 +11,9 @@ import zipfile
 from pathlib import Path
 
 
-PACKAGE_ID = "com.X-MOOD PLATFORM.platform.app"
+PACKAGE_ID = "com.mawdda.platform.app"
 APK_VERSION_CODE_OFFSETS = {
-    "X-MOOD PLATFORM-universal-release.apk": 0,
+    "x-mood-platform-universal-release.apk": 0,
     "app-armeabi-v7a-release.apk": 1000,
     "app-arm64-v8a-release.apk": 2000,
     "app-x86_64-release.apk": 4000,

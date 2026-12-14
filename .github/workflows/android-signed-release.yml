@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mawdda-android-signed-release
+  group: x-mood-platform-android-signed-release
   cancel-in-progress: false
 
 jobs:
@@ -72,9 +72,9 @@ jobs:
               "messagingSenderId": option("messagingSenderId"),
               "storageBucket": option("storageBucket"),
           }
-          if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303675139":
+          if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
-          if any(not value or re.search(r"placeholder|replace|your_|abcdef|697303675139|actualapikey", value, re.I) for value in expected.values()):
+          if any(not value or re.search(r"placeholder|replace|your_|abcdef|697303475139|actualapikey", value, re.I) for value in expected.values()):
               raise SystemExit("Production Android FirebaseOptions contain missing or placeholder values.")
 
           info = project.get("project_info", {})
@@ -86,7 +86,7 @@ jobs:
               if client.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.mawdda.platform.app"
           ]
           if len(matching) != 1:
-              raise SystemExit("Production google-services.json must contain exactly one Mawdda Android client.")
+              raise SystemExit("Production google-services.json must contain exactly one X-MOOD PLATFORM Android client.")
           client = matching[0]
           if client.get("client_info", {}).get("mobilesdk_app_id") != expected["appId"]:
               raise SystemExit("Production Android Firebase App ID does not match google-services.json.")
@@ -96,41 +96,41 @@ jobs:
           print("Verified production Android Firebase project, app ID, package, API key and storage bucket.")
           PY
 
-          mkdir -p "$RUNNER_TEMP/mawdda-signing"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mawdda-signing/mawdda-identity-key.jks"
-          test -s "$RUNNER_TEMP/mawdda-signing/mawdda-identity-key.jks"
-          install -m 600 "$RUNNER_TEMP/mawdda-signing/mawdda-identity-key.jks" android/app/mawdda-identity-key.jks
+          mkdir -p "$RUNNER_TEMP/x-mood-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/x-mood-signing/x-mood-platform-identity-key.jks"
+          test -s "$RUNNER_TEMP/x-mood-signing/x-mood-platform-identity-key.jks"
+          install -m 600 "$RUNNER_TEMP/x-mood-signing/x-mood-platform-identity-key.jks" android/app/x-mood-platform-identity-key.jks
 
           {
-            printf 'storeFile=app/mawdda-identity-key.jks\n'
+            printf 'storeFile=app/x-mood-platform-identity-key.jks\n'
             printf 'storePassword=%s\n' "$STORE_PASSWORD"
             printf 'keyAlias=%s\n' "$KEY_ALIAS"
             printf 'keyPassword=%s\n' "$KEY_PASSWORD"
           } > android/key.properties
           chmod 600 android/key.properties
 
-          keytool -list -v -keystore android/app/mawdda-identity-key.jks \
+          keytool -list -v -keystore android/app/x-mood-platform-identity-key.jks \
             -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" \
-            > "$RUNNER_TEMP/mawdda-signing/key-details.txt"
-          grep -q 'Entry type: PrivateKeyEntry' "$RUNNER_TEMP/mawdda-signing/key-details.txt"
+            > "$RUNNER_TEMP/x-mood-signing/key-details.txt"
+          grep -q 'Entry type: PrivateKeyEntry' "$RUNNER_TEMP/x-mood-signing/key-details.txt"
 
-          keytool -exportcert -rfc -keystore android/app/mawdda-identity-key.jks \
+          keytool -exportcert -rfc -keystore android/app/x-mood-platform-identity-key.jks \
             -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" \
-            -file "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem"
+            -file "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem"
 
-          cert_details="$(openssl x509 -in "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem" -noout -text)"
+          cert_details="$(openssl x509 -in "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem" -noout -text)"
           grep -q 'Public Key Algorithm: rsaEncryption' <<< "$cert_details"
-          public_key_details="$(openssl x509 -in "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem" -pubkey -noout | openssl pkey -pubin -text -noout)"
+          public_key_details="$(openssl x509 -in "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem" -pubkey -noout | openssl pkey -pubin -text -noout)"
           grep -q 'Public-Key: (2048 bit)' <<< "$public_key_details"
 
-          actual_cert="$(openssl x509 -in "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem" -noout -fingerprint -sha256 | sed 's/.*=//' | tr '[:lower:]' '[:upper:]' | tr -d ':')"
+          actual_cert="$(openssl x509 -in "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem" -noout -fingerprint -sha256 | sed 's/.*=//' | tr '[:lower:]' '[:upper:]' | tr -d ':')"
           expected_cert="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:lower:]' '[:upper:]' | tr -d ':')"
           test "$actual_cert" = "$expected_cert" || {
-            echo "::error::The provided keystore does not match the established Mawdda signing identity."
+            echo "::error::The provided keystore does not match the established X-MOOD PLATFORM signing identity."
             exit 1
           }
 
-          not_after="$(openssl x509 -in "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem" -noout -enddate | cut -d= -f2-)"
+          not_after="$(openssl x509 -in "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem" -noout -enddate | cut -d= -f2-)"
           actual_expiry="$(date -u -d "$not_after" +%s)"
           minimum_expiry="$(date -u -d '2033-10-23T00:00:00Z' +%s)"
           test "$actual_expiry" -ge "$minimum_expiry" || {
@@ -149,7 +149,7 @@ jobs:
           mkdir -p release-output release-evidence
           flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production
           install -m 644 build/app/outputs/flutter-apk/app-release.apk \
-            release-output/mawdda-universal-release.apk
+            release-output/x-mood-platform-universal-release.apk
 
       - name: Build ABI-specific release APKs
         run: |
@@ -167,7 +167,7 @@ jobs:
           set -euo pipefail
           flutter build appbundle --release --dart-define=x_mood_FIREBASE_ENV=production
           install -m 644 build/app/outputs/bundle/release/app-release.aab \
-            release-output/mawdda-google-play-release.aab
+            release-output/x-mood-platform-google-play-release.aab
 
       - name: Verify APK and AAB package identity and version metadata
         run: |
@@ -178,7 +178,7 @@ jobs:
             --pubspec pubspec.yaml \
             --aapt "$AAPT" \
             --apk-dir release-output \
-            --aab release-output/mawdda-google-play-release.aab \
+            --aab release-output/x-mood-platform-google-play-release.aab \
             --bundle-metadata build/app/outputs/bundle/release/output-metadata.json \
             --evidence release-evidence/android-artifact-metadata.txt
 
@@ -210,7 +210,7 @@ jobs:
           shopt -s nullglob
           apks=(release-output/*.apk)
           test "${#apks[@]}" -gt 0
-          test -f release-output/mawdda-universal-release.apk
+          test -f release-output/x-mood-platform-universal-release.apk
 
           for apk in "${apks[@]}"; do
             "$APKSIGNER" verify --verbose "$apk"
@@ -224,21 +224,21 @@ jobs:
             printf '%s %s\n' "$apk" "$actual" >> release-evidence/apk-signer-sha256.txt
           done
 
-          aab="release-output/mawdda-google-play-release.aab"
+          aab="release-output/x-mood-platform-google-play-release.aab"
           test -s "$aab"
-          if ! jarsigner -verify -verbose -certs "$aab" > "$RUNNER_TEMP/mawdda-signing/aab-verification.txt" 2>&1; then
-            cat "$RUNNER_TEMP/mawdda-signing/aab-verification.txt"
+          if ! jarsigner -verify -verbose -certs "$aab" > "$RUNNER_TEMP/x-mood-signing/aab-verification.txt" 2>&1; then
+            cat "$RUNNER_TEMP/x-mood-signing/aab-verification.txt"
             exit 1
           fi
-          grep -Eqi 'jar verified' "$RUNNER_TEMP/mawdda-signing/aab-verification.txt" || {
-            cat "$RUNNER_TEMP/mawdda-signing/aab-verification.txt"
+          grep -Eqi 'jar verified' "$RUNNER_TEMP/x-mood-signing/aab-verification.txt" || {
+            cat "$RUNNER_TEMP/x-mood-signing/aab-verification.txt"
             echo "::error::The Android App Bundle signature was not verified."
             exit 1
           }
           aab_cert="$(keytool -printcert -jarfile "$aab" | awk '/SHA256:/{print $2; exit}' | tr '[:lower:]' '[:upper:]' | tr -d ':')"
           test -n "$aab_cert"
           test "$aab_cert" = "$expected" || {
-            echo "::error::AAB signer certificate does not match the established Mawdda signing identity."
+            echo "::error::AAB signer certificate does not match the established X-MOOD PLATFORM signing identity."
             exit 1
           }
           printf '%s %s\n' "$aab" "$aab_cert" > release-evidence/aab-signer-sha256.txt
@@ -269,21 +269,21 @@ jobs:
               f"versionCode={build_number}\n"
               f"sourceCommit={__import__('os').environ.get('GITHUB_SHA', 'unknown')}\n"
               "artifacts=universal APK, ABI-specific APKs, Google Play AAB\n"
-              "signingIdentity=owner-controlled Mawdda certificate; verified against pinned SHA-256\n"
+              "signingIdentity=owner-controlled X-MOOD PLATFORM certificate; verified against pinned SHA-256\n"
               + artifact_sizes,
               encoding="utf-8",
           )
           PY
 
           sha256sum release-output/* > release-evidence/artifact-sha256.txt
-          cp "$RUNNER_TEMP/mawdda-signing/mawdda-certificate.pem" release-evidence/mawdda-public-certificate.pem
+          cp "$RUNNER_TEMP/x-mood-signing/x-mood-platform-certificate.pem" release-evidence/x-mood-platform-public-certificate.pem
           cat release-evidence/artifact-sha256.txt
           cat release-evidence/apk-signer-sha256.txt
           cat release-evidence/aab-signer-sha256.txt
 
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: mawdda-android-release-apk-aab-${{ github.sha }}
+          name: x-mood-platform-android-release-apk-aab-${{ github.sha }}
           path: |
             release-output/
             release-evidence/
@@ -293,5 +293,5 @@ jobs:
       - name: Remove transient signing files
         if: always()
         run: |
-          rm -f android/key.properties android/app/mawdda-identity-key.jks
+          rm -f android/key.properties android/app/x-mood-platform-identity-key.jks
           rm -f release-evidence-owner-cert.tmp
