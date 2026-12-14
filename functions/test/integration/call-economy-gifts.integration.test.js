@@ -252,6 +252,10 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
       ownerRef.get(),memberRef.get(),departedRef.get(),neverConnectedRef.get(),receiptRef.get(),
       ownerLedger.get(),memberLedger.get(),departedLedger.get(),callRef.get(),
     ]);
+    assert.deepEqual(new Set(receipt.data().participants.map((participant) => participant.uid)),
+      new Set([ownerUid,memberUid,departedUid]), "settlement must include the provider-connected member who left");
+    assert.deepEqual(new Set(call.data().leftUids), new Set([departedUid]));
+    assert.deepEqual(new Set(call.data().acceptedUids), new Set([memberUid,neverConnectedUid]));
     assert.equal(owner.data().coins,960);
     assert.equal(member.data().coins,960);
     assert.equal(departed.data().coins,960);
