@@ -7,8 +7,7 @@
 **آخر تحديث لمعرفات البيئات والمصادر:** 2026-12-13 — تقرير Termux الشامل، وقت الاستخراج `2026-12-13T18:50:12.599572+03:00` (Asia/Damascus).
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-15 02:33:58 Asia/Damascus (+03:00).
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-15 02:28:11 Asia/Damascus (+03:00)
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-15 02:52:24 Asia/Damascus (+03:00)
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
 
 ## مبدأ وحدة الجسم الدستوري وعدم الانتقاص
@@ -50,6 +49,8 @@
 
 **الإلزام التنفيذي الجامع للتوازي والتكامل والاستقلال:** يُحظر تنفيذ أعمال X-MOOD PLATFORM بطريقة أحادية أو مجزأة أو انتقائية متى وجدت مسارات أخرى مترابطة أو مستقلة قابلة للتنفيذ. ويلتزم المنفذون بحصر جميع الأعمال والميزات والخدمات والمكونات، وتحليل علاقاتها واعتمادياتها، ثم تنفيذ جميع المجموعات المترابطة بالتوازي والتكامل، وتنفيذ جميع المسارات المستقلة بالتزامن معها، مع استمرار الأعمال التي لا تتأثر بالتبعيات أو العوائق. ويشمل الإلزام الإصلاح والتطوير والبناء واستكمال الوظائف والتكاملات والاختبارات وإغلاق الفجوات فعلياً، ولا يقتصر على التخطيط أو التوثيق أو إعداد التقارير. ولا يُعد أي مسار أو مجموعة مكتملة دون تنفيذ متطلباتها وإثبات تكاملها ونجاح فحوصها بالأدلة، مع الالتزام الكامل بجميع الصلاحيات والقيود والمحظورات والموافقات المستقلة المنصوص عليها في هذا الدستور. الإحالات التنفيذية الملزمة: الترويسة، المواد 1 و13 و65 و68 و68 مكرر و69–80، والمادة 81 في نطاق الهوية والتصميم والأصول والواجهات والتوزيع؛ وتفصيل الأحكام في البنود الدستورية التسعة عشر المدمجة ضمن المادة 68.
 
+
+**الخطة التنفيذية الدستورية الملزمة ذات المسارات الستة:** تُنفذ المنصة عبر المسارات الستة المحددة تفصيلاً داخل المادة 68: (1) الهوية والمصادقة ودخول الأعضاء والضيف؛ (2) الاقتصاد الكامل وجميع المتاجر والمحفظة وBetaCoins والمكافآت والتسويات؛ (3) الملف الشخصي ومساحة المستخدم ورحلاته والغرف والمحادثات والتنقل؛ (4) الإعلانات المملوكة للمنصة وMedia Workspace والمكالمات الصوتية والمرئية، مع استقلال المسارين الفرعيين للإعلانات والمكالمات؛ (5) غرفة عمليات Super Owner والتحكم والتدقيق؛ (6) بوابة التوزيع الرسمية والويب وPWA وAndroid، مع تجميد التطوير الأصلي لـiOS وفق التفويض. تُنفذ المسارات بالتوازي المنسق وفق اعتمادياتها، ولا تتوقف المسارات المستقلة بسبب عائق في مسار آخر. وتُطبق بوابة القبول العابرة للمسارات — الأمن والخصوصية والصلاحيات وسلامة البيانات والاقتصاد وإمكانية الوصول واللغات والإشعارات والتنقل والتكامل والاختبارات والأداء والمرونة والمراقبة والتدقيق — على كل حزمة عمل منذ تصميمها حتى قبولها، لا في مرحلة لاحقة. النص التنفيذي التفصيلي ومصفوفة المراحل والقبول جزء من المادة 68 ولا يُختزل في هذه الإحالة.
 ## رابعاً — البناء والتطوير والاختبار والإصلاح
 
 1. تنفذ أعمال البناء والتطوير والإصلاح الهندسي في المستودع الأساسي فقط، وعلى `main`، وباستخدام البيئات المحلية وCI والمحاكيات وFirebase Emulator والبيئات غير الإنتاجية المعزولة التي تم التحقق منها، وفق المواد 15 و68 و69 و70 و71 و76 و77.
@@ -147,6 +148,8 @@ Super Owner هو المالك وصاحب السلطة السيادية المط�
 
 **إلزام التنفيذ البرمجي والاختبار التجريبي:** لا يكفي تسجيل فجوة أو إحالتها إلى Issue أو وصفها بأنها تحتاج إلى مزود أو اعتماد مستقبلي. يجب استكمال الكود والتكامل والتهيئة والاختبارات باستخدام معرفات TEST/Emulator المعتمدة في المادة 82، بما في ذلك بناء محاكيات أو Fixtures أو Test Adapters اللازمة داخل المستودع الأساسي. ويجب اختبار المسار الوظيفي كاملاً وإصلاح فشله وإعادة الاختبار، ولا يُطلب من Super Owner تزويد معرفات حقيقية أو إجراء اختبار فعلي على جهاز كي يُستكمل التطوير التجريبي. تبقى المحظورات محصورة في موارد الإنتاج والبيانات الحقيقية والفوترة والنشر والأجهزة الفعلية ومحاكاة 5,000 شخصية، ولا تشمل الاختبارات البرمجية الآمنة والمعزولة.
 
+
+**الالتزام بخطة التنفيذ ذات المسارات الستة:** يجب أن تُحوّل جميع الأوامر والتكليفات إلى حزم عمل فعلية ضمن المسارات الستة وموجات التنفيذ وقواعد الاعتماديات المحددة في المادة 68، مع مواصلة المسارات المستقلة بالتوازي. وتلتزم كل حزمة عمل بمصفوفة القبول العابرة للمسارات كاملةً، وبإضافة اختبارات دورة الحياة والتكامل والأمن والحالات السلبية والحدية والتزامن والاسترداد بحسب انطباقها، وربط النتائج بالـCommit SHA الدقيق. لا يُعد تحديث Issue أو تقرير أو خطة أو متابعة Workflow تنفيذاً أو إغلاقاً، ولا يجوز الادعاء بالاكتمال دون تنفيذ برمجي واختبارات وأدلة قابلة للتحقق.
 ## المادة 4 — قاعدة التوقيت الحاكمة (توقيت دمشق للتحديث والتوثيق وUTC للخادم الداخلي)
 
 يُعتمد **توقيت دمشق الفعلي (`Asia/Damascus`) حصراً** في جميع التحديثات اللحظية واليومية والساعية لهذا الدستور، وملفات `README.md` في المستودعين (`x-mood-platform` و`x-mood-5000-simulation-lab`) وملفات README الخاصة بالدستور في مستودع المختبر، وتحديث السياسات والتوثيق وأوامر التنفيذ وسجلات الاعتماد والنشر والختم اللحظي، ويُمنع توثيق توقيت `UTC` فيها منعاً لأي تعارض بين توقيت المالك وتوقيت المطورين وأدوات الذكاء الاصطناعي وGitHub.
@@ -1418,6 +1421,219 @@ The constitution controls over this guide and all templates. This guide does not
 بعد كل تغيير أو إضافة أو إصلاح أو تعديل سياسة أو توثيق أو بناء أو اختبار أو دفع، تُراجع جميع GitHub Actions Workflows التي شغّلها Commit التغيير في المستودعين. يجب فحص كل Run وJob وStep وحالته ونتيجته، وقراءة سجلات كل فشل أو إلغاء أو تعذر أو تخطٍّ غير متوقع، وتحديد السبب الجذري. تُصنف النتائج PASS وFAIL وPENDING وCANCELLED وSKIPPED وNOT RUN، ويُعاد فحص المعلق حتى ينتهي أو يوثق سبب تعطله. تُصلح الإخفاقات ضمن صلاحيات التطوير ثم يعاد الفحص، أو ترفع إلى Super Owner مع الدليل والإجراء المطلوب. لا يكفي نجاح Constitution Governance Gate وحده لإعلان نجاح التطبيق، ولا يُعلن إغلاق المهمة قبل مراجعة جميع Workflows وتوثيق روابطها وCommit SHA ونتائجها.
 
 
+
+### الخطة التنفيذية الدستورية ذات المسارات الستة ومصفوفة التنفيذ
+
+**A. Execution architecture — parallel tracks, not serial stop/start phases**
+
+1. **Foundation and contract map (continuous control):** establish a verified baseline, trace every user journey from screen to route/state to callable/API to authorization to database/ledger/provider to evidence and tests. Create a dependency map and a path-level work ledger. This is not a standalone phase that delays implementation.
+2. **Track 1 — Authentication and entry journeys (first critical path):** prioritize and stabilize the common identity/session/authorization contract because every other track depends on it. Complete login, account creation, mandatory email verification, optional biometric verification, guest entry, session restoration/expiry, recovery and logout, including every pre-login/post-login screen and transition.
+3. **Tracks 2–4 and 6 advance concurrently as soon as their contracts are defined:** Stores/economy; member profile and user journeys; internal ads/Media Workspace and internal calls; official website/Android/PWA. A dependency in one subtrack must not idle independent work in another.
+4. **Track 5 — Super Owner Operations Room:** begin permission model, information architecture, audit requirements and read-only operational surfaces early; integrate complete controls as the governed services and APIs become available. Do not invent capabilities or bypass Article 1/11/13/62/67/82 authorization.
+5. Every track is decomposed into small executable work packages. Each package includes implementation, contract tests, lifecycle tests, integration tests, UI tests where applicable, security/negative tests and exact-SHA evidence. Track completion is gated by evidence, not by a calendar or by completion of another unrelated track.
+
+**B. Six engineering tracks and scope**
+
+**Track 1 — Identity, authentication, account creation and guest entry (first priority)**
+**Constitutional coverage:** Articles 3, 13, 23–25, 37, 50–51, 61, 63–65, 68, 68 bis, 77 and 82, plus all applicable embedded policies.
+
+**Implementation scope**
+- Reconcile all login, registration, guest, auth-gate, session and route implementations across web/PWA and Android with the constitutional user journeys and exact screen states.
+- Complete email/password login, validation, error states, secure session establishment, persistence/restoration, expiry, logout and account recovery.
+- Complete registration as a state machine: registration input -> pending email verification -> server-confirmed verification -> permitted account completion -> optional biometric verification. No client-only verified flag.
+- Complete Guest Login as a distinct limited principal/session with server-enforced entitlements. Guest must not inherit verified-member or Super Owner permissions.
+- Model identity/assurance states separately: guest; registered but email-unverified (restricted/pending); email-verified member; optional biometric-verified member. Biometric status must not silently replace email verification or grant unrelated entitlements.
+- Bind every screen and CTA to the actual state machine and route guard; ensure direct/deep links cannot bypass authorization.
+- Add abuse controls, rate limits, replay protection, account enumeration safeguards, audit events and privacy-safe error handling.
+
+**Acceptance evidence**
+- Automated end-to-end journeys for login success/failure, registration, verification success/expired/replay, optional biometric success/cancel/failure, guest entry, session restore/expiry/revocation, logout and recovery.
+- Role/entitlement matrix proves guest, unverified, email-verified, biometric-verified and Super Owner separation on both client and server.
+- UI/navigation tests prove each state shows the correct screen and permitted actions; backend/rules tests prove hidden buttons cannot be bypassed.
+- No unresolved auth/session/route/permission mismatch across Android and web/PWA.
+
+**Track 2 — Complete platform economy and all stores**
+**Constitutional coverage:** Articles 41–54, 44–52, 53–54, 45, 68, 68 bis, 77 and 82, plus applicable store, wallet, reward and pricing policies.
+
+**Implementation scope**
+- Build and reconcile the complete BetaCoins economy: wallet balance and immutable ledger, credit/debit entries, before/after balances, idempotency, concurrency/atomicity, reversals, reconciliation and audit evidence.
+- Complete all store surfaces and catalogs: BetaCoins store/packages; special features store; badges store; titles store; VIP and all approved feature/entitlement categories; bundles and gifting where constitutionally approved.
+- Ensure every catalog category has a complete product/feature model, eligibility, price/duration, purchase preview, confirmation, fulfillment, entitlement activation, expiry/renewal, refund/reversal policy where applicable, transaction history and support/error state.
+- Integrate gifts: BetaCoins, store items, features and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
+- Integrate rewards: attendance, ordinary and featured ad rewards, email verification, biometric rewards and other approved grants. Enforce server-side limits, UTC timing, eligibility, idempotency and budget controls.
+- Keep prices and durations under Super Owner authority. During development, all payment/purchase paths remain TEST/Emulator and create no real payment, billing or member balance effect.
+
+**Acceptance evidence**
+- Full purchase/gift/reward lifecycle tests from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
+- Negative tests for insufficient balance, stale price, expired item, ineligible recipient, duplicate/replayed request, concurrent purchase, partial failure, reversal and unauthorized price changes.
+- Every displayed store item maps to a valid backend catalog entry and entitlement; no dead CTA, placeholder-only category or UI-only purchase.
+- Ledger invariants and wallet/store/reward/call/ad integration tests pass in isolated TEST/Emulator.
+
+**Track 3 — Member profile and the complete user workspace/journey**
+**Constitutional coverage:** Articles 19–31, 37–54, 61–65, 68, 68 bis, 77 and 81–82, plus all approved profile, communication, privacy and navigation policies.
+
+**Implementation scope**
+- Complete profile view/edit, identity presentation, privacy controls, avatar/cover/gallery/media, profile themes/layouts/colors and all approved entitlements.
+- Connect profile and home workspace to top bar, bottom navigation, side services/navigation, notifications, direct messages, rooms, chat, wallet, BetaCoins recharge/purchase requests, gifts, stores, rewards, media and account settings.
+- Complete public rooms, public chats, private one-to-one chats and rented private rooms with membership, rental eligibility, capacity, permissions, moderation, entry/exit, expiry and event lifecycle.
+- Enforce the constitutional distinction between guest, email-verified member and optional biometric-verified member at every action and data boundary. Show unavailable actions with an accurate reason; never rely only on hiding a control.
+- Ensure actions and selected preferences appear immediately and consistently across the profile, home workspace, navigation and relevant application surfaces, with server-confirmed state and safe optimistic UI rollback.
+- Preserve privacy, data minimization, user consent and authorized access; no covert privilege or data leakage between profiles, rooms or conversations.
+
+**Acceptance evidence**
+- End-to-end member journeys from successful entry -> home -> profile -> edit -> media -> room/chat -> wallet/store/gift -> return navigation.
+- Cross-role tests for guest, email-verified and biometric-verified members; cross-account isolation and Firestore/security-rule negative tests.
+- Deep-link, refresh, reconnect, responsive layout, navigation history and state synchronization tests.
+- No orphaned route, dead action, unauthorized data exposure or divergence between displayed and server-confirmed state.
+
+**Track 4 — Platform-owned advertising, Media Workspace, and platform-owned voice/video calls**
+This track has two independently executable subtracks. They share integration checkpoints but must not block one another.
+
+**4A — Advertising and Media Workspace**
+**Constitutional coverage:** Articles 48–49, 52, 55–60, 65, 68, 68 bis, 77 and 82, plus the embedded advertising provider and media-security policies.
+
+- X-MOOD PLATFORM remains the sole internal advertising provider. Use only the constitutional TEST identifiers: `FEATURED_AD_PROVIDER_ID=x_mood_platform_featured_ad_v1`, `FEATURED_AD_PROVIDER_DEPLOYMENT_ID=x_mood_featured_ad_emulator_2026`, `FEATURED_AD_PROVIDER_ENVIRONMENT=emulator`, `FEATURED_AD_PROVIDER_CREDENTIAL_VERSION=emulator-hmac-v1`.
+- Complete advertiser intake, campaign creation/versioning, creative upload/quarantine/scanning, rights and policy review, approval, scheduling, targeting/eligibility, placement, serving, player integration, authoritative proof-of-view, anti-replay/fraud, budgets, reporting, reward/ledger settlement, pause/withdraw/archive and audit.
+- Complete Media Workspace as an integrated workspace for advertising, collaboration, contracts and creator proposals, with server-authorized roles and workflow transitions.
+- Complete Watch Ads and the player: only genuinely served eligible campaigns; server-bound session/nonce/campaign version; verifiable progress/visibility evidence; secure completion; no reward for preview/open/rotation; idempotent settlement.
+- Complete media upload security, MIME/signature/content validation, scanner verdicts, safe derivatives, signed access, quotas, retention, legal holds, deletion, retry and cleanup.
+- Do not use an external ad network, external ad-serving provider or external advertising SDK as a substitute.
+
+**4B — Voice/video calls**
+**Constitutional coverage:** Articles 38–39, 45, 54, 61, 65, 68, 68 bis, 70, 77 and 82, plus the complete call provider/lifecycle policy.
+
+- X-MOOD PLATFORM remains the owner/operator of signaling, control plane, session lifecycle and media plane; no external call provider substitution.
+- Use only constitutional TEST identifiers: `CALL_MEDIA_PROVIDER_ID=x_mood_platform_sfu_v1` and `CALL_MEDIA_EMULATOR_DEPLOYMENT_ID=x_mood_sfu_emulator_2026`.
+- Complete one-to-one audio/video calls in eligible private chats; complete group audio and video calls only inside active rented private rooms. Public Rooms/Public Chats do not support calls.
+- Enforce participant ceilings including initiator: one-to-one = 2 total; group audio = 5 total; group video = 4 total. Preserve group durations: audio 5 minutes, video 3 minutes. Enforce one active group-call lock per member while preserving the explicit independent one-to-one-call exception.
+- Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior in isolated TEST/Emulator, authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
+- Ensure the call UI accurately reflects participant count/layout, connection state, time remaining, failure/reconnect and final settlement; UI must not claim connection or charge without authoritative evidence.
+
+**Acceptance evidence for 4A and 4B**
+- Full provider contract and lifecycle emulator tests, not fixed-success mocks.
+- End-to-end client -> backend -> internal provider adapter/emulator -> authoritative evidence -> data/permissions -> ledger/reward tests.
+- Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency tests.
+- Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
+
+**Track 5 — Super Owner full Operations and Control Room**
+**Constitutional coverage:** Articles 1–3, 11–13, 26–30, 40, 44–45, 59–60, 62, 66–68 bis, 70–82 and all applicable delegated authority policies.
+
+**Implementation scope**
+- Build the unified Super Owner operations information architecture and responsive control-room surfaces.
+- Integrate authoritative dashboards and controls for members/roles/entitlements, rooms and moderation, economy/pricing/catalogs, wallet/reconciliation, gifts/rewards, advertising/campaigns/Media Workspace, calls/provider health and settlement evidence, media/scanner/retention, contracts/services, applications/download status, security, audit and governance/CI.
+- Every control must call a real authorized backend operation with server-side Super Owner authorization, confirmation for consequential actions, reason/context where required, immutable audit event, idempotency and post-action read-back.
+- Provide clear operational state and evidence; distinguish TEST/Emulator from production, and never represent a simulated state as a live service.
+- Preserve privacy and explicit access constraints for conversations and personal data. No covert access, secret display, privilege escalation or bypass of approval boundaries.
+- Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
+
+**Acceptance evidence**
+- Permission tests prove only Super Owner and explicitly delegated roles can invoke each control; ordinary members/guests are denied server-side.
+- Every operation has audit, idempotency, failure/rollback and read-back tests.
+- Dashboard values reconcile to authoritative service/ledger data; no fabricated counters or UI-only controls.
+- No production, billing, deployment or protected-setting action is enabled in the development control room.
+
+**Track 6 — Official distribution portal, Android and PWA; iOS native development frozen**
+**Constitutional coverage:** Articles 9, 16–22, 23–36, 68, 68 bis, 69–71, 77, 81 and 82.
+
+- The official X-MOOD PLATFORM website/domain is the primary official distribution and access portal. Do not invent a domain, download path or third-party source.
+- Complete the responsive web application and PWA: manifest, service worker, secure cache strategy, install prompt, standalone launch, deep links, session restoration, update behavior, offline/error states, supported screen sizes and AR/EN/ES/FR RTL/LTR behavior.
+- Complete Android integration with all platform journeys and shared authorization/service contracts. Verify package identity and build/test integration without changing protected Firebase configuration or signing identity.
+- Android APK download must remain disabled until a complete release artifact, original authorized signing identity, checksum, package identity and official download path have been verified under the Constitution and separate approvals. Do not publish/deploy or use a debug/unsigned artifact as a release.
+- **iOS native application engineering, builds, signing and release work are frozen** until Super Owner obtains the required Apple signing identity/key and gives a separate explicit authorization. Until then, preserve only the constitutionally required “Coming soon” route and intelligent handoff to the official PWA installation guidance; do not start or continue native iOS implementation.
+- Test responsive behavior and functional parity across desktop, laptop, tablet, Android and supported browsers. Treat PWA as the interim iOS access route exactly as the Constitution specifies.
+
+**Acceptance evidence**
+- Web/PWA end-to-end user journeys and install/update/session/deep-link tests.
+- Android build, static analysis, widget/integration tests and backend contract tests; no physical-device testing under the current prohibition.
+- Distribution portal tests prove HTTPS, official-domain routing, artifact metadata/checksum/signature validation and fail-closed behavior when a valid release artifact is unavailable.
+- iOS native work remains explicitly FROZEN; PWA handoff tests pass.
+
+**C. Cross-track execution waves and dependency rules**
+
+**Wave 0 — Baseline and contract map (immediate, continuous):**
+- Verify Constitution/HEAD/Blob, branch and working tree; inspect active workflows and current exact-SHA CI.
+- Inventory actual screens/routes, backend handlers, data models, rules, providers, test suites and known gaps for all six tracks.
+- Produce a dependency graph and work packages with exact paths. Start Track 1 as the first critical path while preparing independent work in the other tracks.
+
+**Wave 1 — Authentication contract and parallel foundation:**
+- Stabilize auth/session/role/entitlement contracts and route guards first.
+- In parallel, prepare store catalog/ledger contracts (Track 2), profile/home/navigation component map (Track 3), provider contract/lifecycle maps for ads/calls/media (Track 4), control-room permission/audit model (Track 5), and web/Android/PWA compatibility baseline (Track 6).
+- Do not wait for all Track 1 UI polish to start independent TEST model or contract work; dependent flows must use the approved auth contract and isolated test identities.
+
+**Wave 2 — Concurrent vertical slices:**
+- Advance one complete vertical slice in each available track: UI -> route/state -> backend/API -> authorization -> persistence/provider -> evidence -> lifecycle/regression tests.
+- Track 4A and 4B proceed independently.
+- Track 6 integrates the same journeys as they stabilize; it is not postponed to the end.
+- Track 5 builds authorized observability and service-specific controls as real APIs become available.
+
+**Wave 3 — Cross-track integration:**
+- Integrate identity/entitlements with stores, profile, rooms, ads, calls, media and applications.
+- Verify shared user state, BetaCoins ledger, entitlements, rewards, notifications, audit and navigation consistency.
+- Run end-to-end journeys across the platform rather than only package-local tests.
+
+**Wave 4 — Hardening and acceptance:**
+- Run complete safe/applicable CI and security/governance checks; inspect each run/job/step/log for the exact SHA.
+- Resolve failures at root cause and rerun affected tests plus the complete required safe suite.
+- Perform regression, isolation, privacy, abuse, idempotency, concurrency, accessibility, responsive and recovery tests.
+- Mark each track PASS only when its acceptance matrix is satisfied. Otherwise retain OPEN/IN_PROGRESS/BLOCKED with exact evidence and continue independent tracks.
+
+**Wave 5 — Super Owner operational integration and controlled readiness:**
+- Complete Track 5's integrated control room after all governed service APIs and audit contracts are available.
+- Verify end-to-end administration in TEST/Emulator only.
+- Production activation, deployment, billing, live Firebase, physical-device testing, release signing and other reserved actions remain separate and prohibited until their independent constitutional approvals.
+
+**D. Mandatory execution record for every work package**
+
+Each checkpoint/comment in this Issue must include:
+- Track and work-package ID; objective and constitutional article references.
+- Exact starting HEAD, parent SHA, Constitution Blob SHA and version read in full.
+- User journey and affected components: screen/route, client state, API/callable, authorization/rules, data/ledger, provider, event/evidence and dependent application.
+- Exact expected paths and actual changed paths; complete diff review and destructive-change check.
+- Actual code/configuration/integration implemented (not just documentation).
+- TEST/Emulator identity used and lifecycle scenarios covered.
+- Commands/workflows actually run; exact SHA, run IDs, job IDs, step/log links and conclusions.
+- Defects fixed, unresolved gaps, root causes, blockers and next exact executable action.
+- Prohibited boundaries checked and preserved.
+
+**E. Global Definition of Done**
+
+A track or work package is complete only if all applicable conditions are true:
+1. The constitutional user journey and state/permission matrix are implemented across all relevant screens and applications.
+2. Backend enforcement, data model, rules, APIs and provider integration exist; the UI is not the sole enforcement layer.
+3. TEST/Emulator models reproduce meaningful contract behavior and full lifecycle, including negative/boundary/concurrency/replay/recovery cases.
+4. End-to-end tests prove cross-component behavior and economic effects where applicable.
+5. All relevant UI, integration, regression, build, static, security, dependency, governance and GitHub checks are inspected on the exact commit SHA.
+6. No dead controls, placeholder-only behavior, unhandled route, permission mismatch, data leak, untracked ledger effect or hidden blocker remains in the accepted scope.
+7. Complete current Constitution is re-read at closeout and the result is recorded in this Issue.
+8. No production/live/billing/deployment/device/iOS-native/5,000-persona or frozen-lab boundary is crossed.
+
+**Execution priority:** Track 1 is the first critical path. Tracks 2, 3, 4A, 4B and 6 advance concurrently as soon as their contracts permit; Track 5 begins its authorization/audit architecture early and is integrated as service operations become available. No unrelated track is paused merely because another track has a blocker. This roadmap is now the required work breakdown for Issue #102 and must govern implementation checkpoints, not merely be referenced in reports.
+
+---
+
+**Cross-cutting acceptance gate — security, privacy, integrity, accessibility and integration**
+
+**Adopted by Super Owner instruction on 2026-12-15. This is a mandatory acceptance condition for every work package in all six tracks, not a seventh sequential phase and not a deferred final hardening stage.**
+
+Before implementation, during implementation, at integration and at acceptance, each affected component must satisfy the following cross-cutting controls:
+
+1. **Information security and privacy:** threat-aware design; data minimization; secure transport and storage; safe handling of credentials and sensitive data; input validation; abuse/rate controls; privacy-preserving logs; retention/deletion/legal-hold behavior; and no unauthorized disclosure or cross-user data leakage.
+2. **Identity, roles and authorization:** enforce guest, registered/unverified, email-verified, optional biometric-verified member, delegated roles and Super Owner as distinct server-enforced principals/assurance states. Check authorization at every callable/API, database rule, storage access, event handler and consequential operation. Hiding a button is not authorization.
+3. **Data and financial integrity:** validate schemas and invariants; use transactions/atomicity where needed; enforce idempotency and replay resistance; protect against duplicate, conflicting, stale, concurrent, partial and out-of-order operations; reconcile wallet/ledger/entitlements and preserve immutable audit evidence. No client-authoritative balance or settlement.
+4. **Accessibility, localization and responsive behavior:** support AR, EN, ES and FR with correct RTL/LTR behavior; keyboard/screen-reader semantics and accessible contrast/focus; adaptable layouts across supported desktop, laptop, tablet, Android and PWA viewport sizes; no clipped or inaccessible controls.
+5. **Notifications and navigation:** verify event-to-notification contracts, authorization, delivery state, deduplication and deep-link routing; ensure back/forward navigation, route guards, session changes, refresh and cross-surface transitions preserve correct state without bypassing permissions.
+6. **Cross-application and cross-service integration:** verify consistent contracts and state across official web/PWA, Android, backend services, stores, wallet, profile, rooms, ads, media and calls. A change must not silently break dependent surfaces or introduce incompatible versions.
+7. **Testing, performance and resilience:** include applicable unit, integration, UI/widget, end-to-end, regression, security, negative, boundary, concurrency, replay, recovery and emulator tests. Measure relevant latency/resource behavior; test failure, retry, reconnect and graceful degradation; do not use fixed-success mocks as proof.
+8. **Monitoring, audit and operational evidence:** emit privacy-safe structured telemetry and immutable audit events for consequential actions; provide meaningful error and health states; correlate tests, logs, workflow runs/jobs/steps and outcomes with the exact commit SHA. Never invent metrics or expose secrets/personal data in logs.
+9. **No deferred gate:** the above controls are designed and tested in the same work package as the feature or repair. A work package cannot be accepted if any applicable cross-cutting control is absent, even if its screen, API or happy-path test passes.
+10. **Scoped exceptions:** where a control is genuinely inapplicable, record the reason and affected scope. Where it is blocked, record exact technical cause and evidence, classify only that control/work package as blocked, and continue independent work. No exception may override the Constitution or Super Owner approval boundaries.
+
+**Mandatory per-package acceptance matrix:** feature behavior; screen/route consistency; server-side authorization; privacy/isolation; data/ledger integrity; localization/accessibility/responsive layout; notifications/navigation; cross-app integration; lifecycle and negative tests; performance/resilience; monitoring/audit; exact-SHA CI evidence. Every applicable row must have a test or inspectable evidence before PASS.
+
+**Binding execution rule:** These controls apply continuously and simultaneously to Tracks 1–6. Security, privacy, permissions, integrity, accessibility, localization, notifications, integration, testing, performance, monitoring and audit are not postponed to the end of the project.
+
+**قاعدة الدمج الدستوري:** تُقرأ هذه الخطة وبوابة القبول العابرة للمسارات مع الترويسة والمواد 3 و13 و68 و68 مكرر و69 و70 و71 و76 و77 و81 و82 والمواد الموضوعية المختصة بكل مسار. وهي أحكام تنفيذية مدمجة في جسم المادة 68، وليست ملحقاً أو وثيقة أدنى أو بديلاً عن النصوص الموضوعية لتلك المواد. عند كل حزمة عمل، تطبق أحكام المسار المختص وجميع ضوابط القبول العابرة للمسارات معاً، ويُوثق سبب عدم انطباق أي ضابط أو العائق التقني المحدد وفق شروط هذه المادة.
+
 ### الأحكام التفصيلية الملزمة لمنظومة التنفيذ المتوازي والمترابط والمستقل — البنود الدستورية (1–19)
 
 **1. مبدأ الشمول التنفيذي:**
@@ -1572,6 +1788,9 @@ The constitution controls over this guide and all templates. This guide does not
 
 تُطبق حالات التنفيذ والأدلة ومراجعة الاختبارات لكل مهمة ومسار ومجموعة مترابطة وفق البندين 8 و14 من الأحكام التفصيلية في المادة 68، ولا يُعلن PASS دون تحقق موثق على Commit SHA المطابق.
 
+
+**ارتباط جميع الفحوص بمسارات التنفيذ وبوابة القبول العابرة للمسارات:** تُحصر الاختبارات والفحوص وتشغّل وتراجع لكل حزمة عمل ضمن المسار المختص وجميع المسارات المتأثرة، وفق موجات التنفيذ ومصفوفة القبول الكاملة في المادة 68. ويجب أن تشمل الاختبارات كل ضابط قابل للاختبار من ضوابط الأمن والخصوصية والصلاحيات وسلامة البيانات والاقتصاد وإمكانية الوصول واللغات والإشعارات والتنقل والتكامل والأداء والمرونة والمراقبة والتدقيق، إضافة إلى دورة الحياة الكاملة للمزود أو الميزة. لا يُسقط نجاح اختبار محلي أو Workflow منفرد أي عنصر آخر من عناصر القبول.
+
 ## المادة 69 — سياسة الفروع والمستودعات
 
 يكون فرع `main` هو فرع العمل والتطوير والاختبار والتوثيق والدمج المعتمد في المستودعين:
@@ -1600,6 +1819,9 @@ The constitution controls over this guide and all templates. This guide does not
 **قاعدة عدم تعطيل الاختبار التجريبي:** لا يجوز تفسير أي حظر على أنه منع لاختبارات الأكواد أو المحاكيات أو بيانات الاختبار أو مزودي TEST. يجوز، بل يجب، بناء وتشغيل محاكاة وظيفية لـSFU وTURN/ICE ومشغل الإعلانات وأدلة المشاهدة وسائر الخدمات التي تحتاج إلى إثبات، باستخدام المعرفات التجريبية وبيانات الاعتماد غير الإنتاجية فقط. يجب أن تختبر هذه البيئات النجاح والفشل والانقطاع وإعادة الاتصال وإعادة إرسال الأحداث والتلاعب والتزامن والتسوية والتنظيف. لا يتطلب ذلك إذناً لاختبار جهاز فعلي أو اتصال إنتاجي؛ وتظل تلك الإجراءات منفصلة ومحكومة بقرار Super Owner.
 
 تُرتب الاعتماديات والاختبارات بما يضمن استمرار المسارات الآمنة غير المتأثرة، دون تشغيل محظور أو تجاوز العزل؛ وفق البنود 6 و11 و17 و18 و19 من الأحكام التفصيلية في المادة 68.
+
+
+**تطبيق الاختبار المعزول على المسارات الستة:** يجب أن يمتلك كل مسار وكل ميزة ومزود وتكامل ضمنه TEST/Emulator أو Contract Fixture قابلاً للتشغيل بحسب طبيعة الوظيفة، وأن تُختبر دورة الحياة والتكامل دون موارد إنتاجية أو أجهزة فعلية. ويظل المسار السادس مقيداً بتجميد هندسة وبناء وتوقيع وإصدار تطبيق iOS الأصلي حتى هوية Apple المعتمدة وموافقة Super Owner المستقلة؛ ولا يمنع ذلك استكمال واختبار الويب وPWA وAndroid ضمن القيود. لا يُستخدم هذا التجميد لتعطيل أي مسار مستقل آخر.
 
 ## المادة 71 — ترتيب المراحل قبل الإنتاج
 
@@ -1750,6 +1972,9 @@ The constitution controls over this guide and all templates. This guide does not
 3. يجب اختبار تكامل SFU وTURN/ICE للمكالمات، من إعداد الاتصال وتخصيص موارد TEST وتوجيه الإشارات والوسائط حتى الاتصال والانقطاع وإعادة الاتصال والأدلة الموثوقة والتنظيف والتسوية. كما يجب اختبار مشغل الإعلانات وإثبات الظهور والمشاهدة والتقدم والاستمرارية والnonce والتوقيع والتسلسل ومنع replay والاحتيال والميزانية ومكافأة BetaCoins وتسويتها الذرية. وتطبق القاعدة نفسها على أي ميزة أخرى تتطلب إثباتاً فعلياً أو تحققاً من طرف خدمة.
 4. لا يُطلب من Super Owner معرفات حقيقية أو أسرار أو حسابات Production لإكمال التطوير والاختبارات التجريبية. لا تُستبدل معرفات TEST بمعرفات حقيقية إلا بعد أن يقدمها Super Owner ويقرر الانتقال المستقل إلى التفعيل الفعلي. لا تُدرج الأسرار في الدستور أو README أو السجلات.
 5. يجب أن تظل جميع اختبارات TEST معزولة عن الأعضاء والبيانات والأرصدة والخدمات الإنتاجية، وألا تُنشئ رسوماً أو التزامات مالية حقيقية أو تغييرات في IAM أو إعدادات Cloudflare/Storage المحمية. لا ترفع هذه القاعدة أي حظر خاص بالأجهزة الفعلية أو النشر أو الإنتاج أو الفوترة أو محاكاة 5,000 شخصية.
+
+
+**بوابة الأمن والخصوصية العابرة للمسارات:** تطبق ضوابط الأمن والخصوصية ومنع تسرب البيانات والفصل الخادمي بين Guest والحساب غير المتحقق منه والعضو المتحقق بالبريد والعضو المتحقق بيومترياً اختيارياً وSuper Owner على كل مسار وحزمة عمل، بما يشمل API وقواعد البيانات والتخزين والأحداث والسجلات والإشعارات وعمليات الإدارة. وتطبق معها ضوابط النزاهة الذرية وIdempotency ومقاومة Replay والتزامن والتضارب والعمليات الجزئية أو الخارجة عن الترتيب، دون تأجيلها إلى مرحلة نهائية، وفق مصفوفة القبول الكاملة في المادة 68.
 
 ## المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات
 
@@ -2133,3 +2358,11 @@ The constitution controls over this guide and all templates. This guide does not
 8. كل بناء أو تطوير أو إصلاح أو تعديل لقسم أو ميزة يجب أن يضيف أو يشغل اختبارات TEST تغطي دورة حياة الجزء المتأثر وتكامله مع الأجزاء التابعة، وتُشغل اختبارات الانحدار الشاملة للمزودين والميزات ذات الصلة. لا تُترك ميزة أو مزود معتمد دون محاكاة واختبار بحجة تأجيل المعرفات الحقيقية؛ فإحلال المعرفات الحقيقية لاحقاً يجب أن يكون تغيير إعدادات مضبوطاً لا إعادة بناء التكامل.
 
 **مصدر الاعتماد:** تقرير Termux الشامل الموحد — مستخرج في 13 ديسمبر 2026، الساعة 18:50:12.599572 بتوقيت دمشق (Asia/Damascus، UTC+03:00).
+
+### عاشراً — إلزام معرفات TEST والمحاكاة والقبول عبر المسارات الستة
+
+1. تُستخدم معرفات TEST/Emulator المعتمدة في هذه المادة داخل جميع المسارات الستة بحسب انطباقها، ولا تُستبدل بمعرفات Production أو معرفات مختلقة. وتُنشأ Fixtures إضافية scoped داخل الاختبار فقط عند وجود عقد أو حالة غير مغطاة.
+2. يجب أن يملك كل مزود وخدمة وتكامل معتمد Test Provider/Adapter/Emulator أو Contract Fixture يحاكي الهوية والبيئة والعقد والطلبات والاستجابات والأحداث والأخطاء وتغير الحالة والانقطاع والاسترداد والإغلاق والتنظيف والتسوية حيث تنطبق. ويجب اختبار المسار من العميل/المستهلك إلى الخلفية والصلاحيات والبيانات والمزود ثم العودة إلى الأدلة والنتيجة.
+3. تنطبق القاعدة على المسارات الستة كلها، بما فيها المصادقة والاقتصاد والمتاجر والملف الشخصي ومساحة المستخدم والغرف والمحادثات والإعلانات وMedia Workspace والمكالمات وغرفة عمليات Super Owner والويب وPWA وAndroid، وعلى الميزات الداخلية التي لا تعتمد على مزود خارجي.
+4. لا يجوز تصنيف اختبار TEST بأنه BLOCKED لمجرد غياب معرفات Production أو أجهزة فعلية. يُحصر BLOCKED في خطوة محددة لا يمكن تنفيذها حتى داخل البيئة المعزولة، مع السبب التقني والدليل، ويستمر تنفيذ بقية الحزم والمسارات المستقلة.
+5. يُقرأ هذا القسم مع الخطة التنفيذية ذات المسارات الستة وبوابة القبول العابرة للمسارات في المادة 68، ومع المواد 3 و68 و68 مكرر و70 و77. ولا يثبت ذكر معرف TEST أو وجود Fixture اكتمال الميزة دون اجتياز اختبارات دورة الحياة والتكامل والقبول على Commit SHA المحدد.
