@@ -26,6 +26,8 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"', FLUTTER_CI)
         self.assertIn('x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"', WORKFLOW)
         self.assertIn("PRODUCTION_FIREBASE_API_KEY", WORKFLOW)
+        self.assertIn('env.write(f"PRODUCTION_FIREBASE_API_KEY={api_key}\\n")', WORKFLOW)
+        self.assertNotIn('env.write(f"PRODUCTION_FIREBASE_API_KEY={api_key}\\\\n")', WORKFLOW)
 
     def test_application_id_and_release_signing_identity_are_fixed(self):
         self.assertIn('applicationId = "com.mawdda.platform.app"', GRADLE)

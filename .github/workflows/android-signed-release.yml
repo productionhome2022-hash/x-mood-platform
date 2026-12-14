@@ -96,7 +96,7 @@ jobs:
           api_key = api_keys[0]
           print(f"::add-mask::{api_key}")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"PRODUCTION_FIREBASE_API_KEY={api_key}\\n")
+              env.write(f"PRODUCTION_FIREBASE_API_KEY={api_key}\n")
           print("Verified production Android Firebase project, app ID, package, API key and storage bucket.")
           PY
 
