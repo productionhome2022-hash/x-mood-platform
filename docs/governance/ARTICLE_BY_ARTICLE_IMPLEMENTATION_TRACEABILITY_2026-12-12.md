@@ -1,9 +1,9 @@
 # X-MOOD PLATFORM — Article-by-Article Implementation Traceability
 
-**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`  
-**Scope:** Complete header, preliminary provisions, Articles 1–81, Article 68 bis, all integrated decisions and the approval record.  
+**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`  
+**Scope:** Complete header, preliminary provisions, Articles 1–82, Article 68 bis, all integrated decisions and the approval record.  
 **Review baseline:** 2026-12-12 02:59:30 Asia/Damascus (+03:00)  
-**Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** documentation-only under Article 76.
+**Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** fully frozen under Article 76; no access, read, inspection, query, write, workflow or synchronization. **Cross-repository parity:** `SUSPENDED_BY_SUPER_OWNER`.
 
 This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
 
@@ -49,7 +49,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 36 | المادة 36 — بوابة الجودة وتجربة التنزيل والتثبيت والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
 | 37 | المادة 37 — Guest Login | OPEN — article-by-article implementation and evidence review pending |
 | 38 | المادة 38 — أنواع المحادثات والغرف | OPEN — article-by-article implementation and evidence review pending |
-| 39 | المادة 39 — المكالمات الصوتية والمرئية | OPEN — article-by-article implementation and evidence review pending |
+| 39 | المادة 39 — المكالمات الصوتية والمرئية | OPEN — Flutter currently creates one RTCPeerConnection per remote UID (peer-to-peer mesh); getCallIceConfiguration returns public Google STUN plus optional TURN, while the SFU media-plane readiness contract is not wired into the client call transport. The emulator provider callback records signed usage events but is not an SFU transport. Provider-backed SFU integration remains open. Group-call settlement helper is not connected to the active lifecycle and billing remains disabled. |
 | 40 | المادة 40 — التواصل مع الإدارة والدعم | OPEN — article-by-article implementation and evidence review pending |
 | 41 | المادة 41 — العملة الداخلية | OPEN — article-by-article implementation and evidence review pending |
 | 42 | المادة 42 — العملات المحلية للدول | OPEN — article-by-article implementation and evidence review pending |
@@ -93,6 +93,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | OPEN — article-by-article implementation and evidence review pending |
 | 80 | المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط | OPEN — article-by-article implementation and evidence review pending |
 | 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 82 | المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة | OPEN — internal TEST/Emulator provider identifiers are present; complete path-by-path validation of active configuration and service bindings remains pending |
 
 ## Initial verified identity/design evidence
 - Full logo: `assets/Xmodule platform logo web.webp` — `18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33`.
@@ -100,7 +101,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - Night scene: `assets/file_000000006c9c8210a6de5d8d15df75c3.png` — `0dde9d0b4ac663b7e31853804b0d3573333dff94`.
 - Shared lockup: `lib/widgets/platform_brand_lockup.dart`; name metadata checked in HTML, manifest, Android, iOS and Flutter.
 - Icon generator sources the complete logo. System appearance resolves to dark ThemeData; explicit Light remains Light.
-- Design/identity articles 16–22 and 81 are PARTIAL; all-route visual proof remains OPEN. Articles 1–15, 23–80 and 68 bis remain OPEN pending individual evidence mapping. There are 82 article headings including Article 68 bis.
+- Design/identity articles 16–22 and 81 are PARTIAL; all-route visual proof remains OPEN. Articles 1–15, 23–80 and 68 bis remain OPEN pending individual evidence mapping. There are 83 article headings: Articles 1–82 plus Article 68 bis.
 - This is an initial control ledger, not a declaration of full constitutional or repository-wide completion.
 
  
@@ -143,3 +144,20 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 - **Verification boundary:** unit tests cover raw-body HMAC, freshness, schema, deployment binding and replay. A dedicated Firestore Emulator integration test covers event persistence, disconnect after participant departure, idempotent replay and conflict rejection. This does not deploy an SFU/TURN media plane or enable production calls/billing.
 - **Repository scope:** primary `main` only. The lab was not accessed or changed. The current governance gate remains blocked by cross-repository README/constitution parity; no bypass or workflow weakening is authorized.
 - **Active-work duration:** a continuous 20-minute execution window is NOT VERIFIED; no elapsed-time evidence is recorded.
+
+
+## Current execution-cycle evidence — 2026-12-14 14:06:45 Asia/Damascus (+03:00)
+
+- **Reviewed exact baseline:** primary `main` commit `47521bc9f93e1e7c28c9f3cd1abc0c468857027d`. No lab repository was queried, read, inspected or modified. Cross-repository parity remains `SUSPENDED_BY_SUPER_OWNER`.
+- **All eight push-triggered Workflows on that exact SHA:** Constitution Governance Gate run `49270075604`, Flutter CI `49270075488`, Dependency Security Audit `49270075661`, Media Scanner Regression `49270075629`, Economy Regression `49270075635`, Domain Regression `49270075609`, CodeQL Static Security Analysis `49270075605`, and Full Safe Functions Emulator Regression `49270075568` — all completed SUCCESS. Their Jobs and Steps were reviewed.
+- **Domain regression:** backend/emulator and Flutter jobs completed successfully; the emulator test log reported 687 tests, 686 passed, 0 failed, 1 skipped.
+- **Full Safe Functions Emulator Regression:** 36 safe scripts passed, 0 failed. Four cloud-dependent suites remained protected and were not run: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`. No 5,000-persona simulation ran.
+- **Dependency audit:** primary and candidate npm audit JSON reported 0 critical, 0 high, 0 moderate and 0 low vulnerabilities; candidate preview made no package/lockfile changes.
+- **CodeQL:** JavaScript/TypeScript and Actions analyses completed; SARIF was retained as workflow artifacts with upload disabled by the read-only workflow policy. API-permission warnings are expected from `upload: never`, not a failed analysis.
+- **Non-failing log noise:** emulator suites emitted repeated Admin SDK `MetadataLookupWarning` (401/ENOTFOUND) messages and Node dependency deprecation warnings. Expected negative-path logs (e.g. retention fail-closed and permission-denied assertions) occurred within passing tests. These warnings are recorded for test-harness cleanup; they did not fail the jobs.
+- **Article 39:** the current call UI uses peer-to-peer mesh, public Google STUN and optional TURN; the SFU media-plane contract is not connected to runtime call transport. Signed emulator event ingestion exists but is not an SFU. Group-call settlement calculation is not invoked by the active lifecycle; the production collection gate remains disabled. These are open implementation gaps, not production-provider prerequisites.
+- **Article 59:** the legal-administrative supervisor capacity of four and specialized grant vocabulary exist, but the contract access helper deliberately denies `contracts.*` until a dedicated, role-verified callable is wired. Current delegated full-view/download/send capability remains open; current fail-closed owner access is preserved.
+- **Article 64:** finalized upload bytes/count are measured transactionally; active-member, download, retained-storage and processing dimensions remain unconnected/unknown. Enforcement remains observe-only.
+- **Article 65:** sticker catalog/publication/send remains disabled by explicit safety gates. The complete upload, scan, publish, delivery, render and retention lifecycle is not implemented; do not enable it.
+- **Article 82:** internal Featured Ads and Call Media TEST/Emulator identifiers are present. They permit safe development and testing and do not imply production deployment or require an external commercial provider. Full identifier-to-runtime/config/test traceability remains open.
+- **No release or production claims:** no production, Firebase Live, billing, physical-device, signing, paid-resource or lab operation was performed or authorized. This ledger records evidence and open engineering work; it does not certify platform completion.

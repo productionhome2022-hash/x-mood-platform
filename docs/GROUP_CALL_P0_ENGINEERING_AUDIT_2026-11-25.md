@@ -85,3 +85,15 @@ Reviewed and updated against development-branch source at `b0f7c4af1ad739295e377
 6. Group-call collection remains disabled/test-only. No live member balances, production Firebase resources, billing, or deployment were changed.
 
 This follow-up supersedes only the earlier statements that the join-request and financial-consent callables were absent. It does not certify the group-call feature as complete or billable.
+
+
+## Current exact-source follow-up — 14 December 2026
+
+This follow-up preserves the original 25–27 November audit and its evidence. It does not rewrite historical findings.
+
+- **Join/consent progress:** the current code includes room-call join requests and policy-version-bound participant consent. The current call-signaling emulator suite and the call-media-provider event integration test pass.
+- **Provider evidence progress:** the platform-owned Call Media TEST/Emulator identifiers and signed, replay-protected provider-event receiver exist. The receiver persists media-connected intervals; it is evidence ingestion, not the SFU media transport.
+- **Unclosed SFU gap:** `lib/screens/x_mood_call_screen.dart` creates a peer connection per remote UID (mesh). `getCallIceConfiguration` returns public Google STUN and optional TURN. `functions/src/x_mood_media_plane.ts` validates an SFU/TURN configuration and readiness evidence but is not wired into the active call runtime. Group calls therefore do not yet satisfy the Article 39 SFU architecture.
+- **Unclosed settlement gap:** `calculateGroupCallFinalSettlement` and the settlement transaction helper exist, but no active call-end/expiry path invokes them. `GROUP_CALL_BILLING_COLLECTION_ENABLED` remains false. Keep all collection disabled; implement and emulator-test the provider-evidence → consent snapshot → per-member atomic settlement/receipt/ledger/replay lifecycle before any future activation.
+- **Current verification:** call-signaling and call-media-provider emulator tests passed within Full Safe Functions Emulator Regression run `49270075568` on SHA `47521bc9f93e1e7c28c9f3cd1abc0c468857027d`. These tests do not prove SFU transport or billing settlement. No production service, billing, or external provider was used.
+- **Required next closure:** implement a platform-owned SFU client/server path compatible with the TEST/Emulator provider identifiers; remove unapproved public STUN fallback in favor of platform-controlled ICE configuration; add end-to-end emulator coverage for multi-participant media, join/leave, reconnect, verified media intervals, consent snapshots, settlement idempotency and wallet-ledger reconciliation. Keep production and billing gates closed.

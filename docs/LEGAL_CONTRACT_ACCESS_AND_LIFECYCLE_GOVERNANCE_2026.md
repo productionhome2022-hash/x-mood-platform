@@ -44,3 +44,10 @@ Contract uploads must be isolated, scanned and type-validated. Private contract 
 
 ## 7. Precedence and limitations
 The constitution controls over this guide and all templates. This guide does not establish that any file is executed, legally enforceable, delivered or approved. For uncertainty about a signed agreement or legal effect, stop the affected change and refer it to Super Owner.
+
+
+## Current implementation verification — 14 December 2026
+
+The current source contains a four-seat `legal_administrative_supervisor` capacity and specialized grant vocabulary. However, the advertising permission evaluator deliberately denies `contracts.*` actions until dedicated contract callables enforce the complete authorization chain. No current delegated callable path was verified for legal supervisors to view full contract content, download completed contracts or send contracts to members.
+
+**Current state:** fail-closed and owner-controlled; no unauthorized delegation is enabled. The required implementation remains OPEN: bind each of the four owner-approved assignments to a person who already holds the formal `Admin` or `Media Admin` role; verify the exact active grant, permission, resource scope, expiry/version and step-up authentication on every contract operation; append the immutable owner audit event atomically; and test allowed/denied access, revocation, stale grants, cross-member scope and secure download/send in the emulator. Do not reinterpret a specialized assignment as a fourth formal platform role.
