@@ -31,6 +31,25 @@ export function isSafeMediaOriginalObjectPath(
   return objectPath === `quarantine/${ownerUid}/${mediaId}`;
 }
 
+
+/** Resolve the only permitted original object path; missing legacy metadata is deterministic. */
+export function resolveSafeMediaOriginalObjectPath(
+  ownerUid: unknown,
+  mediaId: unknown,
+  recordedObjectPath: unknown,
+): string {
+  if (typeof ownerUid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(ownerUid) ||
+      typeof mediaId !== "string" || !/^[0-9a-f-]{36}$/i.test(mediaId)) {
+    throw new Error("INVALID_MEDIA_OWNER_OR_ID_FOR_RETENTION");
+  }
+  const expectedPath = `quarantine/${ownerUid}/${mediaId}`;
+  if (recordedObjectPath !== undefined && recordedObjectPath !== null &&
+      !isSafeMediaOriginalObjectPath(recordedObjectPath, ownerUid, mediaId)) {
+    throw new Error("UNSAFE_MEDIA_ORIGINAL_PATH");
+  }
+  return expectedPath;
+}
+
 export function retentionDeadline(createdAtMs: number, lifetimeMs: number): number {
   if (!Number.isSafeInteger(createdAtMs) || createdAtMs < 0 ||
       !Number.isSafeInteger(lifetimeMs) || lifetimeMs <= 0) {
@@ -420,15 +439,7 @@ export async function runChatMediaRetentionSweep(
         if (!deletionPrepared) continue;
 
         const paths = new Set<string>();
-        if (!ownerUid || !/^[0-9a-f-]{36}$/i.test(mediaId)) {
-          throw new Error("INVALID_MEDIA_OWNER_OR_ID_FOR_RETENTION");
-        }
-        if (asset.objectPath !== undefined && asset.objectPath !== null) {
-          if (!isSafeMediaOriginalObjectPath(asset.objectPath, ownerUid, mediaId)) {
-            throw new Error("UNSAFE_MEDIA_ORIGINAL_PATH");
-          }
-          paths.add(asset.objectPath);
-        }
+        paths.add(resolveSafeMediaOriginalObjectPath(ownerUid, mediaId, asset.objectPath));
         const derivativeFields: Record<string, string> = {
           safePreviewPath: `processed/${ownerUid}/${mediaId}/preview.webp`,
           safeAnimationPath: `processed/${ownerUid}/${mediaId}/animation.gif`,
