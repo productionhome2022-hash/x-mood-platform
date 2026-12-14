@@ -14,7 +14,6 @@ import { isAllowedLegalPortalAppId } from "./legal-portal-access";
 import { FieldPath, FieldValue, Timestamp, getFirestore, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, CALL_MEDIA_PROVIDER_ID } from "./call-media-provider";
-export { receiveCallMediaProviderEvent } from "./call-media-provider";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineString, defineSecret } from "firebase-functions/params";
 import { validateMediaLegalHoldInput } from "./media-legal-hold";
@@ -44,7 +43,6 @@ import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFe
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
-export { receiveFeaturedAdProviderEvent } from "./featured-ad-provider";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
