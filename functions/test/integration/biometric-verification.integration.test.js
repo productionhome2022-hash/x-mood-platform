@@ -371,7 +371,7 @@ test("biometric submission and owner playback fail closed on tampered derivative
     await videoAssetRef.update({ safeVideoDurationMs: 5_001 });
     await assert.rejects(() => submitBiometricVerificationRequest.run(memberRequest(uid, {
       requestId: started.requestId,
-    })), error => error && error.code === "failed-precondition");
+    })), error => error && error.code === "invalid-argument");
 
     await videoAssetRef.update({ safeVideoDurationMs: 4_000 });
     await submitBiometricVerificationRequest.run(memberRequest(uid, { requestId: started.requestId }));

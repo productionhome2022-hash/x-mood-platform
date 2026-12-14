@@ -402,7 +402,9 @@ export const submitBiometricVerificationRequest = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "يجب أن يجتاز الصوت والفيديو فحص ClamAV وإنشاء النسخ الآمنة قبل الإرسال.");
   }
 
-  const safeAudioFile = mediaBucket().file(expectedAudioSafe, { generation: Number(audioAsset.safeAudioGeneration) });
+  let audio: Buffer, video: Buffer;
+  try {
+    const safeAudioFile = mediaBucket().file(expectedAudioSafe, { generation: Number(audioAsset.safeAudioGeneration) });
   const safeVideoFile = mediaBucket().file(expectedVideoSafe, { generation: Number(videoAsset.safeVideoGeneration) });
   const [safeAudioMetadata, safeVideoMetadata] = await Promise.all([
     safeAudioFile.getMetadata(), safeVideoFile.getMetadata(),
@@ -440,7 +442,7 @@ export const submitBiometricVerificationRequest = onCall(async (request) => {
     safeVideoCustom?.processing === "ffmpeg-video-transcode-v2" &&
     Number(safeVideoCustom?.durationMs) === safeVideoDurationMs;
   if (!derivativeMetadataValid) {
-    throw new HttpsError("failed-precondition", "النسخ الآمنة لا تثبت المدة أو المصدر أو إصدار المعالجة المعتمد.");
+    throw new Error("BIOMETRIC_SAFE_DERIVATIVE_METADATA_INVALID");
   }
   const [safeAudioBytes, safeVideoBytes] = await Promise.all([
     safeAudioFile.download().then(result => result[0]),
@@ -448,12 +450,10 @@ export const submitBiometricVerificationRequest = onCall(async (request) => {
   ]);
   if (createHash("sha256").update(safeAudioBytes).digest("hex") !== audioAsset.safeAudioSha256 ||
       createHash("sha256").update(safeVideoBytes).digest("hex") !== videoAsset.safeVideoSha256) {
-    throw new HttpsError("failed-precondition", "بصمة إحدى النسخ الآمنة لا تطابق سجل الفحص.");
+    throw new Error("BIOMETRIC_SAFE_DERIVATIVE_HASH_MISMATCH");
   }
-  const audioFile = mediaBucket().file(expectedAudioOriginal);
-  const videoFile = mediaBucket().file(expectedVideoOriginal);
-  let audio: Buffer, video: Buffer;
-  try {
+    const audioFile = mediaBucket().file(expectedAudioOriginal);
+    const videoFile = mediaBucket().file(expectedVideoOriginal);
     const [am, vm] = await Promise.all([audioFile.getMetadata(), videoFile.getMetadata()]);
     const audioSize = Number(am[0].size), videoSize = Number(vm[0].size);
     if (!Number.isSafeInteger(audioSize) || audioSize < 1 || audioSize > BIOMETRIC_AUDIO_MAX_BYTES ||
