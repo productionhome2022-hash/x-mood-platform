@@ -2,7 +2,7 @@
 
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`  
 **Scope:** Complete header, preliminary provisions, Articles 1–82, Article 68 bis, all integrated decisions and the approval record.  
-**Review baseline:** 2026-12-12 02:59:30 Asia/Damascus (+03:00)  
+**Review baseline:** 2026-12-14 17:41:00 Asia/Damascus (+03:00)  
 **Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** fully frozen under Article 76; no access, read, inspection, query, write, workflow or synchronization. **Cross-repository parity:** `SUSPENDED_BY_SUPER_OWNER`.
 
 This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
@@ -79,6 +79,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 66 | المادة 66 — حدود الإنفاق والتنبيهات | OPEN — article-by-article implementation and evidence review pending |
 | 67 | المادة 67 — الموافقات المستقلة للنشر والإنتاج والفوترة | OPEN — article-by-article implementation and evidence review pending |
 | 68 | المادة 68 — قواعد التنفيذ الهندسي ومراجعة Workflows | OPEN — article-by-article implementation and evidence review pending |
+| 68 مكرر | المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري | OPEN — push-triggered evidence for `558236825d49fa2d0e19b238dfd50a44e4309870` reviewed: 8 workflow runs, 11 jobs and all reported steps succeeded; a complete inventory and execution review of every available manual/dispatch workflow and check remains pending. |
 | 68مكرر | المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري | OPEN — article-by-article implementation and evidence review pending |
 | 69 | المادة 69 — سياسة الفروع والمستودعات | OPEN — article-by-article implementation and evidence review pending |
 | 70 | المادة 70 — الاختبارات والمحاكاة والحظر أثناء التطوير | OPEN — article-by-article implementation and evidence review pending |
