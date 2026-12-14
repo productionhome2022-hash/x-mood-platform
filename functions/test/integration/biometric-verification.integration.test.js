@@ -354,27 +354,36 @@ test("an empty upload intent expires after its upload TTL without consuming an a
 test("biometric submission and owner playback fail closed on tampered derivative duration metadata", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator required");
   assert.ok(process.env.FIREBASE_STORAGE_EMULATOR_HOST, "Storage emulator required");
-  const tag = suffix(), uid = "biometric_derivative_integrity_" + tag, ownerUid = "biometric_owner_integrity_" + tag;
-  const userRef = db.collection("users").doc(uid), ids = [];
-  await userRef.set({
+  const tag = suffix(), uid = "biometric_derivative_integrity_" + tag;
+  const playbackUid = "biometric_derivative_playback_" + tag;
+  const ownerUid = "biometric_owner_integrity_" + tag;
+  const userRef = db.collection("users").doc(uid), playbackUserRef = db.collection("users").doc(playbackUid), ids = [];
+  await Promise.all([userRef.set({
     uid, fullName: "Derivative Integrity Member", username: "integrity_" + Math.floor(Math.random() * 1000000),
     gender: "female", profileCompleted: true, accountStatus: "active", coins: 7,
-  });
+  }), playbackUserRef.set({
+    uid: playbackUid, fullName: "Derivative Playback Member", username: "playback_" + Math.floor(Math.random() * 1000000),
+    gender: "female", profileCompleted: true, accountStatus: "active", coins: 7,
+  })]);
   try {
-    const started = await startBiometricVerificationRequest.run(memberRequest(uid));
+    const invalid = await startBiometricVerificationRequest.run(memberRequest(uid));
+    ids.push(invalid.requestId);
+    const invalidRef = db.collection("biometricVerificationRequests").doc(invalid.requestId);
+    await attachEvidence(invalidRef, uid, invalid.requestId);
+    const invalidData = (await invalidRef.get()).data();
+    await db.collection("mediaAssets").doc(invalidData.videoMediaId).update({ safeVideoDurationMs: 5_001 });
+    await assert.rejects(() => submitBiometricVerificationRequest.run(memberRequest(uid, {
+      requestId: invalid.requestId,
+    })), error => error && error.code === "invalid-argument");
+
+    const started = await startBiometricVerificationRequest.run(memberRequest(playbackUid));
     ids.push(started.requestId);
     const ref = db.collection("biometricVerificationRequests").doc(started.requestId);
-    await attachEvidence(ref, uid, started.requestId);
+    await attachEvidence(ref, playbackUid, started.requestId);
+    await submitBiometricVerificationRequest.run(memberRequest(playbackUid, { requestId: started.requestId }));
     const requestData = (await ref.get()).data();
     const videoAssetRef = db.collection("mediaAssets").doc(requestData.videoMediaId);
     const videoAsset = (await videoAssetRef.get()).data();
-    await videoAssetRef.update({ safeVideoDurationMs: 5_001 });
-    await assert.rejects(() => submitBiometricVerificationRequest.run(memberRequest(uid, {
-      requestId: started.requestId,
-    })), error => error && error.code === "invalid-argument");
-
-    await videoAssetRef.update({ safeVideoDurationMs: 4_000 });
-    await submitBiometricVerificationRequest.run(memberRequest(uid, { requestId: started.requestId }));
     await videoAssetRef.update({ safeVideoDurationMs: 5_001 });
     await assert.rejects(() => getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, {
       requestId: started.requestId,
@@ -407,5 +416,6 @@ test("biometric submission and owner playback fail closed on tampered derivative
     })), error => error && error.code === "failed-precondition");
   } finally {
     await cleanup(uid, ids);
+    await cleanup(playbackUid, []);
   }
 });
