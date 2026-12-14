@@ -16,7 +16,7 @@ All current working notes, intermediate evidence, reports, indexes and final clo
 
 ## Contents
 
-- `INDEX.md` — mirrored register of all reports.
+- `INDEX.md` — current register of reports in the primary repository only; no lab mirror is maintained while the lab is frozen.
 - `YYYY-MM-DDTHHMMSSZ_<scope>_<category>_<short-slug>.md` — individual reports.
 
 Allowed scope for new current reports: `platform` only. Historical `lab` and `cross-repo` labels remain unchanged in existing records.

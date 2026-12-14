@@ -6,7 +6,7 @@
 
 ## الترويسة الدستورية الخاصة والتزامات القراءة والتحديث والصيانة
 
-تتضمن الترويسة أحكام التطوير والبناء والاختبار على `main` والفصل بين التطوير والإنتاج وضوابط CI والاختبارات ومراحل العمل. وتضيف الأحكام 14 و15 التزاماً حاكماً بمطابقة جميع أعمال وسياسات ووثائق وأقسام وميزات المنصة للدستور كاملاً، وواجب الصيانة المستمرة والوقائية والتصحيحية للأكواد في المستودع الأساسي وحده، مع التجميد الكامل للمختبر، بما في ذلك التوثيق والمزامنة والقراءة والفحص والمراجعة والتشغيل. كما تم تعزيز المواد 8 و68 و69 و73 بنطاق الدستور والصيانة الهندسية ومراجعة المستودعين والمراجعة الدورية. تتكون النسخة النافذة من المواد المرقمة 1–82 والمادة 68 مكرر، وتُحفظ جميع المواد بنصوصها وترتيبها دون إعادة ترقيم أو حذف.
+تتضمن الترويسة أحكام التطوير والبناء والاختبار على `main` والفصل بين التطوير والإنتاج وضوابط CI والاختبارات ومراحل العمل. وتضيف الأحكام 14 و15 التزاماً حاكماً بمطابقة جميع أعمال وسياسات ووثائق وأقسام وميزات المنصة للدستور كاملاً، وواجب الصيانة المستمرة والوقائية والتصحيحية للأكواد في المستودع الأساسي وحده، مع التجميد الكامل للمختبر، بما في ذلك التوثيق والمزامنة والقراءة والفحص والمراجعة والتشغيل. كما تم تعزيز المواد 8 و68 و69 و73 بنطاق الدستور والصيانة الهندسية ومراجعة المستودع الأساسي فقط، مع تعليق تدقيق المزامنة العابرة للمستودعين والمراجعة الدورية. تتكون النسخة النافذة من المواد المرقمة 1–82 والمادة 68 مكرر، وتُحفظ جميع المواد بنصوصها وترتيبها دون إعادة ترقيم أو حذف.
 
 **آخر ختم دستوري محلي موثق:** 2026-12-14 14:06:45 Asia/Damascus (+03:00)
 **حالة المزامنة العابرة للمستودعين:** `SUSPENDED_BY_SUPER_OWNER` — لا تُثبت المطابقة ولا تُستعلم عن المختبر.
@@ -59,7 +59,7 @@ Legacy filenames and archived report wording are evidence/path identifiers only,
 ## Current repository and approval policies
 
 - [Deployment Approval and Repository Scope Policy](DEPLOYMENT_APPROVAL_POLICY.md).
-- [Dual-Repository Documentation and Evidence Policy](DUAL_REPOSITORY_REPORTING_POLICY.md).
+- [Repository Scope, Documentation and Evidence Policy](DUAL_REPOSITORY_REPORTING_POLICY.md).
 - [Platform Identity and Service Guide](VISION_AND_PLATFORM_GUIDE.md).
 
 These policies are subordinate summaries. Article 76 keeps the lab fully frozen, including documentation and synchronization; Articles 67, 70 and 77 govern protected operations and non-production test boundaries.

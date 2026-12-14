@@ -24,10 +24,14 @@ const grantId = (uid, role) => createHash("sha256")
 const grant = (uid, role) => ({
   uid,
   role,
-  permissions: role === "production_supervisor" || role === "production_general_supervisor"
-    ? ["production.tasks.manage_assigned"]
-    : ["advertising.requests.view_all"],
-  resourceScopes: ["campaign:capacity-test"],
+  permissions: role === "legal_administrative_supervisor"
+    ? ["contracts.view_full"]
+    : role === "production_supervisor" || role === "production_general_supervisor"
+      ? ["production.tasks.manage_assigned"]
+      : ["advertising.requests.view_all"],
+  resourceScopes: role === "legal_administrative_supervisor"
+    ? ["contract:capacity-test"]
+    : ["campaign:capacity-test"],
   status: "active",
   startsAtMs: now - 1000,
   endsAtMs: null,
@@ -43,31 +47,36 @@ const assign = (uid, role) => setOwnerAdvertisingRoleGrant.run(ownerRequest({
   grant: { ...grant(uid, role), version: undefined },
 }));
 
-test("Admin Media and general production supervisor assignments enforce five seats independently", async () => {
+test("Media Admin, production general supervisor and legal supervisor assignments enforce their configured seat limits", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const tag = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const roles = ["ad_general_supervisor", "production_general_supervisor"];
+  const roles = [
+    { role: "ad_general_supervisor", capacity: 5 },
+    { role: "production_general_supervisor", capacity: 5 },
+    { role: "legal_administrative_supervisor", capacity: 4 },
+  ];
   const seeded = [];
   const attempted = [];
   try {
-    for (const role of roles) {
-      for (let i = 1; i <= 5; i += 1) {
+    for (const { role, capacity } of roles) {
+      for (let i = 1; i <= capacity; i += 1) {
         seeded.push(await seed("member_" + role + "_" + tag + "_" + i, role));
       }
-      const uid = "member_" + role + "_" + tag + "_sixth";
+      const uid = "member_" + role + "_" + tag + "_overflow";
       await assert.rejects(
         () => assign(uid, role),
-        (error) => error && error.code === "resource-exhausted",
+        (error) => error && error.code === "resource-exhausted" &&
+          (role !== "legal_administrative_supervisor" || error.message.includes("4")),
       );
       attempted.push(grantId(uid, role));
       assert.equal((await db.collection("specializedRoleGrants")
-        .where("role", "==", role).where("status", "==", "active").get()).size, 5);
+        .where("role", "==", role).where("status", "==", "active").get()).size, capacity);
     }
   } finally {
     await Promise.all([
       ...[...seeded, ...attempted].map((id) =>
         db.collection("specializedRoleGrants").doc(id).delete().catch(() => undefined)),
-      ...roles.map((role) =>
+      ...roles.map(({ role }) =>
         db.collection("specializedRoleSeatCounters").doc(role).delete().catch(() => undefined)),
     ]);
   }

@@ -11148,7 +11148,8 @@ export const setOwnerAdvertisingRoleGrant = onCall(async (request) => {
       try {
         assertPlatformRoleCapacity(limitedRole, roleSeatCountAfterWrite, roleCapacityOverride);
       } catch {
-        throw new HttpsError("resource-exhausted", "اكتمل العدد المسموح لهذه الفئة الإشرافية؛ الحد الأقصى خمسة.");
+        const maximumSeats = platformRoleCapacity(limitedRole, roleCapacityOverride);
+        throw new HttpsError("resource-exhausted", `اكتمل العدد المسموح لهذه الفئة الإشرافية؛ الحد الأقصى ${maximumSeats ?? "غير محدد"}.`);
       }
     }
     const version = previousVersion + 1;

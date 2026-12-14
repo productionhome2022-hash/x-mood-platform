@@ -1,3 +1,5 @@
+> **CURRENT GOVERNANCE OVERRIDE — 14 DECEMBER 2026:** The sole effective Constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` (Articles 1–82 plus Article 68 bis). This document's dated body and earlier 81-article references remain historical evidence only. The lab is fully frozen under Article 76, including documentation and synchronization; cross-repository parity is `SUSPENDED_BY_SUPER_OWNER`. No lab access, production/Firebase Live, billing, physical-device testing or 5,000-persona simulation is authorized.
+
 > **HISTORICAL / SUBORDINATE DOCUMENT CONTROL — 11 DECEMBER 2026:** This execution plan is historical evidence only. It cannot authorize current branches, lab engineering, production access or 5,000-persona simulation. The current governing source is [the complete X-MOOD PLATFORM constitution](governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`, including Articles 1–81 and Article 68 bis. Historical text and past results are preserved as evidence only.
 
 ---

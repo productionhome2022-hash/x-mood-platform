@@ -2,8 +2,8 @@
 
 **Date:** 12 December 2026 — Asia/Damascus (+03:00)
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`
-**Governing Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL` (Articles 1–81 and Article 68 bis)
-**Status:** ACTIVE — first verified remediation batch; repository-wide closeout remains OPEN.
+**Governing Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` (Articles 1–82 and Article 68 bis)
+**Status:** ACTIVE — current reconciliation register; repository-wide closeout remains OPEN. The lab is fully frozen under Article 76 and cross-repository parity is SUSPENDED_BY_SUPER_OWNER.
 
 ## 1. Binding identity rules
 - Official product/platform name: **X-MOOD PLATFORM**, English spelling and order exactly; do not translate, transliterate, abbreviate or replace it in current platform-facing content.

@@ -23,7 +23,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 10 | المادة 10 — المرجعية العليا وترتيب الأولوية | OPEN — article-by-article implementation and evidence review pending |
 | 11 | المادة 11 — صلاحيات Super Owner التفصيلية | OPEN — article-by-article implementation and evidence review pending |
 | 12 | المادة 12 — المحظورات والالتزام بأوامر Super Owner | OPEN — article-by-article implementation and evidence review pending |
-| 13 | المادة 13 — الأدوار والصلاحيات | OPEN — article-by-article implementation and evidence review pending |
+| 13 | المادة 13 — الأدوار والصلاحيات | OPEN — `platform-role-identities.ts` defines canonical IDs and capacities, and the Media Admin specialized-grant path exists; no owner-only formal Admin (`platform_admin`) assignment/revocation lifecycle or server-enforced Admin permission catalogue was found. Legal-supervisor grants are not yet bound to a verified formal Admin/Media Admin identity. |
 | 14 | المادة 14 — المرجع التاريخي المؤسس بتاريخ 4 ديسمبر 2026 | OPEN — article-by-article implementation and evidence review pending |
 | 15 | المادة 15 — معالجة وثائق 6 و7 ديسمبر 2026 | OPEN — article-by-article implementation and evidence review pending |
 | 16 | المادة 16 — وحدة الاسم والشعار | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
@@ -69,13 +69,13 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 56 | المادة 56 — Watch Ads | OPEN — article-by-article implementation and evidence review pending |
 | 57 | المادة 57 — مشغل الإعلان | OPEN — article-by-article implementation and evidence review pending |
 | 58 | المادة 58 — أمن الوسائط والإعلانات المرفوعة | OPEN — article-by-article implementation and evidence review pending |
-| 59 | المادة 59 — مركز العقود | BLOCKED — owner-only lifecycle exists; delegated legal-supervisor view/download/send callables, formal-role proof, secure download and verified delivery are not wired |
+| 59 | المادة 59 — مركز العقود | BLOCKED — four-seat legal-supervisor grant vocabulary/capacity exists, but contract access remains owner-only; no delegated view/download/send callables or formal Admin/Media Admin identity proof are wired. |
 | 60 | المادة 60 — Digital Technology & Software Services | OPEN — article-by-article implementation and evidence review pending |
 | 61 | المادة 61 — حماية البيانات والخصوصية | OPEN — article-by-article implementation and evidence review pending |
 | 62 | المادة 62 — صلاحيات Super Owner والاطلاع على المحادثات | OPEN — article-by-article implementation and evidence review pending |
 | 63 | المادة 63 — استعادة الحساب وكلمات المرور | OPEN — article-by-article implementation and evidence review pending |
-| 64 | المادة 64 — العقوبات والحظر | OPEN — article-by-article implementation and evidence review pending |
-| 65 | المادة 65 — أمن الملفات والوسائط والوظائف الحقيقية | OPEN — article-by-article implementation and evidence review pending |
+| 64 | المادة 64 — العقوبات والحظر | OPEN — graduated warning/ban enforcement, identity-evidence thresholds, appeal/review and audit coverage require exact-source implementation review; capacity telemetry is not an Article 64 requirement. |
+| 65 | المادة 65 — أمن الملفات والوسائط والوظائف الحقيقية | OPEN — file/media isolation, validation, server-side financial operations and real-function coverage require full path-by-path proof; sticker lifecycle is a separate feature gap subject to Article 65 security controls. |
 | 66 | المادة 66 — حدود الإنفاق والتنبيهات | OPEN — article-by-article implementation and evidence review pending |
 | 67 | المادة 67 — الموافقات المستقلة للنشر والإنتاج والفوترة | OPEN — article-by-article implementation and evidence review pending |
 | 68 | المادة 68 — قواعد التنفيذ الهندسي ومراجعة Workflows | OPEN — article-by-article implementation and evidence review pending |
@@ -90,7 +90,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 76 | المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر | OPEN — article-by-article implementation and evidence review pending |
 | 77 | المادة 77 — مادة دستورية أصيلة وملزمة وجزء لا يتجزأ من الدستور الأعلى: حوكمة الاختبارات وفصل بيئات الإنتاج عن بيئات التطوير والمحاكاة | OPEN — article-by-article implementation and evidence review pending |
 | 78 | المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات | OPEN — article-by-article implementation and evidence review pending |
-| 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | OPEN — article-by-article implementation and evidence review pending |
+| 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | SUSPENDED_BY_SUPER_OWNER — cross-repository parity audit is explicitly suspended; primary-repository local byte parity and governance gate remain active. No PASS/FAIL claim is made for cross-repository parity. |
 | 80 | المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط | OPEN — article-by-article implementation and evidence review pending |
 | 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 82 | المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة | OPEN — internal TEST/Emulator provider identifiers are present; complete path-by-path validation of active configuration and service bindings remains pending |

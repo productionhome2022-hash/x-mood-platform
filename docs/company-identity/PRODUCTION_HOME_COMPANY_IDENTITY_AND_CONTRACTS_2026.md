@@ -1,4 +1,4 @@
-> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This company identity document must keep Production Home Company separate from X-MOOD PLATFORM. Product naming and platform logo use are governed by Article 81; corporate identity remains separate and must use only verified company assets. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. This file is subordinate and cannot override it.
+> **DOCUMENT CONTROL — 11 DECEMBER 2026:** This company identity document must keep Production Home Company separate from X-MOOD PLATFORM. Product naming and platform logo use are governed by Article 81; corporate identity remains separate and must use only verified company assets. The complete current governing reference is [X-MOOD PLATFORM Supreme Constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`. This file is subordinate and cannot override it.
 
 ---
 
