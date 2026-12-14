@@ -73,9 +73,11 @@ test("direct call lifecycle enforces membership, callee acceptance, sequenced si
     }));
     assert.equal(started.status, "ringing");
     assert.equal((await getActiveCall.run(call(calleeUid))).active, true);
-    const ice = await getCallIceConfiguration.run(call(callerUid, { callId }));
-    assert.equal(ice.turnConfigured, false);
-    assert.ok(ice.iceServers.some((server) => server.urls.includes("stun:stun.l.google.com:19302")));
+    await assert.rejects(
+      () => getCallIceConfiguration.run(call(callerUid, { callId })),
+      (error) => error && error.code === "failed-precondition",
+      "ICE configuration must fail closed when platform TURN is not configured",
+    );
     await assert.rejects(
       () => getCallIceConfiguration.run(call(outsiderUid, { callId })),
       (error) => error && error.code === "permission-denied",

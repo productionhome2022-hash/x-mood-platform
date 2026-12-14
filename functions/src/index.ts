@@ -12563,26 +12563,27 @@ export const getCallIceConfiguration = onCall(
         throw new HttpsError("permission-denied", "لم تعد المكالمة متاحة لإعداد الاتصال.");
       }
     }
-    const iceServers: Array<Record<string, unknown>> = [
-      { urls: ["stun:stun.l.google.com:19302"] },
-    ];
     let urls: string[];
     try {
       urls = validatex_moodTurnUrls(x_moodTurnUrls.value());
     } catch {
       throw new HttpsError("failed-precondition", "إعدادات TURN غير صالحة؛ تعذر إعداد الاتصال.");
     }
-    if (urls.length > 0) {
-      const sharedSecret = x_moodTurnSharedSecret.value();
-      if (sharedSecret.length < 32) {
-        throw new HttpsError("failed-precondition", "إعدادات خادم TURN غير مكتملة.");
-      }
-      const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
-      const username = `${expiresAt}:${uid}`;
-      const credential = createHmac("sha256", sharedSecret).update(username).digest("base64");
-      iceServers.push({ urls, username, credential });
+    // Never fall back to a public third-party STUN service. Calls must use the
+    // platform-controlled TURN configuration; otherwise fail closed so the
+    // client cannot silently route media through an unapproved provider.
+    if (urls.length === 0) {
+      throw new HttpsError("failed-precondition", "خدمة الاتصال الآمنة للمنصة غير مهيأة؛ تعذر بدء الاتصال.");
     }
-    return { iceServers, turnConfigured: iceServers.length > 1, credentialTtlSeconds: 900 };
+    const sharedSecret = x_moodTurnSharedSecret.value();
+    if (sharedSecret.length < 32) {
+      throw new HttpsError("failed-precondition", "إعدادات خادم TURN غير مكتملة.");
+    }
+    const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
+    const username = `${expiresAt}:${uid}`;
+    const credential = createHmac("sha256", sharedSecret).update(username).digest("base64");
+    const iceServers: Array<Record<string, unknown>> = [{ urls, username, credential }];
+    return { iceServers, turnConfigured: true, credentialTtlSeconds: 900 };
   },
 );
 
