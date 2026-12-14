@@ -50,8 +50,44 @@ jobs:
       - name: Run tests
         run: flutter test --no-pub
 
-      - name: Verify protected Android release Firebase environment contract
-        run: python3 tool/test_android_release_contract.py
+      - name: Verify Android release identity and metadata contracts
+        run: |
+          python3 tool/test_android_release_contract.py
+          python3 -m unittest discover -s tool -p 'test_android_release_metadata.py' -v
+
+      - name: Build Android debug APK against isolated non-production Firebase
+        run: |
+          set -euo pipefail
+          flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=nonprod
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$aapt"
+          "$aapt" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
 
       - name: Build web release
         run: flutter build web --release --no-wasm-dry-run 2>/dev/null || flutter build web --release --no-wasm-dry-run
+  ios-simulator:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Verify Xcode and native project metadata
+        run: |
+          xcodebuild -version
+          plutil -lint ios/Runner/Info.plist
+          plutil -lint ios/Runner/GoogleService-Info.plist
+
+      - name: Install locked Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build unsigned iOS simulator app with non-production Firebase
+        run: flutter build ios --simulator --no-codesign --dart-define=x_mood_FIREBASE_ENV=nonprod
