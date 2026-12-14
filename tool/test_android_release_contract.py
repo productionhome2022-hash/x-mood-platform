@@ -21,7 +21,7 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn(expected, PRODUCTION_FIREBASE_OPTIONS)
         self.assertIn(expected, NONPROD_FIREBASE_OPTIONS)
         self.assertNotIn("[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]", PRODUCTION_FIREBASE_OPTIONS + NONPROD_FIREBASE_OPTIONS)
-        self.assertIn("options.apiKey.trim().isEmpty", MAIN_DART)
+        self.assertIn("options.apiKey.startsWith('AIza')", MAIN_DART)
         self.assertIn("XMOOD_NONPROD_FIREBASE_API_KEY", FLUTTER_CI)
         self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"', FLUTTER_CI)
         self.assertIn('x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"', WORKFLOW)

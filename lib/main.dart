@@ -30,9 +30,9 @@ FirebaseOptions _firebaseOptionsForBuild() {
         'Unsupported X-MOOD PLATFORM Firebase environment. Use nonprod or production.',
       );
   }
-  if (options.apiKey.trim().isEmpty) {
+  if (!options.apiKey.startsWith('AIza')) {
     throw StateError(
-      'x_mood_FIREBASE_API_KEY must be injected at build time; Firebase initialization is blocked.',
+      'A valid x_mood_FIREBASE_API_KEY must be injected at build time; Firebase initialization is blocked.',
     );
   }
   return options;

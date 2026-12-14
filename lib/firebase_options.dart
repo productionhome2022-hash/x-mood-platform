@@ -43,13 +43,13 @@ class DefaultFirebaseOptions {
   // Desktop entries below remain placeholders and are not release targets.
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
+    apiKey: const String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: ''),
     appId: '1:697303475139:android:0aad1a52d2276f273ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: '[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]',
+    apiKey: const String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: ''),
     appId: '1:697303475139:ios:7be58cfe1ac9c4c23ed376',
     messagingSenderId: '697303475139',
     projectId: 'mawda-app-2026',
