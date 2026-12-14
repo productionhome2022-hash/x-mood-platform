@@ -1944,6 +1944,8 @@ The constitution controls over this guide and all templates. This guide does not
 
 ### سجل الاعتماد وتثبيت النشر
 
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-14 22:53:59 Asia/Damascus (+03:00) — ختم متابعة تنفيذية بعد إصلاح تشغيل فيديو الإعلان المميز وإضافة اختبار منع التكرار، وتوثيق نتائج CI على الالتزام `4bed8754b1f5bc4327ddfb91b177031ff4d50562`؛ اكتملت فحوص Functions Emulator وDomain وEconomy وCodeQL والأمان وFlutter Validate، مع بقاء Constitution Governance Gate فاشلاً بسبب عدم تضمين زوج الدستور وREADME في commit السابق، وبقاء iOS Simulator في الانتظار؛ دون تعديل الأحكام الموضوعية أو فتح أي بيئة محمية.
+
 - **صاحب الاعتماد النهائي:** المالك — Super Owner.
 - **حالة الوثيقة:** معتمدة ونافذة — الدستور الحي والمرجعية العليا الحاكمة (المواد 1–82 والمادة 68 مكرر، بكامل ترويساتها وأحكامها).
 - **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`
