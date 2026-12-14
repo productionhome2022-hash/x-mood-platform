@@ -12,8 +12,8 @@ test("trusted media callback expects the purpose-aware audio pipeline contract",
 });
 
 test("trusted media callback keeps the established non-audio derivative contracts", () => {
-  assert.equal(expectedSafeDerivativeContract("gif", "chat").pipeline, "gif-sanitize-preserve-animation-v1");
-  assert.equal(expectedSafeDerivativeContract("video", "chat").pipeline, "ffmpeg-video-transcode-v1");
+  assert.equal(expectedSafeDerivativeContract("gif", "chat").pipeline, "gif-sanitize-preserve-animation-v2");
+  assert.equal(expectedSafeDerivativeContract("video", "chat").pipeline, "ffmpeg-video-transcode-v2");
   assert.equal(expectedSafeDerivativeContract("document", "chat").pipeline, "pdf-raster-flatten-v1");
   assert.equal(expectedSafeDerivativeContract("unknown", "chat"), null);
   assert.deepEqual(expectedSafeDerivativeContract("gif", "sticker"), { filename: "sticker-animation-v2.gif", contentType: "image/gif", pipeline: "gif-sticker-sanitize-preserve-animation-v2", maxBytes: 512 * 1024 });
