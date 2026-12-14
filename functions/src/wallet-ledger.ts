@@ -39,10 +39,16 @@ export function creditMemberWalletInTransaction(input: MemberWalletCreditInput):
   const nextBalance = (balance as number) + input.amount;
   if (!Number.isSafeInteger(nextBalance)) throw new Error("WALLET_CREDIT_AMOUNT_OUT_OF_RANGE");
 
+  const userUpdates = input.userUpdates ?? {};
+  if (!userUpdates || typeof userUpdates !== "object" || Array.isArray(userUpdates) ||
+      Object.prototype.hasOwnProperty.call(userUpdates, "coins") ||
+      Object.prototype.hasOwnProperty.call(userUpdates, "walletUpdatedAt")) {
+    throw new Error("WALLET_CREDIT_RESERVED_FIELD_OVERRIDE");
+  }
   transaction.update(userRef, {
+    ...userUpdates,
     coins: nextBalance,
     walletUpdatedAt: FieldValue.serverTimestamp(),
-    ...(input.userUpdates ?? {}),
   });
   transaction.create(ledgerRef, {
     type: input.type,
