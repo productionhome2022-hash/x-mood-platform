@@ -254,10 +254,27 @@ export async function applyCallMediaProviderEvent(args: {
           : []),
         event.participantUid,
       ]);
-      const callerAndAcceptedConnected = connectedUids.has(String(call.callerUid)) &&
-        accepted.some((uid: unknown) => typeof uid === "string" && connectedUids.has(uid));
+      const connectedAtMsByUid: Record<string, unknown> = {
+        ...(call.providerMediaConnectedAtMs && typeof call.providerMediaConnectedAtMs === "object" &&
+            !Array.isArray(call.providerMediaConnectedAtMs)
+          ? call.providerMediaConnectedAtMs : {}),
+        [event.participantUid]: acceptedEvent.occurredAtMs,
+      };
+      const callerConnectedAtMs = connectedUids.has(String(call.callerUid))
+        ? connectedAtMsByUid[String(call.callerUid)] : null;
+      const acceptedConnectedAtMs = accepted
+        .filter((uid: unknown): uid is string => typeof uid === "string" &&
+          !left.includes(uid) && !rejected.includes(uid) && connectedUids.has(uid))
+        .map((uid: string) => connectedAtMsByUid[uid])
+        .filter((value: unknown): value is number =>
+          typeof value === "number" && Number.isSafeInteger(value) && value >= 0);
+      const callerAndAcceptedConnected = typeof callerConnectedAtMs === "number" &&
+        Number.isSafeInteger(callerConnectedAtMs) && callerConnectedAtMs >= 0 &&
+        acceptedConnectedAtMs.length > 0;
+      const trustedConnectedAtMs = callerAndAcceptedConnected
+        ? Math.max(callerConnectedAtMs as number, ...acceptedConnectedAtMs) : null;
       let trustedDurationFields: Record<string, unknown> = {};
-      if (call.status === "accepted" && callerAndAcceptedConnected &&
+      if (call.status === "accepted" && trustedConnectedAtMs !== null &&
           !(call.durationStartSource === "signed_media_provider" &&
             call.maxDurationEndsAt instanceof Timestamp)) {
         let usagePolicy;
@@ -267,13 +284,14 @@ export async function applyCallMediaProviderEvent(args: {
           throw new Error("CALL_USAGE_POLICY_INVALID");
         }
         const maxDurationEndsAtMs = callMaxDurationEnd(
-          acceptedEvent.occurredAtMs, usagePolicy, "room", call.mode,
+          trustedConnectedAtMs, usagePolicy, "room", call.mode,
         );
-        if (!Number.isSafeInteger(maxDurationEndsAtMs) || maxDurationEndsAtMs <= acceptedEvent.occurredAtMs) {
+        if (maxDurationEndsAtMs === null || !Number.isSafeInteger(maxDurationEndsAtMs) ||
+            maxDurationEndsAtMs <= trustedConnectedAtMs) {
           throw new Error("CALL_GROUP_DURATION_DEADLINE_INVALID");
         }
         trustedDurationFields = {
-          connectedAt: Timestamp.fromMillis(acceptedEvent.occurredAtMs),
+          connectedAt: Timestamp.fromMillis(trustedConnectedAtMs),
           maxDurationEndsAt: Timestamp.fromMillis(maxDurationEndsAtMs),
           durationStartSource: "signed_media_provider",
         };

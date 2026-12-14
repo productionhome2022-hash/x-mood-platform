@@ -53,12 +53,12 @@ test("emulator-bound call media provider persists intervals, handles departed me
   try {
     const callerConnected = providerEvent(
       { ...base, participantUid: callerUid, connectionId: "connection_" + tag + "_00" },
-      "participant_connected", "event_" + tag + "_0001", now,
+      "participant_connected", "event_" + tag + "_0001", now + 1000,
     );
     await applyCallMediaProviderEvent({ event: callerConnected, payloadHash: "0".repeat(64) });
     assert.equal((await callRef.get()).data().maxDurationEndsAt, undefined,
       "one connected endpoint must not start the group-call timer");
-    const connected = providerEvent(base, "participant_connected", "event_" + tag + "_0002", now + 1000);
+    const connected = providerEvent(base, "participant_connected", "event_" + tag + "_0002", now + 500);
     const opened = await applyCallMediaProviderEvent({ event: connected, payloadHash: "a".repeat(64) });
     assert.deepEqual(opened, { accepted: true, duplicate: false });
     const intervalRef = callRef.collection("providerMediaIntervals")
@@ -70,7 +70,7 @@ test("emulator-bound call media provider persists intervals, handles departed me
     assert.equal(connectedCall.maxDurationEndsAt.toMillis(), now + 1000 + 5 * 60 * 1000);
     assert.equal(connectedCall.durationStartSource, "signed_media_provider");
 
-    const leftAtMs = now + 1000;
+    const leftAtMs = now + 2000;
     await callRef.update({
       acceptedUids: [], leftUids: [memberUid],
       participantLeftAtMs: { [memberUid]: leftAtMs },
