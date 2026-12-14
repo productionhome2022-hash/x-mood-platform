@@ -277,9 +277,9 @@ test("TEST_ONLY terminal group call atomically settles emulator BetaCoins and is
     assert.ok(call.data().leftUids.includes(departedUid));
     assert.ok(!call.data().acceptedUids.includes(departedUid));
     assert.deepEqual(await settleEndedGroupCallInEmulator(callId),{settled:true,idempotentReplay:true});
-    assert.equal((await ownerRef.get()).data().coins,960);
-    assert.equal((await memberRef.get()).data().coins,960);
-    assert.equal((await departedRef.get()).data().coins,960);
+    assert.equal((await ownerRef.get()).data().coins,1000-expectedShare);
+    assert.equal((await memberRef.get()).data().coins,1000-expectedShare);
+    assert.equal((await departedRef.get()).data().coins,1000-expectedShare);
     assert.equal((await neverConnectedRef.get()).data().coins,1000);
   } finally {
     await Promise.all([
