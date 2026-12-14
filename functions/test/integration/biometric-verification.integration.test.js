@@ -43,35 +43,42 @@ function mp4(duration, kind) {
   return Buffer.concat([atom("ftyp", ftypPayload), atom("moov", Buffer.concat([header("mvhd", duration), track(kind === "audio" ? "soun" : "vide", duration)]))]);
 }
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
-async function save(path, bytes, contentType) {
-  await bucket.file(path).save(bytes, { resumable: false, metadata: { contentType } });
+async function save(path, bytes, contentType, customMetadata = {}) {
+  await bucket.file(path).save(bytes, { resumable: false, metadata: { contentType, metadata: customMetadata } });
   const [metadata] = await bucket.file(path).getMetadata();
   return metadata;
 }
-async function makeBiometricAsset(uid, requestId, kind, sourceBytes, status = "security_approved") {
+async function makeBiometricAsset(uid, requestId, kind, sourceBytes, durationMs, status = "security_approved") {
   const mediaId = randomUUID();
   const objectPath = "quarantine/" + uid + "/" + mediaId;
   const derivativePath = "processed/" + uid + "/" + mediaId + (kind === "audio" ? "/audio-v3.mp3" : "/video-v2.mp4");
   const declaredContentType = kind === "audio" ? "audio/mp4" : "video/mp4";
   const safeContentType = kind === "audio" ? "audio/mpeg" : "video/mp4";
   const safeBytes = Buffer.from(kind === "audio" ? "safe-mp3-derivative" : "safe-mp4-derivative");
+  const scannerProvider = "clamav-x-mood-platform-gateway";
+  const processing = kind === "audio" ? "ffmpeg-audio-purpose-limit-v3" : "ffmpeg-video-transcode-v2";
   const originalMetadata = await save(objectPath, sourceBytes, declaredContentType);
-  const derivativeMetadata = await save(derivativePath, safeBytes, safeContentType);
+  const derivativeMetadata = await save(derivativePath, safeBytes, safeContentType, {
+    mediaId, sourceGeneration: String(originalMetadata.generation), sourceSha256: sha(sourceBytes),
+    scannerProvider, processing, durationMs: String(durationMs),
+  });
   const asset = {
     mediaId, ownerUid: uid, uploaderType: "member", uploaderRole: "member",
     mediaPurpose: "biometric", biometricRequestId: requestId,
     objectPath, declaredContentType, detectedContentType: declaredContentType,
     declaredSizeBytes: sourceBytes.length, sizeBytes: sourceBytes.length,
     mediaCategory: kind, status, storageGeneration: String(originalMetadata.generation),
-    scannerVerdict: "clean", scannerEngine: "ClamAV", scannerEngineVersion: "1.0.0",
+    scannerVerdict: "clean", scannerEngine: "ClamAV", scannerEngineVersion: "1.0.0", scannerProvider,
     scannerSha256: sha(sourceBytes), scannerVerifiedAt: Timestamp.now(),
     ...(kind === "audio" ? {
       safeAudioPath: derivativePath, safeAudioGeneration: String(derivativeMetadata.generation),
       safeAudioSha256: sha(safeBytes), safeAudioContentType: safeContentType,
+      safeAudioDurationMs: durationMs, processingPipelineVersion: processing,
       processingStatus: "safe_audio_derivative_ready",
     } : {
       safeVideoPath: derivativePath, safeVideoGeneration: String(derivativeMetadata.generation),
       safeVideoSha256: sha(safeBytes), safeVideoContentType: safeContentType,
+      safeVideoDurationMs: durationMs, processingPipelineVersion: processing,
       processingStatus: "safe_video_derivative_ready",
     }),
     createdAt: Timestamp.now(), updatedAt: Timestamp.now(),
@@ -80,8 +87,8 @@ async function makeBiometricAsset(uid, requestId, kind, sourceBytes, status = "s
   return { mediaId, asset };
 }
 async function attachEvidence(requestRef, uid, requestId, audioDuration = 20000, videoDuration = 4000, status = "security_approved") {
-  const audio = await makeBiometricAsset(uid, requestId, "audio", mp4(audioDuration, "audio"), status);
-  const video = await makeBiometricAsset(uid, requestId, "video", mp4(videoDuration, "video"), status);
+  const audio = await makeBiometricAsset(uid, requestId, "audio", mp4(audioDuration, "audio"), audioDuration, status);
+  const video = await makeBiometricAsset(uid, requestId, "video", mp4(videoDuration, "video"), videoDuration, status);
   await requestRef.update({ audioMediaId: audio.mediaId, videoMediaId: video.mediaId });
   return { audio, video };
 }
@@ -339,6 +346,65 @@ test("an empty upload intent expires after its upload TTL without consuming an a
     assert.equal(second.attemptNumber, 1);
     assert.equal((await db.collection("biometricVerificationRequests").doc(first.requestId).get()).data().status, "upload_rejected");
     assert.equal((await db.collection("biometricVerificationRequests").doc(first.requestId).get()).data().evidenceDeletionStatus, "deleted");
+  } finally {
+    await cleanup(uid, ids);
+  }
+});
+
+test("biometric submission and owner playback fail closed on tampered derivative duration metadata", async () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator required");
+  assert.ok(process.env.FIREBASE_STORAGE_EMULATOR_HOST, "Storage emulator required");
+  const tag = suffix(), uid = "biometric_derivative_integrity_" + tag, ownerUid = "biometric_owner_integrity_" + tag;
+  const userRef = db.collection("users").doc(uid), ids = [];
+  await userRef.set({
+    uid, fullName: "Derivative Integrity Member", username: "integrity_" + Math.floor(Math.random() * 1000000),
+    gender: "female", profileCompleted: true, accountStatus: "active", coins: 7,
+  });
+  try {
+    const started = await startBiometricVerificationRequest.run(memberRequest(uid));
+    ids.push(started.requestId);
+    const ref = db.collection("biometricVerificationRequests").doc(started.requestId);
+    await attachEvidence(ref, uid, started.requestId);
+    const requestData = (await ref.get()).data();
+    const videoAssetRef = db.collection("mediaAssets").doc(requestData.videoMediaId);
+    const videoAsset = (await videoAssetRef.get()).data();
+    await videoAssetRef.update({ safeVideoDurationMs: 5_001 });
+    await assert.rejects(() => submitBiometricVerificationRequest.run(memberRequest(uid, {
+      requestId: started.requestId,
+    })), error => error && error.code === "failed-precondition");
+
+    await videoAssetRef.update({ safeVideoDurationMs: 4_000 });
+    await submitBiometricVerificationRequest.run(memberRequest(uid, { requestId: started.requestId }));
+    await videoAssetRef.update({ safeVideoDurationMs: 5_001 });
+    await assert.rejects(() => getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, {
+      requestId: started.requestId,
+    })), error => error && error.code === "failed-precondition");
+
+    await videoAssetRef.update({ safeVideoDurationMs: 4_000 });
+    const derivative = bucket.file(videoAsset.safeVideoPath);
+    await derivative.setMetadata({ metadata: {
+      mediaId: requestData.videoMediaId,
+      sourceGeneration: videoAsset.storageGeneration,
+      sourceSha256: videoAsset.scannerSha256,
+      scannerProvider: videoAsset.scannerProvider,
+      processing: "ffmpeg-video-transcode-v2",
+      durationMs: "5001",
+    } });
+    await assert.rejects(() => getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, {
+      requestId: started.requestId,
+    })), error => error && error.code === "failed-precondition");
+    await derivative.setMetadata({ metadata: {
+      mediaId: requestData.videoMediaId,
+      sourceGeneration: videoAsset.storageGeneration,
+      sourceSha256: videoAsset.scannerSha256,
+      scannerProvider: videoAsset.scannerProvider,
+      processing: "ffmpeg-video-transcode-v2",
+      durationMs: "4000",
+    } });
+    await videoAssetRef.update({ safeVideoSha256: "f".repeat(64) });
+    await assert.rejects(() => getOwnerBiometricEvidencePlayback.run(ownerRequest(ownerUid, {
+      requestId: started.requestId,
+    })), error => error && error.code === "failed-precondition");
   } finally {
     await cleanup(uid, ids);
   }

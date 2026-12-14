@@ -10,7 +10,7 @@ import { hasPlatformOwnerSession } from "./owner-access";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { calculateOwnerAuditHash } from "./owner-audit-chain";
 import { createInitialBiometricReview, decideBiometricReview, startBiometricRetry } from "./biometric-review-state";
-import { assertBiometricAudioFileAllowed, assertBiometricVideoFileAllowed } from "./biometric-media";
+import { assertBiometricAudioFileAllowed, assertBiometricVideoFileAllowed, BIOMETRIC_VIDEO_MIN_DURATION_MS, BIOMETRIC_VIDEO_MAX_DURATION_MS } from "./biometric-media";
 import { detectMediaSignature } from "./media-security";
 import { BIOMETRIC_VERIFICATION_INTERVAL_MS, isBiometricVerificationDue } from "./verification-calendar";
 import {
@@ -107,7 +107,7 @@ function stateFromRequest(data: Record<string, any>) {
   };
 }
 
-async function signedUrl(path: string, action: "write" | "read", contentType: string, ttlMs: number): Promise<string> {
+async function signedUrl(path: string, action: "write" | "read", contentType: string, ttlMs: number, generation?: string): Promise<string> {
   const emulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST?.replace(/^https?:\/\//, "");
   if (emulatorHost) {
     // Emulator integration tests write/read through the Admin SDK directly;
@@ -117,7 +117,8 @@ async function signedUrl(path: string, action: "write" | "read", contentType: st
     return "http://" + emulatorHost + "/v0/b/" + encodeURIComponent(bucketName) +
       "/o/" + encodeURIComponent(path) + "?x_moodEmulatorOnly=1&action=" + action;
   }
-  const [url] = await mediaBucket().file(path).getSignedUrl({
+  const file = generation ? mediaBucket().file(path, { generation: Number(generation) }) : mediaBucket().file(path);
+  const [url] = await file.getSignedUrl({
     version: "v4", action, expires: Date.now() + ttlMs,
     ...(action === "write" ? { contentType } : {}),
   });
@@ -401,15 +402,53 @@ export const submitBiometricVerificationRequest = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "يجب أن يجتاز الصوت والفيديو فحص ClamAV وإنشاء النسخ الآمنة قبل الإرسال.");
   }
 
+  const safeAudioFile = mediaBucket().file(expectedAudioSafe, { generation: Number(audioAsset.safeAudioGeneration) });
+  const safeVideoFile = mediaBucket().file(expectedVideoSafe, { generation: Number(videoAsset.safeVideoGeneration) });
   const [safeAudioMetadata, safeVideoMetadata] = await Promise.all([
-    mediaBucket().file(expectedAudioSafe).getMetadata(),
-    mediaBucket().file(expectedVideoSafe).getMetadata(),
+    safeAudioFile.getMetadata(), safeVideoFile.getMetadata(),
   ]);
-  if (String(safeAudioMetadata[0].generation) !== audioAsset.safeAudioGeneration ||
-      safeAudioMetadata[0].contentType !== "audio/mpeg" ||
-      String(safeVideoMetadata[0].generation) !== videoAsset.safeVideoGeneration ||
-      safeVideoMetadata[0].contentType !== "video/mp4") {
-    throw new HttpsError("failed-precondition", "النسخ الآمنة الناتجة عن الفحص غير متاحة أو تغيرت.");
+  const safeAudioCustom = safeAudioMetadata[0].metadata as Record<string, unknown> | undefined;
+  const safeVideoCustom = safeVideoMetadata[0].metadata as Record<string, unknown> | undefined;
+  const safeAudioDurationMs = Number(audioAsset.safeAudioDurationMs);
+  const safeVideoDurationMs = Number(videoAsset.safeVideoDurationMs);
+  const safeAudioSize = Number(safeAudioMetadata[0].size);
+  const safeVideoSize = Number(safeVideoMetadata[0].size);
+  const scannerProvider = String(audioAsset.scannerProvider ?? "");
+  const derivativeMetadataValid =
+    Number.isSafeInteger(safeAudioDurationMs) && safeAudioDurationMs >= 1 &&
+    safeAudioDurationMs <= BIOMETRIC_AUDIO_MAX_DURATION_MS &&
+    Number.isSafeInteger(safeVideoDurationMs) &&
+    safeVideoDurationMs >= BIOMETRIC_VIDEO_MIN_DURATION_MS &&
+    safeVideoDurationMs <= BIOMETRIC_VIDEO_MAX_DURATION_MS &&
+    scannerProvider.length > 0 && scannerProvider === String(videoAsset.scannerProvider ?? "") &&
+    String(safeAudioMetadata[0].generation) === audioAsset.safeAudioGeneration &&
+    safeAudioMetadata[0].contentType === "audio/mpeg" &&
+    Number.isSafeInteger(safeAudioSize) && safeAudioSize > 0 && safeAudioSize <= BIOMETRIC_AUDIO_MAX_BYTES &&
+    String(safeAudioCustom?.mediaId) === audioMediaId &&
+    String(safeAudioCustom?.sourceGeneration) === audioAsset.storageGeneration &&
+    String(safeAudioCustom?.sourceSha256) === audioAsset.scannerSha256 &&
+    String(safeAudioCustom?.scannerProvider) === scannerProvider &&
+    safeAudioCustom?.processing === "ffmpeg-audio-purpose-limit-v3" &&
+    Number(safeAudioCustom?.durationMs) === safeAudioDurationMs &&
+    String(safeVideoMetadata[0].generation) === videoAsset.safeVideoGeneration &&
+    safeVideoMetadata[0].contentType === "video/mp4" &&
+    Number.isSafeInteger(safeVideoSize) && safeVideoSize > 0 && safeVideoSize <= 15 * 1024 * 1024 &&
+    String(safeVideoCustom?.mediaId) === videoMediaId &&
+    String(safeVideoCustom?.sourceGeneration) === videoAsset.storageGeneration &&
+    String(safeVideoCustom?.sourceSha256) === videoAsset.scannerSha256 &&
+    String(safeVideoCustom?.scannerProvider) === scannerProvider &&
+    safeVideoCustom?.processing === "ffmpeg-video-transcode-v2" &&
+    Number(safeVideoCustom?.durationMs) === safeVideoDurationMs;
+  if (!derivativeMetadataValid) {
+    throw new HttpsError("failed-precondition", "النسخ الآمنة لا تثبت المدة أو المصدر أو إصدار المعالجة المعتمد.");
+  }
+  const [safeAudioBytes, safeVideoBytes] = await Promise.all([
+    safeAudioFile.download().then(result => result[0]),
+    safeVideoFile.download().then(result => result[0]),
+  ]);
+  if (createHash("sha256").update(safeAudioBytes).digest("hex") !== audioAsset.safeAudioSha256 ||
+      createHash("sha256").update(safeVideoBytes).digest("hex") !== videoAsset.safeVideoSha256) {
+    throw new HttpsError("failed-precondition", "بصمة إحدى النسخ الآمنة لا تطابق سجل الفحص.");
   }
   const audioFile = mediaBucket().file(expectedAudioOriginal);
   const videoFile = mediaBucket().file(expectedVideoOriginal);
@@ -533,24 +572,53 @@ export const getOwnerBiometricEvidencePlayback = onCall(async request => {
       typeof videoAsset.safeVideoSha256 !== "string" || !/^[a-f0-9]{64}$/.test(videoAsset.safeVideoSha256)) {
     throw new HttpsError("failed-precondition", "النسخ الآمنة لم تعد متاحة أو تغير ارتباطها بالطلب.");
   }
-  const [audioMetadata, videoMetadata] = await Promise.all([
-    mediaBucket().file(expectedAudio).getMetadata(),
-    mediaBucket().file(expectedVideo).getMetadata(),
-  ]);
+  const safeAudioDurationMs = Number(audioAsset.safeAudioDurationMs);
+  const safeVideoDurationMs = Number(videoAsset.safeVideoDurationMs);
+  const scannerProvider = String(audioAsset.scannerProvider ?? "");
+  const audioFile = mediaBucket().file(expectedAudio, { generation: Number(audioAsset.safeAudioGeneration) });
+  const videoFile = mediaBucket().file(expectedVideo, { generation: Number(videoAsset.safeVideoGeneration) });
+  const [audioMetadata, videoMetadata] = await Promise.all([audioFile.getMetadata(), videoFile.getMetadata()]);
   const audioMeta = audioMetadata[0], videoMeta = videoMetadata[0];
-  if (String(audioMeta.generation) !== audioAsset.safeAudioGeneration ||
+  const audioCustom = audioMeta.metadata as Record<string, unknown> | undefined;
+  const videoCustom = videoMeta.metadata as Record<string, unknown> | undefined;
+  const audioSize = Number(audioMeta.size), videoSize = Number(videoMeta.size);
+  if (!Number.isSafeInteger(safeAudioDurationMs) || safeAudioDurationMs < 1 ||
+      safeAudioDurationMs > BIOMETRIC_AUDIO_MAX_DURATION_MS ||
+      !Number.isSafeInteger(safeVideoDurationMs) ||
+      safeVideoDurationMs < BIOMETRIC_VIDEO_MIN_DURATION_MS ||
+      safeVideoDurationMs > BIOMETRIC_VIDEO_MAX_DURATION_MS ||
+      !scannerProvider || scannerProvider !== String(videoAsset.scannerProvider ?? "") ||
+      String(audioMeta.generation) !== audioAsset.safeAudioGeneration ||
       audioMeta.contentType !== "audio/mpeg" ||
-      !Number.isSafeInteger(Number(audioMeta.size)) || Number(audioMeta.size) <= 0 ||
-      Number(audioMeta.size) > BIOMETRIC_AUDIO_MAX_BYTES ||
+      !Number.isSafeInteger(audioSize) || audioSize <= 0 || audioSize > BIOMETRIC_AUDIO_MAX_BYTES ||
+      String(audioCustom?.mediaId) !== audioMediaId ||
+      String(audioCustom?.sourceGeneration) !== audioAsset.storageGeneration ||
+      String(audioCustom?.sourceSha256) !== audioAsset.scannerSha256 ||
+      String(audioCustom?.scannerProvider) !== scannerProvider ||
+      audioCustom?.processing !== "ffmpeg-audio-purpose-limit-v3" ||
+      Number(audioCustom?.durationMs) !== safeAudioDurationMs ||
       String(videoMeta.generation) !== videoAsset.safeVideoGeneration ||
       videoMeta.contentType !== "video/mp4" ||
-      !Number.isSafeInteger(Number(videoMeta.size)) || Number(videoMeta.size) <= 0 ||
-      Number(videoMeta.size) > 15 * 1024 * 1024) {
-    throw new HttpsError("failed-precondition", "تغيرت النسخ الآمنة أو لم تعد مطابقة لبيانات الفحص.");
+      !Number.isSafeInteger(videoSize) || videoSize <= 0 || videoSize > 15 * 1024 * 1024 ||
+      String(videoCustom?.mediaId) !== videoMediaId ||
+      String(videoCustom?.sourceGeneration) !== videoAsset.storageGeneration ||
+      String(videoCustom?.sourceSha256) !== videoAsset.scannerSha256 ||
+      String(videoCustom?.scannerProvider) !== scannerProvider ||
+      videoCustom?.processing !== "ffmpeg-video-transcode-v2" ||
+      Number(videoCustom?.durationMs) !== safeVideoDurationMs) {
+    throw new HttpsError("failed-precondition", "تغيرت النسخ الآمنة أو لا تثبت المدة والمصدر والمعالجة المعتمدة.");
+  }
+  const [safeAudioBytes, safeVideoBytes] = await Promise.all([
+    audioFile.download().then(result => result[0]),
+    videoFile.download().then(result => result[0]),
+  ]);
+  if (createHash("sha256").update(safeAudioBytes).digest("hex") !== audioAsset.safeAudioSha256 ||
+      createHash("sha256").update(safeVideoBytes).digest("hex") !== videoAsset.safeVideoSha256) {
+    throw new HttpsError("failed-precondition", "بصمة دليل المراجعة لا تطابق النسخة الآمنة المسجلة.");
   }
   const [audioUrl, videoUrl] = await Promise.all([
-    signedUrl(expectedAudio, "read", "audio/mpeg", BIOMETRIC_EVIDENCE_REVIEW_TTL_MS),
-    signedUrl(expectedVideo, "read", "video/mp4", BIOMETRIC_EVIDENCE_REVIEW_TTL_MS),
+    signedUrl(expectedAudio, "read", "audio/mpeg", BIOMETRIC_EVIDENCE_REVIEW_TTL_MS, audioAsset.safeAudioGeneration),
+    signedUrl(expectedVideo, "read", "video/mp4", BIOMETRIC_EVIDENCE_REVIEW_TTL_MS, videoAsset.safeVideoGeneration),
   ]);
   const playbackExpiresAtMs = Date.now() + BIOMETRIC_EVIDENCE_REVIEW_TTL_MS;
   await db().collection("biometricOwnerPlaybackGrants").doc(requestId + "_" + ownerUid).set({

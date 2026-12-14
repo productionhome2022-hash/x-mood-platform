@@ -1,5 +1,5 @@
-const VIDEO_MIN_DURATION_MS = 3_000;
-const VIDEO_MAX_DURATION_MS = 5_000;
+export const BIOMETRIC_VIDEO_MIN_DURATION_MS = 3_000;
+export const BIOMETRIC_VIDEO_MAX_DURATION_MS = 5_000;
 
 type Mp4Atom = { type: string; start: number; end: number; payloadStart: number };
 
@@ -125,7 +125,7 @@ export function hasMp4VideoTrack(buffer: Buffer): boolean {
 
 export function isBiometricVideoDurationAllowed(durationMs: number): boolean {
   return typeof durationMs === "number" && Number.isFinite(durationMs) &&
-    durationMs >= VIDEO_MIN_DURATION_MS && durationMs <= VIDEO_MAX_DURATION_MS;
+    durationMs >= BIOMETRIC_VIDEO_MIN_DURATION_MS && durationMs <= BIOMETRIC_VIDEO_MAX_DURATION_MS;
 }
 
 export function assertBiometricVideoDurationAllowed(durationMs: number): void {
