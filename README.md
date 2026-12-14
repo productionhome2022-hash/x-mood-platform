@@ -1,5 +1,5 @@
 # X-MOOD PLATFORM
-**Constitution Git Blob SHA:** `186e08413c8c1ed4279e595513a0fb0476576169`.
+**Constitution Git Blob SHA:** `8d0904b2a9a84169a1bb184b857675709cefb61f`.
 
 **المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
 
@@ -9,8 +9,8 @@
 
 **المستودع والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 **نطاق التطوير:** المستودع الأساسي وحده مفتوح للأعمال الهندسية المصرح بها؛ المختبر مجمّد بالكامل. تدقيق المزامنة الآلي العابر للمستودعين معلّق بالحالة `SUSPENDED_BY_SUPER_OWNER`، بينما تستمر جميع الفحوص المحلية والإصلاحات والاختبارات الآمنة في المستودع الأساسي.
-- ختم التوثيق: `2026-12-15 02:52:24 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-15 02:52:24 Asia/Damascus (+03:00)`
+- ختم التوثيق: `2026-12-15 02:53:20 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-15 02:53:20 Asia/Damascus (+03:00)`
 **الدليل الإداري المعتمد:** `docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md`.
 **مزود الإعلانات والمكالمات:** X-MOOD PLATFORM هي المزود والمالك؛ معرفات Featured Ads وCall Media المذكورة في المواد 39 و55–58 و82 هي معرفات TEST/Emulator داخلية محفوظة كما اعتمدها Super Owner.
 
@@ -25,7 +25,7 @@
 **آخر تحديث لمعرفات البيئات والمصادر:** 2026-12-13 — تقرير Termux الشامل، وقت الاستخراج `2026-12-13T18:50:12.599572+03:00` (Asia/Damascus).
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-15 02:52:24 Asia/Damascus (+03:00)
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-15 02:53:20 Asia/Damascus (+03:00)
 **نطاق السريان:** جميع المنصة وتطبيقاتها وأنظمتها وبرمجياتها ومستودعاتها وخدماتها وبياناتها وواجهاتها وسياساتها وقراراتها وأعمالها التقنية والتشغيلية والاقتصادية، في الحاضر والمستقبل.
 
 ## مبدأ وحدة الجسم الدستوري وعدم الانتقاص
@@ -1441,6 +1441,18 @@ The constitution controls over this guide and all templates. This guide does not
 
 
 ### الخطة التنفيذية الدستورية ذات المسارات الستة ومصفوفة التنفيذ
+
+**Purpose:** Turn the governing Constitution and this Issue's execution gate into an executable, continuously advancing engineering programme across the whole platform. This roadmap is an execution control, not a claim that any track is complete. It is subordinate to the complete current Constitution.
+
+**Baseline at roadmap adoption**
+- Repository: `productionhome2022-hash/x-mood-platform`, branch: `main`.
+- Verified HEAD: `5d7db204e0a3113c3d0fc5db5d6aa8d2c1b48657`.
+- Effective Constitution: `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
+- Constitution file: `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`; retrieved in full for this planning cycle (194,508 characters, 2,135 lines). Re-read and verify current Blob SHA at the start and closeout of every implementation cycle.
+- Current repository evidence includes dedicated code/test areas for auth and guest sessions, stores/wallet/ledger, profiles, rooms/calls, advertising/Media Workspace/media security, owner controls, Android, web/PWA, and CI. Presence of files/tests is inventory evidence only, not proof of end-to-end completion.
+- Exact-SHA workflow refresh for this baseline: Constitution Governance Gate, Dependency Security Audit, CodeQL, Media Scanner Regression, Flutter lockfile validation, Economy Regression and Domain Regression returned success; Full Safe Functions Emulator Regression and Flutter CI were still in progress at the time of this plan. Refresh both before using this baseline for implementation acceptance. No overall CI PASS is claimed.
+
+**صفة خط الأساس الوارد أعلاه:** بيانات HEAD ونتائج CI المذكورة ضمن خط أساس اعتماد الخطة هي لقطة تاريخية بتاريخ اعتمادها، وليست حالة المستودع الحالية ولا دليلاً على حالة CI الراهنة؛ الحالة التنفيذية الحالية تُثبت دائماً من HEAD ونتائج الاختبارات المرتبطة به في سجل Issue #102.
 
 **A. Execution architecture — parallel tracks, not serial stop/start phases**
 
