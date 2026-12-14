@@ -14,6 +14,7 @@ import { isAllowedLegalPortalAppId } from "./legal-portal-access";
 import { FieldPath, FieldValue, Timestamp, getFirestore, type DocumentReference, type Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, CALL_MEDIA_PROVIDER_ID } from "./call-media-provider";
+import { settleEndedGroupCallInEmulator } from "./group-call-settlement";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineString, defineSecret } from "firebase-functions/params";
 import { validateMediaLegalHoldInput } from "./media-legal-hold";
@@ -11788,6 +11789,10 @@ async function expireCallIfDurationElapsed(callRef: DocumentReference): Promise<
       });
     }
   }
+  if (status === "duration_expired" && process.env.FIRESTORE_EMULATOR_HOST) {
+    try { await settleEndedGroupCallInEmulator(callRef.id); }
+    catch (error) { logger.error("Emulator group-call settlement retry deferred after duration expiry", { callId: callRef.id, error: String(error) }); }
+  }
   return status;
 }
 
@@ -12545,6 +12550,10 @@ export const endCall = onCall(async (request) => {
         callId, error: String(error),
       });
     }
+  }
+  if (result.status === "ended" && process.env.FIRESTORE_EMULATOR_HOST) {
+    try { await settleEndedGroupCallInEmulator(callId); }
+    catch (error) { logger.error("Emulator group-call settlement retry deferred after endCall", { callId, error: String(error) }); }
   }
   return result;
 });

@@ -1,7 +1,7 @@
-import {FieldValue,type DocumentReference,type DocumentSnapshot,type Timestamp,type Transaction} from "firebase-admin/firestore";
+import {FieldValue,Timestamp,getFirestore,type DocumentReference,type DocumentSnapshot,type Transaction} from "firebase-admin/firestore";
 import {calculateGroupCallFinalSettlement,validateGroupCallPricingPolicy,type GroupCallMode} from "./group-call-economy";
 import {GROUP_AUDIO_CALL_DURATION_MS,GROUP_VIDEO_CALL_DURATION_MS} from "./call-usage-policy";
-import {CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,CALL_MEDIA_PROVIDER_ID} from "./call-media-provider";
+import {CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,CALL_MEDIA_PROVIDER_ID} from "./call-media-constants";
 /** Hard-disabled until independently approved provider deployment and billing transition. */
 export const GROUP_CALL_BILLING_COLLECTION_ENABLED=false as const;
 export type GroupCallSettlementInput={callId:string;status:string;mode:GroupCallMode;initiatorUid:string;participantUids:readonly string[];acceptedUids:readonly string[];leftUids:readonly string[];rejectedUids:readonly string[];connectedAtMs:number;endedAtMs:number;maxDurationMs:number;pricingPolicy:unknown;billingConsents:Record<string,unknown>;mediaPlaneDeploymentId:unknown;providerIntervals:readonly unknown[]};
@@ -73,4 +73,93 @@ export function commitGroupCallSettlementInEmulatorTransaction(i:GroupCallAtomic
  for(const w of writes){const key="emulator_call_"+i.plan.callId+"_"+w.e.uid;i.transaction.update(w.e.userRef,{coins:w.after,walletUpdatedAt:FieldValue.serverTimestamp()});i.transaction.create(w.e.ledgerRef,{type:"group_call_usage_emulator",direction:"debit",amount:groupCallSettlementLedgerDebitAmount(w.amount),reason:"group_call_emulator_simulation",requestId:key,idempotencyKey:key,balanceBefore:w.before,balanceAfter:w.after,createdAt:i.settledAt,callId:i.plan.callId,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,environment:"emulator",provider:CALL_MEDIA_PROVIDER_ID,deploymentId:CALL_MEDIA_EMULATOR_DEPLOYMENT_ID});}
  i.transaction.create(i.receiptRef,{callId:i.plan.callId,status:"simulated_settled",environment:"emulator",provider:CALL_MEDIA_PROVIDER_ID,deploymentId:CALL_MEDIA_EMULATOR_DEPLOYMENT_ID,policyId:i.plan.policyId,policyVersion:i.plan.policyVersion,mode:i.plan.mode,billableMinutes:i.plan.billableMinutes,totalAmount:i.plan.totalAmount,participants:i.plan.participants,settledAt:i.settledAt});
  i.transaction.update(i.callRef,{billingSettlementStatus:"emulator_simulated",billingSettlementReceiptId:i.receiptRef.id,billingSettledAt:i.settledAt});return{settled:true,idempotentReplay:false};
+}
+
+
+function settlementTimestampMillis(value: unknown): number | null {
+ if (value && typeof value === "object" &&
+     typeof (value as {toMillis?:unknown}).toMillis === "function") {
+  try { const n=(value as {toMillis:()=>number}).toMillis(); return Number.isSafeInteger(n)&&n>=0?n:null; }
+  catch { return null; }
+ }
+ return Number.isSafeInteger(value) && (value as number)>=0 ? value as number : null;
+}
+
+/** Emulator-only orchestration for terminal rented-room group calls. */
+export async function settleEndedGroupCallInEmulator(callId: string): Promise<
+ {settled:true;idempotentReplay:boolean} | {settled:false;reason:string}
+> {
+ if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ if (typeof callId !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(callId)) return {settled:false,reason:"invalid_call_identity"};
+ const firestore=getFirestore();
+ const callRef=firestore.collection("callSessions").doc(callId);
+ const receiptRef=firestore.collection("groupCallSettlementReceipts").doc("emulator_call_"+callId);
+ const settledAt=Timestamp.fromMillis(Date.now());
+ return firestore.runTransaction(async transaction=>{
+  const [callSnapshot,receiptSnapshot,intervalSnapshot]=await Promise.all([
+   transaction.get(callRef),transaction.get(receiptRef),
+   transaction.get(callRef.collection("providerMediaIntervals")),
+  ]);
+  if (receiptSnapshot.exists) {
+   const receipt=receiptSnapshot.data()??{};
+   if (receipt.callId===callId && receipt.status==="simulated_settled" &&
+       receipt.environment==="emulator" && callSnapshot.data()?.billingSettlementStatus==="emulator_simulated") {
+    return {settled:true as const,idempotentReplay:true};
+   }
+   return {settled:false as const,reason:"receipt_conflict"};
+  }
+  if (!callSnapshot.exists || callSnapshot.data()?.status!=="ended") return {settled:false as const,reason:"call_not_terminal"};
+  const call=callSnapshot.data()??{};
+  if (call.scope!=="room" || call.mediaPlaneEnvironment!=="emulator" ||
+      call.mediaPlaneProvider!==CALL_MEDIA_PROVIDER_ID ||
+      call.mediaPlaneDeploymentId!==CALL_MEDIA_EMULATOR_DEPLOYMENT_ID) {
+   return {settled:false as const,reason:"not_emulator_group_call"};
+  }
+  const mode=call.mode;
+  if (mode!=="audio" && mode!=="video") return {settled:false as const,reason:"invalid_call_identity"};
+  const connectedAtMs=settlementTimestampMillis(call.connectedAt);
+  const endedAtMs=settlementTimestampMillis(call.endedAt);
+  if (connectedAtMs===null || endedAtMs===null) return {settled:false as const,reason:"invalid_call_identity"};
+  const rawConsents=call.billingConsents && typeof call.billingConsents==="object" && !Array.isArray(call.billingConsents)
+    ? call.billingConsents as Record<string,unknown> : {};
+  const billingConsents:Record<string,unknown>={};
+  for (const [uid,value] of Object.entries(rawConsents)) {
+   if (!value || typeof value!=="object" || Array.isArray(value)) continue;
+   const record=value as Record<string,unknown>;
+   billingConsents[uid]={...record,consentedAtMs:settlementTimestampMillis(record.consentedAt)};
+  }
+  const participantUids=Array.isArray(call.participantUids)?call.participantUids as string[]:[];
+  const acceptedUids=Array.isArray(call.acceptedUids)?call.acceptedUids as string[]:[];
+  const billableUids=participantUids.filter(uid=>uid===call.callerUid||acceptedUids.includes(uid));
+  const providerIntervals=intervalSnapshot.docs
+   .map(doc=>doc.data())
+   .filter(interval=>billableUids.includes(String(interval.participantUid)))
+   .map(interval=>({
+    participantUid:interval.participantUid,connectionId:interval.connectionId,
+    deploymentId:interval.deploymentId,provider:interval.provider,status:interval.status,
+    startedAtMs:interval.startedAtMs,endedAtMs:interval.endedAtMs,
+   }));
+  const decision=evaluateGroupCallSettlementForEmulator({
+   callId,status:String(call.status),mode,initiatorUid:String(call.callerUid??""),
+   participantUids,acceptedUids,
+   leftUids:Array.isArray(call.leftUids)?call.leftUids as string[]:[],
+   rejectedUids:Array.isArray(call.rejectedUids)?call.rejectedUids as string[]:[],
+   connectedAtMs,endedAtMs,
+   maxDurationMs:mode==="audio"?GROUP_AUDIO_CALL_DURATION_MS:GROUP_VIDEO_CALL_DURATION_MS,
+   pricingPolicy:call.groupCallPricingSnapshot,billingConsents,
+   mediaPlaneDeploymentId:call.mediaPlaneDeploymentId,providerIntervals,
+  });
+  if (!decision.eligible) return {settled:false as const,reason:decision.reason};
+  const walletEntries:GroupCallWalletEntry[]=[];
+  for (const participant of decision.plan.participants) {
+   const userRef=firestore.collection("users").doc(participant.uid);
+   const ledgerRef=userRef.collection("walletLedger").doc("emulator_call_"+callId+"_"+participant.uid);
+   const [userSnapshot,ledgerSnapshot]=await Promise.all([transaction.get(userRef),transaction.get(ledgerRef)]);
+   walletEntries.push({uid:participant.uid,userRef,userSnapshot,ledgerRef,ledgerSnapshot});
+  }
+  return commitGroupCallSettlementInEmulatorTransaction({
+   transaction,callRef,callSnapshot,receiptRef,receiptSnapshot,walletEntries,
+   plan:decision.plan,settledAt,
+  });
+ });
 }

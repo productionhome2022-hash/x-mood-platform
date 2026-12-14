@@ -43,6 +43,8 @@ jobs:
         run: npm run test:featured-ad-reward-policy-integration
       - name: Run featured-ad session and reward settlement regressions
         run: npm run test:featured-ad-reward-settlement-integration
+      - name: Run group-call emulator settlement and idempotency regressions
+        run: npm run test:call-economy-gifts-integration
       - name: Run room-rental wallet and replay regressions
         run: npm run test:room-rental-integration
       - name: Run email verification reward-cycle regressions

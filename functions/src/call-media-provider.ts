@@ -3,9 +3,10 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret, defineString } from "firebase-functions/params";
+import { CALL_MEDIA_PROVIDER_ID, CALL_MEDIA_EMULATOR_DEPLOYMENT_ID } from "./call-media-constants";
+import { settleEndedGroupCallInEmulator } from "./group-call-settlement";
 
-export const CALL_MEDIA_PROVIDER_ID = "x_mood_platform_sfu_v1";
-export const CALL_MEDIA_EMULATOR_DEPLOYMENT_ID = "x_mood_sfu_emulator_2026";
+export { CALL_MEDIA_PROVIDER_ID, CALL_MEDIA_EMULATOR_DEPLOYMENT_ID } from "./call-media-constants";
 const callMediaProviderSecret = defineSecret("x_mood_CALL_MEDIA_EVENT_SECRET");
 const callMediaProviderName = defineString("x_mood_CALL_MEDIA_PROVIDER", {
   default: CALL_MEDIA_PROVIDER_ID,
@@ -193,7 +194,7 @@ export async function applyCallMediaProviderEvent(args: {
   const callRef = db().collection("callSessions").doc(event.callId);
   const eventRef = callRef.collection("providerMediaEvents").doc(callMediaProviderEventDocumentId(event));
   const intervalRef = callRef.collection("providerMediaIntervals").doc(callMediaProviderIntervalDocumentId(event));
-  return db().runTransaction(async (transaction) => {
+  const result = await db().runTransaction(async (transaction) => {
     const [callSnapshot, priorEvent, intervalSnapshot] = await Promise.all([
       transaction.get(callRef), transaction.get(eventRef), transaction.get(intervalRef),
     ]);
@@ -280,6 +281,11 @@ export async function applyCallMediaProviderEvent(args: {
     });
     return { accepted: true as const, duplicate: false };
   });
+  if (event.eventType === "participant_disconnected") {
+    try { await settleEndedGroupCallInEmulator(event.callId); }
+    catch (error) { logger.error("Emulator group-call settlement retry deferred after provider disconnect", { callId: event.callId, error: String(error) }); }
+  }
+  return result;
 }
 
 export const receiveCallMediaProviderEvent = onRequest(
