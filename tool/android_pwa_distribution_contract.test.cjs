@@ -80,6 +80,7 @@ test("icon generator is scoped to Android and PWA, not native iOS", () => {
 test("real Production-connected Android Release builds only after same-commit CI gates pass", () => {
   const workflow = read(".github/workflows/android-signed-release.yml");
   const retiredWorkflow = read(".github/workflows/android-test-signed-release.yml");
+  const flutterWorkflow = read(".github/workflows/flutter-ci.yml");
   assert.match(workflow, /^  push:\n    branches:\s*\[main\](?:\n|$)/m, "push trigger must be restricted to main; optional path filters may follow");
   assert.match(workflow, /workflow_dispatch:/, "manual dispatch remains available for explicit retries");
   assert.match(workflow, /Wait for all required same-commit CI gates/);
@@ -111,8 +112,8 @@ test("real Production-connected Android Release builds only after same-commit CI
   assert.doesNotMatch(workflow, /MAWDDA_NONPROD|mawda-platform-nonprod-2026|x_mood_FIREBASE_ENV=nonprod/);
   assert.match(retiredWorkflow, /if: false/);
   assert.doesNotMatch(retiredWorkflow, /MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY|flutter build apk/);
-  assert.ok(workflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
-  assert.ok(workflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
+  assert.ok(flutterWorkflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
+  assert.ok(flutterWorkflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
   assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build universal Production Release APK"));
   assert.ok(!workflow.includes("publishBundle") && !workflow.includes("play.google.com") && !workflow.includes("upload-to-play"));
 });
