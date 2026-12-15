@@ -71,3 +71,30 @@ test("icon generator is scoped to Android and PWA, not native iOS", () => {
   assert.ok(!generator.includes("IOS_CATALOG"));
   assert.ok(!generator.includes("ios/Runner"));
 });
+
+
+test("signed Android TEST Release builds automatically only after same-commit CI gates pass", () => {
+  const workflow = read(".github/workflows/android-test-signed-release.yml");
+  assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+- main/);
+  assert.match(workflow, /paths:\s*[\s\S]*- 'android\/\*\*'/);
+  assert.match(workflow, /workflow_dispatch:/, "manual dispatch may remain only as an explicit retry path");
+  assert.match(workflow, /Wait for all required same-commit CI gates/);
+  for (const required of [
+    "Constitution Governance Gate",
+    "X-MOOD Platform economy regression",
+    "X-MOOD Platform domain regression",
+    "Flutter CI",
+    "Full Safe Functions Emulator Regression",
+    "CodeQL Static Security Analysis (read-only)",
+    "Dependency Security Audit",
+    "Flutter lockfile validation",
+    "X-MOOD media scanner regression",
+  ]) {
+    assert.ok(workflow.includes(required), "Missing mandatory pre-release gate: " + required);
+  }
+  assert.match(workflow, /run\.head_sha === context\.sha/);
+  assert.match(workflow, /run\.conclusion !== 'success'/);
+  assert.match(workflow, /flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod/);
+  assert.match(workflow, /retention-days: 14/);
+  assert.doesNotMatch(workflow, /MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64|firebase_options\.dart|appbundle|publishBundle|play\.google\.com/);
+});
