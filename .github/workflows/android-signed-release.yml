@@ -410,12 +410,11 @@ jobs:
             }
             core.info('Private repository visibility confirmed; restricted trial artifact upload may proceed.');
 
-      - uses: actions/upload-artifact@v7.0.2
+      - name: Publish standalone universal APK for direct device installation
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: x-mood-platform-android-production-trial-apk-aab-${{ github.sha }}
-          path: |
-            release-output/
-            release-evidence/
+          name: x-mood-platform-universal-release-apk
+          path: release-output/x-mood-platform-universal-release.apk
           if-no-files-found: error
           retention-days: 45
 
