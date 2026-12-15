@@ -193,6 +193,18 @@ def workflow_permissions_issues(content: str) -> list[str]:
     return []
 
 
+def contains_play_store_publish_step(content: str) -> bool:
+    """Detect actual store-upload/publish commands or actions, not artifact filenames."""
+    for line in content.splitlines():
+        if re.search(r"(?i)^\\s*uses:\\s*[^#\\n]*(?:upload-google-play|upload-play-store|play-store-publisher)", line):
+            return True
+        if re.search(r"(?i)\\b(?:bundle\\s+exec\\s+)?fastlane\\s+supply\\b", line):
+            return True
+        if re.search(r"(?i)\\b(?:upload-to-play|publish-to-play)\\b", line):
+            return True
+    return False
+
+
 def protected_release_workflow_issues(content: str) -> list[str]:
     lines = content.splitlines()
     on_indices = [index for index, line in enumerate(lines) if line == "on:"]
@@ -233,7 +245,7 @@ def protected_release_workflow_issues(content: str) -> list[str]:
         return ["Production-connected Android trial safeguards missing: " + ", ".join(missing)]
     if re.search(r"MAWDDA_NONPROD|mawda-platform-nonprod|x_mood_FIREBASE_ENV=nonprod", content):
         return ["Production-connected Android trial must not inject whole-app Non-production Firebase identities"]
-    if re.search(r"(?i)google-play|playstore|upload-to-play|publish.*play", content):
+    if contains_play_store_publish_step(content):
         return ["Production-connected Android trial workflow must not publish to Google Play"]
     return []
 
@@ -253,6 +265,11 @@ def run_seal_self_tests() -> None:
     assert extract_constitution_seal("missing") is None
     assert extract_readme_seal("missing") is None
     assert extract_readme_arabic_seal("missing") is None
+    # A Google Play-labelled AAB artifact is not a store publication step.
+    assert not contains_play_store_publish_step("release-output/x-mood-platform-google-play-release.aab")
+    assert not contains_play_store_publish_step("aab=release-output/google-play-release.aab")
+    assert contains_play_store_publish_step("uses: r0adkll/upload-google-play@v1")
+    assert contains_play_store_publish_step("fastlane supply --track internal")
     assert not requires_constitution_sync({"lib/auth/session_service.dart"})
     assert not requires_constitution_sync({"docs/reports/build-audit.md"})
     assert missing_required_push_paths({"lib/auth/session_service.dart"}) == []
