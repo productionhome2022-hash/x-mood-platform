@@ -58,9 +58,9 @@ jobs:
           if len(clients) != 1:
               raise SystemExit("Refusing signed TEST release: Android Firebase client registration mismatch.")
           clients[0].setdefault("api_key", [{}])[0]["current_key"] = api_key
-          path.write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\\n")
+              env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\n")
           PY
 
       - name: Require original owner signing identity and verify certificate
@@ -81,10 +81,10 @@ jobs:
           test -s "$RUNNER_TEMP/x-mood-test-signing/identity.jks"
           install -m 600 "$RUNNER_TEMP/x-mood-test-signing/identity.jks" android/app/x-mood-platform-identity-key.jks
           {
-            printf 'storeFile=app/x-mood-platform-identity-key.jks\\n'
-            printf 'storePassword=%s\\n' "$STORE_PASSWORD"
-            printf 'keyAlias=%s\\n' "$KEY_ALIAS"
-            printf 'keyPassword=%s\\n' "$KEY_PASSWORD"
+            printf 'storeFile=app/x-mood-platform-identity-key.jks\n'
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
           } > android/key.properties
           chmod 600 android/key.properties
           keytool -list -v -keystore android/app/x-mood-platform-identity-key.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > "$RUNNER_TEMP/x-mood-test-signing/key-details.txt"
@@ -121,10 +121,10 @@ jobs:
           test -n "$actual" && test "$actual" = "$expected"
           "$AAPT" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
           "$AAPT" dump badging "$apk" > release-evidence/apk-badging.txt
-          printf 'sourceCommit=%s\\n' "$GITHUB_SHA" > release-evidence/build-evidence.txt
-          printf 'firebaseProject=mawda-platform-nonprod-2026\\n' >> release-evidence/build-evidence.txt
-          printf 'applicationId=com.mawdda.platform.app\\n' >> release-evidence/build-evidence.txt
-          printf 'signingCertificateSha256=%s\\n' "$EXPECTED_CERT_SHA256" >> release-evidence/build-evidence.txt
+          printf 'sourceCommit=%s\n' "$GITHUB_SHA" > release-evidence/build-evidence.txt
+          printf 'firebaseProject=mawda-platform-nonprod-2026\n' >> release-evidence/build-evidence.txt
+          printf 'applicationId=com.mawdda.platform.app\n' >> release-evidence/build-evidence.txt
+          printf 'signingCertificateSha256=%s\n' "$EXPECTED_CERT_SHA256" >> release-evidence/build-evidence.txt
           sha256sum "$apk" > release-evidence/apk-sha256.txt
           cp "$RUNNER_TEMP/x-mood-test-signing/certificate.pem" release-evidence/original-public-certificate.pem
 
