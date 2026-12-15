@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import subprocess
 import zipfile
@@ -109,7 +108,7 @@ def main() -> int:
     parser.add_argument("--aapt", required=True)
     parser.add_argument("--apk-dir", type=Path, required=True)
     parser.add_argument("--aab", type=Path, required=True)
-    parser.add_argument("--bundle-metadata", type=Path, required=True)
+    parser.add_argument("--bundletool", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
 
