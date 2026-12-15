@@ -126,3 +126,12 @@
 5. قبل اعتماد خدمة مجانية، يسجل SKU/feature والمنطقة والخطة والحصة والأهلية وغياب شرط Billing ووسيلة الدفع، مع حد صلب أو guard يمنع الرسوم. عند غياب الدليل، يقتصر BLOCKED/TEST على العملية المشكوك فيها، وتستمر الخدمات المجانية الأخرى.
 6. هذا التفريق لا يلغي موافقات النشر أو تعديل موارد الإنتاج المحمية أو بيانات الأعضاء والأرصدة أو IAM الحي أو أي إجراء محمي آخر وفق الدستور؛ ولا يسمح بأي إنفاق مالي.
 7. يجب أن تكون المطابقة الفعلية لهويات المنصات والتكاملات والخدمات المجانية صحيحة عبر جميع تطبيقات X-MOOD وطبقاتها، وأن تختبر اختبارات العقد والتكامل والأمن والصلاحيات ودورة الحياة دون كشف الأسرار.
+
+## 3 رابعاً. Android TEST Release — فصل مفاتيح Firebase حسب المنصة
+
+1. يستخدم Workflow `.github/workflows/android-test-signed-release.yml` السر `MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY` حصراً لمفتاح Android في تسجيل Firebase Non-production: Project ID `mawda-platform-nonprod-2026`، Project Number `12102454568`، Android App ID `1:12102454568:android:5f8907b71af845cfa2141d`، والحزمة `com.mawdda.platform.app`.
+2. يُحظر قراءة `ios/Runner/GoogleService-Info.plist` أو استخراج مفتاح iOS داخل Workflow Android، كما يُحظر إعادة استخدام مفتاح iOS أو Web لمهمة Android.
+3. يستخدم Flutter CI السر `MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY` لبناء Android، والسر المستقل `MAWDDA_NONPROD_WEB_FIREBASE_API_KEY` لبناء Web. لا يقرأ CI ملف iOS لتوليد مفاتيح Android أو Web. تظل إعدادات iOS منفصلة ولا تُعدل بهذه المهمة.
+4. تتحقق الخطوات آلياً من Project ID/Number وFirebase App ID وpackage name ووجود مفتاح بالشكل المتوقع، دون طباعته أو حفظه في Git. غياب أي سر أو تعارض الهوية يؤدي إلى BLOCKED/FAIL closed؛ ولا يُستخدم placeholder أو مفتاح منصة أخرى بديلاً.
+5. يحتفظ Android TEST Release بضوابط شهادة التوقيع الأصلية وبصمة SHA-256 وapksigner وفحص APK وخصوصية Artifact ومدة الاحتفاظ 45 يوماً، دون تغيير المفتاح أو نشر أو توزيع عام.
+6. يجب أن تتضمن اختبارات العقد حالات تمنع عودة قراءة iOS plist أو مشاركة مفتاح Android/Web، وتُراجع كل Workflows الناتجة على Commit SHA نفسه.

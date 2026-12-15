@@ -15,6 +15,28 @@ RELEASE_METADATA = (ROOT / "tool/verify_android_release_metadata.py").read_text(
 
 
 class AndroidReleaseContractTests(unittest.TestCase):
+    def test_test_release_uses_dedicated_android_firebase_key_and_never_reads_ios_plist(self):
+        test_release = (ROOT / ".github/workflows/android-test-signed-release.yml").read_text()
+        self.assertIn("MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY", test_release)
+        self.assertIn("ANDROID_FIREBASE_API_KEY", test_release)
+        self.assertIn("1:12102454568:android:5f8907b71af845cfa2141d", test_release)
+        self.assertIn("com.mawdda.platform.app", test_release)
+        self.assertNotIn("plistlib", test_release)
+        self.assertNotIn("GoogleService-Info.plist", test_release)
+        self.assertNotIn("MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64", test_release)
+        self.assertIn("retention-days: 45", test_release)
+        self.assertIn("apksigner verify --verbose", test_release)
+
+    def test_flutter_ci_uses_distinct_android_and_web_firebase_keys(self):
+        self.assertIn("MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertIn("MAWDDA_NONPROD_WEB_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertIn("XMOOD_NONPROD_ANDROID_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertIn("XMOOD_NONPROD_WEB_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertNotIn("plistlib", FLUTTER_CI)
+        self.assertNotIn("GoogleService-Info.plist", FLUTTER_CI)
+        self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_ANDROID_FIREBASE_API_KEY"', FLUTTER_CI)
+        self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_WEB_FIREBASE_API_KEY"', FLUTTER_CI)
+
     def test_firebase_api_keys_are_injected_at_build_time(self):
         expected = "String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: '')"
         self.assertIn(expected, PRODUCTION_FIREBASE_OPTIONS)
