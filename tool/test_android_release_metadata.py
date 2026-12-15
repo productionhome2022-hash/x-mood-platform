@@ -9,7 +9,7 @@ from verify_android_release_metadata import (
     expected_apk_version_code,
     parse_pubspec_version,
     validate_aab_archive,
-    validate_aab_output_metadata,
+    validate_aab_manifest,
     validate_apk_badging,
 )
 
