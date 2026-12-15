@@ -106,6 +106,11 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("freshclam --stdout", WORKFLOW)
         self.assertIn("clamscan --infected --no-summary --alert-exceeds-max=yes", WORKFLOW)
         self.assertIn("tool/verify_android_release_metadata.py", WORKFLOW)
+        self.assertIn("BUNDLETOOL_VERSION: '1.18.3'", WORKFLOW)
+        self.assertIn("a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29", WORKFLOW)
+        self.assertIn('--bundletool "$BUNDLETOOL_JAR"', WORKFLOW)
+        self.assertIn("validate_aab_manifest", RELEASE_METADATA)
+        self.assertNotIn("--bundle-metadata", WORKFLOW)
         self.assertIn('"app-arm64-v8a-release.apk": 2000', RELEASE_METADATA)
 
     def test_nonproduction_whole_app_release_workflow_is_disabled(self):
