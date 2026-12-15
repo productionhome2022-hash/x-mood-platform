@@ -94,7 +94,7 @@ jobs:
     name: Build, sign and verify TEST-only Android Release APK
     needs: ci-acceptance-gate
     if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Checkout immutable source commit
