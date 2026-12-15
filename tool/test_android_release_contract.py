@@ -44,6 +44,14 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertNotIn("MAWDDA_NONPROD", FLUTTER_CI)
         self.assertNotIn("x_mood_FIREBASE_ENV=nonprod", FLUTTER_CI)
         self.assertNotIn("XMOOD_NONPROD", FLUTTER_CI)
+        self.assertLess(
+            FLUTTER_CI.index("Verify Android release identity and metadata contracts"),
+            FLUTTER_CI.index("Prepare and validate platform-specific Production Firebase identities"),
+        )
+        self.assertLess(
+            FLUTTER_CI.index("Prepare and validate platform-specific Production Firebase identities"),
+            FLUTTER_CI.index("Build Android debug APK"),
+        )
 
     def test_signed_release_is_production_connected_and_45_day_private_trial(self):
         self.assertIn("push:", WORKFLOW)

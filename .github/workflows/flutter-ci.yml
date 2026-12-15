@@ -38,6 +38,28 @@ jobs:
           python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v
           python3 tool/patch_android_plugin_compile_sdk.py
 
+      - name: Generate Android and PWA launcher icons from the complete approved logo
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 tool/generate_native_app_icons.py
+
+      - name: Verify generated native launcher icons match committed approved outputs
+        run: git diff --exit-code -- android/app/src/main/res web/icons
+
+      - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
+        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/android_pwa_distribution_contract.test.cjs tool/flutter_ci_governance.test.cjs
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test --no-pub
+
+      - name: Verify Android release identity and metadata contracts
+        run: |
+          python3 tool/test_android_release_contract.py
+          python3 -m unittest discover -s tool -p 'test_android_release_metadata.py' -v
+
       - name: Prepare and validate platform-specific Production Firebase identities
         env:
           PRODUCTION_GOOGLE_SERVICES_BASE64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
@@ -89,28 +111,6 @@ jobs:
               env.write(f"XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY={web_key}\n")
               env.write(f"XMOOD_PRODUCTION_WEB_APP_CHECK_SITE_KEY={site_key}\n")
           PY
-
-      - name: Generate Android and PWA launcher icons from the complete approved logo
-        run: |
-          python3 -m pip install --disable-pip-version-check Pillow
-          python3 tool/generate_native_app_icons.py
-
-      - name: Verify generated native launcher icons match committed approved outputs
-        run: git diff --exit-code -- android/app/src/main/res web/icons
-
-      - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
-        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/android_pwa_distribution_contract.test.cjs tool/flutter_ci_governance.test.cjs
-
-      - name: Analyze
-        run: flutter analyze --no-fatal-infos
-
-      - name: Run tests
-        run: flutter test --no-pub
-
-      - name: Verify Android release identity and metadata contracts
-        run: |
-          python3 tool/test_android_release_contract.py
-          python3 -m unittest discover -s tool -p 'test_android_release_metadata.py' -v
 
       - name: Build Android debug APK against the authentic Production Firebase registration
         run: |
