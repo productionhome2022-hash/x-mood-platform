@@ -96,6 +96,9 @@ test("signed Android TEST Release builds automatically only after same-commit CI
   assert.match(workflow, /run\.conclusion !== 'success'/);
   assert.match(workflow, /flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod/);
   assert.match(workflow, /retention-days: 45/);
+  assert.match(workflow, /python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk\\.py' -v/);
+  assert.match(workflow, /python3 tool\\/patch_android_plugin_compile_sdk\\.py/);
+  assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build signed Release APK against TEST Firebase only"));
   assert.match(workflow, /Require private repository before uploading signed APK or evidence/);
   assert.match(workflow, /repository.private !== true/);
   assert.match(workflow, /repository.visibility !== 'private'/);
