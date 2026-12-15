@@ -190,25 +190,25 @@ def protected_release_workflow_issues(content: str) -> list[str]:
             triggers.append(match.group(1))
     if triggers != ["push", "workflow_dispatch"]:
         return ["Production-connected Android trial workflow must support main push and explicit workflow_dispatch"]
-    if not re.search(r"(?m)^  push:\\n    branches: \\[main\\]$", content):
+    if not re.search(r"(?m)^  push:\n    branches: \[main\]$", content):
         return ["Production-connected Android trial push trigger must be restricted to main"]
     owner_gate = re.compile(
-        r"^\\s+if:\\s*github\\.actor\\s*==\\s*'productionhome2022-hash'\\s*&&\\s*"
-        r"github\\.ref\\s*==\\s*'refs/heads/main'\\s*$",
+        r"^\s+if:\s*github\.actor\s*==\s*'productionhome2022-hash'\s*&&\s*"
+        r"github\.ref\s*==\s*'refs/heads/main'\s*$",
         flags=re.M,
     )
     if not owner_gate.search(content):
         return ["Production signing job must require the Super Owner actor and main ref"]
     required = {
-        "same-commit CI dependency": r"(?m)^    needs: ci-acceptance-gate\\s*$",
-        "same-commit CI gate": r"head_sha: context\\.sha",
-        "push-only CI evidence": r"run\\.event === 'push'",
+        "same-commit CI dependency": r"(?m)^    needs: ci-acceptance-gate\s*$",
+        "same-commit CI gate": r"head_sha: context\.sha",
+        "push-only CI evidence": r"run\.event === 'push'",
         "Production Firebase project": r"mawda-app-2026",
         "Production Android App ID": r"1:697303475139:android:0aad1a52d2276f273ed376",
         "Production Google Services secret": r"MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64",
         "Production Firebase build define": r"x_mood_FIREBASE_ENV=production",
         "Production Firebase API key injection": r"x_mood_FIREBASE_API_KEY",
-        "private artifact guard": r"repository\\.visibility !== 'private'",
+        "private artifact guard": r"repository\.visibility !== 'private'",
         "45-day private artifact retention": r"retention-days: 45",
     }
     missing = [label for label, pattern in required.items() if not re.search(pattern, content)]
