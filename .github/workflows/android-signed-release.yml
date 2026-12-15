@@ -280,7 +280,7 @@ jobs:
           curl --fail --location --silent --show-error \
             "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar" \
             --output "$bundletool"
-          printf '%s  %s\\n' "$BUNDLETOOL_SHA256" "$bundletool" | sha256sum --check --status
+          printf '%s  %s\n' "$BUNDLETOOL_SHA256" "$bundletool" | sha256sum --check --status
           java -jar "$bundletool" version
           echo "BUNDLETOOL_JAR=$bundletool" >> "$GITHUB_ENV"
 
