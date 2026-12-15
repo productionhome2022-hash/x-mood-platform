@@ -188,15 +188,36 @@ def protected_release_workflow_issues(content: str) -> list[str]:
         match = re.fullmatch(r"  ([A-Za-z0-9_-]+):.*", line)
         if match:
             triggers.append(match.group(1))
-    if triggers != ["workflow_dispatch"]:
-        return ["Production signing workflow must be manual-dispatch only"]
+    if triggers != ["push", "workflow_dispatch"]:
+        return ["Production-connected Android trial workflow must support main push and explicit workflow_dispatch"]
+    if not re.search(r"(?m)^  push:\\n    branches: \\[main\\]$", content):
+        return ["Production-connected Android trial push trigger must be restricted to main"]
     owner_gate = re.compile(
-        r"^\s+if:\s*github\.actor\s*==\s*'productionhome2022-hash'\s*&&\s*"
-        r"github\.ref\s*==\s*'refs/heads/main'\s*$",
+        r"^\\s+if:\\s*github\\.actor\\s*==\\s*'productionhome2022-hash'\\s*&&\\s*"
+        r"github\\.ref\\s*==\\s*'refs/heads/main'\\s*$",
         flags=re.M,
     )
     if not owner_gate.search(content):
         return ["Production signing job must require the Super Owner actor and main ref"]
+    required = {
+        "same-commit CI dependency": r"(?m)^    needs: ci-acceptance-gate\\s*$",
+        "same-commit CI gate": r"head_sha: context\\.sha",
+        "push-only CI evidence": r"run\\.event === 'push'",
+        "Production Firebase project": r"mawda-app-2026",
+        "Production Android App ID": r"1:697303475139:android:0aad1a52d2276f273ed376",
+        "Production Google Services secret": r"MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64",
+        "Production Firebase build define": r"x_mood_FIREBASE_ENV=production",
+        "Production Firebase API key injection": r"x_mood_FIREBASE_API_KEY",
+        "private artifact guard": r"repository\\.visibility !== 'private'",
+        "45-day private artifact retention": r"retention-days: 45",
+    }
+    missing = [label for label, pattern in required.items() if not re.search(pattern, content)]
+    if missing:
+        return ["Production-connected Android trial safeguards missing: " + ", ".join(missing)]
+    if re.search(r"MAWDDA_NONPROD|mawda-platform-nonprod|x_mood_FIREBASE_ENV=nonprod", content):
+        return ["Production-connected Android trial must not inject whole-app Non-production Firebase identities"]
+    if re.search(r"(?i)google-play|playstore|upload-to-play|publish.*play", content):
+        return ["Production-connected Android trial workflow must not publish to Google Play"]
     return []
 
 
@@ -299,18 +320,46 @@ def run_seal_self_tests() -> None:
     protected_release_sample = chr(10).join((
         "name: protected",
         "on:",
+        "  push:",
+        "    branches: [main]",
         "  workflow_dispatch:",
         "permissions:",
         "  contents: read",
         "jobs:",
+        "  ci-acceptance-gate:",
+        "    steps:",
+        "      - run: head_sha: context.sha",
+        "      - run: run.event === 'push'",
         "  signed-release:",
+        "    needs: ci-acceptance-gate",
         "    if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'",
+        "    steps:",
+        "      - run: mawda-app-2026",
+        "      - run: 1:697303475139:android:0aad1a52d2276f273ed376",
+        "      - run: MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64",
+        "      - run: x_mood_FIREBASE_ENV=production x_mood_FIREBASE_API_KEY",
+        "      - run: repository.visibility !== 'private'",
+        "      - run: retention-days: 45",
     ))
     assert protected_release_workflow_issues(protected_release_sample) == []
     assert protected_release_workflow_issues(
         protected_release_sample.replace("github.actor == 'productionhome2022-hash' && ", "")
     )
-    assert protected_release_workflow_issues(protected_release_sample.replace("  workflow_dispatch:", "  workflow_dispatch:" + chr(10) + "  push:"))
+    assert protected_release_workflow_issues(
+        protected_release_sample.replace("    branches: [main]", "    branches: [release]")
+    )
+    assert protected_release_workflow_issues(
+        protected_release_sample.replace("    needs: ci-acceptance-gate", "    needs: other-job")
+    )
+    assert protected_release_workflow_issues(
+        protected_release_sample.replace("retention-days: 45", "retention-days: 14")
+    )
+    assert protected_release_workflow_issues(
+        protected_release_sample.replace("repository.visibility !== 'private'", "repository.visibility === 'public'")
+    )
+    assert protected_release_workflow_issues(
+        protected_release_sample + chr(10) + "MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY"
+    )
     print("CONSTITUTION GOVERNANCE FAIL-CLOSED SELF-TEST PASS")
 
 
