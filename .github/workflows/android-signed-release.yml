@@ -239,6 +239,11 @@ jobs:
       - name: Resolve locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Align resolved Flutter Android plugin compile SDK with application API 36
+        run: |
+          python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v
+          python3 tool/patch_android_plugin_compile_sdk.py
+
       - name: Build universal release APK
         run: |
           set -euo pipefail

@@ -68,6 +68,21 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertNotIn("mawda-platform-nonprod-2026", WORKFLOW)
         self.assertNotIn("x_mood_FIREBASE_ENV=nonprod", WORKFLOW)
 
+    def test_signed_release_aligns_resolved_android_plugin_compile_sdk_before_build(self):
+        patch_step = "tool/patch_android_plugin_compile_sdk.py"
+        self.assertIn("test_patch_android_plugin_compile_sdk.py", WORKFLOW)
+        self.assertIn(patch_step, WORKFLOW)
+        self.assertLess(
+            WORKFLOW.index("Resolve locked Flutter dependencies"),
+            WORKFLOW.index(patch_step),
+        )
+        self.assertLess(
+            WORKFLOW.index(patch_step),
+            WORKFLOW.index("Build universal release APK"),
+        )
+        gradle = (ROOT / "android/app/build.gradle.kts").read_text()
+        self.assertIn("compileSdk = 36", gradle)
+
     def test_every_release_artifact_uses_production_api_key(self):
         self.assertIn("flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY", WORKFLOW)
         self.assertIn("flutter build apk --release --split-per-abi --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY", WORKFLOW)
