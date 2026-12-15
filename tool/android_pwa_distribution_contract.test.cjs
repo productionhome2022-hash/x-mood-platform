@@ -96,10 +96,10 @@ test("real Production-connected Android Release builds only after same-commit CI
   ]) {
     assert.ok(workflow.includes(required), "Missing mandatory pre-release gate: " + required);
   }
-  assert.match(workflow, /head_sha: context\\.sha/);
-  assert.match(workflow, /run\\.event === 'push'/);
-  assert.match(workflow, /run\\.conclusion !== 'success'/);
-  assert.match(workflow, /flutter build apk --release\\b/);
+  assert.ok(workflow.includes("head_sha: context.sha"));
+  assert.ok(workflow.includes("run.event === \'push\'"));
+  assert.ok(workflow.includes("run.conclusion !== \'success\'"));
+  assert.ok(workflow.includes("flutter build apk --release"));
   assert.match(workflow, /--dart-define=x_mood_FIREBASE_ENV=production/);
   assert.match(workflow, /--dart-define=x_mood_FIREBASE_API_KEY/);
   assert.match(workflow, /retention-days: 45/);
@@ -114,5 +114,5 @@ test("real Production-connected Android Release builds only after same-commit CI
   assert.ok(workflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
   assert.ok(workflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
   assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build universal Production Release APK"));
-  assert.doesNotMatch(workflow, /publishBundle|play\\.google\\.com|upload-to-play/i);
+  assert.ok(!workflow.includes("publishBundle") && !workflow.includes("play.google.com") && !workflow.includes("upload-to-play"));
 });
