@@ -142,6 +142,9 @@ jobs:
               "appId": option("appId"),
               "messagingSenderId": option("messagingSenderId"),
           }
+          expected_android_app_id = "1:697303475139:android:0aad1a52d2276f273ed376"
+          if expected["appId"] != expected_android_app_id:
+              raise SystemExit("FlutterFire Android App ID is not the approved Production registration.")
           if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
           if any(not value or re.search(r"placeholder|replace|your_|abcdef|actualapikey", value, re.I) for value in expected.values()):

@@ -154,10 +154,6 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
         );
       }
 
-      const environment = String.fromEnvironment(
-        'x_mood_FIREBASE_ENV',
-        defaultValue: 'production',
-      );
       if (kIsWeb) {
         const siteKey = String.fromEnvironment(
           'x_mood_APP_CHECK_WEB_SITE_KEY',
