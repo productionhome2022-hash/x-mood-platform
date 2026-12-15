@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: x-mood-platform-test-signed-release-v2-${{ github.ref }}
+  group: x-mood-platform-test-signed-release-v3-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
