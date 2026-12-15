@@ -15,6 +15,7 @@ test("Android package identity and non-production Firebase registration are vali
   const android = JSON.parse(read("android/app/google-services.json"));
   assert.ok(gradle.includes('namespace = "' + packageId + '"'));
   assert.ok(gradle.includes('applicationId = "' + packageId + '"'));
+  assert.match(gradle, /minSdk\s*=\s*23\b/, "Android 6.0 (API 23) must remain the supported minimum");
   assert.ok(activity.includes("package " + packageId));
   assert.ok(manifest.includes('android:label="X-MOOD PLATFORM"'));
   assert.equal(android.project_info.project_id, "mawda-platform-nonprod-2026");
