@@ -176,6 +176,11 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Test and align resolved Android plugin compile SDK
+        run: |
+          python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v
+          python3 tool/patch_android_plugin_compile_sdk.py
+
       - name: Build signed Release APK against TEST Firebase only
         run: |
           set -euo pipefail
