@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/member_media_upload_service.dart';
+import '../services/guest_localization.dart';
 import '../services/audio_wav_encoder.dart';
 import '../policies/chat_audio_policy.dart';
 
@@ -20,6 +21,8 @@ class GuestRoomChatScreen extends StatefulWidget {
 }
 
 class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
+  String _copy(String key, {Object? first, Object? second}) =>
+      GuestLocalization.text(key, first: first, second: second);
   final _functions = FirebaseFunctions.instance;
   final _media = MemberMediaUploadService();
   final _message = TextEditingController();
@@ -72,9 +75,9 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       if (mounted) setState(() { _messages = messages; _loading = false; });
     } on FirebaseFunctionsException catch (e) {
-      if (mounted) setState(() { _error = e.message ?? 'تعذر تحميل الرسائل.'; _loading = false; });
+      if (mounted) setState(() { _error = e.message ?? _copy('loadMessagesError'); _loading = false; });
     } catch (_) {
-      if (mounted) setState(() { _error = 'تعذر تحميل الرسائل. ربما انتهت جلسة الزائر.'; _loading = false; });
+      if (mounted) setState(() { _error = _copy('loadMessagesExpired'); _loading = false; });
     }
   }
 
@@ -89,7 +92,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
       });
       _message.clear(); await _load(showLoading: false);
     } on FirebaseFunctionsException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'تعذر إرسال الرسالة النصية.');
+      if (mounted) setState(() => _error = e.message ?? _copy('sendTextError'));
     } finally { if (mounted) setState(() => _busy = false); }
   }
 
@@ -98,7 +101,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
     try {
       final permitted = await _recorder.hasPermission();
       if (!permitted) {
-        if (mounted) setState(() => _error = 'لم تمنح إذن استخدام الميكروفون. يمكنك تفعيله من إعدادات الجهاز.');
+        if (mounted) setState(() => _error = _copy('micPermission'));
         return;
       }
       _recordedPcm.clear();
@@ -116,7 +119,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
           unawaited(_stopMicrophoneRecording());
         }
       }, onError: (Object error) {
-        if (mounted) setState(() => _error = 'توقف تسجيل الصوت بسبب خطأ في الميكروفون: $error');
+        if (mounted) setState(() => _error = _copy('micRuntimeError', first: error));
       });
       if (mounted) {
         setState(() { _recording = true; _error = null; });
@@ -125,7 +128,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = 'تعذر بدء التسجيل الصوتي: $e');
+      if (mounted) setState(() => _error = _copy('micStartError', first: e));
     }
   }
 
@@ -140,11 +143,11 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
       _recordingSubscription = null;
       final pcm = _recordedPcm.takeBytes();
       if (pcm.lengthInBytes < 2048) {
-        if (mounted) setState(() { _recording = false; _error = 'التسجيل قصير جداً أو لم يلتقط صوتاً واضحاً.'; });
+        if (mounted) setState(() { _recording = false; _error = _copy('recordingTooShort'); });
         return;
       }
       if (pcm.lengthInBytes > _maxRecordingBytes) {
-        if (mounted) setState(() { _recording = false; _error = 'تجاوز التسجيل الحد الأقصى المسموح به.'; });
+        if (mounted) setState(() { _recording = false; _error = _copy('recordingTooLarge'); });
         return;
       }
       if (mounted) setState(() { _recording = false; _busy = true; _error = null; });
@@ -161,7 +164,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
       );
       await _load(showLoading: false);
     } catch (e) {
-      if (mounted) setState(() => _error = 'تعذر إرسال التسجيل الصوتي: $e');
+      if (mounted) setState(() => _error = _copy('recordingSendError', first: e));
     } finally {
       _recordedPcm.clear();
       _stoppingRecording = false;
@@ -192,7 +195,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
     } catch (e) {
       if (mounted) setState(() {
         _playingMessageId = null;
-        _error = 'تعذر تشغيل الرسالة الصوتية داخل التطبيق: $e';
+        _error = _copy('audioPlaybackError', first: e);
       });
     }
   }
@@ -208,7 +211,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
     final XFile? file = selected.path != null && selected.path!.isNotEmpty
         ? XFile(selected.path!, name: selected.name)
         : selected.bytes != null ? XFile.fromData(selected.bytes!, name: selected.name) : null;
-    if (file == null) { setState(() => _error = 'تعذر قراءة الملف الصوتي.'); return; }
+    if (file == null) { setState(() => _error = _copy('audioFileReadError')); return; }
     setState(() { _busy = true; _error = null; });
     try {
       final mediaId = await _media.uploadChatAttachment(file: file, scope: 'room');
@@ -218,18 +221,18 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
       );
       await _load(showLoading: false);
     } catch (e) {
-      if (mounted) setState(() => _error = 'تعذر إرسال الملف الصوتي: $e');
+      if (mounted) setState(() => _error = _copy('audioFileSendError', first: e));
     } finally { if (mounted) setState(() => _busy = false); }
   }
 
   Widget _tile(Map<String, dynamic> item) {
-    final sender = item['senderDisplayName'] as String? ?? 'عضو';
+    final sender = item['senderDisplayName'] as String? ?? _copy('memberFallback');
     if (item['type'] == 'attachment' && item['mediaCategory'] == 'audio' && item['mediaId'] is String) {
       return Card(child: ListTile(
-        leading: const Icon(Icons.audiotrack), title: Text('رسالة صوتية • $sender'),
-        subtitle: const Text('تشغيل الصوت داخل التطبيق'),
+        leading: const Icon(Icons.audiotrack), title: Text(_copy('voiceMessageTitle', first: sender)),
+        subtitle: const Text(_copy('playAudioInApp')),
         trailing: IconButton(
-          tooltip: _playingMessageId == item['messageId'] && _audioPlayer.playing ? 'إيقاف مؤقت' : 'تشغيل',
+          tooltip: _playingMessageId == item['messageId'] && _audioPlayer.playing ? _copy('pause') : _copy('play'),
           onPressed: () => _openAudio(item),
           icon: Icon(_playingMessageId == item['messageId'] && _audioPlayer.playing
               ? Icons.pause_circle_filled : Icons.play_circle_fill),
@@ -253,27 +256,27 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
       actions: [IconButton(onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh))]),
     body: Column(children: [
       const Padding(padding: EdgeInsets.all(10),
-        child: Text('الغرفة العامة: النص والرسائل الصوتية فقط للزائر.')),
+        child: Text(_copy('guestRoomNotice'))),
       if (_error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator())
-        : _messages.isEmpty ? const Center(child: Text('لا توجد رسائل بعد. ابدأ الحديث.'))
+        : _messages.isEmpty ? const Center(child: Text(_copy('emptyMessages')))
         : ListView.builder(padding: const EdgeInsets.all(12), itemCount: _messages.length,
             itemBuilder: (_, i) => _tile(_messages[i]))),
       SafeArea(child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
         child: Row(children: [
           IconButton(
-            tooltip: _recording ? 'إيقاف التسجيل وإرساله' : 'تسجيل رسالة صوتية',
+            tooltip: _recording ? _copy('stopAndSend') : _copy('recordVoice'),
             onPressed: _busy ? null : (_recording ? _stopMicrophoneRecording : _startMicrophoneRecording),
             icon: Icon(_recording ? Icons.stop_circle : Icons.mic_none,
               color: _recording ? Theme.of(context).colorScheme.error : null),
           ),
-          IconButton(tooltip: 'اختيار ملف صوتي', onPressed: (_busy || _recording) ? null : _pickAudioFile,
+          IconButton(tooltip: _copy('chooseAudio'), onPressed: (_busy || _recording) ? null : _pickAudioFile,
             icon: const Icon(Icons.audio_file)),
           Expanded(child: TextField(controller: _message, minLines: 1, maxLines: 4,
             textInputAction: TextInputAction.send, onSubmitted: (_) => _sendText(),
-            decoration: const InputDecoration(hintText: 'اكتب رسالة', border: OutlineInputBorder()))),
+            decoration: const InputDecoration(hintText: _copy('messageHint'), border: OutlineInputBorder()))),
           const SizedBox(width: 6),
           IconButton(onPressed: (_busy || _recording) ? null : _sendText,
             icon: _busy ? const SizedBox(width: 20, height: 20,
