@@ -1,12 +1,12 @@
 {
   "project_info": {
-    "project_number": "12102454568",
-    "project_id": "mawda-platform-nonprod-2026"
+    "project_number": "697303475139",
+    "project_id": "mawda-app-2026"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:12102454568:android:5f8907b71af845cfa2141d",
+        "mobilesdk_app_id": "1:697303475139:android:0aad1a52d2276f273ed376",
         "android_client_info": {
           "package_name": "com.mawdda.platform.app"
         }
@@ -14,7 +14,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "[REDACTED_SECRET_MOVED_TO_ENV_OR_GITHUB_SECRETS]"
+          "current_key": "[PRODUCTION_ANDROID_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD]"
         }
       ],
       "services": {

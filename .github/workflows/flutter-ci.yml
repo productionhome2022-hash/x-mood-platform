@@ -38,45 +38,56 @@ jobs:
           python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v
           python3 tool/patch_android_plugin_compile_sdk.py
 
-      - name: Prepare platform-specific non-production Firebase API keys
+      - name: Prepare and validate platform-specific Production Firebase identities
         env:
-          ANDROID_FIREBASE_API_KEY: ${{ secrets.MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY }}
-          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_NONPROD_WEB_FIREBASE_API_KEY }}
+          PRODUCTION_GOOGLE_SERVICES_BASE64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
+          import base64, json, os
           from pathlib import Path
-
-          project_id = "mawda-platform-nonprod-2026"
-          project_number = "12102454568"
-          android_app_id = "1:12102454568:android:5f8907b71af845cfa2141d"
-          web_app_id = "1:12102454568:web:e5b292ae20b9a55ca2141d"
+          project_id = "mawda-app-2026"
+          project_number = "697303475139"
+          android_app_id = "1:697303475139:android:0aad1a52d2276f273ed376"
+          web_app_id = "1:697303475139:web:8869603bda6f1a3c3ed376"
           package = "com.mawdda.platform.app"
-          android_key = os.environ.get("ANDROID_FIREBASE_API_KEY", "")
+          encoded = os.environ.get("PRODUCTION_GOOGLE_SERVICES_BASE64", "")
           web_key = os.environ.get("WEB_FIREBASE_API_KEY", "")
-          for label, key in (("Android", android_key), ("Web", web_key)):
-              if not key.startswith("AIza") or any(ch.isspace() for ch in key):
-                  raise SystemExit(f"{label} Firebase API key secret is missing or malformed.")
-
-          config_path = Path("android/app/google-services.json")
-          config = json.loads(config_path.read_text(encoding="utf-8"))
+          site_key = os.environ.get("WEB_APP_CHECK_SITE_KEY", "")
+          if not encoded:
+              raise SystemExit("Production Android google-services.json secret is missing.")
+          try:
+              config = json.loads(base64.b64decode(encoded, validate=True))
+          except Exception as exc:
+              raise SystemExit("Production Android google-services.json secret is not valid base64 JSON.") from exc
+          if not web_key.startswith("AIza") or any(ch.isspace() for ch in web_key):
+              raise SystemExit("Production Web Firebase API key secret is missing or malformed.")
+          if not site_key or any(ch.isspace() for ch in site_key):
+              raise SystemExit("Production Web App Check Site Key repository variable is missing or malformed.")
           info = config.get("project_info", {})
           if info.get("project_id") != project_id or str(info.get("project_number")) != project_number:
-              raise SystemExit("Android Firebase project identity mismatch.")
-          android_clients = [
-              item for item in config.get("client", [])
-              if item.get("client_info", {}).get("mobilesdk_app_id") == android_app_id
-              and item.get("client_info", {}).get("android_client_info", {}).get("package_name") == package
+              raise SystemExit("Production Android Firebase project identity mismatch.")
+          clients = [
+              client for client in config.get("client", [])
+              if client.get("client_info", {}).get("mobilesdk_app_id") == android_app_id
+              and client.get("client_info", {}).get("android_client_info", {}).get("package_name") == package
           ]
-          if len(android_clients) != 1 or len(android_clients[0].get("api_key", [])) != 1:
-              raise SystemExit("Android Firebase App ID/package/API-key registration mismatch.")
-          android_clients[0]["api_key"][0]["current_key"] = android_key
-          config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-
+          if len(clients) != 1:
+              raise SystemExit("Production Android Firebase App ID/package registration mismatch.")
+          keys = clients[0].get("api_key", [])
+          if len(keys) != 1 or not str(keys[0].get("current_key", "")).startswith("AIza"):
+              raise SystemExit("Production Android Firebase API key is missing or malformed.")
+          android_key = keys[0]["current_key"]
+          Path("android/app/google-services.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+          options = Path("lib/firebase_options.dart").read_text(encoding="utf-8")
+          if web_app_id not in options or project_id not in options:
+              raise SystemExit("Production Web Firebase app registration does not match FlutterFire options.")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"XMOOD_NONPROD_ANDROID_FIREBASE_API_KEY={android_key}\n")
-              env.write(f"XMOOD_NONPROD_WEB_FIREBASE_API_KEY={web_key}\n")
+              env.write(f"XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY={android_key}\n")
+              env.write(f"XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY={web_key}\n")
+              env.write(f"XMOOD_PRODUCTION_WEB_APP_CHECK_SITE_KEY={site_key}\n")
           PY
 
       - name: Generate Android and PWA launcher icons from the complete approved logo
@@ -101,10 +112,10 @@ jobs:
           python3 tool/test_android_release_contract.py
           python3 -m unittest discover -s tool -p 'test_android_release_metadata.py' -v
 
-      - name: Build Android debug APK against isolated non-production Firebase
+      - name: Build Android debug APK against the authentic Production Firebase registration
         run: |
           set -euo pipefail
-          flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_ANDROID_FIREBASE_API_KEY"
+          flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
           apk=build/app/outputs/flutter-apk/app-debug.apk
           test -s "$apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
@@ -112,7 +123,7 @@ jobs:
           "$aapt" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
 
       - name: Build web release
-        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
+        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$XMOOD_PRODUCTION_WEB_APP_CHECK_SITE_KEY"
 
       - name: Verify built Web and PWA release artifacts
         run: node --test tool/pwa_build_output_contract.test.cjs

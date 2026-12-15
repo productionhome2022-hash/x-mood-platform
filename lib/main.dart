@@ -4,35 +4,27 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'firebase_options.dart' as production_firebase;
-import 'firebase_options_nonprod.dart' as nonproduction_firebase;
 import 'screens/auth_gate.dart';
 import 'services/app_language_service.dart';
 import 'services/app_theme_service.dart';
 import 'widgets/platform_brand_lockup.dart';
 
 FirebaseOptions _firebaseOptionsForBuild() {
-  // Safe default for development/emulators. Production release workflows must
-  // explicitly pass --dart-define=x_mood_FIREBASE_ENV=production.
+  // The application always uses the authentic Production Firebase registration.
+  // Billable operations are isolated in their own service adapters.
   const environment = String.fromEnvironment(
     'x_mood_FIREBASE_ENV',
-    defaultValue: 'nonprod',
+    defaultValue: 'production',
   );
-  late final FirebaseOptions options;
-  switch (environment) {
-    case 'production':
-      options = production_firebase.DefaultFirebaseOptions.currentPlatform;
-      break;
-    case 'nonprod':
-      options = nonproduction_firebase.DefaultFirebaseOptions.currentPlatform;
-      break;
-    default:
-      throw UnsupportedError(
-        'Unsupported X-MOOD PLATFORM Firebase environment. Use nonprod or production.',
-      );
+  if (environment != 'production') {
+    throw UnsupportedError(
+      'X-MOOD PLATFORM application builds must use the approved Production Firebase identity.',
+    );
   }
+  final options = production_firebase.DefaultFirebaseOptions.currentPlatform;
   if (!options.apiKey.startsWith('AIza')) {
     throw StateError(
-      'A valid x_mood_FIREBASE_API_KEY must be injected at build time; Firebase initialization is blocked.',
+      'A valid platform-specific Production Firebase API key must be injected at build time.',
     );
   }
   return options;
@@ -164,7 +156,7 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
 
       const environment = String.fromEnvironment(
         'x_mood_FIREBASE_ENV',
-        defaultValue: 'nonprod',
+        defaultValue: 'production',
       );
       if (kIsWeb) {
         const siteKey = String.fromEnvironment(
@@ -181,10 +173,10 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
         );
       } else {
         await FirebaseAppCheck.instance.activate(
-          androidProvider: environment == 'production'
+          androidProvider: kReleaseMode
               ? AndroidProvider.playIntegrity
               : AndroidProvider.debug,
-          appleProvider: environment == 'production'
+          appleProvider: kReleaseMode
               ? AppleProvider.appAttestWithDeviceCheckFallback
               : AppleProvider.debug,
         );
