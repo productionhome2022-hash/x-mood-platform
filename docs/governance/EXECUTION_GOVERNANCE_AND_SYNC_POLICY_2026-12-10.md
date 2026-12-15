@@ -34,7 +34,7 @@
 
 يُصرح ضمن نطاق المادة 33 من الدستور بتجربة APK Android Release الحقيقي المتصل بهوية Firebase Production على أجهزة Super Owner والمختبرين المصرح لهم لمدة 45 يوماً، باستخدام حسابات وبيانات اختبار اصطناعية معزولة. لا يشمل ذلك النشر العام أو تحويل حركة المستخدمين العامة أو الوصول إلى بيانات الأعضاء الحقيقيين أو تغيير IAM أو إعدادات Firebase/GCP/Cloudflare/Storage المحمية أو تفعيل Billing أو تشغيل SKU مدفوع أو أي التزام مالي. تبقى iOS native مجمدة حتى التفويض المستقل المقرر دستورياً؛ وعند التفويض تستخدم هويتها الإنتاجية المسجلة لا هوية TEST عامة.
 
-تُفصل مفاتيح Android وWeb وiOS: لكل منصة API key خاص بتسجيلها الإنتاجي الرسمي، يحقن من GitHub Secrets/Secret Store الخاص بها دون قراءته من ملف منصة أخرى أو طباعته أو حفظه في Git. لا يُعاد استخدام مفتاح iOS أو Web في Android، ولا مفتاح Android في Web. غياب السر أو عدم مطابقة Project/App ID والحزمة أو تعذر إثبات القيود يؤدي إلى FAIL closed. لا تُدرج الأسرار في Git أو الدستور أو README أو البطاقة أو سجلات CI.
+تُفصل مفاتيح Android وWeb وiOS: لكل منصة API key خاص بتسجيلها الإنتاجي الرسمي، يحقن من GitHub Secrets/Secret Store الخاص بها دون قراءته من ملف منصة أخرى أو طباعته أو حفظه في Git. يستخدم Android وFlutter CI السر `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64` لملف Google Services الإنتاجي المسجل، ويستخدم Web السر المستقل `MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY`، ويستخدم Web App Check قيمة Site Key العامة `MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY` من Repository Variables. لا يُعاد استخدام مفتاح iOS أو Web في Android، ولا مفتاح Android في Web. غياب السر أو عدم مطابقة Project/App ID والحزمة أو تعذر إثبات القيود يؤدي إلى FAIL closed. لا تُدرج الأسرار في Git أو الدستور أو README أو البطاقة أو سجلات CI.
 
 ## 4. محاكاة 5,000 شخصية
 
