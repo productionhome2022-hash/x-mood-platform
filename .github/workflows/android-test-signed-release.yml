@@ -12,6 +12,8 @@ on:
       - 'pubspec.lock'
       - 'tool/**'
       - 'scanner/**'
+      - 'README.md'
+      - 'docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md'
       - '.github/workflows/flutter-ci.yml'
       - '.github/workflows/android-test-signed-release.yml'
   workflow_dispatch:
