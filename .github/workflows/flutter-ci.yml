@@ -17,6 +17,25 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
+      - name: Reclaim hosted-runner disk space for Android toolchains and builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Disk space before cleanup:"
+          df -h /
+          # GitHub-hosted images include large unrelated toolchains. Remove only
+          # unused image payloads; retain Android platforms and build-tools.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          sudo rm -rf /usr/local/share/powershell /usr/local/share/chromium
+          sudo rm -rf /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /usr/local/lib/android/sdk/emulator
+          sudo rm -rf /usr/local/lib/android/sdk/ndk/*
+          sudo rm -rf /usr/local/lib/android/sdk/cmake/*
+          if command -v docker >/dev/null 2>&1; then
+            sudo docker system prune --all --force --volumes || true
+          fi
+          echo "Disk space after cleanup:"
+          df -h /
       - name: Checkout
         uses: actions/checkout@v5
 
