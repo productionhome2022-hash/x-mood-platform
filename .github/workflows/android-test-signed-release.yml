@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: x-mood-platform-test-signed-release-${{ github.ref }}
+  group: x-mood-platform-test-signed-release-v2-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -95,7 +95,7 @@ jobs:
     needs: ci-acceptance-gate
     if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout immutable source commit
         uses: actions/checkout@v5
@@ -186,7 +186,7 @@ jobs:
       - name: Build signed Release APK against TEST Firebase only
         run: |
           set -euo pipefail
-          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
+          flutter build apk --release --no-pub --verbose --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
           apk="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$apk"
           mkdir -p release-output release-evidence
