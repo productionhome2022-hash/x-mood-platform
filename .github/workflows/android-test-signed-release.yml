@@ -31,7 +31,7 @@ jobs:
   ci-acceptance-gate:
     name: Wait for all required same-commit CI gates
     if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Require all mandatory workflows to pass on this exact commit
@@ -114,6 +114,24 @@ jobs:
           flutter-version: '3.47.9'
           channel: stable
           cache: true
+
+      - name: Capture pinned runner and build resource diagnostics
+        run: |
+          set -euo pipefail
+          echo "=== OS ==="
+          cat /etc/os-release
+          echo "=== Kernel ==="
+          uname -a
+          echo "=== CPU ==="
+          nproc
+          echo "=== Memory ==="
+          free -h
+          echo "=== Disk ==="
+          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          echo "=== Java ==="
+          java -version
+          echo "=== Flutter ==="
+          flutter --version
 
       - name: Prepare and enforce isolated non-production Firebase configuration
         run: |
