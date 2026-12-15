@@ -8,19 +8,23 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
 const packageId = "com.mawdda.platform.app";
 
-test("Android package identity and non-production Firebase registration are valid", () => {
+test("Android package identity and Production Firebase registration are valid", () => {
   const gradle = read("android/app/build.gradle.kts");
   const manifest = read("android/app/src/main/AndroidManifest.xml");
   const activity = read("android/app/src/main/kotlin/com/mawdda/platform/app/MainActivity.kt");
   const android = JSON.parse(read("android/app/google-services.json"));
   assert.ok(gradle.includes('namespace = "' + packageId + '"'));
   assert.ok(gradle.includes('applicationId = "' + packageId + '"'));
-  assert.match(gradle, /minSdk\s*=\s*23\b/, "Android 6.0 (API 23) must remain the supported minimum");
+  assert.match(gradle, /minSdk\\s*=\\s*23\\b/, "Android 6.0 (API 23) must remain the supported minimum");
   assert.ok(activity.includes("package " + packageId));
   assert.ok(manifest.includes('android:label="X-MOOD PLATFORM"'));
-  assert.equal(android.project_info.project_id, "mawda-platform-nonprod-2026");
+  assert.equal(android.project_info.project_id, "mawda-app-2026");
+  assert.equal(android.project_info.project_number, "697303475139");
+  assert.equal(android.client[0].client_info.mobilesdk_app_id, "1:697303475139:android:0aad1a52d2276f273ed376");
   assert.equal(android.client[0].client_info.android_client_info.package_name, packageId);
+  assert.ok(android.client[0].api_key[0].current_key.includes("PRODUCTION_ANDROID_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD"));
 });
+
 
 test("Android launcher icon outputs exist for all supported densities", () => {
   for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
@@ -73,11 +77,11 @@ test("icon generator is scoped to Android and PWA, not native iOS", () => {
 });
 
 
-test("signed Android TEST Release builds automatically only after same-commit CI gates pass", () => {
-  const workflow = read(".github/workflows/android-test-signed-release.yml");
-  assert.match(workflow, /push:\s*\n\s+branches:\s*\n\s+- main/);
-  assert.match(workflow, /paths:\s*[\s\S]*- 'android\/\*\*'/);
-  assert.match(workflow, /workflow_dispatch:/, "manual dispatch may remain only as an explicit retry path");
+test("real Production-connected Android Release builds only after same-commit CI gates pass", () => {
+  const workflow = read(".github/workflows/android-signed-release.yml");
+  const retiredWorkflow = read(".github/workflows/android-test-signed-release.yml");
+  assert.match(workflow, /push:\\s*\\n\\s+branches:\\s*\\[main\\]/);
+  assert.match(workflow, /workflow_dispatch:/, "manual dispatch remains available for explicit retries");
   assert.match(workflow, /Wait for all required same-commit CI gates/);
   for (const required of [
     "Constitution Governance Gate",
@@ -92,18 +96,23 @@ test("signed Android TEST Release builds automatically only after same-commit CI
   ]) {
     assert.ok(workflow.includes(required), "Missing mandatory pre-release gate: " + required);
   }
-  assert.match(workflow, /run\.head_sha === context\.sha/);
-  assert.match(workflow, /run\.conclusion !== 'success'/);
-  assert.match(workflow, /flutter build apk --release\b/);
-  assert.match(workflow, /--no-pub\s+--verbose/);
-  assert.match(workflow, /--dart-define=x_mood_FIREBASE_ENV=nonprod/);
+  assert.match(workflow, /head_sha: context\\.sha/);
+  assert.match(workflow, /run\\.event === 'push'/);
+  assert.match(workflow, /run\\.conclusion !== 'success'/);
+  assert.match(workflow, /flutter build apk --release\\b/);
+  assert.match(workflow, /--dart-define=x_mood_FIREBASE_ENV=production/);
+  assert.match(workflow, /--dart-define=x_mood_FIREBASE_API_KEY/);
   assert.match(workflow, /retention-days: 45/);
-  assert.ok(workflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
-  assert.ok(workflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
-  assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build signed Release APK against TEST Firebase only"));
-  assert.match(workflow, /Require private repository before uploading signed APK or evidence/);
+  assert.match(workflow, /Require private repository before uploading Production-connected trial APK/);
   assert.match(workflow, /repository.private !== true/);
   assert.match(workflow, /repository.visibility !== 'private'/);
-  assert.match(workflow, /Refusing to upload signed APK or build evidence/);
-  assert.doesNotMatch(workflow, /MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64|firebase_options\.dart|appbundle|publishBundle|play\.google\.com/);
+  assert.match(workflow, /MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64/);
+  assert.match(workflow, /1:697303475139:android:0aad1a52d2276f273ed376/);
+  assert.doesNotMatch(workflow, /MAWDDA_NONPROD|mawda-platform-nonprod-2026|x_mood_FIREBASE_ENV=nonprod/);
+  assert.match(retiredWorkflow, /if: false/);
+  assert.doesNotMatch(retiredWorkflow, /MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY|flutter build apk/);
+  assert.ok(workflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
+  assert.ok(workflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
+  assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build universal Production Release APK"));
+  assert.doesNotMatch(workflow, /publishBundle|play\\.google\\.com|upload-to-play/i);
 });
