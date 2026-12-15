@@ -64,16 +64,16 @@ jobs:
               env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\n")
           PY
 
-      - name: Generate Android, iOS and PWA launcher icons from the complete approved logo
+      - name: Generate Android and PWA launcher icons from the complete approved logo
         run: |
           python3 -m pip install --disable-pip-version-check Pillow
           python3 tool/generate_native_app_icons.py
 
       - name: Verify generated native launcher icons match committed approved outputs
-        run: git diff --exit-code -- android/app/src/main/res ios/Runner/Assets.xcassets/AppIcon.appiconset web/icons
+        run: git diff --exit-code -- android/app/src/main/res web/icons
 
       - name: Verify PWA install prompt, icon and cross-file CSS/JS class contracts
-        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/native_distribution_contract.test.cjs tool/flutter_ci_governance.test.cjs
+        run: node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/android_pwa_distribution_contract.test.cjs tool/flutter_ci_governance.test.cjs
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
@@ -97,4 +97,7 @@ jobs:
           "$aapt" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
 
       - name: Build web release
-        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY" 2>/dev/null || flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
+        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
+
+      - name: Verify built Web and PWA release artifacts
+        run: node --test tool/pwa_build_output_contract.test.cjs

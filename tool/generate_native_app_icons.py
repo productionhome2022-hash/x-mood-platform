@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Generate native launcher icons from the complete approved X-MOOD PLATFORM logo.
+"""Generate Android launcher and PWA icons from the approved X-MOOD logo.
 
-The source artwork is never modified. Outputs are square PNGs with a dark
-brand background and the complete logo/wordmark centered using contain-fit.
+This utility deliberately does not read or write any iOS project files. Native
+iOS asset generation remains frozen; this task is limited to Android and PWA.
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from PIL import Image
@@ -14,7 +13,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "Xmodule platform logo web.webp"
 ANDROID_ROOT = ROOT / "android" / "app" / "src" / "main" / "res"
-IOS_CATALOG = ROOT / "ios" / "Runner" / "Assets.xcassets" / "AppIcon.appiconset"
 WEB_ICONS = ROOT / "web" / "icons"
 BACKGROUND = (5, 5, 31, 255)
 ANDROID_SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -57,24 +55,6 @@ def main() -> None:
         ("apple-touch-icon.png", 180, 0.88, 0.56),
     ):
         render_icon(logo, size, width_ratio, height_ratio).save(WEB_ICONS / filename, format="PNG", optimize=True)
-
-    catalog_path = IOS_CATALOG / "Contents.json"
-    if not catalog_path.is_file():
-        raise SystemExit(f"iOS AppIcon catalog is missing: {catalog_path}")
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    for entry in catalog.get("images", []):
-        filename = entry.get("filename")
-        size_spec = entry.get("size")
-        scale_spec = entry.get("scale")
-        if not filename or not size_spec or not scale_spec:
-            raise SystemExit(f"Unsupported iOS icon catalog entry: {entry}")
-        points = float(size_spec.split("x", 1)[0])
-        scale = int(scale_spec.removesuffix("x"))
-        pixels = round(points * scale)
-        if pixels <= 0:
-            raise SystemExit(f"Invalid iOS icon dimensions: {entry}")
-        output = IOS_CATALOG / filename
-        render_icon(logo, pixels).save(output, format="PNG", optimize=True)
 
 
 if __name__ == "__main__":

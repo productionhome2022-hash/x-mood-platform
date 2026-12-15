@@ -65,11 +65,11 @@ test("PWA option opens the web application directly instead of showing installat
   assert.ok(prompt.includes('window.location.assign(window.location.origin + "/")'));
 });
 
-test("iOS guidance and standalone detection are present", () => {
-  assert.ok(prompt.includes('return "ios-safari"'));
-  assert.ok(downloads.includes("Add to Home Screen"));
+test("browser install guidance and standalone detection are present", () => {
+  assert.ok(prompt.includes('return "android-menu"'));
+  assert.ok(prompt.includes('return "desktop-menu"'));
   assert.ok(prompt.includes("isStandalone()"));
-  assert.ok(downloads.includes("تطبيق iOS الأصلي قريباً"));
+  assert.ok(downloads.includes("x_mood_WEB_APP_URL"));
 });
 
 test("manifest icons and referenced PNG assets are valid and present", () => {

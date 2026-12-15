@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import plistlib
 import unittest
 
 
@@ -66,18 +65,15 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("clamav-release-scan.log", WORKFLOW)
         self.assertIn("--scan-archive=yes", WORKFLOW)
 
-    def test_nonproduction_is_the_safe_default_and_native_registrations_stay_isolated(self):
+    def test_nonproduction_is_the_safe_default_and_android_registration_stays_isolated(self):
         main = (ROOT / "lib/main.dart").read_text()
         android = json.loads((ROOT / "android/app/google-services.json").read_text())
-        ios = plistlib.loads((ROOT / "ios/Runner/GoogleService-Info.plist").read_bytes())
         self.assertIn("defaultValue: 'nonprod'", main)
         self.assertEqual(android["project_info"]["project_id"], "mawda-platform-nonprod-2026")
         self.assertEqual(android["project_info"]["project_number"], "12102454568")
         android_app = android["client"][0]["client_info"]
         self.assertEqual(android_app["mobilesdk_app_id"], "1:12102454568:android:5f8907b71af845cfa2141d")
-        self.assertEqual(ios["PROJECT_ID"], "mawda-platform-nonprod-2026")
-        self.assertEqual(ios["GCM_SENDER_ID"], "12102454568")
-        self.assertEqual(ios["GOOGLE_APP_ID"], "1:12102454568:ios:c03ae42bbcfca114a2141d")
+        self.assertEqual(android_app["android_client_info"]["package_name"], "com.mawdda.platform.app")
 
     def test_both_artifact_types_are_verified_against_the_owner_certificate(self):
         self.assertIn('"$APKSIGNER" verify --verbose', WORKFLOW)

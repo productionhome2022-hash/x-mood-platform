@@ -15,16 +15,28 @@ test("Flutter CI is read-only and cannot create or push repository commits", () 
   assert.doesNotMatch(workflow, /Commit refreshed Flutter dependency lockfile/);
 });
 
-test("Flutter CI enforces the committed lockfile and checks generated icon parity", () => {
+test("Flutter CI enforces the committed lockfile and checks Android/PWA icon parity only", () => {
   assert.match(workflow, /flutter pub get --enforce-lockfile/);
-  assert.match(workflow, /git diff --exit-code -- android\/app\/src\/main\/res ios\/Runner\/Assets\.xcassets\/AppIcon\.appiconset web\/icons/);
+  assert.match(workflow, /git diff --exit-code -- android\/app\/src\/main\/res web\/icons/);
+  assert.doesNotMatch(workflow, /ios\/Runner|ios-simulator|flutter build ios|xcodebuild/);
 });
 
-test("native icon generation uses the complete approved source logo without cropping", () => {
+test("Android and Web/PWA verification remain active while native iOS stays frozen", () => {
+  assert.match(workflow, /flutter analyze --no-fatal-infos/);
+  assert.match(workflow, /flutter test --no-pub/);
+  assert.match(workflow, /flutter build apk --debug/);
+  assert.match(workflow, /flutter build web --release/);
+  assert.match(workflow, /android_pwa_distribution_contract\.test\.cjs/);
+  assert.match(workflow, /pwa_build_output_contract\.test\.cjs/);
+  assert.doesNotMatch(workflow, /flutter build ios|xcodebuild|ios-simulator/);
+});
+
+test("Android/PWA icon generation uses the complete approved logo and cannot touch iOS assets", () => {
   assert.match(generator, /SOURCE = ROOT \/ "assets" \/ "Xmodule platform logo web\.webp"/);
   assert.match(generator, /Image\.open\(SOURCE\)\.convert\("RGBA"\)/);
   assert.match(generator, /artwork\.resize\(output_size, Image\.Resampling\.LANCZOS\)/);
   assert.doesNotMatch(generator, /\.crop\s*\(/);
+  assert.doesNotMatch(generator, /IOS_CATALOG|ios\/Runner|AppIcon\.appiconset/);
 });
 
 test("all active GitHub Actions workflows are repository-read-only", () => {
@@ -35,12 +47,12 @@ test("all active GitHub Actions workflows are repository-read-only", () => {
   assert.ok(workflowFiles.length > 0, "active workflow files must exist");
 
   for (const name of workflowFiles) {
-    const workflow = fs.readFileSync(path.join(workflowsDirectory, name), "utf8");
-    const permissions = workflow.match(/^permissions:\s*\n((?:^[ \t].*\n)+)/m);
+    const activeWorkflow = fs.readFileSync(path.join(workflowsDirectory, name), "utf8");
+    const permissions = activeWorkflow.match(/^permissions:\s*\n((?:^[ \t].*\n)+)/m);
     assert.ok(permissions, name + " must declare explicit top-level permissions");
     assert.match(permissions[1], /^\s+contents:\s*read\s*$/m, name + " must set contents: read");
-    assert.doesNotMatch(workflow, /^\s+contents:\s*write\s*$/m, name + " must not request contents: write");
-    assert.doesNotMatch(workflow, /\bgit\s+(?:commit|push)\b/i, name + " must not commit or push");
-    assert.doesNotMatch(workflow, /peter-evans\/create-pull-request|softprops\/action-gh-release|gh\s+release\s+create/i, name + " must not publish repository changes or releases");
+    assert.doesNotMatch(activeWorkflow, /^\s+contents:\s*write\s*$/m, name + " must not request contents: write");
+    assert.doesNotMatch(activeWorkflow, /\bgit\s+(?:commit|push)\b/i, name + " must not commit or push");
+    assert.doesNotMatch(activeWorkflow, /peter-evans\/create-pull-request|softprops\/action-gh-release|gh\s+release\s+create/i, name + " must not publish repository changes or releases");
   }
 });
