@@ -18,7 +18,7 @@ test("Flutter CI is read-only and cannot create or push repository commits", () 
 test("Flutter CI enforces the committed lockfile and checks Android/PWA icon parity only", () => {
   assert.match(workflow, /flutter pub get --enforce-lockfile/);
   assert.match(workflow, /git diff --exit-code -- android\/app\/src\/main\/res web\/icons/);
-  assert.doesNotMatch(workflow, /ios\/Runner|ios-simulator|flutter build ios|xcodebuild/);
+  assert.doesNotMatch(workflow, /ios-simulator|flutter build ios|xcodebuild|Build iOS|Run iOS|iOS test/i);
 });
 
 test("Android and Web/PWA verification remain active while native iOS stays frozen", () => {
