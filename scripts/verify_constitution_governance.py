@@ -195,12 +195,12 @@ def workflow_permissions_issues(content: str) -> list[str]:
 
 def contains_play_store_publish_step(content: str) -> bool:
     """Detect actual store-upload/publish commands or actions, not artifact filenames."""
+    action_markers = ("upload-google-play", "upload-play-store", "play-store-publisher")
     for line in content.splitlines():
-        if re.search(r"(?i)^\\s*uses:\\s*[^#\\n]*(?:upload-google-play|upload-play-store|play-store-publisher)", line):
+        normalized = line.strip().lower()
+        if normalized.startswith("uses:") and any(marker in normalized for marker in action_markers):
             return True
-        if re.search(r"(?i)\\b(?:bundle\\s+exec\\s+)?fastlane\\s+supply\\b", line):
-            return True
-        if re.search(r"(?i)\\b(?:upload-to-play|publish-to-play)\\b", line):
+        if "fastlane supply" in normalized or "upload-to-play" in normalized or "publish-to-play" in normalized:
             return True
     return False
 
