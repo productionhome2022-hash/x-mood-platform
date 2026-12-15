@@ -94,7 +94,9 @@ test("signed Android TEST Release builds automatically only after same-commit CI
   }
   assert.match(workflow, /run\.head_sha === context\.sha/);
   assert.match(workflow, /run\.conclusion !== 'success'/);
-  assert.match(workflow, /flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod/);
+  assert.match(workflow, /flutter build apk --release\\b/);
+  assert.match(workflow, /--no-pub\\s+--verbose/);
+  assert.match(workflow, /--dart-define=x_mood_FIREBASE_ENV=nonprod/);
   assert.match(workflow, /retention-days: 45/);
   assert.ok(workflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
   assert.ok(workflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
