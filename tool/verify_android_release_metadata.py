@@ -57,30 +57,33 @@ def validate_apk_badging(output: str, expected_package: str, version_name: str, 
         )
 
 
-def validate_aab_output_metadata(
-    metadata: dict,
-    aab_name: str,
+def validate_aab_manifest(
+    manifest_xml: str,
     expected_package: str,
     version_name: str,
     version_code: int,
 ) -> None:
-    artifact_type = metadata.get("artifactType", {})
-    if artifact_type.get("type") != "AAB":
-        raise ValueError("Gradle output metadata does not describe an Android App Bundle")
-    if metadata.get("applicationId") != expected_package:
-        raise ValueError("AAB applicationId does not match the approved X-MOOD PLATFORM package ID")
-    if str(metadata.get("variantName", "")).lower() != "release":
-        raise ValueError("AAB Gradle variant is not release")
-    elements = metadata.get("elements")
-    if not isinstance(elements, list) or len(elements) != 1:
-        raise ValueError("AAB output metadata must contain exactly one release artifact")
-    element = elements[0]
-    if Path(str(element.get("outputFile", ""))).name != aab_name:
-        raise ValueError("AAB output metadata points to a different bundle file")
-    if int(element.get("versionCode", -1)) != version_code:
-        raise ValueError("AAB versionCode does not match pubspec.yaml")
-    if str(element.get("versionName", "")) != version_name:
-        raise ValueError("AAB versionName does not match pubspec.yaml")
+    import xml.etree.ElementTree as ET
+
+    try:
+        root = ET.fromstring(manifest_xml)
+    except ET.ParseError as error:
+        raise ValueError("Bundletool returned an invalid AAB base-module manifest") from error
+    android_ns = "{http://schemas.android.com/apk/res/android}"
+    actual_package = root.attrib.get("package", "")
+    actual_code = root.attrib.get(f"{android_ns}versionCode", "")
+    actual_name = root.attrib.get(f"{android_ns}versionName", "")
+    if actual_package != expected_package:
+        raise ValueError(f"AAB package ID mismatch: {actual_package}")
+    try:
+        parsed_code = int(actual_code, 0)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"AAB manifest versionCode is missing or invalid: {actual_code}") from error
+    if parsed_code != version_code or actual_name != version_name:
+        raise ValueError(
+            f"AAB version mismatch: got {actual_name}+{parsed_code}, "
+            f"expected {version_name}+{version_code}"
+        )
 
 
 def validate_aab_archive(aab_path: Path) -> None:
@@ -143,10 +146,23 @@ def main() -> int:
         )
 
     validate_aab_archive(args.aab)
-    metadata = json.loads(args.bundle_metadata.read_text(encoding="utf-8"))
-    validate_aab_output_metadata(metadata, "app-release.aab", PACKAGE_ID, version_name, version_code)
+    manifest_result = subprocess.run(
+        [
+            "java",
+            "-jar",
+            args.bundletool,
+            "dump",
+            "manifest",
+            f"--bundle={args.aab}",
+            "--module=base",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    validate_aab_manifest(manifest_result.stdout, PACKAGE_ID, version_name, version_code)
     evidence.append(
-        f"aab={args.aab.name};versionCode={version_code};sizeBytes={args.aab.stat().st_size};identity=verified"
+        f"aab={args.aab.name};versionCode={version_code};sizeBytes={args.aab.stat().st_size};identity=verified;manifest=verified-by-bundletool"
     )
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text("\n".join(evidence) + "\n", encoding="utf-8")
@@ -157,5 +173,5 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         raise SystemExit(f"Android release metadata validation failed: {error}")
