@@ -1,0 +1,155 @@
+name: Build and verify TEST-isolated owner-key-signed Android Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x-mood-platform-test-signed-release
+  cancel-in-progress: false
+
+jobs:
+  test-signed-release:
+    if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout immutable dispatch commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Prepare and enforce isolated non-production Firebase configuration
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, plistlib
+          from pathlib import Path
+          plist = plistlib.loads(Path("ios/Runner/GoogleService-Info.plist").read_bytes())
+          project = "mawda-platform-nonprod-2026"
+          package = "com.mawdda.platform.app"
+          api_key = plist.get("API_KEY")
+          if plist.get("PROJECT_ID") != project or plist.get("BUNDLE_ID") != package:
+              raise SystemExit("Refusing signed TEST release: non-production Firebase identity mismatch.")
+          if not isinstance(api_key, str) or not api_key.startswith("AIza"):
+              raise SystemExit("Refusing signed TEST release: non-production Firebase API key missing.")
+          print(f"::add-mask::{api_key}")
+          path = Path("android/app/google-services.json")
+          config = json.loads(path.read_text(encoding="utf-8"))
+          info = config.get("project_info", {})
+          if info.get("project_id") != project or str(info.get("project_number")) != "12102454568":
+              raise SystemExit("Refusing signed TEST release: Android Firebase project mismatch.")
+          clients = [x for x in config.get("client", []) if x.get("client_info", {}).get("android_client_info", {}).get("package_name") == package]
+          if len(clients) != 1:
+              raise SystemExit("Refusing signed TEST release: Android Firebase client registration mismatch.")
+          clients[0].setdefault("api_key", [{}])[0]["current_key"] = api_key
+          path.write_text(json.dumps(config, indent=2) + "\\n", encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"XMOOD_NONPROD_FIREBASE_API_KEY={api_key}\\n")
+          PY
+
+      - name: Require original owner signing identity and verify certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MAWDDA_IDENTITY_KEY_B64 }}
+          STORE_PASSWORD: ${{ secrets.MAWDDA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MAWDDA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MAWDDA_KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: '21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56'
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Original signing keystore secret is unavailable."; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "::error::Original signing store password is unavailable."; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Original signing alias is unavailable."; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Original signing key password is unavailable."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/x-mood-test-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/x-mood-test-signing/identity.jks"
+          test -s "$RUNNER_TEMP/x-mood-test-signing/identity.jks"
+          install -m 600 "$RUNNER_TEMP/x-mood-test-signing/identity.jks" android/app/x-mood-platform-identity-key.jks
+          {
+            printf 'storeFile=app/x-mood-platform-identity-key.jks\\n'
+            printf 'storePassword=%s\\n' "$STORE_PASSWORD"
+            printf 'keyAlias=%s\\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\\n' "$KEY_PASSWORD"
+          } > android/key.properties
+          chmod 600 android/key.properties
+          keytool -list -v -keystore android/app/x-mood-platform-identity-key.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > "$RUNNER_TEMP/x-mood-test-signing/key-details.txt"
+          grep -q 'Entry type: PrivateKeyEntry' "$RUNNER_TEMP/x-mood-test-signing/key-details.txt"
+          keytool -exportcert -rfc -keystore android/app/x-mood-platform-identity-key.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/x-mood-test-signing/certificate.pem"
+          actual="$(openssl x509 -in "$RUNNER_TEMP/x-mood-test-signing/certificate.pem" -noout -fingerprint -sha256 | sed 's/.*=//' | tr '[:lower:]' '[:upper:]' | tr -d ':')"
+          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:lower:]' '[:upper:]' | tr -d ':')"
+          test "$actual" = "$expected" || { echo "::error::Original X-MOOD PLATFORM certificate mismatch."; exit 1; }
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build signed Release APK against TEST Firebase only
+        run: |
+          set -euo pipefail
+          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_NONPROD_FIREBASE_API_KEY"
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$apk"
+          mkdir -p release-output release-evidence
+          install -m 644 "$apk" release-output/x-mood-platform-test-signed-release.apk
+
+      - name: Verify package metadata, Release signature and original certificate
+        env:
+          EXPECTED_CERT_SHA256: '21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56'
+        run: |
+          set -euo pipefail
+          apk="release-output/x-mood-platform-test-signed-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$APKSIGNER" && test -x "$AAPT"
+          "$APKSIGNER" verify --verbose "$apk"
+          actual="$("$APKSIGNER" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr '[:lower:]' '[:upper:]' | tr -d ':')"
+          expected="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:lower:]' '[:upper:]' | tr -d ':')"
+          test -n "$actual" && test "$actual" = "$expected"
+          "$AAPT" dump badging "$apk" | grep -F "package: name='com.mawdda.platform.app'"
+          "$AAPT" dump badging "$apk" > release-evidence/apk-badging.txt
+          printf 'sourceCommit=%s\\n' "$GITHUB_SHA" > release-evidence/build-evidence.txt
+          printf 'firebaseProject=mawda-platform-nonprod-2026\\n' >> release-evidence/build-evidence.txt
+          printf 'applicationId=com.mawdda.platform.app\\n' >> release-evidence/build-evidence.txt
+          printf 'signingCertificateSha256=%s\\n' "$EXPECTED_CERT_SHA256" >> release-evidence/build-evidence.txt
+          sha256sum "$apk" > release-evidence/apk-sha256.txt
+          cp "$RUNNER_TEMP/x-mood-test-signing/certificate.pem" release-evidence/original-public-certificate.pem
+
+      - name: Scan APK with fresh ClamAV signatures
+        run: |
+          set -euo pipefail
+          docker build --tag x-mood-platform-test-release-scanner:ci scanner
+          docker run --rm --entrypoint sh -v "$PWD/release-output:/scan:ro" x-mood-platform-test-release-scanner:ci -c '
+            set -eu
+            freshclam --stdout --log=/tmp/freshclam-test-release.log
+            clamscan --infected --no-summary --alert-exceeds-max=yes --max-filesize=250M --max-scansize=1G --max-recursion=20 --max-files=20000 --scan-archive=yes /scan
+          ' | tee release-evidence/clamav-scan.log
+
+      - name: Upload private TEST Release artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: x-mood-platform-test-signed-release-apk-${{ github.sha }}
+          path: |
+            release-output/
+            release-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove transient signing material
+        if: always()
+        run: |
+          rm -f android/key.properties android/app/x-mood-platform-identity-key.jks
+          rm -f "$RUNNER_TEMP/x-mood-test-signing/identity.jks"
