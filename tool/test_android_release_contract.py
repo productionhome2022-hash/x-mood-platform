@@ -85,7 +85,8 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56", WORKFLOW)
 
     def test_artifacts_are_verified_and_scanned(self):
-        self.assertIn("apksigner verify --verbose", WORKFLOW)
+        self.assertIn('"$APKSIGNER" verify --verbose "$apk"', WORKFLOW)
+        self.assertIn('"$APKSIGNER" verify --print-certs "$apk"', WORKFLOW)
         self.assertIn("jarsigner -verify -verbose -certs", WORKFLOW)
         self.assertIn("freshclam --stdout", WORKFLOW)
         self.assertIn("clamscan --infected --no-summary --alert-exceeds-max=yes", WORKFLOW)
