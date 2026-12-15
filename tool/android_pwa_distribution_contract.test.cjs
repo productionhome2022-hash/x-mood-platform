@@ -95,6 +95,10 @@ test("signed Android TEST Release builds automatically only after same-commit CI
   assert.match(workflow, /run\.head_sha === context\.sha/);
   assert.match(workflow, /run\.conclusion !== 'success'/);
   assert.match(workflow, /flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=nonprod/);
-  assert.match(workflow, /retention-days: 14/);
+  assert.match(workflow, /retention-days: 45/);
+  assert.match(workflow, /Require private repository before uploading signed APK or evidence/);
+  assert.match(workflow, /repository.private !== true/);
+  assert.match(workflow, /repository.visibility !== 'private'/);
+  assert.match(workflow, /Refusing to upload signed APK or build evidence/);
   assert.doesNotMatch(workflow, /MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64|firebase_options\.dart|appbundle|publishBundle|play\.google\.com/);
 });

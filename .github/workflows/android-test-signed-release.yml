@@ -217,6 +217,20 @@ jobs:
             clamscan --infected --no-summary --alert-exceeds-max=yes --max-filesize=250M --max-scansize=1G --max-recursion=20 --max-files=20000 --scan-archive=yes /scan
           ' | tee release-evidence/clamav-scan.log
 
+      - name: Require private repository before uploading signed APK or evidence
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data: repository } = await github.rest.repos.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            if (repository.private !== true || repository.visibility !== 'private') {
+              core.setFailed('Refusing to upload signed APK or build evidence: artifact storage repository is not private.');
+              return;
+            }
+            core.info('Private repository visibility confirmed; artifact upload may proceed.');
+
       - name: Upload private TEST Release artifact
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -225,7 +239,7 @@ jobs:
             release-output/
             release-evidence/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 45
 
       - name: Remove transient signing material
         if: always()
