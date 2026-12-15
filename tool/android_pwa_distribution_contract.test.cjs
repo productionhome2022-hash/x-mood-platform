@@ -114,6 +114,6 @@ test("real Production-connected Android Release builds only after same-commit CI
   assert.doesNotMatch(retiredWorkflow, /MAWDDA_NONPROD_ANDROID_FIREBASE_API_KEY|flutter build apk/);
   assert.ok(flutterWorkflow.includes("python3 -m unittest discover -s tool -p 'test_patch_android_plugin_compile_sdk.py' -v"));
   assert.ok(flutterWorkflow.includes("python3 tool/patch_android_plugin_compile_sdk.py"));
-  assert.ok(workflow.indexOf("Test and align resolved Android plugin compile SDK") < workflow.indexOf("Build universal Production Release APK"));
+  assert.ok(flutterWorkflow.includes("Test and align resolved Android plugin compile SDK"), "Android plugin compile-SDK alignment must run in Flutter CI before the signed-release workflow is allowed through its Flutter CI gate");
   assert.ok(!workflow.includes("publishBundle") && !workflow.includes("play.google.com") && !workflow.includes("upload-to-play"));
 });
