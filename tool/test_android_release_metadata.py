@@ -9,7 +9,7 @@ from verify_android_release_metadata import (
     expected_apk_version_code,
     parse_pubspec_version,
     validate_aab_archive,
-    validate_aab_output_metadata,
+    validate_aab_manifest,
     validate_apk_badging,
 )
 
@@ -45,31 +45,22 @@ class AndroidReleaseMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "version mismatch"):
             validate_apk_badging(valid, PACKAGE_ID, "1.2.4", 1042)
 
-    def metadata(self):
-        return {
-            "artifactType": {"type": "AAB", "kind": "File"},
-            "applicationId": PACKAGE_ID,
-            "variantName": "release",
-            "elements": [{
-                "type": "SINGLE",
-                "filters": [],
-                "attributes": [],
-                "versionCode": 42,
-                "versionName": "1.2.3",
-                "outputFile": "app-release.aab",
-            }],
-        }
-
-    def test_aab_gradle_metadata_must_match_identity_and_base_version(self):
-        validate_aab_output_metadata(self.metadata(), "app-release.aab", PACKAGE_ID, "1.2.3", 42)
-        wrong = self.metadata()
-        wrong["applicationId"] = "com.other.app"
-        with self.assertRaisesRegex(ValueError, "applicationId"):
-            validate_aab_output_metadata(wrong, "app-release.aab", PACKAGE_ID, "1.2.3", 42)
-        wrong = self.metadata()
-        wrong["elements"][0]["versionCode"] = 41
-        with self.assertRaisesRegex(ValueError, "versionCode"):
-            validate_aab_output_metadata(wrong, "app-release.aab", PACKAGE_ID, "1.2.3", 42)
+    def test_aab_base_manifest_must_match_package_and_version(self):
+        valid = (
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+            'package="com.mawdda.platform.app" android:versionCode="42" '
+            'android:versionName="1.2.3"/>'
+        )
+        validate_aab_manifest(valid, PACKAGE_ID, "1.2.3", 42)
+        with self.assertRaisesRegex(ValueError, "package ID mismatch"):
+            validate_aab_manifest(valid.replace(PACKAGE_ID, "com.other.app"), PACKAGE_ID, "1.2.3", 42)
+        with self.assertRaisesRegex(ValueError, "version mismatch"):
+            validate_aab_manifest(valid.replace('versionCode="42"', 'versionCode="41"'), PACKAGE_ID, "1.2.3", 42)
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            validate_aab_manifest(
+                valid.replace('versionCode="42"', 'versionCode="not-a-number"'),
+                PACKAGE_ID, "1.2.3", 42,
+            )
 
     def test_aab_archive_requires_bundle_manifest_and_config(self):
         with tempfile.TemporaryDirectory() as directory:
