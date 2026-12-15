@@ -80,7 +80,7 @@ test("icon generator is scoped to Android and PWA, not native iOS", () => {
 test("real Production-connected Android Release builds only after same-commit CI gates pass", () => {
   const workflow = read(".github/workflows/android-signed-release.yml");
   const retiredWorkflow = read(".github/workflows/android-test-signed-release.yml");
-  assert.match(workflow, /^  push:\n    branches:\s*\[main\]\s*$/m, "push trigger must be restricted to main; optional path filters may follow");
+  assert.match(workflow, /^  push:\n    branches:\s*\[main\](?:\n|$)/m, "push trigger must be restricted to main; optional path filters may follow");
   assert.match(workflow, /workflow_dispatch:/, "manual dispatch remains available for explicit retries");
   assert.match(workflow, /Wait for all required same-commit CI gates/);
   for (const required of [
