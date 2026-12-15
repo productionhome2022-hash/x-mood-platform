@@ -18,8 +18,6 @@ CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_008_CALLS_73_84_2026-11-25.md": "CURRENT SUPER OWNER POLICY SUPERSESSION",
     "docs/governance/branch-cleanup/SEMANTIC_REVIEW_BATCH_016_CALL_LOCK_CLEANUP_2026-11-25.md": "CURRENT SUPER OWNER LOCK-MODEL SUPERSESSION",
 }
-OWNER_APPROVED_REPAIR_PARENT = "20f004d0a6051d7d9c98c4531e5db17c04cf71a0"
-OWNER_APPROVED_REPAIR_SUBJECT = "governance: one-time owner-approved verifier-only repair 2026-12-14"
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
@@ -55,27 +53,46 @@ def extract_readme_arabic_seal(readme: str) -> str | None:
     return match.group(1) if match else None
 
 
+GOVERNANCE_EXACT_PATHS = {
+    CONSTITUTION,
+    "README.md",
+    "AGENTS.md",
+    POLICY,
+    ".github/workflows/constitution-governance.yml",
+    "scripts/verify_constitution_governance.py",
+}
+
+
+def is_governance_change_path(path: str) -> bool:
+    normalized = path.replace("\\", "/").lower()
+    if path in GOVERNANCE_EXACT_PATHS:
+        return True
+    if normalized.startswith("docs/governance/"):
+        return True
+    if normalized.startswith(("scripts/", "tool/", ".github/workflows/")) and any(
+        marker in normalized for marker in ("governance", "constitution", "execution_policy", "execution-governance")
+    ):
+        return True
+    if normalized.startswith("docs/") and any(
+        marker in normalized for marker in ("policy", "governance", "constitution", "execution-policy", "execution_governance")
+    ):
+        return True
+    return False
+
+
+def requires_constitution_sync(changed_paths: set[str]) -> bool:
+    return any(is_governance_change_path(path) for path in changed_paths)
+
+
 def missing_required_push_paths(changed_paths: set[str]) -> list[str]:
+    if not requires_constitution_sync(changed_paths):
+        return []
     return sorted({CONSTITUTION, "README.md"} - set(changed_paths))
 
 
 def readme_constitution_metadata_issues(readme: str, constitution_blob_sha: str) -> list[str]:
     required = (IDENTIFIER, CONSTITUTION, "Constitution Git Blob SHA", constitution_blob_sha, "Asia/Damascus")
     return [f"README is missing current constitution metadata: {item}" for item in required if item not in readme]
-
-
-def is_owner_approved_verifier_only_repair(
-    changed_paths: set[str], commit_subject: str, actor: str, before_sha: str,
-    parent_sha: str, commit_count: int,
-) -> bool:
-    return (
-        changed_paths == {"scripts/verify_constitution_governance.py"}
-        and commit_subject == OWNER_APPROVED_REPAIR_SUBJECT
-        and actor == "productionhome2022-hash"
-        and before_sha == OWNER_APPROVED_REPAIR_PARENT
-        and parent_sha == OWNER_APPROVED_REPAIR_PARENT
-        and commit_count == 1
-    )
 
 
 def article_68_bis_issues(text: str) -> list[str]:
@@ -236,7 +253,15 @@ def run_seal_self_tests() -> None:
     assert extract_constitution_seal("missing") is None
     assert extract_readme_seal("missing") is None
     assert extract_readme_arabic_seal("missing") is None
-    assert missing_required_push_paths({"docs/reports/audit.md"}) == sorted({CONSTITUTION, "README.md"})
+    assert not requires_constitution_sync({"lib/auth/session_service.dart"})
+    assert not requires_constitution_sync({"docs/reports/build-audit.md"})
+    assert missing_required_push_paths({"lib/auth/session_service.dart"}) == []
+    assert missing_required_push_paths({"docs/reports/build-audit.md"}) == []
+    assert requires_constitution_sync({CONSTITUTION})
+    assert requires_constitution_sync({"docs/governance/new-policy.md"})
+    assert requires_constitution_sync({"AGENTS.md"})
+    assert requires_constitution_sync({".github/workflows/constitution-governance.yml"})
+    assert missing_required_push_paths({"docs/governance/new-policy.md"}) == sorted({CONSTITUTION, "README.md"})
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
@@ -249,24 +274,6 @@ def run_seal_self_tests() -> None:
     # A README's own Git Blob SHA is deliberately not required inside its contents.
     sample_readme_blob_sha = "4c37a07afa14737a6926f4edcc92f2df37a053ba"
     assert sample_readme_blob_sha not in sample_readme_metadata
-    assert is_owner_approved_verifier_only_repair(
-        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
-        "productionhome2022-hash", OWNER_APPROVED_REPAIR_PARENT,
-        OWNER_APPROVED_REPAIR_PARENT, 1,
-    )
-    assert not is_owner_approved_verifier_only_repair(
-        {"scripts/verify_constitution_governance.py", "README.md"}, OWNER_APPROVED_REPAIR_SUBJECT,
-        "productionhome2022-hash", OWNER_APPROVED_REPAIR_PARENT,
-        OWNER_APPROVED_REPAIR_PARENT, 1,
-    )
-    assert not is_owner_approved_verifier_only_repair(
-        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
-        "another-actor", OWNER_APPROVED_REPAIR_PARENT, OWNER_APPROVED_REPAIR_PARENT, 1,
-    )
-    assert not is_owner_approved_verifier_only_repair(
-        {"scripts/verify_constitution_governance.py"}, OWNER_APPROVED_REPAIR_SUBJECT,
-        "productionhome2022-hash", "another-parent", "another-parent", 1,
-    )
     article_sample = chr(10).join((
         "## المادة 68 مكرر — اختبار",
         "يسري هذا الحكم على كل إجراء. **جميع** الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
@@ -392,29 +399,16 @@ if event == "push":
             ["git", "diff", "--name-only", before, after], text=True
         )
     changed_paths = set(changed_output.splitlines())
-    missing = missing_required_push_paths(changed_paths)
-    if missing:
-        commit_subject = subprocess.check_output(
-            ["git", "show", "-s", "--format=%s", after], text=True
-        ).strip()
-        parent_sha = subprocess.check_output(
-            ["git", "rev-parse", f"{after}^"], text=True
-        ).strip()
-        commit_count = int(subprocess.check_output(
-            ["git", "rev-list", "--count", f"{before}..{after}"], text=True
-        ).strip())
-        approved_repair = is_owner_approved_verifier_only_repair(
-            changed_paths, commit_subject, os.environ.get("GITHUB_ACTOR", ""),
-            before, parent_sha, commit_count,
-        )
-        if approved_repair:
-            print("OWNER-APPROVED ONE-TIME EXCEPTION: verifier-only repair; constitution, README, and lab remain untouched")
-        else:
+    if requires_constitution_sync(changed_paths):
+        missing = missing_required_push_paths(changed_paths)
+        if missing:
             fail(
-                "Every push, including report-only, documentation-only, tooling-only, "
-                "and initial pushes, must update the constitution and root README "
+                "Governance-affecting push must update the constitution and root README "
                 "in the same commit; missing: " + ", ".join(missing)
             )
+        print("Governance-affecting push: paired constitution/README commit required and present")
+    else:
+        print("Routine engineering/report push: paired constitution/README commit not required; local governance integrity checks remain active")
 
 try:
     data = open(CONSTITUTION, "rb").read()
@@ -464,7 +458,7 @@ article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
 article79 = text[article79_match.start():]
-for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL"):
+for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "لا يُشترط إدراج الدستور وREADME", "بطاقة 102", "SUSPENDED_BY_SUPER_OWNER"):
     if required not in article79:
         fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
 article79_end = re.search(r"^## المادة 80 —", text[article79_match.end():], flags=re.M)
