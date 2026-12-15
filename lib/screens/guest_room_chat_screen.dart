@@ -230,7 +230,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
     if (item['type'] == 'attachment' && item['mediaCategory'] == 'audio' && item['mediaId'] is String) {
       return Card(child: ListTile(
         leading: const Icon(Icons.audiotrack), title: Text(_copy('voiceMessageTitle', first: sender)),
-        subtitle: const Text(_copy('playAudioInApp')),
+        subtitle: Text(_copy('playAudioInApp')),
         trailing: IconButton(
           tooltip: _playingMessageId == item['messageId'] && _audioPlayer.playing ? _copy('pause') : _copy('play'),
           onPressed: () => _openAudio(item),
@@ -255,12 +255,12 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
     appBar: AppBar(title: Text(widget.roomName),
       actions: [IconButton(onPressed: _busy ? null : _load, icon: const Icon(Icons.refresh))]),
     body: Column(children: [
-      const Padding(padding: EdgeInsets.all(10),
+      Padding(padding: const EdgeInsets.all(10),
         child: Text(_copy('guestRoomNotice'))),
       if (_error != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator())
-        : _messages.isEmpty ? const Center(child: Text(_copy('emptyMessages')))
+        : _messages.isEmpty ? Center(child: Text(_copy('emptyMessages')))
         : ListView.builder(padding: const EdgeInsets.all(12), itemCount: _messages.length,
             itemBuilder: (_, i) => _tile(_messages[i]))),
       SafeArea(child: Padding(
@@ -276,7 +276,7 @@ class _GuestRoomChatScreenState extends State<GuestRoomChatScreen> {
             icon: const Icon(Icons.audio_file)),
           Expanded(child: TextField(controller: _message, minLines: 1, maxLines: 4,
             textInputAction: TextInputAction.send, onSubmitted: (_) => _sendText(),
-            decoration: const InputDecoration(hintText: _copy('messageHint'), border: OutlineInputBorder()))),
+            decoration: InputDecoration(hintText: _copy('messageHint'), border: OutlineInputBorder()))),
           const SizedBox(width: 6),
           IconButton(onPressed: (_busy || _recording) ? null : _sendText,
             icon: _busy ? const SizedBox(width: 20, height: 20,

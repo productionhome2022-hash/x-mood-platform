@@ -129,11 +129,11 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
 
   Future<void> _endSession() async {
     final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text(_copy('endSessionTitle')),
-      content: const Text(_copy('endSessionContent')),
+      title: Text(_copy('endSessionTitle')),
+      content: Text(_copy('endSessionContent')),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text(_copy('cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text(_copy('endSession'))),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_copy('cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_copy('endSession'))),
       ],
     ));
     if (confirmed != true || !mounted) return;
@@ -196,23 +196,23 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
       Text(_copy('guestProfileTitle'), style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
-      const Text(_copy('guestProfileDescription')),
+      Text(_copy('guestProfileDescription')),
       const SizedBox(height: 12),
       TextField(controller: _username, maxLength: 24,
-        decoration: const InputDecoration(labelText: _copy('username'), border: OutlineInputBorder())),
+        decoration: InputDecoration(labelText: _copy('username'), border: OutlineInputBorder())),
       const SizedBox(height: 8),
       TextField(controller: _country, maxLength: 60,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: _copy('country'),
           hintText: _copy('countryHint'),
           border: OutlineInputBorder(),
         )),
       const SizedBox(height: 8),
       InputDecorator(
-        decoration: const InputDecoration(labelText: _copy('gender'), border: OutlineInputBorder()),
+        decoration: InputDecoration(labelText: _copy('gender'), border: OutlineInputBorder()),
         child: SegmentedButton<String>(
-          segments: const [
+          segments: [
             ButtonSegment(value: 'male', label: Text(_copy('male')), icon: Icon(Icons.male)),
             ButtonSegment(value: 'female', label: Text(_copy('female')), icon: Icon(Icons.female)),
           ],
@@ -222,7 +222,7 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
       ),
       const SizedBox(height: 12),
       FilledButton(onPressed: _busy ? null : _start,
-        child: _busy ? const CircularProgressIndicator() : const Text(_copy('enterPublicRooms'))),
+        child: _busy ? const CircularProgressIndicator() : Text(_copy('enterPublicRooms'))),
     ]),
   ));
 
@@ -231,15 +231,15 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(_copy('membershipTitle'), style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 8),
-      const Text(_copy('membershipDescription')),
+      Text(_copy('membershipDescription')),
       const SizedBox(height: 12),
       TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(labelText: _copy('email'), border: OutlineInputBorder())),
+        decoration: InputDecoration(labelText: _copy('email'), border: OutlineInputBorder())),
       const SizedBox(height: 8),
       TextField(controller: _password, obscureText: true,
-        decoration: const InputDecoration(labelText: _copy('password'), border: OutlineInputBorder())),
+        decoration: InputDecoration(labelText: _copy('password'), border: OutlineInputBorder())),
       const SizedBox(height: 8),
-      OutlinedButton(onPressed: _busy ? null : _upgrade, child: const Text(_copy('continueMembership'))),
+      OutlinedButton(onPressed: _busy ? null : _upgrade, child: Text(_copy('continueMembership'))),
     ]),
   ));
 
@@ -248,13 +248,13 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
     final active = _status['active'] == true;
     final hasProfile = _status['hasProfile'] == true;
     return Scaffold(
-      appBar: AppBar(title: const Text(_copy('guestPortalTitle')),
+      appBar: AppBar(title: Text(_copy('guestPortalTitle')),
         actions: [IconButton(onPressed: _loading ? null : _loadStatus, icon: const Icon(Icons.refresh))]),
       body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(
         padding: const EdgeInsets.all(16),
         children: [
           const PlatformBrandLockup(compact: true),
-          const Card(child: Padding(
+          Card(child: Padding(
             padding: EdgeInsets.all(14),
             child: Text(_copy('guestPermissions')),
           )),
@@ -270,7 +270,7 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
               trailing: IconButton(onPressed: _busy ? null : _endSession, icon: const Icon(Icons.logout)),
             )),
             Text(_copy('publicRoomsTitle'), style: Theme.of(context).textTheme.titleLarge),
-            if (_rooms.isEmpty) const Card(child: Padding(
+            if (_rooms.isEmpty) Card(child: Padding(
               padding: EdgeInsets.all(16),
               child: Text(_copy('emptyGuestRooms')),
             )),
@@ -295,17 +295,17 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
                     if (mounted) setState(() => _message = e.message ?? _copy('roomJoinError'));
                   } finally { if (mounted) setState(() => _busy = false); }
                 },
-                child: const Text(_copy('join')),
+                child: Text(_copy('join')),
               ),
             ))),
           ],
           if (hasProfile && !active) Card(child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text(_copy('cooldownTitle')),
+              Text(_copy('cooldownTitle')),
               if (_status['nextEligibleAt'] is num)
                 Text(_copy('nextEligibleAt', first: DateTime.fromMillisecondsSinceEpoch((_status['nextEligibleAt'] as num).toInt()).toLocal())),
-              FilledButton(onPressed: _busy ? null : _start, child: const Text(_copy('startNewGuest'))),
+              FilledButton(onPressed: _busy ? null : _start, child: Text(_copy('startNewGuest'))),
             ]),
           )),
           const SizedBox(height: 16),
