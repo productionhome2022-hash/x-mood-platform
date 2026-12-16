@@ -86,6 +86,10 @@ jobs:
     if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      actions: read
+      checks: read
+      contents: write
     steps:
       - name: Reclaim hosted-runner disk space for signed Android release
         shell: bash
@@ -417,6 +421,84 @@ jobs:
           path: release-output/x-mood-platform-universal-release.apk
           if-no-files-found: error
           retention-days: 45
+
+      - name: Publish verified standalone APK as a private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="release-output/x-mood-platform-universal-release.apk"
+          test -s "$apk"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+          version="$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("pubspec.yaml").read_text(encoding="utf-8")
+          match = re.search(r"^version:\s*([^\s#]+)", text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Unable to determine application version from pubspec.yaml")
+          value = match.group(1).strip().strip("'\"")
+          if "+" not in value:
+              raise SystemExit("Application version must include its build number")
+          name, code = value.rsplit("+", 1)
+          if not code.isdigit() or int(code) < 1:
+              raise SystemExit("Application build number is invalid")
+          print(f"v{name}-{code}")
+          PY
+          )"
+          release_tag="android-${version}-${GITHUB_SHA:0:12}"
+          apk_name="X-MOOD-PLATFORM.apk"
+          staged_apk="$RUNNER_TEMP/$apk_name"
+          install -m 644 "$apk" "$staged_apk"
+          local_sha="$(sha256sum "$staged_apk" | awk '{print $1}')"
+          local_size="$(stat -c '%s' "$staged_apk")"
+
+          gh release create "$release_tag" "$staged_apk#X-MOOD-PLATFORM standalone Android APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "X-MOOD PLATFORM Android $version" \
+            --notes "Verified standalone universal Android APK. Source commit: $GITHUB_SHA. Package: com.mawdda.platform.app. Signing identity and artifact integrity were verified by the signed-release workflow before publication." \
+            --prerelease
+
+          release_json="$RUNNER_TEMP/release.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$release_tag" > "$release_json"
+          python3 - "$release_json" "$apk_name" "$local_size" <<'PY'
+          import json, sys
+          from pathlib import Path
+          release = json.loads(Path(sys.argv[1]).read_text())
+          name, expected_size = sys.argv[2], int(sys.argv[3])
+          if release.get("draft") is not False or release.get("prerelease") is not True:
+              raise SystemExit("Release must be published as a private prerelease, not left as a draft.")
+          matches = [asset for asset in release.get("assets", []) if asset.get("name") == name]
+          if len(matches) != 1:
+              raise SystemExit("GitHub Release must contain exactly one standalone APK asset.")
+          asset = matches[0]
+          if asset.get("size") != expected_size or asset.get("state") != "uploaded":
+              raise SystemExit("Uploaded GitHub Release APK size/state does not match the verified local APK.")
+          print(f"release_url={release['html_url']}")
+          print(f"asset_url={asset['browser_download_url']}")
+          print(f"asset_size={asset['size']}")
+          PY
+
+          mkdir -p "$RUNNER_TEMP/release-asset-roundtrip"
+          gh release download "$release_tag" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$apk_name" --dir "$RUNNER_TEMP/release-asset-roundtrip"
+          downloaded="$RUNNER_TEMP/release-asset-roundtrip/$apk_name"
+          test -s "$downloaded"
+          downloaded_sha="$(sha256sum "$downloaded" | awk '{print $1}')"
+          downloaded_size="$(stat -c '%s' "$downloaded")"
+          test "$downloaded_sha" = "$local_sha"
+          test "$downloaded_size" = "$local_size"
+          {
+            echo "release_tag=$release_tag"
+            echo "asset_name=$apk_name"
+            echo "asset_size_bytes=$local_size"
+            echo "asset_sha256=$local_sha"
+            echo "roundtrip_sha256=$downloaded_sha"
+            echo "asset_url=https://github.com/$GITHUB_REPOSITORY/releases/download/$release_tag/$apk_name"
+          } | tee release-evidence/github-release-asset-verification.txt
 
       - name: Remove transient signing files
         if: always()
