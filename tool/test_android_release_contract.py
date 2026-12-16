@@ -63,6 +63,12 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("x_mood_FIREBASE_ENV=production", WORKFLOW)
         self.assertIn('x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"', WORKFLOW)
         self.assertIn("retention-days: 45", WORKFLOW)
+        self.assertIn("name: x-mood-platform-universal-release-apk", WORKFLOW)
+        self.assertIn("path: release-output/x-mood-platform-universal-release.apk", WORKFLOW)
+        upload_step = WORKFLOW.split("      - name: Publish standalone universal APK", 1)[1].split("      - name: Remove transient signing files", 1)[0]
+        self.assertIn("path: release-output/x-mood-platform-universal-release.apk", upload_step)
+        self.assertNotIn("release-evidence", upload_step)
+        self.assertNotIn("release-output/\\n", upload_step)
         self.assertIn("repository.visibility !== 'private'", WORKFLOW)
         self.assertNotIn("MAWDDA_NONPROD", WORKFLOW)
         self.assertNotIn("mawda-platform-nonprod-2026", WORKFLOW)
