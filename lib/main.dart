@@ -154,27 +154,37 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
         );
       }
 
-      if (kIsWeb) {
-        const siteKey = String.fromEnvironment(
-          'x_mood_APP_CHECK_WEB_SITE_KEY',
-          defaultValue: '',
-        );
-        if (siteKey.isEmpty) {
-          throw StateError(
-            'x_mood_APP_CHECK_WEB_SITE_KEY is required for Web App Check.',
+      try {
+        if (kIsWeb) {
+          const siteKey = String.fromEnvironment(
+            'x_mood_APP_CHECK_WEB_SITE_KEY',
+            defaultValue: '',
+          );
+          if (siteKey.isEmpty) {
+            throw StateError(
+              'x_mood_APP_CHECK_WEB_SITE_KEY is required for Web App Check.',
+            );
+          }
+          await FirebaseAppCheck.instance.activate(
+            webProvider: ReCaptchaEnterpriseProvider(siteKey),
+          );
+        } else {
+          await FirebaseAppCheck.instance.activate(
+            androidProvider: kReleaseMode
+                ? AndroidProvider.playIntegrity
+                : AndroidProvider.debug,
+            appleProvider: kReleaseMode
+                ? AppleProvider.appAttestWithDeviceCheckFallback
+                : AppleProvider.debug,
           );
         }
-        await FirebaseAppCheck.instance.activate(
-          webProvider: ReCaptchaEnterpriseProvider(siteKey),
-        );
-      } else {
-        await FirebaseAppCheck.instance.activate(
-          androidProvider: kReleaseMode
-              ? AndroidProvider.playIntegrity
-              : AndroidProvider.debug,
-          appleProvider: kReleaseMode
-              ? AppleProvider.appAttestWithDeviceCheckFallback
-              : AppleProvider.debug,
+      } catch (appCheckError) {
+        // App Check provider activation is distinct from Firebase initialization.
+        // Enforced backend services still require a valid App Check token.
+        debugPrint(
+          'X-MOOD App Check activation did not complete; '
+          'Firebase bootstrap remains available '
+          (${appCheckError.runtimeType}).',
         );
       }
       if (!mounted) return;
