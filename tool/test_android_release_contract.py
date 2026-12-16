@@ -64,6 +64,8 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn('x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"', WORKFLOW)
         self.assertIn("retention-days: 45", WORKFLOW)
         self.assertIn("contents: write", WORKFLOW)
+        self.assertIn("  signed-release:\n    needs: ci-acceptance-gate\n    if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n    permissions:\n      actions: read\n      checks: read\n      contents: write", WORKFLOW)
+        self.assertIn("contents: read", WORKFLOW.split("jobs:", 1)[0])
         self.assertIn("Publish verified standalone APK as a private GitHub Release asset", WORKFLOW)
         self.assertIn('apk_name="X-MOOD-PLATFORM.apk"', WORKFLOW)
         self.assertIn("gh release create", WORKFLOW)
