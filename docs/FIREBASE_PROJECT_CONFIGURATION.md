@@ -116,3 +116,32 @@ Article 82 provider identifiers for safe development are:
 - Call Media: `x_mood_platform_sfu_v1`, `x_mood_sfu_emulator_2026`.
 
 These are internal TEST/Emulator identifiers, not production deployment evidence. No external commercial production advertising or calling provider is required for build, development or emulator testing.
+
+
+## Current Termux inventory reconciliation — 17 December 2026
+
+**Evidence source:** GitHub Issue #102 comment [7809983662](https://github.com/productionhome2022-hash/x-mood-platform/issues/102#issuecomment-7809983662). This snapshot supplements the original owner-verified identifier register; it does not change any technical identifier.
+
+### Display-name reconciliation
+
+| Scope | Google Cloud display name | Firebase display name | Project ID / Number |
+|---|---|---|---|
+| Production | X-MOOD PLATFORM | mawda-app-2026 | `mawda-app-2026` / `697303475139` |
+| Non-Production | X-MOOD PLATFORM NonProd | Mawda Non-Production | `mawda-platform-nonprod-2026` / `12102454568` |
+
+The matching Project ID and Project Number in each row prove that the names refer to the same technical project. Display-name differences do not imply duplicate projects and do not authorize changing IDs.
+
+### Repository file reconciliation
+
+- `lib/firebase_options.dart`: Production identifiers match the verified Production project and app registrations.
+- `android/app/google-services.json`: the checked-in file targets Production and its Android App ID matches the Production registration. This file is not Non-Production despite an earlier statement below; Android remains frozen, so no build or modification is permitted now.
+- `lib/firebase_options_nonprod.dart`: its three app IDs and project ID match the verified Non-Production registrations.
+- `ios/Runner/GoogleService-Info.plist`: currently targets Non-Production, while `lib/firebase_options.dart` declares the Production iOS App ID. This is a confirmed iOS configuration mismatch. It is BLOCKED_BY_NATIVE_FREEZE and must not be changed, built, signed or device-tested until a separate explicit unfreeze order.
+- `web/index.html` and `web/manifest.json`: both expose the complete official product name **X-MOOD PLATFORM**.
+- `.github/workflows/flutter-ci.yml`: Web CI references `MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY` and `MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY`, and builds the Production Web target. This confirms reference names, not secret values or live deployment.
+- `.firebaserc` contains only the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` alias for the Production project. The Hosting workflow remains stored as `firebase-hosting-merge.yml.locked-super-owner-only`, outside the active workflow extension. Hosting deployment is not enabled.
+- Repository search found no current active-workflow consumer for `GCP_SA_KEY`, `FIREBASE_TOKEN`, or `MAWDDA_PRODUCTION_IOS_GOOGLE_SERVICE_INFO_PLIST_B64`. They are unmapped candidates, not confirmed obsolete secrets; do not read, delete, rotate or replace them without a complete usage and environment review.
+
+### Scope restrictions
+
+Android and iOS remain fully frozen under the latest Super Owner directive. This inventory records their mappings and the iOS mismatch but does not authorize native changes. The active engineering scope remains Web/Hosting/PWA. No project IDs, app IDs, package/bundle IDs, secrets, IAM roles, billing settings, Cloudflare settings or Storage settings were changed.

@@ -1,5 +1,5 @@
 # X-MOOD PLATFORM
-**Constitution Git Blob SHA:** `d8153cc423c77fd53ddb86c8689573ad416a5492`.
+**Constitution Git Blob SHA:** `baa0ec400a1a6e205073087a124f59c1c9deb95b`.
 
 **المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
 
@@ -9,8 +9,8 @@
 
 **المستودع والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
 **نطاق التطوير:** المستودع الأساسي وحده مفتوح للأعمال الهندسية المصرح بها؛ المختبر مجمّد بالكامل. تدقيق المزامنة الآلي العابر للمستودعين معلّق بالحالة `SUSPENDED_BY_SUPER_OWNER`، بينما تستمر جميع الفحوص المحلية والإصلاحات والاختبارات الآمنة في المستودع الأساسي.
-- ختم التوثيق: `2026-12-17 18:04:39 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-17 18:02:14 Asia/Damascus (+03:00)`
+- ختم التوثيق: `2026-12-17 18:06:27 Asia/Damascus (+03:00)`.
+- **Last governance seal:** `2026-12-17 18:06:27 Asia/Damascus (+03:00)`
 **الدليل الإداري المعتمد:** `docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md`.
 **مزود الإعلانات والمكالمات:** X-MOOD PLATFORM هي المزود والمالك؛ معرفات Featured Ads وCall Media المذكورة في المواد 39 و55–58 و82 مخصصة لاختبارات العقود والمحاكاة المحلية والعمليات ذات الكلفة فقط؛ أما الوظائف المجانية فتستخدم تكاملاتها الإنتاجية الحقيقية.
 
@@ -33,6 +33,7 @@
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-17 17:33:00 Asia/Damascus (+03:00) — تصحيح تحقق المادة 71 في بوابة الحوكمة، مع تثبيت إحلال المنتج على أصل الاستضافة الحالي وحماية التصميم.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-17 18:04:39 Asia/Damascus (+03:00) — اعتماد جرد Termux اللاحق لمطابقة أسماء العرض والمعرفات التقنية وحسابات Firebase/Google Cloud وتطبيقات المنصة، وإدماج قواعد المطابقة وعدم تغيير المعرفات دون تفويض.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-17 18:06:27 Asia/Damascus (+03:00) — إدماج مطابقة ملفات إعداد Firebase وWorkflows مع جرد Termux، وتسجيل تعارض iOS المحجوب بالتجميد، وتصحيح مرجع إعدادات Firebase دون تغيير أي معرف أو سر.
 - **سجل تاريخي لختم سابق:** 2026-12-17 12:46:00 Asia/Damascus (+03:00) — إدماج تجميد Android وiOS وأولوية Web/PWA وتعطيل مسارات Native وتحديث بوابة الحوكمة.
 - **سجل تاريخي لختم سابق:** 2026-12-15 23:55:43 Asia/Damascus (+03:00) — تثبيت تطابق بصمة الدستور في ترويسة README مع Git Blob السابق.
 - **سجل تاريخي لختم سابق:** 2026-12-15 20:28:59 Asia/Damascus (+03:00) — دمج أحكام الهوية الحقيقية للخدمات المجانية ومعرفات TEST للعمليات ذات الكلفة في مواضعها القائمة، وإزالة الصياغات المتعارضة من الترويسة والمواد 68 و70 و77 و82.
@@ -2551,6 +2552,15 @@ Before implementation, during implementation, at integration and at acceptance, 
 15. **أولوية التفويض الحالي:** يظل نطاق التنفيذ الهندسي الفعّال محكوماً بأحدث قرار نافذ في المادة 71 وسياسة التنفيذ: Web/Hosting/PWA فقط. Android وiOS يظلان مجمدين بالكامل حتى أمر مستقل وصريح برفع التجميد؛ يسجل جرد معرفاتهما دون بناء أو تعديل أو توقيع أو اختبار جهاز أو نشر.
 16. يجب أن يضاف لكل مراجعة مستقبلية سجل mapping يربط: الاسم الظاهر، الخدمة/المنتج، البيئة، Project ID/Number، App ID، Site ID، Service Account، مستهلك Secret (بالاسم فقط)، ملف الإعداد/Workflow، حالة التحقق، والدليل وCommit SHA. حالات المطابقة المسموحة: `MATCHED`, `DISPLAY_NAME_MISMATCH`, `IDENTIFIER_MISMATCH`, `NOT_VERIFIED`, `BLOCKED`. لا يُحوّل `NOT_VERIFIED` أو `BLOCKED` إلى PASS بالاستنتاج.
 17. لا يغير هذا القسم أي معرف تقني أو Secret أو IAM أو إعداد فوترة أو إعداد Cloudflare/Storage، ولا ينشئ موارد. ويكمل سجل المعرفات الأصلي ولا يمحو الأدلة التاريخية.
+18. **مطابقة ملفات المستودع مع الجرد — HEAD السابق لهذا التحديث `0c0f8f4f72e50327343b9a652f49636d9c3d88ce`:**
+   - `lib/firebase_options.dart` يطابق تسجيلات Production الثلاثة من حيث Project ID/Number وApp IDs؛ Web App ID يطابق التسجيل الذي يعرضه Firebase باسم `Mawdda Platform`.
+   - `android/app/google-services.json` يحتوي Project ID/Number وAndroid App ID الإنتاجية المطابقة للجرد، لا تسجيل Non-Production. لا يثبت ذلك جاهزية Android ولا يجيز البناء أو التعديل أثناء التجميد.
+   - `lib/firebase_options_nonprod.dart` يطابق Project ID/Number ومعرفات تطبيقات Non-Production الثلاثة الواردة في الجرد.
+   - `ios/Runner/GoogleService-Info.plist` ما زال يشير إلى مشروع Non-Production وiOS App ID غير الإنتاجي، بينما `lib/firebase_options.dart` يعرّف iOS App ID الإنتاجي. هذه **مخالفة إعداد iOS مثبتة داخل المستودع** وتصنف `IDENTIFIER_MISMATCH / BLOCKED_BY_NATIVE_FREEZE`. لا تُصلح الآن ولا تُبنى ولا تُختبر؛ تحفظ كعنصر عمل مطلوب عند رفع تجميد iOS بأمر مستقل.
+   - `web/index.html` و`web/manifest.json` يعرضان الاسم الكامل `X-MOOD PLATFORM`. إعداد Web في `flutter-ci.yml` يستهلك `MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY` و`MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY`، ويثبت Production Web build؛ لا تُقرأ قيمهما.
+   - `.firebaserc` يحوي فقط alias القفل `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` المرتبط بالمشروع الإنتاجي. ملف Hosting Workflow موجود بامتداد `.locked-super-owner-only` خارج مسار Workflows الفعالة؛ لا يوجد نشر Hosting فعال في هذه الحالة.
+   - بحث المستودع عن `GCP_SA_KEY` و`FIREBASE_TOKEN` و`MAWDDA_PRODUCTION_IOS_GOOGLE_SERVICE_INFO_PLIST_B64` لم يعثر على مستهلك حالي واضح ضمن Workflows الفعالة. تصنف كأسماء Secrets غير مرتبطة/غير مثبتة الاستهلاك، ولا تُحذف أو تُعدل قبل مراجعة جميع الاستخدامات الفعلية والصلاحيات.
+   - ملف `docs/FIREBASE_PROJECT_CONFIGURATION.md` كان يصف Android JSON وiOS plist بأنهما Non-Production معاً؛ هذا الوصف غير دقيق بالنسبة إلى Android JSON الحالي، ويجب تصحيحه ليعكس نتيجة المقارنة أعلاه مع إبقاء حالة iOS mismatch صريحة.
 
 ### الثاني عشر — بناء Android Release الحقيقي المتصل بهوية Production وتجربة 45 يوماً
 

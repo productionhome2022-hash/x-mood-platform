@@ -71,6 +71,27 @@
 
 يجب أن يستهلك كل Workflow حساب الخدمة الخاص ببيئته وهدفه فقط. وجود الحساب أو مفتاح مسجل لا يثبت صلاحية النشر أو تطابق GitHub Secret. لا تُقرأ قيم الأسرار ولا تُطبع ولا تُنسخ إلى Git أو Issue.
 
+### نتيجة المقارنة على مستوى ملفات المستودع — لا تتجاوز حدود التجميد
+
+في مراجعة الملفات على `main` عند الرأس `0c0f8f4f72e50327343b9a652f49636d9c3d88ce` ثبت ما يلي:
+
+| الملف/المسار | ما يحدده فعلياً | نتيجة المقارنة | الإجراء |
+|---|---|---|---|
+| `lib/firebase_options.dart` | Production Web/Android/iOS App IDs وProject ID | MATCHED مع تسجيلات Production في تقرير Termux | لا تغيير للمعرفات |
+| `android/app/google-services.json` | Production Project ID/Number وAndroid App ID | MATCHED مع جرد Production، خلافاً لوصف قديم في سجل الإعدادات | لا بناء/تعديل بسبب تجميد Android |
+| `lib/firebase_options_nonprod.dart` | معرفات Web/Android/iOS لمشروع Non-Production | MATCHED مع الجرد | يبقى معزولاً عن Production |
+| `ios/Runner/GoogleService-Info.plist` | Project ID وApp ID من Non-Production | IDENTIFIER_MISMATCH مع تسجيل iOS Production في `lib/firebase_options.dart` | BLOCKED_BY_NATIVE_FREEZE؛ لا تعديل ولا بناء ولا اختبار |
+| `web/index.html` و`web/manifest.json` | اسم التطبيق والهوية الظاهرة | MATCHED: X-MOOD PLATFORM كاملاً | يحافظ عليهما |
+| `flutter-ci.yml` | Web Production API key secret وApp Check site key وWeb release build | MATCHED من حيث أسماء المراجع ومعرف Web؛ لا تثبت قيمة السر أو النشر | استمرار Web CI فقط |
+| `.firebaserc` | قفل اختيار مشروع Firebase الافتراضي | LOCKED، لا default project | لا تجاوز للقفل |
+| Hosting workflow المقفل | تعريف نشر Hosting محفوظ خارج الامتداد النشط | لا يوجد Workflow نشر فعال | النشر BLOCKED حتى تحقق الاعتماد واستعادة مسار محدود |
+
+**أسماء الأسرار غير المثبتة الاستهلاك:** لم يظهر في بحث المستودع الحالي مستهلك Workflow فعال واضح للأسماء `GCP_SA_KEY` و`FIREBASE_TOKEN` و`MAWDDA_PRODUCTION_IOS_GOOGLE_SERVICE_INFO_PLIST_B64`. تعامل معها كـ`UNMAPPED_SECRET_CANDIDATE` لا كأسرار زائدة مؤكدة. لا تُحذف أو تدوّر ولا تُقرأ قيمها؛ يلزم فحص شامل للاستخدامات والبيئات قبل أي قرار.
+
+**التناقض الوثائقي:** كان `docs/FIREBASE_PROJECT_CONFIGURATION.md` يذكر أن Android JSON وiOS plist كلاهما Non-Production. هذا لا يطابق الملفات الفعلية الحالية: Android JSON هو Production، وiOS plist هو Non-Production. يجب أن يصف السجل الاثنين كلّاً على حدة، مع إبقاء iOS mismatch مفتوحاً ومجمداً.
+
+لا يجيز هذا الجدول تشغيل Android أو iOS. يظل Web/Hosting/PWA هو المسار الهندسي الفعّال، وتظل التطبيقات الأصلية مجمدة حتى أمر مستقل وصريح.
+
 ### سياسة المطابقة والتنفيذ
 
 1. قبل أي تعديل إعداد أو Workflow، أنشئ mapping موثقاً يربط Display Name وEnvironment وProject ID/Number وApp ID وHosting Site وService Account وSecret name (اسم فقط) وملف الإعداد/Workflow وCommit SHA ودليل المصدر.
