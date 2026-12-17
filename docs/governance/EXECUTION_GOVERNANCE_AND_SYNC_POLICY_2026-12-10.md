@@ -32,9 +32,59 @@
 
 تقتصر معرفات TEST/Emulator/Sandbox على الخدمة أو العملية أو المعاملة التي تتطلب Billing أو SKU مدفوعاً أو دفعاً أو شراء رصيد أو إنفاقاً أو التزاماً مالياً؛ ويُعزل الجزء المالي وحده، مع فرض حواجز تقنية على العميل والخادم تمنع أي اتصال أو تحصيل أو استهلاك مدفوع حقيقي. عند تعذر إثبات المجانية أو منع الرسوم أو عزل بيانات الاختبار، يوقف الجزء المشكوك فيه وحده أو يستخدم له TEST، مع استمرار بقية الخدمات المجانية المؤكدة بهوياتها الإنتاجية.
 
-يُصرح ضمن نطاق المادة 33 من الدستور بتجربة APK Android Release الحقيقي المتصل بهوية Firebase Production على أجهزة Super Owner والمختبرين المصرح لهم لمدة 45 يوماً، باستخدام حسابات وبيانات اختبار اصطناعية معزولة. لا يشمل ذلك النشر العام أو تحويل حركة المستخدمين العامة أو الوصول إلى بيانات الأعضاء الحقيقيين أو تغيير IAM أو إعدادات Firebase/GCP/Cloudflare/Storage المحمية أو تفعيل Billing أو تشغيل SKU مدفوع أو أي التزام مالي. تبقى iOS native مجمدة حتى التفويض المستقل المقرر دستورياً؛ وعند التفويض تستخدم هويتها الإنتاجية المسجلة لا هوية TEST عامة.
+وفق أحدث توجيه Super Owner وأحكام المادة 71، Android وiOS مجمدان بالكامل في المرحلة الحالية. لا بناء APK أو IPA، ولا تعديل إعدادات أو مفاتيح أو Workflows، ولا توقيع أو اختبار جهاز/محاكي أو نشر أو توزيع لهما حتى يصدر أمر مستقل وصريح برفع التجميد وتحديد نطاقه. تقتصر أعمال هذه المرحلة على Web/Hosting/PWA، مع الاحتفاظ بتسجيلات Firebase الإنتاجية وغير الإنتاجية ومعرفاتها في سجل المطابقة دون تشغيل المسارات الأصلية المجمدة.
 
 تُفصل مفاتيح Android وWeb وiOS: لكل منصة API key خاص بتسجيلها الإنتاجي الرسمي، يحقن من GitHub Secrets/Secret Store الخاص بها دون قراءته من ملف منصة أخرى أو طباعته أو حفظه في Git. يستخدم Android وFlutter CI السر `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64` لملف Google Services الإنتاجي المسجل، ويستخدم Web السر المستقل `MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY`، ويستخدم Web App Check قيمة Site Key العامة `MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY` من Repository Variables. لا يُعاد استخدام مفتاح iOS أو Web في Android، ولا مفتاح Android في Web. غياب السر أو عدم مطابقة Project/App ID والحزمة أو تعذر إثبات القيود يؤدي إلى FAIL closed. لا تُدرج الأسرار في Git أو الدستور أو README أو البطاقة أو سجلات CI.
+
+## 3 مكرر. اعتماد جرد Termux الشامل ومطابقة الهوية السحابية والتطبيقات
+
+يُعتمد تقرير Termux الشامل المنشور في GitHub Issue #102، التعليق [7809983662](https://github.com/productionhome2022-hash/x-mood-platform/issues/102#issuecomment-7809983662)، مرجع جرد تشغيلي حديث ومكمل للمادة 82، ويجب استخدامه في جميع أعمال المطابقة والإصلاح والتجهيز. لا يحل التقرير محل المصدر التاريخي الأصلي للمعرفات ولا يجيز تغيير أي مورد أو معرف بمجرد اختلاف الاسم الظاهر.
+
+### مصفوفة الهوية المعتمدة من التقرير
+
+| النطاق | اسم العرض في Google Cloud | اسم العرض في Firebase | Project ID | Project Number |
+|---|---|---|---|---|
+| Production | X-MOOD PLATFORM | mawda-app-2026 | `mawda-app-2026` | `697303475139` |
+| Non-Production | X-MOOD PLATFORM NonProd | Mawda Non-Production | `mawda-platform-nonprod-2026` | `12102454568` |
+
+تطابق Project ID ورقم المشروع في كل صف يعني أن اختلاف الاسمين اختلاف Display Name بين واجهتين للمشروع التقني نفسه، ولا يعني وجود مشروعين. يحظر تغيير Project ID أو Project Number أو إنشاء بديل لتوحيد الاسم.
+
+### تطبيقات Firebase
+
+- Production Android: `1:697303475139:android:0aad1a52d2276f273ed376` — الاسم المسجل `Mawdda Platform Android`.
+- Production iOS: `1:697303475139:ios:7be58cfe1ac9c4c23ed376` — الاسم المسجل `Mawdda Platform iOS`.
+- Production Web: `1:697303475139:web:8869603bda6f1a3c3ed376` — الاسم المسجل `Mawdda Platform`.
+- Non-Production Android: `1:12102454568:android:5f8907b71af845cfa2141d`.
+- Non-Production iOS: `1:12102454568:ios:c03ae42bbcfca114a2141d`.
+- Non-Production Web: `1:12102454568:web:e5b292ae20b9a55ca2141d`.
+
+تُعامل هذه المعرفات كمرجع mapping؛ لا تُستخدم تسجيلات Non-Production في التطبيق الفعلي ولا تُخلط مفاتيح المنصات. الأسماء الظاهرة القديمة لا تبرر تغيير App ID أو package/bundle ID أو API key.
+
+### حسابات الخدمة وHosting
+
+- Production Hosting Site: `mawda-app-2026` — `https://mawda-app-2026.web.app`.
+- Non-Production Hosting Site: `mawda-platform-nonprod-2026` — `https://mawda-platform-nonprod-2026.web.app`.
+- Production deployer: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`.
+- Production Firebase Admin: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`.
+- Non-Production deployer: `github-actions-deployer@mawda-platform-nonprod-2026.iam.gserviceaccount.com`.
+- Non-Production Firebase Admin: `firebase-adminsdk-fbsvc@mawda-platform-nonprod-2026.iam.gserviceaccount.com`.
+
+يجب أن يستهلك كل Workflow حساب الخدمة الخاص ببيئته وهدفه فقط. وجود الحساب أو مفتاح مسجل لا يثبت صلاحية النشر أو تطابق GitHub Secret. لا تُقرأ قيم الأسرار ولا تُطبع ولا تُنسخ إلى Git أو Issue.
+
+### سياسة المطابقة والتنفيذ
+
+1. قبل أي تعديل إعداد أو Workflow، أنشئ mapping موثقاً يربط Display Name وEnvironment وProject ID/Number وApp ID وHosting Site وService Account وSecret name (اسم فقط) وملف الإعداد/Workflow وCommit SHA ودليل المصدر.
+2. استخدم الاسم الظاهر الرسمي **X-MOOD PLATFORM** كاملاً في واجهات المنتج والوثائق والتقارير. لا تختصره. لا تخلط اسم المنتج الظاهر مع معرفات Firebase/Google Cloud التقنية.
+3. لا توحّد أسماء عرض Firebase أو Google Cloud أو أسماء تطبيقات Firebase في هذا الإجراء؛ أي إعادة تسمية خارج المستودع تتطلب فحص المورد المحدد وموافقة Super Owner إذا كانت محمية. لا تغيّر المعرفات أو الأسرار أو مفاتيح التوقيع أو IAM أو Billing.
+4. راجع كل استهلاك لـ`FIREBASE_TOKEN` و`GCP_PROJECT_ID` و`GCP_SA_KEY` و`MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY` وأسرار Android/iOS في ملفات Workflows والإعدادات. طابق اسم السر وبيئته ومستهلكه مع التسجيل الصحيح دون قراءة القيمة السرية. بادئة `MAWDDA` في اسم Secret لا تعني وحدها أن قيمته قديمة أو خاطئة.
+5. صنف كل علاقة إلى `MATCHED`, `DISPLAY_NAME_MISMATCH`, `IDENTIFIER_MISMATCH`, `NOT_VERIFIED`, `BLOCKED`. لا يُعلن PASS لمجرد وجود مورد أو Secret metadata.
+6. المشاريع الأخرى الظاهرة للحساب — `al-ghaith-487f3` و`syriacash-app` وثلاثة معرفات `project-*` — لا تُنسب إلى X-MOOD PLATFORM دون دليل مستقل. لا حذف أو تعديل أو نقل لهذه الموارد.
+7. فشل IAM HTTP 429 يصنف `BLOCKED_BY_QUOTA` وليس `IAM_DENIED`. لا تكرر الاستعلامات المكثفة ولا تطلب زيادة حصة أو تفعيل Billing. أعد الفحص لاحقاً ضمن حد الطلبات أو استخدم دليلاً محدوداً متاحاً.
+8. Wrangler غير متوافق مع Termux Android ARM64 بحسب التقرير؛ لا يُفسر ذلك على أنه فشل Cloudflare authentication. وتظل قيود المادة 82 الخاصة بحفظ إعدادات Cloudflare وStorage دون تغيير نافذة.
+9. الجرد يغطي الموارد المرئية للحساب المصادق عليه فقط؛ لا يدعي اكتشاف الموارد غير المرئية أو إثبات ملكيتها أو صحة الأسرار.
+10. يستمر التنفيذ في المستودع الأساسي وعلى `main` فقط. النطاق الهندسي الفعّال Web/Hosting/PWA؛ Android وiOS مجمدان بالكامل حتى أمر مستقل وصريح. يجوز تسجيل معرفاتهما ومراجعة mapping توثيقياً دون تعديل أو بناء أو اختبار أو توقيع أو نشر.
+11. يظل النشر إلى Hosting محجوباً حتى التحقق من مسار اعتماد النشر والصلاحيات الفعلية واستعادة Workflow محدود للموقع الإنتاجي الحالي وفق المواد 67 و71 و82. لا يُتجاوز ملف القفل ولا يُنشأ مشروع أو Site بديل.
+12. يجب توثيق كل نتيجة أو تعارض أو إصلاح في Issue #102 مع Commit SHA وروابط الأدلة ونتائج Workflows، وحفظ السجلات السابقة كما هي.
 
 ## 4. محاكاة 5,000 شخصية
 

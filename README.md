@@ -1,28 +1,4 @@
 # X-MOOD PLATFORM
-**Constitution Git Blob SHA:** `d00abe32f0cb444ef2093dbfa6571ed14e6a06a2`.
-
-**المرجعية الدستورية الحالية:** النص الكامل أدناه هو النسخة المعتمدة الوحيدة، ومطابق لملف الدستور في `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` حرفياً وبايتياً.
-
-**مصدر المعرفات السحابية:** تقرير Termux الشامل `docs/technical-evidence/XMOOD-CONSOLIDATED-CLOUD-EVIDENCE-20261213-185012.md`، المستخرج بتاريخ `2026-12-13T18:50:12.599572+03:00` بتوقيت دمشق. المعرفات السحابية مدعومة بمخرجات مباشرة من منصاتها الأصلية مع Evidence item لكل قيمة. يتضمن ذلك Cloudflare Account ID المستخرج مباشرة في Evidence item 99؛ ولم يُجر أي تعديل على إعدادات Cloudflare.
-
-**Storage:** لم يقدم تقرير Termux اسم Bucket موثقاً؛ لذلك تبقى إعدادات وقيم Cloud Storage/Firebase Storage السابقة كما هي دون حذف أو استبدال أو إعادة تهيئة أو اختراع قيمة جديدة.
-
-**المستودع والفرع:** `productionhome2022-hash/x-mood-platform` — `main`.
-**نطاق التطوير:** المستودع الأساسي وحده مفتوح للأعمال الهندسية المصرح بها؛ المختبر مجمّد بالكامل. تدقيق المزامنة الآلي العابر للمستودعين معلّق بالحالة `SUSPENDED_BY_SUPER_OWNER`، بينما تستمر جميع الفحوص المحلية والإصلاحات والاختبارات الآمنة في المستودع الأساسي.
-- ختم التوثيق: `2026-12-17 17:33:00 Asia/Damascus (+03:00)`.
-- **Last governance seal:** `2026-12-17 17:33:00 Asia/Damascus (+03:00)`
-**الدليل الإداري المعتمد:** `docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md`.
-**مزود الإعلانات والمكالمات:** X-MOOD PLATFORM هي المزود والمالك؛ معرفات Featured Ads وCall Media المذكورة في المواد 39 و55–58 و82 مخصصة لاختبارات العقود والمحاكاة المحلية والعمليات ذات الكلفة فقط؛ أما الوظائف المجانية فتستخدم تكاملاتها الإنتاجية الحقيقية.
-
-**قاعدة الهويات والتكاملات:** الخدمات المجانية فعلياً تستخدم معرفاتها ومفاتيحها ورموزها وتواقيعها الأصلية الصحيحة في جميع البيئات بما فيها الإنتاج ضمن الخطة والحصة؛ ويقتصر TEST على الخدمات/العمليات التي تتطلب فوترة أو إنفاقاً أو التزاماً مالياً. لا تُكشف الأسرار في README أو Git.
-
----
-
-
-
-
-
-# X-MOOD PLATFORM
 
 # دستور X-MOOD PLATFORM — الرؤية والقرارات والمرجعية العليا الحاكمة
 
@@ -32,6 +8,7 @@
 **صاحب السلطة السيادية والقرار النهائي:** Super Owner.
 **معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 - **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-17 17:33:00 Asia/Damascus (+03:00) — تصحيح تحقق المادة 71 في بوابة الحوكمة، مع تثبيت إحلال المنتج على أصل الاستضافة الحالي وحماية التصميم.
+- **آخر تحديث دستوري موثق (بتوقيت دمشق حصراً):** 2026-12-17 18:02:14 Asia/Damascus (+03:00) — اعتماد جرد Termux اللاحق لمطابقة أسماء العرض والمعرفات التقنية وحسابات Firebase/Google Cloud وتطبيقات المنصة، وإدماج قواعد المطابقة وعدم تغيير المعرفات دون تفويض.
 - **سجل تاريخي لختم سابق:** 2026-12-17 12:46:00 Asia/Damascus (+03:00) — إدماج تجميد Android وiOS وأولوية Web/PWA وتعطيل مسارات Native وتحديث بوابة الحوكمة.
 - **سجل تاريخي لختم سابق:** 2026-12-15 23:55:43 Asia/Damascus (+03:00) — تثبيت تطابق بصمة الدستور في ترويسة README مع Git Blob السابق.
 - **سجل تاريخي لختم سابق:** 2026-12-15 20:28:59 Asia/Damascus (+03:00) — دمج أحكام الهوية الحقيقية للخدمات المجانية ومعرفات TEST للعمليات ذات الكلفة في مواضعها القائمة، وإزالة الصياغات المتعارضة من الترويسة والمواد 68 و70 و77 و82.
@@ -2528,6 +2505,28 @@ Before implementation, during implementation, at integration and at acceptance, 
 3. تنطبق القاعدة على المسارات الستة كلها، بما فيها المصادقة والاقتصاد والمتاجر والملف الشخصي ومساحة المستخدم والغرف والمحادثات والإعلانات وMedia Workspace والمكالمات وغرفة عمليات Super Owner والويب وPWA وAndroid، وعلى الميزات الداخلية التي لا تعتمد على مزود خارجي.
 4. لا يجوز تصنيف اختبار TEST بأنه BLOCKED لمجرد غياب معرفات Production أو أجهزة فعلية. يُحصر BLOCKED في خطوة محددة لا يمكن تنفيذها حتى داخل البيئة المعزولة، مع السبب التقني والدليل، ويستمر تنفيذ بقية الحزم والمسارات المستقلة.
 5. يُقرأ هذا القسم مع الخطة التنفيذية ذات المسارات الستة وبوابة القبول العابرة للمسارات في المادة 68، ومع المواد 3 و68 و68 مكرر و70 و77. ولا يثبت ذكر معرف TEST أو وجود Fixture اكتمال الميزة دون اجتياز اختبارات دورة الحياة والتكامل والقبول على Commit SHA المحدد.
+
+### الثالث عشر — جرد الهوية السحابية ومطابقة أسماء العرض بالمعرفات التقنية — تقرير Termux اللاحق
+
+**مصدر الدليل:** تقرير Termux الشامل المنشور في GitHub Issue #102، التعليق رقم [7809983662](https://github.com/productionhome2022-hash/x-mood-platform/issues/102#issuecomment-7809983662). وقت استخراج التقرير: 2026-12-17 17:54:05 Asia/Damascus (+03:00). هذا التقرير لقطة تحقق لاحقة ومكملة لسجل المعرفات المؤسس في هذه المادة، ولا يستبدل مصدره التاريخي أو يغير أي معرف تقني معتمد.
+
+1. **هوية الحسابات وقت الجرد:** GitHub login `productionhome2022-hash`؛ Firebase account وGoogle Cloud active account `productionhome2022@gmail.com`. هذه بيانات الحسابات التي أظهرتها جلسات Termux عند الجرد، ولا تمثل كلمات مرور أو رموز مصادقة.
+2. **Production — تطابق الهوية التقنية:** Google Cloud Display Name هو `X-MOOD PLATFORM`، وProject ID هو `mawda-app-2026`، وProject Number هو `697303475139`، والحالة `ACTIVE`. يعرض Firebase CLI المشروع نفسه باسم `mawda-app-2026` مع Project ID والرقم نفسيهما. تطابق Project ID ورقم المشروع يثبت أنهما واجهتا عرض للمشروع التقني نفسه، ولا يجوز إنشاء مشروع ثانٍ أو تغيير Project ID لتوحيد الاسم.
+3. **Production — تطبيقات Firebase:** Android App ID `1:697303475139:android:0aad1a52d2276f273ed376` واسمه الظاهر `Mawdda Platform Android`؛ iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376` واسمه الظاهر `Mawdda Platform iOS`؛ Web App ID `1:697303475139:web:8869603bda6f1a3c3ed376` واسمه الظاهر `Mawdda Platform`. هذه أسماء عرض قديمة/غير موحدة مقارنة بالاسم المؤسسي `X-MOOD PLATFORM`، لكنها لا تغير هوية التطبيقات أو App IDs أو الحزم أو مفاتيح كل منصة.
+4. **Production — Hosting:** Site ID `mawda-app-2026` والرابط `https://mawda-app-2026.web.app`، ويرتبط في مخرجات Firebase بـWeb App ID الإنتاجي أعلاه.
+5. **Production — حسابات الخدمة:** `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com` و`github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`. يعرض كلاهما الاسم `X-MOOD PLATFORM Service Account` والحالة `disabled=False`. سجل المفتاح user-managed لحساب النشر يتضمن Key ID `6605984b313b9e645cf7f6a77a947a1d0cb4cc3b`؛ يسجل هذا المعرّف الوصفي فقط ولا يثبت تطابق محتوى GitHub Secret أو صلاحية Hosting الفعلية، ولا يتضمن مادة المفتاح.
+6. **Non-Production — تطابق الهوية التقنية:** Google Cloud Display Name هو `X-MOOD PLATFORM NonProd`، وFirebase Display Name هو `Mawda Non-Production`، بينما Project ID `mawda-platform-nonprod-2026` وProject Number `12102454568` متطابقان. يعاملان كمشروع تقني واحد بواجهتي اسم عرض مختلفتين.
+7. **Non-Production — التطبيقات:** Android `1:12102454568:android:5f8907b71af845cfa2141d`، iOS `1:12102454568:ios:c03ae42bbcfca114a2141d`، Web `1:12102454568:web:e5b292ae20b9a55ca2141d`. أسماء العرض المسجلة هي `mawda_app (android)` و`mawda_app (ios)` و`mawda_app (web)`. لا تستخدم هذه التسجيلات في بناء تطبيق Production أو تحل محل معرفاته.
+8. **Non-Production — Hosting وحسابات الخدمة:** Hosting Site ID `mawda-platform-nonprod-2026` والرابط `https://mawda-platform-nonprod-2026.web.app`. حسابا الخدمة الظاهران هما `github-actions-deployer@mawda-platform-nonprod-2026.iam.gserviceaccount.com` و`firebase-adminsdk-fbsvc@mawda-platform-nonprod-2026.iam.gserviceaccount.com`، وكلاهما يعرض الاسم `X-MOOD PLATFORM Service Account` والحالة غير معطلة.
+9. **مشاريع أخرى ظاهرة للحساب:** `al-ghaith-487f3` و`syriacash-app`، وثلاثة معرفات مولدة تبدأ بـ`project-` وهي `project-7e529f56-d44e-4057-8cf` و`project-13ede9e1-887c-4fbc-9d8` و`project-4401ede1-5bb7-4390-ade`. لا تُنسب هذه المشاريع إلى X-MOOD PLATFORM لمجرد ظهورها في قائمة الحساب؛ تبقى خارج نطاق المنصة أو `NOT VERIFIED` حتى يقدم دليل ملكية/ارتباط مستقل. فشل تعداد Firebase Apps لبعض المشاريع لا يثبت غيابها أو ملكيتها.
+10. **GitHub Actions Secret metadata:** أعاد الجرد 18 اسماً، منها `FIREBASE_TOKEN` و`GCP_PROJECT_ID` و`GCP_SA_KEY` و`MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY` وأسرار Android/iOS وCloudflare. أسماء الأسرار وتواريخ تحديثها لا تثبت صحة قيمها أو تطابقها مع الموارد؛ لا تقرأ القيم أو تطبعها أو تنسخها إلى تقارير أو Git. يجب تتبع مستهلك كل اسم في Workflow/Environment ثم مطابقة المشروع وApp ID والحزمة/Bundle ID حيث ينطبق، عبر فحوص لا تكشف القيمة.
+11. **Cloudflare:** لم يثبت هذا الجرد هوية Wrangler على Termux؛ فشل Wrangler بسبب عدم دعم `android arm64 LE` هو قيد توافق أداة، وليس دليلاً على فشل بيانات الاعتماد. وتبقى ضوابط المادة 82 التي تحفظ إعدادات Cloudflare دون تغيير أو إعادة فحص تشغيلي نافذة؛ لا يُستنتج أي Zone ID أو إعداد غير موجود في الدليل.
+12. **حدود الجرد:** هذه النتائج تثبت فقط الموارد التي ظهرت للحساب المصادق عليه في وقت الجرد. لا تثبت موارد مخفية عن الحساب أو صحة القيم السرية أو فعالية أدوار IAM أو إمكانية النشر أو اكتمال وظائف أي تطبيق. فشل IAM السابق بسبب HTTP 429 يصنف `BLOCKED_BY_QUOTA` لا `IAM_DENIED`.
+13. **قاعدة الاسم الظاهر والمعرف التقني:** الاسم المؤسسي الظاهر للمنتج في الشاشات والوثائق والتقارير هو `X-MOOD PLATFORM` كاملاً. يمكن أن يبقى Project ID وApp ID وSite ID وProject Number وService Account email وPackage/Bundle ID وأسماء GitHub Secrets كما هي؛ لا يُعاد تسميتها أو تدويرها لمجرد اختلاف Display Name. لا يجوز توحيد اسم عرض مورد سحابي إلا بعد التحقق من المورد المحدد وأثر التغيير، وبموافقة Super Owner عند الحاجة.
+14. **قاعدة الفصل بين البيئات والتطبيقات:** كل مرجع Production يجب أن يشير إلى `mawda-app-2026` ومعرفات تطبيقاته الإنتاجية المحددة في القسم الثاني؛ وكل مرجع Non-Production يجب أن يشير إلى `mawda-platform-nonprod-2026` ومعرفات تطبيقاته غير الإنتاجية. يمنع خلط App IDs أو مفاتيح المنصات أو حسابات الخدمة أو Hosting sites بين البيئتين. لكل من Web/PWA وAndroid وiOS تسجيله الخاص؛ ولا يثبت وجود تسجيل Firebase جاهزية التطبيق أو يسمح بتجاوز تجميد التطوير.
+15. **أولوية التفويض الحالي:** يظل نطاق التنفيذ الهندسي الفعّال محكوماً بأحدث قرار نافذ في المادة 71 وسياسة التنفيذ: Web/Hosting/PWA فقط. Android وiOS يظلان مجمدين بالكامل حتى أمر مستقل وصريح برفع التجميد؛ يسجل جرد معرفاتهما دون بناء أو تعديل أو توقيع أو اختبار جهاز أو نشر.
+16. يجب أن يضاف لكل مراجعة مستقبلية سجل mapping يربط: الاسم الظاهر، الخدمة/المنتج، البيئة، Project ID/Number، App ID، Site ID، Service Account، مستهلك Secret (بالاسم فقط)، ملف الإعداد/Workflow، حالة التحقق، والدليل وCommit SHA. حالات المطابقة المسموحة: `MATCHED`, `DISPLAY_NAME_MISMATCH`, `IDENTIFIER_MISMATCH`, `NOT_VERIFIED`, `BLOCKED`. لا يُحوّل `NOT_VERIFIED` أو `BLOCKED` إلى PASS بالاستنتاج.
+17. لا يغير هذا القسم أي معرف تقني أو Secret أو IAM أو إعداد فوترة أو إعداد Cloudflare/Storage، ولا ينشئ موارد. ويكمل سجل المعرفات الأصلي ولا يمحو الأدلة التاريخية.
 
 ### الثاني عشر — بناء Android Release الحقيقي المتصل بهوية Production وتجربة 45 يوماً
 
