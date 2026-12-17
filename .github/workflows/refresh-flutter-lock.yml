@@ -1,0 +1,38 @@
+name: Flutter lockfile validation
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x-mood-flutter-lock-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main revision
+        uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - name: Verify committed dependency lockfile without changing it
+        run: flutter pub get --enforce-lockfile
+      - name: Upload validated lockfile
+        uses: actions/upload-artifact@v7
+        with:
+          name: x-mood-pubspec-lock-${{ github.sha }}
+          path: pubspec.lock
+          if-no-files-found: error

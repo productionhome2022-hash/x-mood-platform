@@ -1,0 +1,160 @@
+SOURCE: /tmp/X-MOOD PLATFORM-complete-recovery-20261121T191525Z/docs/X-MOOD PLATFORM-comprehensive-audit-20261121T042744Z/comparison-codex_x_mood-unified-constitution-vision-2026-11-19.txt
+MODIFIED: 2026-11-21 22:15:34.738225343 +0300
+Compared branch: codex/X-MOOD PLATFORM-unified-constitution-vision-2026-11-19
+Target branch: codex/X-MOOD PLATFORM-full-platform-implementation
+
+=== COMMIT RELATIONSHIP ===
+395	142
+
+=== CHANGE SUMMARY ===
+ .github/workflows/X-MOOD PLATFORM-domain-regression.yml     |    3 +
+ .github/workflows/validate.yml                     |    5 +
+ ...IC_PHASE_GITHUB_INTEGRATION_AUDIT_2026-11-18.md |   58 +
+ docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-19.md |   54 +
+ .../x_mood_APPROVED_DECISIONS_AND_TRACEABILITY.md |   35 +
+ docs/x_mood_CANONICAL_ADMIN_TERMINOLOGY.md        |    2 +-
+ ...WADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md |   19 +-
+ ...WADDA_DECISION_CONTRACT_CROSSWALK_2026-11-19.md |  187 +++
+ docs/x_mood_DOCUMENTATION_MASTER_INDEX_2026.md    |   29 +-
+ ...ER_DECISION_CONTRACT_TRACEABILITY_2026-11-19.md |   10 +
+ docs/x_mood_MASTER_DEVELOPMENT_CHARTER_2026.md    |   17 +-
+ docs/x_mood_UNIFICATION_SNAPSHOT_2026-11-19.md    |  179 +++
+ docs/x_mood_UNIFIED_CONSTITUTION_2026.md          |   43 +-
+ docs/x_mood_UNIFIED_PLATFORM_VISION_2026.md       |   18 +-
+ docs/x_mood_ADVERTISING_CONTRACT_TEMPLATES_2026.md |    6 +-
+ ...RNANCE_AND_BIOMETRIC_VERIFICATION_2026-11-19.md |  149 +++
+ docs/testing/x_mood_TEST_ACCOUNT_SYSTEM.md         |   59 +
+ docs/testing/x_mood_TEST_CENTER_RUNBOOK.md         |   84 ++
+ firestore.rules                                    |    6 +
+ functions/package.json                             |    8 +-
+ functions/src/advertising-governance.ts            |   77 +-
+ functions/src/biometric-media.ts                   |   97 ++
+ functions/src/biometric-review.ts                  |  146 +++
+ functions/src/biometric-verification.ts            |   46 +-
+ functions/src/call-entitlements.ts                 |   42 +
+ functions/src/call-usage-policy.ts                 |   65 +
+ functions/src/group-call-economy.ts                |  142 +++
+ functions/src/index.ts                             | 1300 +++++++++++++++++++-
+ functions/src/platform-role-identities.ts          |   86 ++
+ functions/src/room-call-policy.ts                  |   46 +
+ functions/src/room-rental.ts                       |    9 +-
+ functions/src/store-gifting.ts                     |   75 ++
+ functions/src/store-purchase.ts                    |    2 +
+ functions/test/advertising-governance.test.js      |   71 +-
+ functions/test/biometric-media.test.js             |   61 +
+ functions/test/biometric-review.test.js            |   93 ++
+ functions/test/biometric-reward-security.test.js   |    4 +-
+ functions/test/biometric-verification.test.js      |   62 +-
+ functions/test/call-entitlements.test.js           |   42 +
+ functions/test/call-usage-policy.test.js           |   64 +
+ functions/test/group-call-economy.test.js          |   97 ++
+ .../biometric-verification.integration.test.js     |  122 +-
+ .../integration/call-signaling.integration.test.js |   87 ++
+ .../featured-ad-finance.integration.test.js        |    3 +
+ .../integration/guest-session.integration.test.js  |    1 +
+ .../owner-entitlement-grants.integration.test.js   |   26 +-
+ .../premium-profile.integration.test.js            |   40 +-
+ .../specialized-role-capacity.integration.test.js  |  120 ++
+ .../integration/store-gifting.integration.test.js  |  103 ++
+ .../integration/wallet-store.integration.test.js   |   48 +-
+ functions/test/member-social-links-access.test.js  |   28 +-
+ functions/test/member-social-links.test.js         |   13 +-
+ functions/test/platform-role-identities.test.js    |   50 +
+ functions/test/room-call-policy.test.js            |   50 +
+ functions/test/room-rental-catalog.test.js         |   14 +
+ functions/test/store-gifting.test.js               |   77 ++
+ functions/test/store-purchase.test.js              |   15 +-
+ lib/screens/biometric_verification_screen.dart     |  293 +++++
+ lib/screens/owner_biometric_review_screen.dart     |  276 +++++
+ lib/screens/owner_chat_participation_screen.dart   |    2 +-
+ lib/screens/shop_screen.dart                       |    8 +-
+ lib/screens/super_admin_screen.dart                |   18 +-
+ lib/services/super_admin_security_service.dart     |    2 +
+ storage.rules                                      |   28 +-
+ 64 files changed, 4761 insertions(+), 261 deletions(-)
+
+=== CHANGED PATHS ===
+M	.github/workflows/X-MOOD PLATFORM-domain-regression.yml
+M	.github/workflows/validate.yml
+A	docs/ECONOMIC_PHASE_GITHUB_INTEGRATION_AUDIT_2026-11-18.md
+A	docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-19.md
+M	docs/x_mood_APPROVED_DECISIONS_AND_TRACEABILITY.md
+M	docs/x_mood_CANONICAL_ADMIN_TERMINOLOGY.md
+M	docs/x_mood_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md
+A	docs/x_mood_DECISION_CONTRACT_CROSSWALK_2026-11-19.md
+M	docs/x_mood_DOCUMENTATION_MASTER_INDEX_2026.md
+A	docs/x_mood_MASTER_DECISION_CONTRACT_TRACEABILITY_2026-11-19.md
+M	docs/x_mood_MASTER_DEVELOPMENT_CHARTER_2026.md
+A	docs/x_mood_UNIFICATION_SNAPSHOT_2026-11-19.md
+M	docs/x_mood_UNIFIED_CONSTITUTION_2026.md
+M	docs/x_mood_UNIFIED_PLATFORM_VISION_2026.md
+M	docs/x_mood_ADVERTISING_CONTRACT_TEMPLATES_2026.md
+A	docs/STRUCTURAL_GOVERNANCE_AND_BIOMETRIC_VERIFICATION_2026-11-19.md
+A	docs/testing/x_mood_TEST_ACCOUNT_SYSTEM.md
+A	docs/testing/x_mood_TEST_CENTER_RUNBOOK.md
+M	firestore.rules
+M	functions/package.json
+M	functions/src/advertising-governance.ts
+A	functions/src/biometric-media.ts
+A	functions/src/biometric-review.ts
+M	functions/src/biometric-verification.ts
+A	functions/src/call-entitlements.ts
+A	functions/src/call-usage-policy.ts
+A	functions/src/group-call-economy.ts
+M	functions/src/index.ts
+A	functions/src/platform-role-identities.ts
+A	functions/src/room-call-policy.ts
+M	functions/src/room-rental.ts
+A	functions/src/store-gifting.ts
+M	functions/src/store-purchase.ts
+M	functions/test/advertising-governance.test.js
+A	functions/test/biometric-media.test.js
+A	functions/test/biometric-review.test.js
+M	functions/test/biometric-reward-security.test.js
+M	functions/test/biometric-verification.test.js
+A	functions/test/call-entitlements.test.js
+A	functions/test/call-usage-policy.test.js
+A	functions/test/group-call-economy.test.js
+M	functions/test/integration/biometric-verification.integration.test.js
+M	functions/test/integration/call-signaling.integration.test.js
+M	functions/test/integration/featured-ad-finance.integration.test.js
+M	functions/test/integration/guest-session.integration.test.js
+M	functions/test/integration/owner-entitlement-grants.integration.test.js
+M	functions/test/integration/premium-profile.integration.test.js
+A	functions/test/integration/specialized-role-capacity.integration.test.js
+A	functions/test/integration/store-gifting.integration.test.js
+M	functions/test/integration/wallet-store.integration.test.js
+M	functions/test/member-social-links-access.test.js
+M	functions/test/member-social-links.test.js
+A	functions/test/platform-role-identities.test.js
+A	functions/test/room-call-policy.test.js
+A	functions/test/room-rental-catalog.test.js
+A	functions/test/store-gifting.test.js
+M	functions/test/store-purchase.test.js
+A	lib/screens/biometric_verification_screen.dart
+A	lib/screens/owner_biometric_review_screen.dart
+M	lib/screens/owner_chat_participation_screen.dart
+M	lib/screens/shop_screen.dart
+M	lib/screens/super_admin_screen.dart
+M	lib/services/super_admin_security_service.dart
+M	storage.rules
+
+<!-- XMOOD_SEALED_PUSH_REPORT_START -->
+# X-Mood Platform — Sealed Sync & GitHub Push Record (mawda-app-2026)
+
+- **Repository & Branch:** `x-mood-platform` (`main`)
+- **Project ID / Number:** `mawda-app-2026` / `697303675139`
+- **Android App ID:** `1:697303675139:android:0aa6a5262272f273ed376` (`com.mawdda.platform.app`)
+- **iOS App ID:** `1:697303675139:ios:7be58cfetac9cac29ed576`
+- **Web App ID:** `1:697303675139:web:88d96d3bda6f3a2c3ed376`
+- **Storage / Auth Domains:** `mawda-app-2026.firebasestorage.app` / `mawda-app-2026.firebaseapp.com`
+- **Scope Covered:** Termux & Ubuntu checks, Firebase/GCP/IAM/Storage/Cloudflare checks, repo & test/emulator sync, sealed report, and `main` push
+- **HEAD Commit:** `30e501c0` | **origin/main:** `30e501c`
+- **Constitution Files Located:** 51
+- **Secrets Policy:** Raw API keys, private signing keys, and sensitive tokens are excluded and masked.
+- **Governance:** Primary repo `main` focus; lab repo frozen; no 5,000-persona simulation; production/device/release actions require explicit prior Super Owner approval.
+
+## Seal
+- **SEAL_STATUS:** SEALED_SYNC_AND_PUSH_RECORDED
+- **SEAL_SHA256:** `9caa1c6e806a55a83dd0e07ade5ed7ee40fda2c0a9db4619155cfa7585bbd094`
+<!-- XMOOD_SEALED_PUSH_REPORT_END -->

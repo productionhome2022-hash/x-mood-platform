@@ -1,0 +1,25 @@
+name: Build and Deploy to Firebase Hosting
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Production deployment remains disabled; this input cannot authorize deployment"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  production_deployment_governance_guard:
+    name: Confirm production deployment freeze
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce production deployment freeze
+        shell: bash
+        run: |
+          echo "PASS: Firebase Hosting production deployment remains disabled by Mawdda governance."
+          echo "No checkout, build, Firebase CLI, cloud, billing, or production operation was attempted."
+          echo "A separate explicit owner-approved governance change is required before deployment can be enabled."
