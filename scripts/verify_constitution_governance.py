@@ -526,14 +526,14 @@ for required in (
 article71_match = re.search(r"^## المادة 71 — ترتيب المراحل قبل الإنتاج$", text, flags=re.M)
 if not article71_match:
     fail("Article 71 is missing")
-article71_end = re.search(r"^## المادة \\d+ —", text[article71_match.end():], flags=re.M)
+article71_end = re.search(r"^## المادة \d+ —", text[article71_match.end():], flags=re.M)
 article71 = text[article71_match.start():article71_match.end() + article71_end.start()] if article71_end else text[article71_match.start():]
 for required in (
     "https://mawda-app-2026.web.app/",
     "تطبيق **X-MOOD PLATFORM** الفعلي",
     "يُحظر تغيير التصميم المعتمد",
     "زر تثبيت PWA الحالي",
-    "لا يُنشأ مشروع Firebase جديد",
+    "لا ينشأ مشروع Firebase جديد",
     "لا تُفعّل Billing",
     "لا يُعلن نجاح الإحلال أو النشر إلا بعد إثبات",
 ):
