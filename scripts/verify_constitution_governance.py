@@ -523,6 +523,25 @@ for required in (
 ):
     if required not in article81:
         fail(f"Article 81 is missing a required identity/design clause: {required}")
+article71_match = re.search(r"^## المادة 71 — ترتيب المراحل قبل الإنتاج$", text, flags=re.M)
+if not article71_match:
+    fail("Article 71 is missing")
+article71_end = re.search(r"^## المادة \\d+ —", text[article71_match.end():], flags=re.M)
+article71 = text[article71_match.start():article71_match.end() + article71_end.start()] if article71_end else text[article71_match.start():]
+for required in (
+    "https://mawda-app-2026.web.app/",
+    "تطبيق **X-MOOD PLATFORM** الفعلي",
+    "يُحظر تغيير التصميم المعتمد",
+    "زر تثبيت PWA الحالي",
+    "لا يُنشأ مشروع Firebase جديد",
+    "لا تُفعّل Billing",
+    "لا يُعلن نجاح الإحلال أو النشر إلا بعد إثبات",
+):
+    if required not in article71:
+        fail(f"Article 71 is missing the current hosting replacement/design-preservation rule: {required}")
+if "حماية التصميم والوظائف أثناء إحلال نسخة الموقع" not in text:
+    fail("Article 36 is missing the design-preservation acceptance gate")
+
 article82_match = re.search(r"^## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة$", text, flags=re.M)
 if not article82_match:
     fail("Article 82 is missing or has an unexpected heading")
@@ -572,6 +591,9 @@ policy = open(POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy)):
     if IDENTIFIER not in body:
         fail(f"{label} does not reference the current constitution")
+if "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
+    fail("Execution policy is missing the current same-hosting replacement and design-preservation directive")
+
 
 workflow_paths = sorted(Path(".github/workflows").glob("*.yml")) + sorted(Path(".github/workflows").glob("*.yaml"))
 if not workflow_paths:
