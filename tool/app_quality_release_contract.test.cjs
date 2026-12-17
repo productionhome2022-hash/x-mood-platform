@@ -15,37 +15,20 @@ test("constitutional application quality requirements remain embedded in the cur
     "مصفوفة القبول الإلزامية لكل حزمة إصدار",
     "معيار هندسة الإصدار الموحد ومنع تكرار فشل البناء عبر التطبيقات",
     "عدم ضمان الخلو المطلق من الأعطال",
-  ]) {
-    assert.ok(constitution.includes(phrase), "Missing constitutional quality requirement: " + phrase);
-  }
+    "تجميد Android الكامل",
+    "Web/PWA فقط",
+  ]) assert.ok(constitution.includes(phrase), "Missing constitutional quality requirement: " + phrase);
   assert.ok(constitution.includes("XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"));
 });
 
-test("Android release configuration preserves platform identity, API floor and owner signing", () => {
-  const gradle = read("android/app/build.gradle.kts");
-  assert.match(gradle, /compileSdk\s*=\s*36\b/);
-  assert.match(gradle, /minSdk\s*=\s*23\b/);
-  assert.match(gradle, /applicationId\s*=\s*"com\.mawdda\.platform\.app"/);
-  assert.match(gradle, /JavaVersion\.VERSION_17/);
-  assert.match(gradle, /signingConfig\s*=\s*signingConfigs\.getByName\("release"\)/);
-  assert.ok(!gradle.includes("signingConfigs.getByName(\"debug\")"));
-});
-
-test("Flutter CI and signed Release use the same pinned Flutter toolchain and plugin SDK normalization", () => {
+test("active Flutter CI is isolated to Web/PWA during native-platform freeze", () => {
   const ci = read(".github/workflows/flutter-ci.yml");
-  const release = read(".github/workflows/android-signed-release.yml");
-  assert.match(ci, /flutter-version:\s*"3\.47\.9"/);
-  assert.match(release, /flutter-version:\s*'3\.47\.9'/);
-  assert.ok(ci.includes("flutter pub get --enforce-lockfile"));
-  assert.ok(release.includes("flutter pub get --enforce-lockfile"));
-  assert.ok(ci.includes("tool/patch_android_plugin_compile_sdk.py"));
-  assert.ok(release.includes("tool/patch_android_plugin_compile_sdk.py"));
-  assert.ok(ci.includes("flutter analyze --no-fatal-infos"));
-  assert.ok(ci.includes("flutter test --no-pub"));
-  assert.ok(ci.includes("flutter build web --release"));
-  assert.ok(release.includes("flutter build apk --release"));
-  assert.ok(release.includes("flutter build appbundle --release"));
-  assert.ok(release.includes("retention-days: 45"));
+  assert.match(ci, /Web and PWA validation only/);
+  assert.match(ci, /flutter pub get --enforce-lockfile/);
+  assert.match(ci, /flutter analyze --no-fatal-infos/);
+  assert.match(ci, /flutter test --no-pub/);
+  assert.match(ci, /flutter build web --release/);
+  assert.doesNotMatch(ci, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|generate_native_app_icons|patch_android_plugin|xcodebuild|flutter build ios/i);
 });
 
 test("PWA release declares standalone installation and safe install/update assets", () => {

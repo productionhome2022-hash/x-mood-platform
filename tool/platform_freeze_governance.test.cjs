@@ -8,7 +8,7 @@ test("frozen Android release workflows cannot execute", () => {
   for (const name of ["android-signed-release.yml", "android-release-metadata-tests.yml"]) {
     const source = fs.readFileSync(path.join(wd, name), "utf8");
     assert.match(source, /DISABLED.*FROZEN_BY_SUPER_OWNER/);
-    assert.match(source, /if:\\s*false/);
+    assert.match(source, /if:\s*false/);
     assert.doesNotMatch(source, /flutter build apk|apksigner|upload-artifact|create-release/i);
   }
 });
