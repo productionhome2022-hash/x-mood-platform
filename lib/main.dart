@@ -183,8 +183,7 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
         // Enforced backend services still require a valid App Check token.
         debugPrint(
           'X-MOOD App Check activation did not complete; '
-          'Firebase bootstrap remains available '
-          (${appCheckError.runtimeType}).',
+          'Firebase bootstrap remains available (${appCheckError.runtimeType}).',
         );
       }
       if (!mounted) return;
