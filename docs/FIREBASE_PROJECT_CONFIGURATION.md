@@ -69,7 +69,7 @@ The terminal output reports both service accounts as `Disabled: False`. This doe
 
 - Production Dart options: `lib/firebase_options.dart`; must match Production identifiers above.
 - Non-production Dart options: `lib/firebase_options_nonprod.dart`; must use project `mawda-platform-nonprod-2026` and the three Non-production App IDs above.
-- Committed Android `google-services.json` and iOS `GoogleService-Info.plist` are Non-production configuration only; they must never target Production.
+- Current repository snapshot: Android `android/app/google-services.json` targets the verified Production Android registration; iOS `ios/Runner/GoogleService-Info.plist` currently targets Non-production and conflicts with the Production iOS App ID in `lib/firebase_options.dart`. Android/iOS are frozen; do not modify or build either until a separate explicit unfreeze order. See the 17 December Termux reconciliation below.
 - The Non-production Storage bucket was not supplied. Its configuration is intentionally omitted; storage-dependent features remain fail-closed until isolated bucket and IAM evidence are available.
 - Production Android release configuration is injected from `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64`; never place its value in Git or documentation.
 - `.firebaserc` retains the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` Production guard. Do not add a default live project or run Firebase CLI operations against Production.
