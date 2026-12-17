@@ -374,7 +374,7 @@ def run_seal_self_tests() -> None:
         "      - run: retention-days: 45",
     ))
     assert protected_release_workflow_issues(protected_release_sample) == []
-    frozen_android_sample = "name: DISABLED — FROZEN_BY_SUPER_OWNER\\non:\\n  workflow_dispatch:\\npermissions:\\n  contents: read\\njobs:\\n  frozen_guard:\\n    if: false\\n    steps:\\n      - run: echo frozen\\n"
+    frozen_android_sample = "name: DISABLED — FROZEN_BY_SUPER_OWNER\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  frozen_guard:\n    if: false\n    steps:\n      - run: echo frozen\n"
     assert protected_release_workflow_issues(frozen_android_sample) == []
     assert protected_release_workflow_issues(frozen_android_sample.replace("    if: false", "    if: true"))
     assert protected_release_workflow_issues(
