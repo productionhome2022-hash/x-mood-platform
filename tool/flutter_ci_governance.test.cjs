@@ -16,7 +16,7 @@ test("active Flutter CI is Web/PWA-only", () => {
 test("Android workflows are disabled under the owner freeze", () => {
   for (const source of [release, metadata]) {
     assert.match(source, /DISABLED.*FROZEN_BY_SUPER_OWNER/);
-    assert.match(source, /if:\\s*false/);
+    assert.match(source, /if:\s*false/);
     assert.doesNotMatch(source, /flutter build apk|flutter build appbundle|gradle assemble|gradle bundle|apksigner/i);
   }
 });
