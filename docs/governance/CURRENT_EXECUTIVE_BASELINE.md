@@ -166,3 +166,19 @@ The Android download widget now requires the configured APK URL hostname to equa
 - **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
 - **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
 - **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
+
+
+---
+
+## Current binding execution directive — 17 December 2026 (Asia/Damascus)
+
+Authority: explicit Super Owner instruction, indexed by Issue #102 comment 7801115589. This supersedes earlier same-day operational wording within the freeze and execution-order scope.
+
+- Android: FROZEN_BY_SUPER_OWNER. No source/config/dependency/resource edits, Android tests or emulator/device work, Gradle/SDK/plugin tasks, icon generation, APK/AAB builds, signing, packaging, distribution, release, or workflow/job/step execution. Preserve all historical specifications, Firebase identity, package ID and original signing identity. Resume only after Web/PWA acceptance and a separate explicit Super Owner order.
+- iOS native: FROZEN_BY_SUPER_OWNER. No native source, Xcode, provisioning, signing, build, test or release work. Website iOS option may show coming soon and route to official PWA.
+- Only active engineering scope: website/Web, PWA, Hosting and deployment, including runtime, routes, authentication, responsiveness, AR/EN/ES/FR, RTL/LTR, accessibility, security, performance, manifest, icons, service-worker lifecycle, cache versioning, update/recovery, offline/error behavior, install prompt and standalone launch.
+- CI governance: inspect every active and indirectly triggered workflow. Web/PWA workflows must not invoke Android or iOS toolchains, scripts, resource generators or artifacts. Governance tests fail closed if frozen-platform operations remain reachable from push, pull_request, schedule, workflow_dispatch or workflow_run.
+- Integrate this ruling into Articles 33, 35, 36, 68 and 71; synchronize the complete Constitution body embedded in root README byte-for-byte; preserve historical checkpoints and update Issue #102.
+- Primary repository and main only. Lab remains frozen and must not be accessed. Preserve Firebase IDs, App Check/reCAPTCHA configuration and site-key variable names, secrets, signing materials, Hosting identifiers and protected production configuration. No billing activation or paid SKU.
+
+This directive is policy, not proof of Web/PWA build, deployment or device acceptance. Evidence remains tied to exact SHA and actual results.
