@@ -35,5 +35,14 @@ The four approved AR/EN/FR/ES references define the landing/login baseline: top 
 Terms and Support remain OPEN until an approved legal source and a real permissioned support journey are implemented. Never invent legal text, contact addresses or fake buttons. Owner screen-recording videos must be reviewed frame-by-frame and converted into regression cases. If video files are inaccessible, record `VIDEO_EVIDENCE_NOT_AVAILABLE`; never claim review.
 - **حالة أدلة Super Owner المرئية — 18 ديسمبر 2026:** تمت مراجعة أربع لقطات تشغيلية `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`، وتسجيلَي الشاشة `350497.mp4` (346 frames) و`350496.mp4` (216 frames)، بإجمالي 562 إطاراً تمت مراجعتها. هذه اللقطات التشغيلية الأربع منفصلة عن الصور المرجعية التصميمية الأربع للغات AR/EN/FR/ES. تؤكد المراجعة ظهور مستطيل رمادي مصمت كبير في جسم بطاقة الدخول مكان/فوق حقول المصادقة المتوقعة، مع احتمال تداخل إشعار PWA السفلي مع منطقة الدخول أو التنقل على الارتفاعات القصيرة. حالة الملفات `VIDEO_EVIDENCE_AVAILABLE` والمراجعة مكتملة؛ أما السبب الجذري للمستطيل الرمادي فلم يُحدد بعد، وتظل إزالة المستطيل وإثبات عدم حجب إشعار PWA مفتوحين حتى التحقق على المتصفح والجهاز الفعليين.
 
+## Current Super Owner visual evidence — 18 December 2026
+
+- Four Arabic runtime captures: `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`.
+- Two reviewed screen recordings: `350497.mp4` (346 frames) and `350496.mp4` (216 frames), 562 frames total.
+- The four approved AR/EN/FR/ES design references are a separate design baseline and are not these four runtime captures.
+- Confirmed defect: a large solid grey region obscures/replaces the login-card body and expected authentication controls in the supplied runtime evidence.
+- Runtime root-cause status: **NOT IDENTIFIED**. Defect status: **OPEN / NOT PASS**. Do not claim correction from source-only widget presence; identify the rendered owner, fix it, add a reproducible regression test and verify the exact deployed SHA on a physical browser/device.
+- PWA notice/overlay and the bottom feature strip must be checked for non-obstruction on short viewports. Terms and Support remain OPEN pending approved legal content and a real permissioned support journey.
+
 ## 9. Prohibitions and truthful closeout
 Never request, prepare, configure, start, restart or resume the 5,000-persona simulation. Never access a non-exempt lab file/resource. Never claim PASS from a source symbol, mock, compile, successful build, skipped deployment job or unrelated workflow. Close each cycle in Issue #102 with exact HEAD/parent, changed paths, tests actually run, Run/Job/Step evidence, deployment result, blockers and next action.

@@ -18,6 +18,15 @@ Web/PWA physical-device and real-browser acceptance on supported Android and iOS
 
 > This file is the first stop for every future implementation, audit, or maintenance task. Do not reconstruct current policy from old conversations, commit chronology, or historical documents. Read the complete supreme constitution first, then this subordinate baseline and the current linked decisions. Historical sources are evidence, not competing instructions.
 
+## Current Super Owner visual evidence — 18 December 2026
+
+- Four Arabic runtime captures: `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`.
+- Two reviewed screen recordings: `350497.mp4` (346 frames) and `350496.mp4` (216 frames), 562 frames total.
+- The four approved AR/EN/FR/ES design references are a separate design baseline and are not these four runtime captures.
+- Confirmed defect: a large solid grey region obscures/replaces the login-card body and expected authentication controls in the supplied runtime evidence.
+- Runtime root-cause status: **NOT IDENTIFIED**. Defect status: **OPEN / NOT PASS**. Do not claim correction from source-only widget presence; identify the rendered owner, fix it, add a reproducible regression test and verify the exact deployed SHA on a physical browser/device.
+- PWA notice/overlay and the bottom feature strip must be checked for non-obstruction on short viewports. Terms and Support remain OPEN pending approved legal content and a real permissioned support journey.
+
 ## 1. Authority and resolution order
 
 1. Newer explicit, documented Super Owner decision, within its stated scope.
