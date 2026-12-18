@@ -39,3 +39,16 @@ test("built install prompt and Firebase background messaging worker are included
   assert.ok(read("install-prompt.js").includes("beforeinstallprompt"));
   assert.ok(exists("firebase-messaging-sw.js"), "Missing Firebase background messaging worker");
 });
+
+test("built output uses the persistent combined PWA/Firebase worker, not Flutter's unregistering worker", () => {
+  assert.ok(exists("firebase-messaging-sw.js"), "Missing persistent PWA/Firebase worker");
+  assert.ok(exists("offline.html"), "Missing safe offline fallback page");
+  const bootstrap = read("flutter_bootstrap.js");
+  const worker = read("firebase-messaging-sw.js");
+  const html = read("index.html");
+  assert.ok(!bootstrap.includes("serviceWorkerSettings"), "Flutter legacy service-worker registration must remain disabled");
+  assert.ok(!bootstrap.includes("flutter_service_worker.js"), "Flutter's self-unregistering legacy worker must not be bootstrapped");
+  assert.ok(html.includes('navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })'));
+  assert.ok(worker.includes('self.addEventListener("fetch"'));
+  assert.ok(worker.includes("self.clients.claim()"));
+});

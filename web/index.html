@@ -50,6 +50,15 @@
 </head>
 <body>
   <script src="/install-prompt.js" defer></script>
+  <script>
+    // Register the persistent combined PWA/Firebase Messaging worker before Flutter starts.
+    document.addEventListener("DOMContentLoaded", () => {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })
+          .catch((error) => console.warn("X-MOOD PLATFORM service worker registration failed", error));
+      }
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

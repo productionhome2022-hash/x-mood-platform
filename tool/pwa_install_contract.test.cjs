@@ -5,6 +5,8 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
+const bootstrap = fs.readFileSync(path.join(root, "web/flutter_bootstrap.js"), "utf8");
+const offline = fs.readFileSync(path.join(root, "web/offline.html"), "utf8");
 const prompt = fs.readFileSync(path.join(root, "web/install-prompt.js"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "web/manifest.json"), "utf8"));
 const downloads = fs.readFileSync(
@@ -122,4 +124,25 @@ test("background notifications use the current generated PWA PNG icon", () => {
     "utf8",
   );
   assert.ok(serviceWorker.includes("icon: '/icons/x-mood-192.png'"));
+});
+
+test("Persistent PWA service worker replaces Flutter's self-unregistering legacy worker", () => {
+  const worker = fs.readFileSync(path.join(root, "web/firebase-messaging-sw.js"), "utf8");
+  assert.ok(bootstrap.includes("{{flutter_js}}"));
+  assert.ok(bootstrap.includes("{{flutter_build_config}}"));
+  assert.ok(bootstrap.includes("_flutter.loader.load();"));
+  assert.ok(!bootstrap.includes("serviceWorkerSettings"));
+  assert.ok(!bootstrap.includes("flutter_service_worker.js"));
+  assert.ok(html.includes('navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })'));
+  assert.ok(worker.includes('self.addEventListener("fetch"'));
+  assert.ok(worker.includes("self.clients.claim()"));
+  assert.ok(worker.includes('url.pathname.startsWith("/__/")'));
+  assert.ok(worker.includes('"/assets/"'));
+  assert.ok(worker.includes('"/canvaskit/"'));
+  assert.ok(worker.includes('"/icons/"'));
+  assert.ok(worker.includes("XMOOD_OFFLINE_URL"));
+  assert.ok(offline.includes("الاتصال بالإنترنت مطلوب"));
+  assert.ok(offline.includes("An internet connection is required"));
+  assert.ok(offline.includes("Une connexion Internet est nécessaire"));
+  assert.ok(offline.includes("Se necesita conexión a Internet"));
 });
