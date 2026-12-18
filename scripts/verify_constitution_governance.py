@@ -611,6 +611,21 @@ for required in (
         fail(f"Article 71 is missing the current hosting replacement/design-preservation rule: {required}")
 if "حماية التصميم والوظائف أثناء إحلال نسخة الموقع" not in text:
     fail("Article 36 is missing the design-preservation acceptance gate")
+article35_match = re.search(r"^## المادة 35 —", text, flags=re.M)
+article36_match = re.search(r"^## المادة 36 —", text, flags=re.M)
+article37_match = re.search(r"^## المادة 37 —", text, flags=re.M)
+if not article35_match or not article36_match or not article37_match:
+    fail("Article 35/36/37 boundaries are missing")
+article35_current = text[article35_match.start():article36_match.start()]
+article36_current = text[article36_match.start():article37_match.start()]
+for required in ("iOS Native فقط", "Web/PWA على iPhone/iPad", "المرحلة الأولى"):
+    if required not in article35_current:
+        fail("Article 35 incorrectly delays iOS Web/PWA with Native: " + required)
+for required in ("اختبارات Web/PWA الفعلية على الأجهزة والمتصفحات في المرحلة الأولى مصرح بها", "PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md", "NOT RUN", "PASS"):
+    if required not in article36_current:
+        fail("Article 36 is missing explicit physical-device acceptance or evidence register requirement: " + required)
+if "رسالة iOS «قريباً» ثم التحويل التلقائي إلى PWA" in article36_current:
+    fail("Article 36 still implies iOS Web/PWA is merely coming soon")
 article33_match = re.search(r"^## المادة 33 —", text, flags=re.M)
 article34_match = re.search(r"^## المادة 34 —", text, flags=re.M)
 if not article33_match or not article34_match:
