@@ -181,7 +181,7 @@ All eight push-triggered workflows for this exact primary `main` commit complete
 Non-failing log noise: 36 Firebase Admin `MetadataLookupWarning` entries (404/ENOTFOUND), two Node `punycode` deprecation warnings and one `url.parse()` deprecation warning. The expected negative-path retention and permission-denied logs occurred inside passing tests. CodeQL's read-only workflow produced API/cache warnings; analysis itself completed successfully. These warnings remain test/workflow hygiene items, not failed tests.
 
 
-## Current execution and evidence reconciliation — 18 December 2026
+## Historical checkpoint — initial video attachment discovery (superseded by later evidence retrieval on 18 December 2026)
 
 The current execution authority is the full Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`, especially Articles 23, 34, 36, 67, 68, 68 bis, 76, 79, 80, 81 and 82, together with the operative execution directive in Issue #102.
 
@@ -198,3 +198,23 @@ The current execution authority is the full Constitution `XMOOD-SUPREME-GOVERNAN
 - The lab engineering freeze remains absolute. Only the two Article 76 documentation paths and Git metadata are in the standing parity exception.
 
 This register is evidence tracking only; it does not mark the platform or Phase 1 accepted.
+
+## Current execution and evidence reconciliation — 18 December 2026 (superseding evidence status)
+
+The earlier checkpoint above records the attachment-discovery state at that time only. It is not the current evidence status and must not be used to mark the supplied recordings unavailable.
+
+### Visual reference and owner-supplied runtime evidence
+- The four approved AR/EN/FR/ES references remain the design baseline for the multilingual landing/login composition.
+- Separate Arabic runtime captures: `350435.jpg`, `350493.jpg`, `350494.jpg`, and `350495.jpg`.
+- Supplied screen recordings: `350497.mp4` (346 decoded frames) and `350496.mp4` (216 decoded frames). All 562 frames were reviewed; current evidence status is `VIDEO_EVIDENCE_AVAILABLE`.
+- Confirmed finding: the same large solid grey region repeatedly occupies the login-card body below the heading and replaces/obscures the expected authentication fields in both recordings and all four runtime captures. Its runtime owner/cause remains `NOT IDENTIFIED` / OPEN / NOT PASS. Source presence of Flutter email/password widgets is not evidence that the fields render.
+- Recording 350497 also captures Chrome's native “Install and create shortcut” sheet reporting the app already installed, followed by open/launch/loading and return to the same grey login region. This is evidence of Chrome's installed-app recognition on that device only; it is not proof of offline capability, universal PWA installation, or full Phase 1 acceptance.
+- The blank white transition, app loading state, grey region, PWA notice/overlay and bottom feature strip must be reproduced in a runtime regression sequence and checked at short viewport heights and with the virtual keyboard.
+- Required implementation: identify the actual rendered element/iframe/platform view/overlay and owning code or runtime integration; correct the root cause without redesigning or deleting the approved login flow; prove visibility and operation of email/password, registration, guest, reset, privacy and every visible control. Add a regression test derived from the recorded sequence and verify the exact deployed SHA on physical devices/browsers.
+- The PWA notice remains compact, non-modal and dismissible and must not obscure authentication controls, app options or legal/support links. Terms and Support remain OPEN until approved legal content and a real permissioned server-backed journey exist.
+
+### Release and execution policy
+- The operative execution policy is `EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md`, subordinate to the complete current Constitution and tracked by Issue #102.
+- Every repair follows root-cause analysis, complete affected-layer implementation, regression coverage, all safe/available relevant checks, exact-SHA Run/Job/Step/log review, automatic deployment of eligible existing non-billable resources under Article 67, then live verification and Card #102 evidence.
+- The lab remains `DOCS_ONLY_STANDING_EXCEPTION`: only the full Constitution and root README plus required Git metadata are accessible; all other lab paths and all engineering/operations remain frozen.
+- This register is evidence tracking only; it does not mark the grey-region fix, live deployment, device/browser acceptance, or Phase 1 as PASS.

@@ -8,6 +8,7 @@ CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 BASELINE = "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"
+TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
 CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
 CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md": "CURRENT OWNER AMENDMENT",
@@ -146,6 +147,12 @@ def phase_scope_consistency_issues(text: str) -> list[str]:
         issues.append("Article 68 bis is missing the explicit Phase 1 Web/PWA physical-device testing exception")
     if "المستودع المختبري فمجمّد بالكامل وفق المادة 76" not in article68bis:
         issues.append("Article 68 bis does not explicitly exclude the frozen lab from execution")
+    if "DOCS_ONLY_STANDING_EXCEPTION" not in article1 or "SUSPENDED_BY_SUPER_OWNER" in article1:
+        issues.append("Article 1 conflicts with Article 76 standing two-file documentation exception")
+    if "DOCS_ONLY_STANDING_EXCEPTION" not in article68bis or "SUSPENDED_BY_SUPER_OWNER" in article68bis:
+        issues.append("Article 68 bis conflicts with Article 76 standing two-file documentation exception")
+    if "تظل المزامنة العابرة للمستودعين معلقة" in article68bis:
+        issues.append("Article 68 bis retains superseded blanket cross-repository suspension wording")
     return issues
 
 
@@ -600,6 +607,10 @@ article80 = text[article80_match.start():]
 for required in ("أول حرف", "آخر حرف", "المواد 1–82", "Super Owner", "التطابق"):
     if required not in article80:
         fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
+article80_end = re.search(r"^## المادة 81 —", text[article80_match.end():], flags=re.M)
+article80_body = text[article80_match.start():article80_match.end() + article80_end.start()] if article80_end else text[article80_match.start():]
+if "SUSPENDED_BY_SUPER_OWNER" in article80_body or "DOCS_ONLY_STANDING_EXCEPTION" not in article80_body:
+    fail("Article 80 conflicts with Article 76 standing two-file documentation exception")
 article81_match = re.search(r"^## المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
 if not article81_match:
     fail("Article 81 is missing or has an unexpected heading")
@@ -813,6 +824,13 @@ article77 = text[article77_match.start():article78_match.start()]
 if "اختبارات Web/PWA الفعلية المطلوبة والمصرح بها في المرحلة الأولى" not in article77:
     fail("Article 77 does not distinguish Phase 1 Web/PWA device tests from Native tests")
 baseline_text = Path(BASELINE).read_text(encoding="utf-8")
+traceability = Path(TRACEABILITY).read_text(encoding="utf-8")
+trace_current = traceability.split("## Current execution and evidence reconciliation — 18 December 2026 (superseding evidence status)", 1)[-1]
+for required in ("VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4", "562", "NOT IDENTIFIED", "OPEN / NOT PASS"):
+    if required not in trace_current:
+        fail("Current traceability register is missing owner visual evidence or unresolved runtime status: " + required)
+if "VIDEO_EVIDENCE_NOT_AVAILABLE" in trace_current:
+    fail("Current traceability register still marks the reviewed owner recordings unavailable")
 for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3", "DOCS_ONLY_STANDING_EXCEPTION", "automatic deployment of eligible existing non-billable resources", "mawda-app-2026"):
     if required not in baseline_text:
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
@@ -834,6 +852,11 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
     if "VIDEO_EVIDENCE_NOT_AVAILABLE" in current_control:
         fail("Issue #102 current operative control still marks accessible owner videos unavailable")
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
+assets_start = article82.find("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات")
+assets_end = article82.find("الثالث عشر — زر التثبيت", assets_start)
+assets_section = article82[assets_start:assets_end] if assets_start >= 0 and assets_end > assets_start else ""
+if "المستودع الأساسي فقط" not in assets_section or "لا يشمل هذا الحكم فحص مجلد `assets` في المستودع المختبري" not in assets_section:
+    fail("Article 82 asset inventory still instructs inspection of frozen lab assets")
 for required in ("لقطة HEAD التاريخية", "هذه نتيجة تاريخية لا تصف الحالة الحالية", "لا تمثل هذه النتيجة جرداً حالياً"):
     if required not in article82_snapshot:
         fail("Article 82 historical repository snapshot is not explicitly marked as non-current: " + required)

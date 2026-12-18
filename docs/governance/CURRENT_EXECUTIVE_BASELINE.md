@@ -206,3 +206,14 @@ The 17 December freeze wording above is superseded for the scope of platform seq
 ## Unified Web/PWA identity and cross-device acceptance — current binding rule
 
 The website and installed PWA are two runtime surfaces of one X-MOOD PLATFORM application, sharing source code, domain logic, backend services, APIs, account identity/UID, sessions, server authorization, databases and data contracts. Switching between browser and PWA must not create a new account, profile or wallet. Phase 1 includes full Web/PWA browser and physical-device acceptance on Android and iOS/iPadOS, desktop and tablets, with evidence by browser engine/version, OS/device, viewport/orientation, language/direction, installation/standalone behavior, authentication/session continuity, feature journeys, updates, offline/reconnect, permissions, notifications and accessibility. A browser limitation is recorded in a Capability Matrix; unsupported native capabilities are implemented through Android Native in Phase 2 and iOS Native in Phase 3. No universal compatibility or phase acceptance is claimed without exact-SHA and real-device evidence. The browser cannot force PWA installation; use the installation route supported by the specific OS/browser and keep the full web app usable without installation.
+
+
+## Current superseding governance and owner-evidence control — 18 December 2026 (Asia/Damascus)
+
+This section supersedes the older 17 December lab-access wording above only to the exact extent of Article 76's standing documentation exception. It does not lift the engineering or operational freeze.
+
+- The lab remains frozen for all engineering, code, tests, builds, simulations, Workflows, configuration, reports and all files other than the two standing Article 76 paths.
+- The only permitted lab access is to read and synchronize `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` and root `README.md`, plus Git Blob/Commit/Branch metadata strictly necessary to verify byte-identical parity. No third file, asset, source, Workflow, settings page or runtime record may be accessed. Status: `DOCS_ONLY_STANDING_EXCEPTION`.
+- Current owner evidence is `VIDEO_EVIDENCE_AVAILABLE`: screenshots `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`; recordings `350497.mp4` (346 frames) and `350496.mp4` (216 frames), 562 frames total. The large grey login-card region is confirmed; its runtime root cause is `NOT IDENTIFIED` and remains OPEN / NOT PASS. The automatic PWA notice must not obscure authentication or navigation on short viewports.
+- Phase 1 remains unified Web/PWA, including physical Android and iOS/iPadOS browser/device acceptance; Android Native remains Phase 2 after formal Phase 1 acceptance; iOS Native remains Phase 3 after Android acceptance and Apple signing readiness.
+- This is a policy/evidence alignment record, not implementation proof or Phase 1 acceptance.
