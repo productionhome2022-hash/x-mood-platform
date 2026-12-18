@@ -624,6 +624,8 @@ for required in ("iOS Native فقط", "Web/PWA على iPhone/iPad", "المرح�
     if required not in article35_current:
         fail("Article 35 incorrectly delays iOS Web/PWA with Native: " + required)
 for required in ("اختبارات Web/PWA الفعلية على الأجهزة والمتصفحات في المرحلة الأولى مصرح بها", "PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md", "NOT RUN", "PASS"):
+    if required not in article36_current:
+        fail("Article 36 is missing explicit physical-device acceptance or evidence register requirement: " + required)
 device_register = Path("docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md")
 if not device_register.is_file():
     fail("Phase 1 physical-device/browser acceptance register file is missing")
@@ -631,8 +633,6 @@ device_register_text = device_register.read_text(encoding="utf-8")
 for required in ("OPEN — NOT RUN", "Physical Android phone", "Physical iPhone", "Physical iPad", "Desktop/laptop", "Exact tested Commit SHA", "Browser engine", "same account UID", "Capability Matrix", "Do not open Phase 2"):
     if required not in device_register_text:
         fail("Phase 1 browser/device acceptance register is incomplete: " + required)
-    if required not in article36_current:
-        fail("Article 36 is missing explicit physical-device acceptance or evidence register requirement: " + required)
 if "رسالة iOS «قريباً» ثم التحويل التلقائي إلى PWA" in article36_current:
     fail("Article 36 still implies iOS Web/PWA is merely coming soon")
 article33_match = re.search(r"^## المادة 33 —", text, flags=re.M)
