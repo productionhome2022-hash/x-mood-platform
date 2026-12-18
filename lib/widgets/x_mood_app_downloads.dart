@@ -1,4 +1,3 @@
-import 'language_switcher_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,10 +6,7 @@ import '../services/app_language_service.dart';
 import '../services/web_install_prompt.dart' as web_install;
 
 /// Public pre-authentication distribution options.
-///
-/// Distribution controls remain visible on every supported device.
-/// Android/iOS status actions explain their current release restrictions;
-/// PWA and device installation use the browser's native installation flow.
+/// Web/PWA is the active Phase 1 route. Android and iOS remain visible but disabled.
 class MawddaAppDownloads extends StatelessWidget {
   const MawddaAppDownloads({super.key});
 
@@ -21,14 +17,8 @@ class MawddaAppDownloads extends StatelessWidget {
 
   Uri? get _webFallbackUri {
     final configured = webAppUrl.trim();
-    final candidate = configured.isNotEmpty
-        ? Uri.tryParse(configured)
-        : (kIsWeb ? Uri.tryParse(Uri.base.origin) : null);
-    if (candidate == null ||
-        candidate.scheme.toLowerCase() != 'https' ||
-        candidate.host.isEmpty ||
-        candidate.userInfo.isNotEmpty ||
-        (candidate.hasPort && candidate.port != 443)) {
+    final candidate = configured.isNotEmpty ? Uri.tryParse(configured) : (kIsWeb ? Uri.tryParse(Uri.base.origin) : null);
+    if (candidate == null || candidate.scheme.toLowerCase() != 'https' || candidate.host.isEmpty || candidate.userInfo.isNotEmpty || (candidate.hasPort && candidate.port != 443)) {
       return null;
     }
     return candidate.replace(path: '/', query: null, fragment: null);
@@ -43,16 +33,14 @@ class MawddaAppDownloads extends StatelessWidget {
         return;
       }
       await web_install.openPwa();
-      if (context.mounted) {
-        _message(context, _installGuidanceMessage(result));
-      }
+      if (context.mounted) _message(context, _installGuidanceMessage(result));
       return;
     }
     await _openWebFallback(context);
   }
 
   String _installResultMessage(String result) => switch (result) {
-    'accepted' => _tr(ar: 'تم قبول طلب تثبيت PWA من المتصفح.', en: 'The browser accepted the PWA installation request.', es: 'El navegador aceptó la instalación de PWA.', fr: 'Le navigateur a accepté l’installation de la PWA.'),
+    'accepted' => _tr(ar: 'قبل المتصفح طلب تثبيت PWA.', en: 'The browser accepted the PWA installation request.', es: 'El navegador aceptó la instalación de PWA.', fr: 'Le navigateur a accepté l’installation de la PWA.'),
     'dismissed' => _tr(ar: 'لم يتم التثبيت الآن. يمكنك المحاولة لاحقاً.', en: 'Installation was not completed. You can try again later.', es: 'La instalación no se completó. Puedes intentarlo más tarde.', fr: 'L’installation n’a pas été effectuée. Vous pourrez réessayer plus tard.'),
     _ => _tr(ar: 'المنصة مثبتة بالفعل على هذا الجهاز.', en: 'The platform is already installed on this device.', es: 'La plataforma ya está instalada en este dispositivo.', fr: 'La plateforme est déjà installée sur cet appareil.'),
   };
@@ -67,40 +55,15 @@ class MawddaAppDownloads extends StatelessWidget {
 
   Future<void> _openWebFallback(BuildContext context) async {
     final uri = _webFallbackUri;
-    if (kIsWeb) {
-      Navigator.of(context).pop();
-      return;
-    }
     if (uri == null) {
-      _message(context, _tr(
-        ar: 'رابط نسخة الويب الرسمية غير مضبوط بعد. استخدم موقع X-MOOD PLATFORM الرسمي من المتصفح.',
-        en: 'The official web app URL is not configured yet. Open X-MOOD PLATFORM from its official website in your browser.',
-        es: 'La URL oficial de la aplicación web aún no está configurada. Abra X-MOOD PLATFORM desde su sitio web oficial en el navegador.',
-        fr: 'L’URL officielle de l’application Web n’est pas encore configurée. Ouvrez X-MOOD PLATFORM depuis son site officiel dans votre navigateur.',
-      ));
+      _message(context, _tr(ar: 'رابط نسخة الويب الرسمية غير مضبوط بعد. استخدم موقع X-MOOD PLATFORM الرسمي من المتصفح.', en: 'The official web app URL is not configured yet. Open X-MOOD PLATFORM from its official website in your browser.', es: 'La URL oficial de la aplicación web aún no está configurada. Abra X-MOOD PLATFORM desde su sitio web oficial en el navegador.', fr: 'L’URL officielle de l’application Web n’est pas encore configurée. Ouvrez X-MOOD PLATFORM depuis son site officiel dans votre navigateur.'));
       return;
     }
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (context.mounted) {
-        if (opened) {
-          Navigator.of(context).pop();
-        } else {
-          _message(context, _tr(
-            ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.',
-            en: 'Could not open the web app. Open the official website in your browser.',
-            es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.',
-            fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.',
-          ));
-        }
-      }
+      if (context.mounted && !opened) _message(context, _tr(ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.', en: 'Could not open the web app. Open the official website in your browser.', es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.', fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.'));
     } catch (_) {
-      if (context.mounted) _message(context, _tr(
-        ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.',
-        en: 'Could not open the web app. Open the official website in your browser.',
-        es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.',
-        fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.',
-      ));
+      if (context.mounted) _message(context, _tr(ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.', en: 'Could not open the web app. Open the official website in your browser.', es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.', fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.'));
     }
   }
 
@@ -108,85 +71,46 @@ class MawddaAppDownloads extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _requestDeviceInstall(BuildContext context) async {
-    if (!kIsWeb) {
-      await _openWebFallback(context);
-      return;
-    }
-    final result = await web_install.requestInstall();
-    if (!context.mounted) return;
-    final message = result == 'accepted' || result == 'dismissed' || result == 'already-installed'
-        ? _installResultMessage(result)
-        : _installGuidanceMessage(result);
-    _message(context, message);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final nativeStyle = OutlinedButton.styleFrom(
+      foregroundColor: const Color(0xFF65798D),
+      disabledForegroundColor: const Color(0xFF65798D),
+      side: const BorderSide(color: Color(0xFFBDCEDD)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+    );
     return Card(
-      color: const Color(0xFF211629),
+      elevation: 0,
+      color: const Color(0xFFF3F8FD),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFB8D5EF))),
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const LanguageSwitcherButton(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.devices, color: Color(0xFFE8A0B5)),
-                SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    _tr(ar: 'استخدم X-MOOD PLATFORM على جميع أجهزتك', en: 'Use X-MOOD PLATFORM on all your devices', es: 'Usa X-MOOD PLATFORM en todos tus dispositivos', fr: 'Utilisez X-MOOD PLATFORM sur tous vos appareils'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: null,
-icon: const Icon(Icons.android),
-              label: Text(_tr(
-                ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android',
-                en: 'Android APK — frozen pending the Android phase',
-                es: 'Android APK — suspendido hasta la fase de Android',
-                fr: 'APK Android — suspendu jusqu’à la phase Android',
-              )),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: null,
-icon: const Icon(Icons.phone_iphone),
-              label: Text(_tr(
-                ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS',
-                en: 'iOS — frozen pending the iOS phase',
-                es: 'iOS — suspendido hasta la fase de iOS',
-                fr: 'iOS — suspendu jusqu’à la phase iOS',
-              )),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => _openPwa(context),
-              icon: const Icon(Icons.language),
-              label: Text(_tr(ar: 'PWA — استخدام نسخة الويب', en: 'PWA — use the web app', es: 'PWA — usar la aplicación web', fr: 'PWA — utiliser l’application web')), 
-            ),
-            const SizedBox(height: 8),
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.devices, color: Color(0xFF126CDE)),
+            const SizedBox(width: 8),
+            Flexible(child: Text(_tr(ar: 'اختر طريقة استخدام X-MOOD PLATFORM', en: 'Choose how to use X-MOOD PLATFORM', es: 'Elige cómo usar X-MOOD PLATFORM', fr: 'Choisissez comment utiliser X-MOOD PLATFORM'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF18344F), fontWeight: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 12),
+          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+            OutlinedButton.icon(onPressed: null, style: nativeStyle, icon: const Icon(Icons.android), label: Text(_tr(ar: 'Android APK — مجمّد', en: 'Android APK — frozen', es: 'Android APK — suspendido', fr: 'APK Android — suspendu'))),
+            OutlinedButton.icon(onPressed: null, style: nativeStyle, icon: const Icon(Icons.phone_iphone), label: Text(_tr(ar: 'iOS — مجمّد', en: 'iOS — frozen', es: 'iOS — suspendido', fr: 'iOS — suspendu'))),
             FilledButton.icon(
-              onPressed: () => _requestDeviceInstall(context),
-              icon: const Icon(Icons.install_desktop),
-              label: Text(_tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar X-MOOD PLATFORM en este dispositivo', fr: 'Installer la plateforme sur mon appareil')), 
+              onPressed: () => _openPwa(context),
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12)),
+              icon: const Icon(Icons.language),
+              label: Text(_tr(ar: 'PWA — استخدام وتثبيت نسخة الويب', en: 'PWA — use and install the web app', es: 'PWA — usar e instalar la aplicación web', fr: 'PWA — utiliser et installer l’application Web')),
             ),
-            const SizedBox(height: 8),
-            const SizedBox(height: 10),
-            Text(
-              _tr(ar: 'تظهر نافذة تثبيت PWA تلقائياً بصورة مختصرة وغير حاجبة عند توفرها. ويمكنك أيضاً بدء التثبيت من زر «تثبيت المنصة على جهازي». توضح أزرار Android وiOS حالة التوزيع الحالية ولا تبدأ تنزيلات غير معتمدة.', en: 'A compact, non-blocking PWA install prompt appears automatically when available. You can also start installation using the dedicated Install the platform on my device button. Android and iOS buttons explain the current distribution state and never start an unverified download.', es: 'El aviso compacto de instalación de PWA aparece automáticamente cuando está disponible. También puedes iniciar la instalación con el botón dedicado. Los botones de Android e iOS explican el estado actual y no inician descargas no verificadas.', fr: 'L’invite compacte d’installation de la PWA apparaît automatiquement lorsqu’elle est disponible. Vous pouvez également démarrer l’installation avec le bouton dédié. Les boutons Android et iOS expliquent l’état actuel et ne lancent aucun téléchargement non vérifié.'),
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
-            ),
-          ],
-        ),
+          ]),
+          const SizedBox(height: 10),
+          Text(_tr(
+            ar: 'Web/PWA هو مسار التوزيع النشط في المرحلة الأولى. خيارات Android وiOS ظاهرة للتوضيح فقط وتبقى مجمّدة حتى مرحلتيهما المعتمدتين. يبدأ التثبيت من زر PWA ولا تظهر نافذة عائمة تحجب الصفحة.',
+            en: 'Web/PWA is the active Phase 1 distribution route. Android and iOS remain visible for status only and stay frozen until their approved phases. Installation starts from the PWA button; no floating prompt covers the page.',
+            es: 'Web/PWA es la vía activa de distribución en la Fase 1. Android e iOS solo muestran el estado y permanecen suspendidos hasta sus fases aprobadas. La instalación comienza desde el botón PWA; no aparece ningún aviso flotante que cubra la página.',
+            fr: 'Web/PWA est la voie de distribution active de la phase 1. Android et iOS restent visibles à titre informatif et sont suspendus jusqu’à leurs phases approuvées. L’installation démarre avec le bouton PWA ; aucune fenêtre flottante ne recouvre la page.',
+          ), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF526B82), fontSize: 11, height: 1.45)),
+        ]),
       ),
     );
   }

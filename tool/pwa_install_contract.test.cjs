@@ -9,92 +9,67 @@ const bootstrap = fs.readFileSync(path.join(root, "web/flutter_bootstrap.js"), "
 const offline = fs.readFileSync(path.join(root, "web/offline.html"), "utf8");
 const prompt = fs.readFileSync(path.join(root, "web/install-prompt.js"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "web/manifest.json"), "utf8"));
-const downloads = fs.readFileSync(
-  path.join(root, "lib/widgets/x_mood_app_downloads.dart"),
-  "utf8",
-);
-const webBridge = fs.readFileSync(
-  path.join(root, "lib/services/web_install_prompt_web.dart"),
-  "utf8",
-);
-const baseline = fs.readFileSync(
-  path.join(root, "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"),
-  "utf8",
-);
-const decisions = fs.readFileSync(
-  path.join(root, "docs/governance/DECISION_REGISTER.md"),
-  "utf8",
-);
+const downloads = fs.readFileSync(path.join(root, "lib/widgets/x_mood_app_downloads.dart"), "utf8");
+const login = fs.readFileSync(path.join(root, "lib/screens/login_screen.dart"), "utf8");
+const webBridge = fs.readFileSync(path.join(root, "lib/services/web_install_prompt_web.dart"), "utf8");
+const baseline = fs.readFileSync(path.join(root, "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"), "utf8");
+const decisions = fs.readFileSync(path.join(root, "docs/governance/DECISION_REGISTER.md"), "utf8");
 
 test("JavaScript install bridge names exactly match the Dart interop bindings", () => {
   assert.ok(webBridge.includes("@JS('window.xMoodRequestInstall')"));
   assert.ok(webBridge.includes("@JS('window.xMoodOpenPwa')"));
-  assert.ok(prompt.includes("window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();"));
-  assert.ok(prompt.includes("window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();"));
+  assert.ok(prompt.includes("window.xMoodRequestInstall = () => window.XMoodInstall.requestInstall();"));
+  assert.ok(prompt.includes("window.xMoodOpenPwa = () => window.XMoodInstall.openPwa();"));
   assert.ok(!prompt.includes("window.xmoodRequestInstall"));
   assert.ok(!prompt.includes("window.xmoodOpenPwa"));
-  assert.ok(!html.includes("xmoodShowAutoInstall"));
 });
 
-test("PWA install prompt is automatic, compact, non-modal and retains the dedicated user control", () => {
+test("PWA install is event-driven and never injects a floating or fixed overlay", () => {
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
   assert.ok(prompt.includes("event.preventDefault()"));
-  assert.ok(prompt.includes("function showAutomaticPrompt()"));
-  assert.ok(prompt.includes("scheduleAutomaticPrompt,{once:true}"));
-  assert.ok(prompt.includes("}, 8000)"));
-  assert.ok(prompt.includes('document.visibilityState === "visible"'));
-  assert.ok(prompt.includes("DOMContentLoaded"));
-  assert.ok(prompt.includes("sessionStorage"));
-  assert.ok(prompt.includes('panel.setAttribute("role", "dialog")'));
-  assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
-  assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
-  assert.ok(prompt.includes('maxWidth:"280px"'));
-  assert.ok(prompt.includes('gridTemplateColumns:"minmax(0,1fr) auto"'));
-  assert.ok(prompt.includes('bottom:"calc(env(safe-area-inset-bottom, 0px) + 8px)"'));
-  assert.ok(prompt.includes('body.style.display = "block"'));
-  assert.ok(prompt.includes('title.style.maxWidth = "none"'));
-  assert.ok(prompt.includes('padding:"6px 8px"'));
-  assert.ok(prompt.includes('display:"none"'));
-  assert.ok(prompt.includes('fontSize:"11px"'));
-  assert.ok(prompt.includes('fontFamily:"IBM Plex Sans Arabic, sans-serif"'));
-  assert.ok(html.includes('font-family: "IBM Plex Sans Arabic", sans-serif;'));
-  assert.ok(html.includes('/assets/fonts/IBMPlexSansArabic-Regular.ttf'));
-  assert.ok(html.includes('/assets/fonts/IBMPlexSansArabic-Bold.ttf'));
-  assert.ok(prompt.includes('install.addEventListener("click"'));
-  assert.ok(prompt.includes("await requestInstall()"));
   assert.ok(prompt.includes("await event.prompt()"));
-  assert.ok(prompt.includes("window.XMoodInstall"));
-  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
-});
-test("Flutter install control invokes the browser bridge only from its dedicated button", () => {
-  assert.ok(downloads.includes("web_install.requestInstall()"));
-  assert.ok(downloads.includes("_requestDeviceInstall(context)"));
-  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
-  assert.ok(webBridge.includes("_requestInstall().toDart"));
-  assert.ok(webBridge.includes("JSPromise<JSString> _requestInstall()"));
+  assert.ok(prompt.includes("await event.userChoice"));
+  assert.ok(prompt.includes('window.addEventListener("appinstalled"'));
+  assert.ok(prompt.includes("function requestInstall()"));
+  assert.ok(!prompt.includes("showAutomaticPrompt"));
+  assert.ok(!prompt.includes("x-mood-install-prompt"));
+  assert.ok(!prompt.includes("sessionStorage"));
+  assert.ok(!prompt.includes("setTimeout"));
+  assert.ok(!prompt.includes('position:"fixed"'));
+  assert.ok(!prompt.includes('role", "dialog"'));
+  assert.ok(downloads.includes("no floating prompt covers the page"));
 });
 
-test("PWA option opens the web application directly instead of showing installation help", () => {
+test("The in-flow PWA option is the only active distribution action; native routes remain frozen", () => {
   assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
-  assert.ok(prompt.includes("openPwa()"));
-  assert.ok(prompt.includes('window.location.assign(window.location.origin + "/")'));
-});
-
-test("native Android and iOS controls remain visible and strictly disabled while frozen", () => {
+  assert.ok(downloads.includes("PWA — use and install the web app"));
   assert.equal(downloads.split("onPressed: null").length - 1, 2);
-  assert.ok(downloads.includes("Android APK — frozen pending the Android phase"));
-  assert.ok(downloads.includes("iOS — frozen pending the iOS phase"));
-  assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
-  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
+  assert.ok(downloads.includes("Android APK — frozen"));
+  assert.ok(downloads.includes("iOS — frozen"));
+  assert.ok(!downloads.includes("_requestDeviceInstall"));
+  assert.ok(!downloads.includes("Install the platform on my device"));
+  assert.ok(downloads.includes("web_install.requestInstall()"));
+  assert.ok(downloads.includes("web_install.openPwa()"));
 });
 
-test("browser install guidance and standalone detection are present", () => {
+test("Distribution options are nested in the login card, and the pre-auth design has full navigation and five features", () => {
+  const start = login.indexOf("Widget _buildLoginCard()");
+  const end = login.indexOf("@override\n  Widget build(BuildContext context)", start);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(login.slice(start, end).includes("MawddaAppDownloads()"));
+  assert.ok(!login.slice(end).includes("MawddaAppDownloads()"));
+  assert.ok(login.includes("_buildPreAuthNavigationBar()"));
+  assert.ok(login.includes("_featuresKey"));
+  assert.ok(login.includes("Gift economy"));
+  assert.ok(login.includes("Integrated media ecosystem"));
+});
+
+test("PWA browser guidance and standalone detection are present", () => {
   assert.ok(prompt.includes('return "android-menu"'));
   assert.ok(prompt.includes('return isIosSafari() ? "ios-safari" : "ios-browser-share"'));
-  assert.ok(prompt.includes("iosOther:"));
-  assert.ok(prompt.includes('return "desktop-menu"'));
   assert.ok(prompt.includes("isStandalone()"));
   assert.ok(downloads.includes("x_mood_WEB_APP_URL"));
+  assert.ok(downloads.includes("ios-safari"));
 });
 
 test("manifest icons and referenced PNG assets are valid and present", () => {
@@ -110,7 +85,7 @@ test("manifest icons and referenced PNG assets are valid and present", () => {
   assert.ok(html.includes('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"'));
 });
 
-test("current executive baseline and decision register govern distribution and install behavior", () => {
+test("Current baseline and decision register govern distribution and install behavior", () => {
   assert.ok(baseline.includes("official website"));
   assert.ok(baseline.includes("beforeinstallprompt"));
   assert.ok(baseline.includes("complete original X-MOOD PLATFORM logo"));
@@ -118,15 +93,12 @@ test("current executive baseline and decision register govern distribution and i
   assert.ok(decisions.includes("PWA option"));
 });
 
-test("background notifications use the current generated PWA PNG icon", () => {
-  const serviceWorker = fs.readFileSync(
-    path.join(root, "web/firebase-messaging-sw.js"),
-    "utf8",
-  );
+test("Background notifications use the current generated PWA PNG icon", () => {
+  const serviceWorker = fs.readFileSync(path.join(root, "web/firebase-messaging-sw.js"), "utf8");
   assert.ok(serviceWorker.includes("icon: '/icons/x-mood-192.png'"));
 });
 
-test("Persistent PWA service worker replaces Flutter's self-unregistering legacy worker", () => {
+test("Persistent service worker replaces Flutter's self-unregistering legacy worker", () => {
   const worker = fs.readFileSync(path.join(root, "web/firebase-messaging-sw.js"), "utf8");
   assert.ok(bootstrap.includes("{{flutter_js}}"));
   assert.ok(bootstrap.includes("{{flutter_build_config}}"));
