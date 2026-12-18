@@ -97,3 +97,21 @@ Phase 1 remains `OPEN` until every required supported target has a real physical
 | PWA-INSTALL-008 | PWA access option opens the official web app directly; the separate install action is the only control that requests installation. | NOT RUN — physical device |
 | PWA-STARTUP-001 | After install/reopen/update, the dark branded HTML bootstrap shell appears before Flutter's first frame and is removed only after flutter-first-frame; no white flash is visible. | NOT RUN — physical device |
 | AUTH-VIS-001 | The gray rectangle in the supplied recordings is identified by its live DOM owner/source and removed; email/password fields, login, registration and guest actions are visible and usable. | OPEN — root cause not yet identified |
+
+
+
+## Cloud provider acceptance and service-availability evidence — 18 December 2026
+
+For every required cloud provider/service used by Web/PWA, record the actual provider decision; do not infer availability from configuration presence or impose assistant/application-created isolation solely from billing/card/free-quota classification.
+
+| Evidence field | Required record |
+|---|---|
+| Provider / service / project / resource ID / region | Exact verified identifiers |
+| Account plan and applicable entitlement/quota | Provider dashboard/API evidence |
+| Activation or connection attempt | Exact operation and timestamp |
+| Provider response | Exact status/code/message or official status evidence |
+| Result | PROVIDER_ENABLED / PROVIDER_REQUIRES_BILLING / PROVIDER_REQUIRES_PAYMENT_METHOD / PROVIDER_NO_FREE_TIER / PROVIDER_QUOTA_EXHAUSTED / PROVIDER_REJECTED / NOT_VERIFIED |
+| Feature impact | Actual dependent capability unavailable/available; no invented isolation state |
+| Test evidence | Exact-SHA integration result and sanitized logs |
+
+A successful provider response must be followed by integration testing. A provider refusal is recorded as such and is not PASS for the affected feature. Do not bypass the provider, enable Billing/Blaze, add a payment method, purchase a paid plan/SKU or incur spending without separate explicit Super Owner authorization. Free services available within quota must be tested with their correct original identities. Other providers/services continue according to their own actual responses. Initial status for new evidence rows: NOT RUN.
