@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:x_mood_app/screens/login_screen.dart';
 import 'package:x_mood_app/services/app_language_service.dart';
+import 'package:x_mood_app/services/app_theme_service.dart';
+import 'package:x_mood_app/widgets/language_switcher_button.dart';
+import 'package:x_mood_app/widgets/platform_brand_lockup.dart';
+import 'package:x_mood_app/widgets/theme_switcher_button.dart';
 import 'package:x_mood_app/widgets/x_mood_app_downloads.dart';
 
 void main() {
@@ -34,5 +38,83 @@ void main() {
     expect(find.text('Unique Features & Exceptional Experience'), findsOneWidget);
     expect(find.text('Terms — pending approval'), findsOneWidget);
     expect(find.text('Support — pending activation'), findsOneWidget);
+  });
+
+  testWidgets('Arabic desktop landing keeps the cinematic scene left and account panel right', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(hero.center.dx, lessThan(account.center.dx));
+  });
+
+  testWidgets('LTR desktop landing places the account panel left and keeps the scene right', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('en');
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final account = tester.getRect(find.text('Log In to Your Account'));
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    expect(account.center.dx, lessThan(hero.center.dx));
+  });
+
+  testWidgets('language selector opens and applies the selected locale', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(LanguageSwitcherButton));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(AppLanguageService.languageCode, 'en');
+    expect(find.text('Log In to Your Account'), findsOneWidget);
+  });
+
+  testWidgets('theme selector opens and applies light mode', (tester) async {
+    final previousMode = AppThemeService.currentMode.value;
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppThemeService.currentMode.value = ThemeMode.dark;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppThemeService.currentMode.value = previousMode;
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(ThemeSwitcherButton));
+    await tester.pumpAndSettle();
+    expect(find.text('فاتح'), findsOneWidget);
+    await tester.tap(find.text('فاتح'));
+    await tester.pumpAndSettle();
+    expect(AppThemeService.currentMode.value, ThemeMode.light);
   });
 }

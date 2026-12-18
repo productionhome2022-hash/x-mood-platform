@@ -788,11 +788,14 @@ class _LoginScreenState extends State<LoginScreen> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                heroAsset,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => ColoredBox(
-                  color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
+              Transform.flip(
+                flipX: !AppLanguageService.isRtl(),
+                child: Image.asset(
+                  heroAsset,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
+                  ),
                 ),
               ),
               DecoratedBox(
@@ -827,27 +830,76 @@ class _LoginScreenState extends State<LoginScreen> {
                                 minHeight: constraints.maxHeight - 40,
                               ),
                               child: wide
-                                  ? Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Expanded(flex: 7, child: hero),
-                                        const SizedBox(width: 28),
-                                        Expanded(
-                                          flex: 3,
-                                          child: Align(
-                                            alignment: AlignmentDirectional.centerEnd,
-                                            child: loginCard,
-                                          ),
-                                        ),
-                                      ],
+                                  ? Directionality(
+                                      // Keep the visual columns independent of the
+                                      // localized text direction. Arabic places the
+                                      // account/services panel on the right; LTR
+                                      // languages place it on the left.
+                                      textDirection: TextDirection.ltr,
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: AppLanguageService.isRtl()
+                                            ? [
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Directionality(
+                                                    textDirection: TextDirection.rtl,
+                                                    child: hero,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 28),
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: Align(
+                                                    alignment: Alignment.centerRight,
+                                                    child: Directionality(
+                                                      textDirection: TextDirection.rtl,
+                                                      child: loginCard,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ]
+                                            : [
+                                                Expanded(
+                                                  flex: 3,
+                                                  child: Align(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Directionality(
+                                                      textDirection: TextDirection.ltr,
+                                                      child: loginCard,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 28),
+                                                Expanded(
+                                                  flex: 7,
+                                                  child: Directionality(
+                                                    textDirection: TextDirection.ltr,
+                                                    child: hero,
+                                                  ),
+                                                ),
+                                              ],
+                                      ),
                                     )
                                   : Column(
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
-                                        hero,
+                                        Directionality(
+                                          textDirection: AppLanguageService.isRtl()
+                                              ? TextDirection.rtl
+                                              : TextDirection.ltr,
+                                          child: hero,
+                                        ),
                                         const SizedBox(height: 10),
-                                        Center(child: loginCard),
+                                        Center(
+                                          child: Directionality(
+                                            textDirection: AppLanguageService.isRtl()
+                                                ? TextDirection.rtl
+                                                : TextDirection.ltr,
+                                            child: loginCard,
+                                          ),
+                                        ),
                                       ],
                                     ),
                             ),
