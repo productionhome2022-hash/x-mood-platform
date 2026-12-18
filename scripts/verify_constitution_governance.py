@@ -749,6 +749,15 @@ for required in (
         fail("Execution policy is missing unified Web/PWA and device acceptance requirement: " + required)
 if "## 3. حظر الأجهزة الفعلية والنشر والتغييرات الإنتاجية المحمية" in policy:
     fail("Execution policy retains a misleading blanket physical-device prohibition heading")
+article33_apk_prep = article33[article33.find("يُجهّز ملف Android APK Release"):article33.find("**معيار البناء الفعلي")]
+if "بعد قبول المرحلة الأولى وبدء المرحلة الثانية" not in article33_apk_prep:
+    fail("Article 33 permits APK preparation before Phase 2")
+article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
+for required in ("لقطة HEAD التاريخية", "هذه نتيجة تاريخية لا تصف الحالة الحالية", "لا تمثل هذه النتيجة جرداً حالياً"):
+    if required not in article82_snapshot:
+        fail("Article 82 historical repository snapshot is not explicitly marked as non-current: " + required)
+if "يجيز تجاوز بوابة المرحلة النشطة" not in article82:
+    fail("Article 82 retains obsolete blanket native freeze wording")
 active_seals = re.findall(r"^- \*\*آخر تحديث دستوري موثق \(بتوقيت دمشق حصراً\):\*\*", text, flags=re.M)
 if len(active_seals) != 1:
     fail(f"Constitution must contain exactly one active Damascus governance seal; found {len(active_seals)}")
