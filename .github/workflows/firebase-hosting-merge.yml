@@ -1,56 +1,68 @@
-name: Firebase Hosting — guarded production release
-
+name: Firebase Hosting — automatic exact-SHA production release
 on:
-  push:
+  workflow_run:
+    workflows:
+      - "Constitution Governance Gate"
+      - "Flutter Web and PWA CI (Native platforms frozen)"
+      - "Full Safe Functions Emulator Regression"
+      - "X-MOOD Platform domain regression"
+      - "X-MOOD Platform economy regression"
+      - "X-MOOD media scanner regression"
+      - "Dependency Security Audit"
+      - "Flutter lockfile validation"
+      - "CodeQL Static Security Analysis (read-only)"
+      - "Push on main"
+    types: [completed]
     branches: [main]
-    paths:
-      - "lib/**"
-      - "web/**"
-      - "assets/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "firebase.json"
-      - ".firebaserc"
-      - "tool/**"
-      - ".github/workflows/firebase-hosting-merge.yml"
-  workflow_dispatch:
-    inputs:
-      confirm_production_deploy:
-        description: "Explicit Article 67 approval for a one-off production Hosting release"
-        required: true
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
+  actions: read
+  checks: read
 concurrency:
   group: x-mood-production-hosting-release
   cancel-in-progress: false
-
 jobs:
+  verify_all_gates:
+    name: Verify every required workflow on the triggering SHA
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    outputs:
+      release_sha: ${{ steps.verify.outputs.release_sha }}
+    steps:
+      - name: Require all exact-SHA workflows to be completed successfully
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+          required=("Constitution Governance Gate" "Flutter Web and PWA CI (Native platforms frozen)" "Full Safe Functions Emulator Regression" "X-MOOD Platform domain regression" "X-MOOD Platform economy regression" "X-MOOD media scanner regression" "Dependency Security Audit" "Flutter lockfile validation" "CodeQL Static Security Analysis (read-only)" "Push on main")
+          for name in "${required[@]}"; do
+            state="$(jq -r --arg name "$name" --arg sha "$SHA" '[.workflow_runs[] | select(.name == $name and .head_sha == $sha)] | sort_by(.run_number) | last | if . == null then "missing" else (.status + ":" + (.conclusion // "pending")) end' <<< "$runs")"
+            echo "$name => $state"
+            test "$state" = "completed:success" || { echo "BLOCKED: $name ($state)"; exit 1; }
+          done
+          echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
   build_web:
     name: Build and verify the production Web/PWA artifact
+    needs: verify_all_gates
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout approved main source
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
-          ref: main
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
+      - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
           channel: stable
           cache: true
-      - name: Resolve locked dependencies
-        run: flutter pub get --enforce-lockfile
+      - run: flutter pub get --enforce-lockfile
       - name: Run constitutional UI, PWA, and governance contracts
-        run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs tool/pwa_build_output_contract.test.cjs
-      - name: Analyze Flutter Web source
-        run: flutter analyze --no-fatal-infos
-      - name: Run Flutter regression tests
-        run: flutter test --no-pub
+        run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --no-pub
       - name: Validate production Web configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
@@ -59,7 +71,7 @@ jobs:
           set -euo pipefail
           test -n "$WEB_FIREBASE_API_KEY"
           test -n "$WEB_APP_CHECK_SITE_KEY"
-          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) echo "Invalid production Web Firebase API key format"; exit 1;; esac
+          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
       - name: Build X-MOOD PLATFORM Web/PWA
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
@@ -72,38 +84,23 @@ jobs:
             --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
           test -s build/web/index.html
           node --test tool/pwa_build_output_contract.test.cjs
-      - name: Preserve verified Web/PWA artifact for the gated deploy job
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: x-mood-platform-web-${{ github.sha }}
+          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
           path: build/web/
           if-no-files-found: error
           retention-days: 1
-
   deploy_production:
     name: Deploy verified Web/PWA to the existing Firebase Hosting site
-    needs: build_web
-    if: >-
-      github.actor == 'productionhome2022-hash' &&
-      github.ref == 'refs/heads/main' &&
-      (
-        github.event_name == 'push' ||
-        (github.event_name == 'workflow_dispatch' && inputs.confirm_production_deploy == true)
-      )
+    needs: [verify_all_gates, build_web]
     runs-on: ubuntu-24.04
-    # Standing, narrowly scoped Super Owner authorization: successful UI/Web/PWA repair pushes
-    # to main may publish to the existing mawda-app-2026 Hosting site. Manual dispatch still
-    # requires its explicit Article 67 boolean. This workflow never enables billing or deploys
-    # Functions, Storage, rules, Android, iOS, or any other production resource.
     steps:
-      - name: Checkout Hosting configuration from main
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
-          ref: main
-      - name: Retrieve the exact artifact built by this run
-        uses: actions/download-artifact@v4
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
+      - uses: actions/download-artifact@v4
         with:
-          name: x-mood-platform-web-${{ github.sha }}
+          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
           path: build/web
       - name: Verify artifact and deployment credential availability
         env:
@@ -111,10 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s build/web/index.html
-          test -n "$FIREBASE_TOKEN" || {
-            echo "BLOCKED: FIREBASE_TOKEN is not configured; no deployment was attempted."
-            exit 1
-          }
+          test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
       - name: Confirm the existing Hosting site is present
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
@@ -126,6 +120,12 @@ jobs:
       - name: Deploy Hosting only to the existing production project
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+      - name: Verify the deployed production site and PWA entry points
         run: |
           set -euo pipefail
-          firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://mawda-app-2026.web.app/" -o /tmp/x-mood-live-index.html
+          grep -Fq "flutter_bootstrap.js" /tmp/x-mood-live-index.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/manifest.json" -o /tmp/x-mood-live-manifest.json
+          node -e 'const m=require("/tmp/x-mood-live-manifest.json"); if(m.name!=="X-MOOD PLATFORM"||m.display!=="standalone") process.exit(1)'
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/flutter_bootstrap.js" -o /dev/null
