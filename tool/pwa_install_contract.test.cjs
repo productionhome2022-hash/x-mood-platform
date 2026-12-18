@@ -46,6 +46,10 @@ test("PWA install prompt is automatic, compact, non-modal and retains the dedica
   assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
   assert.ok(prompt.includes('maxWidth:"360px"'));
   assert.ok(prompt.includes('padding:"12px"'));
+  assert.ok(prompt.includes('fontFamily:"IBM Plex Sans Arabic, sans-serif"'));
+  assert.ok(html.includes('font-family: "IBM Plex Sans Arabic", sans-serif;'));
+  assert.ok(html.includes('/assets/fonts/IBMPlexSansArabic-Regular.ttf'));
+  assert.ok(html.includes('/assets/fonts/IBMPlexSansArabic-Bold.ttf'));
   assert.ok(prompt.includes('install.addEventListener("click"'));
   assert.ok(prompt.includes("await requestInstall()"));
   assert.ok(prompt.includes("await event.prompt()"));
