@@ -173,14 +173,8 @@ class MawddaAppDownloads extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: () => _showDistributionStatus(
-                context,
-                ar: 'لم يُضبط رابط APK رسمي موثّق وموقّع بعد. لن يبدأ تنزيل ملف غير موثوق.',
-                en: 'A verified, signed official APK URL is not configured yet. An unverified package will not be downloaded.',
-                es: 'Aún no se ha configurado una URL oficial verificada y firmada para el APK. No se descargará un paquete no verificado.',
-                fr: 'Aucune URL officielle vérifiée et signée pour l’APK n’est encore configurée. Aucun paquet non vérifié ne sera téléchargé.',
-              ),
-              icon: const Icon(Icons.android),
+              onPressed: null,
+icon: const Icon(Icons.android),
               label: Text(_tr(
                 ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android',
                 en: 'Android APK — frozen pending the Android phase',
@@ -190,14 +184,8 @@ class MawddaAppDownloads extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () => _showDistributionStatus(
-                context,
-                ar: 'تطوير iOS الأصلي مجمّد وفق المادة 70 إلى حين توفير هوية توقيع Apple واعتماد Super Owner.',
-                en: 'Native iOS development is frozen under Article 70 until the Apple signing identity is supplied and approved by the Super Owner.',
-                es: 'El desarrollo nativo de iOS está congelado conforme al artículo 70 hasta que se proporcione la identidad de firma de Apple y el Super Owner la apruebe.',
-                fr: 'Le développement iOS natif est gelé conformément à l’article 70 jusqu’à la fourniture de l’identité de signature Apple et à son approbation par le Super Owner.',
-              ),
-              icon: const Icon(Icons.phone_iphone),
+              onPressed: null,
+icon: const Icon(Icons.phone_iphone),
               label: Text(_tr(
                 ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS',
                 en: 'iOS — frozen pending the iOS phase',

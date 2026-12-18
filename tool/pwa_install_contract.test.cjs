@@ -76,16 +76,10 @@ test("PWA option opens the web application directly instead of showing installat
   assert.ok(prompt.includes('window.location.assign(window.location.origin + "/")'));
 });
 
-test("native Android and iOS controls are actionable status notices while frozen", () => {
-  assert.equal(
-    downloads.split("onPressed: () => _showDistributionStatus(").length - 1,
-    2,
-    "Android and iOS each expose one explicit status action",
-  );
+test("native Android and iOS controls remain visible and strictly disabled while frozen", () => {
+  assert.equal(downloads.split("onPressed: null").length - 1, 2);
   assert.ok(downloads.includes("Android APK — frozen pending the Android phase"));
   assert.ok(downloads.includes("iOS — frozen pending the iOS phase"));
-  assert.ok(downloads.includes("لم يُضبط رابط APK رسمي موثّق وموقّع بعد"));
-  assert.ok(downloads.includes("تطوير iOS الأصلي مجمّد وفق المادة 70"));
   assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
   assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
 });

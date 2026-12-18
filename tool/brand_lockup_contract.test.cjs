@@ -96,7 +96,7 @@ test('login interface uses the shared four-language service for core actions and
 });
 
 
-test('native Android and iOS controls expose localized status actions while PWA installation remains available', () => {
+test('native Android and iOS controls remain visible but disabled while PWA installation remains available', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
   assert.ok(downloads.includes('AppLanguageService.tr('));
   for (const localizedCopy of [
@@ -112,10 +112,10 @@ test('native Android and iOS controls expose localized status actions while PWA 
   }
   const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
   const androidButton = downloads.lastIndexOf('OutlinedButton.icon(', androidLabel);
-  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: () => _showDistributionStatus('));
+  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: null'));
   const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
   const iosButton = downloads.lastIndexOf('OutlinedButton.icon(', iosLabel);
-  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: () => _showDistributionStatus('));
+  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
   assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
   assert.ok(downloads.includes('onPressed: () => _requestDeviceInstall(context)'));
   assert.ok(downloads.includes('لم يُضبط رابط APK رسمي موثّق وموقّع بعد'));
