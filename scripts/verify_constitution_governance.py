@@ -584,10 +584,9 @@ for required in (
     "PHASE_1_WEB_PWA_ACTIVE",
     "PHASE_2_ANDROID_NATIVE_ACTIVE",
     "PHASE_3_IOS_NATIVE_ACTIVE",
-    "لا يبدأ Android Native Build/Signing/Release",
-    "بعد قبول المرحلة الأولى",
-    "تجربة APK الخاصة لمدة 45 يوماً",
-    "Physical-device testing of Web/PWA is required in Phase 1",
+    "لا يفتح Android Native إلا بعد قبول المرحلة الأولى",
+    "لا يفتح iOS Native إلا بعد قبول Android",
+    "Phase 1 requires physical-device/browser testing of Web/PWA on supported Android and iOS devices.",
 ):
     if required not in article68:
         fail("Article 68 is missing phase-gated execution requirement: " + required)
