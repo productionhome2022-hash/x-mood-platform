@@ -37,6 +37,12 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
   assert.ok(hosting.includes("echo \"baseline_sha=$baseline_sha\""));
   assert.ok(hosting.includes("candidate_sha"));
+  assert.equal((hosting.match(/^  build_web:$/gm) || []).length, 1);
+  assert.equal((hosting.match(/^  deploy_production:$/gm) || []).length, 1);
+  assert.equal((hosting.match(/^  verify_all_gates:$/gm) || []).length, 1);
+  assert.ok(hosting.includes("git merge-base --is-ancestor"));
+  assert.ok(hosting.includes("firestore_safe=false"));
+  assert.ok(hosting.includes("fetch-depth: 0"));
   assert.ok(hosting.includes("baseline_sha"));
   assert.ok(hosting.includes("Last successfully deployed Hosting SHA"));
   assert.ok(hosting.includes('git diff --name-only "$BASELINE_SHA" "$SHA"'));
