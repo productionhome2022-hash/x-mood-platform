@@ -81,16 +81,31 @@ class ThemeSwitcherButton extends StatelessWidget {
                             ? Icons.dark_mode_outlined
                             : Icons.brightness_auto_outlined,
                   )
-                : Chip(
-                    avatar: Icon(
-                      mode == ThemeMode.light
-                          ? Icons.light_mode_outlined
-                          : mode == ThemeMode.dark
-                              ? Icons.dark_mode_outlined
-                              : Icons.brightness_auto_outlined,
-                      size: 18,
+                : Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: mode == ThemeMode.light ? const Color(0xFFFFF8E8) : const Color(0xFF172A42),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: mode == ThemeMode.light ? const Color(0xFFE7C46A) : const Color(0xFF526B94)),
+                      boxShadow: const [BoxShadow(color: Color(0x2276D9FF), blurRadius: 8)],
                     ),
-                    label: Text(_label(mode)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(
+                        mode == ThemeMode.light ? Icons.light_mode_rounded : mode == ThemeMode.dark ? Icons.dark_mode_rounded : Icons.brightness_auto_outlined,
+                        color: mode == ThemeMode.light ? const Color(0xFFE5A900) : Colors.white, size: 19),
+                      const SizedBox(width: 7),
+                      Text(
+                        AppLanguageService.tr(
+                          ar: 'الوضع',
+                          en: mode == ThemeMode.light ? 'Light Mode' : mode == ThemeMode.dark ? 'Dark Mode' : 'System',
+                          es: mode == ThemeMode.light ? 'Modo claro' : mode == ThemeMode.dark ? 'Modo oscuro' : 'Sistema',
+                          fr: mode == ThemeMode.light ? 'Mode clair' : mode == ThemeMode.dark ? 'Mode sombre' : 'Système',
+                        ),
+                        style: TextStyle(color: mode == ThemeMode.light ? const Color(0xFF624A12) : Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(Icons.keyboard_arrow_down, color: mode == ThemeMode.light ? const Color(0xFF624A12) : Colors.white, size: 17),
+                    ]),
                   ),
           ),
         ),

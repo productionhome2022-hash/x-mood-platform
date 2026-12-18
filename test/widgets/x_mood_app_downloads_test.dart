@@ -7,17 +7,17 @@ void main() {
 
   testWidgets('Android and iOS controls remain visible but disabled while frozen', (tester) async {
     await tester.pumpWidget(harness());
-    final androidButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Android APK — مجمّد حتى اعتماد مرحلة Android'));
-    final iosButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'iOS — مجمّد حتى اعتماد مرحلة iOS'));
+    final androidButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Android'));
+    final iosButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'iOS'));
     expect(androidButton.onPressed, isNull);
     expect(iosButton.onPressed, isNull);
   });
 
   testWidgets('PWA access and dedicated install controls are both present', (tester) async {
     await tester.pumpWidget(harness());
-    expect(find.text('PWA — استخدام نسخة الويب'), findsOneWidget);
+    expect(find.text('PWA'), findsOneWidget);
     expect(find.text('تثبيت المنصة على جهازي'), findsOneWidget);
-    await tester.tap(find.text('PWA — استخدام نسخة الويب'));
+    await tester.tap(find.text('PWA'));
     await tester.pump();
     expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
   });

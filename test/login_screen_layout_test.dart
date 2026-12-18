@@ -19,11 +19,11 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
-    expect(find.byIcon(Icons.logout), findsNothing);
-    expect(find.text('Features'), findsNothing);
+    expect(find.byIcon(Icons.logout), findsOneWidget);
+    expect(find.text('Features'), findsOneWidget);
     expect(find.text('Community'), findsOneWidget);
     expect(find.text('Store & Economy'), findsOneWidget);
-    expect(find.text('Advertising'), findsOneWidget);
+    expect(find.text('Advertisements'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.byType(MawddaAppDownloads), findsOneWidget);
     expect(find.ancestor(of: find.byType(MawddaAppDownloads), matching: find.byType(Form)), findsOneWidget);

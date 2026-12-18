@@ -32,6 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _message;
   final ScrollController _landingScrollController = ScrollController();
   final GlobalKey _loginCardKey = GlobalKey();
+  final GlobalKey _marketingStripKey = GlobalKey();
 
   String _tr({required String ar, required String en, required String es, required String fr}) =>
       AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
@@ -379,6 +380,17 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  void _showPreAuthAccessNotice({
+    required String ar,
+    required String en,
+    required String es,
+    required String fr,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(_tr(ar: ar, en: en, es: es, fr: fr))),
+    );
+  }
+
   Future<void> _scrollTo(GlobalKey key) async {
     final target = key.currentContext;
     if (target == null) return;
@@ -419,27 +431,19 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
+      padding: const EdgeInsetsDirectional.only(end: 3),
       child: TextButton.icon(
         onPressed: onPressed,
         icon: Icon(icon, size: 18),
-        label: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textDirection: AppLanguageService.isRtl()
-              ? TextDirection.rtl
-              : TextDirection.ltr,
-        ),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+          textDirection: AppLanguageService.isRtl() ? TextDirection.rtl : TextDirection.ltr),
         style: TextButton.styleFrom(
           foregroundColor: foreground,
-          backgroundColor: selected
-              ? (isLight ? const Color(0xFFDBF1FF) : const Color(0xFF126CDE))
-              : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          backgroundColor: selected ? (isLight ? const Color(0xFFDBF1FF) : const Color(0xFF126CDE)) : Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
           minimumSize: const Size(0, 42),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
         ),
       ),
     );
@@ -447,79 +451,78 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildPreAuthNavigationBar({required bool isLight}) {
     final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
+    final separator = Container(
+      width: 1, height: 28,
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
+    );
     return Container(
       decoration: BoxDecoration(
-        color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
-        border: Border(
-          bottom: BorderSide(
-            color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
-          ),
-        ),
-        boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
-        ],
+        color: isLight ? const Color(0xF4FFFFFF) : const Color(0xE6101F35),
+        border: Border(bottom: BorderSide(color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF))),
+        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))],
       ),
       child: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const ThemeSwitcherButton(),
-              const SizedBox(width: 8),
-              _preAuthNavButton(
-                icon: Icons.home_outlined,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const ThemeSwitcherButton(), separator,
+              _preAuthNavButton(icon: Icons.home_rounded,
                 label: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'),
-                onPressed: () => _landingScrollController.animateTo(
-                  0,
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                ),
-                isLight: isLight,
-                selected: true,
-              ),
-              _preAuthNavButton(
-                icon: Icons.groups_2_outlined,
+                onPressed: () => _landingScrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
+                isLight: isLight, selected: true),
+              separator,
+              _preAuthNavButton(icon: Icons.grid_view_rounded,
+                label: _tr(ar: 'المميزات', en: 'Features', es: 'Funciones', fr: 'Fonctionnalités'),
+                onPressed: () => _scrollTo(_marketingStripKey), isLight: isLight),
+              separator,
+              _preAuthNavButton(icon: Icons.groups_2_outlined,
                 label: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'),
-                onPressed: _showCommunityEntry,
-                isLight: isLight,
-              ),
-              _preAuthNavButton(
-                icon: Icons.storefront_outlined,
-                label: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y economía', fr: 'Boutique et économie'),
-                onPressed: null,
-                isLight: isLight,
-              ),
-              _preAuthNavButton(
-                icon: Icons.campaign_outlined,
-                label: _tr(ar: 'الإعلانات', en: 'Advertising', es: 'Publicidad', fr: 'Publicité'),
-                onPressed: null,
-                isLight: isLight,
-              ),
-              Tooltip(
-                message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'),
-                child: IconButton(
-                  onPressed: null,
-                  icon: Icon(Icons.person_outline, color: foreground),
-                ),
-              ),
-              Tooltip(
-                message: _tr(ar: 'المحادثات — يتطلب تسجيل الدخول', en: 'Chats — sign-in required', es: 'Chats — requiere iniciar sesión', fr: 'Discussions — connexion requise'),
-                child: IconButton(
-                  onPressed: null,
-                  icon: Icon(Icons.chat_bubble_outline, color: foreground),
-                ),
-              ),
-              Tooltip(
-                message: _tr(ar: 'الإشعارات — يتطلب تسجيل الدخول', en: 'Notifications — sign-in required', es: 'Notificaciones — requiere iniciar sesión', fr: 'Notifications — connexion requise'),
-                child: IconButton(
-                  onPressed: null,
-                  icon: Icon(Icons.notifications_none_outlined, color: foreground),
-                ),
-              ),
-              const SizedBox(width: 6),
+                onPressed: _showCommunityEntry, isLight: isLight),
+              separator,
+              _preAuthNavButton(icon: Icons.account_balance_wallet_outlined,
+                label: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y Economía', fr: 'Boutique et Économie'),
+                onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
+                  en: 'Sign in to access the store, wallet and economy.',
+                  es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
+                  fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
+                ), isLight: isLight),
+              separator,
+              _preAuthNavButton(icon: Icons.campaign_outlined,
+                label: _tr(ar: 'الإعلانات', en: 'Advertisements', es: 'Publicidad', fr: 'Publicités'),
+                onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
+                  en: 'Advertising requires an account and approved advertiser permission.',
+                  es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
+                  fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
+                ), isLight: isLight),
+              separator,
+              Tooltip(message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'),
+                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'سجّل الدخول لفتح ملفك الشخصي.', en: 'Sign in to open your profile.',
+                  es: 'Inicia sesión para abrir tu perfil.', fr: 'Connectez-vous pour ouvrir votre profil.',
+                ), icon: Icon(Icons.person_outline, color: foreground))),
+              Tooltip(message: _tr(ar: 'المحادثات — يتطلب تسجيل الدخول', en: 'Chats — sign-in required', es: 'Chats — requiere iniciar sesión', fr: 'Discussions — connexion requise'),
+                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'سجّل الدخول لفتح محادثاتك.', en: 'Sign in to open your chats.',
+                  es: 'Inicia sesión para abrir tus chats.', fr: 'Connectez-vous pour ouvrir vos discussions.',
+                ), icon: Icon(Icons.chat_bubble_outline, color: foreground))),
+              Tooltip(message: _tr(ar: 'الإشعارات — يتطلب تسجيل الدخول', en: 'Notifications — sign-in required', es: 'Notificaciones — requiere iniciar sesión', fr: 'Notifications — connexion requise'),
+                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'سجّل الدخول لعرض إشعاراتك.', en: 'Sign in to view your notifications.',
+                  es: 'Inicia sesión para ver tus notificaciones.', fr: 'Connectez-vous pour voir vos notifications.',
+                ), icon: Icon(Icons.notifications_none_outlined, color: foreground))),
+              Tooltip(message: _tr(ar: 'لا توجد جلسة نشطة لتسجيل الخروج', en: 'No active session to sign out', es: 'No hay una sesión activa que cerrar', fr: 'Aucune session utilisateur active'),
+                child: IconButton(onPressed: null, icon: Icon(Icons.logout, color: foreground))),
+              separator,
               const LanguageSwitcherButton(),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
@@ -528,26 +531,20 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildHeroIntro({required bool isLight}) {
     final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 20, 12, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          PlatformBrandLockup(
-            lightForeground: !isLight,
-            alignment: MainAxisAlignment.center,
-          ),
-          const SizedBox(height: 14),
+          PlatformBrandLockup(prominent: true, lightForeground: !isLight, alignment: MainAxisAlignment.center),
+          const SizedBox(height: 10),
           PlatformBrandTagline(
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: brandColor,
-              fontSize: 19,
-              height: 1.5,
-              fontWeight: FontWeight.w700,
+              color: brandColor, fontSize: 22, height: 1.35, fontWeight: FontWeight.w800,
               shadows: isLight
-                  ? const [Shadow(color: Color(0x55FFFFFF), blurRadius: 8)]
-                  : const [Shadow(color: Color(0x99000000), blurRadius: 12)],
+                  ? const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8), Shadow(color: Color(0x667A27C8), blurRadius: 10)]
+                  : const [Shadow(color: Color(0xCC000000), blurRadius: 14)],
             ),
           ),
         ],
@@ -565,6 +562,7 @@ class _LoginScreenState extends State<LoginScreen> {
       (Icons.all_inclusive, _tr(ar: 'مزايا استثنائية وتجربة مميزة', en: 'Unique Features & Exceptional Experience', es: 'Funciones únicas y una experiencia excepcional', fr: 'Des fonctionnalités uniques et une expérience exceptionnelle')),
     ];
     return Container(
+      key: _marketingStripKey,
       height: 76,
       decoration: BoxDecoration(
         color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
@@ -618,62 +616,95 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLoginCard() {
+  Widget _buildLoginCard({required bool isLight}) {
+    final foreground = isLight ? const Color(0xFF172E46) : const Color(0xFFF4F8FF);
+    final muted = isLight ? const Color(0xFF526B82) : const Color(0xFFB7C7DA);
+    final fieldFill = isLight ? const Color(0xFFF8FCFF) : const Color(0xFF172A42);
+    final fieldBorder = isLight ? const Color(0xFFB7CCE0) : const Color(0xFF49627F);
+    final panel = isLight ? const Color(0xF2FFFFFF) : const Color(0xED101B31);
+    const gradient = LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+      colors: [Color(0xFF00BDF2), Color(0xFF315CEB), Color(0xFFE82EAE)]);
+    Widget gradientAction({required String label, required IconData icon, required VoidCallback? onTap, bool primary = false}) {
+      return Opacity(
+        opacity: onTap == null ? 0.58 : 1,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(28),
+            child: Ink(
+              height: primary ? 52 : 46,
+              decoration: BoxDecoration(
+                gradient: gradient, borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xAAFFFFFF)),
+                boxShadow: [BoxShadow(color: isLight ? const Color(0x667A42D7) : const Color(0x887D45FF), blurRadius: primary ? 18 : 13, spreadRadius: 1)],
+              ),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(icon, color: Colors.white, size: 21), const SizedBox(width: 10),
+                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900))),
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
+    InputDecoration fieldDecoration({required String label, required IconData icon, Widget? suffix}) => InputDecoration(
+      labelText: label, labelStyle: TextStyle(color: muted, fontWeight: FontWeight.w600),
+      filled: true, fillColor: fieldFill,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide(color: fieldBorder)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide(color: fieldBorder)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: const BorderSide(color: Color(0xFF168BEE), width: 1.8)),
+      prefixIcon: Icon(icon, color: const Color(0xFF168BEE)), suffixIcon: suffix,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+    );
     return ConstrainedBox(
-      key: _loginCardKey,
-      constraints: const BoxConstraints(maxWidth: 480),
+      key: _loginCardKey, constraints: const BoxConstraints(maxWidth: 390),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xF5FFFFFF),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xAA76BFEF)),
-            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 34, offset: Offset(0, 18)), BoxShadow(color: Color(0x3376D9FF), blurRadius: 22)],
+            color: panel, borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: isLight ? const Color(0xCCFFFFFF) : const Color(0xFF6B83B6), width: 1.4),
+            boxShadow: [
+              const BoxShadow(color: Color(0x990A1A38), blurRadius: 34, offset: Offset(0, 18)),
+              BoxShadow(color: isLight ? const Color(0x6676D9FF) : const Color(0x887C38D8), blurRadius: 22),
+            ],
           ),
           child: Padding(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
             child: Form(
               key: _formKey,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(
-                  _register ? _tr(ar: 'إنشاء حساب جديد', en: 'Create a new account', es: 'Crear una cuenta nueva', fr: 'Créer un nouveau compte') : _tr(ar: 'تسجيل الدخول إلى حسابك', en: 'Sign in to your account', es: 'Inicia sesión en tu cuenta', fr: 'Connectez-vous à votre compte'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Color(0xFF102A43), fontSize: 22, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 18),
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  style: const TextStyle(color: Color(0xFF18344F)),
-                  decoration: InputDecoration(
-                    labelText: _tr(ar: 'البريد الإلكتروني', en: 'Email address', es: 'Correo electrónico', fr: 'Adresse e-mail'),
-                    labelStyle: const TextStyle(color: Color(0xFF526B82)),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFB7CCE0))),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFB7CCE0))),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFF126CDE), width: 1.6)),
-                    prefixIcon: const Icon(Icons.mail_outline, color: Color(0xFF47739C)),
-                  ),
-                  validator: (value) {
-                    final email = value?.trim() ?? '';
-                    return email.contains('@') && !email.startsWith('@') && !email.endsWith('@') ? null : _tr(ar: 'أدخل بريداً إلكترونياً صحيحاً', en: 'Enter a valid email address', es: 'Introduce una dirección de correo válida', fr: 'Saisissez une adresse e-mail valide');
-                  },
-                ),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.person_pin, color: Color(0xFFE13BAF), size: 25), const SizedBox(width: 8),
+                  Flexible(child: Text(
+                    _register
+                      ? _tr(ar: 'إنشاء حساب جديد', en: 'Create a new account', es: 'Crear una cuenta nueva', fr: 'Créer un nouveau compte')
+                      : _tr(ar: 'تسجيل الدخول إلى حسابك', en: 'Log In to Your Account', es: 'Inicia sesión en tu cuenta', fr: 'Connectez-vous à votre compte'),
+                    textAlign: TextAlign.center, style: TextStyle(color: foreground, fontSize: 19, fontWeight: FontWeight.w900))),
+                ]),
                 const SizedBox(height: 14),
                 TextFormField(
-                  controller: _password,
-                  obscureText: _obscure,
+                  controller: _email, keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email], style: TextStyle(color: foreground),
+                  decoration: fieldDecoration(label: _tr(ar: 'البريد الإلكتروني', en: 'Email Address', es: 'Correo electrónico', fr: 'Adresse e-mail'), icon: Icons.mail_outline),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    return email.contains('@') && !email.startsWith('@') && !email.endsWith('@') ? null
+                      : _tr(ar: 'أدخل بريداً إلكترونياً صحيحاً', en: 'Enter a valid email address', es: 'Introduce una dirección de correo válida', fr: 'Saisissez une adresse e-mail valide');
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _password, obscureText: _obscure,
                   autofillHints: _register ? const [AutofillHints.newPassword] : const [AutofillHints.password],
-                  style: const TextStyle(color: Color(0xFF18344F)),
-                  decoration: InputDecoration(
-                    labelText: _tr(ar: 'كلمة المرور', en: 'Password', es: 'Contraseña', fr: 'Mot de passe'),
-                    labelStyle: const TextStyle(color: Color(0xFF526B82)),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFB7CCE0))),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFB7CCE0))),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFF126CDE), width: 1.6)),
-                    prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF47739C)),
-                    suffixIcon: IconButton(onPressed: () => setState(() => _obscure = !_obscure), icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off, color: const Color(0xFF47739C))),
+                  style: TextStyle(color: foreground),
+                  decoration: fieldDecoration(
+                    label: _tr(ar: 'كلمة المرور', en: 'Password', es: 'Contraseña', fr: 'Mot de passe'),
+                    icon: Icons.lock_outline,
+                    suffix: IconButton(onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: const Color(0xFF168BEE))),
                   ),
                   validator: (value) {
                     final password = value ?? '';
@@ -681,65 +712,56 @@ class _LoginScreenState extends State<LoginScreen> {
                     return password.isEmpty ? _tr(ar: 'أدخل كلمة المرور', en: 'Enter your password', es: 'Introduce tu contraseña', fr: 'Saisissez votre mot de passe') : null;
                   },
                 ),
-                if (!_register && kIsWeb) ...[
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    value: _rememberMe,
-                    onChanged: _busy ? null : (value) => setState(() => _rememberMe = value == true),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: const Color(0xFF126CDE),
-                    title: Text(_tr(ar: 'تذكرني على هذا المتصفح', en: 'Remember me on this browser', es: 'Recordarme en este navegador', fr: 'Se souvenir de moi sur ce navigateur'), style: const TextStyle(color: Color(0xFF526B82))),
-                  ),
-                ],
-                if (!_register && !kIsWeb)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(_tr(ar: 'تُحفظ جلسة الدخول على Android وiOS تلقائياً وفق سلوك النظام.', en: 'The sign-in session is saved automatically on Android and iOS according to system behavior.', es: 'La sesión se guarda automáticamente en Android e iOS según el comportamiento del sistema.', fr: 'La session est enregistrée automatiquement sur Android et iOS selon le comportement du système.'), style: const TextStyle(color: Color(0xFF64788C), fontSize: 12)),
-                  ),
-                if (!_register)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(onPressed: _busy ? null : _resetPassword, child: Text(_tr(ar: 'نسيت كلمة المرور؟', en: 'Forgot password?', es: '¿Olvidaste tu contraseña?', fr: 'Mot de passe oublié ?'))),
-                  ),
-                if (_message != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF9A3412))),
-                ],
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13))),
-                  child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(_register ? _tr(ar: 'إنشاء الحساب', en: 'Create account', es: 'Crear cuenta', fr: 'Créer un compte') : _tr(ar: 'تسجيل الدخول', en: 'Sign in', es: 'Iniciar sesión', fr: 'Se connecter')),
-                ),
-                const SizedBox(height: 6),
-                TextButton(
-                  onPressed: _busy ? null : () => setState(() { _register = !_register; _message = null; }),
-                  child: Text(_register ? _tr(ar: 'لديك حساب؟ تسجيل الدخول', en: 'Already have an account? Sign in', es: '¿Ya tienes una cuenta? Inicia sesión', fr: 'Vous avez déjà un compte ? Connectez-vous') : _tr(ar: 'إنشاء حساب جديد', en: 'Create a new account', es: 'Crear una cuenta nueva', fr: 'Créer un nouveau compte')),
-                ),
-                if (!_register)
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : _continueAsGuest,
-                    icon: const Icon(Icons.person_outline),
-                    style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF126CDE), side: const BorderSide(color: Color(0xFF8BB5D9)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)), padding: const EdgeInsets.symmetric(vertical: 13)),
-                    label: Text(_tr(ar: 'الدخول كضيف', en: 'Continue as guest', es: 'Entrar como invitado', fr: 'Continuer en tant qu’invité')),
-                  ),
                 if (!_register) ...[
-                  const SizedBox(height: 12),
-                  const MawddaAppDownloads(),
+                  const SizedBox(height: 4),
+                  Row(children: [
+                    Checkbox(value: _rememberMe, onChanged: _busy ? null : (value) => setState(() => _rememberMe = value == true),
+                      activeColor: const Color(0xFF168BEE), visualDensity: VisualDensity.compact),
+                    Flexible(child: Text(_tr(ar: 'تذكرني', en: 'Remember Me', es: 'Recuérdame', fr: 'Se souvenir de moi'),
+                      style: TextStyle(color: foreground, fontSize: 12, fontWeight: FontWeight.w700))),
+                    const Spacer(),
+                    TextButton(onPressed: _busy ? null : _resetPassword,
+                      child: Text(_tr(ar: 'نسيت كلمة المرور؟', en: 'Forgot Your Password?', es: '¿Olvidaste tu contraseña?', fr: 'Mot de passe oublié ?'),
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
+                  ]),
                 ],
-                const SizedBox(height: 12),
-                const Divider(color: Color(0xFFD8E4EF)),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 4,
-                  children: [
-                    TextButton(onPressed: _showPrivacyNotice, child: Text(_tr(ar: 'الخصوصية', en: 'Privacy', es: 'Privacidad', fr: 'Confidentialité'))),
-                    Tooltip(message: _tr(ar: 'لم تُعتمد الشروط القانونية بعد', en: 'Terms are not approved yet', es: 'Los términos aún no están aprobados', fr: 'Les conditions ne sont pas encore approuvées'), child: TextButton(onPressed: null, child: Text(_tr(ar: 'الشروط — بانتظار الاعتماد', en: 'Terms — pending approval', es: 'Términos — pendientes de aprobación', fr: 'Conditions — en attente d’approbation')))),
-                    Tooltip(message: _tr(ar: 'قناة الدعم الموثقة لم تُفعّل بعد', en: 'The verified support channel is not active yet', es: 'El canal de soporte verificado aún no está activo', fr: 'Le canal d’assistance vérifié n’est pas encore actif'), child: TextButton(onPressed: null, child: Text(_tr(ar: 'الدعم — بانتظار التفعيل', en: 'Support — pending activation', es: 'Soporte — pendiente de activación', fr: 'Assistance — activation en attente')))),
-                  ],
-                ),
+                if (_message != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDC6B38), fontSize: 12)),
+                ],
+                const SizedBox(height: 8),
+                gradientAction(
+                  label: _register ? _tr(ar: 'إنشاء الحساب', en: 'Create Account', es: 'Crear cuenta', fr: 'Créer un compte')
+                    : _tr(ar: 'الدخول الآمن', en: 'Secure Login', es: 'Iniciar sesión de forma segura', fr: 'Connexion sécurisée'),
+                  icon: Icons.shield_outlined, onTap: _busy ? null : _submit, primary: true),
+                const SizedBox(height: 7),
+                Row(children: [
+                  Expanded(child: Divider(color: fieldBorder)),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(_tr(ar: 'أو', en: 'Or', es: 'O', fr: 'Ou'), style: TextStyle(color: muted, fontWeight: FontWeight.w800))),
+                  Expanded(child: Divider(color: fieldBorder)),
+                ]),
+                const SizedBox(height: 7),
+                if (!_register) ...[
+                  gradientAction(label: _tr(ar: 'إنشاء حساب جديد', en: 'Create a New Account', es: 'Crear una nueva cuenta', fr: 'Créer un nouveau compte'),
+                    icon: Icons.person_add_alt_1, onTap: _busy ? null : () => setState(() { _register = true; _message = null; })),
+                  const SizedBox(height: 8),
+                  gradientAction(label: _tr(ar: 'الدخول كضيف', en: 'Continue as Guest', es: 'Ingresar como invitado', fr: 'Continuer en tant qu’invité'),
+                    icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _continueAsGuest),
+                  const SizedBox(height: 10),
+                  MawddaAppDownloads(isLight: isLight),
+                ] else ...[
+                  TextButton(onPressed: _busy ? null : () => setState(() { _register = false; _message = null; }),
+                    child: Text(_tr(ar: 'لديك حساب؟ تسجيل الدخول', en: 'Already have an account? Sign in', es: '¿Ya tienes una cuenta? Inicia sesión', fr: 'Vous avez déjà un compte ? Connectez-vous'))),
+                ],
+                const SizedBox(height: 8),
+                Wrap(alignment: WrapAlignment.center, spacing: 4, runSpacing: 0, children: [
+                  TextButton(onPressed: _showPrivacyNotice, child: Text(_tr(ar: 'الخصوصية', en: 'Privacy Policy', es: 'Privacidad', fr: 'Confidentialité'))),
+                  Tooltip(message: _tr(ar: 'لم تُعتمد الشروط القانونية بعد', en: 'Terms are not approved yet', es: 'Los términos aún no están aprobados', fr: 'Les conditions ne sont pas encore approuvées'),
+                    child: TextButton(onPressed: null, child: Text(_tr(ar: 'الشروط — بانتظار الاعتماد', en: 'Terms — pending approval', es: 'Términos — pendientes de aprobación', fr: 'Conditions — en attente d’approbation')))),
+                  Tooltip(message: _tr(ar: 'قناة الدعم الموثقة لم تُفعّل بعد', en: 'The verified support channel is not active yet', es: 'El canal de soporte verificado aún no está activo', fr: 'Le canal d’assistance vérifié n’est pas encore actif'),
+                    child: TextButton(onPressed: null, child: Text(_tr(ar: 'الدعم — بانتظار التفعيل', en: 'Support — pending activation', es: 'Soporte — pendiente de activación', fr: 'Assistance — activation en attente')))),
+                ]),
               ]),
             ),
           ),
@@ -789,7 +811,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         builder: (context, constraints) {
                           final wide = constraints.maxWidth >= 980;
                           final hero = _buildHeroIntro(isLight: isLight);
-                          final loginCard = _buildLoginCard();
+                          final loginCard = _buildLoginCard(isLight: isLight);
                           return SingleChildScrollView(
                             controller: _landingScrollController,
                             padding: EdgeInsets.symmetric(
@@ -804,10 +826,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ? Row(
                                       crossAxisAlignment: CrossAxisAlignment.center,
                                       children: [
-                                        Expanded(flex: 6, child: hero),
+                                        Expanded(flex: 7, child: hero),
                                         const SizedBox(width: 28),
                                         Expanded(
-                                          flex: 4,
+                                          flex: 3,
                                           child: Align(
                                             alignment: AlignmentDirectional.centerEnd,
                                             child: loginCard,

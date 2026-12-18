@@ -11,11 +11,13 @@ class PlatformBrandLockup extends StatelessWidget {
     this.compact = false,
     this.lightForeground = false,
     this.alignment = MainAxisAlignment.start,
+    this.prominent = false,
   });
 
   final bool compact;
   final bool lightForeground;
   final MainAxisAlignment alignment;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +28,10 @@ class PlatformBrandLockup extends StatelessWidget {
         final availableWidth =
             constraints.hasBoundedWidth ? constraints.maxWidth : 480.0;
         final narrow = !compact && availableWidth < 440;
-        final logoWidth = compact ? 48.0 : (narrow ? availableWidth * .30 : 156.0);
-        final logoHeight = compact ? 34.0 : (narrow ? logoWidth * .62 : 96.0);
+        final logoWidth = compact ? 48.0 : (prominent ? (narrow ? availableWidth * .34 : 190.0) : (narrow ? availableWidth * .30 : 156.0));
+        final logoHeight = compact ? 34.0 : (prominent ? (narrow ? logoWidth * .62 : 112.0) : (narrow ? logoWidth * .62 : 96.0));
         final gap = compact ? 8.0 : (narrow ? 8.0 : 12.0);
-        final nameSize = compact ? 14.0 : (narrow ? 16.0 : 25.0);
+        final nameSize = compact ? 14.0 : (prominent ? (narrow ? 20.0 : 38.0) : (narrow ? 16.0 : 25.0));
         return Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: alignment,

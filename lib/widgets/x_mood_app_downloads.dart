@@ -8,7 +8,8 @@ import '../services/app_language_service.dart';
 import '../services/web_install_prompt.dart' as web_install;
 
 class MawddaAppDownloads extends StatefulWidget {
-  const MawddaAppDownloads({super.key});
+  const MawddaAppDownloads({super.key, this.isLight = true});
+  final bool isLight;
   static const webAppUrl = String.fromEnvironment('x_mood_WEB_APP_URL');
 
   @override
@@ -157,57 +158,82 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = widget.isLight ? const Color(0xFF173B63) : Colors.white;
+    final panel = widget.isLight ? const Color(0xDDF7FBFF) : const Color(0xDD14233B);
+    final border = widget.isLight ? const Color(0xFFB7D5EF) : const Color(0xFF536B91);
     final nativeStyle = OutlinedButton.styleFrom(
-      foregroundColor: const Color(0xFF65798D),
-      disabledForegroundColor: const Color(0xFF65798D),
-      side: const BorderSide(color: Color(0xFFBDCEDD)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      foregroundColor: foreground,
+      disabledForegroundColor: widget.isLight ? const Color(0xFF65798D) : const Color(0xFFB7C7DA),
+      side: BorderSide(color: border),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
     );
-    return Card(
-      elevation: 0,
-      color: const Color(0xFFF3F8FD),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFB8D5EF))),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Container(
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18), border: Border.all(color: border)),
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.devices, color: Color(0xFF126CDE)),
-            const SizedBox(width: 8),
-            Flexible(child: Text(_tr(ar: 'اختر طريقة استخدام X-MOOD PLATFORM', en: 'Choose how to use X-MOOD PLATFORM', es: 'Elige cómo usar X-MOOD PLATFORM', fr: 'Choisissez comment utiliser X-MOOD PLATFORM'), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF18344F), fontWeight: FontWeight.w800))),
-          ]),
-          const SizedBox(height: 12),
-          Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(onPressed: null, style: nativeStyle, icon: const Icon(Icons.android), label: Text(_tr(ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android', en: 'Android APK — frozen pending the Android phase', es: 'APK Android — suspendido hasta la fase de Android', fr: 'APK Android — suspendu jusqu’à la phase Android'))),
-            OutlinedButton.icon(onPressed: null, style: nativeStyle, icon: const Icon(Icons.phone_iphone), label: Text(_tr(ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS', en: 'iOS — frozen pending the iOS phase', es: 'iOS — suspendido hasta la fase de iOS', fr: 'iOS — suspendu jusqu’à la phase iOS'))),
-            FilledButton.icon(
-              onPressed: () => _openPwa(context),
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12)),
-              icon: const Icon(Icons.language),
-              label: Text(_tr(ar: 'PWA — استخدام نسخة الويب', en: 'PWA — use the web app', es: 'PWA — usar la aplicación web', fr: 'PWA — utiliser l’application Web')),
+            const Icon(Icons.download_rounded, color: Color(0xFFE3A900), size: 20),
+            const SizedBox(width: 7),
+            Text(
+              _tr(ar: 'تطبيقات المنصة', en: 'Platform Applications', es: 'Aplicaciones de la plataforma', fr: 'Applications de la plateforme'),
+              style: TextStyle(color: foreground, fontSize: 13, fontWeight: FontWeight.w900),
             ),
           ]),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 6, runSpacing: 6, children: [
+            Tooltip(
+              message: _tr(ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android', en: 'Android APK — frozen pending the Android phase', es: 'APK Android — suspendido hasta la fase de Android', fr: 'APK Android — suspendu jusqu’à la phase Android'),
+              child: OutlinedButton.icon(
+                onPressed: null, style: nativeStyle,
+                icon: const Icon(Icons.android, color: Color(0xFF2EAA57), size: 18),
+                label: const Text('Android', style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+            Tooltip(
+              message: _tr(ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS', en: 'iOS — frozen pending the iOS phase', es: 'iOS — suspendido hasta la fase de iOS', fr: 'iOS — suspendu jusqu’à la phase iOS'),
+              child: OutlinedButton.icon(
+                onPressed: null, style: nativeStyle,
+                icon: const Icon(Icons.apple, size: 18),
+                label: const Text('iOS', style: TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: () => _openPwa(context),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+              ),
+              icon: const Icon(Icons.language, size: 18),
+              label: const Text('PWA', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ]),
+          const SizedBox(height: 7),
           OutlinedButton.icon(
             onPressed: _alreadyInstalled ? null : () => _requestDeviceInstall(context),
-            style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF126CDE), disabledForegroundColor: const Color(0xFF237A45),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF126CDE),
+              disabledForegroundColor: const Color(0xFF237A45),
               side: BorderSide(color: _alreadyInstalled ? const Color(0xFF9CCFAE) : const Color(0xFF126CDE)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13)),
-            icon: Icon(_alreadyInstalled ? Icons.check_circle : Icons.install_mobile),
-            label: Text(_alreadyInstalled ? _tr(ar: 'مثبت بالفعل', en: 'Already installed', es: 'Ya instalada', fr: 'Déjà installée')
-              : _tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar la plataforma en mi dispositivo', fr: 'Installer la plateforme sur mon appareil')),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            ),
+            icon: Icon(_alreadyInstalled ? Icons.check_circle : Icons.install_mobile, size: 18),
+            label: Text(
+              _alreadyInstalled
+                  ? _tr(ar: 'مثبت بالفعل', en: 'Already installed', es: 'Ya instalada', fr: 'Déjà installée')
+                  : _tr(ar: 'تثبيت المنصة على جهازي', en: 'Install the platform on my device', es: 'Instalar la plataforma en mi dispositivo', fr: 'Installer la plateforme sur mon appareil'),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _installStateNotice(),
-          const SizedBox(height: 10),
-          Text(_tr(
-            ar: 'خيار PWA يفتح نسخة الويب الرسمية. زر التثبيت المستقل يستدعي نافذة المتصفح الأصلية عند توفرها؛ وإذا كانت المنصة مثبتة بالفعل فلن يحيلك إلى قائمة المتصفح. خيارات Android وiOS ظاهرة للتوضيح وتبقى مجمّدة حتى مرحلتيهما المعتمدتين.',
-            en: 'The PWA option opens the official web app. The separate install button invokes the browser-native prompt when available; if already installed, it will not send you to the browser menu. Android and iOS remain visible for status and stay frozen until their approved phases.',
-            es: 'La opción PWA abre la aplicación web oficial. El botón independiente invoca la instalación nativa cuando está disponible; si ya está instalada, no te enviará al menú del navegador. Android e iOS permanecen suspendidos hasta sus fases aprobadas.',
-            fr: 'L’option PWA ouvre l’application Web officielle. Le bouton d’installation indépendant appelle la demande native lorsqu’elle est disponible ; si elle est déjà installée, il ne vous renverra pas au menu du navigateur. Android et iOS restent suspendus jusqu’à leurs phases approuvées.',
-          ), textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF526B82), fontSize: 11, height: 1.45)),
-        ]),
+        ],
       ),
     );
   }
+
 }

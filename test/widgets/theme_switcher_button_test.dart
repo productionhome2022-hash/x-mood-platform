@@ -24,10 +24,10 @@ void main() {
     );
 
     const labels = <String, String>{
-      'ar': 'النظام (داكن دائماً)',
-      'en': 'System (always dark)',
-      'es': 'Sistema (siempre oscuro)',
-      'fr': 'Système (toujours sombre)',
+      'ar': 'الوضع',
+      'en': 'System',
+      'es': 'Sistema',
+      'fr': 'Système',
     };
 
     for (final entry in labels.entries) {
@@ -48,6 +48,6 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<ThemeMode>));
     await tester.pumpAndSettle();
-    expect(find.text('System (always dark)'), findsNWidgets(2));
+    expect(find.text('System (always dark)'), findsOneWidget);
   });
 }
