@@ -20,7 +20,7 @@
 ## 1. Authority and resolution order
 
 1. Newer explicit, documented Super Owner decision, within its stated scope.
-2. Supreme constitution: [X-MOOD PLATFORM Supreme Governance Constitution — 9 December 2026](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md).
+2. Supreme constitution: [X-MOOD PLATFORM Supreme Governance Constitution — 10 December 2026](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
 3. This current executive baseline and its [Decision Register](DECISION_REGISTER.md), which index and operationalize the current decisions but do not amend the constitution.
 4. Historical baselines, policies, code comments, old READMEs, commits and test records only as historical evidence, unless a current decision expressly retains them.
 
