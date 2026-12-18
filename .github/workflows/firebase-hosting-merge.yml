@@ -1,4 +1,5 @@
 name: Firebase Hosting — automatic exact-SHA production release
+
 on:
   workflow_run:
     workflows:
@@ -15,13 +16,16 @@ on:
       - "Push on main"
     types: [completed]
     branches: [main]
+
 permissions:
   contents: read
   actions: read
   checks: read
+
 concurrency:
-  group: x-mood-production-hosting-release
+  group: x-mood-production-hosting-release-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
+
 jobs:
   verify_all_gates:
     name: Verify every required workflow on the triggering SHA
@@ -47,24 +51,36 @@ jobs:
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
           push_runs="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha and (.event == "push" or .event == "dynamic"))]' <<< "$runs")"
           total="$(jq 'length' <<< "$push_runs")"
-          test "$total" -gt 0 || { echo "BLOCKED: no push-triggered workflow evidence exists for $SHA"; echo "release_ready=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          if [[ "$total" -eq 0 ]]; then
+            echo "BLOCKED: no push/dynamic workflow evidence exists for $SHA."
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           failures="$(jq -r '[.[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | .[]' <<< "$push_runs")"
           if [[ -n "$failures" ]]; then
-            echo "BLOCKED: exact-SHA push workflows are not all successful:"
+            echo "BLOCKED: exact-SHA workflows are not all successful:"
             echo "$failures"
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "All $total push-triggered workflows completed successfully on $SHA."
+          echo "All $total push/dynamic workflows completed successfully on $SHA."
+
           all_runs="$(gh api "repos/$REPOSITORY/actions/runs?per_page=100")"
           baseline_sha="de46a1289f6c3c3352ccd2b07acd473587f9bb21"
-          while IFS=$'\t' read -r candidate_id candidate_sha; do
+          candidate_ids="$(jq -r '.workflow_runs | sort_by(.run_number) | reverse | .[] | select(.name == "Firebase Hosting — automatic exact-SHA production release" and .conclusion == "success") | .id' <<< "$all_runs")"
+          for candidate_id in $candidate_ids; do
+            candidate_sha="$(jq -r --argjson id "$candidate_id" '.workflow_runs[] | select(.id == $id) | .head_sha' <<< "$all_runs")"
             jobs_for_candidate="$(gh api "repos/$REPOSITORY/actions/runs/$candidate_id/jobs?per_page=100")"
             deployed="$(jq -r '[.jobs[] | select(.name == "Deploy verified Web/PWA to the existing Firebase Hosting site" and .conclusion == "success") | .steps[] | select(.name == "Deploy changed Hosting artifact only when the resource plan permits it" and .conclusion == "success")] | length' <<< "$jobs_for_candidate")"
-            if [[ "$deployed" -gt 0 ]]; then baseline_sha="$candidate_sha"; break; fi
-          done < <(jq -r '.workflow_runs | sort_by(.run_number) | reverse | .[] | select(.name == "Firebase Hosting — automatic exact-SHA production release" and .conclusion == "success") | [.id, .head_sha] | @tsv' <<< "$all_runs")
+            if [[ "$deployed" -gt 0 ]]; then
+              baseline_sha="$candidate_sha"
+              break
+            fi
+          done
+
           if [[ "$baseline_sha" == "$SHA" ]]; then
             echo "Already deployed this exact SHA; no duplicate deployment required."
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
@@ -74,10 +90,80 @@ jobs:
           echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "baseline_sha=$baseline_sha" >> "$GITHUB_OUTPUT"
           echo "release_ready=true" >> "$GITHUB_OUTPUT"
+
+  resource_plan:
+    name: Classify all changed production resources
+    needs: verify_all_gates
+    if: needs.verify_all_gates.outputs.release_ready == 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      hosting_changed: ${{ steps.plan.outputs.hosting_changed }}
+      hosting_safe: ${{ steps.plan.outputs.hosting_safe }}
+      firestore_changed: ${{ steps.plan.outputs.firestore_changed }}
+      firestore_safe: ${{ steps.plan.outputs.firestore_safe }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
+          fetch-depth: 0
+      - name: Plan resource changes since the last successful deployment
+        id: plan
+        env:
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$BASELINE_SHA" "$SHA" || { echo "BLOCKED_BASELINE_NOT_ANCESTOR"; exit 1; }
+          changed="$(git diff --name-only "$BASELINE_SHA" "$SHA")"
+          hosting_changed=false
+          firestore_changed=false
+          blocked_dependency=false
+
+          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$)' <<< "$changed" && hosting_changed=true || true
+          grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
+
+          if grep -q '^functions/' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Functions require verified live billing/SKU/quota evidence."
+            blocked_dependency=true
+          fi
+          if grep -Fxq "storage.rules" <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^database\.rules\.json$|^database\.rules$)' <<< "$changed"; then
+            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^wrangler\.|^workers/|^cloudflare/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^Dockerfile$|^cloudbuild\.yaml$|^cloudrun/)' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Cloud Run target and cost envelope require verification."
+            blocked_dependency=true
+          fi
+          if grep -Eq '^(auth/|appcheck/|app-check/|messaging/|scheduler/|pubsub/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Auth/App Check/Messaging/Scheduler target configuration is not verified."
+            blocked_dependency=true
+          fi
+
+          if [[ "$blocked_dependency" == true ]]; then
+            hosting_safe=false
+            firestore_safe=false
+            echo "BLOCKED_DEPENDENCY_COHERENCE: a changed dependent service is not eligible; no partial production release."
+          else
+            hosting_safe=true
+            firestore_safe=true
+          fi
+          echo "hosting_changed=$hosting_changed" >> "$GITHUB_OUTPUT"
+          echo "hosting_safe=$hosting_safe" >> "$GITHUB_OUTPUT"
+          echo "firestore_changed=$firestore_changed" >> "$GITHUB_OUTPUT"
+          echo "firestore_safe=$firestore_safe" >> "$GITHUB_OUTPUT"
+
   build_web:
     name: Build and verify the production Web/PWA artifact
-    if: needs.verify_all_gates.outputs.release_ready == 'true'
-    needs: verify_all_gates
+    needs: [verify_all_gates, resource_plan]
+    if: needs.resource_plan.outputs.hosting_changed == 'true' && needs.resource_plan.outputs.hosting_safe == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -120,15 +206,50 @@ jobs:
           path: build/web/
           if-no-files-found: error
           retention-days: 1
-  deploy_production:
-    name: Deploy verified Web/PWA to the existing Firebase Hosting site
-    needs: [verify_all_gates, build_web]
+
+  deploy_firestore:
+    name: Deploy eligible changed Firestore rules and indexes
+    needs: [verify_all_gates, resource_plan]
+    if: needs.verify_all_gates.outputs.release_ready == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ needs.verify_all_gates.outputs.release_sha }}
           fetch-depth: 0
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.37.0
+      - name: Deploy changed Firestore rules and indexes
+        if: needs.resource_plan.outputs.firestore_changed == 'true' && needs.resource_plan.outputs.firestore_safe == 'true'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_TOKEN"
+          current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA"; exit 1; }
+          changed="$(git diff --name-only "$BASELINE_SHA" "$SHA")"
+          targets=()
+          grep -Fxq "firestore.rules" <<< "$changed" && targets+=("firestore:rules") || true
+          grep -Fxq "firestore.indexes.json" <<< "$changed" && targets+=("firestore:indexes") || true
+          if (( ${#targets[@]} > 0 )); then
+            only="$(IFS=,; echo "${targets[*]}")"
+            firebase deploy --only "$only" --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          fi
+
+  deploy_production:
+    name: Deploy verified Web/PWA to the existing Firebase Hosting site
+    needs: [verify_all_gates, resource_plan, build_web, deploy_firestore]
+    if: needs.verify_all_gates.outputs.release_ready == 'true' && needs.resource_plan.outputs.hosting_changed == 'true' && needs.resource_plan.outputs.hosting_safe == 'true' && needs.build_web.result == 'success' && needs.deploy_firestore.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
       - uses: actions/download-artifact@v4
         with:
           name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
@@ -142,117 +263,25 @@ jobs:
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.37.0
-      - name: Plan eligible resource deployments from the exact commit diff
-        id: resource_plan
-        env:
-          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
-          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
-        run: |
-          set -euo pipefail
-          git merge-base --is-ancestor "$BASELINE_SHA" "$SHA" || { echo "BLOCKED_BASELINE_NOT_ANCESTOR: $BASELINE_SHA is not an ancestor of $SHA"; exit 1; }
-          changed="$(git diff --name-only "$BASELINE_SHA" "$SHA")"
-          hosting_changed=false
-          firestore_changed=false
-          blocked_dependency=false
-          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$)' <<< "$changed" && hosting_changed=true || true
-          grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
-          if grep -q '^functions/' <<< "$changed"; then
-            echo "BLOCKED_COST_OR_BILLING: Functions require live billing/SKU/quota evidence; no paid deployment attempted."
-            blocked_dependency=true
-          fi
-          if grep -Fxq "storage.rules" <<< "$changed"; then
-            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
-            blocked_dependency=true
-          fi
-          if grep -Eq '(^database\\.rules\\.json$|^database\\.rules$)' <<< "$changed"; then
-            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
-            blocked_dependency=true
-          fi
-          if grep -Eq '(^wrangler\\.|^workers/|^cloudflare/)' <<< "$changed"; then
-            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified."
-            blocked_dependency=true
-          fi
-          if [[ "$hosting_changed" == true && "$blocked_dependency" == true ]]; then
-            echo "BLOCKED_DEPENDENCY_COHERENCE: UI and a blocked service changed together; refusing a partial Hosting release."
-            echo "hosting_safe=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "hosting_safe=true" >> "$GITHUB_OUTPUT"
-          fi
-          if [[ "$firestore_changed" == true && "$blocked_dependency" == true ]]; then
-            echo "BLOCKED_DEPENDENCY_COHERENCE: Firestore and a blocked service share this release; refusing a partial Firestore deployment."
-            echo "firestore_safe=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "firestore_safe=true" >> "$GITHUB_OUTPUT"
-          fi
-          echo "hosting_changed=$hosting_changed" >> "$GITHUB_OUTPUT"
-          echo "firestore_changed=$firestore_changed" >> "$GITHUB_OUTPUT"
       - name: Confirm the existing Hosting site is present
-        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           set -euo pipefail
           firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
           grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
-      - name: Deploy changed Firestore rules and indexes before Hosting
-        if: steps.resource_plan.outputs.firestore_changed == 'true' && steps.resource_plan.outputs.firestore_safe == 'true'
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
-          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
-        run: |
-          set -euo pipefail
-          changed="$(git diff --name-only "$BASELINE_SHA" "$SHA")"
-          targets=()
-          grep -Fxq "firestore.rules" <<< "$changed" && targets+=("firestore:rules") || true
-          grep -Fxq "firestore.indexes.json" <<< "$changed" && targets+=("firestore:indexes") || true
-          if (( ${#targets[@]} > 0 )); then
-            current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
-            test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Firestore deploy of $SHA; main is $current_main"; exit 1; }
-            only="$(IFS=,; echo "${targets[*]}")"
-            firebase deploy --only "$only" --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
-          else
-            echo "No Firestore rules or index files changed on this commit; no Firestore deployment required."
-          fi
-      - name: Classify remaining changed service resources without unsafe deployment
-        env:
-          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
-          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
-        run: |
-          set -euo pipefail
-          changed="$(git diff --name-only "$BASELINE_SHA" "$SHA")"
-          if grep -q '^functions/' <<< "$changed"; then
-            echo "BLOCKED_COST_OR_BILLING: Functions deployment requires verified live billing/SKU/quota evidence; no paid deployment attempted."
-          fi
-          if grep -Fxq "storage.rules" <<< "$changed"; then
-            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
-          fi
-          if grep -Eq '(^database\.rules\.json$|^database\.rules$)' <<< "$changed"; then
-            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
-          fi
-          if grep -Eq '(^wrangler\.|^workers/|^cloudflare/)' <<< "$changed"; then
-            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified; no account or routing settings changed."
-          fi
-          if grep -Eq '(^Dockerfile$|^cloudbuild\.yaml$|^cloudrun/)' <<< "$changed"; then
-            echo "BLOCKED_COST_OR_BILLING: Cloud Run target and cost envelope require verification."
-          fi
       - name: Deploy changed Hosting artifact only when the resource plan permits it
-        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
-          BASELINE_SHA: ${{ needs.verify_all_gates.outputs.baseline_sha }}
         run: |
           set -euo pipefail
           current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
-          test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Hosting deploy of $SHA; main is $current_main"; exit 1; }
+          test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA"; exit 1; }
           firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
       - name: Verify the deployed production site and PWA entry points
-        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://mawda-app-2026.web.app/" -o /tmp/x-mood-live-index.html
