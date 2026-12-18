@@ -567,6 +567,40 @@ article71_stage = text[article71_stage_match.start():]
 for required in ("المرحلة الأولى: Web/PWA", "المرحلة الثانية: Android Native", "المرحلة الثالثة: iOS Native", "بعد قبول المرحلة الأولى", "بعد قبول Android", "هوية Apple"):
     if required not in article71_stage:
         fail("Article 71 is missing stage-order requirement: " + required)
+article68_match = re.search(r"^## المادة 68 —", text, flags=re.M)
+article69_match = re.search(r"^## المادة 69 —", text, flags=re.M)
+if not article68_match or not article69_match:
+    fail("Article 68/69 boundaries are missing")
+article68 = text[article68_match.start():article69_match.start()]
+for stale in (
+    "Web/Hosting/PWA فقط. Android وiOS يظلان مجمدين بالكامل",
+    "no physical-device testing under the current prohibition",
+    "لا يرفع القيد إلا أمر مستقل صريح من Super Owner",
+    "BLOCKED_BY_NATIVE_FREEZE",
+):
+    if stale in article68:
+        fail("Article 68 contains superseded native freeze wording: " + stale)
+for required in (
+    "PHASE_1_WEB_PWA_ACTIVE",
+    "PHASE_2_ANDROID_NATIVE_ACTIVE",
+    "PHASE_3_IOS_NATIVE_ACTIVE",
+    "لا يبدأ Android Native Build/Signing/Release",
+    "بعد قبول المرحلة الأولى",
+    "تجربة APK الخاصة لمدة 45 يوماً",
+    "Physical-device testing of Web/PWA is required in Phase 1",
+):
+    if required not in article68:
+        fail("Article 68 is missing phase-gated execution requirement: " + required)
+article33_trial = text[article33_match.start():article34_match.start()]
+for required in (
+    "مؤجلاً وغير قابل للتنفيذ خلال المرحلة الأولى",
+    "بعد قبول Web/PWA للمرحلة الأولى",
+    "بدء المرحلة الثانية",
+):
+    if required not in article33_trial:
+        fail("Article 33 Android trial is not explicitly deferred to Phase 2: " + required)
+if "يظل نطاق التنفيذ الهندسي الفعّال محكوماً بأحدث قرار نافذ في المادة 71 وسياسة التنفيذ: Web/Hosting/PWA فقط" in text:
+    fail("A stale blanket Web/PWA-only execution priority remains in the Constitution")
 
 article82_match = re.search(r"^## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة$", text, flags=re.M)
 if not article82_match:

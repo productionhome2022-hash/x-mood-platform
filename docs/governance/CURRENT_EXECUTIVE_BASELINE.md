@@ -174,7 +174,7 @@ The Android download widget now requires the configured APK URL hostname to equa
 
 Authority: explicit Super Owner instruction, indexed by Issue #102 comment 7801115589. This supersedes earlier same-day operational wording within the freeze and execution-order scope.
 
-- Android Native: phase-gated during Phase 1; after Web/PWA acceptance, engineering, repair, build and test are authorized in Phase 2 under the existing package/signing/Firebase identity. Public release and paid operations remain separately gated.
+- Android Native: Phase 2 only, after Web/PWA acceptance. The previously granted private 45-day APK trial is deferred until Phase 2 and may not trigger an early build, signature or device test. Public release and paid operations remain separately gated.
 - iOS Native: phase-gated until Android acceptance and Apple registration/signing identity readiness; native work belongs to Phase 3. Web/PWA operation and installation guidance on iPhone/iPad browsers are mandatory during Phase 1.
 - Only active engineering scope: website/Web, PWA, Hosting and deployment, including runtime, routes, authentication, responsiveness, AR/EN/ES/FR, RTL/LTR, accessibility, security, performance, manifest, icons, service-worker lifecycle, cache versioning, update/recovery, offline/error behavior, install prompt and standalone launch.
 - CI governance: inspect every active and indirectly triggered workflow. Web/PWA workflows must not invoke Android or iOS toolchains, scripts, resource generators or artifacts. Governance tests fail closed if frozen-platform operations remain reachable from push, pull_request, schedule, workflow_dispatch or workflow_run.

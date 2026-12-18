@@ -78,9 +78,9 @@
 | الملف/المسار | ما يحدده فعلياً | نتيجة المقارنة | الإجراء |
 |---|---|---|---|
 | `lib/firebase_options.dart` | Production Web/Android/iOS App IDs وProject ID | MATCHED مع تسجيلات Production في تقرير Termux | لا تغيير للمعرفات |
-| `android/app/google-services.json` | Production Project ID/Number وAndroid App ID | MATCHED مع جرد Production، خلافاً لوصف قديم في سجل الإعدادات | لا بناء/تعديل بسبب تجميد Android |
+| `android/app/google-services.json` | Production Project ID/Number وAndroid App ID | MATCHED مع جرد Production، خلافاً لوصف قديم في سجل الإعدادات | لا Native Build/Signing في المرحلة الأولى؛ Phase 2 بعد قبول Web/PWA |
 | `lib/firebase_options_nonprod.dart` | معرفات Web/Android/iOS لمشروع Non-Production | MATCHED مع الجرد | يبقى معزولاً عن Production |
-| `ios/Runner/GoogleService-Info.plist` | Project ID وApp ID من Non-Production | IDENTIFIER_MISMATCH مع تسجيل iOS Production في `lib/firebase_options.dart` | BLOCKED_BY_NATIVE_FREEZE؛ لا تعديل ولا بناء ولا اختبار |
+| `ios/Runner/GoogleService-Info.plist` | Project ID وApp ID من Non-Production | IDENTIFIER_MISMATCH مع تسجيل iOS Production في `lib/firebase_options.dart` | BLOCKED_BY_PHASE_3_GATE؛ لا تعديل في المرحلتين 1 و2 |
 | `web/index.html` و`web/manifest.json` | اسم التطبيق والهوية الظاهرة | MATCHED: X-MOOD PLATFORM كاملاً | يحافظ عليهما |
 | `flutter-ci.yml` | Web Production API key secret وApp Check site key وWeb release build | MATCHED من حيث أسماء المراجع ومعرف Web؛ لا تثبت قيمة السر أو النشر | استمرار Web CI فقط |
 | `.firebaserc` | قفل اختيار مشروع Firebase الافتراضي | LOCKED، لا default project | لا تجاوز للقفل |
@@ -134,7 +134,7 @@
 4. عند الفشل، حدد السبب الجذري وأصلحه ضمن صلاحيات التطوير، ثم أعد تشغيل الاختبارات المتأثرة ومجموعة الاختبارات والفحوص الكاملة لهذا التغيير. يمنع تعطيل الاختبارات أو تخفيفها أو إخفاء نتائجها أو تجاوزها.
 5. لا يُغلق التغيير ولا يعلن PASS إذا بقي اختبار آمن متاح غير مشغّل أو نتيجة غير مراجعة. إذا تعذر تشغيل فحص، وثق السبب الدقيق والدليل، وصنفه NOT RUN أو BLOCKED، وارفعه إلى Super Owner؛ ولا تقدمه على أنه نجاح.
 6. ينطبق الالتزام الهندسي وجميع الاختبارات والفحوص على المستودع الأساسي وحده. المختبر مجمّد بالكامل؛ لا تُشغّل فيه اختبارات أو Workflows ولا تُنفذ فيه مراجعات أو تحديثات أو توثيق أو مزامنة أو أي نشاط. ويُعلّق كذلك التدقيق الآلي العابر للمستودعين الذي يستعلم عن المختبر أو يقارن مواضع المزامنة الأربعة، بالحالة `SUSPENDED_BY_SUPER_OWNER` حتى قرار مستقل من Super Owner.
-7. يُسمح ضمن النطاق المحدد في المادة 33 بتجربة Android Release الحقيقي المتصل بهوية Firebase Production على أجهزة Super Owner والمختبرين المصرح لهم لمدة 45 يوماً وببيانات اصطناعية معزولة. لا يجيز ذلك النشر العام أو الوصول إلى بيانات الأعضاء الحقيقيين أو تغيير موارد Production/IAM المحمية أو أي Billing أو SKU مدفوع. تظل سائر اختبارات الأجهزة أو النشر أو التغييرات الإنتاجية المحمية خارج هذا الاستثناء وتتطلب موافقة مستقلة. كما تبقى محاكاة 5,000 شخصية محظورة دون موافقة مستقلة مسبقة ومحددة من Super Owner.
+7. يظل إذن تجربة Android Release الحقيقي المتصل بهوية Firebase Production لمدة 45 يوماً قائماً لكنه مؤجل: لا يبدأ Build/Signing/Device Trial إلا بعد قبول Web/PWA للمرحلة الأولى وبدء Android Native في المرحلة الثانية وفق المادة 71. عندها يقتصر على أجهزة Super Owner والمختبرين المصرح لهم وببيانات اصطناعية معزولة. لا يجيز ذلك النشر العام أو الوصول إلى بيانات الأعضاء الحقيقيين أو تغيير موارد Production/IAM المحمية أو أي Billing أو SKU مدفوع. تظل سائر اختبارات الأجهزة أو النشر أو التغييرات الإنتاجية المحمية خارج هذا الاستثناء وتتطلب موافقة مستقلة. كما تبقى محاكاة 5,000 شخصية محظورة دون موافقة مستقلة مسبقة ومحددة من Super Owner.
 
 ## 8. الصيانة الهندسية المستمرة وإغلاق العيوب
 
