@@ -172,7 +172,7 @@ The Android download widget now requires the configured APK URL hostname to equa
 
 ## Current binding execution directive — 17 December 2026 (Asia/Damascus)
 
-Authority: explicit Super Owner instruction, indexed by Issue #102 comment 7801115589. This supersedes earlier same-day operational wording within the freeze and execution-order scope.
+Authority: explicit Super Owner instruction, indexed by Issue #102 and the current Article 71 stage order. This supersedes earlier same-day operational wording about blanket native freezes and execution order.
 
 - Android Native: Phase 2 only, after Web/PWA acceptance. The previously granted private 45-day APK trial is deferred until Phase 2 and may not trigger an early build, signature or device test. Public release and paid operations remain separately gated.
 - iOS Native: phase-gated until Android acceptance and Apple registration/signing identity readiness; native work belongs to Phase 3. Web/PWA operation and installation guidance on iPhone/iPad browsers are mandatory during Phase 1.
