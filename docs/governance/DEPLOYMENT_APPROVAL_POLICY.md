@@ -79,7 +79,7 @@ The automatic PWA notice must be compact, non-modal and dismissible and must nev
 
 Terms and Support are not complete until an approved legal source and a real permissioned support/contact journey exist. Do not invent legal text, contact addresses or fake buttons. Owner-provided screen recordings must be reviewed frame-by-frame and converted into reproducible regression cases. If video files are not accessible, record `VIDEO_EVIDENCE_NOT_AVAILABLE`; do not claim they were reviewed.
 
-**حالة دليل Super Owner الحالي — 18 ديسمبر 2026:** ملفات الأدلة متاحة ومراجعة: أربع لقطات تشغيلية `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`، وتسجيلان `350497.mp4` (346 frames) و`350496.mp4` (216 frames)، بإجمالي 562 إطاراً تمت مراجعتها بصرياً. المساحة الرمادية الكبيرة داخل لوحة الدخول مؤكدة في الصور والتسجيلين؛ سببها الجذري لم يُثبت بعد، وتظل `OPEN / NOT PASS`. لا تُستخدم حالة `VIDEO_EVIDENCE_NOT_AVAILABLE` لهذه المرفقات الحالية، مع بقاء الشرط العام صالحاً لأي ملف آخر يتعذر الوصول إليه.
+**حالة دليل Super Owner الحالي — 18 ديسمبر 2026:** `VIDEO_EVIDENCE_AVAILABLE`. ملفات الأدلة متاحة ومراجعة: أربع لقطات تشغيلية `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`، وتسجيلان `350497.mp4` (346 frames) و`350496.mp4` (216 frames)، بإجمالي 562 إطاراً تمت مراجعتها بصرياً. المساحة الرمادية الكبيرة داخل لوحة الدخول مؤكدة في الصور والتسجيلين؛ سببها الجذري لم يُثبت بعد، وتظل `OPEN / NOT PASS`. لا تُستخدم حالة `VIDEO_EVIDENCE_NOT_AVAILABLE` لهذه المرفقات الحالية، مع بقاء الشرط العام صالحاً لأي ملف آخر يتعذر الوصول إليه.
 
 ## 7. Repository, documentation and history integrity
 
