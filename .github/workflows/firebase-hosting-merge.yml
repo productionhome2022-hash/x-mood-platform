@@ -60,7 +60,20 @@ jobs:
           echo "All $total push-triggered workflows completed successfully on $SHA."
           all_runs="$(gh api "repos/$REPOSITORY/actions/runs?per_page=100")"
           baseline_sha="de46a1289f6c3c3352ccd2b07acd473587f9bb21"
-          while IFS=
+          while read -r candidate_id candidate_sha; do
+            jobs_for_candidate="$(gh api "repos/$REPOSITORY/actions/runs/$candidate_id/jobs?per_page=100")"
+            deployed="$(jq -r '[.jobs[] | select(.name == "Deploy verified Web/PWA to the existing Firebase Hosting site" and .conclusion == "success") | .steps[] | select(.name == "Deploy changed Hosting artifact only when the resource plan permits it" and .conclusion == "success")] | length' <<< "$jobs_for_candidate")"
+            if [[ "$deployed" -gt 0 ]]; then baseline_sha="$candidate_sha"; break; fi
+          done < <(jq -r '.workflow_runs | sort_by(.run_number) | reverse | .[] | select(.name == "Firebase Hosting — automatic exact-SHA production release" and .conclusion == "success") | [.id, .head_sha] | @tsv' <<< "$all_runs")
+          if [[ "$baseline_sha" == "$SHA" ]]; then
+            echo "Already deployed this exact SHA; no duplicate deployment required."
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Last successfully deployed Hosting SHA: $baseline_sha"
+          echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "baseline_sha=$baseline_sha" >> "$GITHUB_OUTPUT"
+          echo "release_ready=true" >> "$GITHUB_OUTPUT"
   build_web:
     name: Build and verify the production Web/PWA artifact
     if: needs.verify_all_gates.outputs.release_ready == 'true'
