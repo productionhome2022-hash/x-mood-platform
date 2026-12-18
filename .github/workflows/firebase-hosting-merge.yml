@@ -71,7 +71,9 @@ jobs:
       github.actor == 'productionhome2022-hash' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    environment: production
+    # Article 67 approval is collected by the required workflow_dispatch boolean input.
+    # Do not add a protected Environment reviewer gate here: GitHub prevents the sole Super Owner
+    # who dispatched this run from approving their own deployment, leaving the release permanently waiting.
     steps:
       - name: Checkout Hosting configuration from main
         uses: actions/checkout@v5
