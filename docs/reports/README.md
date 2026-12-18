@@ -12,11 +12,11 @@ This directory is the exclusive repository destination for operational and engin
 
 ## Primary-repository reporting rule
 
-All current working notes, intermediate evidence, reports, indexes and final closeout records remain in `productionhome2022-hash/x-mood-platform/main`. The lab is frozen completely under Article 76; no report, index entry, documentation, synchronization, read, inspection, query, commit or workflow is permitted there. Cross-repository parity remains `SUSPENDED_BY_SUPER_OWNER` until a separate explicit Super Owner order. This reporting rule does not authorize any lab access.
+All current working notes, intermediate evidence, reports, indexes and final closeout records remain in `productionhome2022-hash/x-mood-platform/main`. The lab remains frozen for engineering and operations under Article 76. The only exception is the standing synchronization of the complete Constitution file and root README, with Git metadata needed to verify exact parity; no report, index, policy, feature file, Workflow, code or other lab path may be accessed or mirrored. The two-file parity check is active as DOCS_ONLY_STANDING_EXCEPTION.
 
 ## Contents
 
-- `INDEX.md` — current register of reports in the primary repository only; no lab mirror is maintained while the lab is frozen.
+- `INDEX.md` — current register of reports in the primary repository only; reports are not mirrored to the lab. The separate Article 76 exception applies only to the Constitution file and root README.
 - `YYYY-MM-DDTHHMMSSZ_<scope>_<category>_<short-slug>.md` — individual reports.
 
 Allowed scope for new current reports: `platform` only. Historical `lab` and `cross-repo` labels remain unchanged in existing records.

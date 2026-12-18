@@ -9,6 +9,8 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 
 ## Article coverage register
 
+**Current Article 72/76/79 synchronization rule — 18 December 2026:** The four constitutional positions are the primary Constitution, primary root README, lab Constitution and lab root README only. No additional lab README or file is included in the Article 76 exception. The two-file lab check is active as `DOCS_ONLY_STANDING_EXCEPTION` and is verified by byte equality and Git Blob SHA.
+
 | Article | Constitutional heading | Current state |
 |---|---|---|
 | 1 | المادة 1 — السلطة السيادية المطلقة لـ Super Owner | OPEN — article-by-article implementation and evidence review pending |
@@ -149,7 +151,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 
 ## Current execution-cycle evidence — 2026-12-14 14:06:45 Asia/Damascus (+03:00)
 
-- **Reviewed exact baseline:** primary `main` commit `47521bc9f93e1e7c28c9f3cd1abc0c468857027d`. No lab repository was queried, read, inspected or modified. Cross-repository parity remains `SUSPENDED_BY_SUPER_OWNER`.
+- **Reviewed exact baseline:** primary `main` commit `47521bc9f93e1e7c28c9f3cd1abc0c468857027d`. No lab repository was queried, read, inspected or modified. Cross-repository Constitution/README parity is actively verified only under the exact two-file Article 76 exception, status `DOCS_ONLY_STANDING_EXCEPTION`.
 - **All eight push-triggered Workflows on that exact SHA:** Constitution Governance Gate run `49270075604`, Flutter CI `49270075488`, Dependency Security Audit `49270075661`, Media Scanner Regression `49270075629`, Economy Regression `49270075635`, Domain Regression `49270075609`, CodeQL Static Security Analysis `49270075605`, and Full Safe Functions Emulator Regression `49270075568` — all completed SUCCESS. Their Jobs and Steps were reviewed.
 - **Domain regression:** backend/emulator and Flutter jobs completed successfully; the emulator test log reported 687 tests, 686 passed, 0 failed, 1 skipped.
 - **Full Safe Functions Emulator Regression:** 36 safe scripts passed, 0 failed. Four cloud-dependent suites remained protected and were not run: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`. No 5,000-persona simulation ran.

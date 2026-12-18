@@ -9,11 +9,11 @@
 
 All current reports, indexes, audit evidence and execution records are stored in the primary repository under `docs/reports/` or the appropriate primary documentation directory. No current report or evidence is mirrored to the lab.
 
-## 2. Complete lab freeze and parity suspension
+## 2. Complete lab engineering freeze and standing two-file documentation exception
 
-The lab is fully frozen: no read, inspection, query, API access, code, build, test, Workflow, configuration, documentation, report, synchronization, commit, push, scheduled action or other manual/automated activity is permitted. No automatic workflow/run/job/step in the lab is to be inspected, started, rerun or documented while the freeze remains active.
+The lab remains fully frozen for engineering and operations: no code, build, test, Workflow, configuration, simulation, API operation, report or other activity is permitted. The sole standing Article 76 exception allows reading and synchronizing exactly the complete Constitution file and root README, plus only Git Blob/Commit/Branch metadata needed to verify byte-identical parity. No other lab path, README, Workflow, setting, run, job, step or record may be accessed. No lab workflow may be started, rerun or inspected.
 
-The cross-repository four-location parity audit is `SUSPENDED_BY_SUPER_OWNER`. Do not query the lab HEAD or its files, and do not claim cross-repository parity or synchronization as PASS, FAIL, complete or verified. Only a separate, explicit and specific Super Owner order can reactivate the parity verifier; opening or updating the lab requires a separate independent order.
+The two-file Article 76 documentation parity check is ACTIVE and limited to the exact Constitution path and root README. Read only those two files and the Git metadata required for comparison; verify branch main, full byte equality and identical Git Blob SHA across the primary and lab repositories. Record PASS only after read-back proof, otherwise FAIL or BLOCKED. This is DOCS_ONLY_STANDING_EXCEPTION, not a lab unfreeze and not permission to inspect any other lab path.
 
 ## 3. Required primary-repository evidence
 
@@ -33,4 +33,4 @@ A report is not proof of implementation, execution, signature, deployment or pro
 
 ## 5. Precedence
 
-This policy is subordinate to the complete constitution, particularly Articles 68, 68 bis, 72–80 and 82. Article 76 governs the complete lab freeze; Article 79 governs the suspended parity audit. On any conflict, the constitution and latest explicit Super Owner order control.
+This policy is subordinate to the complete constitution, particularly Articles 68, 68 bis, 72–80 and 82. Article 76 governs the complete lab engineering/operational freeze and its exact two-file documentation exception; Article 79 governs that active, restricted parity verification. On any conflict, the constitution and latest explicit Super Owner order control.

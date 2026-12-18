@@ -90,6 +90,20 @@ def requires_constitution_sync(changed_paths: set[str]) -> bool:
     return any(is_governance_change_path(path) for path in changed_paths)
 
 
+def has_active_cross_repository_suspension(content: str) -> bool:
+    """Reject an operative suspended-parity status, not an explicit negation."""
+    normalized = re.sub(r"\s+", " ", content)
+    patterns = (
+        r"cross[- ]repository parity(?: audit)?\s+(?:is|remains)\s+`?SUSPENDED_BY_SUPER_OWNER`?",
+        r"cross[- ]repository four-location parity audit\s+(?:is|remains)\s+`?SUSPENDED_BY_SUPER_OWNER`?",
+        r"حالة المزامنة العابرة للمستودعين\s*[:=]\s*`?SUSPENDED_BY_SUPER_OWNER`?",
+        r"المزامنة العابرة للمستودعين\s+(?:معلقة|معلّقة)(?:\s+بالحالة)?\s*`?SUSPENDED_BY_SUPER_OWNER`?",
+    )
+    return any(re.search(pattern, normalized, flags=re.IGNORECASE) for pattern in patterns)
+
+
+
+
 def missing_required_push_paths(changed_paths: set[str]) -> list[str]:
     if not requires_constitution_sync(changed_paths):
         return []
@@ -339,6 +353,11 @@ def run_seal_self_tests() -> None:
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
     assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
+    assert has_active_cross_repository_suspension("Cross-repository parity is SUSPENDED_BY_SUPER_OWNER.")
+    assert has_active_cross_repository_suspension("The cross-repository four-location parity audit remains `SUSPENDED_BY_SUPER_OWNER`.")
+    assert has_active_cross_repository_suspension("حالة المزامنة العابرة للمستودعين: `SUSPENDED_BY_SUPER_OWNER`")
+    assert not has_active_cross_repository_suspension("Current status is DOCS_ONLY_STANDING_EXCEPTION, not SUSPENDED_BY_SUPER_OWNER.")
+    assert not has_active_cross_repository_suspension("Parity is active for only the two Article 76 documentation paths.")
     sample_blob_sha = "4a53afff1865968f5f301161461dda69d885d166"
     sample_readme_metadata = (
         f"{IDENTIFIER} {CONSTITUTION} Constitution Git Blob SHA {sample_blob_sha} Asia/Damascus"
@@ -861,8 +880,8 @@ else:
 print("Unified Web/PWA identity, browser compatibility, capability and staged platform checks: PASS")
 print("Local constitution and README byte-for-byte parity: PASS")
 for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
-    if "SUSPENDED_BY_SUPER_OWNER" in body:
-        fail(f"{label} retains obsolete cross-repository suspension wording")
+    if has_active_cross_repository_suspension(body):
+        fail(f"{label} retains an operative cross-repository parity suspension; Article 76/79 require DOCS_ONLY_STANDING_EXCEPTION")
 for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
     if required not in policy:
         fail("Execution policy is missing current operational requirement: " + required)
