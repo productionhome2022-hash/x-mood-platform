@@ -662,3 +662,14 @@ test('System theme selection resolves to the constitutional dark ThemeData', () 
   assert.match(service, /currentMode\.value == ThemeMode\.system \? ThemeMode\.dark/);
   assert.match(main, /themeMode: AppThemeService\.effectiveMode/);
 });
+
+test('Super Owner and contract dialogs adapt to narrow web viewports', () => {
+  const owner = read('lib/screens/super_admin_screen.dart');
+  const contracts = read('lib/screens/owner_contract_center_screen.dart');
+  assert.equal((owner.match(/MediaQuery\\.sizeOf\\(context\\)\\.width >/g) || []).length, 6,
+    'all six fixed Super Owner dialog widths must be viewport-aware');
+  assert.equal((contracts.match(/MediaQuery\\.sizeOf\\(context\\)\\.width > 640/g) || []).length, 2,
+    'contract preview and draft dialogs must use narrow-viewport sizing');
+  assert.ok(owner.includes('MediaQuery.sizeOf(context).width - 64'));
+  assert.ok(contracts.includes('MediaQuery.sizeOf(context).width - 48'));
+});
