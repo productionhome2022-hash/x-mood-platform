@@ -3,8 +3,9 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'push_notification_service.dart';
 
 class AuthService {
-  AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
-  final FirebaseAuth _auth;
+  AuthService({FirebaseAuth? auth}) : _auth = auth;
+  final FirebaseAuth? _auth;
+  FirebaseAuth get _firebaseAuth => _auth ?? FirebaseAuth.instance;
 
   User? get currentUser => _firebaseAuth.currentUser;
   Stream<User?> get authStateChanges => _firebaseAuth.userChanges();

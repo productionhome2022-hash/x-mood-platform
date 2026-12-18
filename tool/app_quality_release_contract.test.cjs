@@ -39,7 +39,6 @@ test("PWA release declares standalone installation and safe install/update asset
   const html = read("web/index.html");
   const prompt = read("web/install-prompt.js");
   const downloads = read("lib/widgets/x_mood_app_downloads.dart");
-  const html = read("web/index.html");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "/");
   assert.equal(manifest.scope, "/");

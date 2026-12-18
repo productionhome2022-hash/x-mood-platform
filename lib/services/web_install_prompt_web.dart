@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:html' as html;
 import 'dart:js_interop';
 
 @JS('window.xMoodRequestInstall')
@@ -10,16 +9,22 @@ external void _openPwa();
 external JSBoolean _hasInstallPrompt();
 @JS('window.xMoodIsInstalled')
 external JSPromise<JSBoolean> _isInstalled();
+@JS('window.addEventListener')
+external void _addWindowEventListener(JSString type, JSFunction listener);
 
 final StreamController<void> _installStateChanges = StreamController<void>.broadcast();
 bool _installStateListenerReady = false;
 
+void _onInstallStateChanged(JSAny? _) {
+  _installStateChanges.add(null);
+}
+
+final JSFunction _installStateListener = _onInstallStateChanged.toJS;
+
 void _ensureInstallStateListener() {
   if (_installStateListenerReady) return;
   _installStateListenerReady = true;
-  html.window.addEventListener('x-mood-install-state-change', (html.Event _) {
-    _installStateChanges.add(null);
-  });
+  _addWindowEventListener('x-mood-install-state-change'.toJS, _installStateListener);
 }
 
 bool get installPromptAvailable {

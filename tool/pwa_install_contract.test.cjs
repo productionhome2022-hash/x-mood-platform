@@ -51,7 +51,7 @@ test("PWA access and dedicated install button are separate and non-obstructing",
 
 test("Branded dark startup shell and install listener load before Flutter", () => {
   assert.ok(html.indexOf('<script src="/install-prompt.js"></script>') < html.indexOf('<script src="flutter_bootstrap.js" async></script>'));
-  assert.ok(html.includes('navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })'));
+  assert.ok(/navigator\.serviceWorker\s*\.register\("\/firebase-messaging-sw\.js",\s*\{\s*scope:\s*"\/"\s*\}\)/.test(html));
   assert.ok(html.includes('id="x-mood-web-bootstrap"'));
   assert.ok(html.includes('window.addEventListener("flutter-first-frame"'));
   assert.ok(html.includes("background: #071A2B"));
