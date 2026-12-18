@@ -630,7 +630,7 @@ device_register = Path("docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTE
 if not device_register.is_file():
     fail("Phase 1 physical-device/browser acceptance register file is missing")
 device_register_text = device_register.read_text(encoding="utf-8")
-for required in ("OPEN — NOT RUN", "Physical Android phone", "Physical iPhone", "Physical iPad", "Desktop/laptop", "Exact tested Commit SHA", "Browser engine", "same account UID", "Capability Matrix", "Do not open Phase 2"):
+for required in ("OPEN — NOT RUN", "Physical Android phone", "Physical iPhone", "Physical iPad", "Desktop/laptop", "Exact tested Commit SHA", "Browser engine", "Same account UID", "Capability Matrix", "Do not open Phase 2"):
     if required not in device_register_text:
         fail("Phase 1 browser/device acceptance register is incomplete: " + required)
 if "رسالة iOS «قريباً» ثم التحويل التلقائي إلى PWA" in article36_current:
