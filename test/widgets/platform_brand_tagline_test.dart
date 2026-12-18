@@ -18,7 +18,7 @@ void main() {
     );
 
     expect(
-      find.text('عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية'),
+      find.text('عالمك للتعارف والتواصل الاجتماعي، وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية'),
       findsOneWidget,
     );
   });
@@ -29,9 +29,9 @@ void main() {
     );
 
     const translations = <String, String>{
-      'en': 'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.',
-      'es': 'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.',
-      'fr': 'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.',
+      'en': 'Your World for Dating and Social Networking, and Your Gateway for Advertising, the Economy, and Digital Technology',
+      'es': 'Tu mundo para conocer gente y la comunicación social, y tu puerta de entrada a la publicidad, la economía y la tecnología digital.',
+      'fr': 'Votre univers de rencontres et de réseau social, et votre passerelle vers la publicité, l’économie et la technologie numérique.',
     };
 
     for (final entry in translations.entries) {
