@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_firebaseAuth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'push_notification_service.dart';
 
