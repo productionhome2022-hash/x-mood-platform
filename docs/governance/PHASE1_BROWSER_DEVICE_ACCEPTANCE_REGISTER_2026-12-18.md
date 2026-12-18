@@ -15,6 +15,30 @@
 6. A feature that requires a native API unavailable in the tested browser must be marked `NATIVE-ONLY / DEFERRED` or `UNSUPPORTED WITH FALLBACK`, not PASS. Missing native capability must not disable unrelated Web/PWA functionality.
 7. Use synthetic isolated accounts and non-sensitive test data only. Do not include passwords, tokens, secrets, real member data, private balances or personal identifiers in evidence.
 
+## Owner visual evidence — reviewed 18 December 2026
+
+**Evidence state:** `VIDEO_EVIDENCE_AVAILABLE`; frame review completed. The four runtime screenshots are not the four approved multilingual design-reference images.
+
+- `350497.mp4`: 346 frames reviewed.
+- `350496.mp4`: 216 frames reviewed.
+- `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`: four runtime screenshots of the Arabic state.
+- Total video frames reviewed: 562.
+
+**Confirmed findings:** a large solid grey rectangle repeatedly occupies the login-card body below its heading and obscures/replaces the expected visible authentication controls. The automatic PWA notice appears at the bottom and may overlap lower login/navigation content on short viewports. Branding and the cinematic hero remain visible and must be preserved. The grey region's rendered owner/root cause is `NOT IDENTIFIED`; no source-only review closes it.
+
+### Required reproducible visual regression cases
+
+| Case | Reproduction / assertion | Initial status |
+|---|---|---|
+| VIS-LOGIN-001 | On the exact deployed SHA in a physical Android browser, verify email/password fields, labels, focus, keyboard and submit render inside the login card; no solid grey occluding region. | NOT RUN |
+| VIS-LOGIN-002 | Repeat in registration, guest, password reset and privacy states; verify expected controls are visible and interactive. | NOT RUN |
+| VIS-PWA-003 | Wait for the automatic PWA notice on a short viewport; verify it never overlaps login fields, sign-in, registration, guest, reset, app choices, legal/support links or bottom navigation. | NOT RUN |
+| VIS-PWA-004 | Dismiss the notice, open the keyboard, scroll and rotate; verify layout, safe areas, focus and all actions remain reachable. | NOT RUN |
+| VIS-REF-005 | Compare the four approved AR/EN/FR/ES design references separately against actual rendered states in their corresponding language/direction. | NOT RUN |
+| VIS-RUNTIME-006 | Correlate browser console/network/DOM or Flutter-renderer diagnostics with exact SHA to identify the grey region's owning element/integration; preserve sanitized evidence. | NOT RUN |
+
+Preserve the approved brand, cinematic hero, layout and login flow. Diagnose and correct only the proven cause with the smallest safe change. Every result must include exact SHA, device/OS/browser/version, viewport/orientation, language/direction and sanitized evidence. Grey-region root cause and real-device visual acceptance remain `OPEN`.
+
 ## Required execution matrix
 
 | Target | Browser coverage to record | Required runtime evidence | Initial status |

@@ -863,9 +863,16 @@ print("Local constitution and README byte-for-byte parity: PASS")
 for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
     if "SUSPENDED_BY_SUPER_OWNER" in body:
         fail(f"{label} retains obsolete cross-repository suspension wording")
-for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
+for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
     if required not in policy:
         fail("Execution policy is missing current operational requirement: " + required)
+for label, body in (("AGENTS.md", agents), ("Phase 1 browser/device register", device_register_text), ("CURRENT_EXECUTIVE_BASELINE.md", baseline_text)):
+    for required in ("350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562", "VIDEO_EVIDENCE_AVAILABLE", "NOT IDENTIFIED"):
+        if required not in body:
+            fail(f"{label} is missing the current reviewed owner visual-evidence state: " + required)
+for required in ("VIS-LOGIN-001", "VIS-LOGIN-002", "VIS-PWA-003", "VIS-PWA-004", "VIS-REF-005", "VIS-RUNTIME-006"):
+    if required not in device_register_text:
+        fail("Phase 1 register is missing a reproducible owner-evidence regression case: " + required)
 print("Local AGENTS.md, execution policy, active workflow permission checks and Article 76 two-path lab scope: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
