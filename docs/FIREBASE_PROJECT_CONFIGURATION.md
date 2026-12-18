@@ -69,7 +69,7 @@ The terminal output reports both service accounts as `Disabled: False`. This doe
 
 - Production Dart options: `lib/firebase_options.dart`; must match Production identifiers above.
 - Non-production Dart options: `lib/firebase_options_nonprod.dart`; must use project `mawda-platform-nonprod-2026` and the three Non-production App IDs above.
-- Current repository snapshot: Android `android/app/google-services.json` targets the verified Production Android registration; iOS `ios/Runner/GoogleService-Info.plist` currently targets Non-production and conflicts with the Production iOS App ID in `lib/firebase_options.dart`. Android/iOS are frozen; do not modify or build either until a separate explicit unfreeze order. See the 17 December Termux reconciliation below.
+- Current repository snapshot: Android `android/app/google-services.json` targets the verified Production Android registration; iOS `ios/Runner/GoogleService-Info.plist` currently targets Non-production and conflicts with the Production iOS App ID in `lib/firebase_options.dart`. Android Native is deferred to Phase 2 after Phase 1 Web/PWA acceptance; iOS Native is deferred to Phase 3 after Android acceptance and Apple signing identity readiness. This file is an identifier inventory, not an independent phase authorization. Web/PWA testing on both operating systems is required in Phase 1.
 - The Non-production Storage bucket was not supplied. Its configuration is intentionally omitted; storage-dependent features remain fail-closed until isolated bucket and IAM evidence are available.
 - Production Android release configuration is injected from `MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64`; never place its value in Git or documentation.
 - `.firebaserc` retains the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` Production guard. Do not add a default live project or run Firebase CLI operations against Production.
@@ -134,7 +134,7 @@ The matching Project ID and Project Number in each row prove that the names refe
 ### Repository file reconciliation
 
 - `lib/firebase_options.dart`: Production identifiers match the verified Production project and app registrations.
-- `android/app/google-services.json`: the checked-in file targets Production and its Android App ID matches the Production registration. This file is not Non-Production despite an earlier statement below; Android remains frozen, so no build or modification is permitted now.
+- `android/app/google-services.json`: the checked-in file targets Production and its Android App ID matches the Production registration. This file is not Non-Production despite an earlier statement below; Android Native build/sign/release remains blocked during Phase 1 and becomes eligible only in Phase 2 after Phase 1 acceptance.
 - `lib/firebase_options_nonprod.dart`: its three app IDs and project ID match the verified Non-Production registrations.
 - `ios/Runner/GoogleService-Info.plist`: currently targets Non-Production, while `lib/firebase_options.dart` declares the Production iOS App ID. This is a confirmed iOS configuration mismatch. It is BLOCKED_BY_NATIVE_FREEZE and must not be changed, built, signed or device-tested until a separate explicit unfreeze order.
 - `web/index.html` and `web/manifest.json`: both expose the complete official product name **X-MOOD PLATFORM**.
@@ -144,4 +144,4 @@ The matching Project ID and Project Number in each row prove that the names refe
 
 ### Scope restrictions
 
-Android and iOS remain fully frozen under the latest Super Owner directive. This inventory records their mappings and the iOS mismatch but does not authorize native changes. The active engineering scope remains Web/Hosting/PWA. No project IDs, app IDs, package/bundle IDs, secrets, IAM roles, billing settings, Cloudflare settings or Storage settings were changed.
+Android Native is phase-gated to Phase 2 after Web/PWA acceptance; iOS Native is phase-gated to Phase 3 after Android acceptance and Apple signing readiness. This inventory records mappings and the iOS mismatch but does not authorize native changes before their phases. Web/PWA testing on Android and iOS remains required during Phase 1. No project IDs, app IDs, package/bundle IDs, secrets, IAM roles, billing settings, Cloudflare settings or Storage settings were changed.
