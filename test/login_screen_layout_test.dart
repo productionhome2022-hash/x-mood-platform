@@ -84,7 +84,15 @@ void main() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpWidget(
+      ValueListenableBuilder<Locale>(
+        valueListenable: AppLanguageService.currentLocale,
+        builder: (context, locale, _) => MaterialApp(
+          locale: locale,
+          home: const LoginScreen(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byType(LanguageSwitcherButton));
     await tester.pumpAndSettle();
