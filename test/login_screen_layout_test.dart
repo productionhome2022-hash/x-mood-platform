@@ -19,6 +19,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
+    expect(find.byIcon(Icons.logout), findsNothing);
     expect(find.text('Features'), findsNothing);
     expect(find.text('Community'), findsOneWidget);
     expect(find.text('Store & Economy'), findsOneWidget);

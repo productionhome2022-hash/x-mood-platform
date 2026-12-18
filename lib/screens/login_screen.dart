@@ -464,9 +464,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
               const ThemeSwitcherButton(),
               const SizedBox(width: 8),
               _preAuthNavButton(
@@ -519,19 +517,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: Icon(Icons.notifications_none_outlined, color: foreground),
                 ),
               ),
-              Tooltip(
-                message: _tr(ar: 'لا توجد جلسة نشطة لتسجيل الخروج', en: 'No active session to sign out', es: 'No hay una sesión activa que cerrar', fr: 'Aucune session active à fermer'),
-                child: IconButton(
-                  onPressed: FirebaseAuth.instance.currentUser == null
-                      ? null
-                      : () async => _auth.signOut(),
-                  icon: Icon(Icons.logout, color: foreground),
-                ),
-              ),
               const SizedBox(width: 6),
               const LanguageSwitcherButton(),
-            ]),
-          ),
+          ]),
         ),
       ),
     );
@@ -589,10 +577,8 @@ class _LoginScreenState extends State<LoginScreen> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Row(
-            children: [
+        child: Row(
+          children: [
               for (var index = 0; index < benefits.length; index++) ...[
                 if (index > 0)
                   Container(
@@ -626,8 +612,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ],
-            ],
-          ),
+          ],
         ),
       ),
     );
