@@ -681,6 +681,24 @@ for label, body in (("AGENTS.md", agents), (POLICY, policy)):
         fail(f"{label} does not reference the current constitution")
 if "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
     fail("Execution policy is missing the current same-hosting replacement and design-preservation directive")
+for required in (
+    "واجهتان لتطبيق X-MOOD PLATFORM واحد",
+    "قاعدة الشفرة ومنطق المجال وعقود البيانات",
+    "لا ينشئ حساباً أو UID",
+    "Capability Matrix",
+    "Native Integration Required",
+    "Chromium وWebKit وGecko",
+    "الأجهزة الفعلية",
+    "Share ثم Add to Home Screen",
+    "Commit SHA",
+):
+    if required not in policy:
+        fail("Execution policy is missing unified Web/PWA and device acceptance requirement: " + required)
+if "## 3. حظر الأجهزة الفعلية والنشر والتغييرات الإنتاجية المحمية" in policy:
+    fail("Execution policy retains a misleading blanket physical-device prohibition heading")
+active_seals = re.findall(r"^- \\*\\*آخر تحديث دستوري موثق \\(بتوقيت دمشق حصراً\\):\\*\\*", text, flags=re.M)
+if len(active_seals) != 1:
+    fail(f"Constitution must contain exactly one active Damascus governance seal; found {len(active_seals)}")
 
 
 workflow_paths = sorted(Path(".github/workflows").glob("*.yml")) + sorted(Path(".github/workflows").glob("*.yaml"))

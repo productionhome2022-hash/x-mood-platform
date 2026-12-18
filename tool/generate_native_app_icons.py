@@ -2,7 +2,7 @@
 """Generate Android launcher and PWA icons from the approved X-MOOD logo.
 
 This utility deliberately does not read or write any iOS project files. Native
-iOS asset generation remains frozen; this task is limited to Android and PWA.
+iOS Native asset generation is phase-gated to Phase 3; this utility is limited to Android and PWA and must not modify iOS project files during Phases 1 or 2.
 """
 from __future__ import annotations
 

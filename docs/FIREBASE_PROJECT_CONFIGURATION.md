@@ -88,7 +88,7 @@ The report-declared SHA `b8ce65ba99e250246320w1f4bfo1939147380da5e` contains inv
 
 ## Restrictions
 
-No Firebase Live query, Production Google Cloud query, deployment, billing change, service enablement, IAM mutation, resource creation, key rotation or physical-device test is authorized by this register. Development tests must use local emulators or the verified isolated Non-production project.
+This register is an identifier inventory and does not itself authorize Firebase/Google Cloud live queries, protected production mutations, billing changes, service enablement, IAM changes, resource creation or key rotation. Web/PWA real-browser and physical-device acceptance on Android and iOS/iPadOS is required and authorized as Phase 1 verification under Article 71, using isolated synthetic accounts and only approved free/non-billable paths. Android Native work/device trials remain Phase 2 gated; iOS Native work/device trials remain Phase 3 gated. Development tests use local emulators or the verified isolated Non-production project where appropriate.
 
 ## Historical record supersession
 
@@ -136,10 +136,10 @@ The matching Project ID and Project Number in each row prove that the names refe
 - `lib/firebase_options.dart`: Production identifiers match the verified Production project and app registrations.
 - `android/app/google-services.json`: the checked-in file targets Production and its Android App ID matches the Production registration. This file is not Non-Production despite an earlier statement below; Android Native build/sign/release remains blocked during Phase 1 and becomes eligible only in Phase 2 after Phase 1 acceptance.
 - `lib/firebase_options_nonprod.dart`: its three app IDs and project ID match the verified Non-Production registrations.
-- `ios/Runner/GoogleService-Info.plist`: currently targets Non-Production, while `lib/firebase_options.dart` declares the Production iOS App ID. This is a confirmed iOS configuration mismatch. It is BLOCKED_BY_NATIVE_FREEZE and must not be changed, built, signed or device-tested until a separate explicit unfreeze order.
+- `ios/Runner/GoogleService-Info.plist`: currently targets Non-Production, while `lib/firebase_options.dart` declares the Production iOS App ID. This is a confirmed iOS configuration mismatch and remains unresolved. Do not modify, build, sign or device-test iOS Native during Phases 1 or 2; reconcile it in Phase 3 after Android acceptance and Apple signing identity readiness. This Native gate does not block required Web/PWA testing on iOS browsers during Phase 1.
 - `web/index.html` and `web/manifest.json`: both expose the complete official product name **X-MOOD PLATFORM**.
 - `.github/workflows/flutter-ci.yml`: Web CI references `MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY` and `MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY`, and builds the Production Web target. This confirms reference names, not secret values or live deployment.
-- `.firebaserc` contains only the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` alias for the Production project. The Hosting workflow remains stored as `firebase-hosting-merge.yml.locked-super-owner-only`, outside the active workflow extension. Hosting deployment is not enabled.
+- `.firebaserc` retains the `LOCKED_SUPER_OWNER_APPROVAL_REQUIRED` alias for the Production project; do not replace it with a default live project. The active `.github/workflows/firebase-hosting-merge.yml` is the automatic exact-SHA Web/PWA release coordinator. It requires every push/dynamic gate on the same current `main` SHA, classifies changed resources, builds and deploys Hosting only when the resource plan permits it, then verifies the live index and manifest. On inspected head `3a399e1d1b7f8787e585a1eaa730913f47c7001a`, the coordinator's verification job succeeded but resource planning/build/deploy jobs were SKIPPED; this is not a deployment of that head.
 - Repository search found no current active-workflow consumer for `GCP_SA_KEY`, `FIREBASE_TOKEN`, or `MAWDDA_PRODUCTION_IOS_GOOGLE_SERVICE_INFO_PLIST_B64`. They are unmapped candidates, not confirmed obsolete secrets; do not read, delete, rotate or replace them without a complete usage and environment review.
 
 ### Scope restrictions

@@ -4,6 +4,14 @@
 
 Repository: productionhome2022-hash/x-mood-platform
 
+## Current constitutional execution order — 18 December 2026
+
+**This current control supersedes conflicting historical statements below.** Phase 1 is one unified Web/PWA application, built once and used from the website and installed PWA with the same code, backend services, accounts, sessions, authorization and databases. Phase 1 requires real-browser and physical-device acceptance on Android and iOS/iPadOS, plus supported desktop/tablet browser coverage. These are Web/PWA tests, not Native builds. Phase 2 is Android Native after formal Phase 1 acceptance. Phase 3 is iOS Native after Android acceptance and Apple signing identity readiness. Do not run native build/sign/release workflows outside the active phase.
+
+Firebase Hosting for Web/PWA may be released only through the active automatic exact-SHA workflow after every required same-SHA push/dynamic gate succeeds and the resource plan confirms a safe Hosting-only release. This does not authorize Functions, scanner, Storage, IAM, Cloudflare, Billing or other protected production changes. CI or emulator success does not prove physical-device acceptance or a successful live deployment.
+
+The 5,000-persona lab repository is fully frozen under Article 76. Do not access, read, inspect, query, update, synchronize, test or run workflows there. All lab architecture and run references below are historical context only and confer no current permission.
+
 The primary repository is the sole source of truth for the product. It contains the Flutter application, backend and Cloud Functions, Firebase rules and configuration, owner controls, economy, store, wallet, rooms, messaging, media, calls, security, product documentation, and all ordinary engineering tests.
 
 The primary CI pipeline is build-and-test only:
@@ -11,9 +19,9 @@ The primary CI pipeline is build-and-test only:
 - Cloud Functions compilation and unit tests.
 - Firebase Emulator integration and rules tests.
 - Local scanner tests and container image verification.
-- Android/iOS native build validation.
+- Web/PWA browser and physical-device validation during Phase 1; Android Native validation in Phase 2 and iOS Native validation in Phase 3, only after their prior-phase gates.
 
-No workflow in the primary repository may deploy Firebase Hosting, Cloud Functions, a scanner, or modify live infrastructure. Production deployment is not authorized. Any future change to this boundary requires a separate explicit owner decision.
+The active exact-SHA Firebase Hosting workflow may deploy the Web/PWA artifact to the existing approved `mawda-app-2026` Hosting site only after all required same-SHA workflows pass and the resource plan permits the Hosting change. Functions, scanner, Storage, IAM, Cloudflare and other live infrastructure changes remain blocked unless separately authorized and their cost/resource identities are verified. This boundary does not grant Billing or paid-SKU authorization.
 
 ## Separate repository: X-MOOD PLATFORM 5000 Simulation Lab
 
