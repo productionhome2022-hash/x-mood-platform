@@ -545,6 +545,16 @@ for required in (
         fail(f"Article 71 is missing the current hosting replacement/design-preservation rule: {required}")
 if "حماية التصميم والوظائف أثناء إحلال نسخة الموقع" not in text:
     fail("Article 36 is missing the design-preservation acceptance gate")
+for required in ("واجهتان لتطبيق واحد", "قاعدة الشفرة الأساسية نفسها", "قواعد البيانات", "دون إنشاء حساب", "Capability Matrix", "Native Integration Required", "Chromium", "WebKit", "Gecko", "Add to Home Screen"):
+    if required not in text:
+        fail(f"Constitution is missing unified Web/PWA and cross-browser capability requirement")
+article71_stage_match = re.search(r"^## المادة 71 — تسلسل المراحل قبل الإنتاج والتشغيل متعدد المنصات$", text, flags=re.M)
+if not article71_stage_match:
+    fail("Article 71 does not declare the superseding three-stage delivery sequence")
+article71_stage = text[article71_stage_match.start():]
+for required in ("المرحلة الأولى: Web/PWA", "المرحلة الثانية: Android Native", "المرحلة الثالثة: iOS Native", "بعد قبول المرحلة الأولى", "بعد قبول Android", "هوية Apple"):
+    if required not in article71_stage:
+        fail("Article 71 is missing stage-order requirement: " + required)
 
 article82_match = re.search(r"^## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة$", text, flags=re.M)
 if not article82_match:
@@ -610,6 +620,7 @@ suspension_marker = "CROSS_REPOSITORY_PARITY_AUDIT = SUSPENDED_BY_SUPER_OWNER"
 if suspension_marker not in article79_body:
     fail("Article 79 does not explicitly authorize suspension of cross-repository parity audit")
 print("Cross-repository constitution/README parity audit: SUSPENDED_BY_SUPER_OWNER (no request to or inspection of the frozen lab)")
+print("Unified Web/PWA identity, browser compatibility, capability and staged platform checks: PASS")
 print("Local constitution and README byte-for-byte parity: PASS")
 print("Local AGENTS.md, execution policy, and active workflow permission checks: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
