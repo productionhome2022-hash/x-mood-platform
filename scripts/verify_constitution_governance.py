@@ -527,7 +527,7 @@ for required in (
 ):
     if required not in article81:
         fail(f"Article 81 is missing a required identity/design clause: {required}")
-article71_match = re.search(r"^## المادة 71 — ترتيب المراحل قبل الإنتاج$", text, flags=re.M)
+article71_match = re.search(r"^## المادة 71 — تسلسل المراحل قبل الإنتاج والتشغيل متعدد المنصات$", text, flags=re.M)
 if not article71_match:
     fail("Article 71 is missing")
 article71_end = re.search(r"^## المادة \d+ —", text[article71_match.end():], flags=re.M)
