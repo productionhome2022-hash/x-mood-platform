@@ -29,3 +29,16 @@ test("active workflow files retain read-only repository permissions", () => {
     assert.doesNotMatch(source, /^\s+contents:\s*write\s*$/m, name);
   }
 });
+
+const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
+test("Firebase Hosting release is active but production deployment requires separate Super Owner approval", () => {
+  assert.match(hosting, /workflow_dispatch:/);
+  assert.match(hosting, /confirm_production_deploy:[\\s\\S]*default: false/);
+  assert.match(hosting, /github.actor == 'productionhome2022-hash'/);
+  assert.match(hosting, /github.ref == 'refs\\/heads\\/main'/);
+  assert.match(hosting, /firebase deploy --only hosting --project mawda-app-2026/);
+  assert.match(hosting, /secrets\\.FIREBASE_TOKEN/);
+  assert.doesNotMatch(hosting, /^  push:/m);
+  assert.doesNotMatch(hosting, /firebase deploy --only (?:functions|firestore|storage)/);
+  assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);
+});

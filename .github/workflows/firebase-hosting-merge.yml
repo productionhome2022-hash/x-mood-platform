@@ -1,0 +1,108 @@
+name: Firebase Hosting — guarded production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Separate Article 67 approval: deploy X-MOOD PLATFORM to the existing production Hosting site"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: x-mood-production-hosting-release
+  cancel-in-progress: false
+
+jobs:
+  build_web:
+    name: Build and verify the production Web/PWA artifact
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout approved main source
+        uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Validate production Web configuration without exposing values
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$WEB_FIREBASE_API_KEY"
+          test -n "$WEB_APP_CHECK_SITE_KEY"
+          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) echo "Invalid production Web Firebase API key format"; exit 1;; esac
+      - name: Build X-MOOD PLATFORM Web/PWA
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          flutter build web --release --no-wasm-dry-run \
+            --dart-define=x_mood_FIREBASE_ENV=production \
+            --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" \
+            --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
+          test -s build/web/index.html
+          node --test tool/pwa_build_output_contract.test.cjs
+      - name: Preserve verified Web/PWA artifact for the gated deploy job
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.sha }}
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy_production:
+    name: Deploy to the existing Firebase Hosting site (explicit owner approval only)
+    needs: build_web
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.confirm_production_deploy == true &&
+      github.actor == 'productionhome2022-hash' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Checkout Hosting configuration from main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Retrieve the exact artifact built by this run
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.sha }}
+          path: build/web
+      - name: Verify artifact and deployment credential availability
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s build/web/index.html
+          test -n "$FIREBASE_TOKEN" || {
+            echo "BLOCKED: FIREBASE_TOKEN is not configured; no deployment was attempted."
+            exit 1
+          }
+      - name: Confirm the existing Hosting site is present
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm install --global firebase-tools@15.37.0
+          firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
+          grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
+      - name: Deploy Hosting only to the existing production project
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
