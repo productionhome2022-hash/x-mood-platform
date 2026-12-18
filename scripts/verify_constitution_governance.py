@@ -144,6 +144,17 @@ def readme_constitution_metadata_issues(readme: str, constitution_blob_sha: str)
     return [f"README is missing current constitution metadata: {item}" for item in required if item not in readme]
 
 
+def article81_asset_inventory_issues(article81: str) -> list[str]:
+    """Validate the asset inventory in Article 81, where the asset-identity section actually resides."""
+    start = article81.find("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات")
+    end = article81.find("الثالث عشر — زر التثبيت", start)
+    if start < 0 or end <= start:
+        return ["Article 81 asset inventory section is missing or has invalid boundaries"]
+    section = article81[start:end]
+    required = ("المستودع الأساسي فقط", "لا يشمل هذا الحكم فحص مجلد `assets` في المستودع المختبري")
+    return [f"Article 81 asset inventory is missing its lab-freeze scope restriction: {item}" for item in required if item not in section]
+
+
 def phase_scope_consistency_issues(text: str) -> list[str]:
     def section(start: str, end: str) -> str:
         first = re.search(rf"^## {start} — .+$", text, flags=re.M)
@@ -423,6 +434,10 @@ def run_seal_self_tests() -> None:
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
     assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
+    asset_inventory_sample = chr(10).join(("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات", "المستودع الأساسي فقط.", "لا يشمل هذا الحكم فحص مجلد `assets` في المستودع المختبري.", "الثالث عشر — زر التثبيت"))
+    assert article81_asset_inventory_issues(asset_inventory_sample) == []
+    assert article81_asset_inventory_issues(asset_inventory_sample.replace("المستودع الأساسي فقط", "كل المستودعات"))
+    assert article81_asset_inventory_issues("المادة 81 دون سجل أصول")
     phase_scope_sample = chr(10).join((
         "## المادة 1 — authority",
         "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
@@ -944,11 +959,8 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
         if path not in current_control or expected_blob not in current_control:
             fail("Issue #102 current operative control is missing an approved reference asset/blob mapping: " + path)
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
-assets_start = article82.find("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات")
-assets_end = article82.find("الثالث عشر — زر التثبيت", assets_start)
-assets_section = article82[assets_start:assets_end] if assets_start >= 0 and assets_end > assets_start else ""
-if "المستودع الأساسي فقط" not in assets_section or "لا يشمل هذا الحكم فحص مجلد `assets` في المستودع المختبري" not in assets_section:
-    fail("Article 82 asset inventory still instructs inspection of frozen lab assets")
+for issue in article81_asset_inventory_issues(article81):
+    fail(issue)
 for required in ("لقطة HEAD التاريخية", "هذه نتيجة تاريخية لا تصف الحالة الحالية", "لا تمثل هذه النتيجة جرداً حالياً"):
     if required not in article82_snapshot:
         fail("Article 82 historical repository snapshot is not explicitly marked as non-current: " + required)
