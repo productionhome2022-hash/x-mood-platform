@@ -7,24 +7,34 @@ void main() {
         home: Scaffold(body: SingleChildScrollView(child: MawddaAppDownloads())),
       );
 
-  testWidgets('Android control remains visible but disabled throughout the native freeze',
+  testWidgets('Android control explains the signed-release restriction when selected',
       (tester) async {
     await tester.pumpWidget(harness());
 
     final androidButton = tester.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'Android APK — مجمّد حتى اعتماد مرحلة Android'),
     );
-    expect(androidButton.onPressed, isNull);
+    expect(androidButton.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Android APK — مجمّد حتى اعتماد مرحلة Android'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('لم يُضبط رابط APK رسمي موثّق وموقّع بعد'), findsOneWidget);
+    expect(find.text('إغلاق'), findsOneWidget);
   });
 
-  testWidgets('iOS control remains visible but disabled throughout the native freeze',
+  testWidgets('iOS control explains the Article 70 native freeze when selected',
       (tester) async {
     await tester.pumpWidget(harness());
 
     final iosButton = tester.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'iOS — مجمّد حتى اعتماد مرحلة iOS'),
     );
-    expect(iosButton.onPressed, isNull);
+    expect(iosButton.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'iOS — مجمّد حتى اعتماد مرحلة iOS'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تطوير iOS الأصلي مجمّد وفق المادة 70'), findsOneWidget);
+    expect(find.text('إغلاق'), findsOneWidget);
   });
 
   testWidgets('PWA option remains available and reports missing native web URL safely',
@@ -40,6 +50,6 @@ void main() {
     await tester.tap(find.text('تثبيت المنصة على جهازي'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('استخدم أيقونة التثبيت في شريط العنوان أو قائمة المتصفح.'), findsOneWidget);
+    expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
   });
 }
