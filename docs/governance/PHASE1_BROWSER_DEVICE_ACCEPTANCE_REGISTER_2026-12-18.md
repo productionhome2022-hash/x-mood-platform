@@ -1,0 +1,65 @@
+# X-MOOD PLATFORM — Phase 1 Web/PWA Browser and Physical-Device Acceptance Register
+
+**Register ID:** `PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18`
+**Governing authority:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` — Articles 34, 35, 36, 68, 70 and 71.
+**Repository / branch:** `productionhome2022-hash/x-mood-platform` / `main`.
+**Current state:** `OPEN — NOT RUN` until actual browser/device evidence is recorded. This register is an evidence ledger, not an assertion of compatibility.
+
+## Binding rules
+
+1. The website and installed PWA are the same X-MOOD PLATFORM application: same source code, backend services, APIs, identity/UID, authorization, sessions, databases and data contracts. No new account, profile or wallet may be created when switching browser ↔ installed PWA.
+2. Phase 1 validates Web/PWA on real Android and iOS/iPadOS devices, desktop and tablets. These are Web/PWA tests, not Android Native or iOS Native builds.
+3. Android Native remains Phase 2 only after formal Phase 1 acceptance. iOS Native remains Phase 3 only after Android acceptance and Apple signing readiness.
+4. A CI build, emulator, simulator, responsive viewport emulation or Playwright/WebKit automation is not a substitute for a physical-device row. Record simulated results separately and never upgrade them to physical PASS.
+5. PWA installation is OS/browser-dependent and cannot be forced by the website. Record the actual browser-supported install route, standalone launch and limitations. The complete Web App must remain usable without installation.
+6. A feature that requires a native API unavailable in the tested browser must be marked `NATIVE-ONLY / DEFERRED` or `UNSUPPORTED WITH FALLBACK`, not PASS. Missing native capability must not disable unrelated Web/PWA functionality.
+7. Use synthetic isolated accounts and non-sensitive test data only. Do not include passwords, tokens, secrets, real member data, private balances or personal identifiers in evidence.
+
+## Required execution matrix
+
+| Target | Browser coverage to record | Required runtime evidence | Initial status |
+|---|---|---|---|
+| Physical Android phone | Chrome stable, Firefox Android, Edge Android; Samsung Internet where device/scope supports it | Browser Web App, PWA install/Add to Home Screen, standalone launch, relaunch/update, session continuity, offline/reconnect, permissions and supported media APIs | NOT RUN |
+| Physical Android tablet | Chrome and at least one alternate supported browser | Responsive layout, portrait/landscape, virtual keyboard, dialogs, navigation, session continuity, install and update | NOT RUN |
+| Physical iPhone | Safari, Chrome iOS, Firefox iOS, Edge iOS where available; record actual engine/version | Full Web App, browser-specific Share/Add to Home Screen route, standalone launch, same-account continuity, permissions and accurate fallbacks | NOT RUN |
+| Physical iPad | Safari and at least one additional available browser | Tablet layouts, split/resize behavior where applicable, orientation, keyboard, install/standalone and same-account continuity | NOT RUN |
+| Desktop/laptop | Chrome, Edge, Firefox; Safari on macOS | Responsive breakpoints, install/Add to Dock where supported, keyboard/focus, screen reader, zoom, multi-window/session continuity and offline/reconnect | NOT RUN |
+
+Do not claim support for a browser, OS release, device family or engine version not actually tested. If a browser is unavailable on a target OS, record `NOT AVAILABLE ON TARGET OS` rather than silently omitting it.
+
+## Common assertions for every physical-device row
+
+- Same account UID, profile, roles, permissions, wallet and server-side data when switching browser Web App ↔ installed PWA; no duplicate account/profile/wallet.
+- Registration, email verification, guest restrictions, sign-in, password recovery, logout, session expiry/restore, deep links and reauthentication.
+- All authorized platform sections and services use the same backend and server-enforced rules; no dead controls or mock-only success states.
+- AR/EN/ES/FR, RTL/LTR, viewport, orientation, safe areas, virtual keyboard, accessibility, loading/error/empty states and network interruption/recovery.
+- Manifest, icons, start URL, scope, display mode, service-worker registration/lifecycle, cache privacy/isolation, update and offline behavior from the exact built/deployed artifact.
+- Capability Matrix classification for camera, microphone, notifications, file access, location, background operation, Bluetooth/NFC and other device APIs.
+
+## Evidence record — one entry per device/browser combination
+
+| Field | Required value |
+|---|---|
+| Exact tested Commit SHA | NOT RUN |
+| Test timestamp (Asia/Damascus) | NOT RUN |
+| Device model / hardware | NOT RUN |
+| OS name and exact version/build | NOT RUN |
+| Browser name and exact version | NOT RUN |
+| Browser engine and exact version | NOT RUN |
+| Viewport / pixel ratio / orientation | NOT RUN |
+| Language and direction | NOT RUN |
+| Synthetic test account UID (redacted or test-only ID) | NOT RUN |
+| Web ↔ PWA same-account/session/data assertions | NOT RUN |
+| Feature journeys and service results | NOT RUN |
+| Install route / standalone / update / offline | NOT RUN |
+| Capability Matrix and fallback classification | NOT RUN |
+| Accessibility / keyboard / screen-reader evidence | NOT RUN |
+| Screenshots/video and sanitized console/network diagnostics | NOT RUN |
+| Result (`PASS`, `FAIL`, `BLOCKED`, `NOT RUN`) | NOT RUN |
+| Reviewer and evidence location | NOT RUN |
+
+## Phase 1 acceptance rule
+
+Phase 1 remains `OPEN` until every required supported target has a real physical-device/browser result, every authorized feature journey passes, same-account continuity is proven, unsupported native capabilities are explicitly classified, and all exact-SHA automated workflows succeed. Any missing, skipped, queued, cancelled, simulated-only or unrun required row is not PASS. Do not open Phase 2 while this register is incomplete or any required row is not PASS.
+
+**Current acceptance decision:** `OPEN — NOT RUN`. No physical-device compatibility or Phase 1 acceptance is claimed by this register's creation.
