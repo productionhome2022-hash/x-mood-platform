@@ -82,7 +82,14 @@ class ThemeSwitcherButton extends StatelessWidget {
                             : Icons.brightness_auto_outlined,
                   )
                 : Chip(
-                    avatar: const Icon(Icons.palette_outlined, size: 18),
+                    avatar: Icon(
+                      mode == ThemeMode.light
+                          ? Icons.light_mode_outlined
+                          : mode == ThemeMode.dark
+                              ? Icons.dark_mode_outlined
+                              : Icons.brightness_auto_outlined,
+                      size: 18,
+                    ),
                     label: Text(_label(mode)),
                   ),
           ),

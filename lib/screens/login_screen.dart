@@ -31,7 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _rememberMe = true;
   String? _message;
   final ScrollController _landingScrollController = ScrollController();
-  final GlobalKey _featuresKey = GlobalKey();
   final GlobalKey _loginCardKey = GlobalKey();
 
   String _tr({required String ar, required String en, required String es, required String fr}) =>
@@ -386,10 +385,6 @@ class _LoginScreenState extends State<LoginScreen> {
     await Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 320), curve: Curves.easeInOut, alignment: 0.12);
   }
 
-  void _showPreAuthAccessNotice({required String ar, required String en, required String es, required String fr}) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_tr(ar: ar, en: en, es: es, fr: fr))));
-  }
-
   Future<void> _showCommunityEntry() async {
     final continueAsGuest = await showDialog<bool>(
       context: context,
@@ -415,16 +410,32 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Widget _preAuthNavButton({required IconData icon, required String label, required VoidCallback onPressed, bool selected = false}) {
+  Widget _preAuthNavButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+    required bool isLight,
+    bool selected = false,
+  }) {
+    final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 4),
       child: TextButton.icon(
         onPressed: onPressed,
         icon: Icon(icon, size: 18),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        label: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textDirection: AppLanguageService.isRtl()
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+        ),
         style: TextButton.styleFrom(
-          foregroundColor: Colors.white,
-          backgroundColor: selected ? const Color(0xFF126CDE) : Colors.transparent,
+          foregroundColor: foreground,
+          backgroundColor: selected
+              ? (isLight ? const Color(0xFFDBF1FF) : const Color(0xFF126CDE))
+              : Colors.transparent,
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
           minimumSize: const Size(0, 42),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -434,57 +445,121 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildPreAuthNavigationBar() {
+  Widget _buildPreAuthNavigationBar({required bool isLight}) {
+    final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xE6101F35),
-        border: Border(bottom: BorderSide(color: Color(0x6676D9FF))),
-        boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))],
+      decoration: BoxDecoration(
+        color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
+        border: Border(
+          bottom: BorderSide(
+            color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
+          ),
+        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       child: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(width: 164, child: const PlatformBrandLockup(compact: true, lightForeground: true)),
-            const SizedBox(width: 8),
-            _preAuthNavButton(icon: Icons.home_outlined, label: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'), onPressed: () => _landingScrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut), selected: true),
-            _preAuthNavButton(icon: Icons.auto_awesome_outlined, label: _tr(ar: 'المزايا', en: 'Features', es: 'Funciones', fr: 'Fonctionnalités'), onPressed: () => _landingScrollController.animateTo(_landingScrollController.position.maxScrollExtent, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut)),
-            _preAuthNavButton(icon: Icons.groups_2_outlined, label: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'), onPressed: _showCommunityEntry),
-            _preAuthNavButton(icon: Icons.storefront_outlined, label: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y economía', fr: 'Boutique et économie'), onPressed: () => _showPreAuthAccessNotice(ar: 'سجّل الدخول بحساب عضو للوصول إلى المتجر والمحفظة والاقتصاد.', en: 'Sign in with a member account to access the store, wallet and economy.', es: 'Inicia sesión con una cuenta de miembro para acceder a la tienda, la cartera y la economía.', fr: 'Connectez-vous avec un compte membre pour accéder à la boutique, au portefeuille et à l’économie.')),
-            _preAuthNavButton(icon: Icons.campaign_outlined, label: _tr(ar: 'الإعلانات', en: 'Advertising', es: 'Publicidad', fr: 'Publicité'), onPressed: () => _showPreAuthAccessNotice(ar: 'يتطلب مركز الإعلانات حساباً وصلاحية معلنين معتمدة.', en: 'Advertising requires an account and an approved advertiser permission.', es: 'La publicidad requiere una cuenta y un permiso de anunciante aprobado.', fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.')),
-            Tooltip(message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'), child: IconButton(onPressed: () => _showPreAuthAccessNotice(ar: 'سجّل الدخول لفتح ملفك الشخصي.', en: 'Sign in to open your profile.', es: 'Inicia sesión para abrir tu perfil.', fr: 'Connectez-vous pour ouvrir votre profil.'), icon: const Icon(Icons.person_outline, color: Colors.white))),
-            Tooltip(message: _tr(ar: 'المحادثات — يتطلب تسجيل الدخول', en: 'Chats — sign-in required', es: 'Chats — requiere iniciar sesión', fr: 'Discussions — connexion requise'), child: IconButton(onPressed: () => _showPreAuthAccessNotice(ar: 'سجّل الدخول لفتح محادثاتك.', en: 'Sign in to open your chats.', es: 'Inicia sesión para abrir tus chats.', fr: 'Connectez-vous pour ouvrir vos discussions.'), icon: const Icon(Icons.chat_bubble_outline, color: Colors.white))),
-            Tooltip(message: _tr(ar: 'الإشعارات — يتطلب تسجيل الدخول', en: 'Notifications — sign-in required', es: 'Notificaciones — requiere iniciar sesión', fr: 'Notifications — connexion requise'), child: IconButton(onPressed: () => _showPreAuthAccessNotice(ar: 'سجّل الدخول لعرض إشعاراتك.', en: 'Sign in to view your notifications.', es: 'Inicia sesión para ver tus notificaciones.', fr: 'Connectez-vous pour voir vos notifications.'), icon: const Icon(Icons.notifications_none_outlined, color: Colors.white))),
-            Tooltip(message: _tr(ar: 'لا توجد جلسة نشطة لتسجيل الخروج', en: 'No active session to sign out', es: 'No hay una sesión activa que cerrar', fr: 'Aucune session active à fermer'), child: IconButton(onPressed: () => _showPreAuthAccessNotice(ar: 'لا توجد جلسة مستخدم نشطة حالياً.', en: 'There is no active user session.', es: 'No hay ninguna sesión de usuario activa.', fr: 'Aucune session utilisateur n’est active.'), icon: const Icon(Icons.logout, color: Colors.white))),
-            const SizedBox(width: 6),
-            const LanguageSwitcherButton(),
-            const SizedBox(width: 4),
-            const ThemeSwitcherButton(),
-          ]),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const ThemeSwitcherButton(),
+              const SizedBox(width: 8),
+              _preAuthNavButton(
+                icon: Icons.home_outlined,
+                label: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'),
+                onPressed: () => _landingScrollController.animateTo(
+                  0,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                ),
+                isLight: isLight,
+                selected: true,
+              ),
+              _preAuthNavButton(
+                icon: Icons.groups_2_outlined,
+                label: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'),
+                onPressed: _showCommunityEntry,
+                isLight: isLight,
+              ),
+              _preAuthNavButton(
+                icon: Icons.storefront_outlined,
+                label: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y economía', fr: 'Boutique et économie'),
+                onPressed: null,
+                isLight: isLight,
+              ),
+              _preAuthNavButton(
+                icon: Icons.campaign_outlined,
+                label: _tr(ar: 'الإعلانات', en: 'Advertising', es: 'Publicidad', fr: 'Publicité'),
+                onPressed: null,
+                isLight: isLight,
+              ),
+              Tooltip(
+                message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'),
+                child: IconButton(
+                  onPressed: null,
+                  icon: Icon(Icons.person_outline, color: foreground),
+                ),
+              ),
+              Tooltip(
+                message: _tr(ar: 'المحادثات — يتطلب تسجيل الدخول', en: 'Chats — sign-in required', es: 'Chats — requiere iniciar sesión', fr: 'Discussions — connexion requise'),
+                child: IconButton(
+                  onPressed: null,
+                  icon: Icon(Icons.chat_bubble_outline, color: foreground),
+                ),
+              ),
+              Tooltip(
+                message: _tr(ar: 'الإشعارات — يتطلب تسجيل الدخول', en: 'Notifications — sign-in required', es: 'Notificaciones — requiere iniciar sesión', fr: 'Notifications — connexion requise'),
+                child: IconButton(
+                  onPressed: null,
+                  icon: Icon(Icons.notifications_none_outlined, color: foreground),
+                ),
+              ),
+              Tooltip(
+                message: _tr(ar: 'لا توجد جلسة نشطة لتسجيل الخروج', en: 'No active session to sign out', es: 'No hay una sesión activa que cerrar', fr: 'Aucune session active à fermer'),
+                child: IconButton(
+                  onPressed: FirebaseAuth.instance.currentUser == null
+                      ? null
+                      : () async => _auth.signOut(),
+                  icon: Icon(Icons.logout, color: foreground),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const LanguageSwitcherButton(),
+            ]),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildHeroIntro() {
+  Widget _buildHeroIntro({required bool isLight}) {
+    final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 20, 12, 24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const PlatformBrandLockup(lightForeground: true),
+          PlatformBrandLockup(
+            lightForeground: !isLight,
+            alignment: MainAxisAlignment.center,
+          ),
           const SizedBox(height: 14),
-          const PlatformBrandTagline(
-            textAlign: TextAlign.start,
+          PlatformBrandTagline(
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: brandColor,
               fontSize: 19,
-              height: 1.65,
-              fontWeight: FontWeight.w500,
-              shadows: [Shadow(color: Color(0x99000000), blurRadius: 12)],
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              shadows: isLight
+                  ? const [Shadow(color: Color(0x55FFFFFF), blurRadius: 8)]
+                  : const [Shadow(color: Color(0x99000000), blurRadius: 12)],
             ),
           ),
         ],
@@ -492,37 +567,67 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLandingMarketingBar() {
-    final cards = <(IconData, String)>[
-      (Icons.groups_2_outlined, _tr(ar: 'مجتمع آمن ومميز', en: 'Safe, distinctive community', es: 'Comunidad segura y especial', fr: 'Communauté sûre et distinctive')),
-      (Icons.auto_awesome_outlined, _tr(ar: 'مزايا فريدة', en: 'Unique features', es: 'Funciones únicas', fr: 'Fonctionnalités uniques')),
-      (Icons.perm_media_outlined, _tr(ar: 'منظومة إعلامية', en: 'Integrated media ecosystem', es: 'Ecosistema multimedia', fr: 'Écosystème médiatique intégré')),
-      (Icons.account_balance_wallet_outlined, _tr(ar: 'اقتصاد متكامل', en: 'Integrated economy', es: 'Economía integrada', fr: 'Économie intégrée')),
-      (Icons.card_giftcard, _tr(ar: 'اقتصاد الهدايا', en: 'Gift economy', es: 'Economía de regalos', fr: 'Économie des cadeaux')),
+  Widget _buildLandingMarketingBar({required bool isLight}) {
+    final foreground = isLight ? const Color(0xFF173B63) : Colors.white;
+    final benefits = <(IconData, String)>[
+      (Icons.verified_user_outlined, _tr(ar: 'أمان وخصوصية عالية', en: 'High Security & Privacy', es: 'Alta seguridad y privacidad', fr: 'Sécurité et confidentialité élevées')),
+      (Icons.bolt, _tr(ar: 'تواصل فوري وآمن', en: 'Instant & Secure Communication', es: 'Comunicación instantánea y segura', fr: 'Communication instantanée et sécurisée')),
+      (Icons.groups_2_outlined, _tr(ar: 'مجتمع عالمي متنوع', en: 'A Diverse Global Community', es: 'Una comunidad global y diversa', fr: 'Une communauté mondiale et diversifiée')),
+      (Icons.account_balance_wallet_outlined, _tr(ar: 'اقتصاد رقمي متكامل', en: 'A Fully Integrated Digital Economy', es: 'Una economía digital totalmente integrada', fr: 'Une économie numérique entièrement intégrée')),
+      (Icons.all_inclusive, _tr(ar: 'مزايا استثنائية وتجربة مميزة', en: 'Unique Features & Exceptional Experience', es: 'Funciones únicas y una experiencia excepcional', fr: 'Des fonctionnalités uniques et une expérience exceptionnelle')),
     ];
     return Container(
-      key: _featuresKey,
       height: 76,
-      decoration: const BoxDecoration(color: Color(0xE6101F35), border: Border(top: BorderSide(color: Color(0x6676D9FF)))),
+      decoration: BoxDecoration(
+        color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
+        border: Border(
+          top: BorderSide(
+            color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
+          ),
+        ),
+      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            for (var index = 0; index < cards.length; index++) ...[
-              if (index > 0) const SizedBox(width: 10),
-              Container(
-                constraints: const BoxConstraints(minWidth: 150),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                decoration: BoxDecoration(color: const Color(0xFFF4F8FD), borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFB7D5EF)), boxShadow: const [BoxShadow(color: Color(0x3376D9FF), blurRadius: 12)]),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(cards[index].$1, color: const Color(0xFF126CDE), size: 19),
-                  const SizedBox(width: 8),
-                  Text(cards[index].$2, style: const TextStyle(color: Color(0xFF18344F), fontWeight: FontWeight.w700)),
-                ]),
-              ),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              for (var index = 0; index < benefits.length; index++) ...[
+                if (index > 0)
+                  Container(
+                    width: 1,
+                    height: 38,
+                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    color: isLight ? const Color(0xFFB7D5EF) : const Color(0x6676D9FF),
+                  ),
+                SizedBox(
+                  width: 220,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(benefits[index].$1, color: const Color(0xFFE0A800), size: 25),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          benefits[index].$2,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: foreground,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -660,60 +765,93 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final heroAsset = AppThemeService.currentMode.value == ThemeMode.light
-        ? 'assets/landing_cinematic_hero.webp'
-        : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
-    return Scaffold(
-      backgroundColor: const Color(0xFF071A2B),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(heroAsset, fit: BoxFit.cover, errorBuilder: (context, error, stackTrace) => const ColoredBox(color: Color(0xFF071A2B))),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xD9071020), Color(0xA90B1427), Color(0xE6071020)]),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                _buildPreAuthNavigationBar(),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final wide = constraints.maxWidth >= 980;
-                      final hero = _buildHeroIntro();
-                      final loginCard = _buildLoginCard();
-                      return SingleChildScrollView(
-                        controller: _landingScrollController,
-                        padding: EdgeInsets.symmetric(horizontal: wide ? 36 : 16, vertical: 20),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: constraints.maxHeight - 40),
-                          child: wide
-                              ? Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Expanded(flex: 6, child: hero),
-                                    const SizedBox(width: 28),
-                                    Expanded(flex: 4, child: Align(alignment: AlignmentDirectional.centerEnd, child: loginCard)),
-                                  ],
-                                )
-                              : Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [hero, const SizedBox(height: 10), Center(child: loginCard)],
-                                ),
-                        ),
-                      );
-                    },
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: AppThemeService.currentMode,
+      builder: (context, mode, _) {
+        final isLight = mode == ThemeMode.light;
+        final heroAsset = isLight
+            ? 'assets/landing_cinematic_hero.webp'
+            : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
+        return Scaffold(
+          backgroundColor: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                heroAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => ColoredBox(
+                  color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isLight
+                        ? const [Color(0x10071020), Color(0x080B1427), Color(0x22071020)]
+                        : const [Color(0xD9071020), Color(0xA90B1427), Color(0xE6071020)],
                   ),
                 ),
-                _buildLandingMarketingBar(),
-              ],
-            ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    _buildPreAuthNavigationBar(isLight: isLight),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth >= 980;
+                          final hero = _buildHeroIntro(isLight: isLight);
+                          final loginCard = _buildLoginCard();
+                          return SingleChildScrollView(
+                            controller: _landingScrollController,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: wide ? 36 : 16,
+                              vertical: 20,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight - 40,
+                              ),
+                              child: wide
+                                  ? Row(
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Expanded(flex: 6, child: hero),
+                                        const SizedBox(width: 28),
+                                        Expanded(
+                                          flex: 4,
+                                          child: Align(
+                                            alignment: AlignmentDirectional.centerEnd,
+                                            child: loginCard,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        hero,
+                                        const SizedBox(height: 10),
+                                        Center(child: loginCard),
+                                      ],
+                                    ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    _buildLandingMarketingBar(isLight: isLight),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
