@@ -15,7 +15,10 @@ test("constitutional application quality requirements remain embedded in the cur
     "مصفوفة القبول الإلزامية لكل حزمة إصدار",
     "معيار هندسة الإصدار الموحد ومنع تكرار فشل البناء عبر التطبيقات",
     "عدم ضمان الخلو المطلق من الأعطال",
-    "تجميد Android الكامل",
+    "المرحلة الأولى: Web/PWA",
+    "المرحلة الثانية: Android Native",
+    "المرحلة الثالثة: iOS Native",
+    "واجهتان لتطبيق واحد",
     "Web/PWA فقط",
   ]) assert.ok(constitution.includes(phrase), "Missing constitutional quality requirement: " + phrase);
   assert.ok(constitution.includes("XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"));
