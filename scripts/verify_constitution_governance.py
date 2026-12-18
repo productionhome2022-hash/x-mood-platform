@@ -696,7 +696,7 @@ for required in (
         fail("Execution policy is missing unified Web/PWA and device acceptance requirement: " + required)
 if "## 3. حظر الأجهزة الفعلية والنشر والتغييرات الإنتاجية المحمية" in policy:
     fail("Execution policy retains a misleading blanket physical-device prohibition heading")
-active_seals = re.findall(r"^- \\*\\*آخر تحديث دستوري موثق \\(بتوقيت دمشق حصراً\\):\\*\\*", text, flags=re.M)
+active_seals = re.findall(r"^- \*\*آخر تحديث دستوري موثق \(بتوقيت دمشق حصراً\):\*\*", text, flags=re.M)
 if len(active_seals) != 1:
     fail(f"Constitution must contain exactly one active Damascus governance seal; found {len(active_seals)}")
 
