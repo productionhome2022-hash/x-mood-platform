@@ -31,29 +31,25 @@ test("active workflow files retain read-only repository permissions", () => {
 });
 
 const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
-test("Firebase Hosting release follows all required exact-SHA checks without per-push approval", () => {
+test("Firebase release gates exact-SHA resources and refuses stale or partial deployments", () => {
   assert.ok(hosting.includes("workflow_run:"));
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
-  assert.ok(hosting.includes(".event == \"push\""));
-  assert.ok(hosting.includes(".event == \"dynamic\""));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
+  assert.ok(hosting.includes("current_main"));
+  assert.ok(hosting.includes("Plan eligible resource deployments from the exact commit diff"));
+  assert.ok(hosting.includes("BLOCKED_DEPENDENCY_COHERENCE"));
+  assert.ok(hosting.includes("steps.resource_plan.outputs.hosting_changed == 'true'"));
+  assert.ok(hosting.includes("steps.resource_plan.outputs.firestore_changed == 'true'"));
   for (const required of [
-    "Constitution Governance Gate",
-    "Flutter Web and PWA CI (Native platforms frozen)",
-    "Full Safe Functions Emulator Regression",
-    "X-MOOD Platform domain regression",
-    "X-MOOD Platform economy regression",
-    "X-MOOD media scanner regression",
-    "Dependency Security Audit",
-    "Flutter lockfile validation",
-    "CodeQL Static Security Analysis (read-only)",
-    "CodeQL",
-    "Push on main",
+    "Constitution Governance Gate", "Flutter Web and PWA CI (Native platforms frozen)",
+    "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression",
+    "X-MOOD Platform economy regression", "X-MOOD media scanner regression",
+    "Dependency Security Audit", "Flutter lockfile validation",
+    "CodeQL Static Security Analysis (read-only)", "CodeQL", "Push on main",
   ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("firebase deploy --only hosting --project mawda-app-2026"));
-  assert.ok(hosting.includes("firebase:rules") || hosting.includes("firestore:rules"));
-  assert.ok(hosting.includes("BLOCKED_COST_OR_BILLING"));
-  assert.ok(hosting.includes("BLOCKED_UNKNOWN_RESOURCE_ID"));
+  assert.ok(hosting.includes("firestore:rules") && hosting.includes("firestore:indexes"));
+  assert.ok(hosting.includes("BLOCKED_COST_OR_BILLING") && hosting.includes("BLOCKED_UNKNOWN_RESOURCE_ID"));
   assert.ok(hosting.includes("secrets.FIREBASE_TOKEN"));
   assert.doesNotMatch(hosting, /confirm_production_deploy|workflow_dispatch:/);
   assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);

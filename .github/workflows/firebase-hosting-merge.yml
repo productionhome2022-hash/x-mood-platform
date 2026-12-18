@@ -124,7 +124,44 @@ jobs:
           set -euo pipefail
           test -s build/web/index.html
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
+      - name: Plan eligible resource deployments from the exact commit diff
+        id: resource_plan
+        env:
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          hosting_changed=false
+          firestore_changed=false
+          blocked_dependency=false
+          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$)' <<< "$changed" && hosting_changed=true || true
+          grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
+          if grep -q '^functions/' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Functions require live billing/SKU/quota evidence; no paid deployment attempted."
+            blocked_dependency=true
+          fi
+          if grep -Fxq "storage.rules" <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^database\\.rules\\.json$|^database\\.rules$)' <<< "$changed"; then
+            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^wrangler\\.|^workers/|^cloudflare/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified."
+            blocked_dependency=true
+          fi
+          if [[ "$hosting_changed" == true && "$blocked_dependency" == true ]]; then
+            echo "BLOCKED_DEPENDENCY_COHERENCE: UI and a blocked service changed together; refusing a partial Hosting release."
+            echo "hosting_safe=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "hosting_safe=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "hosting_changed=$hosting_changed" >> "$GITHUB_OUTPUT"
+          echo "firestore_changed=$firestore_changed" >> "$GITHUB_OUTPUT"
       - name: Confirm the existing Hosting site is present
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
@@ -133,8 +170,11 @@ jobs:
           firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
           grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
       - name: Deploy changed Firestore rules and indexes before Hosting
+        if: steps.resource_plan.outputs.firestore_changed == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
           SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
         run: |
           set -euo pipefail
@@ -143,6 +183,8 @@ jobs:
           grep -Fxq "firestore.rules" <<< "$changed" && targets+=("firestore:rules") || true
           grep -Fxq "firestore.indexes.json" <<< "$changed" && targets+=("firestore:indexes") || true
           if (( ${#targets[@]} > 0 )); then
+            current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+            test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Firestore deploy of $SHA; main is $current_main"; exit 1; }
             only="$(IFS=,; echo "${targets[*]}")"
             firebase deploy --only "$only" --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
           else
@@ -169,11 +211,20 @@ jobs:
           if grep -Eq '(^Dockerfile$|^cloudbuild\.yaml$|^cloudrun/)' <<< "$changed"; then
             echo "BLOCKED_COST_OR_BILLING: Cloud Run target and cost envelope require verification."
           fi
-      - name: Deploy Hosting only to the existing production project
+      - name: Deploy changed Hosting artifact only when the resource plan permits it
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-        run: firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Hosting deploy of $SHA; main is $current_main"; exit 1; }
+          firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
       - name: Verify the deployed production site and PWA entry points
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://mawda-app-2026.web.app/" -o /tmp/x-mood-live-index.html
