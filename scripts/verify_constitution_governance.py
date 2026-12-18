@@ -788,7 +788,8 @@ for required in ("Web/PWA physical-device and real-browser acceptance on support
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md" not in baseline_text:
     fail("Current executive baseline does not link the current 10 December 82-article Constitution")
-if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md" in baseline_text:
+baseline_authority = baseline_text.split("## 1. Authority and resolution order", 1)[1].split("## 2. Current binding product decisions", 1)[0]
+if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md" in baseline_authority:
     fail("Current executive baseline still points its supreme-constitution hierarchy to the superseded 9 December file")
 if os.environ.get("GITHUB_ACTIONS") == "true":
     try:
