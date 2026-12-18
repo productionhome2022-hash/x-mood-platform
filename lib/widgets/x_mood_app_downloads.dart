@@ -177,9 +177,14 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.download_rounded, color: Color(0xFFE3A900), size: 20),
             const SizedBox(width: 7),
-            Text(
-              _tr(ar: 'تطبيقات المنصة', en: 'Platform Applications', es: 'Aplicaciones de la plataforma', fr: 'Applications de la plateforme'),
-              style: TextStyle(color: foreground, fontSize: 13, fontWeight: FontWeight.w900),
+            Flexible(
+              child: Text(
+                _tr(ar: 'تطبيقات المنصة', en: 'Platform Applications', es: 'Aplicaciones de la plataforma', fr: 'Applications de la plateforme'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: foreground, fontSize: 13, fontWeight: FontWeight.w900),
+              ),
             ),
           ]),
           const SizedBox(height: 8),

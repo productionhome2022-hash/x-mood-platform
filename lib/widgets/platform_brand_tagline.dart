@@ -17,14 +17,14 @@ class PlatformBrandTagline extends StatelessWidget {
   static String _copyFor(String languageCode) {
     switch (languageCode.toLowerCase()) {
       case 'en':
-        return 'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.';
+        return 'Your World for Dating and Social Networking, and Your Gateway for Advertising, the Economy, and Digital Technology';
       case 'es':
-        return 'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.';
+        return 'Tu mundo para conocer gente y la comunicación social, y tu puerta de entrada a la publicidad, la economía y la tecnología digital.';
       case 'fr':
-        return 'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.';
+        return 'Votre univers de rencontres et de réseau social, et votre passerelle vers la publicité, l’économie et la technologie numérique.';
       case 'ar':
       default:
-        return 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية';
+        return 'عالمك للتعارف والتواصل الاجتماعي، وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية';
     }
   }
 

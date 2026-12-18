@@ -69,7 +69,7 @@ test('login interface uses the shared four-language service for core actions and
   assert.match(login, /import '..\/services\/app_language_service\.dart';/);
   assert.match(login, /AppLanguageService\.tr\(/);
   for (const localizedCopy of [
-    'Email address',
+    'Email Address',
     'Adresse e-mail',
     'Correo electrónico',
     'Continue as Guest',
@@ -86,10 +86,10 @@ test('login interface uses the shared four-language service for core actions and
   const tagline = read('lib/widgets/platform_brand_tagline.dart');
   assert.match(login, /PlatformBrandTagline/);
   for (const approvedCopy of [
-    'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
-    'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.',
-    'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.',
-    'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.',
+    'عالمك للتعارف والتواصل الاجتماعي، وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+    'Your World for Dating and Social Networking, and Your Gateway for Advertising, the Economy, and Digital Technology',
+    'Tu mundo para conocer gente y la comunicación social, y tu puerta de entrada a la publicidad, la economía y la tecnología digital.',
+    'Votre univers de rencontres et de réseau social, et votre passerelle vers la publicité, l’économie et la technologie numérique.',
   ]) {
     assert.ok(tagline.includes(approvedCopy), `shared platform tagline is missing approved locale copy: ${approvedCopy}`);
   }

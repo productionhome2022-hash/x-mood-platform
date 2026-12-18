@@ -517,8 +517,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ar: 'سجّل الدخول لعرض إشعاراتك.', en: 'Sign in to view your notifications.',
                   es: 'Inicia sesión para ver tus notificaciones.', fr: 'Connectez-vous pour voir vos notifications.',
                 ), icon: Icon(Icons.notifications_none_outlined, color: foreground))),
-              Tooltip(message: _tr(ar: 'لا توجد جلسة نشطة لتسجيل الخروج', en: 'No active session to sign out', es: 'No hay una sesión activa que cerrar', fr: 'Aucune session utilisateur active'),
-                child: IconButton(onPressed: null, icon: Icon(Icons.logout, color: foreground))),
+              _preAuthNavButton(
+                icon: Icons.logout,
+                label: _tr(ar: 'تسجيل الخروج', en: 'Log Out', es: 'Cerrar sesión', fr: 'Déconnexion'),
+                onPressed: null,
+                isLight: isLight,
+              ),
               separator,
               const LanguageSwitcherButton(),
             ]),
@@ -688,7 +692,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _email, keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email], style: TextStyle(color: foreground),
-                  decoration: fieldDecoration(label: _tr(ar: 'البريد الإلكتروني', en: 'Email address', es: 'Correo electrónico', fr: 'Adresse e-mail'), icon: Icons.mail_outline),
+                  decoration: fieldDecoration(label: _tr(ar: 'البريد الإلكتروني', en: 'Email Address', es: 'Correo electrónico', fr: 'Adresse e-mail'), icon: Icons.mail_outline),
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     return email.contains('@') && !email.startsWith('@') && !email.endsWith('@') ? null
