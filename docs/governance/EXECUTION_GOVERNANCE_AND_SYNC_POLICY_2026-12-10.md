@@ -102,7 +102,7 @@
 بعد كل دورة، حدّث Issue #102 بحالة فعلية تتضمن: HEAD السابق والحالي، Commit SHA، المسارات المتغيرة، السبب الجذري، الإصلاح، الاختبارات المنفذة، روابط Workflows وRuns وJobs وSteps، نتيجة النشر والتحقق الحي، العوائق، الحالة الدقيقة لكل بند، والخطوة التالية. لا تعِد كتابة سجل تاريخي لإظهار نجاح غير واقع.
 
 ## 10. تعريفات الحالة ومنع إعلان PASS
-استخدم الحالات PASS وFAIL وPENDING وCANCELLED وSKIPPED وNOT RUN وBLOCKED وBLOCKED_COST_OR_BILLING وBLOCKED_UNKNOWN_RESOURCE_ID وVIDEO_EVIDENCE_NOT_AVAILABLE بدقة. لا يُعلن PASS دون دليل مباشر على SHA نفسه. نجاح compile/build أو وجود الشاشة أو الزر أو الإعداد لا يثبت القبول الوظيفي أو النشر أو اختبار الجهاز.
+استخدم الحالات PASS وFAIL وPENDING وCANCELLED وSKIPPED وNOT RUN وBLOCKED وBLOCKED_COST_OR_BILLING وBLOCKED_UNKNOWN_RESOURCE_ID وVIDEO_EVIDENCE_NOT_AVAILABLE بدقة. BLOCKED_COST_OR_BILLING يصف إجراء نشر/تهيئة جديداً قد ينشئ التزاماً مالياً ولا يصف حالة الخدمة السحابية ولا يأمر بإيقافها أو عزلها؛ حالة الخدمة الفعلية تسجل من رد مزودها باستخدام حالات PROVIDER_* المقررة في القسم 6. لا يُعلن PASS دون دليل مباشر على SHA نفسه. نجاح compile/build أو وجود الشاشة أو الزر أو الإعداد لا يثبت القبول الوظيفي أو النشر أو اختبار الجهاز.
 
 
 ## 10. تنفيذ وإثبات مسار PWA وشاشة المصادقة وفق تسجيلات 18 ديسمبر 2026

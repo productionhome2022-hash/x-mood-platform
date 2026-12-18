@@ -50,9 +50,11 @@ Deploy in dependency-safe order, with compatibility and rollback evidence. A fai
 
 ## 4. Cost, identity and protected-operation controls
 
-Preserve the existing Production project and identifiers, including `mawda-app-2026`. Use authentic Production identities for verified free/non-billable features where authorized. Use TEST/Emulator/Sandbox only for the specific operation that requires billing, a paid SKU, payment, purchase, credits, spend or financial commitment; isolate that operation alone.
+Preserve the existing Production project and identifiers, including `mawda-app-2026`. Use authentic Production identities for free services available within the provider's actual plan and quota. Use TEST/Emulator for contract and simulation tests without real financial transactions; do not substitute TEST for a free live integration that the provider permits.
 
-Before deployment or runtime use, verify actual billing state, SKU, region, free quota, hard quotas and charge-prevention controls. Absence of a payment card does not prove billing is disabled. Any cost-bearing or uncertain action is `BLOCKED_COST_OR_BILLING`; do not enable Billing/Blaze, paid SKUs, purchases, charges or quota overruns.
+The cloud provider alone decides whether a service may be provisioned, activated, accept requests, be refused or be stopped under the account plan, billing state, payment-method requirements, region and quota. Do not impose an assistant/application-created service isolation, circuit breaker, request/job blocker or disconnection solely because billing, card or free-quota requirements are detected. Record the provider's actual response and status. `BLOCKED_COST_OR_BILLING` applies only to a proposed new deployment/provisioning action that would itself create financial spend or commitment and lacks separate authorization; it is not a runtime service state and must never shut down or disconnect an existing cloud service.
+
+Do not bypass provider terms or enable Billing/Blaze, add a payment method, purchase paid SKUs/plans, incur charges or exceed quotas without separate explicit Super Owner authorization. Absence of a payment card does not prove billing is disabled. If a proposed deployment would create a financial commitment without that authorization, do not initiate that financial operation; record the deployment-action blocker separately from the provider's actual service state.
 
 The standing Article 67 authorization covers automatic deployment to verified existing eligible resources after all exact-SHA gates succeed. It does not authorize:
 - IAM, secrets, signing-key or certificate changes.
