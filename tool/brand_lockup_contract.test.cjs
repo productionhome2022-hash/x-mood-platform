@@ -96,24 +96,25 @@ test('login interface uses the shared four-language service for core actions and
 });
 
 
-test('pre-auth Android, iOS and PWA guidance is localized without enabling an unapproved APK', () => {
+test('native Android and iOS controls are disabled while PWA installation remains available', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
-  assert.match(downloads, /AppLanguageService\.tr\(/);
+  assert.match(downloads, /AppLanguageService\\.tr\\(/);
   for (const localizedCopy of [
-    'Download Android app (APK)',
-    'Android APK — verified release being prepared',
-    'Télécharger l’application Android (APK)',
-    'Instalar X-MOOD PLATFORM en este dispositivo',
-    'iPhone / iPad — availability',
-    'Continue to the web app',
+    'Android APK — مجمّد حتى اعتماد مرحلة Android',
+    'Android APK — frozen pending the Android phase',
+    'iOS — مجمّد حتى اعتماد مرحلة iOS',
+    'iOS — frozen pending the iOS phase',
+    'PWA — use the web app',
+    'Install the platform on my device',
     'Add to Home Screen',
   ]) {
-    assert.ok(downloads.includes(localizedCopy), `download guidance is missing localized copy: ${localizedCopy}`);
+    assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
   }
-  assert.match(downloads, /onPressed: androidReady \? \(\) => _openAndroid\(context\) : null/);
-  assert.match(downloads, /isApprovedAndroidDownloadUrl\(androidUrl, androidAllowedHosts\)/);
+  assert.match(downloads, /OutlinedButton\\.icon\\([\\s\\S]*?onPressed: null,[\\s\\S]*?Android APK — frozen pending the Android phase/);
+  assert.match(downloads, /OutlinedButton\\.icon\\([\\s\\S]*?onPressed: null,[\\s\\S]*?iOS — frozen pending the iOS phase/);
+  assert.match(downloads, /onPressed: \\(\\) => _openPwa\\(context\\)/);
+  assert.match(downloads, /onPressed: \\(\\) => _requestDeviceInstall\\(context\\)/);
 });
-
 test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');
   const lockup = read('lib/widgets/platform_brand_lockup.dart');
