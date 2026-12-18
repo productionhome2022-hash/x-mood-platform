@@ -9,6 +9,8 @@ IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 BASELINE = "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"
 TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
+DEPLOYMENT_POLICY = "docs/governance/DEPLOYMENT_APPROVAL_POLICY.md"
+TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
 CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
 CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md": "CURRENT OWNER AMENDMENT",
@@ -23,6 +25,24 @@ CALL_POLICY_SUPERSESSION_MARKERS = {
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
+
+
+def has_reviewed_frame_count(content: str) -> bool:
+    return "562" in content and ("إطار" in content or "frame" in content.lower())
+
+
+CURRENT_CONTROL_START = "## CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession"
+CURRENT_CONTROL_END = "\n---\n\n## CURRENT OPERATIVE CONTROL — Issue #102 phase order"
+
+
+def extract_current_issue_control(card_body: str) -> str | None:
+    start = card_body.find(CURRENT_CONTROL_START)
+    if start < 0:
+        return None
+    end = card_body.find(CURRENT_CONTROL_END, start + len(CURRENT_CONTROL_START))
+    if end < 0:
+        return None
+    return card_body[start:end]
 
 
 def extract_constitution_seal(text: str) -> str | None:
@@ -61,6 +81,8 @@ GOVERNANCE_EXACT_PATHS = {
     "AGENTS.md",
     POLICY,
     BASELINE,
+    TRACEABILITY,
+    DEPLOYMENT_POLICY,
     ".github/workflows/constitution-governance.yml",
     "scripts/verify_constitution_governance.py",
 }
@@ -365,6 +387,14 @@ def run_seal_self_tests() -> None:
     assert has_active_cross_repository_suspension("حالة المزامنة العابرة للمستودعين: `SUSPENDED_BY_SUPER_OWNER`")
     assert not has_active_cross_repository_suspension("Current status is DOCS_ONLY_STANDING_EXCEPTION, not SUSPENDED_BY_SUPER_OWNER.")
     assert not has_active_cross_repository_suspension("Parity is active for only the two Article 76 documentation paths.")
+    assert has_reviewed_frame_count("إجمالي 562 إطاراً تمت مراجعتها بصرياً")
+    assert has_reviewed_frame_count("562 frames total reviewed")
+    assert not has_reviewed_frame_count("561 frames total reviewed")
+    sample_card = ("Historical VIDEO_EVIDENCE_NOT_AVAILABLE\n---\n\n" + CURRENT_CONTROL_START + "\nVIDEO_EVIDENCE_AVAILABLE; 562 frames total\n---\n\n" + CURRENT_CONTROL_END + "\nHistorical VIDEO_EVIDENCE_NOT_AVAILABLE")
+    extracted_control = extract_current_issue_control(sample_card)
+    assert extracted_control is not None
+    assert "VIDEO_EVIDENCE_AVAILABLE" in extracted_control
+    assert "VIDEO_EVIDENCE_NOT_AVAILABLE" not in extracted_control
     sample_blob_sha = "4a53afff1865968f5f301161461dda69d885d166"
     sample_readme_metadata = (
         f"{IDENTIFIER} {CONSTITUTION} Constitution Git Blob SHA {sample_blob_sha} Asia/Damascus"
@@ -782,6 +812,8 @@ local_docs = {
     "AGENTS.md": open("AGENTS.md", "rb").read(),
     POLICY: open(POLICY, "rb").read(),
     BASELINE: open(BASELINE, "rb").read(),
+    TRACEABILITY: open(TRACEABILITY, "rb").read(),
+    DEPLOYMENT_POLICY: open(DEPLOYMENT_POLICY, "rb").read(),
 }
 readme_bytes = open("README.md", "rb").read()
 if readme_bytes != data:
@@ -794,6 +826,8 @@ if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
 agents = open("AGENTS.md", encoding="utf-8").read()
 policy = open(POLICY, encoding="utf-8").read()
+traceability_text = open(TRACEABILITY, encoding="utf-8").read()
+deployment_policy_text = open(DEPLOYMENT_POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy), ("CURRENT EXECUTIVE BASELINE", open(BASELINE, encoding="utf-8").read())):
     if IDENTIFIER not in body:
         fail(f"{label} does not reference the current constitution")
@@ -803,6 +837,8 @@ if "DOCS_ONLY_STANDING_EXCEPTION" not in policy:
     fail("Execution policy does not state the standing Article 76 documentation-only lab exception status")
 if "VIDEO_EVIDENCE_AVAILABLE" not in policy:
     fail("Execution policy does not record the currently available owner screen-recording evidence")
+if not has_reviewed_frame_count(policy):
+    fail("Execution policy must record the reviewed 562-frame total in Arabic or English")
 for required in (
     "واجهتان لتطبيق X-MOOD PLATFORM واحد",
     "قاعدة الشفرة ومنطق المجال وعقود البيانات",
@@ -838,6 +874,45 @@ for required in ("Web/PWA physical-device and real-browser acceptance on support
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md" not in baseline_text:
     fail("Current executive baseline does not link the current 10 December 82-article Constitution")
+for required in ("implement the approved reference composition", "automatic deployment after all exact-SHA gates succeed", "Non-obstruction is **NOT VERIFIED / OPEN**", "Owner-supplied browser screen recordings and runtime screenshots have been reviewed as defect evidence"):
+    if required not in baseline_text:
+        fail("Current executive baseline is missing the current visual/deployment control: " + required)
+if "Keep the existing approved login screen and unrelated elements unchanged." in baseline_text:
+    fail("Current executive baseline retains a conflicting blanket instruction to preserve the divergent login implementation")
+article21_match = re.search(r"^## المادة 21 —", text, flags=re.M)
+article22_match = re.search(r"^## المادة 22 —", text, flags=re.M)
+if not article21_match or not article22_match:
+    fail("Article 21/22 boundaries are missing")
+article21_text = text[article21_match.start():article22_match.start()]
+reference_assets = (
+    ("assets/file_000000001550821080eca8fe229147e4.png", "2084da176c943d20dbbc20702b26e4bdb05cd552"),
+    ("assets/file_00000000486c81f4ba958e2680be09f5.png", "f16871fc7598c290440b23cf26814bb396c4f870"),
+    ("assets/file_00000000998c81f48f948d5803869d65.png", "a3a9af3f7a547a9511bcfc5fdbfbf79da1899119"),
+    ("assets/file_00000000de4081f4bac59d87252204d4.png", "a74ab599766d7001571908ee209708d2148014e2"),
+)
+for path, expected_blob in reference_assets:
+    if path not in article21_text or expected_blob not in article21_text:
+        fail("Article 21 is missing the approved visual-reference asset/blob mapping: " + path)
+    if path not in traceability_text or expected_blob not in traceability_text:
+        fail("Article-by-article traceability is missing the approved visual-reference asset/blob mapping: " + path)
+    if path not in policy or expected_blob not in policy:
+        fail("Execution policy is missing the approved visual-reference asset/blob mapping: " + path)
+for required in ("automatic deployment", "no repeated manual approval per eligible repair batch", "exact-sha", "blocked_cost_or_billing", "mawda-app-2026"):
+    if required not in deployment_policy_text.lower():
+        fail("Deployment approval policy is missing a required standing authorization/safety control: " + required)
+visual_start = traceability_text.find("### Visual reference and owner-supplied evidence")
+visual_end = traceability_text.find("### Release and execution policy", visual_start + 1)
+if visual_start < 0 or visual_end < 0:
+    fail("Article-by-article traceability is missing its bounded current visual-evidence section")
+visual_evidence = traceability_text[visual_start:visual_end]
+for required in ("VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4", "562 frames total", "NOT IDENTIFIED", "OPEN / NOT PASS"):
+    if required not in visual_evidence:
+        fail("Traceability visual-evidence section is missing a verified owner-evidence fact: " + required)
+if "VIDEO_EVIDENCE_NOT_AVAILABLE" in visual_evidence or "not discoverable as file attachments" in visual_evidence:
+    fail("Traceability current visual-evidence section still contains a stale unavailable-video claim")
+if not has_reviewed_frame_count(visual_evidence):
+    fail("Traceability must record the reviewed 562-frame total in Arabic or English")
+
 baseline_authority = baseline_text.split("## 1. Authority and resolution order", 1)[1].split("## 2. Current binding product decisions", 1)[0]
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md" in baseline_authority:
     fail("Current executive baseline still points its supreme-constitution hierarchy to the superseded 9 December file")
@@ -847,12 +922,19 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
         card_body = card_payload.get("body") or ""
     except Exception as exc:
         fail(f"Cannot read execution continuity Issue #102 for governance synchronization: {exc}")
-    current_control = card_body.split("\n---\n\n## CURRENT OPERATIVE CONTROL — Issue #102 phase order", 1)[0]
-    for required in ("CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4", "562 frames total"):
+    current_control = extract_current_issue_control(card_body)
+    if current_control is None:
+        fail("Issue #102 is missing a bounded current operative-control block")
+    for required in ("Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4"):
         if required not in current_control:
             fail("Issue #102 is missing current stage order, device-test authorization or visual evidence: " + required)
     if "VIDEO_EVIDENCE_NOT_AVAILABLE" in current_control:
         fail("Issue #102 current operative control still marks accessible owner videos unavailable")
+    if not has_reviewed_frame_count(current_control):
+        fail("Issue #102 current operative control must record the reviewed 562-frame total in Arabic or English")
+    for path, expected_blob in reference_assets:
+        if path not in current_control or expected_blob not in current_control:
+            fail("Issue #102 current operative control is missing an approved reference asset/blob mapping: " + path)
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
 assets_start = article82.find("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات")
 assets_end = article82.find("الثالث عشر — زر التثبيت", assets_start)
