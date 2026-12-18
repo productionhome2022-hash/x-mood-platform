@@ -390,7 +390,7 @@ def run_seal_self_tests() -> None:
     frozen_android_sample = "name: DISABLED — FROZEN_BY_SUPER_OWNER\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  frozen_guard:\n    if: false\n    steps:\n      - run: echo frozen\n"
     assert protected_release_workflow_issues(frozen_android_sample) == []
     assert protected_release_workflow_issues(frozen_android_sample.replace("    if: false", "    if: true"))
-    phase2_guard_sample = "name: DISABLED — PHASE_2_NOT_ACTIVE — Android\\non:\\n  workflow_dispatch\\npermissions:\\n  contents: read\\njobs:\\n  phase_gate:\\n    if: false\\n    steps:\\n      - run: echo 'Phase 2 is not active'\\n"
+    phase2_guard_sample = "name: DISABLED — PHASE_2_NOT_ACTIVE — Android\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  phase_gate:\n    if: false\n    steps:\n      - run: echo 'Phase 2 is not active'\n"
     assert protected_release_workflow_issues(phase2_guard_sample) == []
     assert protected_release_workflow_issues(phase2_guard_sample.replace("    if: false", "    if: true"))
     assert protected_release_workflow_issues(phase2_guard_sample + "      - run: flutter build apk")
