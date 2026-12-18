@@ -111,11 +111,15 @@ test('native Android and iOS controls remain visible but disabled while PWA inst
     assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
   }
   const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
-  const androidButton = downloads.lastIndexOf('OutlinedButton.icon(', androidLabel);
-  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: null'));
+  const androidTooltip = downloads.lastIndexOf('Tooltip(', androidLabel);
+  const androidNextTooltip = downloads.indexOf('Tooltip(', androidLabel + 1);
+  assert.ok(androidTooltip >= 0 && androidNextTooltip > androidTooltip);
+  assert.ok(downloads.slice(androidTooltip, androidNextTooltip).includes('onPressed: null'));
   const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
-  const iosButton = downloads.lastIndexOf('OutlinedButton.icon(', iosLabel);
-  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
+  const iosTooltip = downloads.lastIndexOf('Tooltip(', iosLabel);
+  const iosNextTooltip = downloads.indexOf('Tooltip(', iosLabel + 1);
+  assert.ok(iosTooltip >= 0 && iosNextTooltip > iosTooltip);
+  assert.ok(downloads.slice(iosTooltip, iosNextTooltip).includes('onPressed: null'));
   assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
   assert.ok(downloads.includes('onPressed: _alreadyInstalled ? null : () => _requestDeviceInstall(context)'));
 });

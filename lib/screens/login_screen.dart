@@ -688,7 +688,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _email, keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email], style: TextStyle(color: foreground),
-                  decoration: fieldDecoration(label: _tr(ar: 'البريد الإلكتروني', en: 'Email Address', es: 'Correo electrónico', fr: 'Adresse e-mail'), icon: Icons.mail_outline),
+                  decoration: fieldDecoration(label: _tr(ar: 'البريد الإلكتروني', en: 'Email address', es: 'Correo electrónico', fr: 'Adresse e-mail'), icon: Icons.mail_outline),
                   validator: (value) {
                     final email = value?.trim() ?? '';
                     return email.contains('@') && !email.startsWith('@') && !email.endsWith('@') ? null

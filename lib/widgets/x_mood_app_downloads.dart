@@ -200,15 +200,23 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
                 label: const Text('iOS', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
-            FilledButton.icon(
-              onPressed: () => _openPwa(context),
+            Tooltip(
+              message: _tr(
+                ar: 'PWA — استخدام نسخة الويب',
+                en: 'PWA — use the web app',
+                es: 'PWA — usar la aplicación web',
+                fr: 'PWA — utiliser l’application Web',
+              ),
+              child: FilledButton.icon(
+                onPressed: () => _openPwa(context),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
               ),
               icon: const Icon(Icons.language, size: 18),
-              label: const Text('PWA', style: TextStyle(fontWeight: FontWeight.w900)),
+                label: const Text('PWA', style: TextStyle(fontWeight: FontWeight.w900)),
+              ),
             ),
           ]),
           const SizedBox(height: 7),
