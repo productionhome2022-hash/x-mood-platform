@@ -1,3 +1,5 @@
+> **CURRENT CONSTITUTIONAL PHASE ORDER — 18 December 2026:** The complete current Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` controls. Phase 1 is the unified Web/PWA application and requires real-browser and physical-device testing on supported Android and iOS/iPadOS devices. Android Native build/signing/device tests and the private 45-day APK trial are deferred until formal Phase 1 acceptance and Phase 2. iOS Native is Phase 3 after Android acceptance and Apple signing identity readiness. Earlier statements in this record that all physical-device testing is prohibited or that Android/iOS are indefinitely frozen are superseded; dated findings remain historical evidence only. Public release, protected production changes, billing, paid services, real-member data and 5,000-persona simulation remain separately prohibited or approval-gated.
+
 # X-MOOD PLATFORM — Identity and Legacy-Document Reconciliation Register
 
 **Date:** 12 December 2026 — Asia/Damascus (+03:00)
@@ -79,7 +81,7 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 
 ### Verification boundary
 - Source and contract changes are committed only to the primary repository. Exact-commit Flutter/Web CI and all triggered workflows must complete and be reviewed before PASS.
-- Browser runtime matrix and visual acceptance have not been executed in this cycle; classify them NOT RUN. Physical-device checks remain BLOCKED by the Constitution.
+- At the 12 December snapshot, browser runtime matrix and visual acceptance had not been executed; that dated result remains historical. Current Phase 1 acceptance requires real-browser and physical-device Web/PWA tests on supported Android/iOS devices; native Android device tests remain deferred to Phase 2 and native iOS tests to Phase 3.
 - Lab repository received documentation-only synchronization after the primary source commit; no lab code, build, engineering test or Workflow configuration was changed. Its automatically triggered workflows are reviewed as observed CI, not manually initiated engineering work.
  
 ## 10. Exact-commit CI failure and source correction — 2026-12-12 02:38:30 Asia/Damascus (+03:00)
@@ -106,5 +108,5 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 - Lab: documentation commits automatically triggered lab Flutter, email and media/emulator workflows. These were not manually initiated; no lab code/build/test/workflow settings were changed. Because Article 76 freezes engineering work in the lab, record this automatic workflow behavior for Super Owner review; do not alter lab workflows without authority.
 
 ### Verification status
-- Profile source/test changes require exact-commit Flutter CI. Visual/browser acceptance remains NOT RUN; physical-device acceptance remains BLOCKED.
+- Profile source/test changes require exact-commit Flutter CI. At that historical checkpoint, visual/browser acceptance was NOT RUN. Current Web/PWA physical-device acceptance is required in Phase 1; native device acceptance remains phase-gated to Android Phase 2 and iOS Phase 3.
 - PWA source and contract test passed on 2881919ec70274a0bd204237163f429ca9adbcb2; the remaining exact-SHA CodeQL, domain and full emulator workflows were still running at the time of this record.

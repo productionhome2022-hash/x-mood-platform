@@ -1,3 +1,5 @@
+> **CURRENT CONSTITUTIONAL PHASE ORDER — 18 December 2026:** The complete current Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` controls. Phase 1 is the unified Web/PWA application and requires real-browser and physical-device testing on supported Android and iOS/iPadOS devices. Android Native build/signing/device tests and the private 45-day APK trial are deferred until formal Phase 1 acceptance and Phase 2. iOS Native is Phase 3 after Android acceptance and Apple signing identity readiness. Earlier statements in this record that all physical-device testing is prohibited or that Android/iOS are indefinitely frozen are superseded; dated findings remain historical evidence only. Public release, protected production changes, billing, paid services, real-member data and 5,000-persona simulation remain separately prohibited or approval-gated.
+
 # X-MOOD PLATFORM 2026 — Development and Release Readiness
 
 This document distinguishes source-code implementation, automated test evidence, and production acceptance. A passing emulator/CI run is not proof of a deployed production service.
@@ -184,7 +186,7 @@ This section records the live GitHub state checked on 16 November 2026. Earlier 
 - The retry PR's unit tests and harness checks passed, but the 5,000/5,000 lifecycle remains unaccepted. Do not merge either lab PR to `main` without separate owner approval.
 
 ### Remaining engineering and acceptance gates
-1. Obtain native Android/iOS validation on one exact current development SHA; separately verify owner-key signed Android Release and physical-device installation when authorized.
+1. Obtain native Android/iOS validation on one exact current development SHA; verify Web/PWA on physical Android and iOS devices during Phase 1; defer Android Native Release signing/device trial until Phase 2 after Phase 1 acceptance, and iOS Native until Phase 3 after Android acceptance and Apple signing readiness.
 2. Complete in-app WebRTC voice/video signaling and call lifecycle, room event reminder/fanout, and remaining room rental cancellation/refund/expiry acceptance.
 3. Complete live non-production GCS signed URL/CORS/generation/replay checks and Cloud Run scanner IAM/HMAC end-to-end tests; emulator CI is not a substitute.
 4. Resolve the historical Storage bucket discrepancy between `mawda-app-2026.firebasestorage.app` and `mawda-app-2026.firebasestorage.app` through read-only Console inspection before any media activation.
