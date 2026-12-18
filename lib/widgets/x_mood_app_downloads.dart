@@ -120,33 +120,6 @@ class MawddaAppDownloads extends StatelessWidget {
     _message(context, message);
   }
 
-  void _showDistributionStatus(
-    BuildContext context, {
-    required String ar,
-    required String en,
-    required String es,
-    required String fr,
-  }) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(_tr(
-          ar: 'توزيع X-MOOD PLATFORM',
-          en: 'X-MOOD PLATFORM distribution',
-          es: 'Distribución de X-MOOD PLATFORM',
-          fr: 'Distribution de X-MOOD PLATFORM',
-        )),
-        content: Text(_tr(ar: ar, en: en, es: es, fr: fr)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(_tr(ar: 'إغلاق', en: 'Close', es: 'Cerrar', fr: 'Fermer')),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Card(
