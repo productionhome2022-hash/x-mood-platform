@@ -567,25 +567,16 @@ local_docs = {
     "AGENTS.md": open("AGENTS.md", "rb").read(),
     POLICY: open(POLICY, "rb").read(),
 }
-readme = open("README.md", "rb").read().decode("utf-8")
-if text not in readme:
-    fail("README does not contain the complete current constitution byte-for-byte")
+readme_bytes = open("README.md", "rb").read()
+if readme_bytes != data:
+    fail("README.md must be byte-identical to the complete current Constitution file")
+readme = readme_bytes.decode("utf-8")
 repository_marker = f"**المستودع والفرع:** `{repo}` — `main`."
 if repository_marker not in readme:
-    fail(f"README repository identity does not match this checkout: {repo}")
+    fail(f"README/Constitution repository identity does not match this checkout: {repo}")
 constitution_seal = extract_constitution_seal(text)
 if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
-readme_seal = extract_readme_seal(readme)
-readme_arabic_seal = extract_readme_arabic_seal(readme)
-if readme_seal != constitution_seal:
-    fail(f"README English governance seal mismatch: expected {constitution_seal!r}, found {readme_seal!r}")
-if readme_arabic_seal != constitution_seal:
-    fail(f"README Arabic documentation seal mismatch: expected {constitution_seal!r}, found {readme_arabic_seal!r}")
-
-readme_metadata_errors = readme_constitution_metadata_issues(readme, blob_sha)
-if readme_metadata_errors:
-    fail("; ".join(readme_metadata_errors))
 agents = open("AGENTS.md", encoding="utf-8").read()
 policy = open(POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy)):
