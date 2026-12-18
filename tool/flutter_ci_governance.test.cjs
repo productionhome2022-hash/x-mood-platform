@@ -34,6 +34,7 @@ const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "ut
 test("Firebase Hosting release follows all required exact-SHA checks without per-push approval", () => {
   assert.ok(hosting.includes("workflow_run:"));
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
+  assert.ok(hosting.includes(".event == \"push\""));
   for (const required of [
     "Constitution Governance Gate",
     "Flutter Web and PWA CI (Native platforms frozen)",
@@ -44,6 +45,7 @@ test("Firebase Hosting release follows all required exact-SHA checks without per
     "Dependency Security Audit",
     "Flutter lockfile validation",
     "CodeQL Static Security Analysis (read-only)",
+    "CodeQL",
     "Push on main",
   ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("firebase deploy --only hosting --project mawda-app-2026"));
