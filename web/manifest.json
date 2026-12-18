@@ -39,5 +39,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://mawda-app-2026.web.app/manifest.json",
+      "id": "https://mawda-app-2026.web.app/"
+    }
+  ],
+  "prefer_related_applications": false
 }

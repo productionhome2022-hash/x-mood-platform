@@ -38,6 +38,8 @@ test("PWA release declares standalone installation and safe install/update asset
   const manifest = JSON.parse(read("web/manifest.json"));
   const html = read("web/index.html");
   const prompt = read("web/install-prompt.js");
+  const downloads = read("lib/widgets/x_mood_app_downloads.dart");
+  const html = read("web/index.html");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "/");
   assert.equal(manifest.scope, "/");
@@ -47,10 +49,15 @@ test("PWA release declares standalone installation and safe install/update asset
   assert.ok(prompt.includes("appinstalled"));
   assert.ok(prompt.includes("isStandalone"));
   assert.ok(prompt.includes("requestInstall"));
-  assert.ok(prompt.includes("await event.prompt()"));
-  assert.ok(prompt.includes("showAutomaticPrompt"));
-  assert.ok(prompt.includes("sessionStorage"));
-  assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
+  assert.ok(prompt.includes("promptResult = event.prompt();"));
+  assert.ok(prompt.includes("navigator.getInstalledRelatedApps"));
+  assert.ok(prompt.includes('window.addEventListener("appinstalled"'));
+  assert.ok(downloads.includes("_installPromptAvailable"));
+  assert.ok(downloads.includes("Install the platform on my device"));
+  assert.ok(!prompt.includes("showAutomaticPrompt"));
+  assert.ok(!prompt.includes('position:"fixed"'));
+  assert.ok(html.includes('id="x-mood-web-bootstrap"'));
+  assert.ok(html.includes('flutter-first-frame'));
 });
 
 test("built Web/PWA artifacts have a dedicated post-build verification gate", () => {

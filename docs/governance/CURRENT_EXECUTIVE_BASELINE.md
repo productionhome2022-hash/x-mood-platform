@@ -53,6 +53,8 @@ The official X-MOOD PLATFORM website is the sole user-facing distribution and ac
 
 Preserve all approved login functions, business logic and unrelated content. Where the current implementation diverges from the four approved AR/EN/FR/ES references, implement the approved reference composition with the smallest necessary change and no unapproved redesign. Preserve the option order: Android APK, iOS, PWA, then the separate install button. All labels and guidance support Arabic, English, French and Spanish with correct RTL/LTR.
 
+
+**ضبط تنفيذي نافذ لمسار PWA والتثبيت:** زر PWA يفتح الموقع الرسمي مباشرة ولا يحيل إلى قائمة المتصفح. زر «تثبيت المنصة على جهازي» مستقل أسفل خيارات التوزيع ويستدعي beforeinstallprompt مباشرة عند توفره. يظهر إشعار التثبيت تلقائياً داخل بطاقة التوزيع فقط عندما يتيح المتصفح التثبيت، دون أي overlay عائم. تُكشف حالة التثبيت السابق عبر getInstalledRelatedApps حيث يدعمه المتصفح، وappinstalled وstandalone؛ وعند ثبوت التثبيت تعرض حالة «مثبت بالفعل» ولا تعرض تعليمات القائمة. إذا كان API غير متاح ولم يكن التطبيق مثبتاً، تعرض التعليمات الدقيقة الخاصة بالنظام والمتصفح دون ادعاء فرض التثبيت.
 ### 2.3 Protected technical identities
 Do not change Android namespace/applicationId, Kotlin package, iOS Runner bundle identifier, Firebase project/app IDs, protected Firebase configuration, signing identities, release secrets, deployment settings or production domains. The canonical native package/bundle ID remains `com.mawdda.platform.app`. Existing protected signing material is used only through its approved secure configuration; never print or copy secrets into source, logs, documentation or chat.
 

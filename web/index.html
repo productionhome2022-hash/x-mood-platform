@@ -44,19 +44,74 @@
       font-display: swap;
     }
     html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #071A2B;
+      color: #FFFFFF;
       font-family: "IBM Plex Sans Arabic", sans-serif;
     }
+    #x-mood-web-bootstrap {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      box-sizing: border-box;
+      background: #071A2B;
+      color: #FFFFFF;
+      text-align: center;
+    }
+    #x-mood-web-bootstrap img { width: 112px; height: 112px; object-fit: contain; }
+    #x-mood-web-bootstrap strong { font-size: 18px; letter-spacing: .04em; }
+    #x-mood-web-bootstrap p { margin: 0; color: #C6D9E8; font-size: 13px; line-height: 1.7; }
+    #x-mood-web-bootstrap .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(86, 180, 233, .24);
+      border-top-color: #56B4E9;
+      border-radius: 50%;
+      animation: x-mood-spin .8s linear infinite;
+    }
+    @keyframes x-mood-spin { to { transform: rotate(360deg); } }
   </style>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.__xMoodServiceWorkerReady = navigator.serviceWorker
+        .register("/firebase-messaging-sw.js", { scope: "/" })
+        .then(() => navigator.serviceWorker.ready)
+        .catch((error) => {
+          console.warn("X-MOOD PLATFORM service worker registration failed", error);
+          return null;
+        });
+    }
+  </script>
+  <script src="/install-prompt.js"></script>
 </head>
 <body>
-  <script src="/install-prompt.js" defer></script>
+  <div id="x-mood-web-bootstrap" role="status" aria-live="polite">
+    <img src="/icons/x-mood-512.png" alt="X-MOOD PLATFORM">
+    <strong>X-MOOD PLATFORM</strong>
+    <p id="x-mood-web-bootstrap-message">جارٍ تهيئة المنصة بأمان...</p>
+    <span class="spinner" aria-hidden="true"></span>
+  </div>
   <script>
-    // Register the persistent combined PWA/Firebase Messaging worker before Flutter starts.
-    document.addEventListener("DOMContentLoaded", () => {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })
-          .catch((error) => console.warn("X-MOOD PLATFORM service worker registration failed", error));
-      }
+    const bootstrapLanguage = (navigator.language || "ar").toLowerCase().split("-")[0];
+    const bootstrapCopy = {
+      ar: "جارٍ تهيئة المنصة بأمان...",
+      en: "Securely preparing X-MOOD PLATFORM...",
+      es: "Preparando X-MOOD PLATFORM de forma segura...",
+      fr: "Préparation sécurisée de X-MOOD PLATFORM..."
+    };
+    document.documentElement.lang = bootstrapCopy[bootstrapLanguage] ? bootstrapLanguage : "en";
+    document.documentElement.dir = bootstrapLanguage === "ar" ? "rtl" : "ltr";
+    document.getElementById("x-mood-web-bootstrap-message").textContent = bootstrapCopy[bootstrapLanguage] || bootstrapCopy.en;
+    window.addEventListener("flutter-first-frame", () => {
+      document.getElementById("x-mood-web-bootstrap")?.remove();
     }, { once: true });
   </script>
   <script src="flutter_bootstrap.js" async></script>

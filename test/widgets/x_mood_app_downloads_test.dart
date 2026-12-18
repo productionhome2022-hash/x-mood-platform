@@ -7,20 +7,25 @@ void main() {
 
   testWidgets('Android and iOS controls remain visible but disabled while frozen', (tester) async {
     await tester.pumpWidget(harness());
-    final androidButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Android APK — مجمّد'));
-    final iosButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'iOS — مجمّد'));
+    final androidButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Android APK — مجمّد حتى اعتماد مرحلة Android'));
+    final iosButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'iOS — مجمّد حتى اعتماد مرحلة iOS'));
     expect(androidButton.onPressed, isNull);
     expect(iosButton.onPressed, isNull);
-    expect(find.text('Android APK — مجمّد'), findsOneWidget);
-    expect(find.text('iOS — مجمّد'), findsOneWidget);
   });
 
-  testWidgets('PWA is the single active distribution action and shows safe fallback', (tester) async {
+  testWidgets('PWA access and dedicated install controls are both present', (tester) async {
     await tester.pumpWidget(harness());
-    expect(find.text('PWA — استخدام وتثبيت نسخة الويب'), findsOneWidget);
-    await tester.tap(find.text('PWA — استخدام وتثبيت نسخة الويب'));
+    expect(find.text('PWA — استخدام نسخة الويب'), findsOneWidget);
+    expect(find.text('تثبيت المنصة على جهازي'), findsOneWidget);
+    await tester.tap(find.text('PWA — استخدام نسخة الويب'));
     await tester.pump();
     expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
-    expect(find.text('تثبيت المنصة على جهازي'), findsNothing);
+  });
+
+  testWidgets('dedicated install action remains visible when native install API is unavailable', (tester) async {
+    await tester.pumpWidget(harness());
+    await tester.tap(find.text('تثبيت المنصة على جهازي'));
+    await tester.pump();
+    expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
   });
 }

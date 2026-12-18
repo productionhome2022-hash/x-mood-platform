@@ -87,3 +87,13 @@ Do not claim support for a browser, OS release, device family or engine version 
 Phase 1 remains `OPEN` until every required supported target has a real physical-device/browser result, every authorized feature journey passes, same-account continuity is proven, unsupported native capabilities are explicitly classified, and all exact-SHA automated workflows succeed. Any missing, skipped, queued, cancelled, simulated-only or unrun required row is not PASS. Do not open Phase 2 while this register is incomplete or any required row is not PASS.
 
 **Current acceptance decision:** `OPEN — NOT RUN`. No physical-device compatibility or Phase 1 acceptance is claimed by this register's creation.
+
+## PWA install and startup acceptance additions — 18 December 2026
+
+| ID | Required evidence | Status |
+|---|---|---|
+| PWA-INSTALL-006 | On Android Chrome with the PWA already installed, getInstalledRelatedApps identifies the same manifest app; UI reports already installed and does not send the user to the browser menu. | NOT RUN — physical device |
+| PWA-INSTALL-007 | On a supported, not-yet-installed browser, beforeinstallprompt is captured before Flutter startup; the in-flow notice appears inside the distribution card; the separate install button invokes prompt() synchronously from the click; no floating/fixed overlay appears. | NOT RUN — physical device |
+| PWA-INSTALL-008 | PWA access option opens the official web app directly; the separate install action is the only control that requests installation. | NOT RUN — physical device |
+| PWA-STARTUP-001 | After install/reopen/update, the dark branded HTML bootstrap shell appears before Flutter's first frame and is removed only after flutter-first-frame; no white flash is visible. | NOT RUN — physical device |
+| AUTH-VIS-001 | The gray rectangle in the supplied recordings is identified by its live DOM owner/source and removed; email/password fields, login, registration and guest actions are visible and usable. | OPEN — root cause not yet identified |

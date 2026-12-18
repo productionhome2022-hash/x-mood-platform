@@ -65,3 +65,12 @@ test("built output uses the persistent combined PWA/Firebase worker, not Flutter
   assert.ok(worker.includes('self.addEventListener("fetch"'));
   assert.ok(worker.includes("self.clients.claim()"));
 });
+
+test("built output keeps a branded dark bootstrap shell and early native install bridge", () => {
+  const html = read("index.html");
+  assert.ok(html.includes('id="x-mood-web-bootstrap"'), "Missing branded pre-Flutter bootstrap shell");
+  assert.ok(html.includes('window.addEventListener("flutter-first-frame"'), "Bootstrap shell must close after Flutter's first frame");
+  assert.ok(html.includes('<script src="/install-prompt.js"></script>'), "Install event handler must load before Flutter");
+  assert.ok(html.indexOf('<script src="/install-prompt.js"></script>') < html.indexOf('<script src="flutter_bootstrap.js" async></script>'));
+  assert.ok(html.includes("background: #071A2B"), "The first-frame surface must not flash white");
+});

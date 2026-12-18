@@ -46,3 +46,11 @@ Terms and Support remain OPEN until an approved legal source and a real permissi
 
 ## 9. Prohibitions and truthful closeout
 Never request, prepare, configure, start, restart or resume the 5,000-persona simulation. Never access a non-exempt lab file/resource. Never claim PASS from a source symbol, mock, compile, successful build, skipped deployment job or unrelated workflow. Close each cycle in Issue #102 with exact HEAD/parent, changed paths, tests actually run, Run/Job/Step evidence, deployment result, blockers and next action.
+
+
+### PWA installation and visual evidence (current operative rule)
+- The PWA access option opens the official web app. The separate «Install the platform on my device» button invokes the browser-native install prompt only when the browser exposes it.
+- Detect an already-installed PWA using getInstalledRelatedApps where supported, appinstalled and standalone state. Never send an already-installed user to browser-menu instructions.
+- Show the automatic install-availability notice inside the in-flow distribution card. Never inject a fixed/floating overlay over login, navigation, legal links or any interactive control.
+- Keep a dark branded HTML startup shell visible until flutter-first-frame; do not expose the browser's default white page.
+- The 18 Dec visual evidence comprises 562 video frames plus four screenshots. The large gray authentication surface remains OPEN until its actual runtime DOM owner is identified; never mark it fixed based only on source inspection.
