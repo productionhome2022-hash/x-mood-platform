@@ -552,6 +552,8 @@ if not article33_match or not article34_match:
 article33 = text[article33_match.start():article34_match.start()]
 if "تجميد Android الكامل" in article33 or "تجميداً كاملاً" in article33:
     fail("Article 33 retains superseded full Android freeze language instead of the staged phase gate")
+if "خلال تجميد Android وiOS" in text or "خلال تجميد Android" in text:
+    fail("A stale Web/PWA freeze clause still blocks browser testing on Android/iOS devices")
 for required in ("المرحلة الأولى Web/PWA", "المرحلة الثانية", "المرحلة الثالثة", "لا يشمل هذا الحظر تشغيل Web/PWA", "هوية Apple"):
     if required not in article33:
         fail("Article 33 is missing staged native-platform and Web/PWA browser separation clauses: " + required)
