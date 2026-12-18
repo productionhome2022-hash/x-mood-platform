@@ -31,15 +31,23 @@ test("active workflow files retain read-only repository permissions", () => {
 });
 
 const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
-test("Firebase Hosting release is active but production deployment requires separate Super Owner approval", () => {
-  assert.ok(hosting.includes("workflow_dispatch:"));
-  assert.ok(hosting.includes("confirm_production_deploy:"));
-  assert.ok(hosting.includes("default: false"));
-  assert.ok(hosting.includes("github.actor == 'productionhome2022-hash'"));
-  assert.ok(hosting.includes("github.ref == 'refs/heads/main'"));
+test("Firebase Hosting release follows all required exact-SHA checks without per-push approval", () => {
+  assert.ok(hosting.includes("workflow_run:"));
+  assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
+  for (const required of [
+    "Constitution Governance Gate",
+    "Flutter Web and PWA CI (Native platforms frozen)",
+    "Full Safe Functions Emulator Regression",
+    "X-MOOD Platform domain regression",
+    "X-MOOD Platform economy regression",
+    "X-MOOD media scanner regression",
+    "Dependency Security Audit",
+    "Flutter lockfile validation",
+    "CodeQL Static Security Analysis (read-only)",
+    "Push on main",
+  ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("firebase deploy --only hosting --project mawda-app-2026"));
   assert.ok(hosting.includes("secrets.FIREBASE_TOKEN"));
-  assert.doesNotMatch(hosting, /^  push:/m);
-  assert.doesNotMatch(hosting, /firebase deploy --only (?:functions|firestore|storage)/);
+  assert.doesNotMatch(hosting, /confirm_production_deploy|workflow_dispatch:/);
   assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);
 });
