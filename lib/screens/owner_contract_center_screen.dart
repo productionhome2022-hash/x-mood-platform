@@ -203,7 +203,7 @@ class _OwnerContractCenterScreenState extends State<OwnerContractCenterScreen> {
       builder: (context) => AlertDialog(
         title: Text((contract['title'] as String?) ?? _ownerContractText('نص العقد')),
         content: SizedBox(
-          width: MediaQuery.sizeOf(context).width * 0.82,
+          width: MediaQuery.sizeOf(context).width > 640 ? 520.0 : MediaQuery.sizeOf(context).width - 48,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,7 +434,7 @@ class _CreateContractDialogState extends State<_CreateContractDialog> {
   Widget build(BuildContext context) => AlertDialog(
         title: Text(_ownerContractText('إنشاء مسودة عقد')),
         content: SizedBox(
-          width: MediaQuery.sizeOf(context).width * 0.82,
+          width: MediaQuery.sizeOf(context).width > 640 ? 520.0 : MediaQuery.sizeOf(context).width - 48,
           child: Form(
             key: _formKey,
             child: SingleChildScrollView(
