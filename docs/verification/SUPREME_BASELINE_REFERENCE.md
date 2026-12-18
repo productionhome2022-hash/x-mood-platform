@@ -1,17 +1,19 @@
-# Supreme Baseline Reference & Arbitration Cutoff
+> **CURRENT CONSTITUTIONAL PHASE ORDER — 18 December 2026:** The complete current Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` controls. Phase 1 is the unified Web/PWA application and requires real-browser and physical-device testing on supported Android and iOS/iPadOS devices, plus desktop/tablet browser coverage. Android Native build/signing/device tests and the private 45-day APK trial are deferred until formal Phase 1 acceptance and Phase 2. iOS Native is Phase 3 after Android acceptance and Apple signing identity readiness. Historical instructions in this file that prohibit all physical-device testing, freeze Android indefinitely, or permit an early Android APK trial are superseded. This does not authorize public release, protected production changes, billing, paid services, real-member data access, or 5,000-persona simulation.
+
+# Historical Baseline Reference & Arbitration Cutoff — superseded by the current Constitution
 
 - **Governing Baseline ID:** `SUPREME-BASELINE-20261204T205354Z`
 - **Documentation Date (UTC):** `2026-12-04`
 - **Exact Documentation Timestamp (UTC):** `2026-12-04T20:53:54Z`
 - **GitHub Push & Arbitration Moment:** The date and timestamp when this baseline commit is pushed (`git push origin main`) to the primary repository is established as the **Supreme Arbitration Moment and Cutoff Reference**.
-- **Primary Repository (Supreme Authority):** `productionhome2022-hash/x-mood-platform` (branch `main`)
+- **Primary Repository (current governing source):** `productionhome2022-hash/x-mood-platform` (branch `main`)
 - **Simulation Lab Repository (Test Mirror):** `productionhome2022-hash/x-mood-5000-simulation-lab` (branch `main`)
 - **Preceding Reference Commit:** `7da5cff5 Document full milestone verification and CI/CodeQL success (20261204T202251Z)`
 
-## 1. Supreme Arbitration Rule & Resolution of Prior Conflicts
-- This document, together with the commits, workflows, checks, and verification reports established up to this exact moment, serves as the **highest and latest governing reference** in the primary repository.
-- Whenever **any prior conflict**, **any prior issue**, **any prior gap**, or **any prior modification** from before this moment surfaces or conflicts with later changes, resolution MUST be governed by **this exact moment, this documentation date, this GitHub push timestamp, and this document**, restoring and applying the final state established by the **latest commits, operations, and verified checks** up to this cutoff.
-- Regressing past this verified baseline or reintroducing previously resolved errors, gaps, or superseded changes is strictly prohibited.
+## 1. Historical cutoff and constitutional precedence
+- This file records a historical technical snapshot as of 4 December 2026. It is not the supreme governing instrument and does not override later constitutional decisions, amendments or Super Owner directives.
+- The sole current governing source is the complete Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` on the primary repository `main`, including Articles 1–82 and Article 68 bis. The current Constitution and Article 71 control the platform order and supersede any inconsistent wording in this historical snapshot.
+- The current platform sequence is Phase 1 unified Web/PWA with physical-device/browser acceptance on supported Android and iOS/iPadOS; Phase 2 Android Native after Phase 1 acceptance; Phase 3 iOS Native after Android acceptance and Apple signing readiness. The 4 December baseline is preserved as evidence only.
 
 ## 2. Main-Branch-Only Rule & Prohibition of Parallel or Test Branches
 - Any build, development, modification, execution, or testing outside the `main` branch of the primary repository is strictly prohibited.
