@@ -49,6 +49,9 @@ test("Firebase Hosting release follows all required exact-SHA checks without per
     "Push on main",
   ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("firebase deploy --only hosting --project mawda-app-2026"));
+  assert.ok(hosting.includes("firebase:rules") || hosting.includes("firestore:rules"));
+  assert.ok(hosting.includes("BLOCKED_COST_OR_BILLING"));
+  assert.ok(hosting.includes("BLOCKED_UNKNOWN_RESOURCE_ID"));
   assert.ok(hosting.includes("secrets.FIREBASE_TOKEN"));
   assert.doesNotMatch(hosting, /confirm_production_deploy|workflow_dispatch:/);
   assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);
