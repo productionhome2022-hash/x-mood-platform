@@ -620,7 +620,7 @@ if not article35_match or not article36_match or not article37_match:
     fail("Article 35/36/37 boundaries are missing")
 article35_current = text[article35_match.start():article36_match.start()]
 article36_current = text[article36_match.start():article37_match.start()]
-for required in ("تطبيق iOS الأصلي (Native) فقط", "Web/PWA على iPhone/iPad", "المرحلة الأولى"):
+for required in ("iOS Native فقط", "Web/PWA على iPhone/iPad", "المرحلة الأولى"):
     if required not in article35_current:
         fail("Article 35 incorrectly delays iOS Web/PWA with Native: " + required)
 for required in ("اختبارات Web/PWA الفعلية على الأجهزة والمتصفحات في المرحلة الأولى مصرح بها", "PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md", "NOT RUN", "PASS"):
