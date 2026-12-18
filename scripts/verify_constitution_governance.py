@@ -210,7 +210,16 @@ def contains_play_store_publish_step(content: str) -> bool:
 
 
 def protected_release_workflow_issues(content: str) -> list[str]:
-    # A current Super Owner freeze supersedes the former active Android release trigger.
+    # During Phase 1, the Android workflow is non-runnable; Phase 2 activation is a separate acceptance-gated transition.
+    if "PHASE_2_NOT_ACTIVE" in content:
+        if not re.search(r"(?m)^\s+if:\s*false\s*$", content):
+            return ["Android Native workflow must remain non-runnable before Phase 2"]
+        if "Phase 2 is not active" not in content:
+            return ["Android Native workflow must explain the Phase 2 acceptance gate"]
+        if re.search(r"(?i)flutter build apk|flutter build appbundle|gradle (?:assemble|bundle)|apksigner|upload-artifact|create-release", content):
+            return ["Pre-Phase-2 Android workflow contains an executable build/sign/publish operation"]
+        return []
+    # Historical freeze label compatibility for older workflow snapshots.
     # Accept only an explicitly disabled, non-runnable guard with no Android execution steps.
     if "FROZEN_BY_SUPER_OWNER" in content:
         if not re.search(r"(?m)^\s+if:\s*false\s*$", content):
@@ -381,6 +390,10 @@ def run_seal_self_tests() -> None:
     frozen_android_sample = "name: DISABLED — FROZEN_BY_SUPER_OWNER\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  frozen_guard:\n    if: false\n    steps:\n      - run: echo frozen\n"
     assert protected_release_workflow_issues(frozen_android_sample) == []
     assert protected_release_workflow_issues(frozen_android_sample.replace("    if: false", "    if: true"))
+    phase2_guard_sample = "name: DISABLED — PHASE_2_NOT_ACTIVE — Android\\non:\\n  workflow_dispatch\\npermissions:\\n  contents: read\\njobs:\\n  phase_gate:\\n    if: false\\n    steps:\\n      - run: echo 'Phase 2 is not active'\\n"
+    assert protected_release_workflow_issues(phase2_guard_sample) == []
+    assert protected_release_workflow_issues(phase2_guard_sample.replace("    if: false", "    if: true"))
+    assert protected_release_workflow_issues(phase2_guard_sample + "      - run: flutter build apk")
     assert protected_release_workflow_issues(
         protected_release_sample.replace("github.actor == 'productionhome2022-hash' && ", "")
     )
