@@ -35,6 +35,7 @@ test("Firebase Hosting release follows all required exact-SHA checks without per
   assert.ok(hosting.includes("workflow_run:"));
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes(".event == \"push\""));
+  assert.ok(hosting.includes(".event == \"dynamic\""));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
   for (const required of [
     "Constitution Governance Gate",
