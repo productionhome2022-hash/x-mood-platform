@@ -99,6 +99,40 @@ def readme_constitution_metadata_issues(readme: str, constitution_blob_sha: str)
     return [f"README is missing current constitution metadata: {item}" for item in required if item not in readme]
 
 
+def phase_scope_consistency_issues(text: str) -> list[str]:
+    def section(start: str, end: str) -> str:
+        first = re.search(rf"^## {start} — .+$", text, flags=re.M)
+        if not first:
+            return ""
+        following = re.search(rf"^## {end} — .+$", text[first.end():], flags=re.M)
+        last = first.end() + following.start() if following else len(text)
+        return text[first.start():last]
+
+    article1 = section(r"المادة 1", r"المادة 2")
+    article68 = section(r"المادة 68", r"المادة 69")
+    article68bis = section(r"المادة 68 مكرر", r"المادة 69")
+    issues: list[str] = []
+    if "حظر المطالبة باختبارات الأجهزة الفعلية" in article1:
+        issues.append("Article 1 retains a blanket physical-device testing ban")
+    if "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى" not in article1:
+        issues.append("Article 1 does not preserve the Phase 1 Web/PWA physical-device testing authorization")
+    if "مخصصاً للتوثيق والمزامنة" in article68 or "تظل جميع القيود الخاصة بالمستودعات والفروع والبيئات والإنتاج وFirebase Live والنشر والفوترة والأجهزة الفعلية" in article68:
+        issues.append("Article 68 retains blanket device-test or lab documentation/synchronization wording")
+    if "ويظل تجميد المختبر وAndroid/iOS وفق المواد والأوامر النافذة" in article68:
+        issues.append("Article 68 ambiguously treats Android/iOS as wholly frozen instead of native phase-gated")
+    if "المستودع المختبري مجمداً بالكامل وفق المادة 76" not in article68:
+        issues.append("Article 68 does not explicitly preserve the full Article 76 lab freeze")
+    if "في كل مستودع متأثر" in article68bis and "لا يجوز تفسير عبارة «كل مستودع متأثر» على أنها تلغي هذا التجميد" not in article68bis:
+        issues.append("Article 68 bis could require tests in the frozen lab repository")
+    if "لا تُطلب ولا تُشغّل اختبارات الأجهزة الفعلية أو النشر" in article68bis:
+        issues.append("Article 68 bis retains a blanket ban on required Phase 1 Web/PWA device tests")
+    if "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى" not in article68bis:
+        issues.append("Article 68 bis is missing the explicit Phase 1 Web/PWA physical-device testing exception")
+    if "المستودع المختبري فمجمّد بالكامل وفق المادة 76" not in article68bis:
+        issues.append("Article 68 bis does not explicitly exclude the frozen lab from execution")
+    return issues
+
+
 def article_68_bis_issues(text: str) -> list[str]:
     headings = list(re.finditer(r"^## المادة 68 مكرر — .+$", text, flags=re.M))
     if len(headings) != 1:
@@ -323,6 +357,22 @@ def run_seal_self_tests() -> None:
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
     assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
+    phase_scope_sample = chr(10).join((
+        "## المادة 1 — authority",
+        "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
+        "## المادة 2 — next",
+        "## المادة 68 — execution",
+        "المستودع المختبري مجمداً بالكامل وفق المادة 76.",
+        "## المادة 69 — next",
+        "## المادة 68 مكرر — tests",
+        "في كلا المستودعين الأساسي والمختبر من حيث المرجعية.",
+        "لا يجوز تفسير عبارة «كل مستودع متأثر» على أنها تلغي هذا التجميد.",
+        "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
+        "المستودع المختبري فمجمّد بالكامل وفق المادة 76.",
+        "## المادة 69 — next",
+    ))
+    assert phase_scope_consistency_issues(phase_scope_sample) == []
+    assert phase_scope_consistency_issues(phase_scope_sample.replace("اختبار Web/PWA الفعلي", "اختبار Native"))
     article39_sample = chr(10).join((
         "## المادة 39 — المكالمات الصوتية والمرئية",
         "المكالمة الثنائية طرفان.",
@@ -465,6 +515,9 @@ if IDENTIFIER not in text:
 article_68_bis_errors = article_68_bis_issues(text)
 if article_68_bis_errors:
     fail("; ".join(article_68_bis_errors))
+phase_scope_errors = phase_scope_consistency_issues(text)
+if phase_scope_errors:
+    fail("; ".join(phase_scope_errors))
 article_39_errors = article_39_issues(text)
 if article_39_errors:
     fail("; ".join(article_39_errors))
