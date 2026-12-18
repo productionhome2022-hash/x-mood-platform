@@ -86,8 +86,6 @@ GOVERNANCE_EXACT_PATHS = {
     "README.md",
     "AGENTS.md",
     POLICY,
-    BASELINE,
-    TRACEABILITY,
     DEPLOYMENT_POLICY,
     ".github/workflows/constitution-governance.yml",
     "scripts/verify_constitution_governance.py",
@@ -95,27 +93,28 @@ GOVERNANCE_EXACT_PATHS = {
 
 
 def is_governance_change_path(path: str) -> bool:
+    """Classify normative governance changes, not evidence files by directory alone."""
     normalized = path.replace("\\", "/").lower()
-    if path in GOVERNANCE_EXACT_PATHS:
+    if normalized in {item.lower() for item in GOVERNANCE_EXACT_PATHS}:
         return True
-    if normalized.startswith("docs/governance/"):
+    basename = normalized.rsplit("/", 1)[-1]
+    if normalized.startswith("docs/governance/") and any(
+        marker in basename for marker in ("policy", "constitution", "governance", "execution", "approval")
+    ):
         return True
-    if normalized.startswith(("scripts/", ".github/workflows/")) and any(
+    if normalized.startswith(("scripts/", ".github/workflows/", "tool/", "tests/")) and any(
         marker in normalized for marker in ("governance", "constitution", "execution_policy", "execution-governance")
     ):
         return True
-    if normalized.startswith("tool/") and any(
-        marker in normalized for marker in ("constitution", "execution_policy", "execution-governance")
-    ):
-        return True
     if normalized.startswith("docs/") and any(
-        marker in normalized for marker in ("policy", "governance", "constitution", "execution-policy", "execution_governance")
+        marker in basename for marker in ("policy", "constitution", "execution-policy", "execution_governance")
     ):
         return True
     return False
 
 
 def requires_constitution_sync(changed_paths: set[str]) -> bool:
+    """Pair the Constitution and README only when this batch changes a binding rule."""
     return any(is_governance_change_path(path) for path in changed_paths)
 
 
@@ -394,11 +393,20 @@ def run_seal_self_tests() -> None:
     assert requires_constitution_sync({CONSTITUTION})
     assert requires_constitution_sync({"docs/governance/new-policy.md"})
     assert requires_constitution_sync({"AGENTS.md"})
+    assert requires_constitution_sync({POLICY})
+    assert requires_constitution_sync({DEPLOYMENT_POLICY})
     assert requires_constitution_sync({".github/workflows/constitution-governance.yml"})
+    assert requires_constitution_sync({"scripts/verify_constitution_governance.py"})
+    assert not requires_constitution_sync({BASELINE})
+    assert not requires_constitution_sync({TRACEABILITY})
+    assert not requires_constitution_sync({"docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md"})
+    assert not requires_constitution_sync({"docs/reports/build-audit.md"})
     assert missing_required_push_paths({"docs/governance/new-policy.md"}) == sorted({CONSTITUTION, "README.md"})
+    assert missing_required_push_paths({POLICY, "lib/auth/session_service.dart"}) == sorted({CONSTITUTION, "README.md"})
     assert missing_required_push_paths({CONSTITUTION}) == ["README.md"]
     assert missing_required_push_paths({"README.md"}) == [CONSTITUTION]
-    assert missing_required_push_paths({CONSTITUTION, "README.md"}) == []
+    assert missing_required_push_paths({CONSTITUTION, "README.md", POLICY}) == []
+    assert missing_required_push_paths({BASELINE, TRACEABILITY}) == []
     assert has_active_cross_repository_suspension("Cross-repository parity is SUSPENDED_BY_SUPER_OWNER.")
     assert has_active_cross_repository_suspension("The cross-repository four-location parity audit remains `SUSPENDED_BY_SUPER_OWNER`.")
     assert has_active_cross_repository_suspension("حالة المزامنة العابرة للمستودعين: `SUSPENDED_BY_SUPER_OWNER`")
@@ -584,9 +592,9 @@ if event == "push":
                 "Governance-affecting push must update the constitution and root README "
                 "in the same commit; missing: " + ", ".join(missing)
             )
-        print("Governance-affecting push: paired constitution/README commit required and present")
+        print("Normative governance batch: paired constitution/README commit required and present")
     else:
-        print("Routine engineering/report push: paired constitution/README commit not required; local governance integrity checks remain active")
+        print("Engineering/evidence-only batch: paired constitution/README change not required; local governance integrity checks remain active")
 
 try:
     data = open(CONSTITUTION, "rb").read()
