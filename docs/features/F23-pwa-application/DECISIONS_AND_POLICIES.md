@@ -1,3 +1,5 @@
+> **CURRENT CONSTITUTIONAL PHASE ORDER — 18 December 2026:** The complete current Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` controls. Phase 1 is the unified Web/PWA application and requires real-browser and physical-device testing on supported Android and iOS/iPadOS devices. Android Native build/signing/device tests and the private 45-day APK trial are deferred until formal Phase 1 acceptance and Phase 2. iOS Native is Phase 3 after Android acceptance and Apple signing identity readiness. Public release, protected production changes, billing, paid services, real-member data access and 5,000-persona simulation remain separately prohibited or approval-gated.
+
 # F23-PWA-APPLICATION — Decisions and Policies
 
 **Current governing baseline:** 14 December 2026  
@@ -14,7 +16,7 @@
 - `com.X-MOOD PLATFORM.platform.app` is prohibited in effective configuration.
 - Do not change Firebase project/app identifiers, protected configuration, signing identities or keys.
 - Use the platform-owned TEST/Emulator provider identifiers in Article 82 for safe development and tests; no external commercial production provider is required.
-- During development, use only local, emulator and verified isolated non-production environments. No production resource access, Firebase Live, billing, physical-device testing, deployment or real-member/real-balance impact.
+- During Phase 1, Web/PWA must be tested in real browsers and on physical Android and iOS/iPadOS devices using synthetic isolated accounts and approved free/non-billable services. This does not authorize native Android/iOS builds. Android Native is Phase 2 after Phase 1 acceptance; iOS Native is Phase 3 after Android acceptance and Apple signing readiness. Public deployment, protected production mutations, billing/paid usage and real-member/real-balance impact remain separately approval-gated.
 - Do not request, suggest, prepare, configure, start, restart or resume the 5,000-persona simulation during development.
 
 ## Feature-policy precedence
