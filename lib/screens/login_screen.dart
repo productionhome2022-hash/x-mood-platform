@@ -776,10 +776,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
-      valueListenable: AppThemeService.currentMode,
-      builder: (context, mode, _) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguageService.currentLocale,
+      builder: (context, locale, _) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: AppThemeService.currentMode,
+        builder: (context, mode, _) {
         final isLight = mode == ThemeMode.light;
+        final isArabic = locale.languageCode.toLowerCase() == 'ar';
         final heroAsset = isLight
             ? 'assets/landing_cinematic_hero.webp'
             : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
@@ -789,7 +792,7 @@ class _LoginScreenState extends State<LoginScreen> {
             fit: StackFit.expand,
             children: [
               Transform.flip(
-                flipX: !AppLanguageService.isRtl(),
+                flipX: !isArabic,
                 child: Image.asset(
                   heroAsset,
                   fit: BoxFit.cover,
@@ -838,7 +841,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       textDirection: TextDirection.ltr,
                                       child: Row(
                                         crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: AppLanguageService.isRtl()
+                                        children: isArabic
                                             ? [
                                                 Expanded(
                                                   flex: 7,
@@ -886,7 +889,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
                                         Directionality(
-                                          textDirection: AppLanguageService.isRtl()
+                                          textDirection: isArabic
                                               ? TextDirection.rtl
                                               : TextDirection.ltr,
                                           child: hero,
@@ -894,7 +897,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         const SizedBox(height: 10),
                                         Center(
                                           child: Directionality(
-                                            textDirection: AppLanguageService.isRtl()
+                                            textDirection: isArabic
                                                 ? TextDirection.rtl
                                                 : TextDirection.ltr,
                                             child: loginCard,
@@ -914,7 +917,8 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         );
-      },
+        },
+      ),
     );
   }
 }
