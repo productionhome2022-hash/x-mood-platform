@@ -52,10 +52,13 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.doesNotMatch(hosting, /git diff --name-only "\\$SHA\\^" "\\$SHA"/);
   assert.ok(hosting.includes("cancel-in-progress: false"));
   assert.ok(hosting.includes("current_main"));
-  assert.ok(hosting.includes("Plan eligible resource deployments from the exact commit diff"));
+  assert.ok(hosting.includes("Plan resource changes since the last successful deployment"));
+  assert.ok(hosting.includes("Classify all changed production resources"));
   assert.ok(hosting.includes("BLOCKED_DEPENDENCY_COHERENCE"));
-  assert.ok(hosting.includes("steps.resource_plan.outputs.hosting_changed == 'true'"));
-  assert.ok(hosting.includes("steps.resource_plan.outputs.firestore_changed == 'true'"));
+  assert.ok(hosting.includes("needs.resource_plan.outputs.hosting_changed == 'true'"));
+  assert.ok(hosting.includes("needs.resource_plan.outputs.firestore_changed == 'true'"));
+  assert.ok(hosting.includes("needs.resource_plan.outputs.hosting_safe == 'true'"));
+  assert.ok(hosting.includes("needs.deploy_firestore.result == 'success'"));
   for (const required of [
     "Constitution Governance Gate", "Flutter Web and PWA CI (Native platforms frozen)",
     "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression",
