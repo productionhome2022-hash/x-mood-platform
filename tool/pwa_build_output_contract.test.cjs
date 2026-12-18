@@ -61,7 +61,7 @@ test("built output uses the persistent combined PWA/Firebase worker, not Flutter
   assert.ok(!/serviceWorkerVersion\s*:/.test(loaderCall[1]), "Flutter legacy service-worker version must not be passed to FlutterLoader.load");
   assert.ok(!/navigator\.serviceWorker\.register\(\s*["']flutter_service_worker\.js/.test(bootstrap), "Flutter legacy worker must not be registered");
   assert.ok(bootstrap.includes("_flutter.loader.load();"), "Custom bootstrap must load Flutter");
-  assert.ok(html.includes('navigator.serviceWorker.register("/firebase-messaging-sw.js", { scope: "/" })'));
+  assert.match(html, /navigator\\.serviceWorker\\s*\\.register\\(\\s*["\']\\/firebase-messaging-sw\\.js["\']\\s*,\\s*\\{\\s*scope:\\s*["\']\\/["\']\\s*\\}\\s*\\)/, "Built index must register the persistent Firebase worker at the root scope");
   assert.ok(worker.includes('self.addEventListener("fetch"'));
   assert.ok(worker.includes("self.clients.claim()"));
 });
