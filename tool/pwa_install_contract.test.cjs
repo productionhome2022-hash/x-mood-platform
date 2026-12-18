@@ -64,3 +64,17 @@ test("Localized browser guidance remains present", () => {
   assert.ok(baseline.includes("official website"));
   assert.ok(decisions.includes("PWA option"));
 });
+
+test("official public URL is canonical and strips external tracking identifiers", () => {
+  assert.ok(html.includes('<link rel="canonical" href="https://mawda-app-2026.web.app/">'));
+  assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
+  assert.ok(html.includes('/^utm_[a-z0-9_]+$/i.test(key)'));
+  assert.ok(html.includes('/chatgpt|openai/i.test(key)'));
+  assert.ok(html.includes('/chatgpt|openai/i.test(value)'));
+  assert.ok(html.includes('window.history.replaceState'));
+  assert.ok(manifest.related_applications.some((app) =>
+    app.platform === "webapp" &&
+    app.url === "https://mawda-app-2026.web.app/manifest.json" &&
+    app.id === "https://mawda-app-2026.web.app/"
+  ));
+});
