@@ -34,22 +34,24 @@ test("JavaScript install bridge names exactly match the Dart interop bindings", 
   assert.ok(!html.includes("xmoodShowAutoInstall"));
 });
 
-test("PWA install is never forced on page load and starts only after explicit user activation", () => {
+test("PWA install prompt is automatic, compact, non-modal and retains the dedicated user control", () => {
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
   assert.ok(prompt.includes("event.preventDefault()"));
-  assert.ok(prompt.includes("async function requestInstall()"));
+  assert.ok(prompt.includes("function showAutomaticPrompt()"));
+  assert.ok(prompt.includes("showAutomaticPrompt,{once:true}"));
+  assert.ok(prompt.includes("DOMContentLoaded"));
+  assert.ok(prompt.includes("sessionStorage"));
+  assert.ok(prompt.includes('panel.setAttribute("role", "dialog")'));
+  assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
+  assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
+  assert.ok(prompt.includes('maxWidth:"360px"'));
+  assert.ok(prompt.includes('padding:"12px"'));
+  assert.ok(prompt.includes('install.addEventListener("click"'));
+  assert.ok(prompt.includes("await requestInstall()"));
   assert.ok(prompt.includes("await event.prompt()"));
   assert.ok(prompt.includes("window.XMoodInstall"));
-  assert.ok(prompt.includes("window.xMoodRequestInstall"));
-  assert.ok(!prompt.includes("showAutomaticPrompt"));
-  assert.ok(!prompt.includes("DOMContentLoaded"));
-  assert.ok(!prompt.includes("document.createElement"));
-  assert.ok(!prompt.includes("sessionStorage"));
-  assert.ok(!prompt.includes('panel.setAttribute("role", "dialog")'));
   assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
-  assert.ok(!downloads.includes("تظهر نافذة التثبيت تلقائياً"));
 });
-
 test("Flutter install control invokes the browser bridge only from its dedicated button", () => {
   assert.ok(downloads.includes("web_install.requestInstall()"));
   assert.ok(downloads.includes("_requestDeviceInstall(context)"));
