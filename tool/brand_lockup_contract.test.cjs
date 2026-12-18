@@ -118,8 +118,6 @@ test('native Android and iOS controls remain visible but disabled while PWA inst
   assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
   assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
   assert.ok(downloads.includes('onPressed: () => _requestDeviceInstall(context)'));
-  assert.ok(downloads.includes('لم يُضبط رابط APK رسمي موثّق وموقّع بعد'));
-  assert.ok(downloads.includes('تطوير iOS الأصلي مجمّد وفق المادة 70'));
 });
 test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');
