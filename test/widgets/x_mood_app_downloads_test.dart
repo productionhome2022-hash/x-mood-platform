@@ -7,36 +7,32 @@ void main() {
         home: Scaffold(body: SingleChildScrollView(child: MawddaAppDownloads())),
       );
 
-  testWidgets('keeps Android download disabled until a verified release URL is configured',
+  testWidgets('Android control remains visible but disabled throughout the native freeze',
       (tester) async {
     await tester.pumpWidget(harness());
 
     final androidButton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Android APK — جارٍ تجهيز الإصدار الموقّع'),
+      find.widgetWithText(OutlinedButton, 'Android APK — مجمّد حتى اعتماد مرحلة Android'),
     );
     expect(androidButton.onPressed, isNull);
   });
 
-  testWidgets('iOS option opens the coming-soon notice and web fallback',
+  testWidgets('iOS control remains visible but disabled throughout the native freeze',
       (tester) async {
     await tester.pumpWidget(harness());
-    await tester.tap(find.text('iPhone / iPad — معلومات التوفر'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
-    expect(find.textContaining('تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين.'), findsOneWidget);
-    expect(find.textContaining('نسخة PWA أو تثبيت المنصة'), findsOneWidget);
-    expect(find.text('المتابعة إلى نسخة الويب'), findsOneWidget);
+    final iosButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'iOS — مجمّد حتى اعتماد مرحلة iOS'),
+    );
+    expect(iosButton.onPressed, isNull);
   });
 
-  testWidgets('iOS fallback action reports missing native web URL safely', (tester) async {
+  testWidgets('PWA option remains available and reports missing native web URL safely',
+      (tester) async {
     await tester.pumpWidget(harness());
-    await tester.tap(find.text('iPhone / iPad — معلومات التوفر'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('المتابعة إلى نسخة الويب'));
+    await tester.tap(find.text('PWA — استخدام نسخة الويب'));
     await tester.pump();
     expect(find.textContaining('رابط نسخة الويب الرسمية غير مضبوط بعد'), findsOneWidget);
-    expect(find.text('تطبيق X-MOOD PLATFORM لنظام iOS'), findsOneWidget);
   });
 
   testWidgets('separate install button presents localized browser fallback', (tester) async {
