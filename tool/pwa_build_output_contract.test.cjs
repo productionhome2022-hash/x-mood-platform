@@ -2,6 +2,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const repoRoot = path.resolve(__dirname, "..");
+const flutterCiWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/flutter-ci.yml"), "utf8");
+const hostingWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/firebase-hosting-merge.yml"), "utf8");
+
 
 const output = path.resolve(__dirname, "..", "build", "web");
 const exists = relative => fs.existsSync(path.join(output, relative));
@@ -38,6 +42,11 @@ test("built install prompt and Firebase background messaging worker are included
   assert.ok(exists("install-prompt.js"), "Missing built PWA install prompt");
   assert.ok(read("install-prompt.js").includes("beforeinstallprompt"));
   assert.ok(exists("firebase-messaging-sw.js"), "Missing Firebase background messaging worker");
+});
+
+test("all Web/PWA release builds disable the legacy Flutter service worker", () => {
+  assert.ok(flutterCiWorkflow.includes("flutter build web --release --pwa-strategy=none"));
+  assert.ok(hostingWorkflow.includes("flutter build web --release --pwa-strategy=none"));
 });
 
 test("built output uses the persistent combined PWA/Firebase worker, not Flutter's unregistering worker", () => {

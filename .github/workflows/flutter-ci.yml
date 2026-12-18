@@ -42,5 +42,5 @@ jobs:
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
           WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
-        run: flutter build web --release --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
+        run: flutter build web --release --pwa-strategy=none --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
       - run: node --test tool/pwa_build_output_contract.test.cjs
