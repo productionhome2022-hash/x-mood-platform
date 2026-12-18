@@ -504,24 +504,26 @@ class _LoginScreenState extends State<LoginScreen> {
       key: _featuresKey,
       height: 76,
       decoration: const BoxDecoration(color: Color(0xE6101F35), border: Border(top: BorderSide(color: Color(0x6676D9FF)))),
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        itemCount: cards.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (context, index) {
-          final item = cards[index];
-          return Container(
-            constraints: const BoxConstraints(minWidth: 150),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(color: const Color(0xFFF4F8FD), borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFB7D5EF)), boxShadow: const [BoxShadow(color: Color(0x3376D9FF), blurRadius: 12)]),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(item.$1, color: const Color(0xFF126CDE), size: 19),
-              const SizedBox(width: 8),
-              Text(item.$2, style: const TextStyle(color: Color(0xFF18344F), fontWeight: FontWeight.w700)),
-            ]),
-          );
-        },
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            for (var index = 0; index < cards.length; index++) ...[
+              if (index > 0) const SizedBox(width: 10),
+              Container(
+                constraints: const BoxConstraints(minWidth: 150),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(color: const Color(0xFFF4F8FD), borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFB7D5EF)), boxShadow: const [BoxShadow(color: Color(0x3376D9FF), blurRadius: 12)]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(cards[index].$1, color: const Color(0xFF126CDE), size: 19),
+                  const SizedBox(width: 8),
+                  Text(cards[index].$2, style: const TextStyle(color: Color(0xFF18344F), fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
