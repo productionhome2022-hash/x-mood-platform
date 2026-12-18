@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows:
       - "Constitution Governance Gate"
-      - "Flutter Web and PWA CI (Native platforms frozen)"
+      - "Phase 1 Web/PWA CI (Native builds phase-gated)"
       - "Full Safe Functions Emulator Regression"
       - "X-MOOD Platform domain regression"
       - "X-MOOD Platform economy regression"

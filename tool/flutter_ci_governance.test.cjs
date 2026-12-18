@@ -13,9 +13,9 @@ test("active Flutter CI is Web/PWA-only", () => {
   assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|generate_native_app_icons|patch_android_plugin/i);
   assert.doesNotMatch(web, /flutter build ios|xcodebuild|codesign|provisioning/i);
 });
-test("Android workflows are disabled under the owner freeze", () => {
+test("Android workflows fail closed before Phase 2", () => {
   for (const source of [release, metadata]) {
-    assert.match(source, /DISABLED.*FROZEN_BY_SUPER_OWNER/);
+    assert.match(source, /DISABLED.*PHASE_2_NOT_ACTIVE/);
     assert.match(source, /if:\s*false/);
     assert.doesNotMatch(source, /flutter build apk|flutter build appbundle|gradle assemble|gradle bundle|apksigner/i);
   }
@@ -60,7 +60,7 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.ok(hosting.includes("needs.resource_plan.outputs.hosting_safe == 'true'"));
   assert.ok(hosting.includes("needs.deploy_firestore.result == 'success'"));
   for (const required of [
-    "Constitution Governance Gate", "Flutter Web and PWA CI (Native platforms frozen)",
+    "Constitution Governance Gate", "Phase 1 Web/PWA CI (Native builds phase-gated)",
     "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression",
     "X-MOOD Platform economy regression", "X-MOOD media scanner regression",
     "Dependency Security Audit", "Flutter lockfile validation",

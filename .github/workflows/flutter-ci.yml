@@ -1,4 +1,4 @@
-name: Flutter Web and PWA CI (Native platforms frozen)
+name: Phase 1 Web/PWA CI (Native builds phase-gated)
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           cache: true
       - run: flutter config --enable-web
       - run: flutter pub get --enforce-lockfile
-      - name: Web/PWA and freeze contract tests
+      - name: Web/PWA and phase-gate contract tests
         run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs
       - run: flutter analyze --no-fatal-infos
       - run: flutter test --no-pub
