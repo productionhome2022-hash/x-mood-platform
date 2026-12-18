@@ -222,3 +222,18 @@ This section supersedes the older 17 December lab-access wording above only to t
 - Current owner evidence is `VIDEO_EVIDENCE_AVAILABLE`: screenshots `350435.jpg`, `350493.jpg`, `350494.jpg`, `350495.jpg`; recordings `350497.mp4` (346 frames) and `350496.mp4` (216 frames), 562 frames total. The large grey login-card region is confirmed; its runtime root cause is `NOT IDENTIFIED` and remains OPEN / NOT PASS. The automatic PWA notice must not obscure authentication or navigation on short viewports.
 - Phase 1 remains unified Web/PWA, including physical Android and iOS/iPadOS browser/device acceptance; Android Native remains Phase 2 after formal Phase 1 acceptance; iOS Native remains Phase 3 after Android acceptance and Apple signing readiness.
 - This is a policy/evidence alignment record, not implementation proof or Phase 1 acceptance.
+
+## Superseding cloud-provider authority and service activation rule — 18 December 2026
+
+The binding constitutional rule is the cloud-provider decision clause in Article 68. All required X-MOOD PLATFORM services and integrations remain in implementation scope, whether free or non-free. The cloud provider—not the assistant or an application-invented isolation layer—decides whether a service may be provisioned, activated, receive requests, or is refused/stopped under the account's plan, billing state, payment-method requirements, region and quota.
+
+- Do not omit a required service or impose blanket disablement, a circuit breaker, request/job blocker, or integration disconnection merely because billing, a payment method, or a free-quota requirement is detected.
+- If the provider accepts activation, complete configuration, connection and testing using the correct existing project/resource identity and actual entitlement.
+- If the provider refuses or requires unavailable billing/payment entitlement, record its actual response, code/message, time and affected capability. Do not report the feature as successful and do not describe the provider's refusal as an application-created isolation action.
+- Do not bypass provider restrictions. Do not enable Billing/Blaze, add a payment method, purchase a paid plan/SKU, or incur spend without separate explicit and specific Super Owner authorization.
+- Free services available within their actual quota must be activated and tested with their correct original identities; do not replace them with TEST/mock because another service is non-free.
+- Continue independent services according to each provider's own actual response and real dependencies.
+- Status labels such as PROVIDER_ENABLED, PROVIDER_REQUIRES_BILLING, PROVIDER_REQUIRES_PAYMENT_METHOD, PROVIDER_NO_FREE_TIER, PROVIDER_QUOTA_EXHAUSTED, PROVIDER_REJECTED and NOT_VERIFIED are evidence labels, not commands to disable services.
+- Policy is not implementation proof. Every provider/service requires a real activation/connection attempt and evidence; a provider refusal is not PASS for the affected feature.
+
+This rule is subordinate only to the complete Constitution and must be reflected in the execution policy, article traceability, Phase 1 provider evidence register and Issue #102 without rewriting historical records.
