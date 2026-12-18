@@ -1,3 +1,7 @@
+> **CURRENT GOVERNANCE OVERRIDE — 18 DECEMBER 2026:** The only effective supreme constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`, comprising Articles 1–82 plus Article 68 bis. The complete text is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`; the root README must remain byte-identical to it. The 9 December constitution and all 81-/75-article references in this baseline are historical snapshots only and are not current authority. The only active engineering repository is `productionhome2022-hash/x-mood-platform` on `main`; `productionhome2022-hash/x-mood-5000-simulation-lab` is fully frozen under Article 76, including reading, inspection, tests, documentation, synchronization and workflows. The current platform sequence is Phase 1 unified Web/PWA with real-browser and physical-device acceptance; Phase 2 Android Native only after Phase 1 acceptance; Phase 3 iOS Native only after Android acceptance and Apple signing readiness. Web/PWA testing on Android/iOS is required in Phase 1 and is not Native testing. This override controls any conflicting dated text below; preserve historical facts and timestamps.
+
+---
+
 > **HISTORICAL EXECUTIVE BASELINE SNAPSHOT — 11 DECEMBER 2026:** This 9 December baseline is not the current executive baseline and cannot override the 10 December Constitution or later explicit Super Owner decisions. It remains a historical index of earlier owner-approved decisions. A decision recorded here remains supplemental where the current Constitution is silent, it has not been withdrawn or superseded, and it does not conflict with later explicit Super Owner decisions. Its old constitutional hierarchy, role names, branch/lab permissions, package or operational clauses are not current where changed by the Constitution. Preserve the historical evidence.
 
 ---
@@ -6,12 +10,12 @@
 
 **Baseline ID:** XMP-EXEC-BASELINE-2026-12-09-01  
 **Authority:** Super Owner  
-**Effective:** 9 December 2026  
+**Original baseline date:** 9 December 2026 (historical snapshot; current rules are superseded by the override above).  
 **Status:** Binding operational index; subordinate only to newer explicit Super Owner decisions and the supreme constitution.  
 **Canonical branch:** `main`  
-**Repositories:** `productionhome2022-hash/x-mood-platform` and `productionhome2022-hash/x-mood-5000-simulation-lab`
+**Active engineering repository:** `productionhome2022-hash/x-mood-platform` (`main`). **Frozen lab record only:** `productionhome2022-hash/x-mood-5000-simulation-lab` (no access or activity under Article 76).
 
-> This file is the first stop for every future implementation, audit, or maintenance task. Do not reconstruct current policy from old conversations, commit chronology, or historical documents. Read this baseline, then the linked current decision(s), then the supreme constitution. Historical sources are evidence, not competing instructions.
+> This file is the first stop for every future implementation, audit, or maintenance task. Do not reconstruct current policy from old conversations, commit chronology, or historical documents. Read the complete supreme constitution first, then this subordinate baseline and the current linked decisions. Historical sources are evidence, not competing instructions.
 
 ## 1. Authority and resolution order
 
