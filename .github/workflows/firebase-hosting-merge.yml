@@ -46,7 +46,7 @@ jobs:
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          push_runs="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push")]' <<< "$runs")"
+          push_runs="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha and (.event == "push" or .event == "dynamic"))]' <<< "$runs")"
           total="$(jq 'length' <<< "$push_runs")"
           test "$total" -gt 0 || { echo "BLOCKED: no push-triggered workflow evidence exists for $SHA"; echo "release_ready=false" >> "$GITHUB_OUTPUT"; exit 0; }
           failures="$(jq -r '[.[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | .[]' <<< "$push_runs")"
