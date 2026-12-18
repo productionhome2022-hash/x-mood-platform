@@ -545,6 +545,16 @@ for required in (
         fail(f"Article 71 is missing the current hosting replacement/design-preservation rule: {required}")
 if "حماية التصميم والوظائف أثناء إحلال نسخة الموقع" not in text:
     fail("Article 36 is missing the design-preservation acceptance gate")
+article33_match = re.search(r"^## المادة 33 —", text, flags=re.M)
+article34_match = re.search(r"^## المادة 34 —", text, flags=re.M)
+if not article33_match or not article34_match:
+    fail("Article 33/34 boundaries are missing")
+article33 = text[article33_match.start():article34_match.start()]
+if "تجميد Android الكامل" in article33 or "تجميداً كاملاً" in article33:
+    fail("Article 33 retains superseded full Android freeze language instead of the staged phase gate")
+for required in ("المرحلة الأولى Web/PWA", "المرحلة الثانية", "المرحلة الثالثة", "لا يشمل هذا الحظر تشغيل Web/PWA", "هوية Apple"):
+    if required not in article33:
+        fail("Article 33 is missing staged native-platform and Web/PWA browser separation clauses: " + required)
 for required in ("واجهتان لتطبيق واحد", "قاعدة الشفرة الأساسية نفسها", "قواعد البيانات", "دون إنشاء حساب", "Capability Matrix", "Native Integration Required", "Chromium", "WebKit", "Gecko", "Add to Home Screen"):
     if required not in text:
         fail(f"Constitution is missing unified Web/PWA and cross-browser capability requirement")
