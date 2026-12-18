@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: constitution-governance-${{ github.repository }}-${{ github.ref }}

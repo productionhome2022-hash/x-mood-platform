@@ -7,6 +7,7 @@ from pathlib import Path
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
 IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
+BASELINE = "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"
 CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
 CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md": "CURRENT OWNER AMENDMENT",
@@ -58,6 +59,7 @@ GOVERNANCE_EXACT_PATHS = {
     "README.md",
     "AGENTS.md",
     POLICY,
+    BASELINE,
     ".github/workflows/constitution-governance.yml",
     "scripts/verify_constitution_governance.py",
 }
@@ -733,6 +735,7 @@ local_docs = {
     CONSTITUTION: data,
     "AGENTS.md": open("AGENTS.md", "rb").read(),
     POLICY: open(POLICY, "rb").read(),
+    BASELINE: open(BASELINE, "rb").read(),
 }
 readme_bytes = open("README.md", "rb").read()
 if readme_bytes != data:
@@ -745,7 +748,7 @@ if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
 agents = open("AGENTS.md", encoding="utf-8").read()
 policy = open(POLICY, encoding="utf-8").read()
-for label, body in (("AGENTS.md", agents), (POLICY, policy)):
+for label, body in (("AGENTS.md", agents), (POLICY, policy), ("CURRENT EXECUTIVE BASELINE", open(BASELINE, encoding="utf-8").read())):
     if IDENTIFIER not in body:
         fail(f"{label} does not reference the current constitution")
 if "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
@@ -765,6 +768,26 @@ for required in (
         fail("Execution policy is missing unified Web/PWA and device acceptance requirement: " + required)
 if "## 3. حظر الأجهزة الفعلية والنشر والتغييرات الإنتاجية المحمية" in policy:
     fail("Execution policy retains a misleading blanket physical-device prohibition heading")
+article77_match = re.search(r"^## المادة 77 —", text, flags=re.M)
+article78_match = re.search(r"^## المادة 78 —", text, flags=re.M)
+if not article77_match or not article78_match:
+    fail("Article 77/78 boundaries are missing")
+article77 = text[article77_match.start():article78_match.start()]
+if "اختبارات Web/PWA الفعلية المطلوبة والمصرح بها في المرحلة الأولى" not in article77:
+    fail("Article 77 does not distinguish Phase 1 Web/PWA device tests from Native tests")
+baseline_text = Path(BASELINE).read_text(encoding="utf-8")
+for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3"):
+    if required not in baseline_text:
+        fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
+if os.environ.get("GITHUB_ACTIONS") == "true":
+    try:
+        card_payload = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/issues/102"], text=True))
+        card_body = card_payload.get("body") or ""
+    except Exception as exc:
+        fail(f"Cannot read execution continuity Issue #102 for governance synchronization: {exc}")
+    for required in ("CURRENT OPERATIVE CONTROL — Issue #102 phase order and precedence", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1"):
+        if required not in card_body:
+            fail("Issue #102 is missing current stage order, device-test authorization or OPEN acceptance: " + required)
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
 for required in ("لقطة HEAD التاريخية", "هذه نتيجة تاريخية لا تصف الحالة الحالية", "لا تمثل هذه النتيجة جرداً حالياً"):
     if required not in article82_snapshot:
