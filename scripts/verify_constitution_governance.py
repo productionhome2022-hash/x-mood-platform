@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the current X-MOOD PLATFORM supreme constitution and primary-repository governance."""
 from __future__ import annotations
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
@@ -10,7 +10,6 @@ POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 BASELINE = "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"
 TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
 DEPLOYMENT_POLICY = "docs/governance/DEPLOYMENT_APPROVAL_POLICY.md"
-TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
 CALL_PROVIDER_POLICY = "docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md"
 CALL_POLICY_SUPERSESSION_MARKERS = {
     "docs/GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md": "CURRENT OWNER AMENDMENT",
@@ -25,6 +24,13 @@ CALL_POLICY_SUPERSESSION_MARKERS = {
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
+
+
+def normalize_governance_text(value: str) -> str:
+    value = unicodedata.normalize("NFKC", value)
+    value = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]", "", value)
+    value = re.sub(r"[*_`]+", "", value)
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def has_reviewed_frame_count(content: str) -> bool:
@@ -182,12 +188,12 @@ def article_68_bis_issues(text: str) -> list[str]:
     headings = list(re.finditer(r"^## المادة 68 مكرر — .+$", text, flags=re.M))
     if len(headings) != 1:
         return [f"Expected exactly one Article 68 bis heading; found {len(headings)}"]
-    following = re.search(r"^## المادة \d+ —", text[headings[0].end():], flags=re.M)
+    following = re.search(r"^## المادة 69 —", text[headings[0].end():], flags=re.M)
     end = headings[0].end() + following.start() if following else len(text)
     article = text[headings[0].start():end]
-    normalized_article = re.sub(r"[*_`]+", "", article)
+    normalized_article = normalize_governance_text(article)
     required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودع الأساسي ومستودع المختبر", "Firebase Live", "محاكاة 5,000 شخصية")
-    return [f"Article 68 bis is missing required clause: {item}" for item in required if item not in normalized_article]
+    return [f"Article 68 bis is missing required clause: {item}" for item in required if normalize_governance_text(item) not in normalized_article]
 
 
 def article_39_issues(text: str) -> list[str]:
@@ -412,6 +418,8 @@ def run_seal_self_tests() -> None:
         "## المادة 69 — التالي",
     ))
     assert article_68_bis_issues(article_sample) == []
+    bidi_article_sample = article_sample.replace("المستودع الأساسي ومستودع المختبر", "المستودع الأساسي\u200f   ومستودع المختبر")
+    assert article_68_bis_issues(bidi_article_sample) == []
     assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
     assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
     assert article_68_bis_issues("## المادة 69 — no 68 bis")
