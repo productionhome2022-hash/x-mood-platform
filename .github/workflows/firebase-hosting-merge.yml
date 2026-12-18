@@ -126,6 +126,43 @@ jobs:
           npm install --global firebase-tools@15.37.0
           firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
           grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
+      - name: Deploy changed Firestore rules and indexes before Hosting
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          targets=()
+          grep -Fxq "firestore.rules" <<< "$changed" && targets+=("firestore:rules") || true
+          grep -Fxq "firestore.indexes.json" <<< "$changed" && targets+=("firestore:indexes") || true
+          if (( ${#targets[@]} > 0 )); then
+            only="$(IFS=,; echo "${targets[*]}")"
+            firebase deploy --only "$only" --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          else
+            echo "No Firestore rules or index files changed on this commit; no Firestore deployment required."
+          fi
+      - name: Classify remaining changed service resources without unsafe deployment
+        env:
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          if grep -q '^functions/' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Functions deployment requires verified live billing/SKU/quota evidence; no paid deployment attempted."
+          fi
+          if grep -Fxq "storage.rules" <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
+          fi
+          if grep -Eq '(^database\.rules\.json$|^database\.rules$)' <<< "$changed"; then
+            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
+          fi
+          if grep -Eq '(^wrangler\.|^workers/|^cloudflare/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified; no account or routing settings changed."
+          fi
+          if grep -Eq '(^Dockerfile$|^cloudbuild\.yaml$|^cloudrun/)' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Cloud Run target and cost envelope require verification."
+          fi
       - name: Deploy Hosting only to the existing production project
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
