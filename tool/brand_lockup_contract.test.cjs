@@ -96,7 +96,7 @@ test('login interface uses the shared four-language service for core actions and
 });
 
 
-test('native Android and iOS controls are disabled while PWA installation remains available', () => {
+test('native Android and iOS controls expose localized status actions while PWA installation remains available', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
   assert.ok(downloads.includes('AppLanguageService.tr('));
   for (const localizedCopy of [
@@ -112,12 +112,14 @@ test('native Android and iOS controls are disabled while PWA installation remain
   }
   const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
   const androidButton = downloads.lastIndexOf('OutlinedButton.icon(', androidLabel);
-  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: null'));
+  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: () => _showDistributionStatus('));
   const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
   const iosButton = downloads.lastIndexOf('OutlinedButton.icon(', iosLabel);
-  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
+  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: () => _showDistributionStatus('));
   assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
   assert.ok(downloads.includes('onPressed: () => _requestDeviceInstall(context)'));
+  assert.ok(downloads.includes('لم يُضبط رابط APK رسمي موثّق وموقّع بعد'));
+  assert.ok(downloads.includes('تطوير iOS الأصلي مجمّد وفق المادة 70'));
 });
 test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');
@@ -466,7 +468,9 @@ test('privacy, email-verification and owner-MFA gates use four-locale copy', () 
 
 test('authenticated members land on the home dashboard, not a completion or welcome screen', () => {
   const main = read('lib/screens/main_user_screen.dart');
-  assert.ok(main.includes('return _HomeDashboardPanel(userId: widget.userId);'));
+  assert.ok(main.includes('return _activeServicePage ?? _HomeDashboardPanel(userId: widget.userId);'));
+  assert.ok(main.includes('Widget? _activeServicePage;'));
+  assert.ok(main.includes('_showInCentralStage(page);'));
   assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
   assert.ok(main.includes('maxWidth: 920'), 'home dashboard should use a responsive desktop content width');
   assert.ok(main.includes('child: PlatformBrandLockup()'), 'incomplete-profile drawer must retain the approved logo-and-name lockup');
