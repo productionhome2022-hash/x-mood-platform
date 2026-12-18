@@ -1,10 +1,22 @@
 name: Firebase Hosting — guarded production release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "web/**"
+      - "assets/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "firebase.json"
+      - ".firebaserc"
+      - "tool/**"
+      - ".github/workflows/firebase-hosting-merge.yml"
   workflow_dispatch:
     inputs:
       confirm_production_deploy:
-        description: "Separate Article 67 approval: deploy X-MOOD PLATFORM to the existing production Hosting site"
+        description: "Explicit Article 67 approval for a one-off production Hosting release"
         required: true
         type: boolean
         default: false
@@ -33,6 +45,12 @@ jobs:
           cache: true
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
+      - name: Run constitutional UI, PWA, and governance contracts
+        run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs tool/pwa_build_output_contract.test.cjs
+      - name: Analyze Flutter Web source
+        run: flutter analyze --no-fatal-infos
+      - name: Run Flutter regression tests
+        run: flutter test --no-pub
       - name: Validate production Web configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
@@ -63,17 +81,20 @@ jobs:
           retention-days: 1
 
   deploy_production:
-    name: Deploy to the existing Firebase Hosting site (explicit owner approval only)
+    name: Deploy verified Web/PWA to the existing Firebase Hosting site
     needs: build_web
     if: >-
-      github.event_name == 'workflow_dispatch' &&
-      inputs.confirm_production_deploy == true &&
       github.actor == 'productionhome2022-hash' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      (
+        github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.confirm_production_deploy == true)
+      )
     runs-on: ubuntu-24.04
-    # Article 67 approval is collected by the required workflow_dispatch boolean input.
-    # Do not add a protected Environment reviewer gate here: GitHub prevents the sole Super Owner
-    # who dispatched this run from approving their own deployment, leaving the release permanently waiting.
+    # Standing, narrowly scoped Super Owner authorization: successful UI/Web/PWA repair pushes
+    # to main may publish to the existing mawda-app-2026 Hosting site. Manual dispatch still
+    # requires its explicit Article 67 boolean. This workflow never enables billing or deploys
+    # Functions, Storage, rules, Android, iOS, or any other production resource.
     steps:
       - name: Checkout Hosting configuration from main
         uses: actions/checkout@v5
