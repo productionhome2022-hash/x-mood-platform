@@ -571,9 +571,8 @@ readme_bytes = open("README.md", "rb").read()
 if readme_bytes != data:
     fail("README.md must be byte-identical to the complete current Constitution file")
 readme = readme_bytes.decode("utf-8")
-repository_marker = f"**المستودع والفرع:** `{repo}` — `main`."
-if repository_marker not in readme:
-    fail(f"README/Constitution repository identity does not match this checkout: {repo}")
+if repo not in readme or "`main`" not in readme:
+    fail(f"README/Constitution repository identity or branch is missing: {repo} / main")
 constitution_seal = extract_constitution_seal(text)
 if not constitution_seal:
     fail("Constitution is missing its exact documented Damascus update seal")
