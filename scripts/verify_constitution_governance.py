@@ -545,9 +545,13 @@ article76 = text[article76_start:article76_start + article76_next.start()]
 for required in (
     "productionhome2022-hash/x-mood-platform",
     "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "التجميد الكامل",
+    "التجميد الهندسي الكامل",
     "كل نشاط",
     "التوثيق",
+     "الاستثناء الوثائقي الدائم",
+     "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md",
+     "README.md",
+     "DOCS_ONLY_STANDING_EXCEPTION",
     "Workflows",
     "أمر جديد مستقل وصريح ومحدد",
     "Super Owner",
@@ -558,7 +562,7 @@ article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
 article79 = text[article79_match.start():]
-for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "لا يُشترط إدراج الدستور وREADME", "بطاقة 102", "SUSPENDED_BY_SUPER_OWNER"):
+for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "لا يُشترط إدراج الدستور وREADME", "بطاقة 102", "DOCS_ONLY_STANDING_EXCEPTION", "CROSS_REPOSITORY_PARITY_AUDIT = DOCS_ONLY_STANDING_EXCEPTION"):
     if required not in article79:
         fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
 article79_end = re.search(r"^## المادة 80 —", text[article79_match.end():], flags=re.M)
@@ -786,7 +790,7 @@ article77 = text[article77_match.start():article78_match.start()]
 if "اختبارات Web/PWA الفعلية المطلوبة والمصرح بها في المرحلة الأولى" not in article77:
     fail("Article 77 does not distinguish Phase 1 Web/PWA device tests from Native tests")
 baseline_text = Path(BASELINE).read_text(encoding="utf-8")
-for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3"):
+for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3", "DOCS_ONLY_STANDING_EXCEPTION", "automatic deployment of eligible existing non-billable resources", "mawda-app-2026"):
     if required not in baseline_text:
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md" not in baseline_text:
@@ -800,7 +804,7 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
         card_body = card_payload.get("body") or ""
     except Exception as exc:
         fail(f"Cannot read execution continuity Issue #102 for governance synchronization: {exc}")
-    for required in ("CURRENT OPERATIVE CONTROL — Issue #102 phase order and precedence", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1"):
+    for required in ("CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_NOT_AVAILABLE"):
         if required not in card_body:
             fail("Issue #102 is missing current stage order, device-test authorization or OPEN acceptance: " + required)
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
@@ -831,13 +835,25 @@ for workflow_path in workflow_paths:
             fail(f"{workflow_path}: " + "; ".join(release_errors))
 print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
-suspension_marker = "CROSS_REPOSITORY_PARITY_AUDIT = SUSPENDED_BY_SUPER_OWNER"
-if suspension_marker not in article79_body:
-    fail("Article 79 does not explicitly authorize suspension of cross-repository parity audit")
-print("Cross-repository constitution/README parity audit: SUSPENDED_BY_SUPER_OWNER (no request to or inspection of the frozen lab)")
+lab_repo = "productionhome2022-hash/x-mood-5000-simulation-lab"
+lab_paths = (CONSTITUTION, "README.md")
+if os.environ.get("GITHUB_ACTIONS") == "true":
+    for lab_path in lab_paths:
+        try:
+            remote = json.loads(subprocess.check_output(
+                ["gh", "api", f"repos/{lab_repo}/contents/{lab_path}?ref=main"],
+                text=True,
+            ))
+        except Exception as exc:
+            fail(f"Cannot verify the Article 76 documentation-only lab path {lab_path}: {exc}")
+        if remote.get("sha") != blob_sha:
+            fail(f"Lab documentation-only parity FAIL for {lab_path}: expected {blob_sha}, found {remote.get('sha')}")
+    print("Cross-repository Constitution/README parity: PASS (exact two Article 76 documentation paths only; no other lab path accessed)")
+else:
+    print("Cross-repository Constitution/README parity: NOT RUN outside GitHub Actions; CI checks only the two Article 76 documentation paths")
 print("Unified Web/PWA identity, browser compatibility, capability and staged platform checks: PASS")
 print("Local constitution and README byte-for-byte parity: PASS")
-print("Local AGENTS.md, execution policy, and active workflow permission checks: PASS")
+print("Local AGENTS.md, execution policy, active workflow permission checks and Article 76 two-path lab scope: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")

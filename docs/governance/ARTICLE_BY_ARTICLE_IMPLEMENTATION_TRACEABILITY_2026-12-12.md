@@ -3,7 +3,7 @@
 **Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`  
 **Scope:** Complete header, preliminary provisions, Articles 1–82, Article 68 bis, all integrated decisions and the approval record.  
 **Review baseline:** 2026-12-14 17:41:00 Asia/Damascus (+03:00)  
-**Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** fully frozen under Article 76; no access, read, inspection, query, write, workflow or synchronization. **Cross-repository parity:** `SUSPENDED_BY_SUPER_OWNER`.
+**Primary:** `productionhome2022-hash/x-mood-platform` — `main`. **Lab:** engineering, testing, builds, workflows, configuration and all non-exempt files remain frozen under Article 76. **Standing documentation-only exception:** read/synchronize only the complete Constitution file and root `README.md`, plus Git Blob/Commit/Branch metadata needed to verify parity. **Cross-repository status:** `DOCS_ONLY_STANDING_EXCEPTION`.
 
 This register tracks evidence; it does not replace or shorten the Constitution. Every article must be mapped to current code, data contracts, permissions, user-facing behavior, policies, documents and tests. A source reference or unrelated green Workflow is not proof. PASS requires exact paths, Commit SHA, test/run evidence and relevant logs. Owner-only decisions and protected operations remain BLOCKED without approval.
 
@@ -33,7 +33,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 20 | المادة 20 — أنظمة المظهر ومراجع الملفات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 21 | المادة 21 — سجل أصول الهوية والمرفقات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 22 | المادة 22 — الخطوط والألوان والمؤثرات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
-| 23 | المادة 23 — شاشة الدخول الخارجية | IN_PROGRESS — responsive brand/auth layout, separate distribution panel and persistent pre-auth marketing strip implemented in current cycle; legal Terms and verified Support/Admin destinations remain open |
+| 23 | المادة 23 — شاشة الدخول الخارجية | IN_PROGRESS — auth controls and distribution strip exist; four-language visual reference composition is an explicit acceptance baseline; Terms and a verified pre-auth Support/Admin journey remain OPEN; runtime grey region and two owner screen-recording videos remain NOT VERIFIED pending frame-level evidence |
 | 24 | المادة 24 — إنشاء الحساب والتحقق من البريد | OPEN — article-by-article implementation and evidence review pending |
 | 25 | المادة 25 — الانتقال بعد الدخول | IN_PROGRESS — authenticated shell retains the central stage while bottom-tab and side-navigation destinations are switched into that stage; end-to-end member/guest route proof remains open |
 | 26 | المادة 26 — الشريط العلوي Top Bar | IN_PROGRESS — notification and safety actions route into the authenticated central stage; complete icon-by-icon reference matching and permission matrix remain open |
@@ -46,7 +46,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 33 | المادة 33 — Android APK: قمة الحرفية في البناء والتوقيع والتنزيل وتأجيل Google Play | OPEN — article-by-article implementation and evidence review pending |
 | 34 | المادة 34 — PWA والتثبيت كتطبيق مستقل والنافذة التلقائية على جميع الأجهزة | PARTIAL — automatic accessible localized panel implemented; PWA contract, Flutter Analyze/tests and Web build passed on SHA 2881919ec70274a0bd204237163f429ca9adbcb2; browser runtime matrix NOT RUN |
 | 35 | المادة 35 — iOS: قريباً ثم الإحالة الذكية إلى PWA والتثبيت على سطح المكتب أو الشاشة الرئيسية | OPEN — article-by-article implementation and evidence review pending |
-| 36 | المادة 36 — بوابة الجودة وتجربة التنزيل والتثبيت والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
+| 36 | المادة 36 — بوابة الجودة وتجربة التنزيل والتثبيت والتكيف الشامل | PARTIAL — exact-SHA Web/PWA CI/build contracts pass on recorded SHAs; real browser/device matrix, four-language visual comparison, overlay non-obstruction and video-derived regression cases remain NOT RUN/OPEN |
 | 37 | المادة 37 — Guest Login | OPEN — article-by-article implementation and evidence review pending |
 | 38 | المادة 38 — أنواع المحادثات والغرف | OPEN — article-by-article implementation and evidence review pending |
 | 39 | المادة 39 — المكالمات الصوتية والمرئية | OPEN — Flutter currently creates one RTCPeerConnection per remote UID (peer-to-peer mesh); getCallIceConfiguration returns public Google STUN plus optional TURN, while the SFU media-plane readiness contract is not wired into the client call transport. The emulator provider callback records signed usage events but is not an SFU transport. Provider-backed SFU integration remains open. Group-call settlement helper is not connected to the active lifecycle and billing remains disabled. |
@@ -77,8 +77,8 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 64 | المادة 64 — العقوبات والحظر | OPEN — graduated warning/ban enforcement, identity-evidence thresholds, appeal/review and audit coverage require exact-source implementation review; capacity telemetry is not an Article 64 requirement. |
 | 65 | المادة 65 — أمن الملفات والوسائط والوظائف الحقيقية | OPEN — file/media isolation, validation, server-side financial operations and real-function coverage require full path-by-path proof; sticker lifecycle is a separate feature gap subject to Article 65 security controls. |
 | 66 | المادة 66 — حدود الإنفاق والتنبيهات | OPEN — article-by-article implementation and evidence review pending |
-| 67 | المادة 67 — الموافقات المستقلة للنشر والإنتاج والفوترة | OPEN — article-by-article implementation and evidence review pending |
-| 68 | المادة 68 — قواعد التنفيذ الهندسي ومراجعة Workflows | OPEN — article-by-article implementation and evidence review pending |
+| 67 | المادة 67 — الموافقات المستقلة للنشر والإنتاج والفوترة | PARTIAL — standing automatic release authorization is embedded; only verified existing non-billable changed resources may deploy after all exact-SHA gates; paid/unknown/protected resources remain BLOCKED; resource-by-resource deployment coverage remains OPEN |
+| 68 | المادة 68 — قواعد التنفيذ الهندسي ومراجعة Workflows | IN_PROGRESS — parallel repair/build/test/release and exact-SHA evidence requirements are embedded; subordinate policy reconciliation and end-to-end resource deployment coverage are being corrected |
 | 68 مكرر | المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري | OPEN — push-triggered evidence for `558236825d49fa2d0e19b238dfd50a44e4309870` reviewed: 8 workflow runs, 11 jobs and all reported steps succeeded; a complete inventory and execution review of every available manual/dispatch workflow and check remains pending. |
 | 68مكرر | المادة 68 مكرر — الإلزام الشامل بتشغيل جميع اختبارات وفحوص GitHub المتاحة دون استثناء اختياري | OPEN — article-by-article implementation and evidence review pending |
 | 69 | المادة 69 — سياسة الفروع والمستودعات | OPEN — article-by-article implementation and evidence review pending |
@@ -88,10 +88,10 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 73 | المادة 73 — مراجعة الأعمال والوثائق السابقة | OPEN — article-by-article implementation and evidence review pending |
 | 74 | المادة 74 — الختم المرجعي وتاريخ النشر | OPEN — article-by-article implementation and evidence review pending |
 | 75 | المادة 75 — البيان الختامي والاعتماد النهائي | OPEN — article-by-article implementation and evidence review pending |
-| 76 | المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر | OPEN — article-by-article implementation and evidence review pending |
+| 76 | المادة 76 — حصر التطوير والإصلاح في المستودع الأساسي وتجميد التطوير في المختبر | ENGINEERING_FROZEN; DOCS_ONLY_STANDING_EXCEPTION — only the complete Constitution and root README plus Git metadata may be read/synchronized in the lab; all other lab activity remains prohibited |
 | 77 | المادة 77 — مادة دستورية أصيلة وملزمة وجزء لا يتجزأ من الدستور الأعلى: حوكمة الاختبارات وفصل بيئات الإنتاج عن بيئات التطوير والمحاكاة | OPEN — article-by-article implementation and evidence review pending |
 | 78 | المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات | OPEN — article-by-article implementation and evidence review pending |
-| 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | SUSPENDED_BY_SUPER_OWNER — cross-repository parity audit is explicitly suspended; primary-repository local byte parity and governance gate remain active. No PASS/FAIL claim is made for cross-repository parity. |
+| 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | DOCS_ONLY_STANDING_EXCEPTION — cross-repository parity is required for exactly the Constitution and root README; verify both Git Blob SHAs and byte equality; no other lab path may be read or changed |
 | 80 | المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط | OPEN — article-by-article implementation and evidence review pending |
 | 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | IN_PROGRESS — original assets retained; landing marketing strip and persistent central-stage navigation integrated; four-language reference-image comparison and full cross-device proof remain open |
 | 82 | المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة | OPEN — internal TEST/Emulator provider identifiers are present; complete path-by-path validation of active configuration and service bindings remains pending |
@@ -177,3 +177,22 @@ All eight push-triggered workflows for this exact primary `main` commit complete
 - Full Safe Functions Emulator Regression: run `49274460514` — SUCCESS; 36 safe scripts passed, zero failed. Four cloud-dependent suites were protected and not run: `test:media-signed-urls-http`, `test:signed-urls-http`, `test:retention-gcs`, `test:media-scanner-live-e2e`. No 5,000-persona simulation ran.
 
 Non-failing log noise: 36 Firebase Admin `MetadataLookupWarning` entries (404/ENOTFOUND), two Node `punycode` deprecation warnings and one `url.parse()` deprecation warning. The expected negative-path retention and permission-denied logs occurred inside passing tests. CodeQL's read-only workflow produced API/cache warnings; analysis itself completed successfully. These warnings remain test/workflow hygiene items, not failed tests.
+
+
+## Current execution and evidence reconciliation — 18 December 2026
+
+The current execution authority is the full Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`, especially Articles 23, 34, 36, 67, 68, 68 bis, 76, 79, 80, 81 and 82, together with the operative execution directive in Issue #102.
+
+### Visual reference and owner-supplied evidence
+- Four approved language references (AR/EN/FR/ES) define the landing/login visual acceptance: top identity/navigation/language/theme strip; complete original logo and exact tagline; cinematic city/people/globe scene; distinct sign-in panel with visible primary and secondary actions; platform choices; legal/support links; bottom feature strip.
+- The automatic PWA notice must remain compact, non-modal, dismissible and must never cover the authentication fields or actions. Presence in widget/source code is not proof of visibility or usability.
+- Terms and Support are not considered complete until a canonical legal source and a real permissioned support journey are implemented; no legal copy, contact address or fake action may be invented.
+- Two owner screen-recording videos referenced in the current work window were not discoverable as file attachments in the available conversation/Library file search at this checkpoint. Their frame-level findings are therefore `VIDEO_EVIDENCE_NOT_AVAILABLE` / NOT REVIEWED, not PASS. Preserve the request and do not invent video content.
+
+### Release and execution policy
+- All independent engineering tracks continue in parallel on primary `main`; no report or issue alone closes a requirement.
+- Every repair follows root-cause analysis, complete affected-layer implementation, relevant unit/contract/integration/emulator/security/regression tests, build, resource/cost/identity checks, exact-SHA gate review, automatic deployment of eligible existing resources, then live verification and Card #102 evidence.
+- The release inventory includes Hosting/Web/PWA, Functions, Firestore rules/indexes, Realtime Database, Storage Rules, Authentication, App Check, Messaging, scheduled jobs, Cloud Run, Cloudflare and provider integrations. Unknown IDs, paid/cost-bearing operations and protected changes remain blocked; free independent work continues.
+- The lab engineering freeze remains absolute. Only the two Article 76 documentation paths and Git metadata are in the standing parity exception.
+
+This register is evidence tracking only; it does not mark the platform or Phase 1 accepted.

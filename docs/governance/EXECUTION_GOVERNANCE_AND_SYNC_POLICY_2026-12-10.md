@@ -1,3 +1,7 @@
+> **CURRENT OPERATIVE EXECUTION CONTROL — 18 DECEMBER 2026:** This policy is subordinate to and must implement the current Constitution and Issue #102. Engineering work is confined to `productionhome2022-hash/x-mood-platform` on `main`. The lab remains engineering/build/test/workflow/configuration/simulation frozen; the sole standing exception is reading and synchronizing exactly the full Constitution file and root README plus Git Blob/Commit/Branch metadata, as specified by Article 76. Phase 1 Web/PWA real-browser and physical-device tests on Android and iOS/iPadOS plus desktop/tablet are required and authorized using synthetic isolated accounts and verified free/non-billable services; these are not Native tests. Android Native is Phase 2 after Phase 1 acceptance; iOS Native is Phase 3 after Android acceptance and Apple signing readiness. After each repair: root-cause analysis, complete affected-layer implementation, relevant tests, build, security/governance/cost/identity gates, exact-SHA workflow review, then automatic deployment of eligible changed existing resources under Article 67 and live verification. No repeated per-batch approval is required within that standing authorization. Do not enable billing/Blaze, paid SKUs, quota overruns, purchases, charges, protected IAM/secrets/signing/DNS/Zone/Bucket settings, destructive/irreversible migrations or real-member/real-balance effects. Block only paid/uncertain/protected dependent operations and continue independent free work. Preserve every historical failure and result unchanged.
+
+---
+
 # سياسة مراجعة GitHub Actions الإلزامية — X-MOOD PLATFORM
 
 **التاريخ:** 2026-12-10 04:27:07 Asia/Damascus (+03:00)  
@@ -6,7 +10,7 @@
 
 ## 1. النطاق والمرجعية
 
-تسري هذه السياسة على أعمال البناء والتطوير وإصلاح الأكواد والثغرات والفجوات والاختبارات الهندسية في المستودع الأساسي وحده. يُجمّد مستودع المختبر بالكامل بعد الاستثناء الوثائقي الحالي المحدد في المادة 76؛ ويشمل التجميد الأكواد والبناء والإصلاح والتطوير والاختبارات وWorkflows والإعدادات والتوثيق وREADME والسياسات والمزامنة والسجلات وأي نشاط يدوي أو آلي. لا يُنفذ فيه أي إجراء لاحق إلا بأمر مستقل صريح ومحدد من Super Owner.
+تسري هذه السياسة على أعمال البناء والتطوير وإصلاح الأكواد والثغرات والفجوات والاختبارات الهندسية في المستودع الأساسي وحده. يظل مستودع المختبر مجمداً هندسياً وتشغيلياً بالكامل، باستثناء المزامنة الوثائقية المستمرة المحصورة في ملف الدستور الكامل وREADME الجذري وبيانات Git اللازمة للتحقق، وفق المادة 76.
 
 ## 1 مكرر. هوية Super Owner ونطاق المستودعات وقناة Gmail
 
@@ -20,7 +24,7 @@
 3. افتح Jobs لكل Run، ثم راجع جميع Steps. عند وجود فشل أو إلغاء أو تعذر أو تخطي غير متوقع، افتح سجلات الـJob والـStep المعني وحدد الخطأ الجذري والملف أو الإعداد أو الاعتماد المسؤول.
 4. أعد فحص التشغيلات ذات الحالة queued أو in_progress حتى تنتهي أو يتضح سبب التعليق. لا تصفها بالناجحة وهي معلقة.
 5. صنف كل Workflow وJob إلى: PASS، FAIL، PENDING، CANCELLED، SKIPPED، أو NOT RUN، مع دليل GitHub المباشر.
-6. أصلح الإخفاقات التي تقع ضمن صلاحيات التطوير، دون إضعاف الاختبارات أو تعطيل الحماية أو إخفاء السجلات، ثم ادفع الإصلاح على `main` دون اشتراط تعديل الدستور وREADME إذا كان إصلاحاً هندسياً معتاداً لا يمس حكماً دستورياً أو سياسة حوكمية. أما إذا تضمن الإصلاح تغييراً دستورياً أو حوكمياً معتمداً، فيجب أن يضم Commit نفسه الدستور وREADME المتوافقين معاً وفق المادة 79، ثم تُراجع جميع Workflows التي أطلقها الدفع. لا يُجرى أي تحقق أو مزامنة مع المختبر أثناء التعليق.
+6. أصلح الإخفاقات التي تقع ضمن صلاحيات التطوير، دون إضعاف الاختبارات أو تعطيل الحماية أو إخفاء السجلات، ثم ادفع الإصلاح على `main` دون اشتراط تعديل الدستور وREADME إذا كان إصلاحاً هندسياً معتاداً لا يمس حكماً دستورياً أو سياسة حوكمية. أما إذا تضمن الإصلاح تغييراً دستورياً أو حوكمياً معتمداً، فيجب أن يضم Commit نفسه الدستور وREADME المتوافقين معاً وفق المادة 79، ثم تُراجع جميع Workflows التي أطلقها الدفع. لا يُجرى في المختبر أي تحقق أو مزامنة خارج ملف الدستور الكامل وREADME الجذري وبيانات Git اللازمة للتحقق، وفق الاستثناء الوثائقي المستمر بالمادة 76.
 7. إذا تعذر الإصلاح أو احتاج موافقة محمية، وثق السبب والجذر والأثر والإجراء المطلوب وارفعه إلى Super Owner. لا تتجاوز الفشل ولا تغلق المهمة على أنه نجاح.
 8. لا تعلن اكتمال المهمة أو PASS إلا بعد مراجعة كل النتائج وتوثيق Commit SHA وروابط التشغيل وسجلات الفشل وحالة ما لم يُشغّل.
 

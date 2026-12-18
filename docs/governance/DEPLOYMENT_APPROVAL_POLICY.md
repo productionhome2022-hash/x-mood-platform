@@ -1,24 +1,92 @@
-# X-MOOD PLATFORM — Deployment Approval and Repository Scope Policy
+# X-MOOD PLATFORM — Deployment, Repair and Execution Policy
 
-**Status:** Current subordinate execution policy.
-**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-**Effective reference:** 11 December 2026.
+**Status:** Current subordinate policy — operative 18 December 2026.  
+**Supreme authority:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.  
+**Operational record:** GitHub Issue #102.  
+**Primary repository:** `productionhome2022-hash/x-mood-platform`, branch `main`.
 
-## 1. Repository authority
-- Primary engineering repository: `productionhome2022-hash/x-mood-platform`.
-- Authorized branch: `main` only.
-- All code, build, repair, security remediation and engineering tests are confined to the primary repository.
-- `productionhome2022-hash/x-mood-5000-simulation-lab` is fully frozen under Article 76. No reading, inspection, query, API access, code, build, test, Workflow, configuration, documentation, report, synchronization or other activity is permitted there.
+## 1. Authority and scope
 
-## 2. Development-stage restrictions
-During development, do not request or suggest physical-device tests, deployment, production execution, Firebase Live, live-resource access, billing/Blaze activation, production-data deletion, live retention changes, signing-identity changes, or real-member/real-balance effects.
-Do not request, suggest, prepare, configure, start, restart, resume or seek approval for a 5,000-persona simulation during development.
+This policy implements, and never overrides, Articles 67, 68, 68 bis, 76, 77, 79 and 82. Where any older clause in this file or another subordinate document requires repeated manual deployment approval, prohibits authorized Phase 1 Web/PWA physical-device testing, or suspends the Article 76 documentation-only exception, the current Constitution and this operative policy prevail.
 
-## 3. Independent approval gates
-The following require a separate, explicit, prior and operation-specific Super Owner approval after development, and are not authorized by CI success or this policy: production deployment; Firebase Live changes; billing/Blaze; deletion of production data; live retention changes; iOS identity/signing changes; paid services or payment commitments; and any effect on real members, data or balances. The physical-device and production stages remain under Super Owner control.
+All engineering, code changes, repairs, builds, tests, security remediation and engineering documentation occur only in the primary repository on `main`.
 
-## 4. Verification and evidence
-All safe, available, applicable local, emulator and CI checks must be run and reviewed under Articles 68, 68 bis and 77. Every result is tied to a commit SHA and classified honestly. A passing test does not grant deployment approval.
+The lab repository `productionhome2022-hash/x-mood-5000-simulation-lab` remains frozen for all engineering, builds, tests, workflows, configuration, simulation and all files other than the exact two Article 76 documentation paths: the complete Constitution file and root README. Only those two paths and the Git metadata needed to verify/synchronize their identical Git Blob SHA may be read or updated. No other lab path or resource may be accessed.
 
-## 5. Precedence
-This policy is subordinate to the complete constitution. Historical statements in the earlier 1 December version about the lab as a verification/test repository or branch-protection evidence are not current authority. Article 76 controls the lab scope.
+## 2. Continuous repair-to-release lifecycle
+
+For each repair or implementation cycle:
+
+1. Read the complete current Constitution from primary `main`; verify version, commit SHA, Git Blob SHA, byte count and current Damascus seal.
+2. Record current HEAD, parent SHA, timestamp, commit message, exact changed-path inventory and pre-change recovery point.
+3. Identify root cause and all affected components, dependencies, interfaces and data contracts. Do not stop at the visible symptom.
+4. Implement the correction through every affected layer: UI/client, API, Functions/backend, data models, rules/permissions, storage, lifecycle, integrations, economy/settlement, monitoring and tests as applicable.
+5. Run narrow unit/contract tests first, then all safe and applicable integration, emulator, security, regression, governance, dependency, CodeQL, build and artifact checks. Preserve independent tracks in parallel; block only dependent work.
+6. Review every workflow triggered by every Push to primary `main`, correlating Run, Job, Step, logs and conclusion to the exact same Commit SHA. A queued, pending, skipped, cancelled, failed, missing or stale-SHA check is never PASS.
+7. After all required gates on the exact SHA complete successfully, automatically deploy only changed/dependency-affected existing resources that have authoritative identity, verified environment, confirmed free/non-billable cost status, safe resource plan and rollback evidence, under the standing Article 67 authorization. No repeated manual approval is required for each eligible repair batch.
+8. Immediately verify live health, routes, authentication, rules, schemas, integrations and deployed artifact identity; bind evidence to SHA, workflow/job/step and deployment ID.
+9. Record the factual checkpoint in Issue #102: previous/current SHA, changed paths, tests and exact results, deployment plan and result, open blockers, next action and prohibited operations. Never rewrite historical outcomes.
+
+## 3. Complete resource inventory and dependency-aware release
+
+Every release planner must inventory changed and dependency-affected resources, where configured and existing:
+
+- Firebase Hosting and Web/PWA.
+- Cloud Functions.
+- Firestore rules and indexes.
+- Realtime Database rules/migrations where an existing configured target is verified.
+- Firebase Storage rules and existing bucket configuration.
+- Authentication providers and templates.
+- App Check and reCAPTCHA.
+- Firebase Cloud Messaging.
+- Scheduled jobs and task queues.
+- Cloud Run and other configured Google Cloud APIs/services.
+- Cloudflare Worker code and integrations where an existing target is authoritatively verified.
+- Platform-owned advertising/call providers and all application/data contracts they affect.
+
+For every resource, record exact resource ID, project, environment, source path, dependency, cost class, tests, deployment action, rollback/migration plan and authorization. Deploy only the changed/dependency-affected existing target. Do not invent IDs, create substitute resources or deploy unchanged/unrelated targets. Unknown IDs are `BLOCKED_UNKNOWN_RESOURCE_ID`.
+
+Deploy in dependency-safe order, with compatibility and rollback evidence. A failed prerequisite blocks only its dependent resource set; independent eligible free resources continue. If an atomic dependent release cannot be guaranteed, fail closed for that set rather than partially deploying it.
+
+## 4. Cost, identity and protected-operation controls
+
+Preserve the existing Production project and identifiers, including `mawda-app-2026`. Use authentic Production identities for verified free/non-billable features where authorized. Use TEST/Emulator/Sandbox only for the specific operation that requires billing, a paid SKU, payment, purchase, credits, spend or financial commitment; isolate that operation alone.
+
+Before deployment or runtime use, verify actual billing state, SKU, region, free quota, hard quotas and charge-prevention controls. Absence of a payment card does not prove billing is disabled. Any cost-bearing or uncertain action is `BLOCKED_COST_OR_BILLING`; do not enable Billing/Blaze, paid SKUs, purchases, charges or quota overruns.
+
+The standing Article 67 authorization covers automatic deployment to verified existing eligible resources after all exact-SHA gates succeed. It does not authorize:
+- IAM, secrets, signing-key or certificate changes.
+- Billing/Blaze, paid services, paid SKUs, purchases, charges or quota overruns.
+- Destructive or irreversible production data/schema migrations.
+- Real-member data, account, wallet or balance changes.
+- Protected Bucket, DNS, Zone, Routes, Tunnel or Cloudflare account settings.
+- New resource creation, unknown targets, public Android/iOS native releases or store publication.
+These operations remain blocked or require the precise independent authority specified by the Constitution. Do not stop unrelated free/non-billable work because one operation is blocked.
+
+## 5. Phase order and device testing
+
+- **Phase 1:** unified Web/PWA only as a build target. Real-browser and physical-device acceptance on Android and iOS/iPadOS, plus desktop/tablet browsers, is required and authorized using synthetic isolated accounts and verified free/non-billable services. This is Web/PWA testing, not Native testing.
+- **Phase 2:** Android Native build/sign/release and the deferred private 45-day APK trial only after formal Phase 1 acceptance under Article 71.
+- **Phase 3:** iOS Native only after Android acceptance and Apple registration/signing readiness.
+
+The website and installed PWA are one application sharing source, APIs, backend, identity/UID, sessions, databases, authorization and data contracts. Switching surfaces must not create duplicate accounts, profiles or wallets. CI success does not replace physical-device/browser evidence.
+
+## 6. Visual and functional acceptance of the owner references
+
+The four approved AR/EN/FR/ES visual references define the landing/login composition: top identity/navigation/language/theme strip; full original logo and exact tagline; cinematic city/people/globe scene; distinct visible authentication panel and actions; platform options; legal/support links; bottom feature strip. Preserve RTL/LTR and responsive hierarchy.
+
+The automatic PWA notice must be compact, non-modal and dismissible and must never obscure login fields, submit/register/guest/reset actions, distribution controls or legal/support links. A widget existing in source does not prove that it is visible or usable.
+
+Terms and Support are not complete until an approved legal source and a real permissioned support/contact journey exist. Do not invent legal text, contact addresses or fake buttons. Owner-provided screen recordings must be reviewed frame-by-frame and converted into reproducible regression cases. If video files are not accessible, record `VIDEO_EVIDENCE_NOT_AVAILABLE`; do not claim they were reviewed.
+
+## 7. Repository, documentation and history integrity
+
+Constitution and root README in the primary repository must remain byte-identical, with the same Git Blob SHA. Every approved constitutional/governance change must update both in one commit, update the Damascus seal, and update Issue #102 with exact evidence.
+
+Under Article 76, the lab's only standing exception is the exact Constitution path and root README plus Git metadata necessary to verify identical blob/content. No other lab files, code, tests, workflows, configuration or reports may be accessed or changed.
+
+Preserve all historical failures, cancellations, old seals and prior evidence exactly as they occurred. Add supersession/current-control banners rather than rewriting dated historical bodies. Never report PASS without the evidence specified by the Constitution.
+
+## 8. Required status vocabulary
+
+Use `PASS`, `FAIL`, `PENDING`, `CANCELLED`, `SKIPPED`, `NOT RUN`, `BLOCKED`, `BLOCKED_COST_OR_BILLING`, `BLOCKED_UNKNOWN_RESOURCE_ID` and `VIDEO_EVIDENCE_NOT_AVAILABLE` precisely. Never collapse these states or infer success from source presence, a queued workflow, a skipped deployment job or a successful build alone.
