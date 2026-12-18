@@ -82,7 +82,7 @@
 | `lib/firebase_options_nonprod.dart` | معرفات Web/Android/iOS لمشروع Non-Production | MATCHED مع الجرد | يبقى معزولاً عن Production |
 | `ios/Runner/GoogleService-Info.plist` | Project ID وApp ID من Non-Production | IDENTIFIER_MISMATCH مع تسجيل iOS Production في `lib/firebase_options.dart` | BLOCKED_BY_PHASE_3_GATE؛ لا تعديل في المرحلتين 1 و2 |
 | `web/index.html` و`web/manifest.json` | اسم التطبيق والهوية الظاهرة | MATCHED: X-MOOD PLATFORM كاملاً | يحافظ عليهما |
-| `flutter-ci.yml` | Web Production API key secret وApp Check site key وWeb release build | MATCHED من حيث أسماء المراجع ومعرف Web؛ لا تثبت قيمة السر أو النشر | استمرار Web CI فقط |
+| `flutter-ci.yml` | Web Production API key secret وApp Check site key وWeb release build | MATCHED من حيث أسماء المراجع ومعرف Web؛ لا تثبت قيمة السر أو النشر | استمرار Web/PWA CI واختبارات الأجهزة والمتصفحات في المرحلة الأولى |
 | `.firebaserc` | قفل اختيار مشروع Firebase الافتراضي | LOCKED، لا default project | لا تجاوز للقفل |
 | Hosting workflow المقفل | تعريف نشر Hosting محفوظ خارج الامتداد النشط | لا يوجد Workflow نشر فعال | النشر BLOCKED حتى تحقق الاعتماد واستعادة مسار محدود |
 

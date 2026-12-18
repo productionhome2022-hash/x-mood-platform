@@ -601,6 +601,31 @@ for required in (
         fail("Article 33 Android trial is not explicitly deferred to Phase 2: " + required)
 if "يظل نطاق التنفيذ الهندسي الفعّال محكوماً بأحدث قرار نافذ في المادة 71 وسياسة التنفيذ: Web/Hosting/PWA فقط" in text:
     fail("A stale blanket Web/PWA-only execution priority remains in the Constitution")
+article70_match = re.search(r"^## المادة 70 —", text, flags=re.M)
+article71_match_for_gate = re.search(r"^## المادة 71 —", text, flags=re.M)
+article82_match_for_gate = re.search(r"^## المادة 82 —", text, flags=re.M)
+if not article70_match or not article71_match_for_gate or not article82_match_for_gate:
+    fail("Article 70/71/82 boundaries are missing")
+article70 = text[article70_match.start():article71_match_for_gate.start()]
+article71_body = text[article71_match_for_gate.start():article82_match_for_gate.start()]
+article82_body = text[article82_match_for_gate.start():]
+for required in (
+    "اختبارات Web/PWA على الأجهزة الفعلية والمتصفحات المدعومة مطلوبة في المرحلة الأولى",
+    "تجربة Android Native الفعلية على الأجهزة الخاصة بالمختبرين المصرح لهم مؤجلة إلى المرحلة الثانية",
+    "بعد قبول المرحلة الأولى وبدء المرحلة الثانية",
+):
+    if required not in article70:
+        fail("Article 70 has an inconsistent device-testing or Android trial rule: " + required)
+for stale in (
+    "يُستثنى من حظر الأجهزة الفعلية APK Android Release",
+    "يُبنى تلقائياً عند التغييرات المؤهلة في `main`",
+    "كلاهما مجمّد بالكامل وفق المادتين 33 و35",
+    "حتى رفع التجميد بأمر مستقل",
+):
+    if stale in article70 or stale in article71_body:
+        fail("A superseded platform freeze/trial clause remains in Articles 70/71: " + stale)
+if "مؤجل إلى ما بعد قبول المرحلة الأولى وبدء المرحلة الثانية" not in article82_body:
+    fail("Article 82 does not defer the Android 45-day trial until Phase 2")
 
 article82_match = re.search(r"^## المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة$", text, flags=re.M)
 if not article82_match:
