@@ -8,10 +8,9 @@ import '../services/web_install_prompt.dart' as web_install;
 
 /// Public pre-authentication distribution options.
 ///
-/// Android stays disabled until a verified signed release URL is supplied.
-/// iOS is intentionally a notice only for the experimental launch.
-/// Desktop and mobile web installation is handled by the PWA browser prompt;
-/// this widget provides a clear, accessible route to browser-specific guidance.
+/// Distribution controls remain visible on every supported device.
+/// Android/iOS status actions explain their current release restrictions;
+/// PWA and device installation use the browser's native installation flow.
 class MawddaAppDownloads extends StatelessWidget {
   const MawddaAppDownloads({super.key});
 
@@ -109,12 +108,43 @@ class MawddaAppDownloads extends StatelessWidget {
   }
 
   Future<void> _requestDeviceInstall(BuildContext context) async {
+    if (!kIsWeb) {
+      await _openWebFallback(context);
+      return;
+    }
     final result = await web_install.requestInstall();
     if (!context.mounted) return;
     final message = result == 'accepted' || result == 'dismissed' || result == 'already-installed'
         ? _installResultMessage(result)
         : _installGuidanceMessage(result);
     _message(context, message);
+  }
+
+  void _showDistributionStatus(
+    BuildContext context, {
+    required String ar,
+    required String en,
+    required String es,
+    required String fr,
+  }) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(_tr(
+          ar: 'توزيع X-MOOD PLATFORM',
+          en: 'X-MOOD PLATFORM distribution',
+          es: 'Distribución de X-MOOD PLATFORM',
+          fr: 'Distribution de X-MOOD PLATFORM',
+        )),
+        content: Text(_tr(ar: ar, en: en, es: es, fr: fr)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(_tr(ar: 'إغلاق', en: 'Close', es: 'Cerrar', fr: 'Fermer')),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -143,7 +173,13 @@ class MawddaAppDownloads extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: null,
+              onPressed: () => _showDistributionStatus(
+                context,
+                ar: 'لم يُضبط رابط APK رسمي موثّق وموقّع بعد. لن يبدأ تنزيل ملف غير موثوق.',
+                en: 'A verified, signed official APK URL is not configured yet. An unverified package will not be downloaded.',
+                es: 'Aún no se ha configurado una URL oficial verificada y firmada para el APK. No se descargará un paquete no verificado.',
+                fr: 'Aucune URL officielle vérifiée et signée pour l’APK n’est encore configurée. Aucun paquet non vérifié ne sera téléchargé.',
+              ),
               icon: const Icon(Icons.android),
               label: Text(_tr(
                 ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android',
@@ -154,7 +190,13 @@ class MawddaAppDownloads extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: null,
+              onPressed: () => _showDistributionStatus(
+                context,
+                ar: 'تطوير iOS الأصلي مجمّد وفق المادة 70 إلى حين توفير هوية توقيع Apple واعتماد Super Owner.',
+                en: 'Native iOS development is frozen under Article 70 until the Apple signing identity is supplied and approved by the Super Owner.',
+                es: 'El desarrollo nativo de iOS está congelado conforme al artículo 70 hasta que se proporcione la identidad de firma de Apple y el Super Owner la apruebe.',
+                fr: 'Le développement iOS natif est gelé conformément à l’article 70 jusqu’à la fourniture de l’identité de signature Apple et à son approbation par le Super Owner.',
+              ),
               icon: const Icon(Icons.phone_iphone),
               label: Text(_tr(
                 ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS',
@@ -177,7 +219,7 @@ class MawddaAppDownloads extends StatelessWidget {
             const SizedBox(height: 8),
             const SizedBox(height: 10),
             Text(
-              _tr(ar: 'تظهر نافذة تثبيت PWA تلقائياً بصورة مختصرة وغير حاجبة عند توفرها. ويمكنك أيضاً بدء التثبيت من زر «تثبيت المنصة على جهازي». تبقى خيارات Android وiOS معطلة خلال مرحلة تجميد التطبيقين الأصليين.', en: 'A compact, non-blocking PWA install prompt appears automatically when available. You can also start installation using the dedicated Install the platform on my device button. Android and iOS controls remain disabled while native development is frozen.', es: 'El aviso compacto de instalación de PWA aparece automáticamente cuando está disponible. También puedes iniciar la instalación con el botón dedicado. Los controles de Android e iOS permanecen desactivados mientras el desarrollo nativo esté suspendido.', fr: 'L’invite compacte d’installation de la PWA apparaît automatiquement lorsqu’elle est disponible. Vous pouvez également démarrer l’installation avec le bouton dédié. Les commandes Android et iOS restent désactivées pendant le gel du développement natif.'),
+              _tr(ar: 'تظهر نافذة تثبيت PWA تلقائياً بصورة مختصرة وغير حاجبة عند توفرها. ويمكنك أيضاً بدء التثبيت من زر «تثبيت المنصة على جهازي». توضح أزرار Android وiOS حالة التوزيع الحالية ولا تبدأ تنزيلات غير معتمدة.', en: 'A compact, non-blocking PWA install prompt appears automatically when available. You can also start installation using the dedicated Install the platform on my device button. Android and iOS buttons explain the current distribution state and never start an unverified download.', es: 'El aviso compacto de instalación de PWA aparece automáticamente cuando está disponible. También puedes iniciar la instalación con el botón dedicado. Los botones de Android e iOS explican el estado actual y no inician descargas no verificadas.', fr: 'L’invite compacte d’installation de la PWA apparaît automatiquement lorsqu’elle est disponible. Vous pouvez également démarrer l’installation avec le bouton dédié. Les boutons Android et iOS expliquent l’état actuel et ne lancent aucun téléchargement non vérifié.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
             ),

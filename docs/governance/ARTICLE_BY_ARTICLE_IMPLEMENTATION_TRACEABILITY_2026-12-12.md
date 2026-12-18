@@ -33,13 +33,13 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 20 | المادة 20 — أنظمة المظهر ومراجع الملفات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 21 | المادة 21 — سجل أصول الهوية والمرفقات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
 | 22 | المادة 22 — الخطوط والألوان والمؤثرات | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
-| 23 | المادة 23 — شاشة الدخول الخارجية | OPEN — privacy and download surfaces present; Terms, public Support/Admin messaging and pre-auth marketing bar lack verified content/destinations |
+| 23 | المادة 23 — شاشة الدخول الخارجية | IN_PROGRESS — responsive brand/auth layout, separate distribution panel and persistent pre-auth marketing strip implemented in current cycle; legal Terms and verified Support/Admin destinations remain open |
 | 24 | المادة 24 — إنشاء الحساب والتحقق من البريد | OPEN — article-by-article implementation and evidence review pending |
-| 25 | المادة 25 — الانتقال بعد الدخول | PARTIAL — complete members route to the home dashboard; incomplete-profile form remains the Article 24 completion flow and now uses a task heading rather than a welcome message; full route proof open |
-| 26 | المادة 26 — الشريط العلوي Top Bar | OPEN — article-by-article implementation and evidence review pending |
-| 27 | المادة 27 — الشريط السفلي Bottom Bar | OPEN — article-by-article implementation and evidence review pending |
-| 28 | المادة 28 — القائمة الجانبية Side Navigation | OPEN — article-by-article implementation and evidence review pending |
-| 29 | المادة 29 — المسرح المركزي والتوزيع | OPEN — article-by-article implementation and evidence review pending |
+| 25 | المادة 25 — الانتقال بعد الدخول | IN_PROGRESS — authenticated shell retains the central stage while bottom-tab and side-navigation destinations are switched into that stage; end-to-end member/guest route proof remains open |
+| 26 | المادة 26 — الشريط العلوي Top Bar | IN_PROGRESS — notification and safety actions route into the authenticated central stage; complete icon-by-icon reference matching and permission matrix remain open |
+| 27 | المادة 27 — الشريط السفلي Bottom Bar | IN_PROGRESS — existing four functional destinations now select content in the persistent central stage instead of pushing replacement routes; reference visual proof remains open |
+| 28 | المادة 28 — القائمة الجانبية Side Navigation | IN_PROGRESS — side-navigation selections now load into the central stage and the drawer closes; full role/guest permission verification remains open |
+| 29 | المادة 29 — المسرح المركزي والتوزيع | IN_PROGRESS — central stage now hosts selected tab and side-navigation screens inside the authenticated shell; full cinematic-frame and device-matrix validation remains open |
 | 30 | المادة 30 — اللغات والاتجاهات | OPEN — article-by-article implementation and evidence review pending |
 | 31 | المادة 31 — الأجهزة والتجاوب والتكيف الشامل | OPEN — article-by-article implementation and evidence review pending |
 | 32 | المادة 32 — النطاق الرسمي بوابة التوزيع المركزية | OPEN — article-by-article implementation and evidence review pending |
@@ -93,7 +93,7 @@ This register tracks evidence; it does not replace or shorten the Constitution. 
 | 78 | المادة 78 — الشمولية الدستورية وآلية إدماج السياسات والتعديلات | OPEN — article-by-article implementation and evidence review pending |
 | 79 | المادة 79 — المزامنة الدستورية اللحظية الإلزامية في المواضع الأربعة | SUSPENDED_BY_SUPER_OWNER — cross-repository parity audit is explicitly suspended; primary-repository local byte parity and governance gate remain active. No PASS/FAIL claim is made for cross-repository parity. |
 | 80 | المادة 80 — وحدة الجسم الدستوري وحظر الانتقاص أو التجزئة أو الإسقاط | OPEN — article-by-article implementation and evidence review pending |
-| 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | PARTIAL — source/assets and selected regressions reviewed; full visual proof open |
+| 81 | المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي | IN_PROGRESS — original assets retained; landing marketing strip and persistent central-stage navigation integrated; four-language reference-image comparison and full cross-device proof remain open |
 | 82 | المادة 82 — المرجع الدستوري الملزم لمعرفات المنصة والبيئات والتطبيقات والخدمات والمطابقة | OPEN — internal TEST/Emulator provider identifiers are present; complete path-by-path validation of active configuration and service bindings remains pending |
 
 ## Initial verified identity/design evidence

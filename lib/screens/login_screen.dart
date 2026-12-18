@@ -377,13 +377,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildHeroIntro() {
-    final featureItems = <(IconData, String)>[
-      (Icons.shield_outlined, _tr(ar: 'أمان وخصوصية', en: 'Safety and privacy', es: 'Seguridad y privacidad', fr: 'Sécurité et confidentialité')),
-      (Icons.bolt_outlined, _tr(ar: 'تواصل فوري وآمن', en: 'Instant, secure communication', es: 'Comunicación instantánea y segura', fr: 'Communication instantanée et sécurisée')),
-      (Icons.groups_2_outlined, _tr(ar: 'مجتمع عالمي', en: 'Global community', es: 'Comunidad global', fr: 'Communauté mondiale')),
-      (Icons.account_balance_wallet_outlined, _tr(ar: 'اقتصاد رقمي', en: 'Digital economy', es: 'Economía digital', fr: 'Économie numérique')),
-      (Icons.all_inclusive, _tr(ar: 'تجربة استثنائية', en: 'A distinctive experience', es: 'Una experiencia excepcional', fr: 'Une expérience distinctive')),
-    ];
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 20, 12, 24),
       child: Column(
@@ -402,39 +395,50 @@ class _LoginScreenState extends State<LoginScreen> {
               shadows: [Shadow(color: Color(0x99000000), blurRadius: 12)],
             ),
           ),
-          const SizedBox(height: 24),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: featureItems.map((item) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xA80B1B30),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0x665BCBFF)),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x33004EFF), blurRadius: 14),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(item.$1, color: const Color(0xFF75D9FF), size: 19),
-                    const SizedBox(width: 8),
-                    Text(
-                      item.$2,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLandingMarketingBar() {
+    final cards = <(IconData, String)>[
+      (Icons.shield_outlined, _tr(ar: 'أمان وخصوصية', en: 'Safety and privacy', es: 'Seguridad y privacidad', fr: 'Sécurité et confidentialité')),
+      (Icons.bolt_outlined, _tr(ar: 'تواصل فوري وآمن', en: 'Instant, secure communication', es: 'Comunicación instantánea y segura', fr: 'Communication instantanée et sécurisée')),
+      (Icons.groups_2_outlined, _tr(ar: 'مجتمع عالمي', en: 'Global community', es: 'Comunidad global', fr: 'Communauté mondiale')),
+      (Icons.account_balance_wallet_outlined, _tr(ar: 'اقتصاد رقمي', en: 'Digital economy', es: 'Economía digital', fr: 'Économie numérique')),
+    ];
+    return Container(
+      height: 76,
+      decoration: const BoxDecoration(
+        color: Color(0xD9081729),
+        border: Border(top: BorderSide(color: Color(0x665BCBFF))),
+      ),
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        scrollDirection: Axis.horizontal,
+        itemCount: cards.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final item = cards[index];
+          return Container(
+            constraints: const BoxConstraints(minWidth: 150),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: const Color(0xA80B1B30),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: const Color(0x665BCBFF)),
+              boxShadow: const [BoxShadow(color: Color(0x33004EFF), blurRadius: 12)],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(item.$1, color: const Color(0xFF75D9FF), size: 19),
+                const SizedBox(width: 8),
+                Text(item.$2, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -613,10 +617,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _showPrivacyNotice,
                     child: Text(_tr(ar: 'الخصوصية', en: 'Privacy', es: 'Privacidad', fr: 'Confidentialité')), 
                   ),
-                  if (kIsWeb) ...[
-                    const Divider(color: Colors.white24, height: 24),
-                    const MawddaAppDownloads(),
-                  ],
                 ],
               ),
             ),
@@ -691,7 +691,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     builder: (context, constraints) {
                       final wide = constraints.maxWidth >= 980;
                       final hero = _buildHeroIntro();
-                      final login = _buildLoginCard();
+                      final login = Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildLoginCard(),
+                          const SizedBox(height: 14),
+                          const MawddaAppDownloads(),
+                        ],
+                      );
                       return SingleChildScrollView(
                         padding: EdgeInsets.symmetric(
                           horizontal: wide ? 36 : 16,
@@ -728,6 +735,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                 ),
+                _buildLandingMarketingBar(),
               ],
             ),
           ),

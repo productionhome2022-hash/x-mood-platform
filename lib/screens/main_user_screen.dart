@@ -45,6 +45,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
   late Future<bool> _profileFuture;
   bool _signingOut = false;
   int _selectedNavigationIndex = 0;
+  Widget? _activeServicePage;
   final PushNotificationService _pushNotifications = PushNotificationService();
 
   @override
@@ -128,12 +129,11 @@ class _MainUserScreenState extends State<MainUserScreen> {
   void _navigateToTab(int index) {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    if (index == 0) {
-      setState(() => _selectedNavigationIndex = 0);
-      return;
-    }
-    final Widget destination;
+    final Widget? destination;
     switch (index) {
+      case 0:
+        destination = null;
+        break;
       case 1:
         destination = DiscoveryScreen(currentUserId: user.uid);
         break;
@@ -146,19 +146,22 @@ class _MainUserScreenState extends State<MainUserScreen> {
       default:
         return;
     }
-    setState(() => _selectedNavigationIndex = index);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => destination),
-    ).then((_) {
-      if (mounted) setState(() => _selectedNavigationIndex = 0);
+    setState(() {
+      _selectedNavigationIndex = index;
+      _activeServicePage = destination;
+    });
+  }
+
+  void _showInCentralStage(Widget page) {
+    setState(() {
+      _activeServicePage = page;
+      _selectedNavigationIndex = 0;
     });
   }
 
   void _openDrawerPage(Widget page) {
     Navigator.of(context).pop();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    _showInCentralStage(page);
   }
 
   Widget _buildSideNavigation() {
@@ -357,16 +360,12 @@ class _MainUserScreenState extends State<MainUserScreen> {
             const LanguageSwitcherButton(),
             IconButton(
               tooltip: _mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const NotificationCenterScreen(),
-              )),
+              onPressed: () => _showInCentralStage(const NotificationCenterScreen()),
               icon: const Icon(Icons.notifications_outlined),
             ),
             IconButton(
               tooltip: _mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const SafetyCenterScreen(),
-              )),
+              onPressed: () => _showInCentralStage(const SafetyCenterScreen()),
               icon: const Icon(Icons.shield_outlined),
             ),
             IconButton(
@@ -395,14 +394,10 @@ class _MainUserScreenState extends State<MainUserScreen> {
                     unawaited(AppThemeService.setMode(ThemeMode.system));
                     break;
                   case 'notifications':
-                    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const NotificationCenterScreen(),
-                    )));
+                    _showInCentralStage(const NotificationCenterScreen());
                     break;
                   case 'safety':
-                    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => const SafetyCenterScreen(),
-                    )));
+                    _showInCentralStage(const SafetyCenterScreen());
                     break;
                   case 'sign-out':
                     if (!_signingOut) unawaited(_signOut());
@@ -440,11 +435,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
           if (snapshot.data != true) return const SizedBox.shrink();
           return FloatingActionButton.extended(
             tooltip: _mainText(ar: 'الإعلانات التجارية المميزة', en: 'Featured commercial ads', es: 'Anuncios comerciales destacados', fr: 'Publicités commerciales à la une'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const FeaturedAdsScreen(),
-              ),
-            ),
+            onPressed: () => _showInCentralStage(const FeaturedAdsScreen()),
             icon: const Icon(Icons.stars_rounded),
             label: Text(_mainText(ar: 'إعلانات مميزة', en: 'Featured ads', es: 'Anuncios destacados', fr: 'Publicités à la une')),
           );
@@ -464,7 +455,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
             );
           }
           if (snapshot.data == true) {
-            return _HomeDashboardPanel(userId: widget.userId);
+            return _activeServicePage ?? _HomeDashboardPanel(userId: widget.userId);
           }
           return _MemberProfileForm(onCompleted: _refreshProfile);
         },
