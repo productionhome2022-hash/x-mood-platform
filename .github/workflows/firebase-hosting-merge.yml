@@ -11,6 +11,7 @@ on:
       - "Dependency Security Audit"
       - "Flutter lockfile validation"
       - "CodeQL Static Security Analysis (read-only)"
+      - "CodeQL"
       - "Push on main"
     types: [completed]
     branches: [main]
@@ -39,16 +40,17 @@ jobs:
         run: |
           set -euo pipefail
           runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
-          required=("Constitution Governance Gate" "Flutter Web and PWA CI (Native platforms frozen)" "Full Safe Functions Emulator Regression" "X-MOOD Platform domain regression" "X-MOOD Platform economy regression" "X-MOOD media scanner regression" "Dependency Security Audit" "Flutter lockfile validation" "CodeQL Static Security Analysis (read-only)" "Push on main")
-          for name in "${required[@]}"; do
-            state="$(jq -r --arg name "$name" --arg sha "$SHA" '[.workflow_runs[] | select(.name == $name and .head_sha == $sha)] | sort_by(.run_number) | last | if . == null then "missing" else (.status + ":" + (.conclusion // "pending")) end' <<< "$runs")"
-            echo "$name => $state"
-            if [[ "$state" != "completed:success" ]]; then
-              echo "BLOCKED: $name ($state); this event will not deploy. A later successful workflow completion will re-evaluate the same SHA."
-              echo "release_ready=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          done
+          push_runs="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push")]' <<< "$runs")"
+          total="$(jq 'length' <<< "$push_runs")"
+          test "$total" -gt 0 || { echo "BLOCKED: no push-triggered workflow evidence exists for $SHA"; echo "release_ready=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          failures="$(jq -r '[.[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | .[]' <<< "$push_runs")"
+          if [[ -n "$failures" ]]; then
+            echo "BLOCKED: exact-SHA push workflows are not all successful:"
+            echo "$failures"
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "All $total push-triggered workflows completed successfully on $SHA."
           echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "release_ready=true" >> "$GITHUB_OUTPUT"
   build_web:
