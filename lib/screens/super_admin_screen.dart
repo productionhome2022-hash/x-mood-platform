@@ -201,7 +201,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext, setDialogState) => AlertDialog(
           title: const Text('حجز قانوني لملف وسائط محدد'),
           content: SizedBox(
-            width: 480,
+            width: MediaQuery.sizeOf(context).width > 544 ? 480.0 : MediaQuery.sizeOf(context).width - 64,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -350,7 +350,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext, setDialogState) => AlertDialog(
           title: const Text('مراجعة الحجز القانوني'),
           content: SizedBox(
-            width: 440,
+            width: MediaQuery.sizeOf(context).width > 504 ? 440.0 : MediaQuery.sizeOf(context).width - 64,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -447,7 +447,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('الحجوزات القانونية النشطة'),
           content: SizedBox(
-            width: 560,
+            width: MediaQuery.sizeOf(context).width > 624 ? 560.0 : MediaQuery.sizeOf(context).width - 64,
             child: holds.isEmpty
                 ? const Text('لا توجد حجوزات قانونية نشطة.')
                 : ListView.builder(
@@ -644,7 +644,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext, setDialogState) => AlertDialog(
           title: Text(existing == null ? 'إضافة عنصر للمتجر' : 'تعديل عنصر المتجر'),
           content: SizedBox(
-            width: 460,
+            width: MediaQuery.sizeOf(context).width > 524 ? 460.0 : MediaQuery.sizeOf(context).width - 64,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -854,7 +854,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext, setDialogState) => AlertDialog(
           title: const Text('إنشاء غرفة X-MOOD PLATFORM'),
           content: SizedBox(
-            width: 420,
+            width: MediaQuery.sizeOf(context).width > 484 ? 420.0 : MediaQuery.sizeOf(context).width - 64,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1106,7 +1106,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         builder: (dialogContext) => AlertDialog(
           title: Text(reviewMode == 'announced' ? 'مراجعة معلنة — قراءة فقط' : 'مراجعة صامتة — قراءة فقط'),
           content: SizedBox(
-            width: 560,
+            width: MediaQuery.sizeOf(context).width > 624 ? 560.0 : MediaQuery.sizeOf(context).width - 64,
             height: 520,
             child: OwnerChatReviewMessages(
               chatId: chatId,
