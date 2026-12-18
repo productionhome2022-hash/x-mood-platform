@@ -1,0 +1,234 @@
+name: Firebase Hosting — automatic exact-SHA production release
+on:
+  workflow_run:
+    workflows:
+      - "Constitution Governance Gate"
+      - "Flutter Web and PWA CI (Native platforms frozen)"
+      - "Full Safe Functions Emulator Regression"
+      - "X-MOOD Platform domain regression"
+      - "X-MOOD Platform economy regression"
+      - "X-MOOD media scanner regression"
+      - "Dependency Security Audit"
+      - "Flutter lockfile validation"
+      - "CodeQL Static Security Analysis (read-only)"
+      - "CodeQL"
+      - "Push on main"
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+  checks: read
+concurrency:
+  group: x-mood-production-hosting-release
+  cancel-in-progress: true
+jobs:
+  verify_all_gates:
+    name: Verify every required workflow on the triggering SHA
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    outputs:
+      release_sha: ${{ steps.verify.outputs.release_sha }}
+      release_ready: ${{ steps.verify.outputs.release_ready }}
+    steps:
+      - name: Require all exact-SHA workflows to be completed successfully
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+          current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          if [[ "$current_main" != "$SHA" ]]; then
+            echo "BLOCKED_STALE_SHA: main advanced to $current_main; refusing to deploy stale $SHA."
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          push_runs="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha == $sha and (.event == "push" or .event == "dynamic"))]' <<< "$runs")"
+          total="$(jq 'length' <<< "$push_runs")"
+          test "$total" -gt 0 || { echo "BLOCKED: no push-triggered workflow evidence exists for $SHA"; echo "release_ready=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          failures="$(jq -r '[.[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | .[]' <<< "$push_runs")"
+          if [[ -n "$failures" ]]; then
+            echo "BLOCKED: exact-SHA push workflows are not all successful:"
+            echo "$failures"
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "All $total push-triggered workflows completed successfully on $SHA."
+          echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "release_ready=true" >> "$GITHUB_OUTPUT"
+  build_web:
+    name: Build and verify the production Web/PWA artifact
+    if: needs.verify_all_gates.outputs.release_ready == 'true'
+    needs: verify_all_gates
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Run constitutional UI, PWA, and governance contracts
+        run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --no-pub
+      - name: Validate production Web configuration without exposing values
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$WEB_FIREBASE_API_KEY"
+          test -n "$WEB_APP_CHECK_SITE_KEY"
+          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
+      - name: Build X-MOOD PLATFORM Web/PWA
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          flutter build web --release --no-wasm-dry-run \
+            --dart-define=x_mood_FIREBASE_ENV=production \
+            --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" \
+            --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
+          test -s build/web/index.html
+          node --test tool/pwa_build_output_contract.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 1
+  deploy_production:
+    name: Deploy verified Web/PWA to the existing Firebase Hosting site
+    needs: [verify_all_gates, build_web]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
+          path: build/web
+      - name: Verify artifact and deployment credential availability
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s build/web/index.html
+          test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
+      - name: Plan eligible resource deployments from the exact commit diff
+        id: resource_plan
+        env:
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          hosting_changed=false
+          firestore_changed=false
+          blocked_dependency=false
+          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$)' <<< "$changed" && hosting_changed=true || true
+          grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
+          if grep -q '^functions/' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Functions require live billing/SKU/quota evidence; no paid deployment attempted."
+            blocked_dependency=true
+          fi
+          if grep -Fxq "storage.rules" <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^database\\.rules\\.json$|^database\\.rules$)' <<< "$changed"; then
+            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
+            blocked_dependency=true
+          fi
+          if grep -Eq '(^wrangler\\.|^workers/|^cloudflare/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified."
+            blocked_dependency=true
+          fi
+          if [[ "$hosting_changed" == true && "$blocked_dependency" == true ]]; then
+            echo "BLOCKED_DEPENDENCY_COHERENCE: UI and a blocked service changed together; refusing a partial Hosting release."
+            echo "hosting_safe=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "hosting_safe=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "hosting_changed=$hosting_changed" >> "$GITHUB_OUTPUT"
+          echo "firestore_changed=$firestore_changed" >> "$GITHUB_OUTPUT"
+      - name: Confirm the existing Hosting site is present
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm install --global firebase-tools@15.37.0
+          firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
+          grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
+      - name: Deploy changed Firestore rules and indexes before Hosting
+        if: steps.resource_plan.outputs.firestore_changed == 'true'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          targets=()
+          grep -Fxq "firestore.rules" <<< "$changed" && targets+=("firestore:rules") || true
+          grep -Fxq "firestore.indexes.json" <<< "$changed" && targets+=("firestore:indexes") || true
+          if (( ${#targets[@]} > 0 )); then
+            current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+            test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Firestore deploy of $SHA; main is $current_main"; exit 1; }
+            only="$(IFS=,; echo "${targets[*]}")"
+            firebase deploy --only "$only" --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          else
+            echo "No Firestore rules or index files changed on this commit; no Firestore deployment required."
+          fi
+      - name: Classify remaining changed service resources without unsafe deployment
+        env:
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$SHA^" "$SHA")"
+          if grep -q '^functions/' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Functions deployment requires verified live billing/SKU/quota evidence; no paid deployment attempted."
+          fi
+          if grep -Fxq "storage.rules" <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Storage Bucket ID is not verified; Storage Rules deployment skipped."
+          fi
+          if grep -Eq '(^database\.rules\.json$|^database\.rules$)' <<< "$changed"; then
+            echo "BLOCKED_NO_RTDB_CONFIG: Realtime Database target is not configured in firebase.json."
+          fi
+          if grep -Eq '(^wrangler\.|^workers/|^cloudflare/)' <<< "$changed"; then
+            echo "BLOCKED_UNKNOWN_RESOURCE_ID: Cloudflare Worker/Zone target is not verified; no account or routing settings changed."
+          fi
+          if grep -Eq '(^Dockerfile$|^cloudbuild\.yaml$|^cloudrun/)' <<< "$changed"; then
+            echo "BLOCKED_COST_OR_BILLING: Cloud Run target and cost envelope require verification."
+          fi
+      - name: Deploy changed Hosting artifact only when the resource plan permits it
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ needs.verify_all_gates.outputs.release_sha }}
+        run: |
+          set -euo pipefail
+          current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA: refusing Hosting deploy of $SHA; main is $current_main"; exit 1; }
+          firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+      - name: Verify the deployed production site and PWA entry points
+        if: steps.resource_plan.outputs.hosting_changed == 'true' && steps.resource_plan.outputs.hosting_safe == 'true'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://mawda-app-2026.web.app/" -o /tmp/x-mood-live-index.html
+          grep -Fq "flutter_bootstrap.js" /tmp/x-mood-live-index.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/manifest.json" -o /tmp/x-mood-live-manifest.json
+          node -e 'const m=require("/tmp/x-mood-live-manifest.json"); if(m.name!=="X-MOOD PLATFORM"||m.display!=="standalone") process.exit(1)'
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/flutter_bootstrap.js" -o /dev/null

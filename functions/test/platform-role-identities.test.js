@@ -1,0 +1,14 @@
+const test=require("node:test"); const assert=require("node:assert/strict");
+const {PLATFORM_ROLE_IDS,SPECIALIZED_ASSIGNMENT_IDS,PLATFORM_ROLE_CAPACITY,platformRoleDisplayLabel,nextPermanentRoleOrdinal,assertPlatformRoleCapacity}=require("../lib/platform-role-identities");
+test("Article 13 exposes only Super Owner, Admin and Media Admin as formal roles",()=>{
+ assert.equal(PLATFORM_ROLE_IDS.superOwner,"super_admin"); assert.equal(PLATFORM_ROLE_IDS.admin,"platform_admin"); assert.equal(PLATFORM_ROLE_IDS.mediaAdmin,"ad_general_supervisor");
+ assert.equal(SPECIALIZED_ASSIGNMENT_IDS.generalProductionSupervisor,"production_general_supervisor"); assert.equal(SPECIALIZED_ASSIGNMENT_IDS.teamProductionSupervisor,"production_supervisor");
+ assert.equal(platformRoleDisplayLabel("platform_admin",8),"Admin 8"); assert.equal(platformRoleDisplayLabel("ad_general_supervisor",1),"Media Admin 1");
+ assert.throws(()=>platformRoleDisplayLabel("production_general_supervisor",5),/NOT_CANONICAL/); assert.throws(()=>platformRoleDisplayLabel("production_supervisor",12),/NOT_CANONICAL/); assert.throws(()=>platformRoleDisplayLabel("ad_general_supervisor",6),/CAPACITY_EXCEEDED/);
+});
+test("Admin sequence is open-ended and monotonic",()=>{assert.equal(PLATFORM_ROLE_CAPACITY.platform_admin,null);assert.equal(nextPermanentRoleOrdinal("platform_admin",[1,2,7]),8);assert.equal(nextPermanentRoleOrdinal("platform_admin",[1,2,4]),5);assert.throws(()=>nextPermanentRoleOrdinal("platform_admin",[1,0]),/HISTORY_INVALID/);});
+test("internal assignment capacity remains separate from formal platform role labels",()=>{
+ assert.equal(PLATFORM_ROLE_CAPACITY.ad_general_supervisor,5);assert.equal(PLATFORM_ROLE_CAPACITY.production_general_supervisor,5);assert.equal(PLATFORM_ROLE_CAPACITY.production_supervisor,null);assert.equal(PLATFORM_ROLE_CAPACITY.production_quality_reviewer,5);assert.equal(PLATFORM_ROLE_CAPACITY.legal_administrative_supervisor,4);
+ assert.doesNotThrow(()=>assertPlatformRoleCapacity("ad_general_supervisor",5));assert.doesNotThrow(()=>assertPlatformRoleCapacity("production_general_supervisor",5));assert.throws(()=>assertPlatformRoleCapacity("ad_general_supervisor",6),/CAPACITY_EXCEEDED/);assert.throws(()=>assertPlatformRoleCapacity("production_general_supervisor",6),/CAPACITY_EXCEEDED/);assert.doesNotThrow(()=>assertPlatformRoleCapacity("platform_admin",1000));assert.doesNotThrow(()=>assertPlatformRoleCapacity("production_supervisor",1000));assert.throws(()=>assertPlatformRoleCapacity("platform_admin",-1),/ACTIVE_COUNT_INVALID/);
+});
+test("only Admin has an approved permanent, never-reused ordinal sequence",()=>{assert.throws(()=>nextPermanentRoleOrdinal("ad_general_supervisor",[1,2]),/SEQUENCE_POLICY_NOT_APPROVED/);assert.throws(()=>nextPermanentRoleOrdinal("production_general_supervisor",[1,2]),/SEQUENCE_POLICY_NOT_APPROVED/);});

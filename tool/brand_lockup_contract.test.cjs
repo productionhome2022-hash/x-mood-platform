@@ -1,0 +1,675 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+
+test('brand lockup always pairs the approved complete logo with the exact official name', () => {
+  const widget = read('lib/widgets/platform_brand_lockup.dart');
+  assert.match(widget, /assets\/Xmodule platform logo web\.webp/);
+  assert.match(widget, /X-MOOD PLATFORM/);
+  assert.doesNotMatch(widget, /X-MOOD Platform/);
+  assert.doesNotMatch(widget, /Icons\.all_inclusive/);
+});
+
+test('entry, member, guest, verification and contract surfaces render the canonical lockup', () => {
+  const surfaces = [
+    'lib/screens/login_screen.dart',
+    'lib/screens/main_user_screen.dart',
+    'lib/screens/guest_session_screen.dart',
+    'lib/screens/privacy_acknowledgement_screen.dart',
+    'lib/screens/biometric_verification_screen.dart',
+    'lib/screens/owner_mfa_enrollment_screen.dart',
+    'lib/screens/my_contracts_screen.dart',
+    'lib/screens/owner_contract_center_screen.dart',
+    'lib/screens/super_admin_screen.dart',
+    'lib/screens/media_workspace_screen.dart',
+    'lib/screens/shop_screen.dart',
+    'lib/screens/production_application_screen.dart',
+    'lib/screens/stories_screen.dart',
+    'lib/main.dart',
+  ];
+  for (const file of surfaces) {
+    const source = read(file);
+    assert.match(source, /PlatformBrandLockup/, `${file} must include the canonical logo/name lockup`);
+  }
+});
+
+test('web metadata uses only the official platform name and full branded PWA artwork', () => {
+  const html = read('web/index.html');
+  const manifest = JSON.parse(read('web/manifest.json'));
+  assert.match(html, /<title>X-MOOD PLATFORM<\/title>/);
+  assert.doesNotMatch(html, /X-MOOD PLATFORM 2026/);
+  assert.equal(manifest.name, 'X-MOOD PLATFORM');
+  assert.equal(manifest.short_name, 'X-MOOD PLATFORM');
+  assert.ok(manifest.icons.length >= 2);
+  for (const icon of ['web/icons/x-mood-192.svg', 'web/icons/x-mood-512.svg']) {
+    const svg = read(icon);
+    assert.match(svg, /X-MOOD PLATFORM/);
+    assert.match(svg, /Xmodule%20platform%20logo%20web\.webp/);
+  }
+});
+
+test('the approved Arabic font family and licensed weights are bundled globally', () => {
+  const pubspec = read('pubspec.yaml');
+  const main = read('lib/main.dart');
+  assert.match(pubspec, /family: IBM Plex Sans Arabic/);
+  for (const weight of ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    assert.ok(fs.existsSync(path.join(root, `assets/fonts/IBMPlexSansArabic-${weight}.ttf`)));
+  }
+  assert.ok(fs.existsSync(path.join(root, 'assets/fonts/OFL-1.1.txt')));
+  assert.match(main, /fontFamily: 'IBM Plex Sans Arabic'/);
+});
+
+
+test('login interface uses the shared four-language service for core actions and feedback', () => {
+  const login = read('lib/screens/login_screen.dart');
+  assert.match(login, /import '..\/services\/app_language_service\.dart';/);
+  assert.match(login, /AppLanguageService\.tr\(/);
+  for (const localizedCopy of [
+    'Email address',
+    'Adresse e-mail',
+    'Correo electrónico',
+    'Continue as guest',
+    'Entrar como invitado',
+    'Continuer en tant qu’invité',
+    'Forgot password?',
+    'Mot de passe oublié ?',
+    'Two-step verification',
+    'Verificación en dos pasos',
+    'Vérification en deux étapes',
+  ]) {
+    assert.ok(login.includes(localizedCopy), `login screen is missing localized copy: ${localizedCopy}`);
+  }
+  const tagline = read('lib/widgets/platform_brand_tagline.dart');
+  assert.match(login, /PlatformBrandTagline/);
+  for (const approvedCopy of [
+    'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
+    'Your world for meeting people and social connection, and your gateway to advertising, the economy and digital technology.',
+    'Tu mundo para conocer personas y conectar socialmente, y tu puerta a la publicidad, la economía y la tecnología digital.',
+    'Votre univers de rencontres et de liens sociaux, et votre passerelle vers la publicité, l’économie et les technologies numériques.',
+  ]) {
+    assert.ok(tagline.includes(approvedCopy), `shared platform tagline is missing approved locale copy: ${approvedCopy}`);
+  }
+});
+
+
+test('native Android and iOS controls remain visible but disabled while PWA installation remains available', () => {
+  const downloads = read('lib/widgets/x_mood_app_downloads.dart');
+  assert.ok(downloads.includes('AppLanguageService.tr('));
+  for (const localizedCopy of [
+    'Android APK — مجمّد حتى اعتماد مرحلة Android',
+    'Android APK — frozen pending the Android phase',
+    'iOS — مجمّد حتى اعتماد مرحلة iOS',
+    'iOS — frozen pending the iOS phase',
+    'PWA — use the web app',
+    'Install the platform on my device',
+    'Add to Home Screen',
+  ]) {
+    assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
+  }
+  const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
+  const androidButton = downloads.lastIndexOf('OutlinedButton.icon(', androidLabel);
+  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: null'));
+  const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
+  const iosButton = downloads.lastIndexOf('OutlinedButton.icon(', iosLabel);
+  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
+  assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
+  assert.ok(downloads.includes('onPressed: () => _requestDeviceInstall(context)'));
+});
+test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
+  const main = read('lib/main.dart');
+  const lockup = read('lib/widgets/platform_brand_lockup.dart');
+  for (const localizedCopy of [
+    'Securely initializing X-MOOD PLATFORM services...',
+    'The platform services could not be reached or initialized.',
+    'Check the Firebase configuration and your internet connection',
+    "en: 'Retry'",
+    "es: 'Reintentar'",
+    "fr: 'Réessayer'",
+  ]) {
+    assert.ok(main.includes(localizedCopy), `bootstrap localization is missing: ${localizedCopy}`);
+  }
+  for (const localizedCopy of [
+    'The approved logo could not be loaded',
+    'No se pudo cargar el logotipo aprobado',
+    'Le logo approuvé n’a pas pu être chargé',
+  ]) {
+    assert.ok(lockup.includes(localizedCopy), `logo fallback localization is missing: ${localizedCopy}`);
+  }
+  assert.match(lockup, /AppLanguageService\.tr/);
+});
+
+test('profile block, email renewal and custom-title flows have four-language copy', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  assert.ok(profile.includes("import '../services/app_language_service.dart';"));
+  assert.ok(profile.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Block this member?', 'Unblock this member?', 'Member blocked.',
+    'Email verification was renewed', 'We sent a new verification link to your email.',
+    'Customize my title', 'Title displayed on your profile', 'Save title',
+    '¿Bloquear a este miembro?', 'Personalizar mi título',
+    'Bloquer ce membre ?', 'Personnaliser mon titre',
+  ]) {
+    assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
+  }
+});
+
+test('profile visitor greeting, pinned sections, privacy and social-link flows are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Visitor greeting', 'A short message shown to visitors of your profile',
+    'Choose pinned section', 'My interests', 'Your pinned profile section was updated.',
+    'Ghost mode is now off.', 'Your profile is now private.',
+    'Social links on my profile', 'Only official, secure links are accepted.',
+    'Save links', 'Social links were updated securely.',
+    'Mensaje de bienvenida para visitantes', 'Elegir sección fijada',
+    'El modo invisible está desactivado.', 'Tu perfil ahora es privado.',
+    'Liens sociaux sur mon profil', 'Seuls les liens officiels et sécurisés sont acceptés.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile localization missing: ${copy}`);
+  }
+});
+
+test('profile edit form, validation and media feedback are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Edit profile', 'Full name', 'Profession', 'Country', 'Region / city',
+    'Gender', 'Marital status', 'Male', 'Female', 'Single', 'Married',
+    'Divorced', 'Widowed', 'About you', 'Interests (optional, separate with commas)',
+    'Goals (optional): friendship, social connection, dating, marriage',
+    'Save changes', 'Profile changes saved successfully.', 'This field is required.',
+    'The new profile photo was approved after review.',
+    'The new cover photo was approved after review.',
+    'The image was reset to the default X-MOOD PLATFORM design.',
+    'Editar perfil', 'Nombre completo', 'Género', 'Estado civil',
+    'Modifier le profil', 'Nom complet', 'État civil',
+  ]) {
+    assert.ok(profile.includes(copy), `profile edit localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('bioField: true'));
+});
+
+test('profile BetaCoins package and store gifting flows are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Gift a BetaCoins package', 'Gift an amount from your balance',
+    'Total amount to be deducted from your balance', 'No BetaCoins packages are currently available.',
+    'Choose a package to gift to this member', 'Confirm package gift request',
+    'The package gift request was recorded.', 'No BetaCoins were issued.',
+    'No store features are currently ready to be gifted.',
+    'Choose a feature to gift', 'X-MOOD PLATFORM store feature',
+    'Permanent feature', 'Confirm feature gift',
+    'Recipient eligibility, deduction and feature granting will be verified and processed server-side.',
+    'Confirm gift', 'was successfully gifted to this profile owner.',
+    'Regalar un paquete de BetaCoins', 'No hay paquetes de BetaCoins disponibles en este momento.',
+    'Offrir un pack de BetaCoins', 'Aucun pack BetaCoins n’est disponible pour le moment.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile gifting localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('createCoinPurchaseRequest'));
+  assert.ok(profile.includes('giftStoreEntitlement'));
+});
+
+test('profile transfer, sign-out and unavailable-profile states are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Review transfer and commission', 'Amount to be deducted',
+    'Platform commission (', 'Net amount the member will receive',
+    'Confirm transfer', 'Transfer complete:', 'Transaction ID:',
+    'Could not complete the transfer. Try again.',
+    'Sign out', 'Do you want to sign out of X-MOOD PLATFORM?',
+    'Profile | X-MOOD PLATFORM', 'Could not display this profile.',
+    'Cerrar sesión', 'Revisar transferencia y comisión',
+    'Confirmer le transfert', 'Vérifiez votre connexion et réessayez.',
+  ]) {
+    assert.ok(profile.includes(copy), `profile transfer localization missing: ${copy}`);
+  }
+  assert.ok(profile.includes('expectedCommissionBps: quote.commissionBps'));
+  assert.ok(profile.includes('_coinService.transferCoins('));
+});
+
+test('profile main presentation, premium features and member actions are localized', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Change cover', 'Change profile photo', 'Default photo', 'Default cover',
+    'Boosted visibility', 'Customize title', 'Premium frame', 'Username style',
+    'Biometrically verified', 'BetaCoins balance hidden', 'Pinned biography',
+    'Pinned interests', 'Pinned photo gallery', 'Profile visits in the last 7 days',
+    'Safety and reports center', 'Manage social links', 'View X-MOOD PLATFORM stories',
+    'Ghost mode', 'Make my profile available to members',
+    'Transferring...', 'Gift BetaCoins', 'Gift a store feature',
+    'Report this member', 'Unblock member', 'Block member', 'Message member',
+    'Only information the member has chosen to share is shown here.',
+    'Cambiar portada', 'Cambiar foto de perfil', 'Centro de seguridad e informes',
+    'Voir les stories de X-MOOD PLATFORM', 'Mode furtif',
+  ]) {
+    assert.ok(profile.includes(copy), `profile presentation localization missing: ${copy}`);
+  }
+});
+
+test('profile dialog cancel actions and fallback member name follow the selected locale', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  assert.ok(!profile.includes("const Text('إلغاء')"));
+  for (const copy of [
+    "en: 'Cancel'", "es: 'Cancelar'", "fr: 'Annuler'",
+    'X-MOOD PLATFORM member', 'Miembro de X-MOOD PLATFORM',
+    'Membre de X-MOOD PLATFORM',
+  ]) {
+    assert.ok(profile.includes(copy), `profile fallback localization missing: ${copy}`);
+  }
+});
+
+test('profile gallery copy is localized and the grid adapts to wider screens', () => {
+  const gallery = read('lib/screens/profile_gallery_screen.dart');
+  for (const copy of [
+    'The image was added after passing the security scan.',
+    'Could not add the image. Try again.',
+    'Photo gallery', 'Scanning...', 'Add photo',
+    'Only images that pass the security scan appear here.',
+    'Could not load the photo gallery.', 'There are no active photos in the gallery right now.',
+    'Expires ', 'La imagen se añadió tras superar el análisis de seguridad.',
+    'Galería de fotos', 'Aucune photo active dans la galerie pour le moment.',
+    'Galerie photos', 'Analyse en cours...',
+  ]) {
+    assert.ok(gallery.includes(copy), `gallery localization missing: ${copy}`);
+  }
+  assert.ok(gallery.includes('SliverGridDelegateWithMaxCrossAxisExtent'));
+  assert.ok(gallery.includes('maxCrossAxisExtent: 320'));
+  assert.ok(gallery.includes('getProfileGalleryItems'));
+  assert.ok(gallery.includes("purpose: 'profile_album'"));
+});
+
+test('main navigation and membership onboarding copy is localized in four languages', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  assert.ok(main.includes("import '../services/app_language_service.dart';"));
+  assert.ok(main.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'New notification from X-MOOD PLATFORM', 'Incoming call',
+    'My profile', 'Rewards center', 'Direct advertising request',
+    'My contracts and agreements', 'Safety and privacy center',
+    'Super Owner dashboard', 'Navigation menu', 'Featured commercial ads',
+    'Complete your member profile first to access platform sections.',
+    'Home', 'Discover', 'Chats', 'Rooms', 'Retry', 'Notifications', 'Sign out',
+    'Shop', 'Wallet', 'Stories', 'Featured ads', 'Complete membership',
+    'Complete your membership details to continue.',
+    'Username must be 3 to 20 characters', 'Age must be at least 16',
+    'Select your gender and marital status.', 'Choose at least one interest.',
+    'Country', 'Profession', 'Region / area', 'About you (up to 500 characters)',
+    'Interests (separate with commas)', 'Single', 'Married', 'Divorced', 'Widowed',
+    'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
+    '500 BetaCoins are granted after the first successful email verification',
+    'every 90 days', 'cada 90 días', 'tous les 90 jours',
+    'X-MOOD PLATFORM', 'Quick access to platform services', 'Discover members',
+    'Watch ads', 'Rooms and communities',
+    'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
+    'Nom complet', 'Objectifs d’adhésion',
+  ]) {
+    assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
+  }
+  assert.ok(!main.includes('ثلاثة أشهر تقويمية'), 'stale calendar-month Arabic reward copy must not return');
+  assert.ok(!main.includes('three calendar months'), 'stale calendar-month English reward copy must not return');
+  assert.ok(!main.includes('tres meses naturales'), 'stale calendar-month Spanish reward copy must not return');
+  assert.ok(!main.includes('trois mois calendaires'), 'stale calendar-month French reward copy must not return');
+});
+
+test('wallet labels, ledger types and signed BetaCoins amounts are localized', () => {
+  const wallet = read('lib/screens/wallet_screen.dart');
+  for (const copy of [
+    'My wallet and transaction history', 'Gift BetaCoins',
+    'Received gifts history', 'Request BetaCoins purchase',
+    'Current balance', 'Balance currently unavailable',
+    'Could not load wallet history.', 'No transactions have been recorded in your wallet yet.',
+    'BetaCoins sent', 'BetaCoins received', 'Purchase from X-MOOD PLATFORM store',
+    'Platform commission:', 'Net amount received:', 'Recipient ID:', 'Sender ID:',
+    'Purchase ID:', 'Transfer ID:', 'Saldo actual', 'Solde actuel',
+    'Historial de regalos recibidos', 'Historique des cadeaux reçus',
+  ]) {
+    assert.ok(wallet.includes(copy), `wallet localization missing: ${copy}`);
+  }
+  assert.ok(wallet.includes("orderBy('createdAt', descending: true)"));
+  assert.ok(wallet.includes("collection('walletLedger')"));
+});
+
+test('direct chat call, blocking, retention and composer copy is localized', () => {
+  const chat = read('lib/screens/direct_chat_screen.dart');
+  assert.ok(chat.includes("import '../services/app_language_service.dart';"));
+  assert.ok(chat.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Incoming video call', 'Incoming voice call', 'Decline', 'Accept',
+    'Block member', 'Confirm block', 'Member blocked.',
+    'Choose conversation retention', 'Temporary — 4 hours',
+    'Standard — 7 days', 'Important — 30 days', 'X-MOOD PLATFORM administration', 'Administración de X-MOOD PLATFORM', 'Administration de X-MOOD PLATFORM',
+    'Voice call', 'Video call', 'Report member', 'Refresh messages',
+    'Retry', 'Write a message...', 'Send',
+    'Videollamada entrante', 'Elegir la conservación de la conversación',
+    'Écrivez un message...',
+  ]) assert.ok(chat.includes(copy), `direct chat localization missing: ${copy}`);
+});
+
+test('direct chat audio recording and playback controls are localized', () => {
+  const audio = read('lib/widgets/chat_audio_controls.dart');
+  assert.ok(audio.includes("import '../services/app_language_service.dart';"));
+  assert.ok(audio.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Microphone permission was not granted.',
+    'Could not start audio recording.',
+    'The recording is too short or contains no clear audio.',
+    'The recording exceeds the permitted maximum length.',
+    'Could not send the voice message.',
+    'Stop recording and send',
+    'Record a voice message',
+    'Voice message',
+    'Playing audio',
+    'Play audio in the conversation',
+    'Pause',
+    'Reproducir mensaje de voz',
+    'Message vocal',
+  ]) assert.ok(audio.includes(copy), `chat audio localization missing: ${copy}`);
+});
+
+test('conversations list empty, loading and retry states are localized', () => {
+  const screen = read('lib/screens/conversations_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Messages and conversations', 'Refresh conversations',
+    'Could not load conversations. Check your connection and try again.',
+    'No conversations yet', 'Discover X-MOOD PLATFORM members and start a new conversation.',
+    'Discover members', 'X-MOOD PLATFORM conversation', 'New',
+    'Mensajes y conversaciones', 'Aucune conversation pour le moment',
+    'Découvrir les membres',
+  ]) assert.ok(screen.includes(copy), `conversations localization missing: ${copy}`);
+});
+
+test('discovery list title, errors and empty state are localized', () => {
+  const screen = read('lib/screens/discovery_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Discover X-MOOD PLATFORM members', 'Could not load the discovery list.',
+    'No public profiles are currently available in your age group.',
+    'Refresh', 'Retry', 'Descubre miembros de X-MOOD PLATFORM',
+    'Aucun profil public n’est actuellement disponible dans votre tranche d’âge.',
+  ]) assert.ok(screen.includes(copy), `discovery localization missing: ${copy}`);
+});
+
+
+test('profile verification reward labels match the constitutional renewal cycles in all locales', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'كل 90 يوماً',
+    'every 90 days',
+    'cada 90 días',
+    'tous les 90 jours',
+    'كل تجديد مقبول بعد 30 يوماً',
+    'including renewals after 30 days',
+    'incluidas las renovaciones tras 30 días',
+    'y compris les renouvellements après 30 jours',
+  ]) {
+    assert.ok(profile.includes(copy), `verification reward label missing: ${copy}`);
+  }
+  assert.ok(!profile.includes('كل ثلاثة أشهر تقويمية'), 'stale calendar-month email renewal label must not return');
+});
+
+
+test('profile member actions and BetaCoins presentation are localized without raw Arabic fallbacks', () => {
+  const profile = read('lib/screens/profile_screen.dart');
+  for (const copy of [
+    'Gift from BetaCoins balance', 'Continue', 'BetaCoins package',
+    'Balance:', 'Social links', 'Edit visitor greeting', 'Choose pinned section',
+    'Edit profile', 'Photo gallery', 'Show link to members', 'Hide link from members',
+    'Adding new social links requires active biometric verification.',
+    'Hides your profile from discovery results while the entitlement is active.',
+    'Your profile is private and hidden from other members.',
+    'Biometric verification',
+  ]) {
+    assert.ok(profile.includes(copy), `profile action localization missing: ${copy}`);
+  }
+  assert.ok(!profile.includes('بيتا بيتا كوينز'), 'duplicate BetaCoins currency label must not return');
+  const rawArabicUiLines = profile.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('_profileText') && !line.includes('ar:') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible profile copy must use the four-locale helper');
+});
+
+
+test('privacy, email-verification and owner-MFA gates use four-locale copy', () => {
+  const authGate = read('lib/screens/auth_gate.dart');
+  assert.ok(authGate.includes("import '../services/app_language_service.dart';"));
+  for (const copy of [
+    'Could not save the acknowledgement.',
+    'Could not reach the privacy service.',
+    'Protected content remains unavailable until verification succeeds.',
+    'Return to sign-in',
+    'Verified. Updating your sign-in status.',
+    'Verification email sent again.',
+    'Could not send the email.',
+    'Check your Inbox and Spam/Junk folders.',
+    'I have verified — refresh status',
+    'Resend verification email',
+    'Could not verify MFA setup for the owner account.',
+    'The Super Owner dashboard remains locked until the check succeeds.',
+    'Volver a iniciar sesión',
+    'Renvoyer l’e-mail de vérification',
+  ]) {
+    assert.ok(authGate.includes(copy), `auth gate localization missing: ${copy}`);
+  }
+  const rawArabicUiLines = authGate.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('_authText') && !line.includes('ar:') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'authentication gate copy must use the four-locale helper');
+});
+
+
+test('authenticated members land on the home dashboard, not a completion or welcome screen', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  assert.ok(main.includes('return _activeServicePage ?? _HomeDashboardPanel(userId: widget.userId);'));
+  assert.ok(main.includes('Widget? _activeServicePage;'));
+  assert.ok(main.includes('_showInCentralStage(page);'));
+  assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
+  assert.ok(main.includes('maxWidth: 920'), 'home dashboard should use a responsive desktop content width');
+  assert.ok(main.includes('child: PlatformBrandLockup()'), 'incomplete-profile drawer must retain the approved logo-and-name lockup');
+  assert.ok(main.includes('PlatformBrandLockup('), 'home dashboard must use the approved complete logo-and-name lockup');
+  assert.ok(main.includes("assets/landing_cinematic_hero.webp"), 'home dashboard must use the approved light cinematic scene');
+  assert.ok(main.includes("assets/file_000000006c9c8210a6de5d8d15df75c3.png"), 'home dashboard must use the approved dark/system cinematic scene');
+  assert.ok(!main.includes('Icon(Icons.hub_outlined'), 'generic icon must not replace the approved brand artwork');
+  assert.ok(main.includes('Your world for social discovery and connection'));
+  assert.ok(!main.includes('_CompletedProfilePanel'));
+  assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
+  assert.ok(!main.includes('Your profile was created by the trusted server.'));
+  const formStart = main.indexOf('class _MemberProfileFormState');
+  const formEnd = main.indexOf('class _HomeDashboardPanel extends StatelessWidget');
+  assert.ok(formStart >= 0 && formEnd > formStart, 'member profile completion form must remain present');
+  const profileForm = main.slice(formStart, formEnd);
+  assert.ok(profileForm.includes('const PlatformBrandLockup()'), 'profile completion must use the canonical logo and name');
+  assert.ok(profileForm.includes('Complete your member profile'), 'profile completion must use a task heading, not a welcome message');
+  assert.ok(!profileForm.includes('Icons.favorite'), 'a generic heart must not replace the canonical brand lockup');
+  assert.ok(!profileForm.includes('Welcome to X-MOOD PLATFORM'), 'no welcome message may appear in the post-authentication profile flow');
+});
+
+
+test('authenticated member navigation adapts its actions and labels to narrow screens', () => {
+  const main = read('lib/screens/main_user_screen.dart');
+  const theme = read('lib/widgets/theme_switcher_button.dart');
+  assert.ok(main.includes('MediaQuery.sizeOf(context).width > 720'));
+  assert.ok(main.includes('MediaQuery.sizeOf(context).width < 420'));
+  assert.ok(main.includes('NavigationDestinationLabelBehavior.onlyShowSelected'));
+  assert.ok(main.includes('PopupMenuButton<String>'));
+  for (const action of [
+    'language:ar', 'language:en', 'language:es', 'language:fr',
+    'theme:light', 'theme:dark', 'theme:system',
+    "'notifications'", "'safety'", "'sign-out'",
+    'Settings and actions', 'Paramètres et actions',
+  ]) {
+    assert.ok(main.includes(action), `compact member menu is missing ${action}`);
+  }
+  assert.ok(theme.includes('AppLanguageService.tr'));
+  for (const copy of [
+    'Change appearance', 'Cambiar apariencia', 'Changer l’apparence',
+    "'Light'", "'Dark'", "'System (always dark)'",
+    "'Claro'", "'Oscuro'", "'Sistema (siempre oscuro)'",
+    "'Clair'", "'Sombre'", "'Système (toujours sombre)'",
+    "'النظام (داكن دائماً)'",
+  ]) {
+    assert.ok(theme.includes(copy), `theme switcher localization is missing ${copy}`);
+  }
+});
+
+
+test('Watch Ads and standard-ad geographic selection are localized and responsive', () => {
+  const ads = read('lib/screens/ad_viewing_screen.dart');
+  assert.ok(ads.includes("import '../services/app_language_service.dart';"));
+  assert.ok(ads.includes('AppLanguageService.tr('));
+  for (const copy of [
+    'Watch Ads', 'Ver anuncios', 'Regarder les publicités',
+    'Standard commercial ads', 'Anuncios comerciales estándar',
+    'Publicités commerciales standard', 'Choose a geographic area',
+    'Elige un área geográfica', 'Choisissez une zone géographique',
+    'All Arab countries', 'Todos los países árabes', 'Tous les pays arabes',
+    'Gulf Cooperation Council countries', 'Pays du Conseil de coopération du Golfe',
+    'Asia and the Middle East', 'Asie et Moyen-Orient',
+  ]) {
+    assert.ok(ads.includes(copy), `Watch Ads localization is missing: ${copy}`);
+  }
+  assert.ok(ads.includes('constraints.maxWidth >= 640'));
+  assert.ok(ads.includes('constraints.maxWidth < 480 ? 420 : 240'));
+  assert.ok(ads.includes('child: LanguageSwitcherButton()'));
+  assert.ok(ads.includes('ListView('), 'narrow layouts must keep the ad cards scrollable');
+  assert.ok(ads.includes("geographicTarget: region.$1"));
+});
+
+
+test('member contracts screen uses four-locale copy and bounded responsive content', () => {
+  const screen = read('lib/screens/my_contracts_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('LayoutBuilder'));
+  assert.ok(screen.includes('contentWidth'));
+  assert.ok(screen.includes("httpsCallable('listMyContracts')"));
+  assert.ok(screen.includes("httpsCallable('signContractAsCounterparty')"));
+  for (const copy of [
+    'My contracts and agreements', 'Mis contratos y acuerdos', 'Mes contrats et accords',
+    'Could not load your contracts.', 'Impossible de charger vos contrats.',
+    'Review and sign electronically', 'Examiner et signer électroniquement',
+    'There are no contracts addressed to your account yet.',
+    'Aucun contrat ne vous est actuellement adressé.',
+    'Commitment (minor currency units)', 'Engagement (unités monétaires mineures)',
+  ]) assert.ok(screen.includes(copy), `member contracts localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') && !line.includes('_myContractsText') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible member contract copy must use the four-locale helper');
+});
+
+
+test('shop screen localizes purchase guidance and adapts catalog width without changing server purchase contracts', () => {
+  const screen = read('lib/screens/shop_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('LayoutBuilder'));
+  assert.ok(screen.includes('contentWidth'));
+  assert.ok(screen.includes("httpsCallable('getStoreCatalog')"));
+  assert.ok(screen.includes("httpsCallable('purchaseStoreItem')"));
+  for (const copy of [
+    'Confirm item purchase', 'Confirmar compra del artículo', 'Confirmer l’achat de l’article',
+    'The store catalog could not be loaded.', 'Impossible de charger le catalogue.',
+    'All stores', 'Todas las tiendas', 'Toutes les boutiques',
+    'Items and prices come from the server catalog.',
+    'Los artículos y precios proceden del catálogo del servidor.',
+    'Price and duration are set by the owner', 'Le propriétaire fixe le prix et la durée',
+    'To gift this feature, open the intended member profile',
+  ]) assert.ok(screen.includes(copy), `shop localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') && !line.includes('_shopText') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible shop copy must use the four-locale helper');
+});
+
+
+test('Media Workspace and creator proposal form use four locales while preserving submission and geography contracts', () => {
+  const screen = read('lib/screens/media_workspace_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 840)'));
+  assert.ok(screen.includes('static const _geographyKeys'));
+  assert.ok(screen.includes("httpsCallable('submitCreatorProposal')"));
+  assert.ok(screen.includes("'targetGeographies': _geographies.toList()..sort()"));
+  assert.ok(screen.includes("'idempotencyKey': _idempotencyKey"));
+  assert.ok(screen.includes("'rightsConfirmed': _rightsConfirmed"));
+  for (const copy of [
+    'A dedicated workspace for advertising, production collaboration',
+    'Un espacio dedicado a la colaboración publicitaria',
+    'Impossible d’envoyer la demande.', 'All Arab countries', 'Tous les pays arabes',
+    'Target geographic areas', 'Zones géographiques ciblées',
+    'Request a quotation from management', 'Demander un devis à la direction',
+    'Submitting this request does not automatically create a campaign',
+    'L’envoi de cette demande ne crée pas automatiquement une campagne',
+  ]) assert.ok(screen.includes(copy), `Media Workspace localization missing: ${copy}`);
+  const rawArabicUiLines = screen.split(String.fromCharCode(10)).filter((line) =>
+    /[ء-ي]/.test(line) && !line.includes('ar:') &&
+    !line.includes('_mediaWorkspaceText') && !line.includes('_geographyLabel') &&
+    !line.trimStart().startsWith('//') && !line.includes('/*'));
+  assert.deepEqual(rawArabicUiLines, [], 'visible Media Workspace copy must use the four-locale helper');
+});
+
+
+test('owner contract center localizes four locales, responds to viewport changes and preserves server contracts', () => {
+  const screen = read('lib/screens/owner_contract_center_screen.dart');
+  assert.ok(screen.includes("import '../services/app_language_service.dart';"));
+  assert.ok(screen.includes('AppLanguageService.tr('));
+  assert.ok(screen.includes('AppLanguageService.currentLocale.addListener(_onLocaleChanged)'));
+  assert.ok(screen.includes('AppLanguageService.currentLocale.removeListener(_onLocaleChanged)'));
+  for (const phrase of ['Contracts and Agreements Center', 'Centro de contratos y acuerdos', 'Centre des contrats et accords', 'Company signature', 'Firma de la empresa', 'Signature de l’entreprise', 'Create contract draft', 'Crear borrador de contrato', 'Créer un brouillon de contrat', 'Awaiting owner approval', 'En attente de l’approbation du propriétaire']) assert.ok(screen.includes(phrase), 'Missing owner contract translation: ' + phrase);
+  assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
+  assert.ok(screen.includes('constraints.maxWidth < 440'));
+  assert.equal((screen.match(/MediaQuery\.sizeOf\(context\)\.width > 640/g) || []).length, 2,
+    'contract preview and draft dialogs must use bounded viewport-aware widths');
+  assert.ok(screen.includes('MediaQuery.sizeOf(context).width - 48'));
+  assert.ok(screen.includes('LayoutBuilder'));
+  for (const callable of ['listOwnerContracts', 'createOwnerContractDraft', 'transitionOwnerContract', 'signContractForCompany']) assert.ok(screen.includes("httpsCallable('" + callable + "')"));
+  for (const invariant of ['idempotencyKey', 'expectedRecordVersion', 'expectedVersion', 'expectedContentHash', 'contentHash', 'MFA', "'accept': true"]) assert.ok(screen.includes(invariant), 'Contract invariant missing: ' + invariant);
+  assert.ok(screen.includes("SelectableText((contract['body'] as String?) ?? _ownerContractText('لا يوجد نص محفوظ.'))"));
+});
+
+
+test('native app labels and launcher icon generation use the canonical complete identity', () => {
+  const main = read('lib/main.dart');
+  const android = read('android/app/src/main/AndroidManifest.xml');
+  const ios = read('ios/Runner/Info.plist');
+  const generator = read('tool/generate_native_app_icons.py');
+  assert.match(main, /title: 'X-MOOD PLATFORM'/);
+  assert.match(android, /android:label="X-MOOD PLATFORM"/);
+  assert.match(ios, /<key>CFBundleDisplayName<\/key>\s*<string>X-MOOD PLATFORM<\/string>/);
+  assert.match(generator, /SOURCE = ROOT \/ "assets" \/ "Xmodule platform logo web\.webp"/);
+  assert.match(generator, /Image\.open\(SOURCE\)/);
+  assert.doesNotMatch(generator, /Xmodule platform symbol web\.webp/);
+  for (const asset of ['assets/Xmodule platform logo web.webp','assets/landing_cinematic_hero.webp','assets/file_000000006c9c8210a6de5d8d15df75c3.png']) {
+    assert.ok(fs.existsSync(path.join(root, asset)), 'Missing Article 81 source asset: ' + asset);
+  }
+  for (const obsolete of ['web/mawdda-app-icon.svg','web/icons/mawdda-192.svg','web/icons/mawdda-512.svg']) {
+    assert.equal(fs.existsSync(path.join(root, obsolete)), false, 'Obsolete public brand asset remains: ' + obsolete);
+  }
+});
+
+test('System theme selection resolves to the constitutional dark ThemeData', () => {
+  const service = read('lib/services/app_theme_service.dart');
+  const main = read('lib/main.dart');
+  assert.match(service, /static ThemeMode get effectiveMode/);
+  assert.match(service, /currentMode\.value == ThemeMode\.system \? ThemeMode\.dark/);
+  assert.match(main, /themeMode: AppThemeService\.effectiveMode/);
+});
+
+test('Super Owner and contract dialogs adapt to narrow web viewports', () => {
+  const owner = read('lib/screens/super_admin_screen.dart');
+  const contracts = read('lib/screens/owner_contract_center_screen.dart');
+  assert.equal((owner.match(/MediaQuery\.sizeOf\(context\)\.width >/g) || []).length, 6,
+    'all six fixed Super Owner dialog widths must be viewport-aware');
+  assert.equal((contracts.match(/MediaQuery\.sizeOf\(context\)\.width > 640/g) || []).length, 2,
+    'contract preview and draft dialogs must use narrow-viewport sizing');
+  assert.ok(owner.includes('MediaQuery.sizeOf(context).width - 64'));
+  assert.ok(contracts.includes('MediaQuery.sizeOf(context).width - 48'));
+});

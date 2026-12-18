@@ -1,0 +1,184 @@
+> **HISTORICAL EXECUTIVE BASELINE SNAPSHOT — 11 DECEMBER 2026:** This 9 December baseline is not the current executive baseline and cannot override the 10 December Constitution or later explicit Super Owner decisions. It remains a historical index of earlier owner-approved decisions. A decision recorded here remains supplemental where the current Constitution is silent, it has not been withdrawn or superseded, and it does not conflict with later explicit Super Owner decisions. Its old constitutional hierarchy, role names, branch/lab permissions, package or operational clauses are not current where changed by the Constitution. Preserve the historical evidence.
+
+---
+
+# X-MOOD PLATFORM — Current Executive Baseline
+
+**Baseline ID:** XMP-EXEC-BASELINE-2026-12-09-01  
+**Authority:** Super Owner  
+**Effective:** 9 December 2026  
+**Status:** Binding operational index; subordinate only to newer explicit Super Owner decisions and the supreme constitution.  
+**Canonical branch:** `main`  
+**Repositories:** `productionhome2022-hash/x-mood-platform` and `productionhome2022-hash/x-mood-5000-simulation-lab`
+
+> This file is the first stop for every future implementation, audit, or maintenance task. Do not reconstruct current policy from old conversations, commit chronology, or historical documents. Read this baseline, then the linked current decision(s), then the supreme constitution. Historical sources are evidence, not competing instructions.
+
+## 1. Authority and resolution order
+
+1. Newer explicit, documented Super Owner decision, within its stated scope.
+2. Supreme constitution: [X-MOOD PLATFORM Supreme Governance Constitution — 9 December 2026](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md).
+3. This current executive baseline and its [Decision Register](DECISION_REGISTER.md), which index and operationalize the current decisions but do not amend the constitution.
+4. Historical baselines, policies, code comments, old READMEs, commits and test records only as historical evidence, unless a current decision expressly retains them.
+
+A newer decision supersedes an older one only within the newer decision's explicitly stated scope. It does not silently repeal unrelated constitutional rules. Never revive a superseded rule. If two current approved decisions genuinely conflict and scope cannot resolve the conflict, stop the affected change and request a specific Super Owner decision; do not guess.
+
+## 2. Current binding product decisions
+
+### 2.1 Complete original logo and all icons
+The complete original X-MOOD PLATFORM logo, including its full wordmark/name and original X/Infinity composition, is the master artwork for every application icon and branded placement. Adapt only technical canvas, scaling, safe margins, background treatment, file format and resolution. Preserve the full artwork and accompanying name; do not extract a symbol-only substitute, redraw, simplify, crop essential content or invent alternate marks. If a very small icon cannot display the name legibly, retain the complete master artwork and record the target-size limitation.  
+Controlling decision: [Super Owner decision — complete logo icons and login install control, 9 December 2026](OWNER_DECISION_2026-12-09_COMPLETE_LOGO_ICONS_AND_LOGIN_INSTALL_BUTTON.md).
+
+### 2.2 Official website is the single distribution/access origin
+The official X-MOOD PLATFORM website is the sole user-facing distribution and access origin for Android APK and PWA. Never invent or hardcode an unverified production domain or URL.
+
+- **Android APK:** the login-screen Android option initiates download of the approved, complete Android release from the official website. The original Android signing identity/key supplied and approved by Super Owner is the canonical signing identity. Preserve and use the existing protected signing configuration; never ask for a replacement merely because a workflow or local environment cannot read a protected secret. Never generate a new signing identity, change the application ID, expose key material, or silently fall back to debug/unsigned APK. Verify release artifact signature/certificate identity, integrity/checksum, package identity and update compatibility before enabling the public download link. If any required artifact or verification is absent, keep the link safely unavailable and report the exact missing evidence; do not describe the product policy as requiring the owner to supply the key again.
+- **iOS native app:** show a short localized notice that the native application will be available soon. Do not offer a nonexistent native download.
+- **PWA option:** on the user's click, request native PWA installation immediately when `beforeinstallprompt` is available; otherwise open the official web application and provide accurate localized browser guidance. Do not replace this option with an installation-help dialog.
+- **Separate install button:** immediately below Android, iOS and PWA, show the independent localized “Install the platform on my device” button. On browsers exposing a valid `beforeinstallprompt`, call the native browser prompt only after this explicit user click. If unavailable, provide accurate browser/OS instructions. On iPhone/iPad Safari, use Share → Add to Home Screen. Detect standalone/already-installed state and never claim a native app was installed when only a web shortcut/PWA was added.
+
+Keep the existing approved login screen and unrelated elements unchanged. Preserve the option order: Android APK, iOS, PWA, then the separate install button. All labels and guidance support Arabic, English, French and Spanish with correct RTL/LTR.
+
+### 2.3 Protected technical identities
+Do not change Android namespace/applicationId, Kotlin package, iOS Runner bundle identifier, Firebase project/app IDs, protected Firebase configuration, signing identities, release secrets, deployment settings or production domains. The canonical native package/bundle ID remains `com.mawdda.platform.app`. Existing protected signing material is used only through its approved secure configuration; never print or copy secrets into source, logs, documentation or chat.
+
+### 2.4 Branch and safety controls
+All development, tests, fixes and documentation changes use `main` only in both repositories. No additional branch without explicit prior Super Owner approval. No production deploy, live Firebase mutation, billing/Blaze change, real-member/real-balance operation, retention change, physical-device test, iOS signing identity operation, or 5,000-persona/equivalent load test without its own explicit, specific, prior approval. Development authorization is not approval for these gated actions.
+
+
+### 2.3 Mandatory email and optional biometric verification — current owner ruling
+
+Controlling decision: [Super Owner decision — email and biometric verification cycles and email enforcement, 9 December 2026](OWNER_DECISION_2026-12-09_EMAIL_AND_BIOMETRIC_VERIFICATION_ENFORCEMENT.md). The constitutional text is Articles 38–39.
+
+- Account creation requires email verification. The first successful server-confirmed verification grants **500 BetaCoins**.
+- Renew email verification every **90 complete days** from the latest server-confirmed success. Each successful renewal grants another **500 BetaCoins**, once per unique cycle.
+- At expiry, issue a server-side warning and start a **72-hour** grace period. If renewal is still not successful at the deadline, block the account server-side. A successful renewal lifts this expiry block. This is not account deletion.
+- Biometric verification is optional after email verification and explicit consent. Super Owner manually accepts or rejects each submission. Every separately accepted initial or eligible **30-day** biometric renewal grants **1,500 BetaCoins** once. The recurring renewal reward is mandatory and must not be reduced to a first-time-only reward.
+- Keep both schedules, status and ledger cycles independent. Trusted server time, atomic wallet writes, unique cycle/request IDs, idempotency and audit records are mandatory.
+- These are binding policies, not proof of implementation. Record backend source, tests and CI evidence separately; do not claim live enforcement before verification.
+
+
+
+### 2.4 Verified implementation gap — do not mark this policy implemented
+
+A read-only source review on 9 December 2026 found a material mismatch in the primary repository's current backend source: `functions/src/verification-reward-policy.ts` still defines `EMAIL_VERIFICATION_CYCLE_MONTHS = 3`; `functions/src/email-verification-cycle.ts` calculates expiry with UTC calendar-month arithmetic; and `functions/test/verification-reward-policy.test.js` plus `functions/test/email-verification-cycle.test.js` assert the three-calendar-month rule. This contradicts Article 38's fixed **90 complete days**. The inspected source search did not establish the required 72-hour warning/account-block lifecycle. These implementation gaps remain open; the documentation update does not change runtime behavior, rewrite tests, deploy code or authorize live account effects. They must be corrected and tested on main before the policy can be described as implemented.
+
+## 3. Implementation evidence is separate from policy approval
+
+A policy being approved does not prove a feature is implemented. For every item record source paths, commit SHA, blob SHA, automated test command/result, CI run tied to the exact commit, and any unrun or blocked validation.
+
+Current audit observations at baseline creation:
+- The controlling 9 December decision exists in both repositories.
+- The supreme constitution exists at the path linked above in both repositories.
+- The login widget retains the separate PWA option and dedicated install button. Under Articles 34 and 36, `web/install-prompt.js` also displays the automatic PWA install panel on eligible non-standalone visits; the panel is compact, non-modal and dismissible, while the browser-native prompt is invoked only after an explicit user click. The web shell loads the approved IBM Plex Sans Arabic font for this DOM panel. Static contract tests cover automatic display, non-modal dimensions, exact bridge names and explicit native prompt activation; CI outcome is tracked separately.
+- The native icon generator now reads `assets/Xmodule platform logo web.webp`, preserving the complete master logo and wordmark rather than using the standalone symbol. CI regenerates platform icon assets from this source; generated outputs still require CI/test verification.
+- Android APK is not yet a verified public download. A new manual-only `.github/workflows/android-signed-release.yml` is now available on `main`; it reuses the existing protected signing secret names and pinned owner-approved certificate fingerprint, builds and verifies APK/AAB artifacts, and uploads them only as a short-lived CI artifact. The original `.locked-super-owner-only` file remains preserved as historical. The new workflow has not been dispatched, so no signed APK artifact has yet been produced. The key itself was not requested, read, changed or replaced. A verified signed artifact and approved official website URL remain outstanding.
+- No official website hostname or APK URL was verified in the reviewed source; do not invent one or enable an unapproved host.
+- Native iOS availability remains “coming soon”; no native iOS signing or store publication is initiated.
+- Browser installation and physical-device checks have not been run.
+
+Do not mark any item complete until source and test evidence support it. Separate automated/static tests, CI, emulators, browser testing, physical devices and production checks.
+
+## 4. Historical document handling
+
+Do not delete historical policies, baseline documents, successful test reports or commits. Where an old document contains a superseded instruction, add a clear historical/superseded notice and link to the controlling decision when editing it is necessary. Do not cite an old document as current authority when this baseline or a newer decision governs the subject.
+
+## 5. Mandatory start-of-task procedure
+
+Every future agent/developer must:
+1. Read this file first.
+2. Read [Decision Register](DECISION_REGISTER.md) and the exact current decision relevant to the requested work.
+3. Read the supreme constitution only for the relevant constitutional rules or where the decision register directs; do not search the entire historical archive by default.
+4. Confirm repository and branch are the approved repository and `main`.
+5. Inspect current source and tests before changing anything.
+6. Implement only within the approved scope; preserve protected IDs, Firebase settings and signing identity.
+7. Run available tests without suppressing failures; record pass/fail/blocked/skipped separately.
+8. Update this baseline/register only when a new explicit Super Owner decision changes current policy. Update implementation evidence after actual verification.
+9. Never infer approval, invent a URL, report a test not run, or claim deployment/device acceptance without evidence.
+
+This indexed baseline is designed to prevent historical drift. It does not override the constitution or grant permission for separately gated operations.
+
+
+## 6. Implementation status — 9 December 2026 follow-up
+
+The current source implements the Article 34/36 automatic PWA install panel together with the separate PWA option and dedicated install button. The automatic panel is compact (360px maximum width), non-modal and dismissible; it does not cover the page with a blocking backdrop. The browser-native `beforeinstallprompt` is invoked only after the user activates an install control. The separate install button localizes fallback guidance for Arabic, English, French and Spanish. Android and iOS controls remain visible but disabled during the current native-platform freeze. The shared brand lockup prints the exact official name `X-MOOD PLATFORM` beside the complete approved logo and scales down on narrow viewports to prevent truncation. The DOM install panel uses the bundled IBM Plex Sans Arabic font, matching Article 22.
+
+The native Android/iOS/PWA icon generator now uses the complete original logo master, not the standalone symbol. The Flutter CI workflow wording and static contract were aligned to this rule. Generated binary icon assets are not marked verified until the CI generation step completes and its resulting files are inspected by the tests.
+
+**Still not complete / not verified:**
+- Android APK release artifact is not built or publicly available from this change. The existing release workflow is stored as a locked workflow file and its dispatch guard targets a non-approved historical branch, so it is not an active `main` release path. The original owner signing identity is represented in the protected release workflow by certificate fingerprint `21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56` and secret references; secret values are not readable through this review and were not accessed or changed. Do not ask the owner to re-supply the key. A signed build must use the already-approved protected secret configuration, on `main`, and verify that exact certificate before any official download link is enabled.
+- No verified official website hostname or APK distribution URL was found in the reviewed source; do not invent one or enable an unapproved host.
+- No real-browser installation test or physical-device test has been run in this change.
+- CI is pending at the time of this update; its final outcome must be recorded against the exact final commit.
+
+These statements replace the earlier preliminary observations in section 3 where they described the old automatic panel/PWA-help implementation. They do not imply production deployment, device acceptance or public APK release.
+
+
+### CI evidence update — 9 December 2026
+
+On source commit `639ce2e8d125c7dd8ecf435e1f91ce3c21236a6a`, the GitHub Actions Flutter CI run completed the icon-generation step successfully, passed the Node contract suite (**38/38**), and passed `flutter analyze --no-fatal-infos` with **no issues**. The workflow was cancelled before the Flutter test suite and web release build completed; no result is claimed for either. A rerun of the failed workflow job was requested and is currently pending/in progress. Record its final outcome against the exact rerun attempt before marking validation complete.
+
+The main-branch code changes are committed. This CI evidence is development validation only; it is not browser/device acceptance, signed APK production, website publication or deployment.
+
+
+### Widget-test remediation — 9 December 2026
+
+The first completed Flutter widget-test execution identified three stale expectations in `test/widgets/x_mood_app_downloads_test.dart`: the old Android label, the former iOS notice wording, and the old install-help dialog. The tests were updated to assert the current release-preparation label, the approved iOS “coming soon” notice, and the localized fallback from the separate install button. The non-web install bridge stub now returns the explicit `desktop-menu` state so fallback copy is localized. A new Flutter CI run for commit `597cea132fcd2d72afc78981a5e289b75051d4a7` is in progress; its final test and web-build results remain pending. Do not mark the Flutter test suite passed until that run reports success.
+
+
+### Final test correction in progress — 9 December 2026
+
+The follow-up widget run exposed a stale test import identifier (`MawaddaAppDownloads` versus the actual `MawddaAppDownloads` class). The test reference has been corrected on `main`; the current CI run is `48338770556` for commit `b47d4e3c3ff06b7b991182eb0bed9df821eef3b3`. Its final status is not yet available. Earlier failures remain recorded above and are not erased.
+
+
+### Final CI verification — 9 December 2026
+
+<badge>Verified</badge> GitHub Actions **Flutter CI** completed successfully on commit `b47d4e3c3ff06b7b991182eb0bed9df821eef3b3`, run [48338770556](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/48338770556):
+
+- Native and PWA icon generation from the complete approved logo: passed.
+- Node contract suite: **38/38 passed**.
+- `flutter analyze --no-fatal-infos`: passed, no issues.
+- Flutter tests: **50 passed**.
+- Flutter web release build: passed (`build/web`).
+
+This is CI evidence only. It does not constitute browser installation acceptance, physical-device testing, signed Android APK creation, publication to the official website, iOS native release, or production deployment. Those remain separate release/approval gates.
+
+## 7. Official distribution and install policy — constitution articles 66–70
+
+The binding, integrated rules are in **articles 66–70** of the supreme constitution. The official X-MOOD PLATFORM website and its approved domain are the single distribution/access origin for Android APK, PWA and the iOS fallback. No external download website or alternate user-facing distribution host is permitted.
+
+- Android APK must download the complete signed release from the same official website/domain. Use the existing owner-approved signing key through protected secrets; never request it again, rotate or replace it. Verify certificate, package ID, SHA-256, integrity and update compatibility before enabling the public link. No debug/unsigned APK. The official route must not be invented; it must be configured against the actual verified official domain and real release artifact.
+- PWA opens the official web app directly and invokes the browser-native installation prompt from the user's click when available. A separately placed “Install the platform on my device” button remains below Android/iOS/PWA and provides standalone desktop/home-screen installation where supported. Installed app launch must open the platform directly without retyping the URL. Automatic browser install prompt/banner is approved alongside the dedicated install button.
+- iOS shows a short “coming soon” notice, then directs to the same official PWA and the installation path supported by Safari or the current browser.
+- No promise that all Android/Play Protect warnings can be eliminated. Fix controllable signing, integrity and distribution causes; never suppress or misrepresent system warnings.
+
+**Current implementation status:** The PWA manifest declares standalone display, root start_url and scope. The automatic non-modal PWA install panel, PWA option and dedicated install button are present under Articles 34 and 36. Android and iOS controls are intentionally disabled while the native-platform freeze remains active; no APK or native iOS action is exposed from the current Web/PWA release. This freeze does not disable Web/PWA use or PWA installation. Native distribution requires a separate authorized phase and verified artifacts. The official production site remains `https://mawda-app-2026.web.app`; no custom domain or APK download endpoint is asserted by this baseline.
+
+### Same-origin enforcement and verified remaining blocker
+The Android download widget now requires the configured APK URL hostname to equal the official web-app origin hostname, in addition to the existing HTTPS/exact-host APK validation. This prevents a separately allow-listed third-party host from becoming the user-facing APK origin. The current repository records Firebase Hosting site ID `mawda-app-2026`, but a project/site ID is not proof of the actual public/custom website hostname. No literal approved production domain or download endpoint was found in the checked source/configuration, and no verified signed APK artifact has been produced by the current manual workflow. Do not guess a Firebase default hostname or invent a download path. The same-origin check is source-implemented; the APK button remains fail-closed until the already-approved official hostname, direct APK endpoint and signed artifact are configured and verified.
+
+
+---
+
+## الحكم الدستوري المحدّث من Super Owner — 9 ديسمبر 2026 (OWNER_DECISION_2026-12-09_AUTO_INSTALL_PROMPT_AND_UNIFIED_DISTRIBUTION)
+
+- **المصدر الرسمي الموحد للتنزيل والتوزيع:** موقع **X-MOOD PLATFORM** الرسمي ونطاقه المعتمد هما المصدر الأساسي والرسمي لتنزيل **Android APK** والوصول إلى **PWA** ومسار **iOS**، مع السماح بالتحميل عبر الموقع الرسمي للمنصة وأي مصادر موثوقة يعتمدها ويسمح بها **Super Owner** من خلال الموقع الرسمي للمنصة.
+- **Android APK وتأجيل Google Play:** تجهيز ملف **Android APK Release** موقعاً بالهوية الأصلية المحمية (عبر الأسرار المحمية دون طلبها أو كشفها أو تدويرها) ليكون جاهزاً للتنزيل والتنصيب المباشر على أجهزة المستخدمين بلا مشاكل، وتأجيل خطوة النشر على **Google Play** لما بعد الإطلاق الرسمي والاستخدام الفعلي.
+- **النافذة التلقائية للتثبيت وزر التثبيت المستقل وتجربة PWA:** تفعيل **النافذة التلقائية المنبثقة للتثبيت** عند دخول المستخدم إلى موقع المنصة في المتصفح (على الهاتف أو سطح المكتب) جنباً إلى جنب مع **زر التثبيت المستقل (`تثبيت المنصة على جهازي` / `Install the platform on my device`)** لتنصيب المنصة كاملة بوضع `Standalone` دون الحاجة لإعادة فتح المتصفح وكتابة العنوان وتحميل الموقع في كل مرة. يُلغى أي حظر سابق على النافذة التلقائية للتثبيت.
+- **مسار iOS والتوجيه الذكي إلى PWA:** تجهيز مسار **iOS** برمجياً وعرض إشعار «قريباً» مع التحويل التلقائي إلى **PWA** وإرشادات التثبيت المناسبة لمتصفح وجهاز المستخدم (`Safari -> Share -> Add to Home Screen`) لحين التسجيل الرسمي لدى Apple والحصول على مفتاح التوقيع.
+- **بروتوكول منع الرجوع للماضي:** إلزامية قراءة هذه الوثائق المحدّثة على فرع `main` قبل أي عمل أو تعديل.
+
+
+---
+
+## Current binding execution directive — 17 December 2026 (Asia/Damascus)
+
+Authority: explicit Super Owner instruction, indexed by Issue #102 comment 7801115589. This supersedes earlier same-day operational wording within the freeze and execution-order scope.
+
+- Android: FROZEN_BY_SUPER_OWNER. No source/config/dependency/resource edits, Android tests or emulator/device work, Gradle/SDK/plugin tasks, icon generation, APK/AAB builds, signing, packaging, distribution, release, or workflow/job/step execution. Preserve all historical specifications, Firebase identity, package ID and original signing identity. Resume only after Web/PWA acceptance and a separate explicit Super Owner order.
+- iOS native: FROZEN_BY_SUPER_OWNER. No native source, Xcode, provisioning, signing, build, test or release work. Website iOS option may show coming soon and route to official PWA.
+- Only active engineering scope: website/Web, PWA, Hosting and deployment, including runtime, routes, authentication, responsiveness, AR/EN/ES/FR, RTL/LTR, accessibility, security, performance, manifest, icons, service-worker lifecycle, cache versioning, update/recovery, offline/error behavior, install prompt and standalone launch.
+- CI governance: inspect every active and indirectly triggered workflow. Web/PWA workflows must not invoke Android or iOS toolchains, scripts, resource generators or artifacts. Governance tests fail closed if frozen-platform operations remain reachable from push, pull_request, schedule, workflow_dispatch or workflow_run.
+- Integrate this ruling into Articles 33, 35, 36, 68 and 71; synchronize the complete Constitution body embedded in root README byte-for-byte; preserve historical checkpoints and update Issue #102.
+- Primary repository and main only. Lab remains frozen and must not be accessed. Preserve Firebase IDs, App Check/reCAPTCHA configuration and site-key variable names, secrets, signing materials, Hosting identifiers and protected production configuration. No billing activation or paid SKU.
+
+This directive is policy, not proof of Web/PWA build, deployment or device acceptance. Evidence remains tied to exact SHA and actual results.

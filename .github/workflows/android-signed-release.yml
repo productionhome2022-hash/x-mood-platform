@@ -1,0 +1,14 @@
+name: DISABLED — FROZEN_BY_SUPER_OWNER — Android signed release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frozen_guard:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Android is FROZEN_BY_SUPER_OWNER." && exit 1
