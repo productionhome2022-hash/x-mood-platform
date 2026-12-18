@@ -56,11 +56,11 @@
     panel.setAttribute("aria-labelledby", "x-mood-install-title");
     panel.setAttribute("aria-describedby", "x-mood-install-description");
     panel.dir = (navigator.language || "").toLowerCase().startsWith("ar") ? "rtl" : "ltr";
-    Object.assign(panel.style, {position:"fixed",left:"8px",right:"8px",bottom:"calc(env(safe-area-inset-bottom, 0px) + 8px)",zIndex:"2147483647",boxSizing:"border-box",width:"auto",maxWidth:"320px",marginInline:"auto",padding:"8px 10px",display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",alignItems:"center",gap:"8px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"14px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 8px 24px rgba(0,0,0,.30)",fontFamily:"IBM Plex Sans Arabic, sans-serif"});
+    Object.assign(panel.style, {position:"fixed",left:"8px",right:"8px",bottom:"calc(env(safe-area-inset-bottom, 0px) + 8px)",zIndex:"2147483647",boxSizing:"border-box",width:"auto",maxWidth:"280px",marginInline:"auto",padding:"6px 8px",display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",alignItems:"center",gap:"6px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"14px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 8px 24px rgba(0,0,0,.30)",fontFamily:"IBM Plex Sans Arabic, sans-serif"});
     const title = document.createElement("h2");
     title.id = "x-mood-install-title";
     title.textContent = t.title;
-    Object.assign(title.style,{margin:"0",fontSize:"12px",lineHeight:"1.3",fontWeight:"700",maxWidth:"140px"});
+    Object.assign(title.style,{margin:"0",fontSize:"11px",lineHeight:"1.25",fontWeight:"700",maxWidth:"112px"});
     const body = document.createElement("p");
     body.id = "x-mood-install-description";
     body.setAttribute("aria-live","polite");
@@ -71,7 +71,7 @@
     const install = document.createElement("button");
     install.type = "button";
     install.textContent = t.install;
-    Object.assign(install.style,{border:"0",borderRadius:"9px",padding:"6px 8px",background:"#168CFF",color:"#fff",font:"inherit",fontSize:"11px",whiteSpace:"nowrap",cursor:"pointer"});
+    Object.assign(install.style,{border:"0",borderRadius:"9px",padding:"6px 8px",background:"#168CFF",color:"#fff",font:"inherit",fontSize:"10px",whiteSpace:"nowrap",cursor:"pointer"});
     const later = document.createElement("button");
     later.type = "button";
     later.textContent = t.later;
@@ -97,8 +97,11 @@
   }
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;});
   window.addEventListener("appinstalled",()=>{deferredPrompt=null;closePanel();});
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",showAutomaticPrompt,{once:true});
-  else showAutomaticPrompt();
+  const scheduleAutomaticPrompt = () => window.setTimeout(() => {
+    if (document.visibilityState === "visible") showAutomaticPrompt();
+  }, 8000);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",scheduleAutomaticPrompt,{once:true});
+  else scheduleAutomaticPrompt();
   window.XMoodInstall = Object.freeze({requestInstall,instructions,isStandalone,showPrompt:showAutomaticPrompt,openPwa(){if(window.location.pathname!=="/")window.location.assign(window.location.origin + "/");}});
   window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
   window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
