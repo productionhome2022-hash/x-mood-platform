@@ -777,12 +777,12 @@ if "اختبارات Web/PWA الفعلية المطلوبة والمصرح به
     fail("Article 77 does not distinguish Phase 1 Web/PWA device tests from Native tests")
 baseline_text = Path(BASELINE).read_text(encoding="utf-8")
 for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3"):
+    if required not in baseline_text:
+        fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md" not in baseline_text:
     fail("Current executive baseline does not link the current 10 December 82-article Constitution")
 if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md" in baseline_text:
     fail("Current executive baseline still points its supreme-constitution hierarchy to the superseded 9 December file")
-    if required not in baseline_text:
-        fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if os.environ.get("GITHUB_ACTIONS") == "true":
     try:
         card_payload = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/issues/102"], text=True))
