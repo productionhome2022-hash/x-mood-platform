@@ -628,7 +628,7 @@ test('owner contract center localizes four locales, responds to viewport changes
   for (const phrase of ['Contracts and Agreements Center', 'Centro de contratos y acuerdos', 'Centre des contrats et accords', 'Company signature', 'Firma de la empresa', 'Signature de l’entreprise', 'Create contract draft', 'Crear borrador de contrato', 'Créer un brouillon de contrat', 'Awaiting owner approval', 'En attente de l’approbation du propriétaire']) assert.ok(screen.includes(phrase), 'Missing owner contract translation: ' + phrase);
   assert.ok(screen.includes('BoxConstraints(maxWidth: 1040)'));
   assert.ok(screen.includes('constraints.maxWidth < 440'));
-  assert.equal((screen.match(/MediaQuery\\.sizeOf\\(context\\)\\.width > 640/g) || []).length, 2,
+  assert.equal((screen.match(/MediaQuery\.sizeOf\(context\)\.width > 640/g) || []).length, 2,
     'contract preview and draft dialogs must use bounded viewport-aware widths');
   assert.ok(screen.includes('MediaQuery.sizeOf(context).width - 48'));
   assert.ok(screen.includes('LayoutBuilder'));
@@ -670,7 +670,7 @@ test('Super Owner and contract dialogs adapt to narrow web viewports', () => {
   const contracts = read('lib/screens/owner_contract_center_screen.dart');
   assert.equal((owner.match(/MediaQuery\.sizeOf\(context\)\.width >/g) || []).length, 6,
     'all six fixed Super Owner dialog widths must be viewport-aware');
-  assert.equal((contracts.match(/MediaQuery\\.sizeOf\\(context\\)\\.width > 640/g) || []).length, 2,
+  assert.equal((contracts.match(/MediaQuery\.sizeOf\(context\)\.width > 640/g) || []).length, 2,
     'contract preview and draft dialogs must use narrow-viewport sizing');
   assert.ok(owner.includes('MediaQuery.sizeOf(context).width - 64'));
   assert.ok(contracts.includes('MediaQuery.sizeOf(context).width - 48'));
