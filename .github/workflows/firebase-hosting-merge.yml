@@ -124,6 +124,8 @@ jobs:
           set -euo pipefail
           test -s build/web/index.html
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.37.0
       - name: Plan eligible resource deployments from the exact commit diff
         id: resource_plan
         env:
@@ -166,7 +168,6 @@ jobs:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           set -euo pipefail
-          npm install --global firebase-tools@15.37.0
           firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
           grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
       - name: Deploy changed Firestore rules and indexes before Hosting

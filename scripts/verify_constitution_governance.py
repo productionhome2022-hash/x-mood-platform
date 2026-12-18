@@ -69,8 +69,12 @@ def is_governance_change_path(path: str) -> bool:
         return True
     if normalized.startswith("docs/governance/"):
         return True
-    if normalized.startswith(("scripts/", "tool/", ".github/workflows/")) and any(
+    if normalized.startswith(("scripts/", ".github/workflows/")) and any(
         marker in normalized for marker in ("governance", "constitution", "execution_policy", "execution-governance")
+    ):
+        return True
+    if normalized.startswith("tool/") and any(
+        marker in normalized for marker in ("constitution", "execution_policy", "execution-governance")
     ):
         return True
     if normalized.startswith("docs/") and any(

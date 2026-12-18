@@ -51,6 +51,7 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.ok(hosting.includes("firestore:rules") && hosting.includes("firestore:indexes"));
   assert.ok(hosting.includes("BLOCKED_COST_OR_BILLING") && hosting.includes("BLOCKED_UNKNOWN_RESOURCE_ID"));
   assert.ok(hosting.includes("secrets.FIREBASE_TOKEN"));
+  assert.ok(hosting.includes("Install pinned Firebase CLI"));
   assert.doesNotMatch(hosting, /confirm_production_deploy|workflow_dispatch:/);
   assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);
 });
