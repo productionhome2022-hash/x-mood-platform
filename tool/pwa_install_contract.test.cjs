@@ -44,9 +44,9 @@ test("PWA install prompt is automatic, compact, non-modal and retains the dedica
   assert.ok(prompt.includes('panel.setAttribute("role", "dialog")'));
   assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
   assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
-  assert.ok(prompt.includes('maxWidth:"480px"'));
+  assert.ok(prompt.includes('maxWidth:"320px"'));
   assert.ok(prompt.includes('gridTemplateColumns:"minmax(0,1fr) auto"'));
-  assert.ok(prompt.includes('bottom:"8px"'));
+  assert.ok(prompt.includes('bottom:"calc(env(safe-area-inset-bottom, 0px) + 8px)"'));
   assert.ok(prompt.includes('body.style.display = "block"'));
   assert.ok(prompt.includes('title.style.maxWidth = "none"'));
   assert.ok(prompt.includes('padding:"8px 10px"'));

@@ -56,7 +56,7 @@
     panel.setAttribute("aria-labelledby", "x-mood-install-title");
     panel.setAttribute("aria-describedby", "x-mood-install-description");
     panel.dir = (navigator.language || "").toLowerCase().startsWith("ar") ? "rtl" : "ltr";
-    Object.assign(panel.style, {position:"fixed",left:"8px",right:"8px",bottom:"8px",zIndex:"2147483647",boxSizing:"border-box",width:"auto",maxWidth:"480px",marginInline:"auto",padding:"8px 10px",display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",alignItems:"center",gap:"8px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"14px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 8px 24px rgba(0,0,0,.30)",fontFamily:"IBM Plex Sans Arabic, sans-serif"});
+    Object.assign(panel.style, {position:"fixed",left:"8px",right:"8px",bottom:"calc(env(safe-area-inset-bottom, 0px) + 8px)",zIndex:"2147483647",boxSizing:"border-box",width:"auto",maxWidth:"320px",marginInline:"auto",padding:"8px 10px",display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",alignItems:"center",gap:"8px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"14px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 8px 24px rgba(0,0,0,.30)",fontFamily:"IBM Plex Sans Arabic, sans-serif"});
     const title = document.createElement("h2");
     title.id = "x-mood-install-title";
     title.textContent = t.title;
