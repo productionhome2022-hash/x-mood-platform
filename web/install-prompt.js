@@ -54,6 +54,6 @@
     isStandalone,
     openPwa,
   });
-  window.xMoodRequestInstall = () => window.XMoodInstall.requestInstall();
-  window.xMoodOpenPwa = () => window.XMoodInstall.openPwa();
+  window.xMoodRequestInstall=()=>window.XMoodInstall.requestInstall();
+  window.xMoodOpenPwa=()=>window.XMoodInstall.openPwa();
 })();

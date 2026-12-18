@@ -43,7 +43,10 @@ test("PWA release declares standalone installation and safe install/update asset
   assert.ok(prompt.includes("beforeinstallprompt"));
   assert.ok(prompt.includes("appinstalled"));
   assert.ok(prompt.includes("isStandalone"));
-  assert.ok(prompt.includes("sessionStorage"));
+  assert.ok(prompt.includes("requestInstall"));
+  assert.ok(prompt.includes("await event.prompt()"));
+  assert.ok(!prompt.includes("showAutomaticPrompt"));
+  assert.ok(!prompt.includes("sessionStorage"));
 });
 
 test("built Web/PWA artifacts have a dedicated post-build verification gate", () => {
