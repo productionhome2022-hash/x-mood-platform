@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       release_sha: ${{ steps.verify.outputs.release_sha }}
+      release_ready: ${{ steps.verify.outputs.release_ready }}
     steps:
       - name: Require all exact-SHA workflows to be completed successfully
         id: verify
@@ -42,11 +43,17 @@ jobs:
           for name in "${required[@]}"; do
             state="$(jq -r --arg name "$name" --arg sha "$SHA" '[.workflow_runs[] | select(.name == $name and .head_sha == $sha)] | sort_by(.run_number) | last | if . == null then "missing" else (.status + ":" + (.conclusion // "pending")) end' <<< "$runs")"
             echo "$name => $state"
-            test "$state" = "completed:success" || { echo "BLOCKED: $name ($state)"; exit 1; }
+            if [[ "$state" != "completed:success" ]]; then
+              echo "BLOCKED: $name ($state); this event will not deploy. A later successful workflow completion will re-evaluate the same SHA."
+              echo "release_ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           done
           echo "release_sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "release_ready=true" >> "$GITHUB_OUTPUT"
   build_web:
     name: Build and verify the production Web/PWA artifact
+    if: needs.verify_all_gates.outputs.release_ready == 'true'
     needs: verify_all_gates
     runs-on: ubuntu-24.04
     steps:
