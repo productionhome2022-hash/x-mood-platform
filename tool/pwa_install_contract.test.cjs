@@ -88,6 +88,8 @@ test("native Android and iOS controls remain visible and strictly disabled while
 
 test("browser install guidance and standalone detection are present", () => {
   assert.ok(prompt.includes('return "android-menu"'));
+  assert.ok(prompt.includes('return isIosSafari() ? "ios-safari" : "ios-browser-share"'));
+  assert.ok(prompt.includes("iosOther:"));
   assert.ok(prompt.includes('return "desktop-menu"'));
   assert.ok(prompt.includes("isStandalone()"));
   assert.ok(downloads.includes("x_mood_WEB_APP_URL"));

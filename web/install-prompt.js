@@ -4,10 +4,11 @@
   const dismissedKey = "xMoodInstallPromptDismissed";
   const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isIos = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isIosSafari = () => isIos() && /Safari/i.test(navigator.userAgent) && !/(CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA)/i.test(navigator.userAgent);
   const isMacSafari = () => /Macintosh/i.test(navigator.userAgent) && /Safari/i.test(navigator.userAgent) && !/Chrome|Chromium/i.test(navigator.userAgent);
   function instructions() {
     if (isStandalone()) return "already-installed";
-    if (isIos()) return "ios-safari";
+    if (isIos()) return isIosSafari() ? "ios-safari" : "ios-browser-share";
     if (isMacSafari()) return "mac-safari";
     if (/Android/i.test(navigator.userAgent)) return "android-menu";
     return "desktop-menu";
@@ -26,15 +27,16 @@
   function copy() {
     const lang = (navigator.language || "en").toLowerCase().split("-")[0];
     const all = {
-      ar: {title:"ثبّت X-MOOD PLATFORM على جهازك",body:"يمكنك تثبيت المنصة كتطبيق مستقل للوصول إليها بسهولة.",install:"متابعة التثبيت",later:"لاحقاً",done:"إغلاق",dismissed:"يمكنك إكمال التثبيت لاحقاً من زر التثبيت.",ios:"في Safari: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».",mac:"في Safari على Mac: اختر File ثم Add to Dock.",android:"من قائمة المتصفح اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.",desktop:"استخدم رمز التثبيت في شريط العنوان أو قائمة المتصفح لإضافة التطبيق."},
-      en: {title:"Install X-MOOD PLATFORM",body:"Add the platform as a standalone app for quick access.",install:"Continue to install",later:"Not now",done:"Close",dismissed:"You can complete installation later using the install button.",ios:"In Safari, choose Share, then Add to Home Screen.",mac:"In Safari on Mac, choose File, then Add to Dock.",android:"Open the browser menu and choose Install app or Add to Home screen.",desktop:"Use the install icon in the address bar or browser menu to add the app."},
-      es: {title:"Instalar X-MOOD PLATFORM",body:"Añade la plataforma como aplicación independiente para acceder rápidamente.",install:"Continuar con la instalación",later:"Ahora no",done:"Cerrar",dismissed:"Puedes completar la instalación más tarde con el botón de instalación.",ios:"En Safari, pulsa Compartir y después Añadir a pantalla de inicio.",mac:"En Safari para Mac, selecciona Archivo y después Añadir al Dock.",android:"Abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio.",desktop:"Usa el icono de instalación de la barra de direcciones o el menú del navegador."},
-      fr: {title:"Installer X-MOOD PLATFORM",body:"Ajoutez la plateforme comme application autonome pour y accéder rapidement.",install:"Continuer l’installation",later:"Plus tard",done:"Fermer",dismissed:"Vous pourrez terminer l’installation plus tard avec le bouton dédié.",ios:"Dans Safari, touchez Partager, puis Sur l’écran d’accueil.",mac:"Dans Safari sur Mac, choisissez Fichier, puis Ajouter au Dock.",android:"Ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil.",desktop:"Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur."}
+      ar: {title:"ثبّت X-MOOD PLATFORM على جهازك",body:"يمكنك تثبيت المنصة كتطبيق مستقل للوصول إليها بسهولة.",install:"متابعة التثبيت",later:"لاحقاً",done:"إغلاق",dismissed:"يمكنك إكمال التثبيت لاحقاً من زر التثبيت.",iosOther:"في هذا المتصفح: افتح قائمة المشاركة واختر «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، افتح الموقع في Safari وأعد المحاولة.",ios:"في Safari: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».",mac:"في Safari على Mac: اختر File ثم Add to Dock.",android:"من قائمة المتصفح اختر تثبيت التطبيق أو الإضافة إلى الشاشة الرئيسية.",desktop:"استخدم رمز التثبيت في شريط العنوان أو قائمة المتصفح لإضافة التطبيق."},
+      en: {title:"Install X-MOOD PLATFORM",body:"Add the platform as a standalone app for quick access.",install:"Continue to install",later:"Not now",done:"Close",dismissed:"You can complete installation later using the install button.",iosOther:"In this browser, open the Share menu and choose Add to Home Screen. If unavailable, open the site in Safari and try again.",ios:"In Safari, choose Share, then Add to Home Screen.",mac:"In Safari on Mac, choose File, then Add to Dock.",android:"Open the browser menu and choose Install app or Add to Home screen.",desktop:"Use the install icon in the address bar or browser menu to add the app."},
+      es: {title:"Instalar X-MOOD PLATFORM",body:"Añade la plataforma como aplicación independiente para acceder rápidamente.",install:"Continuar con la instalación",later:"Ahora no",done:"Cerrar",dismissed:"Puedes completar la instalación más tarde con el botón de instalación.",iosOther:"En este navegador, abre el menú Compartir y elige Añadir a pantalla de inicio. Si no está disponible, abre el sitio en Safari e inténtalo de nuevo.",ios:"En Safari, pulsa Compartir y después Añadir a pantalla de inicio.",mac:"En Safari para Mac, selecciona Archivo y después Añadir al Dock.",android:"Abre el menú del navegador y elige Instalar aplicación o Añadir a pantalla de inicio.",desktop:"Usa el icono de instalación de la barra de direcciones o el menú del navegador."},
+      fr: {title:"Installer X-MOOD PLATFORM",body:"Ajoutez la plateforme comme application autonome pour y accéder rapidement.",install:"Continuer l’installation",later:"Plus tard",done:"Fermer",dismissed:"Vous pourrez terminer l’installation plus tard avec le bouton dédié.",iosOther:"Dans ce navigateur, ouvrez le menu Partager et choisissez Sur l’écran d’accueil. Si l’option est absente, ouvrez le site dans Safari et réessayez.",ios:"Dans Safari, touchez Partager, puis Sur l’écran d’accueil.",mac:"Dans Safari sur Mac, choisissez Fichier, puis Ajouter au Dock.",android:"Ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil.",desktop:"Utilisez l’icône d’installation dans la barre d’adresse ou le menu du navigateur."}
     };
     return all[lang] || all.en;
   }
   function guidance(result, t) {
     if (result === "ios-safari") return t.ios;
+    if (result === "ios-browser-share") return t.iosOther;
     if (result === "mac-safari") return t.mac;
     if (result === "android-menu") return t.android;
     return t.desktop;
