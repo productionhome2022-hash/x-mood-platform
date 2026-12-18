@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../policies/android_download_policy.dart';
 import '../services/app_language_service.dart';
 import '../services/web_install_prompt.dart' as web_install;
 
@@ -16,38 +15,10 @@ import '../services/web_install_prompt.dart' as web_install;
 class MawddaAppDownloads extends StatelessWidget {
   const MawddaAppDownloads({super.key});
 
-  static const androidUrl = String.fromEnvironment('x_mood_ANDROID_DOWNLOAD_URL');
-  static const androidAllowedHosts =
-      String.fromEnvironment('x_mood_ANDROID_DOWNLOAD_ALLOWED_HOSTS');
   static const webAppUrl = String.fromEnvironment('x_mood_WEB_APP_URL');
 
   String _tr({required String ar, required String en, required String es, required String fr}) =>
       AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
-
-  bool get _androidReady {
-    final officialWebsite = _webFallbackUri;
-    final apkUri = Uri.tryParse(androidUrl.trim());
-    return officialWebsite != null &&
-        apkUri != null &&
-        apkUri.host.toLowerCase() == officialWebsite.host.toLowerCase() &&
-        isApprovedAndroidDownloadUrl(androidUrl, androidAllowedHosts);
-  }
-
-  Future<void> _openAndroid(BuildContext context) async {
-    final uri = Uri.tryParse(androidUrl.trim());
-    if (!_androidReady || uri == null) {
-      _message(context, _tr(ar: 'رابط تنزيل Android غير متاح أو أن نطاقه غير معتمد؛ لن نعرض نسخة تجريبية أو غير موقّعة للتنزيل العام.', en: 'The Android download URL is unavailable or its host is not approved. An experimental or unsigned build will not be offered for public download.', es: 'El enlace de descarga de Android no está disponible o su dominio no está aprobado. No se ofrecerá una versión experimental o sin firmar para descarga pública.', fr: 'Le lien de téléchargement Android est indisponible ou son domaine n’est pas approuvé. Aucune version expérimentale ou non signée ne sera proposée au téléchargement public.'));
-      return;
-    }
-    try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && context.mounted) {
-        _message(context, _tr(ar: 'تعذر فتح رابط التنزيل. حاول من المتصفح.', en: 'Could not open the download link. Try using your browser.', es: 'No se pudo abrir el enlace de descarga. Inténtalo desde el navegador.', fr: 'Impossible d’ouvrir le lien de téléchargement. Réessayez depuis votre navigateur.'));
-      }
-    } catch (_) {
-      if (context.mounted) _message(context, _tr(ar: 'تعذر فتح رابط التنزيل. تحقق من اتصالك.', en: 'Could not open the download link. Check your connection.', es: 'No se pudo abrir el enlace de descarga. Comprueba tu conexión.', fr: 'Impossible d’ouvrir le lien de téléchargement. Vérifiez votre connexion.'));
-    }
-  }
 
   Uri? get _webFallbackUri {
     final configured = webAppUrl.trim();
@@ -137,27 +108,6 @@ class MawddaAppDownloads extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _showIosNotice(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.phone_iphone, size: 34),
-        title: Text(_tr(ar: 'تطبيق X-MOOD PLATFORM لنظام iOS', en: 'X-MOOD PLATFORM for iOS', es: 'X-MOOD PLATFORM para iOS', fr: 'X-MOOD PLATFORM pour iOS')), 
-        content: Text(
-          _tr(ar: 'تطبيق iOS الأصلي قريباً سيكون جاهزاً للتنزيل وتجربة المستخدمين. يمكنك استخدام نسخة PWA أو تثبيت المنصة وفق المتصفح على جهازك.', en: 'The native iOS app will be available soon for download and user testing. In the meantime, use the PWA or install the platform through your device browser.', es: 'La aplicación nativa de iOS estará disponible pronto para descarga y pruebas. Mientras tanto, usa la PWA o instala la plataforma desde el navegador de tu dispositivo.', fr: 'L’application iOS native sera bientôt disponible au téléchargement et aux tests. En attendant, utilisez la PWA ou installez la plateforme depuis le navigateur de votre appareil.') ,
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          FilledButton.icon(
-            onPressed: () => _openPwa(dialogContext),
-            icon: const Icon(Icons.open_in_browser),
-            label: Text(_tr(ar: 'المتابعة إلى نسخة الويب', en: 'Continue to the web app', es: 'Continuar a la versión web', fr: 'Continuer vers la version Web')),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _requestDeviceInstall(BuildContext context) async {
     final result = await web_install.requestInstall();
     if (!context.mounted) return;
@@ -169,7 +119,6 @@ class MawddaAppDownloads extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final androidReady = _androidReady;
     return Card(
       color: const Color(0xFF211629),
       child: Padding(
@@ -194,17 +143,25 @@ class MawddaAppDownloads extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: androidReady ? () => _openAndroid(context) : null,
+              onPressed: null,
               icon: const Icon(Icons.android),
-              label: Text(androidReady
-                  ? _tr(ar: 'تنزيل تطبيق Android (APK)', en: 'Download Android app (APK)', es: 'Descargar aplicación Android (APK)', fr: 'Télécharger l’application Android (APK)')
-                  : _tr(ar: 'Android APK — جارٍ تجهيز الإصدار الموقّع', en: 'Android APK — verified release being prepared', es: 'Android APK — preparando la versión firmada', fr: 'APK Android — préparation de la version signée')), 
+              label: Text(_tr(
+                ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android',
+                en: 'Android APK — frozen pending the Android phase',
+                es: 'Android APK — suspendido hasta la fase de Android',
+                fr: 'APK Android — suspendu jusqu’à la phase Android',
+              )),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed: () => _showIosNotice(context),
+              onPressed: null,
               icon: const Icon(Icons.phone_iphone),
-              label: Text(_tr(ar: 'iPhone / iPad — معلومات التوفر', en: 'iPhone / iPad — availability', es: 'iPhone / iPad — disponibilidad', fr: 'iPhone / iPad — disponibilité')), 
+              label: Text(_tr(
+                ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS',
+                en: 'iOS — frozen pending the iOS phase',
+                es: 'iOS — suspendido hasta la fase de iOS',
+                fr: 'iOS — suspendu jusqu’à la phase iOS',
+              )),
             ),
             OutlinedButton.icon(
               onPressed: () => _openPwa(context),
@@ -220,7 +177,7 @@ class MawddaAppDownloads extends StatelessWidget {
             const SizedBox(height: 8),
             const SizedBox(height: 10),
             Text(
-              _tr(ar: 'تظهر نافذة التثبيت تلقائياً عند فتح المنصة. وعند اختيار متابعة التثبيت يفتح المتصفح نافذته الأصلية إذا كانت مدعومة، وإلا تظهر إرشادات جهازك. لن نعرض رابط APK قبل التحقق من توقيعه بمفتاح X-MOOD PLATFORM الأصلي.', en: 'An install panel appears automatically when you open the platform. Choosing Continue opens the browser native install prompt when supported; otherwise, device-specific guidance appears. An APK link will not be shown until its signature is verified against the original X-MOOD PLATFORM signing key.', es: 'Al abrir la plataforma aparece automáticamente un panel de instalación. Al elegir Continuar, se abre el aviso nativo del navegador si es compatible; de lo contrario, se muestran instrucciones para tu dispositivo. No se mostrará un enlace APK hasta verificar la firma con la clave original de X-MOOD PLATFORM.', fr: 'Un panneau d’installation apparaît automatiquement à l’ouverture de la plateforme. En choisissant Continuer, la fenêtre native du navigateur s’ouvre si elle est prise en charge ; sinon, des instructions adaptées à votre appareil s’affichent. Aucun lien APK ne sera affiché avant la vérification de sa signature avec la clé originale de X-MOOD PLATFORM.'),
+              _tr(ar: 'يبدأ تثبيت PWA فقط عند الضغط على زر «تثبيت المنصة على جهازي». تبقى خيارات Android وiOS معطلة خلال مرحلة تجميد التطبيقين الأصليين.', en: 'PWA installation starts only when you activate the dedicated Install the platform on my device button. Android and iOS controls remain disabled while native development is frozen.', es: 'La instalación de PWA solo comienza al pulsar el botón dedicado. Los controles de Android e iOS permanecen desactivados mientras el desarrollo nativo esté suspendido.', fr: 'L’installation de la PWA commence uniquement lorsque vous activez le bouton dédié. Les commandes Android et iOS restent désactivées pendant le gel du développement natif.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
             ),

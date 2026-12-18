@@ -34,21 +34,20 @@ test("JavaScript install bridge names exactly match the Dart interop bindings", 
   assert.ok(!html.includes("xmoodShowAutoInstall"));
 });
 
-test("PWA install panel appears automatically and preserves user activation for the native prompt", () => {
+test("PWA install is never forced on page load and starts only after explicit user activation", () => {
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
   assert.ok(prompt.includes("event.preventDefault()"));
-  assert.ok(prompt.includes("function showAutomaticPrompt()"));
-  assert.ok(prompt.includes("showAutomaticPrompt,{once:true}"));
-  assert.ok(prompt.includes('panel.setAttribute("role", "dialog")'));
-  assert.ok(prompt.includes('panel.setAttribute("aria-modal", "false")'));
-  assert.ok(prompt.includes('panel.id = "x-mood-install-prompt"'));
-  assert.ok(prompt.includes("document.createElement"));
-  assert.ok(prompt.includes('install.addEventListener("click"'));
-  assert.ok(prompt.includes("await requestInstall()"));
-  assert.ok(prompt.includes("event.prompt()"));
-  assert.ok(prompt.includes("window.sessionStorage"));
+  assert.ok(prompt.includes("async function requestInstall()"));
+  assert.ok(prompt.includes("await event.prompt()"));
   assert.ok(prompt.includes("window.XMoodInstall"));
-  assert.ok(!html.includes("x-mood-install-prompt"));
+  assert.ok(prompt.includes("window.xMoodRequestInstall"));
+  assert.ok(!prompt.includes("showAutomaticPrompt"));
+  assert.ok(!prompt.includes("DOMContentLoaded"));
+  assert.ok(!prompt.includes("document.createElement"));
+  assert.ok(!prompt.includes("sessionStorage"));
+  assert.ok(!prompt.includes('panel.setAttribute("role", "dialog")'));
+  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
+  assert.ok(!downloads.includes("تظهر نافذة التثبيت تلقائياً"));
 });
 
 test("Flutter install control invokes the browser bridge only from its dedicated button", () => {
@@ -63,6 +62,13 @@ test("PWA option opens the web application directly instead of showing installat
   assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
   assert.ok(prompt.includes("openPwa()"));
   assert.ok(prompt.includes('window.location.assign(window.location.origin + "/")'));
+});
+
+test("native Android and iOS controls remain visibly present but disabled while frozen", () => {
+  assert.match(downloads, /OutlinedButton\.icon\([\s\S]*?onPressed: null,[\s\S]*?Android APK — frozen pending the Android phase/);
+  assert.match(downloads, /OutlinedButton\.icon\([\s\S]*?onPressed: null,[\s\S]*?iOS — frozen pending the iOS phase/);
+  assert.ok(downloads.includes("onPressed: () => _openPwa(context)"));
+  assert.ok(downloads.includes("onPressed: () => _requestDeviceInstall(context)"));
 });
 
 test("browser install guidance and standalone detection are present", () => {
