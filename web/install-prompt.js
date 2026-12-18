@@ -56,7 +56,7 @@
     panel.setAttribute("aria-labelledby", "x-mood-install-title");
     panel.setAttribute("aria-describedby", "x-mood-install-description");
     panel.dir = (navigator.language || "").toLowerCase().startsWith("ar") ? "rtl" : "ltr";
-    Object.assign(panel.style, {position:"fixed",insetInline:"16px",bottom:"16px",zIndex:"2147483647",boxSizing:"border-box",width:"calc(100% - 32px)",maxWidth:"360px",marginInline:"auto",padding:"12px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"18px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 16px 48px rgba(0,0,0,.42)",fontFamily:"inherit"});
+    Object.assign(panel.style, {position:"fixed",insetInline:"16px",bottom:"16px",zIndex:"2147483647",boxSizing:"border-box",width:"calc(100% - 32px)",maxWidth:"360px",marginInline:"auto",padding:"12px",border:"1px solid rgba(86,180,233,.55)",borderRadius:"18px",background:"rgba(12,18,42,.97)",color:"#fff",boxShadow:"0 16px 48px rgba(0,0,0,.42)",fontFamily:"IBM Plex Sans Arabic, sans-serif"});
     const title = document.createElement("h2");
     title.id = "x-mood-install-title";
     title.textContent = t.title;
