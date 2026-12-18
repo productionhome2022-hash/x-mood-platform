@@ -862,12 +862,6 @@ for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
 for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
     if required not in policy:
         fail("Execution policy is missing current operational requirement: " + required)
-for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
-    if "SUSPENDED_BY_SUPER_OWNER" in body:
-        fail(f"{label} retains obsolete cross-repository suspension wording")
-for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
-    if required not in policy:
-        fail("Execution policy is missing current operational requirement: " + required)
 print("Local AGENTS.md, execution policy, active workflow permission checks and Article 76 two-path lab scope: PASS")
 print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
