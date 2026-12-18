@@ -35,6 +35,11 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.ok(hosting.includes("workflow_run:"));
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
+  assert.ok(hosting.includes("baseline_sha"));
+  assert.ok(hosting.includes("Last successfully deployed Hosting SHA"));
+  assert.ok(hosting.includes('git diff --name-only "$BASELINE_SHA" "$SHA"'));
+  assert.doesNotMatch(hosting, /git diff --name-only "\\$SHA\\^" "\\$SHA"/);
+  assert.ok(hosting.includes("cancel-in-progress: false"));
   assert.ok(hosting.includes("current_main"));
   assert.ok(hosting.includes("Plan eligible resource deployments from the exact commit diff"));
   assert.ok(hosting.includes("BLOCKED_DEPENDENCY_COHERENCE"));
