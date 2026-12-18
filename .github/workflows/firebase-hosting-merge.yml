@@ -21,7 +21,7 @@ permissions:
   checks: read
 concurrency:
   group: x-mood-production-hosting-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify_all_gates:
     name: Verify every required workflow on the triggering SHA
