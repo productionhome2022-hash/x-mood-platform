@@ -37,6 +37,9 @@ test("Firebase release gates exact-SHA resources and refuses stale or partial de
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
   assert.ok(hosting.includes("echo \"baseline_sha=$baseline_sha\""));
   assert.ok(hosting.includes("candidate_sha"));
+  assert.equal((hosting.match(/^jobs:/gm) || []).length, 1);
+  assert.ok(hosting.includes("resource_plan:"));
+  assert.ok(hosting.includes("deploy_firestore:"));
   assert.equal((hosting.match(/^  build_web:$/gm) || []).length, 1);
   assert.equal((hosting.match(/^  deploy_production:$/gm) || []).length, 1);
   assert.equal((hosting.match(/^  verify_all_gates:$/gm) || []).length, 1);
