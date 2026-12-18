@@ -98,7 +98,7 @@ test('login interface uses the shared four-language service for core actions and
 
 test('native Android and iOS controls are disabled while PWA installation remains available', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
-  assert.match(downloads, /AppLanguageService\\.tr\\(/);
+  assert.ok(downloads.includes('AppLanguageService.tr('));
   for (const localizedCopy of [
     'Android APK — مجمّد حتى اعتماد مرحلة Android',
     'Android APK — frozen pending the Android phase',
@@ -110,10 +110,14 @@ test('native Android and iOS controls are disabled while PWA installation remain
   ]) {
     assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
   }
-  assert.match(downloads, /OutlinedButton\\.icon\\([\\s\\S]*?onPressed: null,[\\s\\S]*?Android APK — frozen pending the Android phase/);
-  assert.match(downloads, /OutlinedButton\\.icon\\([\\s\\S]*?onPressed: null,[\\s\\S]*?iOS — frozen pending the iOS phase/);
-  assert.match(downloads, /onPressed: \\(\\) => _openPwa\\(context\\)/);
-  assert.match(downloads, /onPressed: \\(\\) => _requestDeviceInstall\\(context\\)/);
+  const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
+  const androidButton = downloads.lastIndexOf('OutlinedButton.icon(', androidLabel);
+  assert.ok(androidButton >= 0 && downloads.slice(androidButton, androidLabel).includes('onPressed: null'));
+  const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
+  const iosButton = downloads.lastIndexOf('OutlinedButton.icon(', iosLabel);
+  assert.ok(iosButton >= 0 && downloads.slice(iosButton, iosLabel).includes('onPressed: null'));
+  assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
+  assert.ok(downloads.includes('onPressed: () => _requestDeviceInstall(context)'));
 });
 test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');
