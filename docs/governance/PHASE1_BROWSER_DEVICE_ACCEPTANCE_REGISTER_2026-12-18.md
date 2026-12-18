@@ -7,7 +7,7 @@
 
 ## Binding rules
 
-1. The website and installed PWA are the same X-MOOD PLATFORM application: same source code, backend services, APIs, identity/UID, authorization, sessions, databases and data contracts. No new account, profile or wallet may be created when switching browser ↔ installed PWA.
+1. The website and installed PWA are the same X-MOOD PLATFORM application: same source code, backend services, APIs, identity/UID, authorization, sessions, databases and data contracts. No new account, profile or wallet may be created when switching browser ↔ installed PWA. The same canonical account UID must be observable on both surfaces; record a redacted UID correlation proof.
 2. Phase 1 validates Web/PWA on real Android and iOS/iPadOS devices, desktop and tablets. These are Web/PWA tests, not Android Native or iOS Native builds.
 3. Android Native remains Phase 2 only after formal Phase 1 acceptance. iOS Native remains Phase 3 only after Android acceptance and Apple signing readiness.
 4. A CI build, emulator, simulator, responsive viewport emulation or Playwright/WebKit automation is not a substitute for a physical-device row. Record simulated results separately and never upgrade them to physical PASS.

@@ -623,13 +623,16 @@ article36_current = text[article36_match.start():article37_match.start()]
 for required in ("iOS Native فقط", "Web/PWA على iPhone/iPad", "المرحلة الأولى"):
     if required not in article35_current:
         fail("Article 35 incorrectly delays iOS Web/PWA with Native: " + required)
-for required in ("اختبارات Web/PWA الفعلية على الأجهزة والمتصفحات في المرحلة الأولى مصرح بها", "PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md", "NOT RUN", "PASS"):
+for required in ("اختبارات Web/PWA الفعلية على الأجهزة والمتصفحات في المرحلة الأولى مصرح بها", "docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md", "NOT RUN", "PASS"):
     if required not in article36_current:
         fail("Article 36 is missing explicit physical-device acceptance or evidence register requirement: " + required)
 device_register = Path("docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md")
 if not device_register.is_file():
     fail("Phase 1 physical-device/browser acceptance register file is missing")
 device_register_text = device_register.read_text(encoding="utf-8")
+feature_register_alias = Path("docs/features/F23-pwa-application/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md").read_text(encoding="utf-8")
+if "Superseded as an evidence ledger" not in feature_register_alias or "docs/governance/PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18.md" not in feature_register_alias:
+    fail("Feature-level acceptance register must redirect to the single canonical governance register")
 for required in ("OPEN — NOT RUN", "Physical Android phone", "Physical iPhone", "Physical iPad", "Desktop/laptop", "Exact tested Commit SHA", "Browser engine", "Same account UID", "Capability Matrix", "Do not open Phase 2"):
     if required not in device_register_text:
         fail("Phase 1 browser/device acceptance register is incomplete: " + required)
