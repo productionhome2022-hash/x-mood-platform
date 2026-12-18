@@ -441,7 +441,31 @@ class _MainUserScreenState extends State<MainUserScreen> {
           );
         },
       ),
-      body: FutureBuilder<bool>(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            AppThemeService.currentMode.value == ThemeMode.light
+                ? 'assets/landing_cinematic_hero.webp'
+                : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) =>
+                const ColoredBox(color: Color(0xFF071A2B)),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xB8071020),
+                  Color(0x9910182B),
+                  Color(0xD9071020),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(child: FutureBuilder<bool>(
         future: _profileFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -459,6 +483,8 @@ class _MainUserScreenState extends State<MainUserScreen> {
           }
           return _MemberProfileForm(onCompleted: _refreshProfile);
         },
+      )),
+        ],
       ),
     );
   }
