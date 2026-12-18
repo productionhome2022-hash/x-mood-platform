@@ -804,9 +804,12 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
         card_body = card_payload.get("body") or ""
     except Exception as exc:
         fail(f"Cannot read execution continuity Issue #102 for governance synchronization: {exc}")
-    for required in ("CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_NOT_AVAILABLE"):
-        if required not in card_body:
-            fail("Issue #102 is missing current stage order, device-test authorization or OPEN acceptance: " + required)
+    current_control = card_body.split("\\n---\\n\\n## CURRENT OPERATIVE CONTROL — Issue #102 phase order", 1)[0]
+    for required in ("CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession", "Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4", "562 frames total"):
+        if required not in current_control:
+            fail("Issue #102 is missing current stage order, device-test authorization or visual evidence: " + required)
+    if "VIDEO_EVIDENCE_NOT_AVAILABLE" in current_control:
+        fail("Issue #102 current operative control still marks accessible owner videos unavailable")
 article82_snapshot = article82[article82.find("مطابقة ملفات المستودع مع الجرد"):article82.find("بناء Android Release الحقيقي")]
 for required in ("لقطة HEAD التاريخية", "هذه نتيجة تاريخية لا تصف الحالة الحالية", "لا تمثل هذه النتيجة جرداً حالياً"):
     if required not in article82_snapshot:
