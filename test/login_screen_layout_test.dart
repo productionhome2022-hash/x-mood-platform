@@ -126,3 +126,46 @@ void main() {
     expect(AppThemeService.currentMode.value, ThemeMode.light);
   });
 }
+
+  testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(980, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    expect(card.top, greaterThan(hero.top));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.byTooltip('المميزات'), findsOneWidget);
+  });
+
+  testWidgets('iOS desktop-site viewport keeps login card within the screen width', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('en');
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view.physicalSize = const Size(1024, 1366);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.text('Log In to Your Account'));
+    expect(card.left, greaterThanOrEqualTo(0));
+    expect(card.right, lessThanOrEqualTo(1024));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+  });

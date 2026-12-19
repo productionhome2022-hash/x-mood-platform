@@ -450,6 +450,113 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildPreAuthNavigationBar({required bool isLight}) {
+    final handheldWeb = kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+    if (handheldWeb) {
+      final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
+      Widget compactAction({
+        required String tooltip,
+        required IconData icon,
+        required VoidCallback onPressed,
+      }) => IconButton(
+        tooltip: tooltip,
+        visualDensity: VisualDensity.compact,
+        constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+        onPressed: onPressed,
+        icon: Icon(icon, color: foreground, size: 21),
+      );
+      return Container(
+        decoration: BoxDecoration(
+          color: isLight ? const Color(0xF4FFFFFF) : const Color(0xE6101F35),
+          border: Border(bottom: BorderSide(
+            color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
+          )),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            child: Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const ThemeSwitcherButton(),
+                compactAction(
+                  tooltip: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'),
+                  icon: Icons.home_rounded,
+                  onPressed: () => _landingScrollController.animateTo(
+                    0, duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المميزات', en: 'Features', es: 'Funciones', fr: 'Fonctionnalités'),
+                  icon: Icons.grid_view_rounded,
+                  onPressed: () => _scrollTo(_marketingStripKey),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'),
+                  icon: Icons.groups_2_outlined,
+                  onPressed: _showCommunityEntry,
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y Economía', fr: 'Boutique et Économie'),
+                  icon: Icons.account_balance_wallet_outlined,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
+                    en: 'Sign in to access the store, wallet and economy.',
+                    es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
+                    fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'الإعلانات', en: 'Advertisements', es: 'Publicidad', fr: 'Publicités'),
+                  icon: Icons.campaign_outlined,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
+                    en: 'Advertising requires an account and approved advertiser permission.',
+                    es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
+                    fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'الملف الشخصي', en: 'Profile', es: 'Perfil', fr: 'Profil'),
+                  icon: Icons.person_outline,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'سجّل الدخول لفتح ملفك الشخصي.',
+                    en: 'Sign in to open your profile.',
+                    es: 'Inicia sesión para abrir tu perfil.',
+                    fr: 'Connectez-vous pour ouvrir votre profil.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المحادثات', en: 'Chats', es: 'Chats', fr: 'Discussions'),
+                  icon: Icons.chat_bubble_outline,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'سجّل الدخول لفتح محادثاتك.',
+                    en: 'Sign in to open your chats.',
+                    es: 'Inicia sesión para abrir tus chats.',
+                    fr: 'Connectez-vous pour ouvrir vos discussions.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
+                  icon: Icons.notifications_none_outlined,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'سجّل الدخول لعرض إشعاراتك.',
+                    en: 'Sign in to view your notifications.',
+                    es: 'Inicia sesión para ver tus notificaciones.',
+                    fr: 'Connectez-vous pour voir vos notifications.',
+                  ),
+                ),
+                const LanguageSwitcherButton(),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
     final separator = Container(
       width: 1, height: 28,
@@ -533,9 +640,15 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildHeroIntro({required bool isLight}) {
+    final handheldWeb = kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
     final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 18),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        handheldWeb ? 8 : 12, handheldWeb ? 5 : 12,
+        handheldWeb ? 8 : 12, handheldWeb ? 7 : 18,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -545,7 +658,7 @@ class _LoginScreenState extends State<LoginScreen> {
           PlatformBrandTagline(
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: brandColor, fontSize: 22, height: 1.35, fontWeight: FontWeight.w800,
+              color: brandColor, fontSize: handheldWeb ? 14 : 22, height: handheldWeb ? 1.2 : 1.35, fontWeight: FontWeight.w800,
               shadows: isLight
                   ? const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8), Shadow(color: Color(0x667A27C8), blurRadius: 10)]
                   : const [Shadow(color: Color(0xCC000000), blurRadius: 14)],
@@ -783,6 +896,12 @@ class _LoginScreenState extends State<LoginScreen> {
         builder: (context, mode, _) {
         final isLight = mode == ThemeMode.light;
         final isArabic = locale.languageCode.toLowerCase() == 'ar';
+        // Android/iOS browsers can request a desktop viewport. Do not mistake
+        // that widened CSS viewport for a desktop device: it is still a
+        // handheld screen and must use the portrait/tablet-safe composition.
+        final handheldWeb = kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS);
         final heroAsset = isLight
             ? 'assets/landing_cinematic_hero.webp'
             : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
@@ -795,7 +914,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 flipX: !isArabic,
                 child: Image.asset(
                   heroAsset,
-                  fit: BoxFit.cover,
+                  fit: handheldWeb ? BoxFit.fitWidth : BoxFit.cover,
+                  alignment: Alignment.topCenter,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
                   ),
@@ -819,7 +939,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final wide = constraints.maxWidth >= 980;
+                          final wide = constraints.maxWidth >= 980 && !handheldWeb;
                           final hero = _buildHeroIntro(isLight: isLight);
                           final loginCard = _buildLoginCard(isLight: isLight);
                           return SingleChildScrollView(
@@ -888,19 +1008,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
-                                        Directionality(
-                                          textDirection: isArabic
-                                              ? TextDirection.rtl
-                                              : TextDirection.ltr,
-                                          child: hero,
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Center(
-                                          child: Directionality(
+                                        if (handheldWeb)
+                                          SizedBox(height: 150, child: hero)
+                                        else
+                                          Directionality(
                                             textDirection: isArabic
                                                 ? TextDirection.rtl
                                                 : TextDirection.ltr,
-                                            child: loginCard,
+                                            child: hero,
+                                          ),
+                                        SizedBox(height: handheldWeb ? 4 : 10),
+                                        Center(
+                                          child: SizedBox(
+                                            width: constraints.maxWidth < 430
+                                                ? constraints.maxWidth
+                                                : 430,
+                                            child: Directionality(
+                                              textDirection: isArabic
+                                                  ? TextDirection.rtl
+                                                  : TextDirection.ltr,
+                                              child: loginCard,
+                                            ),
                                           ),
                                         ),
                                       ],
