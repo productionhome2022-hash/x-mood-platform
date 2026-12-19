@@ -125,7 +125,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(AppThemeService.currentMode.value, ThemeMode.light);
   });
-}
 
   testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
@@ -169,3 +168,4 @@ void main() {
     expect(card.right, lessThanOrEqualTo(1024));
     expect(find.byType(TextFormField), findsNWidgets(2));
   });
+}
