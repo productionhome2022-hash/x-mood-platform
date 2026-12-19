@@ -141,6 +141,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final heroImage = tester.widget<Image>(
       find.byKey(const ValueKey('landing-cinematic-background')),
     );
@@ -168,6 +169,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     expect(card.top, greaterThan(hero.top));
@@ -190,6 +192,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final card = tester.getRect(find.text('Log In to Your Account'));
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(1024));
@@ -212,6 +215,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(393));
@@ -234,6 +238,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(852));
@@ -257,6 +262,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
     expect(hero.center.dx, lessThan(account.center.dx));
@@ -278,6 +284,7 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
     expect(account.top, greaterThan(hero.top));
@@ -301,10 +308,116 @@ void main() {
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final account = tester.getRect(find.text('Log In to Your Account'));
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     expect(account.center.dx, lessThan(hero.center.dx));
     expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
+  testWidgets('Infinix X6852 Chrome portrait keeps the full login flow reachable at device pixel ratio 3', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(720, 1624);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: const LoginScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول الآمن'), findsOneWidget);
+    expect(find.text('إنشاء حساب جديد'), findsOneWidget);
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+    expect(find.byType(MawddaAppDownloads), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Infinix X6852 Chrome landscape keeps login controls reachable', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(1624, 720);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: const LoginScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Infinix X6852 Chrome Desktop Site portrait keeps the landing flow stacked without overflow', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(980, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: const LoginScreen(),
+    ));
+    await tester.pumpAndSettle();
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(account.top, greaterThan(hero.top));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Infinix X6852 installed PWA portrait keeps login controls reachable', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(720, 1624);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: const LoginScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Infinix X6852 installed PWA landscape keeps login controls reachable', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    tester.view.physicalSize = const Size(1624, 720);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: TargetPlatform.android),
+      home: const LoginScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
 }

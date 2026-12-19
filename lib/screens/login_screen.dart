@@ -639,28 +639,41 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildHeroIntro({required bool isLight}) {
-    final handheldWeb = kIsWeb &&
-        (Theme.of(context).platform == TargetPlatform.android ||
-            Theme.of(context).platform == TargetPlatform.iOS);
+  Widget _buildHeroIntro({
+    required bool isLight,
+    required bool handheldPlatform,
+  }) {
     final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        handheldWeb ? 8 : 12, handheldWeb ? 5 : 12,
-        handheldWeb ? 8 : 12, handheldWeb ? 7 : 18,
+        handheldPlatform ? 8 : 12,
+        handheldPlatform ? 4 : 12,
+        handheldPlatform ? 8 : 12,
+        handheldPlatform ? 7 : 18,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          PlatformBrandLockup(prominent: true, lightForeground: !isLight, alignment: MainAxisAlignment.center),
-          const SizedBox(height: 10),
+          PlatformBrandLockup(
+            prominent: !handheldPlatform,
+            lightForeground: !isLight,
+            alignment: MainAxisAlignment.center,
+          ),
+          SizedBox(height: handheldPlatform ? 6 : 10),
           PlatformBrandTagline(
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: brandColor, fontSize: handheldWeb ? 14 : 22, height: handheldWeb ? 1.2 : 1.35, fontWeight: FontWeight.w800,
+              color: brandColor,
+              fontSize: handheldPlatform ? 14 : 22,
+              height: handheldPlatform ? 1.2 : 1.35,
+              fontWeight: FontWeight.w800,
               shadows: isLight
-                  ? const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8), Shadow(color: Color(0x667A27C8), blurRadius: 10)]
+                  ? const [
+                      Shadow(color: Color(0x99FFFFFF), blurRadius: 8),
+                      Shadow(color: Color(0x667A27C8), blurRadius: 10),
+                    ]
                   : const [Shadow(color: Color(0xCC000000), blurRadius: 14)],
             ),
           ),
@@ -956,7 +969,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               constraints.maxHeight >= constraints.maxWidth;
                           final wide = constraints.maxWidth >= 980 &&
                               (!handheldPlatform || !handheldPortrait);
-                          final hero = _buildHeroIntro(isLight: isLight);
+                          final hero = _buildHeroIntro(
+                            isLight: isLight,
+                            handheldPlatform: handheldPlatform,
+                          );
                           final loginCard = _buildLoginCard(isLight: isLight);
                           return SingleChildScrollView(
                             controller: _landingScrollController,
@@ -1025,7 +1041,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
                                         if (handheldPortrait)
-                                          SizedBox(height: 150, child: hero)
+                                          SizedBox(height: 180, child: hero)
                                         else
                                           Directionality(
                                             textDirection: isArabic
