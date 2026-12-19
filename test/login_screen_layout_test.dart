@@ -186,7 +186,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.ios),
+      theme: ThemeData(platform: TargetPlatform.iOS),
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
@@ -297,7 +297,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.ios),
+      theme: ThemeData(platform: TargetPlatform.iOS),
       home: const LoginScreen(),
     ));
     await tester.pumpAndSettle();
