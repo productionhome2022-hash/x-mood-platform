@@ -126,6 +126,33 @@ void main() {
     expect(AppThemeService.currentMode.value, ThemeMode.light);
   });
 
+  testWidgets('handheld portrait keeps the cinematic source image proportional and the full login flow visible', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(681, 1536);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final heroImage = tester.widget<Image>(
+      find.byKey(const ValueKey('landing-cinematic-background')),
+    );
+    expect(heroImage.fit, BoxFit.fitWidth);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول الآمن'), findsOneWidget);
+    expect(find.text('إنشاء حساب جديد'), findsOneWidget);
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+    expect(find.byType(MawddaAppDownloads), findsOneWidget);
+    expect(find.byTooltip('المميزات'), findsOneWidget);
+  });
+
   testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
     AppLanguageService.currentLocale.value = const Locale('ar');

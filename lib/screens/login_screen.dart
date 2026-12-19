@@ -670,6 +670,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildLandingMarketingBar({required bool isLight}) {
+    final handheldWeb = kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
     final foreground = isLight ? const Color(0xFF173B63) : Colors.white;
     final benefits = <(IconData, String)>[
       (Icons.verified_user_outlined, _tr(ar: 'أمان وخصوصية عالية', en: 'High Security & Privacy', es: 'Alta seguridad y privacidad', fr: 'Sécurité et confidentialité élevées')),
@@ -680,7 +683,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ];
     return Container(
       key: _marketingStripKey,
-      height: 76,
+      height: handheldWeb ? 58 : 76,
       decoration: BoxDecoration(
         color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
         border: Border(
@@ -691,7 +694,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: EdgeInsets.symmetric(horizontal: handheldWeb ? 6 : 12, vertical: handheldWeb ? 6 : 10),
         child: Row(
           children: [
               for (var index = 0; index < benefits.length; index++) ...[
@@ -699,16 +702,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   Container(
                     width: 1,
                     height: 38,
-                    margin: const EdgeInsets.symmetric(horizontal: 12),
+                    margin: EdgeInsets.symmetric(horizontal: handheldWeb ? 7 : 12),
                     color: isLight ? const Color(0xFFB7D5EF) : const Color(0x6676D9FF),
                   ),
                 SizedBox(
-                  width: 220,
+                  width: handheldWeb ? 172 : 220,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(benefits[index].$1, color: const Color(0xFFE0A800), size: 25),
-                      const SizedBox(width: 9),
+                      Icon(benefits[index].$1, color: const Color(0xFFE0A800), size: handheldWeb ? 19 : 25),
+                      SizedBox(width: handheldWeb ? 5 : 9),
                       Expanded(
                         child: Text(
                           benefits[index].$2,
@@ -718,8 +721,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             color: foreground,
                             fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                            height: 1.25,
+                            fontSize: handheldWeb ? 10 : 12,
+                            height: 1.2,
                           ),
                         ),
                       ),
@@ -906,6 +909,8 @@ class _LoginScreenState extends State<LoginScreen> {
         final heroAsset = isLight
             ? 'assets/landing_cinematic_hero.webp'
             : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
+        final handheldPortraitViewport = handheldPlatform &&
+            MediaQuery.sizeOf(context).height >= MediaQuery.sizeOf(context).width;
         return Scaffold(
           backgroundColor: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
           body: Stack(
@@ -913,12 +918,19 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Transform.flip(
                 flipX: !isArabic,
-                child: Image.asset(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Image.asset(
+                  key: const ValueKey('landing-cinematic-background'),
                   heroAsset,
-                  fit: BoxFit.cover,
+                  width: handheldPortraitViewport
+                      ? MediaQuery.sizeOf(context).width
+                      : null,
+                  fit: handheldPortraitViewport ? BoxFit.fitWidth : BoxFit.cover,
                   alignment: Alignment.topCenter,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
+                  ),
                   ),
                 ),
               ),
