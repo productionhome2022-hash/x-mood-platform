@@ -451,8 +451,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildPreAuthNavigationBar({required bool isLight}) {
     final handheldWeb = kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
+        (Theme.of(context).platform == TargetPlatform.android ||
+            Theme.of(context).platform == TargetPlatform.iOS);
     if (handheldWeb) {
       final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
       Widget compactAction({
@@ -641,8 +641,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildHeroIntro({required bool isLight}) {
     final handheldWeb = kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
+        (Theme.of(context).platform == TargetPlatform.android ||
+            Theme.of(context).platform == TargetPlatform.iOS);
     final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -671,8 +671,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildLandingMarketingBar({required bool isLight}) {
     final handheldWeb = kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
+        (Theme.of(context).platform == TargetPlatform.android ||
+            Theme.of(context).platform == TargetPlatform.iOS);
     final foreground = isLight ? const Color(0xFF173B63) : Colors.white;
     final benefits = <(IconData, String)>[
       (Icons.verified_user_outlined, _tr(ar: 'أمان وخصوصية عالية', en: 'High Security & Privacy', es: 'Alta seguridad y privacidad', fr: 'Sécurité et confidentialité élevées')),
@@ -904,8 +904,8 @@ class _LoginScreenState extends State<LoginScreen> {
         // a handheld composition in portrait, but may use the cinematic
         // two-column composition in landscape when real width is available.
         final handheldPlatform =
-            defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS;
+            Theme.of(context).platform == TargetPlatform.android ||
+            Theme.of(context).platform == TargetPlatform.iOS;
         final heroAsset = isLight
             ? 'assets/landing_cinematic_hero.webp'
             : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
