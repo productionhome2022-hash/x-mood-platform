@@ -896,12 +896,13 @@ class _LoginScreenState extends State<LoginScreen> {
         builder: (context, mode, _) {
         final isLight = mode == ThemeMode.light;
         final isArabic = locale.languageCode.toLowerCase() == 'ar';
-        // Android/iOS browsers can request a desktop viewport. Do not mistake
-        // that widened CSS viewport for a desktop device: it is still a
-        // handheld screen and must use the portrait/tablet-safe composition.
-        final handheldWeb = kIsWeb &&
-            (defaultTargetPlatform == TargetPlatform.android ||
-                defaultTargetPlatform == TargetPlatform.iOS);
+        // Device class and viewport orientation are independent of the
+        // browser's requested desktop CSS viewport. Android/iOS devices retain
+        // a handheld composition in portrait, but may use the cinematic
+        // two-column composition in landscape when real width is available.
+        final handheldPlatform =
+            defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS;
         final heroAsset = isLight
             ? 'assets/landing_cinematic_hero.webp'
             : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
@@ -914,7 +915,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 flipX: !isArabic,
                 child: Image.asset(
                   heroAsset,
-                  fit: handheldWeb ? BoxFit.fitWidth : BoxFit.cover,
+                  fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
@@ -939,7 +940,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, constraints) {
-                          final wide = constraints.maxWidth >= 980 && !handheldWeb;
+                          final handheldPortrait = handheldPlatform &&
+                              constraints.maxHeight >= constraints.maxWidth;
+                          final wide = constraints.maxWidth >= 980 &&
+                              (!handheldPlatform || !handheldPortrait);
                           final hero = _buildHeroIntro(isLight: isLight);
                           final loginCard = _buildLoginCard(isLight: isLight);
                           return SingleChildScrollView(
@@ -1008,7 +1012,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
-                                        if (handheldWeb)
+                                        if (handheldPortrait)
                                           SizedBox(height: 150, child: hero)
                                         else
                                           Directionality(
@@ -1017,7 +1021,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 : TextDirection.ltr,
                                             child: hero,
                                           ),
-                                        SizedBox(height: handheldWeb ? 4 : 10),
+                                        SizedBox(height: handheldPortrait ? 4 : 10),
                                         Center(
                                           child: SizedBox(
                                             width: constraints.maxWidth < 430
