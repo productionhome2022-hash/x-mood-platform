@@ -78,3 +78,20 @@ test("official public URL is canonical and strips external tracking identifiers"
     app.id === "https://mawda-app-2026.web.app/"
   ));
 });
+
+test("Runtime Flutter rendering failures are surfaced instead of silent grey placeholders", () => {
+  const main = read("lib/main.dart");
+  assert.ok(main.includes("FlutterError.onError"));
+  assert.ok(main.includes("FlutterError.dumpErrorToConsole"));
+  assert.ok(main.includes("PlatformDispatcher.instance.onError"));
+  assert.ok(main.includes("ErrorWidget.builder"));
+  assert.ok(main.includes("UI_RENDER_ERROR"));
+  assert.ok(main.includes("_runtimeErrorNotice"));
+});
+
+test("PWA install-state and prompt bridge failures are contained without breaking the landing page", () => {
+  assert.ok(downloads.includes("Future<void> _refreshInstallState() async {"));
+  assert.ok(downloads.includes("Future<void> _requestDeviceInstall(BuildContext context) async {"));
+  assert.ok(downloads.includes("PWA install-state check failed"));
+  assert.ok(downloads.includes("PWA install request failed"));
+});

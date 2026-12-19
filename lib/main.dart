@@ -1,3 +1,4 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,60 @@ import 'screens/auth_gate.dart';
 import 'services/app_language_service.dart';
 import 'services/app_theme_service.dart';
 import 'widgets/platform_brand_lockup.dart';
+
+
+final ValueNotifier<String?> _runtimeErrorNotice = ValueNotifier<String?>(null);
+
+String _safeRuntimeErrorMessage(Object error) {
+  final firstLine = error.toString().split('\n').first.trim();
+  final redacted = firstLine.replaceAll(
+    RegExp(r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}', caseSensitive: false),
+    '[email]',
+  );
+  return redacted.length > 180 ? '${redacted.substring(0, 180)}…' : redacted;
+}
+
+void _recordRuntimeError(Object error, StackTrace stackTrace) {
+  final message = _safeRuntimeErrorMessage(error);
+  _runtimeErrorNotice.value = message;
+  debugPrint('X-MOOD PLATFORM runtime error: $message');
+  debugPrintStack(stackTrace: stackTrace);
+}
+
+void _installRuntimeDiagnostics() {
+  FlutterError.onError = (details) {
+    FlutterError.dumpErrorToConsole(details);
+    _recordRuntimeError(details.exception, details.stack ?? StackTrace.current);
+  };
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    _recordRuntimeError(error, stackTrace);
+    return false;
+  };
+  ErrorWidget.builder = (details) => ColoredBox(
+    color: const Color(0xFF351D27),
+    child: Center(
+      child: DefaultTextStyle(
+        style: const TextStyle(color: Colors.white, fontSize: 13),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, color: Color(0xFFFFB4AB), size: 28),
+              const SizedBox(height: 8),
+              const Text('X-MOOD PLATFORM — UI_RENDER_ERROR',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text(_safeRuntimeErrorMessage(details.exception),
+                  textAlign: TextAlign.center, maxLines: 5, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
 
 FirebaseOptions _firebaseOptionsForBuild() {
   // The application always uses the authentic Production Firebase registration.
@@ -32,6 +87,7 @@ FirebaseOptions _firebaseOptionsForBuild() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _installRuntimeDiagnostics();
   await AppLanguageService.initialize(WidgetsBinding.instance.platformDispatcher.locale);
   await AppThemeService.initialize();
   runApp(const x_moodPlatformApp());
@@ -54,7 +110,41 @@ class x_moodPlatformApp extends StatelessWidget {
             textDirection: AppLanguageService.isRtl(locale)
                 ? TextDirection.rtl
                 : TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child ?? const SizedBox.shrink(),
+                ValueListenableBuilder<String?>(
+                  valueListenable: _runtimeErrorNotice,
+                  builder: (context, message, _) => message == null
+                      ? const SizedBox.shrink()
+                      : Positioned(
+                          top: 4,
+                          left: 8,
+                          right: 8,
+                          child: SafeArea(
+                            bottom: false,
+                            child: IgnorePointer(
+                              child: Material(
+                                color: const Color(0xFF351D27),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  child: Text(
+                                    'UI_RENDER_ERROR: $message',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(color: Colors.white, fontSize: 11),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              ],
+            ),
           ),
           theme: ThemeData(
             fontFamily: 'IBM Plex Sans Arabic',

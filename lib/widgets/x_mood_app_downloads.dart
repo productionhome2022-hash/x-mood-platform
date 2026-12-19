@@ -51,14 +51,24 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
   Future<void> _refreshInstallState() async {
     if (!kIsWeb) return;
     if (mounted) setState(() => _checkingInstallState = true);
-    final installed = await web_install.isInstalled();
-    final available = web_install.installPromptAvailable;
-    if (!mounted) return;
-    setState(() {
-      _alreadyInstalled = installed;
-      _installPromptAvailable = available && !installed;
-      _checkingInstallState = false;
-    });
+    try {
+      final installed = await web_install.isInstalled();
+      final available = web_install.installPromptAvailable;
+      if (!mounted) return;
+      setState(() {
+        _alreadyInstalled = installed;
+        _installPromptAvailable = available && !installed;
+        _checkingInstallState = false;
+      });
+    } catch (error) {
+      debugPrint('X-MOOD PLATFORM PWA install-state check failed: ${error.runtimeType}');
+      if (!mounted) return;
+      setState(() {
+        _alreadyInstalled = false;
+        _installPromptAvailable = false;
+        _checkingInstallState = false;
+      });
+    }
   }
 
   Future<void> _openPwa(BuildContext context) async {
@@ -74,14 +84,26 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
       await _openWebFallback(context);
       return;
     }
-    final result = await web_install.requestInstall();
-    if (!context.mounted) return;
-    if (result == 'accepted' || result == 'dismissed' || result == 'already-installed') {
-      _message(context, _installResultMessage(result));
+    try {
+      final result = await web_install.requestInstall();
+      if (!context.mounted) return;
+      if (result == 'accepted' || result == 'dismissed' || result == 'already-installed') {
+        _message(context, _installResultMessage(result));
+        await _refreshInstallState();
+        return;
+      }
+      _message(context, _installGuidanceMessage(result));
+    } catch (error) {
+      debugPrint('X-MOOD PLATFORM PWA install request failed: ${error.runtimeType}');
+      if (!context.mounted) return;
+      _message(context, _tr(
+        ar: 'تعذر بدء طلب التثبيت في هذا المتصفح. يمكنك متابعة استخدام نسخة الويب.',
+        en: 'The browser could not start the install request. You can continue using the web app.',
+        es: 'El navegador no pudo iniciar la instalación. Puedes seguir usando la aplicación web.',
+        fr: 'Le navigateur n’a pas pu démarrer l’installation. Vous pouvez continuer à utiliser l’application Web.',
+      ));
       await _refreshInstallState();
-      return;
     }
-    _message(context, _installGuidanceMessage(result));
   }
 
   String _installResultMessage(String result) => switch (result) {
