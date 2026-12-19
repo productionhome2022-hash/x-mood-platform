@@ -95,3 +95,11 @@ test("PWA install-state and prompt bridge failures are contained without breakin
   assert.ok(downloads.includes("PWA install-state check failed"));
   assert.ok(downloads.includes("PWA install request failed"));
 });
+
+
+test("Firebase bootstrap failure screen exposes a sanitized diagnostic instead of hiding the root exception", () => {
+  const main = read("lib/main.dart");
+  assert.ok(main.includes("Firebase initialization diagnostic:"));
+  assert.ok(main.includes("_safeRuntimeErrorMessage(_initializationError!)"));
+  assert.ok(main.includes("SelectableText("));
+});

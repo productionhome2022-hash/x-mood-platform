@@ -330,6 +330,14 @@ class _FirebaseBootstrapScreenState extends State<_FirebaseBootstrapScreen> {
                     AppLanguageService.tr(ar: 'تحقق من إعداد Firebase واتصال الإنترنت، ثم أعد المحاولة. لا تشارك مفاتيح خاصة أو كلمات مرور.', en: 'Check the Firebase configuration and your internet connection, then try again. Do not share private keys or passwords.', es: 'Comprueba la configuración de Firebase y tu conexión a Internet y vuelve a intentarlo. No compartas claves privadas ni contraseñas.', fr: 'Vérifiez la configuration Firebase et votre connexion Internet, puis réessayez. Ne partagez ni clés privées ni mots de passe.'),
                     textAlign: TextAlign.center,
                   ),
+                  if (_initializationError != null) ...[
+                    const SizedBox(height: 10),
+                    SelectableText(
+                      'Firebase initialization diagnostic: ${_safeRuntimeErrorMessage(_initializationError!)}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     onPressed: _initializeFirebase,
