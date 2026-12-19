@@ -644,6 +644,8 @@ class _LoginScreenState extends State<LoginScreen> {
     required bool handheldPlatform,
   }) {
     final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
+    final veryNarrowHandheld = handheldPlatform &&
+        MediaQuery.sizeOf(context).width < 280;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         handheldPlatform ? 8 : 12,
@@ -666,8 +668,8 @@ class _LoginScreenState extends State<LoginScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: brandColor,
-              fontSize: handheldPlatform ? 14 : 22,
-              height: handheldPlatform ? 1.2 : 1.35,
+              fontSize: veryNarrowHandheld ? 11 : (handheldPlatform ? 14 : 22),
+              height: veryNarrowHandheld ? 1.15 : (handheldPlatform ? 1.2 : 1.35),
               fontWeight: FontWeight.w800,
               shadows: isLight
                   ? const [
@@ -847,16 +849,75 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 if (!_register) ...[
                   const SizedBox(height: 4),
-                  Row(children: [
-                    Checkbox(value: _rememberMe, onChanged: _busy ? null : (value) => setState(() => _rememberMe = value == true),
-                      activeColor: const Color(0xFF168BEE), visualDensity: VisualDensity.compact),
-                    Flexible(child: Text(_tr(ar: 'تذكرني', en: 'Remember Me', es: 'Recuérdame', fr: 'Se souvenir de moi'),
-                      style: TextStyle(color: foreground, fontSize: 12, fontWeight: FontWeight.w700))),
-                    const Spacer(),
-                    TextButton(onPressed: _busy ? null : _resetPassword,
-                      child: Text(_tr(ar: 'نسيت كلمة المرور؟', en: 'Forgot Your Password?', es: '¿Olvidaste tu contraseña?', fr: 'Mot de passe oublié ?'),
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800))),
-                  ]),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final rememberControl = Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Checkbox(
+                            value: _rememberMe,
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(
+                                      () => _rememberMe = value == true,
+                                    ),
+                            activeColor: const Color(0xFF168BEE),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          Text(
+                            _tr(
+                              ar: 'تذكرني',
+                              en: 'Remember Me',
+                              es: 'Recuérdame',
+                              fr: 'Se souvenir de moi',
+                            ),
+                            style: TextStyle(
+                              color: foreground,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      );
+                      final forgotPassword = TextButton(
+                        onPressed: _busy ? null : _resetPassword,
+                        child: Text(
+                          _tr(
+                            ar: 'نسيت كلمة المرور؟',
+                            en: 'Forgot Your Password?',
+                            es: '¿Olvidaste tu contraseña?',
+                            fr: 'Mot de passe oublié ?',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      );
+                      if (constraints.maxWidth < 280) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: rememberControl,
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: forgotPassword,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          rememberControl,
+                          const Spacer(),
+                          forgotPassword,
+                        ],
+                      );
+                    },
+                  ),
                 ],
                 if (_message != null) ...[
                   const SizedBox(height: 8),
@@ -1041,7 +1102,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.stretch,
                                       children: [
                                         if (handheldPortrait)
-                                          SizedBox(height: 180, child: hero)
+                                          SizedBox(height: 190, child: hero)
                                         else
                                           Directionality(
                                             textDirection: isArabic

@@ -151,7 +151,7 @@ void main() {
     expect(find.text('إنشاء حساب جديد'), findsOneWidget);
     expect(find.text('الدخول كضيف'), findsOneWidget);
     expect(find.byType(MawddaAppDownloads), findsOneWidget);
-    expect(find.byTooltip('المميزات'), findsOneWidget);
+    expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
   });
 
   testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
@@ -174,7 +174,7 @@ void main() {
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     expect(card.top, greaterThan(hero.top));
     expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.byTooltip('المميزات'), findsOneWidget);
+    expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
   });
 
   testWidgets('iOS desktop-site viewport keeps login card within the screen width', (tester) async {
