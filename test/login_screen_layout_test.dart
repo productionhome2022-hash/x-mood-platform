@@ -128,14 +128,12 @@ void main() {
 
   testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('ar');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.platformDispatcher.platform = TargetPlatform.android;
     tester.view.physicalSize = const Size(980, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -150,14 +148,12 @@ void main() {
 
   testWidgets('iOS desktop-site viewport keeps login card within the screen width', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('en');
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.platformDispatcher.platform = TargetPlatform.iOS;
     tester.view.physicalSize = const Size(1024, 1366);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -172,14 +168,12 @@ void main() {
 
   testWidgets('Android portrait landing keeps login fields and actions inside viewport', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('ar');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.platformDispatcher.platform = TargetPlatform.android;
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -194,14 +188,12 @@ void main() {
 
   testWidgets('Android landscape landing preserves card bounds and public controls', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('ar');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.platformDispatcher.platform = TargetPlatform.android;
     tester.view.physicalSize = const Size(852, 393);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -217,14 +209,12 @@ void main() {
 
   testWidgets('Android landscape desktop-site viewport restores the two-column cinematic layout', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('ar');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.platformDispatcher.platform = TargetPlatform.android;
     tester.view.physicalSize = const Size(1536, 681);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -238,14 +228,12 @@ void main() {
 
   testWidgets('Android portrait desktop-site viewport keeps the full landing flow stacked', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('ar');
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.platformDispatcher.platform = TargetPlatform.android;
     tester.view.physicalSize = const Size(681, 1536);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
@@ -261,14 +249,12 @@ void main() {
 
   testWidgets('iOS landscape desktop-site viewport keeps English account panel on the left', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
-    final previousPlatform = debugDefaultTargetPlatformOverride;
     AppLanguageService.currentLocale.value = const Locale('en');
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.platformDispatcher.platform = TargetPlatform.iOS;
     tester.view.physicalSize = const Size(1366, 768);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
       AppLanguageService.currentLocale.value = previousLocale;
-      debugDefaultTargetPlatformOverride = previousPlatform;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
     });
