@@ -168,4 +168,51 @@ void main() {
     expect(card.right, lessThanOrEqualTo(1024));
     expect(find.byType(TextFormField), findsNWidgets(2));
   });
+
+
+  testWidgets('Android portrait landing keeps login fields and actions inside viewport', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(card.left, greaterThanOrEqualTo(0));
+    expect(card.right, lessThanOrEqualTo(393));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('الدخول كضيف'), findsOneWidget);
+  });
+
+  testWidgets('Android landscape landing preserves card bounds and public controls', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(852, 393);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(card.left, greaterThanOrEqualTo(0));
+    expect(card.right, lessThanOrEqualTo(852));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.byType(LanguageSwitcherButton), findsOneWidget);
+    expect(find.byType(ThemeSwitcherButton), findsOneWidget);
+  });
+
 }
