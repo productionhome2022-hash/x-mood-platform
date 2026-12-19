@@ -849,9 +849,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 if (!_register) ...[
                   const SizedBox(height: 4),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final rememberControl = Row(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    runSpacing: 0,
+                    children: [
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Checkbox(
@@ -878,8 +882,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ],
-                      );
-                      final forgotPassword = TextButton(
+                      ),
+                      TextButton(
                         onPressed: _busy ? null : _resetPassword,
                         child: Text(
                           _tr(
@@ -893,30 +897,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                      );
-                      if (constraints.maxWidth < 280) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: rememberControl,
-                            ),
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: forgotPassword,
-                            ),
-                          ],
-                        );
-                      }
-                      return Row(
-                        children: [
-                          rememberControl,
-                          const Spacer(),
-                          forgotPassword,
-                        ],
-                      );
-                    },
+                      ),
+                    ],
                   ),
                 ],
                 if (_message != null) ...[
