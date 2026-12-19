@@ -215,4 +215,69 @@ void main() {
     expect(find.byType(ThemeSwitcherButton), findsOneWidget);
   });
 
+  testWidgets('Android landscape desktop-site viewport restores the two-column cinematic layout', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(1536, 681);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(hero.center.dx, lessThan(account.center.dx));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
+  testWidgets('Android portrait desktop-site viewport keeps the full landing flow stacked', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    tester.view.physicalSize = const Size(681, 1536);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
+    expect(account.top, greaterThan(hero.top));
+    expect(account.left, greaterThanOrEqualTo(0));
+    expect(account.right, lessThanOrEqualTo(681));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
+  testWidgets('iOS landscape desktop-site viewport keeps English account panel on the left', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    AppLanguageService.currentLocale.value = const Locale('en');
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view.physicalSize = const Size(1366, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      debugDefaultTargetPlatformOverride = previousPlatform;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpAndSettle();
+    final account = tester.getRect(find.text('Log In to Your Account'));
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    expect(account.center.dx, lessThan(hero.center.dx));
+    expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
 }
