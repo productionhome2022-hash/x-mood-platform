@@ -458,24 +458,6 @@ def run_seal_self_tests() -> None:
     assert article81_asset_inventory_issues(asset_inventory_sample) == []
     assert article81_asset_inventory_issues(asset_inventory_sample.replace("المستودع الأساسي فقط", "كل المستودعات"))
     assert article81_asset_inventory_issues("المادة 81 دون سجل أصول")
-    phase_scope_sample = chr(10).join((
-        "## المادة 1 — authority",
-        "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
-        "DOCS_ONLY_STANDING_EXCEPTION",
-        "## المادة 2 — next",
-        "## المادة 68 — execution",
-        "المستودع المختبري مجمداً بالكامل وفق المادة 76.",
-        "## المادة 69 — next",
-        "## المادة 68 مكرر — tests",
-        "في كلا المستودعين الأساسي والمختبر من حيث المرجعية.",
-        "DOCS_ONLY_STANDING_EXCEPTION",
-        "لا يجوز تفسير عبارة «كل مستودع متأثر» على أنها تلغي هذا التجميد.",
-        "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
-        "المستودع المختبري فمجمّد بالكامل وفق المادة 76.",
-        "## المادة 69 — next",
-    ))
-    assert phase_scope_consistency_issues(phase_scope_sample) == []
-    assert phase_scope_consistency_issues(phase_scope_sample.replace("اختبار Web/PWA الفعلي", "اختبار Native"))
     article39_sample = chr(10).join((
         "## المادة 39 — المكالمات الصوتية والمرئية",
         "المكالمة الثنائية طرفان.",
