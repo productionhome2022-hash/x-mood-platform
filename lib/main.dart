@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:ui' show PlatformDispatcher;
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -33,14 +34,14 @@ String _safeRuntimeStack(StackTrace? stackTrace) {
   if (stackTrace == null) return 'STACK_TRACE_UNAVAILABLE';
   final frames = stackTrace
       .toString()
-      .split('\\n')
+      .split('\n')
       .map((line) => line.trim())
       .where((line) =>
           line.contains('package:x_mood_platform/') ||
           line.contains('lib/'))
       .take(8)
       .toList(growable: false);
-  return frames.isEmpty ? 'APP_FRAME_NOT_FOUND' : frames.join('\\n');
+  return frames.isEmpty ? 'APP_FRAME_NOT_FOUND' : frames.join('\n');
 }
 
 void _installRuntimeDiagnostics() {
@@ -114,9 +115,20 @@ FirebaseOptions _firebaseOptionsForBuild() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _installRuntimeDiagnostics();
-  await AppLanguageService.initialize(WidgetsBinding.instance.platformDispatcher.locale);
-  await AppThemeService.initialize();
   runApp(const x_moodPlatformApp());
+  unawaited(_initializeLocalPreferences());
+}
+
+Future<void> _initializeLocalPreferences() async {
+  try {
+    await Future.wait<void>([
+      AppLanguageService.initialize(WidgetsBinding.instance.platformDispatcher.locale),
+      AppThemeService.initialize(),
+    ]);
+  } catch (error, stackTrace) {
+    debugPrint('X-MOOD PLATFORM local preference initialization failed: $error');
+    debugPrintStack(stackTrace: stackTrace);
+  }
 }
 
 class x_moodPlatformApp extends StatelessWidget {

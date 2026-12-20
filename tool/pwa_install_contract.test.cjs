@@ -107,3 +107,20 @@ test("Firebase bootstrap failure screen exposes a sanitized diagnostic instead o
   assert.ok(main.includes("_safeRuntimeErrorMessage(_initializationError!)"));
   assert.ok(main.includes("SelectableText("));
 });
+
+
+test("Runtime stack diagnostics split actual newline-delimited Flutter frames", () => {
+  const main = read("lib/main.dart");
+  assert.match(main, /\.split\('\\n'\)/);
+  assert.match(main, /frames\.join\('\\n'\)/);
+});
+
+test("First Flutter frame is not blocked on local language or theme preferences", () => {
+  const main = read("lib/main.dart");
+  const runApp = main.indexOf("runApp(const x_moodPlatformApp());");
+  const preferenceInit = main.indexOf("unawaited(_initializeLocalPreferences());");
+  const helper = main.indexOf("Future<void> _initializeLocalPreferences() async");
+  assert.ok(runApp >= 0 && preferenceInit > runApp && helper > preferenceInit);
+  assert.ok(main.includes("AppLanguageService.initialize("));
+  assert.ok(main.includes("AppThemeService.initialize()"));
+});
