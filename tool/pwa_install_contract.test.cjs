@@ -109,10 +109,13 @@ test("Firebase bootstrap failure screen exposes a sanitized diagnostic instead o
 });
 
 
-test("Runtime stack diagnostics split actual newline-delimited Flutter frames", () => {
+test("Runtime stack diagnostics recognize the actual Dart package and retain browser frames", () => {
   const main = read("lib/main.dart");
   assert.match(main, /\.split\('\\n'\)/);
-  assert.match(main, /frames\.join\('\\n'\)/);
+  assert.match(main, /package:x_mood_app\//);
+  assert.match(main, /main\.dart\.js/);
+  assert.match(main, /visibleFrames\.join\('\\n'\)/);
+  assert.doesNotMatch(main, /APP_FRAME_NOT_FOUND/);
 });
 
 test("First Flutter frame is not blocked on local language or theme preferences", () => {
