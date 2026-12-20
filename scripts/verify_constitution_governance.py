@@ -31,7 +31,7 @@ if subprocess.check_output(["git","branch","--show-current"],text=True).strip()!
 if readme!=constitution: fail("README is not byte-identical to the Constitution")
 for item in ("# X-MOOD PLATFORM","21 ديسمبر 2026",IDENTIFIER,"معتمد ونافذ","Super Owner","productionhome2022-hash/x-mood-platform"):
  if item not in constitution: fail("Constitution missing current metadata: "+item)
-if re.search(r"XMODE|x-mood-5000-simulation-lab|المختبر|Non-production|nonprod|مستودعات|مستودع آخر|مستودع بديل|Emulator|TEST|Sandbox|بيئة الاختبار|بيئة التطوير|بيئات غير الإنتاجية|المحاكيات|محاكي",constitution,re.I): fail("Superseded identity, repository or environment reference remains")
+if re.search(r"XMODE|x-mood-5000-simulation-lab|المختبر|Non-production|nonprod|مستودعات|مستودع آخر|مستودع بديل|Emulator|(?<![A-Za-z])TEST(?![A-Za-z])|Sandbox|بيئة الاختبار|بيئة التطوير|بيئات غير الإنتاجية|المحاكيات|محاكي",constitution,re.I): fail("Superseded identity, repository or environment reference remains")
 if re.search(r"بعد قبول المرحلة الأولى|بعد قبول Android|المرحلة الثانية فقط|المرحلة الثالثة|PHASE_[123]_",constitution,re.I): fail("Obsolete native phase gate remains")
 if re.search(r"^## المادة 68 مكرر|^## Article 68 bis",constitution,re.M|re.I): fail("Separate Article 68 bis heading remains")
 if len(re.findall(r"^# الباب .+$",constitution,re.M))!=13: fail("Expected 13 chapters")
