@@ -447,7 +447,7 @@ def run_seal_self_tests() -> None:
         "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
         "## المادة 2 — next",
         "## المادة 68 — execution",
-        "المستودع المختبري مجمداً بالكامل وفق المادة 76.",
+        "يحظر الوصول إلى المستودع المختبري أو أي مستودع آخر.",
         "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
         "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
         "## المادة 69 — next",
