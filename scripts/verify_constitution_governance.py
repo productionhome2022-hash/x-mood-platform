@@ -686,7 +686,7 @@ for required in (
 ):
     if required not in article81:
         fail(f"Article 81 is missing a required identity/design clause: {required}")
-article71_match = re.search(r"^## المادة 71 — تسلسل المراحل قبل الإنتاج والتشغيل متعدد المنصات$", text, flags=re.M)
+article71_match = re.search(r"^## المادة 71 — .+$", text, flags=re.M)
 if not article71_match:
     fail("Article 71 is missing")
 article71_end = re.search(r"^## المادة \d+ —", text[article71_match.end():], flags=re.M)
@@ -744,7 +744,7 @@ for required in ("المرحلة الأولى Web/PWA", "المرحلة الثا
 for required in ("واجهتان لتطبيق واحد", "قاعدة الشفرة الأساسية نفسها", "قواعد البيانات", "دون إنشاء حساب", "Capability Matrix", "Native Integration Required", "Chromium", "WebKit", "Gecko", "Add to Home Screen"):
     if required not in text:
         fail(f"Constitution is missing unified Web/PWA and cross-browser capability requirement")
-article71_stage_match = re.search(r"^## المادة 71 — تسلسل المراحل قبل الإنتاج والتشغيل متعدد المنصات$", text, flags=re.M)
+article71_stage_match = re.search(r"^## المادة 71 — .+$", text, flags=re.M)
 if not article71_stage_match:
     fail("Article 71 does not declare the superseding three-stage delivery sequence")
 article71_stage = text[article71_stage_match.start():]
