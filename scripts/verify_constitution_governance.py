@@ -38,7 +38,7 @@ def has_reviewed_frame_count(content: str) -> bool:
 
 
 CURRENT_CONTROL_START = "## CURRENT OPERATIVE CONSTITUTIONAL CONTROL — 20 DECEMBER 2026"
-CURRENT_CONTROL_END = "\n---\n\n## CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession"
+CURRENT_CONTROL_END = "\n---\n\n## CURRENT OPERATIVE CONTROL — Issue #102 phase order"
 
 
 def extract_current_issue_control(card_body: str) -> str | None:
