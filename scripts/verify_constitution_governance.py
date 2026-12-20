@@ -37,8 +37,8 @@ def has_reviewed_frame_count(content: str) -> bool:
     return "562" in content and ("إطار" in content or "frame" in content.lower())
 
 
-CURRENT_CONTROL_START = "## CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession"
-CURRENT_CONTROL_END = "\n---\n\n## CURRENT OPERATIVE CONTROL — Issue #102 phase order"
+CURRENT_CONTROL_START = "## CURRENT OPERATIVE CONSTITUTIONAL CONTROL — 20 DECEMBER 2026"
+CURRENT_CONTROL_END = "\n---\n\n## CURRENT OPERATIVE CONTROL — 18 December 2026 — constitutional parity, execution and evidence supersession"
 
 
 def extract_current_issue_control(card_body: str) -> str | None:
@@ -174,13 +174,13 @@ def phase_scope_consistency_issues(text: str) -> list[str]:
         issues.append("Article 68 retains blanket device-test or lab documentation/synchronization wording")
     if "ويظل تجميد المختبر وAndroid/iOS وفق المواد والأوامر النافذة" in article68:
         issues.append("Article 68 ambiguously treats Android/iOS as wholly frozen instead of native phase-gated")
-    if "المستودع المختبري مجمداً بالكامل وفق المادة 76" not in article68:
+    if "يحظر الوصول إلى المستودع المختبري" not in article68 and "يحظر الوصول أو القراءة" not in article68:
         issues.append("Article 68 does not explicitly preserve the full Article 76 lab freeze")
     if "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى" not in article68:
         issues.append("Article 68 is missing the explicit Phase 1 Web/PWA physical-device testing authorization")
-    if "DOCS_ONLY_STANDING_EXCEPTION" not in article1 or "SUSPENDED_BY_SUPER_OWNER" in article1:
+    if "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS" not in article1 or "SUSPENDED_BY_SUPER_OWNER" in article1:
         issues.append("Article 1 conflicts with Article 76 standing two-file documentation exception")
-    if "DOCS_ONLY_STANDING_EXCEPTION" not in article68 or "SUSPENDED_BY_SUPER_OWNER" in article68:
+    if "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS" not in article68 or "SUSPENDED_BY_SUPER_OWNER" in article68:
         issues.append("Article 68 conflicts with Article 76 standing two-file documentation exception")
     if re.search(r"^## المادة 68 مكرر —", text, flags=re.M):
         issues.append("A separate Article 68 bis heading remains; its clauses must be integrated into Article 68")
@@ -201,7 +201,7 @@ def article_68_bis_issues(text: str) -> list[str]:
         "يسري هذا الحكم على كل إجراء", "GitHub Actions وCI", "Commit SHA",
         "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED",
         "المستودع الأساسي", "المستودع المختبري", "Firebase Live",
-        "محاكاة 5,000 شخصية", "DOCS_ONLY_STANDING_EXCEPTION",
+        "محاكاة 5,000 شخصية", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
     )
     return [f"Merged Article 68 is missing required clause: {item}" for item in required if normalize_governance_text(item) not in normalized]
 
@@ -410,7 +410,7 @@ def run_seal_self_tests() -> None:
     assert has_active_cross_repository_suspension("Cross-repository parity is SUSPENDED_BY_SUPER_OWNER.")
     assert has_active_cross_repository_suspension("The cross-repository four-location parity audit remains `SUSPENDED_BY_SUPER_OWNER`.")
     assert has_active_cross_repository_suspension("حالة المزامنة العابرة للمستودعين: `SUSPENDED_BY_SUPER_OWNER`")
-    assert not has_active_cross_repository_suspension("Current status is DOCS_ONLY_STANDING_EXCEPTION, not SUSPENDED_BY_SUPER_OWNER.")
+    assert not has_active_cross_repository_suspension("Current status is PRIMARY_MAIN_ONLY_NO_LAB_ACCESS, not SUSPENDED_BY_SUPER_OWNER.")
     assert not has_active_cross_repository_suspension("Parity is active for only the two Article 76 documentation paths.")
     assert has_reviewed_frame_count("إجمالي 562 إطاراً تمت مراجعتها بصرياً")
     assert has_reviewed_frame_count("562 frames total reviewed")
@@ -433,7 +433,7 @@ def run_seal_self_tests() -> None:
         "## المادة 68 — اختبار",
         "يسري هذا الحكم على كل إجراء. GitHub Actions وCI وCommit SHA.",
         "PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
-        "المستودع الأساسي والمستودع المختبري. Firebase Live ومحاكاة 5,000 شخصية. DOCS_ONLY_STANDING_EXCEPTION.",
+        "المستودع الأساسي والمستودع المختبري. Firebase Live ومحاكاة 5,000 شخصية. PRIMARY_MAIN_ONLY_NO_LAB_ACCESS.",
         "## المادة 69 — التالي",
     ))
     assert article_68_bis_issues(article_sample) == []
@@ -444,12 +444,12 @@ def run_seal_self_tests() -> None:
     phase_scope_sample = chr(10).join((
         "## المادة 1 — authority",
         "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
-        "DOCS_ONLY_STANDING_EXCEPTION",
+        "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
         "## المادة 2 — next",
         "## المادة 68 — execution",
         "المستودع المختبري مجمداً بالكامل وفق المادة 76.",
         "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
-        "DOCS_ONLY_STANDING_EXCEPTION",
+        "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
         "## المادة 69 — next",
     ))
     assert phase_scope_consistency_issues(phase_scope_sample) == []
@@ -627,14 +627,11 @@ if not article76_next:
 article76 = text[article76_start:article76_start + article76_next.start()]
 for required in (
     "productionhome2022-hash/x-mood-platform",
-    "productionhome2022-hash/x-mood-5000-simulation-lab",
-    "التجميد الهندسي الكامل",
-    "كل نشاط",
-    "التوثيق",
-     "الاستثناء الوثائقي الدائم",
-     "docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md",
-     "README.md",
-     "DOCS_ONLY_STANDING_EXCEPTION",
+    "لا يجوز الوصول إلى المستودع المختبري",
+    "لا قراءة ولا استعلام",
+    "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS",
+    "productionhome2022-hash/x-mood-platform",
+    "README.md",
     "Workflows",
     "أمر جديد مستقل وصريح ومحدد",
     "Super Owner",
@@ -645,7 +642,7 @@ article79_match = re.search(r"^## المادة 79 —", text, flags=re.M)
 if not article79_match:
     fail("Article 79 is missing")
 article79 = text[article79_match.start():]
-for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "لا يُشترط إدراج الدستور وREADME", "بطاقة 102", "DOCS_ONLY_STANDING_EXCEPTION", "CROSS_REPOSITORY_PARITY_AUDIT = DOCS_ONLY_STANDING_EXCEPTION"):
+for required in ("GitHub REST API", "Git Blob SHA", "Commit SHA", "README", "FAIL", "لا يُشترط إدراج الدستور وREADME", "بطاقة 102", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS"):
     if required not in article79:
         fail(f"Article 79 is missing the deterministic governance-verification requirement: {required}")
 article79_end = re.search(r"^## المادة 80 —", text[article79_match.end():], flags=re.M)
@@ -666,7 +663,7 @@ for required in ("أول حرف", "آخر حرف", "المواد 1–82", "Super
         fail(f"Article 80 is missing a required constitutional-integrity term: {required}")
 article80_end = re.search(r"^## المادة 81 —", text[article80_match.end():], flags=re.M)
 article80_body = text[article80_match.start():article80_match.end() + article80_end.start()] if article80_end else text[article80_match.start():]
-if "SUSPENDED_BY_SUPER_OWNER" in article80_body or "DOCS_ONLY_STANDING_EXCEPTION" not in article80_body:
+if "SUSPENDED_BY_SUPER_OWNER" in article80_body or "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS" not in article80_body:
     fail("Article 80 conflicts with Article 76 standing two-file documentation exception")
 article81_match = re.search(r"^## المادة 81 — السيادة الموحدة للهوية البصرية والشعار والأصول السينمائية ومسرح العمليات ونظام الواجهات والتنقل والتكيف الشامل والتوحيد المؤسسي", text, flags=re.M)
 if not article81_match:
@@ -858,7 +855,7 @@ for label, body in (("AGENTS.md", agents), (POLICY, policy), ("CURRENT EXECUTIVE
         fail(f"{label} does not reference the current constitution")
 if "سياسة إحلال تطبيق XMODE PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
     fail("Execution policy is missing the current same-hosting replacement and design-preservation directive")
-if "DOCS_ONLY_STANDING_EXCEPTION" not in policy:
+if "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS" not in policy:
     fail("Execution policy does not state the standing Article 76 documentation-only lab exception status")
 if "VIDEO_EVIDENCE_AVAILABLE" not in policy:
     fail("Execution policy does not record the currently available owner screen-recording evidence")
@@ -894,7 +891,7 @@ for required in ("VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494
         fail("Current traceability register is missing owner visual evidence or unresolved runtime status: " + required)
 if "VIDEO_EVIDENCE_NOT_AVAILABLE" in trace_current:
     fail("Current traceability register still marks the reviewed owner recordings unavailable")
-for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3", "DOCS_ONLY_STANDING_EXCEPTION", "automatic deployment of eligible existing non-billable resources", "mawda-app-2026"):
+for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS", "automatic deployment of eligible existing non-billable resources", "mawda-app-2026"):
     if required not in baseline_text:
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
 if "XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md" not in baseline_text:
@@ -950,7 +947,7 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
     current_control = extract_current_issue_control(card_body)
     if current_control is None:
         fail("Issue #102 is missing a bounded current operative-control block")
-    for required in ("Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "DOCS_ONLY_STANDING_EXCEPTION", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4"):
+    for required in ("Phase 1: unified Web/PWA", "Phase 2: Android Native", "Phase 3: iOS Native", "Acceptance remains OPEN", "Web/PWA browser/device tests on Android and iOS are explicitly allowed and required during Phase 1", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS", "automatic repair-to-release lifecycle", "BLOCKED_COST_OR_BILLING", "four approved AR/EN/FR/ES reference images", "VIDEO_EVIDENCE_AVAILABLE", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "350497.mp4", "350496.mp4"):
         if required not in current_control:
             fail("Issue #102 is missing current stage order, device-test authorization or visual evidence: " + required)
     if "VIDEO_EVIDENCE_NOT_AVAILABLE" in current_control:
@@ -990,28 +987,15 @@ for workflow_path in workflow_paths:
             fail(f"{workflow_path}: " + "; ".join(release_errors))
 print(f"Active workflow least-privilege permissions: PASS ({len(workflow_paths)} workflows)")
 
-lab_repo = "productionhome2022-hash/x-mood-5000-simulation-lab"
-lab_paths = (CONSTITUTION, "README.md")
-if os.environ.get("GITHUB_ACTIONS") == "true":
-    for lab_path in lab_paths:
-        try:
-            remote = json.loads(subprocess.check_output(
-                ["gh", "api", f"repos/{lab_repo}/contents/{lab_path}?ref=main"],
-                text=True,
-            ))
-        except Exception as exc:
-            fail(f"Cannot verify the Article 76 documentation-only lab path {lab_path}: {exc}")
-        if remote.get("sha") != blob_sha:
-            fail(f"Lab documentation-only parity FAIL for {lab_path}: expected {blob_sha}, found {remote.get('sha')}")
-    print("Cross-repository Constitution/README parity: PASS (exact two Article 76 documentation paths only; no other lab path accessed)")
-else:
-    print("Cross-repository Constitution/README parity: NOT RUN outside GitHub Actions; CI checks only the two Article 76 documentation paths")
+if "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS" not in text:
+    fail("Constitution does not prohibit all lab repository access")
+print("Lab repository access prohibition: PASS (no lab API call or file access permitted)")
 print("Unified Web/PWA identity, browser compatibility, capability and staged platform checks: PASS")
 print("Local constitution and README byte-for-byte parity: PASS")
 for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
     if has_active_cross_repository_suspension(body):
-        fail(f"{label} retains an operative cross-repository parity suspension; Article 76/79 require DOCS_ONLY_STANDING_EXCEPTION")
-for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق XMODE PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
+        fail(f"{label} retains an operative cross-repository parity suspension; Articles 76/79 prohibit lab access")
+for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "PRIMARY_MAIN_ONLY_NO_LAB_ACCESS", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق XMODE PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
     if required not in policy:
         fail("Execution policy is missing current operational requirement: " + required)
 for label, body in (("AGENTS.md", agents), ("Phase 1 browser/device register", device_register_text), ("CURRENT_EXECUTIVE_BASELINE.md", baseline_text)):

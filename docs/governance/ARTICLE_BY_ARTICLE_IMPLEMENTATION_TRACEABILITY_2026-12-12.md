@@ -1,3 +1,7 @@
+> **CURRENT OWNER DIRECTIVE — 20 DECEMBER 2026:** All work, including engineering, documentation, review, testing and governance synchronization, is restricted to the primary repository `productionhome2022-hash/x-mood-platform` on `main` and the approved production environment. No branch, Pull Request, lab repository, alternate repository, lab read, lab query, lab synchronization or lab modification is authorized. All prior `DOCS_ONLY_STANDING_EXCEPTION` language is historical and superseded. Current status: `PRIMARY_MAIN_ONLY_NO_LAB_ACCESS`.
+
+---
+
 # XMODE PLATFORM — Article-by-Article Implementation Traceability
 
 **Governing constitution:** `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL`  
