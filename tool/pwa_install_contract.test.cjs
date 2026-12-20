@@ -87,6 +87,10 @@ test("Runtime Flutter rendering failures are surfaced instead of silent grey pla
   assert.ok(main.includes("ErrorWidget.builder"));
   assert.ok(main.includes("UI_RENDER_ERROR"));
   assert.ok(main.includes("_runtimeErrorNotice"));
+  assert.ok(main.includes("String _safeRuntimeStack(StackTrace? stackTrace)"));
+  assert.ok(main.includes("_safeRuntimeStack(details.stack)"));
+  assert.ok(main.includes("package:x_mood_platform/"));
+  assert.ok(main.includes("SelectableText("));
 });
 
 test("PWA install-state and prompt bridge failures are contained without breaking the landing page", () => {

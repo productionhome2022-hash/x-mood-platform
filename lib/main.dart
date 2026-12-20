@@ -29,6 +29,20 @@ void _recordRuntimeError(Object error, StackTrace stackTrace) {
   debugPrintStack(stackTrace: stackTrace);
 }
 
+String _safeRuntimeStack(StackTrace? stackTrace) {
+  if (stackTrace == null) return 'STACK_TRACE_UNAVAILABLE';
+  final frames = stackTrace
+      .toString()
+      .split('\\n')
+      .map((line) => line.trim())
+      .where((line) =>
+          line.contains('package:x_mood_platform/') ||
+          line.contains('lib/'))
+      .take(8)
+      .toList(growable: false);
+  return frames.isEmpty ? 'APP_FRAME_NOT_FOUND' : frames.join('\\n');
+}
+
 void _installRuntimeDiagnostics() {
   FlutterError.onError = (details) {
     FlutterError.dumpErrorToConsole(details);
@@ -56,6 +70,18 @@ void _installRuntimeDiagnostics() {
               const SizedBox(height: 6),
               Text(_safeRuntimeErrorMessage(details.exception),
                   textAlign: TextAlign.center, maxLines: 5, overflow: TextOverflow.ellipsis),
+              const SizedBox(height: 8),
+              SelectableText(
+                _safeRuntimeStack(details.stack),
+                textAlign: TextAlign.left,
+                maxLines: 8,
+                style: const TextStyle(
+                  color: Color(0xFFFFD8D2),
+                  fontSize: 10,
+                  height: 1.25,
+                  fontFamily: 'monospace',
+                ),
+              ),
             ],
           ),
         ),
