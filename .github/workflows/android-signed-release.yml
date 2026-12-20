@@ -295,7 +295,7 @@ jobs:
             release-output/
             release-evidence/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 45
 
       - name: Remove transient signing files
         if: always()
