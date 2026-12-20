@@ -235,7 +235,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _busy) return;
+    final form = _formKey.currentState;
+    if (_busy || form == null || !form.validate()) return;
     if (_register) {
       final accepted = await _confirmPrivacyBeforeRegistration();
       if (accepted != true || !mounted) return;
@@ -491,17 +492,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 compactAction(
-                  tooltip: _tr(ar: 'المميزات', en: 'Features', es: 'Funciones', fr: 'Fonctionnalités'),
-                  icon: Icons.grid_view_rounded,
-                  onPressed: () => _scrollTo(_marketingStripKey),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'),
-                  icon: Icons.groups_2_outlined,
+                  tooltip: _tr(ar: 'الغرف العامة والخاصة', en: 'Public & Private Rooms', es: 'Salas públicas y privadas', fr: 'Salons publics et privés'),
+                  icon: Icons.meeting_room_outlined,
                   onPressed: _showCommunityEntry,
                 ),
                 compactAction(
-                  tooltip: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y Economía', fr: 'Boutique et Économie'),
+                  tooltip: 'Media Workspace',
+                  icon: Icons.perm_media_outlined,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'مساحة العمل الإعلامي تتطلب تسجيل الدخول والصلاحية المناسبة.',
+                    en: 'Media Workspace requires sign-in and the appropriate permission.',
+                    es: 'Media Workspace requiere iniciar sesión y el permiso adecuado.',
+                    fr: 'Media Workspace nécessite une connexion et l’autorisation appropriée.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
                   icon: Icons.account_balance_wallet_outlined,
                   onPressed: () => _showPreAuthAccessNotice(
                     ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
@@ -511,7 +517,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 compactAction(
-                  tooltip: _tr(ar: 'الإعلانات', en: 'Advertisements', es: 'Publicidad', fr: 'Publicités'),
+                  tooltip: 'Ads',
                   icon: Icons.campaign_outlined,
                   onPressed: () => _showPreAuthAccessNotice(
                     ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
@@ -583,16 +589,21 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: () => _landingScrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
                 isLight: isLight, selected: true),
               separator,
-              _preAuthNavButton(icon: Icons.grid_view_rounded,
-                label: _tr(ar: 'المميزات', en: 'Features', es: 'Funciones', fr: 'Fonctionnalités'),
-                onPressed: () => _scrollTo(_marketingStripKey), isLight: isLight),
-              separator,
-              _preAuthNavButton(icon: Icons.groups_2_outlined,
-                label: _tr(ar: 'المجتمع', en: 'Community', es: 'Comunidad', fr: 'Communauté'),
+              _preAuthNavButton(icon: Icons.meeting_room_outlined,
+                label: _tr(ar: 'الغرف العامة والخاصة', en: 'Public & Private Rooms', es: 'Salas públicas y privadas', fr: 'Salons publics et privés'),
                 onPressed: _showCommunityEntry, isLight: isLight),
               separator,
+              _preAuthNavButton(icon: Icons.perm_media_outlined,
+                label: 'Media Workspace',
+                onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'مساحة العمل الإعلامي تتطلب تسجيل الدخول والصلاحية المناسبة.',
+                  en: 'Media Workspace requires sign-in and the appropriate permission.',
+                  es: 'Media Workspace requiere iniciar sesión y el permiso adecuado.',
+                  fr: 'Media Workspace nécessite une connexion et l’autorisation appropriée.',
+                ), isLight: isLight),
+              separator,
               _preAuthNavButton(icon: Icons.account_balance_wallet_outlined,
-                label: _tr(ar: 'المتجر والاقتصاد', en: 'Store & Economy', es: 'Tienda y Economía', fr: 'Boutique et Économie'),
+                label: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
                 onPressed: () => _showPreAuthAccessNotice(
                   ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
                   en: 'Sign in to access the store, wallet and economy.',
@@ -601,7 +612,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ), isLight: isLight),
               separator,
               _preAuthNavButton(icon: Icons.campaign_outlined,
-                label: _tr(ar: 'الإعلانات', en: 'Advertisements', es: 'Publicidad', fr: 'Publicités'),
+                label: 'Ads',
                 onPressed: () => _showPreAuthAccessNotice(
                   ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
                   en: 'Advertising requires an account and approved advertiser permission.',
@@ -1010,8 +1021,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         builder: (context, constraints) {
                           final handheldPortrait = handheldPlatform &&
                               constraints.maxHeight >= constraints.maxWidth;
-                          final wide = constraints.maxWidth >= 980 &&
-                              (!handheldPlatform || !handheldPortrait);
+                          final wide = handheldPlatform
+                               ? (!handheldPortrait && constraints.maxWidth >= 780)
+                               : constraints.maxWidth >= 980;
+                           final compactHandheldWide = handheldPlatform && wide;
                           final hero = _buildHeroIntro(
                             isLight: isLight,
                             handheldPlatform: handheldPlatform,
@@ -1020,7 +1033,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           return SingleChildScrollView(
                             controller: _landingScrollController,
                             padding: EdgeInsets.symmetric(
-                              horizontal: wide ? 36 : 16,
+                              horizontal: compactHandheldWide ? 8 : (wide ? 36 : 16),
                               vertical: 20,
                             ),
                             child: ConstrainedBox(
@@ -1039,15 +1052,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                         children: isArabic
                                             ? [
                                                 Expanded(
-                                                  flex: 7,
+                                                  flex: compactHandheldWide ? 1 : 7,
                                                   child: Directionality(
                                                     textDirection: TextDirection.rtl,
                                                     child: hero,
                                                   ),
                                                 ),
-                                                const SizedBox(width: 28),
+                                                SizedBox(width: compactHandheldWide ? 12 : 28),
                                                 Expanded(
-                                                  flex: 3,
+                                                  flex: compactHandheldWide ? 1 : 3,
                                                   child: Align(
                                                     alignment: Alignment.centerRight,
                                                     child: Directionality(
@@ -1059,7 +1072,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               ]
                                             : [
                                                 Expanded(
-                                                  flex: 3,
+                                                  flex: compactHandheldWide ? 1 : 3,
                                                   child: Align(
                                                     alignment: Alignment.centerLeft,
                                                     child: Directionality(
@@ -1070,7 +1083,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                 ),
                                                 const SizedBox(width: 28),
                                                 Expanded(
-                                                  flex: 7,
+                                                  flex: compactHandheldWide ? 1 : 7,
                                                   child: Directionality(
                                                     textDirection: TextDirection.ltr,
                                                     child: hero,

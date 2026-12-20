@@ -24,10 +24,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
     expect(find.byIcon(Icons.logout), findsOneWidget);
-    expect(find.text('Features'), findsOneWidget);
-    expect(find.text('Community'), findsOneWidget);
-    expect(find.text('Store & Economy'), findsOneWidget);
-    expect(find.text('Advertisements'), findsOneWidget);
+    expect(find.text('Public & Private Rooms'), findsOneWidget);
+    expect(find.text('Media Workspace'), findsOneWidget);
+    expect(find.text('Private Stores & Economy'), findsOneWidget);
+    expect(find.text('Ads'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.byType(MawddaAppDownloads), findsOneWidget);
     expect(find.ancestor(of: find.byType(MawddaAppDownloads), matching: find.byType(Form)), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
     expect(find.text('إنشاء حساب جديد'), findsOneWidget);
     expect(find.text('الدخول كضيف'), findsOneWidget);
     expect(find.byType(MawddaAppDownloads), findsOneWidget);
-    expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.meeting_room_outlined), findsOneWidget);
   });
 
   testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
@@ -223,7 +223,7 @@ void main() {
     expect(find.text('الدخول كضيف'), findsOneWidget);
   });
 
-  testWidgets('Android landscape landing preserves card bounds and public controls', (tester) async {
+  testWidgets('Android landscape landing uses a balanced two-column composition when width permits', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
     AppLanguageService.currentLocale.value = const Locale('ar');
     tester.view.physicalSize = const Size(852, 393);
@@ -245,6 +245,8 @@ void main() {
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.byType(LanguageSwitcherButton), findsOneWidget);
     expect(find.byType(ThemeSwitcherButton), findsOneWidget);
+    final hero = tester.getRect(find.byType(PlatformBrandLockup));
+    expect(hero.center.dx, lessThan(card.center.dx));
   });
 
   testWidgets('Android landscape desktop-site viewport restores the two-column cinematic layout', (tester) async {
