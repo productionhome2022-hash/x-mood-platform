@@ -1,7 +1,7 @@
-# X-MOOD PLATFORM — Deployment, Repair and Execution Policy
+# XMODE PLATFORM — Deployment, Repair and Execution Policy
 
 **Status:** Current subordinate policy — operative 18 December 2026.  
-**Supreme authority:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.  
+**Supreme authority:** `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL`.  
 **Operational record:** GitHub Issue #102.  
 **Primary repository:** `productionhome2022-hash/x-mood-platform`, branch `main`.
 

@@ -1,13 +1,13 @@
-# X-MOOD PLATFORM — Phase 1 Web/PWA Browser and Physical-Device Acceptance Register
+# XMODE PLATFORM — Phase 1 Web/PWA Browser and Physical-Device Acceptance Register
 
 **Register ID:** `PHASE1_BROWSER_DEVICE_ACCEPTANCE_REGISTER_2026-12-18`
-**Governing authority:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` — Articles 34, 35, 36, 68, 70 and 71.
+**Governing authority:** `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL` — Articles 34, 35, 36, 68, 70 and 71.
 **Repository / branch:** `productionhome2022-hash/x-mood-platform` / `main`.
 **Current state:** `OPEN — NOT RUN` until actual browser/device evidence is recorded. This register is an evidence ledger, not an assertion of compatibility.
 
 ## Binding rules
 
-1. The website and installed PWA are the same X-MOOD PLATFORM application: same source code, backend services, APIs, identity/UID, authorization, sessions, databases and data contracts. No new account, profile or wallet may be created when switching browser ↔ installed PWA. The same canonical account UID must be observable on both surfaces; record a redacted UID correlation proof.
+1. The website and installed PWA are the same XMODE PLATFORM application: same source code, backend services, APIs, identity/UID, authorization, sessions, databases and data contracts. No new account, profile or wallet may be created when switching browser ↔ installed PWA. The same canonical account UID must be observable on both surfaces; record a redacted UID correlation proof.
 2. Phase 1 validates Web/PWA on real Android and iOS/iPadOS devices, desktop and tablets. These are Web/PWA tests, not Android Native or iOS Native builds.
 3. Android Native remains Phase 2 only after formal Phase 1 acceptance. iOS Native remains Phase 3 only after Android acceptance and Apple signing readiness.
 4. A CI build, emulator, simulator, responsive viewport emulation or Playwright/WebKit automation is not a substitute for a physical-device row. Record simulated results separately and never upgrade them to physical PASS.

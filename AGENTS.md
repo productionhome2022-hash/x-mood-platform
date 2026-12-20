@@ -1,7 +1,7 @@
-# Mandatory instructions for X-MOOD PLATFORM work
+# Mandatory instructions for XMODE PLATFORM work
 
-**Supreme constitution:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`  
-**Release:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` — Articles 1–82 plus Article 68 bis.  
+**Supreme constitution:** `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`  
+**Release:** `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL` — Articles 1–82 plus Article 68 bis.  
 **Execution record:** GitHub Issue #102.
 
 ## 1. Authority and required reading
@@ -10,7 +10,7 @@ Before each work cycle, read the complete Constitution from its first header cha
 ## 2. Repository and branch
 All engineering, code, tests, builds, fixes, security remediation, reports and derived execution policies are confined to `productionhome2022-hash/x-mood-platform` on `main`. Never create/use another branch without explicit prior Super Owner approval; never force-push or rewrite history.
 
-The lab `productionhome2022-hash/x-mood-5000-simulation-lab` is frozen for all engineering, builds, tests, Workflows, configuration, simulation and all non-exempt files. The sole standing Article 76 exception permits reading/synchronizing exactly the lab Constitution path `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md` and root `README.md`, plus Git Blob/Commit/Branch metadata needed to verify byte-identical parity. No other lab path, Workflow, code, configuration or record may be accessed. Status: `DOCS_ONLY_STANDING_EXCEPTION`.
+The lab `productionhome2022-hash/x-mood-5000-simulation-lab` is frozen for all engineering, builds, tests, Workflows, configuration, simulation and all non-exempt files. The sole standing Article 76 exception permits reading/synchronizing exactly the lab Constitution path `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md` and root `README.md`, plus Git Blob/Commit/Branch metadata needed to verify byte-identical parity. No other lab path, Workflow, code, configuration or record may be accessed. Status: `DOCS_ONLY_STANDING_EXCEPTION`.
 
 ## 3. Constitutional and document integrity
 The primary Constitution and root README must be byte-identical in the same governance commit and have identical Git Blob SHA. The lab Constitution and README must match the primary pair byte-for-byte under the narrow Article 76 exception. Every approved constitutional/governance change updates the Damascus seal, Constitution and primary README in one commit and updates Issue #102 with that exact SHA and evidence. Keep AGENTS, execution policy, deployment policy, traceability and Card #102 aligned to the current Constitution.

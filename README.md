@@ -4,6 +4,7 @@
 
 **التاريخ الدستوري:** 20 ديسمبر 2026 — توقيت دمشق `Asia/Damascus` (+03:00).
 **معرف الإصدار:** `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL`.
+**المسار الدستوري الحاكم:** `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`.
 **السلطة السيادية:** Super Owner.
 **النطاق:** XMODE PLATFORM وجميع تطبيقاتها وخدماتها ومستودعاتها ووثائقها وسياساتها وعملياتها.
 **الحالة:** صيغة نهائية مكتملة معروضة للإقرار السيادي؛ لا يُدّعى ختم اعتماد أو نجاح CI قبل تحقق كل منهما فعلياً.
@@ -1861,7 +1862,7 @@ The constitution controls over this guide and all templates. This guide does not
 - Repository: `productionhome2022-hash/x-mood-platform`, branch: `main`.
 - Verified HEAD: `5d7db204e0a3113c3d0fc5db5d6aa8d2c1b48657`.
 - Effective Constitution: `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-- Constitution file: `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`; retrieved in full for this planning cycle (194,508 characters, 2,135 lines). Re-read and verify current Blob SHA at the start and closeout of every implementation cycle.
+- Constitution file: `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`; retrieved in full for this planning cycle (194,508 characters, 2,135 lines). Re-read and verify current Blob SHA at the start and closeout of every implementation cycle.
 - Current repository evidence includes dedicated code/test areas for auth and guest sessions, stores/wallet/ledger, profiles, rooms/calls, advertising/Media Workspace/media security, owner controls, Android, web/PWA, and CI. Presence of files/tests is inventory evidence only, not proof of end-to-end completion.
 - Exact-SHA workflow refresh for this baseline: Constitution Governance Gate, Dependency Security Audit, CodeQL, Media Scanner Regression, Flutter lockfile validation, Economy Regression and Domain Regression returned success; Full Safe Functions Emulator Regression and Flutter CI were still in progress at the time of this plan. Refresh both before using this baseline for implementation acceptance. No overall CI PASS is claimed.
 
@@ -2420,7 +2421,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 
 ## المادة 72 — توحيد الدستور وREADME وسجل التتبع في المستودع الأساسي
 
-تُحفظ نسخة الدستور الكاملة في المسار `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`، ويجب أن يكون ملف `README.md` الجذري نسخة مطابقة له حرفياً وبايتياً في المستودع الأساسي وعلى الفرع `main`. لا يجوز اختصار README أو استبداله بملخص أو رابط أو نسخة مشتقة. تُحدث النسختان ضمن دفعة واحدة، ويُتحقق من تساوي المحتوى والبصمة قبل إعلان اكتمال المزامنة.
+تُحفظ نسخة الدستور الكاملة في المسار `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`، ويجب أن يكون ملف `README.md` الجذري نسخة مطابقة له حرفياً وبايتياً في المستودع الأساسي وعلى الفرع `main`. لا يجوز اختصار README أو استبداله بملخص أو رابط أو نسخة مشتقة. تُحدث النسختان ضمن دفعة واحدة، ويُتحقق من تساوي المحتوى والبصمة قبل إعلان اكتمال المزامنة.
 
 تُحدّث بطاقة GitHub #102 بإضافة سجل تتبع جديد بعد كل دفعة دستورية، مع عدم تعديل التعليقات والأحداث التاريخية السابقة أو تغيير تواريخها أو نتائجها. لا تُجرى مزامنة تشغيلية مع مستودع آخر.
 
@@ -2483,7 +2484,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 **ثالثاً — الاستثناء الوثائقي الدائم والمحصور في ملفين فقط**
 
 بموجب أمر Super Owner المستمر، يُستثنى من حظر التجميد الوثائقي حصراً الملفان التاليان في المستودع المختبري، وبالقدر اللازم لتحقيق التطابق الحرفي والبايتي مع المستودع الأساسي:
-1. `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`.
+1. `docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`.
 2. `README.md` الجذري.
 
 يجوز فقط قراءة هذين الملفين وبيانات Git Blob/Commit/Branch اللازمة للتحقق، ثم مزامنتهما من النص الكامل المعتمد في المستودع الأساسي على `main` في Commit وثائقي واحد، والتحقق من تطابق المحتوى وبصمة Git Blob. يظل الاستثناء سارياً بصورة مستمرة عند كل تعديل دستوري أو حوكمي معتمد أو عند اكتشاف اختلاف في هذين الملفين، ولا يحتاج إلى أمر فتح جديد لكل مزامنة. يجب أن يكون محتوى الملفين في المختبر مطابقاً تماماً للمحتوى في المستودع الأساسي، دون إضافة ترويسة محلية أو اختلاف أو اختصار أو بيانات تعريف خاصة بالمختبر داخل أي منهما. لا يشمل الاستثناء أي ملف سياسة أو Traceability أو AGENTS أو Workflow أو اختبار أو تقرير أو سجل أو ملف ثالث. وتكون حالة هذا النطاق `DOCS_ONLY_STANDING_EXCEPTION`.
@@ -2618,7 +2619,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 
 **ثالثاً — مواضع المزامنة في المستودع الأساسي وبطاقة 102**
 
-1. ملف الدستور الكامل في المستودع الأساسي: `productionhome2022-hash/x-mood-platform/docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md`.
+1. ملف الدستور الكامل في المستودع الأساسي: `productionhome2022-hash/x-mood-platform/docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md`.
 2. ملف `README.md` الجذري في المستودع الأساسي، متضمناً النص الدستوري الكامل المطابق.
 3. بطاقة التنفيذ والاستمرارية رقم 102 — GitHub Issue #102 — وتُحدّث بقرار Super Owner ونطاقه ومرجع المادة، وCommit SHA الواحد، وGit Blob SHA، والختم الدمشقي، ورابط بوابة الحوكمة ونتيجتها وأدلة المطابقة.
 4. يظل مستودع `productionhome2022-hash/x-mood-5000-simulation-lab` مجمداً هندسياً وتشغيلياً بالكامل وفق المادة 76. يقتصر الاستثناء المستمر على قراءة ومزامنة الملفين المحددين حصراً في المادة 76: ملف الدستور الكامل وREADME الجذري، مع بيانات Git Blob/Commit/Branch اللازمة للتحقق، ولا يشمل أي ملف أو Workflow أو كود أو اختبار أو إعداد آخر. الحالة التشغيلية لهذا النطاق هي `DOCS_ONLY_STANDING_EXCEPTION`.

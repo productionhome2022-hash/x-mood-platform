@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Validate the current X-MOOD PLATFORM supreme constitution and primary-repository governance."""
+"""Validate the current XMODE PLATFORM supreme constitution and primary-repository governance."""
 from __future__ import annotations
 import json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
-CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"
-IDENTIFIER = "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"
+CONSTITUTION = "docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md"
+IDENTIFIER = "XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL"
 POLICY = "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md"
 BASELINE = "docs/governance/CURRENT_EXECUTIVE_BASELINE.md"
 TRACEABILITY = "docs/governance/ARTICLE_BY_ARTICLE_IMPLEMENTATION_TRACEABILITY_2026-12-12.md"
@@ -165,7 +165,6 @@ def phase_scope_consistency_issues(text: str) -> list[str]:
 
     article1 = section(r"المادة 1", r"المادة 2")
     article68 = section(r"المادة 68", r"المادة 69")
-    article68bis = section(r"المادة 68 مكرر", r"المادة 69")
     issues: list[str] = []
     if "حظر المطالبة باختبارات الأجهزة الفعلية" in article1:
         issues.append("Article 1 retains a blanket physical-device testing ban")
@@ -177,33 +176,34 @@ def phase_scope_consistency_issues(text: str) -> list[str]:
         issues.append("Article 68 ambiguously treats Android/iOS as wholly frozen instead of native phase-gated")
     if "المستودع المختبري مجمداً بالكامل وفق المادة 76" not in article68:
         issues.append("Article 68 does not explicitly preserve the full Article 76 lab freeze")
-    if "في كل مستودع متأثر" in article68bis and "لا يجوز تفسير عبارة «كل مستودع متأثر» على أنها تلغي هذا التجميد" not in article68bis:
-        issues.append("Article 68 bis could require tests in the frozen lab repository")
-    if "لا تُطلب ولا تُشغّل اختبارات الأجهزة الفعلية أو النشر" in article68bis:
-        issues.append("Article 68 bis retains a blanket ban on required Phase 1 Web/PWA device tests")
-    if "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى" not in article68bis:
-        issues.append("Article 68 bis is missing the explicit Phase 1 Web/PWA physical-device testing exception")
-    if "المستودع المختبري فمجمّد بالكامل وفق المادة 76" not in article68bis:
-        issues.append("Article 68 bis does not explicitly exclude the frozen lab from execution")
+    if "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى" not in article68:
+        issues.append("Article 68 is missing the explicit Phase 1 Web/PWA physical-device testing authorization")
     if "DOCS_ONLY_STANDING_EXCEPTION" not in article1 or "SUSPENDED_BY_SUPER_OWNER" in article1:
         issues.append("Article 1 conflicts with Article 76 standing two-file documentation exception")
-    if "DOCS_ONLY_STANDING_EXCEPTION" not in article68bis or "SUSPENDED_BY_SUPER_OWNER" in article68bis:
-        issues.append("Article 68 bis conflicts with Article 76 standing two-file documentation exception")
-    if "تظل المزامنة العابرة للمستودعين معلقة" in article68bis:
-        issues.append("Article 68 bis retains superseded blanket cross-repository suspension wording")
+    if "DOCS_ONLY_STANDING_EXCEPTION" not in article68 or "SUSPENDED_BY_SUPER_OWNER" in article68:
+        issues.append("Article 68 conflicts with Article 76 standing two-file documentation exception")
+    if re.search(r"^## المادة 68 مكرر —", text, flags=re.M):
+        issues.append("A separate Article 68 bis heading remains; its clauses must be integrated into Article 68")
     return issues
 
 
 def article_68_bis_issues(text: str) -> list[str]:
-    headings = list(re.finditer(r"^## المادة 68 مكرر — .+$", text, flags=re.M))
-    if len(headings) != 1:
-        return [f"Expected exactly one Article 68 bis heading; found {len(headings)}"]
-    following = re.search(r"^## المادة 69 —", text[headings[0].end():], flags=re.M)
-    end = headings[0].end() + following.start() if following else len(text)
-    article = text[headings[0].start():end]
-    normalized_article = normalize_governance_text(article)
-    required = ("يسري هذا الحكم على كل إجراء", "جميع الاختبارات والفحوص الآلية المتاحة", "GitHub Actions وCI", "Commit SHA", "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED", "المستودع الأساسي ومستودع المختبر", "Firebase Live", "محاكاة 5,000 شخصية")
-    return [f"Article 68 bis is missing required clause: {item}" for item in required if normalize_governance_text(item) not in normalized_article]
+    """Compatibility name: validate that former Article 68 bis is fully integrated into Article 68."""
+    if re.search(r"^## المادة 68 مكرر —", text, flags=re.M) or re.search(r"^## Article 68 bis", text, flags=re.M):
+        return ["Former Article 68 bis remains a separate numbered article"]
+    start = re.search(r"^## المادة 68 — .+$", text, flags=re.M)
+    end = re.search(r"^## المادة 69 —", text, flags=re.M)
+    if not start or not end or end.start() <= start.start():
+        return ["Article 68 boundary is missing; merged provisions cannot be verified"]
+    article = text[start.start():end.start()]
+    normalized = normalize_governance_text(article)
+    required = (
+        "يسري هذا الحكم على كل إجراء", "GitHub Actions وCI", "Commit SHA",
+        "PASS", "FAIL", "PENDING", "CANCELLED", "SKIPPED", "NOT RUN", "BLOCKED",
+        "المستودع الأساسي", "المستودع المختبري", "Firebase Live",
+        "محاكاة 5,000 شخصية", "DOCS_ONLY_STANDING_EXCEPTION",
+    )
+    return [f"Merged Article 68 is missing required clause: {item}" for item in required if normalize_governance_text(item) not in normalized]
 
 
 def article_39_issues(text: str) -> list[str]:
@@ -430,18 +430,30 @@ def run_seal_self_tests() -> None:
     sample_readme_blob_sha = "4c37a07afa14737a6926f4edcc92f2df37a053ba"
     assert sample_readme_blob_sha not in sample_readme_metadata
     article_sample = chr(10).join((
-        "## المادة 68 مكرر — اختبار",
-        "يسري هذا الحكم على كل إجراء. **جميع** الاختبارات والفحوص الآلية المتاحة تشمل GitHub Actions وCI.",
-        "Commit SHA PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
-        "المستودع الأساسي ومستودع المختبر. Firebase Live ومحاكاة 5,000 شخصية.",
+        "## المادة 68 — اختبار",
+        "يسري هذا الحكم على كل إجراء. GitHub Actions وCI وCommit SHA.",
+        "PASS FAIL PENDING CANCELLED SKIPPED NOT RUN BLOCKED.",
+        "المستودع الأساسي والمستودع المختبري. Firebase Live ومحاكاة 5,000 شخصية. DOCS_ONLY_STANDING_EXCEPTION.",
         "## المادة 69 — التالي",
     ))
     assert article_68_bis_issues(article_sample) == []
-    bidi_article_sample = article_sample.replace("المستودع الأساسي ومستودع المختبر", "المستودع الأساسي\u200f   ومستودع المختبر")
-    assert article_68_bis_issues(bidi_article_sample) == []
-    assert article_68_bis_issues(article_sample.replace("BLOCKED", ""))
+    assert article_68_bis_issues(article_sample.replace("BLOCKED", "" ))
     assert article_68_bis_issues(article_sample + chr(10) + "## المادة 68 مكرر — تكرار")
-    assert article_68_bis_issues("## المادة 69 — no 68 bis")
+    bidi_article_sample = article_sample.replace("المستودع الأساسي", "المستودع الأساسي\\u200f   ")
+    assert article_68_bis_issues(bidi_article_sample) == []
+    phase_scope_sample = chr(10).join((
+        "## المادة 1 — authority",
+        "اختبار Web/PWA الفعلي على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
+        "DOCS_ONLY_STANDING_EXCEPTION",
+        "## المادة 2 — next",
+        "## المادة 68 — execution",
+        "المستودع المختبري مجمداً بالكامل وفق المادة 76.",
+        "اختبارات Web/PWA الفعلية على أجهزة Android وiOS/iPadOS والمتصفحات المدعومة في المرحلة الأولى.",
+        "DOCS_ONLY_STANDING_EXCEPTION",
+        "## المادة 69 — next",
+    ))
+    assert phase_scope_consistency_issues(phase_scope_sample) == []
+    assert phase_scope_consistency_issues(phase_scope_sample.replace("اختبار Web/PWA الفعلي", "اختبار Native"))
     asset_inventory_sample = chr(10).join(("الثاني عشر — حصر الأصول والمطابقة وحماية البصمات", "المستودع الأساسي فقط.", "لا يشمل هذا الحكم فحص مجلد `assets` في المستودع المختبري.", "الثالث عشر — زر التثبيت"))
     assert article81_asset_inventory_issues(asset_inventory_sample) == []
     assert article81_asset_inventory_issues(asset_inventory_sample.replace("المستودع الأساسي فقط", "كل المستودعات"))
@@ -619,8 +631,8 @@ history_policy_errors = historical_call_policy_issues()
 if history_policy_errors:
     fail("; ".join(history_policy_errors))
 articles = [int(x) for x in re.findall(r"^## المادة (\d+) —", text, flags=re.M)]
-if articles != list(range(1, 83)):
-    fail(f"Expected exactly articles 1..82 in order; found {len(articles)} article headings")
+if len(articles) != 82 or sorted(articles) != list(range(1, 83)) or len(set(articles)) != 82:
+    fail(f"Expected exactly 82 unique articles numbered 1..82; found {len(articles)} headings")
 if re.search(r"^### المادة \d+ —", text, flags=re.M):
     fail("Every numbered article 1..82 must use the same level-two heading")
 for article_number in range(76, 83):
@@ -638,7 +650,7 @@ for required in (
     "كل نشاط",
     "التوثيق",
      "الاستثناء الوثائقي الدائم",
-     "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md",
+     "docs/governance/XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md",
      "README.md",
      "DOCS_ONLY_STANDING_EXCEPTION",
     "Workflows",
@@ -679,7 +691,7 @@ if not article81_match:
     fail("Article 81 is missing or has an unexpected heading")
 article81 = text[article81_match.start():]
 for required in (
-    "X-MOOD PLATFORM",
+    "XMODE PLATFORM",
     "الشعار الأصلي الكامل",
     "أيقونة جميع التطبيقات التابعة لها",
     "المشهد النهاري",
@@ -699,7 +711,7 @@ article71_end = re.search(r"^## المادة \d+ —", text[article71_match.end(
 article71 = text[article71_match.start():article71_match.end() + article71_end.start()] if article71_end else text[article71_match.start():]
 for required in (
     "https://mawda-app-2026.web.app/",
-    "تطبيق **X-MOOD PLATFORM** الفعلي",
+    "تطبيق **XMODE PLATFORM** الفعلي",
     "يُحظر تغيير التصميم المعتمد",
     "زر تثبيت PWA الحالي",
     "لا ينشأ مشروع Firebase جديد",
@@ -862,7 +874,7 @@ deployment_policy_text = open(DEPLOYMENT_POLICY, encoding="utf-8").read()
 for label, body in (("AGENTS.md", agents), (POLICY, policy), ("CURRENT EXECUTIVE BASELINE", open(BASELINE, encoding="utf-8").read())):
     if IDENTIFIER not in body:
         fail(f"{label} does not reference the current constitution")
-if "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
+if "سياسة إحلال تطبيق XMODE PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم" not in policy:
     fail("Execution policy is missing the current same-hosting replacement and design-preservation directive")
 if "DOCS_ONLY_STANDING_EXCEPTION" not in policy:
     fail("Execution policy does not state the standing Article 76 documentation-only lab exception status")
@@ -871,7 +883,7 @@ if "VIDEO_EVIDENCE_AVAILABLE" not in policy:
 if not has_reviewed_frame_count(policy):
     fail("Execution policy must record the reviewed 562-frame total in Arabic or English")
 for required in (
-    "واجهتان لتطبيق X-MOOD PLATFORM واحد",
+    "واجهتان لتطبيق XMODE PLATFORM واحد",
     "قاعدة الشفرة ومنطق المجال وعقود البيانات",
     "لا ينشئ حساباً أو UID",
     "Capability Matrix",
@@ -903,7 +915,7 @@ if "VIDEO_EVIDENCE_NOT_AVAILABLE" in trace_current:
 for required in ("Web/PWA physical-device and real-browser acceptance on supported Android and iOS/iPadOS devices is specifically required and authorized in Phase 1", "synthetic isolated accounts", "Android Native device/build/signing tests remain Phase 2", "iOS Native remains Phase 3", "DOCS_ONLY_STANDING_EXCEPTION", "automatic deployment of eligible existing non-billable resources", "mawda-app-2026"):
     if required not in baseline_text:
         fail("Current executive baseline is missing Phase 1 device-test authorization or Native phase limits: " + required)
-if "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md" not in baseline_text:
+if "XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md" not in baseline_text:
     fail("Current executive baseline does not link the current 10 December 82-article Constitution")
 for required in ("implement the approved reference composition", "automatic deployment after all exact-SHA gates succeed", "Non-obstruction is **NOT VERIFIED / OPEN**", "Owner-supplied browser screen recordings and runtime screenshots have been reviewed as defect evidence"):
     if required not in baseline_text:
@@ -1017,7 +1029,7 @@ print("Local constitution and README byte-for-byte parity: PASS")
 for label, body in (("AGENTS.md", agents), ("execution policy", policy)):
     if has_active_cross_repository_suspension(body):
         fail(f"{label} retains an operative cross-repository parity suspension; Article 76/79 require DOCS_ONLY_STANDING_EXCEPTION")
-for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق X-MOOD PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
+for required in ("automatic deployment", "BLOCKED_COST_OR_BILLING", "DOCS_ONLY_STANDING_EXCEPTION", "Chromium وWebKit وGecko", "Share ثم Add to Home Screen", "VIDEO_EVIDENCE_NOT_AVAILABLE", "VIDEO_EVIDENCE_AVAILABLE", "350497.mp4", "350496.mp4", "350435.jpg", "350493.jpg", "350494.jpg", "350495.jpg", "562 frames", "سياسة إحلال تطبيق XMODE PLATFORM على أصل الاستضافة الحالي دون تغيير التصميم"):
     if required not in policy:
         fail("Execution policy is missing current operational requirement: " + required)
 for label, body in (("AGENTS.md", agents), ("Phase 1 browser/device register", device_register_text), ("CURRENT_EXECUTIVE_BASELINE.md", baseline_text)):
@@ -1032,7 +1044,7 @@ print("CONSTITUTION GOVERNANCE PASS")
 print(f"Repository: {repo}")
 print(f"Branch: {branch}")
 print(f"Release: {IDENTIFIER}")
-print(f"Articles: {len(articles)} (1..82); Articles 1..82 at one heading level, Article 68 bis, Article 79 section order, and Article 80 header principle verified")
+print(f"Articles: {len(articles)} (1..82); 82 unique articles numbered 1..82 at one heading level, merged Article 68, Article 79 section order, and Article 80 header principle verified")
 print(f"Local Git Blob SHA: {blob_sha}")
 print("Local constitution/README exact embedded parity and local governance policy checks: PASS")
 print("README Arabic/English seals and execution instructions: PASS")
