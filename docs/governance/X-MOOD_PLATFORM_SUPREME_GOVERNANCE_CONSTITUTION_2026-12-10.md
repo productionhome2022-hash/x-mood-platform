@@ -1,3 +1,7 @@
+> **HISTORICAL / SUPERSEDED — 20 DECEMBER 2026.** This file is preserved verbatim as the historical source record and is no longer the operative constitution. The sole new constitutional text is [XMODE PLATFORM Supreme Governance Constitution — 20 December 2026](XMODE_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-20.md), release `XMODE-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL`. After Super Owner approval, the new constitution governs XMODE PLATFORM and supersedes conflicting prior provisions. Historical project IDs, resource IDs, filenames and repository paths in this archive are retained only as technical traceability and do not restore any former brand identity.
+
+---
+
 # X-MOOD PLATFORM
 
 # دستور X-MOOD PLATFORM — المرجعية السيادية العليا الموحدة
