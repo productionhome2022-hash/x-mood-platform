@@ -507,16 +507,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 compactAction(
-                  tooltip: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
-                  icon: Icons.account_balance_wallet_outlined,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
-                    en: 'Sign in to access the store, wallet and economy.',
-                    es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
-                    fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
-                  ),
-                ),
-                compactAction(
                   tooltip: 'Ads',
                   icon: Icons.campaign_outlined,
                   onPressed: () => _showPreAuthAccessNotice(
@@ -524,6 +514,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     en: 'Advertising requires an account and approved advertiser permission.',
                     es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
                     fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
+                  ),
+                ),
+                compactAction(
+                  tooltip: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
+                  icon: Icons.account_balance_wallet_outlined,
+                  onPressed: () => _showPreAuthAccessNotice(
+                    ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
+                    en: 'Sign in to access the store, wallet and economy.',
+                    es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
+                    fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
                   ),
                 ),
                 compactAction(
@@ -602,15 +602,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   fr: 'Media Workspace nécessite une connexion et l’autorisation appropriée.',
                 ), isLight: isLight),
               separator,
-              _preAuthNavButton(icon: Icons.account_balance_wallet_outlined,
-                label: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
-                onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
-                  en: 'Sign in to access the store, wallet and economy.',
-                  es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
-                  fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
-                ), isLight: isLight),
-              separator,
               _preAuthNavButton(icon: Icons.campaign_outlined,
                 label: 'Ads',
                 onPressed: () => _showPreAuthAccessNotice(
@@ -618,6 +609,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   en: 'Advertising requires an account and approved advertiser permission.',
                   es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
                   fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
+                ), isLight: isLight),
+              _preAuthNavButton(icon: Icons.account_balance_wallet_outlined,
+                label: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
+                onPressed: () => _showPreAuthAccessNotice(
+                  ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
+                  en: 'Sign in to access the store, wallet and economy.',
+                  es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
+                  fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
                 ), isLight: isLight),
               separator,
               Tooltip(message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'),
@@ -914,7 +913,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
                 if (_message != null) ...[
                   const SizedBox(height: 8),
-                  Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDC6B38), fontSize: 12)),
+                  Text(_message ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFDC6B38), fontSize: 12)),
                 ],
                 const SizedBox(height: 8),
                 gradientAction(

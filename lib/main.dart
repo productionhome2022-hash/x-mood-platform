@@ -32,16 +32,25 @@ void _recordRuntimeError(Object error, StackTrace stackTrace) {
 
 String _safeRuntimeStack(StackTrace? stackTrace) {
   if (stackTrace == null) return 'STACK_TRACE_UNAVAILABLE';
-  final frames = stackTrace
-      .toString()
+  final raw = stackTrace.toString();
+  final frames = raw
       .split('\n')
       .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
       .where((line) =>
+          line.contains('package:x_mood_app/') ||
           line.contains('package:x_mood_platform/') ||
-          line.contains('lib/'))
-      .take(8)
+          line.contains('main.dart.js') ||
+          line.contains('dart-sdk/lib/_internal/js_dev_runtime') ||
+          line.contains('dart:'))
+      .take(14)
       .toList(growable: false);
-  return frames.isEmpty ? 'APP_FRAME_NOT_FOUND' : frames.join('\n');
+  // pubspec.yaml names this package x_mood_app. Keep browser/Dart frames
+  // when source maps do not expose package paths; never hide a real stack.
+  final visibleFrames = frames.isNotEmpty
+      ? frames
+      : raw.split('\n').map((line) => line.trim()).where((line) => line.isNotEmpty).take(14).toList(growable: false);
+  return visibleFrames.isEmpty ? 'STACK_TRACE_EMPTY' : visibleFrames.join('\n');
 }
 
 void _installRuntimeDiagnostics() {

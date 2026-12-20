@@ -74,6 +74,25 @@ void main() {
     expect(account.center.dx, lessThan(hero.center.dx));
   });
 
+  testWidgets('desktop pre-auth navigation keeps Media Workspace immediately beside Ads', (tester) async {
+    final previousLocale = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('en');
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      AppLanguageService.currentLocale.value = previousLocale;
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(home: const LoginScreen()));
+    await tester.pumpAndSettle();
+    final media = tester.getCenter(find.text('Media Workspace'));
+    final ads = tester.getCenter(find.text('Ads'));
+    final stores = tester.getCenter(find.text('Private Stores & Economy'));
+    expect(ads.dx, greaterThan(media.dx));
+    expect(stores.dx, greaterThan(ads.dx));
+  });
+
   testWidgets('language selector opens and applies the selected locale', (tester) async {
     final previousLocale = AppLanguageService.currentLocale.value;
     AppLanguageService.currentLocale.value = const Locale('ar');
