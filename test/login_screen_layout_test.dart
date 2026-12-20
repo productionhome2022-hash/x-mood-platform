@@ -94,6 +94,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(LanguageSwitcherButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(LanguageSwitcherButton));
     await tester.pumpAndSettle();
     expect(find.text('English'), findsOneWidget);
@@ -174,7 +176,7 @@ void main() {
     final hero = tester.getRect(find.byType(PlatformBrandLockup));
     expect(card.top, greaterThan(hero.top));
     expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.meeting_room_outlined), findsOneWidget);
   });
 
   testWidgets('iOS desktop-site viewport keeps login card within the screen width', (tester) async {
