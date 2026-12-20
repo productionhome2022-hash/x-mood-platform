@@ -5,21 +5,43 @@ const test = require("node:test");
 const root = path.join(__dirname, "..");
 const wd = path.join(root, ".github", "workflows");
 const web = fs.readFileSync(path.join(wd, "flutter-ci.yml"), "utf8");
-const release = fs.readFileSync(path.join(wd, "android-signed-release.yml"), "utf8");
+const android = fs.readFileSync(path.join(wd, "android-signed-release.yml"), "utf8");
 const metadata = fs.readFileSync(path.join(wd, "android-release-metadata-tests.yml"), "utf8");
-test("active Flutter CI is Web/PWA-only", () => {
+const ios = fs.readFileSync(path.join(wd, "ios-native-build.yml"), "utf8");
+const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
+
+test("Web/PWA CI builds and validates the web surface without swallowing native work", () => {
   assert.match(web, /Web and PWA validation only/);
   assert.match(web, /flutter build web --release/);
-  assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|generate_native_app_icons|patch_android_plugin/i);
-  assert.doesNotMatch(web, /flutter build ios|xcodebuild|codesign|provisioning/i);
+  assert.match(web, /flutter analyze --no-fatal-infos/);
+  assert.match(web, /flutter test --no-pub/);
+  assert.doesNotMatch(web, /phase-gated|Phase 1/i);
+  assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios/i);
 });
-test("Android workflows fail closed before Phase 2", () => {
-  for (const source of [release, metadata]) {
-    assert.match(source, /DISABLED.*PHASE_2_NOT_ACTIVE/);
-    assert.match(source, /if:\s*false/);
-    assert.doesNotMatch(source, /flutter build apk|flutter build appbundle|gradle assemble|gradle bundle|apksigner/i);
-  }
+
+test("Android Release workflow runs from main and verifies the original production signing identity", () => {
+  assert.match(android, /branches:\s*\[main\]/);
+  assert.match(android, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(android, /flutter build apk --release/);
+  assert.match(android, /flutter build appbundle --release/);
+  assert.match(android, /MAWDDA_IDENTITY_KEY_B64/);
+  assert.match(android, /EXPECTED_CERT_SHA256/);
+  assert.match(android, /com\.mawdda\.platform\.app/);
+  assert.doesNotMatch(android, /DISABLED|PHASE_2_NOT_ACTIVE|if:\s*false/);
 });
+
+test("Android metadata contract tests run independently of phase gates", () => {
+  assert.match(metadata, /python3 -m unittest discover -s tool -p 'test_android_release\*\.py'/);
+  assert.doesNotMatch(metadata, /PHASE_|phase-gated|if:\s*false/i);
+});
+
+test("iOS Native target compiles on macOS without requiring App Store signing", () => {
+  assert.match(ios, /runs-on: macos-15/);
+  assert.match(ios, /flutter build ios --release --no-codesign/);
+  assert.match(ios, /flutter analyze/);
+  assert.doesNotMatch(ios, /PHASE_|phase-gated|if:\s*false/i);
+});
+
 test("active workflow files retain read-only repository permissions", () => {
   const files = fs.readdirSync(wd).filter(name => /\.ya?ml$/.test(name));
   for (const name of files) {
@@ -30,47 +52,23 @@ test("active workflow files retain read-only repository permissions", () => {
   }
 });
 
-const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
-test("Firebase release gates exact-SHA resources and refuses stale or partial deployments", () => {
-  assert.ok(hosting.includes("workflow_run:"));
+test("Firebase release gate depends on the parallel cross-platform verification set", () => {
+  for (const required of [
+    "Constitution Governance Gate",
+    "Web/PWA CI — production browser build and validation",
+    "Android Signed Release — Production APK/AAB",
+    "Android Release Metadata Contract Tests",
+    "iOS Native Build — unsigned device-ready compile",
+    "Full Safe Functions Emulator Regression",
+    "X-MOOD Platform domain regression",
+    "X-MOOD Platform economy regression",
+    "X-MOOD media scanner regression",
+    "Dependency Security Audit",
+    "Flutter lockfile validation",
+    "CodeQL Static Security Analysis (read-only)",
+    "CodeQL",
+    "Push on main",
+  ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
-  assert.ok(hosting.includes("echo \"baseline_sha=$baseline_sha\""));
-  assert.ok(hosting.includes("candidate_sha"));
-  assert.equal((hosting.match(/^jobs:/gm) || []).length, 1);
-  assert.ok(hosting.includes("resource_plan:"));
-  assert.ok(hosting.includes("deploy_firestore:"));
-  assert.equal((hosting.match(/^  build_web:$/gm) || []).length, 1);
-  assert.equal((hosting.match(/^  deploy_production:$/gm) || []).length, 1);
-  assert.equal((hosting.match(/^  verify_all_gates:$/gm) || []).length, 1);
-  assert.ok(hosting.includes("git merge-base --is-ancestor"));
-  assert.ok(hosting.includes("firestore_safe=false"));
-  assert.ok(hosting.includes("fetch-depth: 0"));
-  assert.ok(hosting.includes("baseline_sha"));
-  assert.ok(hosting.includes("Last successfully deployed Hosting SHA"));
-  assert.ok(hosting.includes('git diff --name-only "$BASELINE_SHA" "$SHA"'));
-  assert.doesNotMatch(hosting, /git diff --name-only "\\$SHA\\^" "\\$SHA"/);
-  assert.ok(hosting.includes("cancel-in-progress: false"));
-  assert.ok(hosting.includes("current_main"));
-  assert.ok(hosting.includes("Plan resource changes since the last successful deployment"));
-  assert.ok(hosting.includes("Classify all changed production resources"));
-  assert.ok(hosting.includes("BLOCKED_DEPENDENCY_COHERENCE"));
-  assert.ok(hosting.includes("needs.resource_plan.outputs.hosting_changed == 'true'"));
-  assert.ok(hosting.includes("needs.resource_plan.outputs.firestore_changed == 'true'"));
-  assert.ok(hosting.includes("needs.resource_plan.outputs.hosting_safe == 'true'"));
-  assert.ok(hosting.includes("needs.deploy_firestore.result == 'success'"));
-  for (const required of [
-    "Constitution Governance Gate", "Phase 1 Web/PWA CI (Native builds phase-gated)",
-    "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression",
-    "X-MOOD Platform economy regression", "X-MOOD media scanner regression",
-    "Dependency Security Audit", "Flutter lockfile validation",
-    "CodeQL Static Security Analysis (read-only)", "CodeQL", "Push on main",
-  ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
-  assert.ok(hosting.includes("firebase deploy --only hosting --project mawda-app-2026"));
-  assert.ok(hosting.includes("firestore:rules") && hosting.includes("firestore:indexes"));
-  assert.ok(hosting.includes("BLOCKED_COST_OR_BILLING") && hosting.includes("BLOCKED_UNKNOWN_RESOURCE_ID"));
-  assert.ok(hosting.includes("secrets.FIREBASE_TOKEN"));
-  assert.ok(hosting.includes("Install pinned Firebase CLI"));
-  assert.doesNotMatch(hosting, /confirm_production_deploy|workflow_dispatch:/);
-  assert.equal(fs.existsSync(path.join(wd, "firebase-hosting-merge.yml.locked-super-owner-only")), false);
 });

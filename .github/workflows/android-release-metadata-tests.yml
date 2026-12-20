@@ -1,14 +1,33 @@
-name: DISABLED — PHASE_2_NOT_ACTIVE — Android release metadata tests
+name: Android Release Metadata Contract Tests
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'tool/verify_android_release_metadata.py'
+      - 'tool/test_android_release_metadata.py'
+      - 'tool/test_android_release_contract.py'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: android-release-metadata-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  frozen_guard:
-    if: false
+  metadata:
+    name: Verify Android release metadata contracts
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Phase 2 is not active. Android Native metadata tests are blocked until Phase 1 Web/PWA acceptance." && exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Run Android release metadata and artifact contract tests
+        run: python3 -m unittest discover -s tool -p 'test_android_release*.py' -v

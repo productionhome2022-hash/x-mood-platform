@@ -4,13 +4,16 @@ on:
   workflow_run:
     workflows:
       - "Constitution Governance Gate"
-      - "Phase 1 Web/PWA CI (Native builds phase-gated)"
+      - "Web/PWA CI — production browser build and validation"
       - "Full Safe Functions Emulator Regression"
       - "X-MOOD Platform domain regression"
       - "X-MOOD Platform economy regression"
       - "X-MOOD media scanner regression"
       - "Dependency Security Audit"
       - "Flutter lockfile validation"
+      - "Android Signed Release — Production APK/AAB"
+      - "Android Release Metadata Contract Tests"
+      - "iOS Native Build — unsigned device-ready compile"
       - "CodeQL Static Security Analysis (read-only)"
       - "CodeQL"
       - "Push on main"

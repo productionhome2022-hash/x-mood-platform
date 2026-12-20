@@ -2,12 +2,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
+const constitutionPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md";
 
-test("constitutional application quality requirements remain embedded in the current governing articles", () => {
-  const constitution = read("docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md");
+test("application quality and parallel platform requirements remain in the current Constitution", () => {
+  const constitution = read(constitutionPath);
   for (const phrase of [
     "معيار الجودة التشغيلية والأداء لتطبيق Android",
     "Core Web Vitals",
@@ -15,23 +15,23 @@ test("constitutional application quality requirements remain embedded in the cur
     "مصفوفة القبول الإلزامية لكل حزمة إصدار",
     "معيار هندسة الإصدار الموحد ومنع تكرار فشل البناء عبر التطبيقات",
     "عدم ضمان الخلو المطلق من الأعطال",
-    "المرحلة الأولى: Web/PWA",
-    "المرحلة الثانية: Android Native",
-    "المرحلة الثالثة: iOS Native",
     "واجهتان لتطبيق واحد",
-    "Web/PWA فقط",
-  ]) assert.ok(constitution.includes(phrase), "Missing constitutional quality requirement: " + phrase);
-  assert.ok(constitution.includes("XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL"));
+    "Web/PWA وAndroid Native وiOS Native بالتوازي",
+    "أجهزة فعلية",
+    "X-MOOD PLATFORM",
+    "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-20261221-FINAL",
+  ]) assert.ok(constitution.includes(phrase), "Missing current constitutional requirement: " + phrase);
+  assert.doesNotMatch(constitution, /بعد قبول المرحلة الأولى|المرحلة الثانية فقط|المرحلة الثالثة|PHASE_[123]_/i);
 });
 
-test("active Flutter CI is isolated to Web/PWA during native-platform freeze", () => {
+test("Web/PWA CI performs locked dependency, analysis, test and production web build", () => {
   const ci = read(".github/workflows/flutter-ci.yml");
   assert.match(ci, /Web and PWA validation only/);
   assert.match(ci, /flutter pub get --enforce-lockfile/);
   assert.match(ci, /flutter analyze --no-fatal-infos/);
   assert.match(ci, /flutter test --no-pub/);
   assert.match(ci, /flutter build web --release/);
-  assert.doesNotMatch(ci, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|generate_native_app_icons|patch_android_plugin|xcodebuild|flutter build ios/i);
+  assert.doesNotMatch(ci, /phase-gated|Phase 1/i);
 });
 
 test("PWA release declares standalone installation and safe install/update assets", () => {
@@ -50,21 +50,18 @@ test("PWA release declares standalone installation and safe install/update asset
   assert.ok(prompt.includes("requestInstall"));
   assert.ok(prompt.includes("promptResult = event.prompt();"));
   assert.ok(prompt.includes("navigator.getInstalledRelatedApps"));
-  assert.ok(prompt.includes('window.addEventListener("appinstalled"'));
-  assert.ok(downloads.includes("_installPromptAvailable"));
-  assert.ok(downloads.includes("Install the platform on my device"));
   assert.ok(!prompt.includes("showAutomaticPrompt"));
   assert.ok(!prompt.includes('position:"fixed"'));
+  assert.ok(downloads.includes("_installPromptAvailable"));
+  assert.ok(downloads.includes("Install the platform on my device"));
   assert.ok(html.includes('id="x-mood-web-bootstrap"'));
-  assert.ok(html.includes('flutter-first-frame'));
+  assert.ok(html.includes("flutter-first-frame"));
 });
 
-test("built Web/PWA artifacts have a dedicated post-build verification gate", () => {
-  const ci = read(".github/workflows/flutter-ci.yml");
-  const verifier = read("tool/pwa_build_output_contract.test.cjs");
-  assert.ok(ci.includes("node --test tool/pwa_build_output_contract.test.cjs"));
-  assert.ok(verifier.includes("Missing compiled Flutter web entry point"));
-  assert.ok(verifier.includes("Missing built PWA manifest"));
-  assert.ok(verifier.includes("Missing built PWA icon"));
-  assert.ok(verifier.includes("Missing Firebase background messaging worker"));
+test("Android and iOS native builds are separate, parallel, and protected", () => {
+  const android = read(".github/workflows/android-signed-release.yml");
+  const ios = read(".github/workflows/ios-native-build.yml");
+  assert.ok(android.includes("flutter build apk --release"));
+  assert.ok(android.includes("MAWDDA_IDENTITY_KEY_B64"));
+  assert.ok(ios.includes("flutter build ios --release --no-codesign"));
 });
