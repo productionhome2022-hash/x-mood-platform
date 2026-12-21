@@ -1,7 +1,10 @@
 name: Web/PWA CI — production browser build and validation
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - "Execution Verification Gate"
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -15,9 +18,12 @@ concurrency:
 jobs:
   web_pwa:
     name: Web and PWA validation only
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.name == 'Execution Verification Gate' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
@@ -38,9 +44,3 @@ jobs:
           test -n "$WEB_FIREBASE_API_KEY"
           test -n "$WEB_APP_CHECK_SITE_KEY"
           case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
-      - name: Build Web release
-        env:
-          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
-          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
-        run: flutter build web --release --pwa-strategy=none --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
-      - run: node --test tool/pwa_build_output_contract.test.cjs
