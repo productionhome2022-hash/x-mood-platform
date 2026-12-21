@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: mawdda-android-signed-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
 # iOS GoogleService-Info.plist production validation is an independent native gate; it must not freeze Android release work.
