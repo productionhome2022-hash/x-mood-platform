@@ -1837,7 +1837,7 @@ Before implementation, during implementation, at integration and at acceptance, 
    - Firebase Hosting Site ID: `mawda-app-2026`.
    - Firebase Hosting URL: `https://mawda-app-2026.web.app`.
    - Web Auth domain: `mawda-app-2026.firebaseapp.com`.
-3. **حسابات الخدمة الإنتاجية المسجلة:** Firebase Admin service account: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`، وGitHub Actions deployer service account: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`. لا تُنشر مفاتيحها الخاصة أو بيانات اعتمادها.
+3. **حسابات الخدمة الإنتاجية المسجلة:** Firebase Admin service account: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`، ومعرّفها الفريد `114820384974768871442`؛ وGitHub Actions deployer service account: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`، ومعرّفها الفريد `109189557268140644928`. لا تُنشر مفاتيحها الخاصة أو بيانات اعتمادها.
 4. يجب أن تطابق إعدادات Android وWeb وiOS معرفات الإنتاج أعلاه حرفياً. يصحح أي ملف إعداد لا يطابق التسجيل الإنتاجي الرسمي قبل بناء التطبيق أو نشره.
 5. **هوية حساب Cloudflare الإنتاجية المثبتة:** Account ID: `69cb2c74e4f02e4b3addb134a5ad3a63`؛ Account Type: `standard`. لا يُخمن Zone ID أو Worker ID أو Tunnel ID؛ ويُثبت كل معرف من لوحة المزود الإنتاجية قبل توجيه عملية نشر إليه.
 6. **Firebase Storage وCloud Storage:** لا يخمن Storage Bucket ID. يُستخرج المعرف الفعلي من مورد الإنتاج القائم لدى المزود، ثم تستخدمه جميع إعدادات التطبيق والنشر المطابقة.
