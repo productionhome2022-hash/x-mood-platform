@@ -70,6 +70,9 @@ test("static verification follows constitutional preflight and tests follow the 
     assert.ok(source.includes('"Constitution Governance Gate"'), file + " must wait for constitutional preflight");
     assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
     assert.match(source, /github\.event\.workflow_run\.head_sha == github\.sha/);
+    const checkoutCount = (source.match(/uses: actions\/checkout@v5/g) || []).length;
+    const exactShaCheckoutCount = (source.match(/ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/g) || []).length;
+    assert.equal(exactShaCheckoutCount, checkoutCount, file + " must pin every checkout to the originating SHA");
   }
 
   const gate = workflow("execution-verification-gate.yml");
@@ -93,6 +96,9 @@ test("static verification follows constitutional preflight and tests follow the 
     assert.ok(source.includes('"Execution Verification Gate"'), file + " must wait for static verification");
     assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
     assert.match(source, /github\.event\.workflow_run\.head_sha == github\.sha/);
+    const checkoutCount = (source.match(/uses: actions\/checkout@v5/g) || []).length;
+    const exactShaCheckoutCount = (source.match(/ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/g) || []).length;
+    assert.equal(exactShaCheckoutCount, checkoutCount, file + " must pin every checkout to the originating SHA");
   }
 });
 
