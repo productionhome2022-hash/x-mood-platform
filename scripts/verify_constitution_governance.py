@@ -83,9 +83,14 @@ def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]
         if require_article71:
             errors.append("Operative Article 71 approval/seal section is missing.")
         return errors
-    article_stamps = re.findall(stamp_pattern, article_match.group(0))
+    article_stamp_pattern = (
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
+        r"\(Asia/Damascus\)"
+    )
+    article_stamps = re.findall(article_stamp_pattern, article_match.group(0), re.S)
     if len(article_stamps) != 1:
-        errors.append("Article 71 must contain exactly one paired approval/seal timestamp.")
+        errors.append("Article 71 must contain exactly one UTC/Damascus approval timestamp pair.")
     elif article_stamps[0] != header_stamp.groups():
         errors.append("Article 71 approval timestamp does not exactly match the constitutional header seal.")
     return errors

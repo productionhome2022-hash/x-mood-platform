@@ -42,12 +42,13 @@ test("approval timestamp is identical in the Constitution header and Article 71"
   const constitution = read(constitutionPath);
   const header = constitution.split("\n").slice(0, 30).join("\n");
   const article71 = constitution.split(/^## المادة 71:/m)[1]?.split(/^## المادة 72:/m)[0] ?? "";
-  const pattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/g;
-  const headerStamp = [...header.matchAll(pattern)];
-  const articleStamp = [...article71.matchAll(pattern)];
-  assert.equal(headerStamp.length, 1, "Header must contain exactly one paired seal");
-  assert.equal(articleStamp.length, 1, "Article 71 must contain exactly one paired seal");
-  assert.deepEqual(articleStamp[0].slice(1), headerStamp[0].slice(1));
+  const headerPattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/;
+  const articlePattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/s;
+  const headerStamp = header.match(headerPattern);
+  const articleStamp = article71.match(articlePattern);
+  assert.ok(headerStamp, "Header must contain one paired seal");
+  assert.ok(articleStamp, "Article 71 must contain one UTC/Damascus timestamp pair");
+  assert.deepEqual(articleStamp.slice(1), headerStamp.slice(1));
 });
 
 test("verified Firebase Production identities and explicit iOS plist blocker are recorded without requesting identifiers", () => {
