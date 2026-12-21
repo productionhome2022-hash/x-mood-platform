@@ -1,0 +1,96 @@
+name: Test Verification Gate
+
+on:
+  workflow_run:
+    workflows:
+      - "Execution Verification Gate"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: x-mood-test-verification-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Wait for all exact-SHA test suites
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Require every test suite to finish successfully on the same current SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          required_tests=(
+            "Web/PWA CI — responsive validation and tests"
+            "Full Safe Functions Emulator Regression"
+            "X-MOOD Platform domain regression"
+            "X-MOOD Platform economy regression"
+            "X-MOOD media scanner regression"
+          )
+          for attempt in $(seq 1 240); do
+            current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+            if [[ "$current_main" != "$SHA" ]]; then
+              echo "SUPERSEDED: main advanced to $current_main while tests were running. No build or deployment is authorized for $SHA."
+              exit 0
+            fi
+            pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+            runs="$(jq 'add' <<< "$pages")"
+            waiting=()
+            failed=()
+            for required_name in "${required_tests[@]}"; do
+              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
+              if [[ "$(jq 'length' <<< "$matching")" -eq 0 ]]; then
+                waiting+=("$required_name=not-started")
+                continue
+              fi
+              latest="$(jq -c '.[0]' <<< "$matching")"
+              status="$(jq -r '.status' <<< "$latest")"
+              conclusion="$(jq -r '.conclusion // "pending"' <<< "$latest")"
+              if [[ "$status" != "completed" ]]; then
+                waiting+=("$required_name=$status")
+                continue
+              fi
+              if [[ "$conclusion" != "success" ]]; then
+                failed+=("$required_name=$conclusion")
+                continue
+              fi
+              run_id="$(jq -r '.id' <<< "$latest")"
+              job_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$run_id/jobs?per_page=100")"
+              jobs="$(jq 'add' <<< "$job_pages")"
+              if [[ "$(jq '.jobs | length' <<< "$jobs")" -eq 0 ]]; then
+                failed+=("$required_name=no-executed-jobs")
+                continue
+              fi
+              job_failures="$(jq -r '[.jobs[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | join(", ")' <<< "$jobs")"
+              if [[ -n "$job_failures" ]]; then
+                failed+=("$required_name=job-evidence:$job_failures")
+              fi
+            done
+            if (( ${#failed[@]} > 0 )); then
+              echo "TEST_VERIFICATION_FAILED on exact SHA $SHA:"
+              printf '%s\n' "${failed[@]}"
+              exit 1
+            fi
+            if (( ${#waiting[@]} == 0 )); then
+              current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+              if [[ "$current_main" != "$SHA" ]]; then
+                echo "SUPERSEDED: all tests passed on $SHA, but main advanced to $current_main. No deployment is authorized."
+                exit 0
+              fi
+              echo "TEST_VERIFICATION_GATE_PASS: all five test suites have executed successfully on exact current SHA $SHA."
+              exit 0
+            fi
+            echo "Waiting for exact-SHA test suites (attempt $attempt/240): ${waiting[*]}"
+            sleep 15
+          done
+          echo "BLOCKED: test suites did not all complete within the 60-minute gate window."
+          exit 1
