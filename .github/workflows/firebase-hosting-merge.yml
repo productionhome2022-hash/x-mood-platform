@@ -88,7 +88,8 @@ jobs:
           fi
           echo "All ${#required_workflows[@]} explicitly required workflows completed successfully on $SHA."
 
-          all_runs="$(gh api "repos/$REPOSITORY/actions/runs?per_page=100")"
+          all_run_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?per_page=100")"
+          all_runs="$(jq 'add' <<< "$all_run_pages")"
           baseline_sha="de46a1289f6c3c3352ccd2b07acd473587f9bb21"
           candidate_ids="$(jq -r '.workflow_runs | sort_by(.run_number) | reverse | .[] | select(.name == "Firebase Hosting — automatic exact-SHA production release" and .conclusion == "success") | .id' <<< "$all_runs")"
           for candidate_id in $candidate_ids; do
