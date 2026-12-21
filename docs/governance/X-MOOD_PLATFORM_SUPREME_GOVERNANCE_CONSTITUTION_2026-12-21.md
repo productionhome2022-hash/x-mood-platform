@@ -1877,24 +1877,42 @@ Before implementation, during implementation, at integration and at acceptance, 
 ## المادة 63: السجل التقني لمعرفات الإنتاج والتحقق من صحتها
 
 1. لا يدرج أو يستخدم أي معرف تقني بوصفه معرف إنتاج إلا إذا ثبت من مصدر موثوق أو إعداد إنتاج مطابق، وتظل المعرفات الصحيحة المسجلة مرجعاً ملزماً لإصلاح الملفات والتطبيقات التي تحمل قيماً قديمة أو غير مطابقة.
-2. المعرفات الإنتاجية المثبتة:
+2. **معرفات Firebase وGoogle Cloud الإنتاجية المثبتة:**
+   - Project Name: X-MOOD PLATFORM.
    - Firebase Project ID: mawda-app-2026.
    - Google Cloud Project Number: 697303475139.
+   - lifecycleState المسجل: ACTIVE.
    - Android Firebase App ID: 1:697303475139:android:0aad1a52d2276f273ed376.
    - iOS Firebase App ID المسجل للإنتاج: 1:697303475139:ios:7be58cfe1ac9c4c23ed376.
    - Web Firebase App ID: 1:697303475139:web:8869603bda6f1a3c3ed376.
-   - Android applicationId: com.mawdda.platform.app.
-   - iOS Bundle ID المسجل: com.mawdda.platform.app.
+   - Android applicationId وiOS Bundle ID: com.mawdda.platform.app.
    - Firebase Hosting Site ID: mawda-app-2026.
    - Firebase Hosting URL: https://mawda-app-2026.web.app.
-   - Auth domain: mawda-app-2026.firebaseapp.com.
-3. تطابق Android App ID والحزمة مع تسجيل Firebase Android وملف إعداد البناء الحالي، وأي ملف محلي غير مطابق يصحح قبل إنتاج APK جديد. تطابق Web App ID مع إعدادات Flutter Web الإنتاجية.
-4. معرف iOS الإنتاجي المسجل أعلاه هو المعرف الصحيح المعتمد. ملف ios/Runner/GoogleService-Info.plist الموجود حالياً يشير إلى mawda-platform-nonprod-2026 ومعرف iOS غير إنتاجي؛ وهذا عيب في ملف الإعداد المحلي وليس سبباً لتغيير أو تعليق أو استبدال معرف الإنتاج الصحيح. يجب استبدال الملف بملف Firebase الرسمي لتسجيل iOS الإنتاجي والتحقق من Project ID وProject Number وApp ID وBundle ID، ثم إعادة بناء iOS واختبار Artifact الفعلي وفق المادة 52.
-5. Firebase Storage Bucket ID غير مثبت؛ يحظر تخمينه أو نشر Storage Rules إليه حتى إثبات المورد القائم ومعرّفه من مصدر رسمي.
-6. لا يوجد في firebase.json الحالي هدف نشر Realtime Database مثبت؛ فلا يخمن هدف أو معرف له.
-7. لا توجد معرفات Firebase Desktop إنتاجية مثبتة؛ ويظل أي تشغيل Desktop يتطلبها غير مدعوم حتى تسجيلات موثقة.
-8. لا يثبت وجود معرف في ملف إعداد وحده صحة الاتصال أو جاهزية الخدمة أو نجاح النشر؛ يلزم تحقق المصدر واختبار التشغيل الفعلي.
-9. لا تدرج كلمات مرور أو API keys أو OAuth tokens أو مفاتيح توقيع أو أسرار في هذا السجل.
+   - Web Auth domain: mawda-app-2026.firebaseapp.com.
+3. **حسابات الخدمة المسجلة في مشروع الإنتاج:** Firebase Admin service account: firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com، وحالته المسجلة Disabled=False، وUnique ID: 114820384974768871442. GitHub Actions deployer service account: github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com، وحالته المسجلة Disabled=False، وUnique ID: 109189557268140644928. هذه معرفات غير سرية؛ لا تنشر مفاتيحها الخاصة أو بيانات اعتمادها.
+4. تطابق Android App ID والحزمة مع تسجيل Firebase Android وملف إعداد البناء الحالي، وأي ملف محلي غير مطابق يصحح قبل إنتاج APK جديد. تطابق Web App ID مع إعدادات Flutter Web الإنتاجية.
+5. معرف iOS الإنتاجي المسجل في البند 2 هو المعرف الصحيح المعتمد. ملف ios/Runner/GoogleService-Info.plist الموجود حالياً يشير إلى mawda-platform-nonprod-2026 ومعرف iOS غير إنتاجي؛ وهذا عيب في ملف الإعداد المحلي وليس سبباً لتغيير أو تعليق أو استبدال معرف الإنتاج الصحيح. يجب استبدال الملف بملف Firebase الرسمي لتسجيل iOS الإنتاجي والتحقق من Project ID وProject Number وApp ID وBundle ID، ثم إعادة بناء iOS واختبار Artifact الفعلي وفق المادة 52.
+6. **هوية حساب Cloudflare المثبتة:** Account ID: 69cb2c74e4f02e4b3addb134a5ad3a63؛ Account Name: Productionhome2022@gmail.com's Account؛ Account Type: standard. لا يثبت هذا وجود Zone ID أو Worker ID أو Tunnel ID. لا يخمن أي منها ولا ينشر Worker أو يغير Zone/DNS/Routes/Tunnels قبل إثبات الهوية والتفويض والتكلفة من المصدر الرسمي.
+7. **Firebase Storage وCloud Storage:** Storage Bucket ID غير مثبت في الأدلة التقنية المتاحة؛ يحظر تخمينه أو إنشاء بديل أو نشر Storage Rules إليه حتى إثبات المورد القائم ومعرّفه من مصدر رسمي. لا يعني غياب المعرف أن الميزة ملغاة أو أن مورد الإنتاج غير موجود.
+8. لا يوجد في firebase.json الحالي هدف نشر Realtime Database مثبت؛ فلا يخمن هدف أو معرف له ولا ينشأ إعداد بديل.
+9. لا توجد معرفات Firebase Desktop إنتاجية مثبتة؛ ويظل أي تشغيل Desktop يتطلبها غير مدعوم حتى تقديم تسجيلات موثقة.
+10. **معرفات مزودي المنصة للاختبار والمحاكاة فقط:**
+   - FEATURED_AD_PROVIDER_ID = "x_mood_platform_featured_ad_v1".
+   - FEATURED_AD_PROVIDER_DEPLOYMENT_ID = "x_mood_featured_ad_emulator_2026".
+   - FEATURED_AD_PROVIDER_ENVIRONMENT = "emulator".
+   - FEATURED_AD_PROVIDER_CREDENTIAL_VERSION = "emulator-hmac-v1".
+   - CALL_MEDIA_PROVIDER_ID = "x_mood_platform_sfu_v1".
+   - CALL_MEDIA_EMULATOR_DEPLOYMENT_ID = "x_mood_sfu_emulator_2026".
+   هذه المعرفات داخلية لـTEST/Emulator ولا تمثل معرفات مزود خارجي ولا تثبت نشر خدمة إنتاجية، ولا تستخدم بديلاً عن هوية Production للخدمات المجانية.
+11. **ثوابت اختبار المكالمات:** GROUP_AUDIO_CALL_DURATION_MS = 5 * 60 * 1000؛ GROUP_VIDEO_CALL_DURATION_MS = 3 * 60 * 1000؛ GROUP_CALL_BILLING_COLLECTION_ENABLED = false as const؛ CALL_RING_TIMEOUT_MS = 45_000؛ CALL_SIGNAL_MAX_AGE_MS = 2 * 60_000؛ CALL_SIGNAL_MAX_PER_CALLER = 256.
+12. تستخدم الخدمات المجانية المؤكدة معرفاتها الحقيقية الأصلية في بيئة الإنتاج عند السماح بذلك وضمن الخطة والحصة. تستخدم معرفات TEST/Emulator للعمليات التي تتطلب فوترة أو إنفاقاً أو التزاماً مالياً وللمحاكاة المعزولة فقط؛ ولا تستبدل خدمة مجانية بهوية TEST أو mock لمجرد وجود مسار مدفوع في التطبيق.
+13. يجب أن يملك كل مزود وخدمة وتكامل معتمد Test Provider/Adapter/Emulator أو Contract Fixture عند الحاجة، يحاكي الهوية والبيئة والعقد والطلبات والاستجابات والأحداث والأخطاء وتغير الحالة والانقطاع والاسترداد والإغلاق والتنظيف والتسوية. يختبر التكامل من المستهلك إلى الخلفية والصلاحيات والبيانات والمزود ثم العودة إلى الأدلة والنتيجة. لا يحل الاختبار المحلي محل التكامل الحقيقي لخدمة Production المجانية والمصرح بها.
+14. **اختبارات المكالمات:** تستخدم معرفات CALL_MEDIA أعلاه لاختبار signaling/control plane وSFU/media plane وTURN/ICE وتخصيص الاتصال والتوجيه والتبادل والانضمام والمغادرة والانقطاع وإعادة الاتصال والجودة والأدلة والتنظيف والتسوية. تنشأ عناوين TURN وبيانات الدخول المؤقتة كقيم اختبار معزولة عند الحاجة، ولا تسجل كلمات مرور أو أسرار أو بيانات اعتماد في هذا الدستور. لا يثبت وجود المعرفين وحده اكتمال SFU أو TURN.
+15. **اختبارات الإعلانات وإثبات المشاهدة:** تستخدم معرفات FEATURED_AD أعلاه لاختبار دورة الحملة والمشغل وجلسة المشاهدة وأدلة الظهور والتقدم والnonce والتوقيع والتسلسل ومنع replay والاحتيال والميزانية والمكافأة والتسوية. تظل مفاتيح HMAC والبيانات السرية في إعداد Emulator/Secrets محلية ولا تنسخ إلى الدستور أو README أو السجلات.
+16. لا تستخدم mocks ثابتة النجاح بديلاً عن محاكاة سلوكية وعقدية قابلة للتحقق، ولا يعد وجود معرف TEST وحده إثباتاً لاكتمال الميزة. يجب ربط اختبارات دورة الحياة والتكامل والقبول بـCommit SHA.
+17. مزود الخدمة وحده يقرر قبول الخدمة أو تفعيلها أو استقبال طلباتها أو رفضها أو إيقافها وفق الخطة والحساب والمنطقة والحصة والشروط. لا يجوز للمساعد أو التطبيق فرض عزل أو قاطع دائرة أو منع اتصال أو تعطيل Jobs/Requests لمجرد Billing أو بطاقة أو غياب حصة مجانية؛ ولا يجوز تجاوز رفض المزود أو إنشاء التزام مالي دون موافقة Super Owner.
+18. لا يثبت وجود معرف في ملف إعداد وحده صحة الاتصال أو جاهزية الخدمة أو نجاح النشر؛ يلزم تحقق المصدر واختبار التشغيل الفعلي. لا يخمن أي Project/App/Service Account/Storage/Zone/Worker/RTDB identifier.
+19. لا تدرج كلمات مرور أو API keys أو OAuth tokens أو مفاتيح توقيع أو أسرار أو قيم اعتماد حساسة في هذا السجل أو README أو Issues أو Commit أو سجلات الاختبار.
 
 ## المادة 64: وحدة الدستور وحظر الانتقاص
 

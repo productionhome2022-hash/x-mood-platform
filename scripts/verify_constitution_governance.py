@@ -105,6 +105,12 @@ for required in (
     "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
     "المبادئ التسعة عشر",
     "Release Manifest",
+    "CALL_SIGNAL_MAX_AGE_MS",
+    "x_mood_platform_sfu_v1",
+    "x_mood_platform_featured_ad_v1",
+    "github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com",
+    "firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com",
+    "69cb2c74e4f02e4b3addb134a5ad3a63",
 ):
     if required not in constitution:
         fail("Missing non-reducible constitutional rule: " + required)
