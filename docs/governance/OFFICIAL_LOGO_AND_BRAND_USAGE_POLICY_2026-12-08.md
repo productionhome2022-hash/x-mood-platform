@@ -70,6 +70,6 @@ The primary repository implementation currently uses these exact paths:
 - Symbol derivative for technical construction only: `assets/Xmodule platform symbol web.webp`
 - Shared Flutter logo/name component: `lib/widgets/platform_brand_lockup.dart`
 - PWA icon artwork derived from the complete logo: `web/icons/x-mood-192.svg` and `web/icons/x-mood-512.svg`
-- Official Arabic type family: `IBM Plex Sans Arabic`, registered in `pubspec.yaml` and stored under `assets/fonts/`; the upstream OFL license is retained at `assets/fonts/OFL-1.1.txt`.
+- Typography follows the later adaptive system-font direction: use the device/browser default or the user's available system choice first, then Arabic fallbacks (`Noto Sans Arabic`, `Noto Naskh Arabic`, `Tahoma`, `Arial`, and generic sans-serif) as available. `IBM Plex Sans Arabic` is not a required or globally forced family.
 
 The shared component must continue to render the complete approved logo next to the exact full name. It must not substitute an unrelated icon if the artwork fails to load. A failed load is surfaced as an asset error, not silently replaced by a different mark.
