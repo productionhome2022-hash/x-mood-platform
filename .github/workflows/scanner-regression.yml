@@ -37,6 +37,15 @@ jobs:
 
       - name: Install scanner system tools used by the production image
         run: |
+          set -euo pipefail
+          # The runner image may include a Microsoft package feed that returns 403
+          # for the current Ubuntu codename. Scanner dependencies come from Ubuntu;
+          # disable only that unrelated external feed for this ephemeral CI job.
+          while IFS= read -r -d '' source; do
+            if sudo grep -q "packages.microsoft.com" "$source"; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done < <(sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \\( -name '*.list' -o -name '*.sources' \\) -print0)
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg poppler-utils python3 python3-img2pdf python3-reportlab
 
