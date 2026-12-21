@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 REPO = "productionhome2022-hash/x-mood-platform"
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"
-IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04"
+IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05"
 PRODUCTION_IDS = (
     "mawda-app-2026",
     "697303475139",
@@ -105,7 +105,7 @@ def structural_errors(text: str) -> list[str]:
 def self_test() -> None:
     sample = """# الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM
 **الحالة:** معتمد ونافذ
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05
 **لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 # الباب الأول: السيادة
 # الباب الثاني: الهوية
@@ -183,6 +183,18 @@ def main() -> None:
         "github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com",
         "firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com",
         "69cb2c74e4f02e4b3addb134a5ad3a63",
+        "الباب الحادي عشر: الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
+        "## المادة 72: الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
+        "## المادة 73: حظر التطبيقات والواجهات والشاشات والأصول السابقة",
+        "## المادة 74: الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
+        "## المادة 75: الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
+        "## المادة 76: منع العودة والاختبارات الحوكمية الإلزامية",
+        "## المادة 77: قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
+        "يُحظر حظراً صريحاً ونهائياً",
+        "حذف كل شعار أو رمز أو صورة أو أصل أو ملف أو نص أو مكوّن سابق",
+        "HISTORICAL — NON-OPERATIVE — DO NOT USE FOR IMPLEMENTATION",
+        "fail-closed",
+        "Chrome وSafari وOpera",
     )
     for item in required:
         if item not in constitution:

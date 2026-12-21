@@ -1,6 +1,6 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**المرجعية:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04
+**المرجعية:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05
 **آخر مطابقة للمستودع:** 21 ديسمبر 2026
 **الغرض:** سجل المعرفات غير السرية وحالة مطابقتها. وجود معرف في ملف لا يثبت وحده نجاح الاتصال أو النشر.
 

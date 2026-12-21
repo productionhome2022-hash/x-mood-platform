@@ -1,10 +1,11 @@
-> **CURRENT CONSTITUTIONAL PHASE ORDER — 18 December 2026:** The complete current Constitution `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` controls. Phase 1 is the unified Web/PWA application and requires real-browser and physical-device testing on supported Android and iOS/iPadOS devices. Android Native build/signing/device tests and the private 45-day APK trial are deferred until formal Phase 1 acceptance and Phase 2. iOS Native is Phase 3 after Android acceptance and Apple signing identity readiness. Earlier statements in this record that all physical-device testing is prohibited or that Android/iOS are indefinitely frozen are superseded; dated findings remain historical evidence only. Public release, protected production changes, billing, paid services, real-member data and 5,000-persona simulation remain separately prohibited or approval-gated.
+> **CURRENT CONSTITUTIONAL IDENTITY BAN — 21 December 2026:** The operative authority is `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05` in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, especially Articles 72–77. The former identity, applications, interfaces, screens, logos, symbols and visual experience are prohibited for current use, handling, development, maintenance, testing, deployment and promotion. Active conflicting assets and references must be removed or replaced; unused legacy assets must be deleted where safe. Legal/audit records may only be retained as isolated HISTORICAL / NON-OPERATIVE evidence. Immutable signed contracts and verified technical identifiers must not be destructively altered. Repository inventory and native-path remediation status must be evidenced in Issue #102. Web/PWA remediation has priority; Android/iOS native files remain read-only until their constitutional gates open.
+
 
 # X-MOOD PLATFORM — Identity and Legacy-Document Reconciliation Register
 
 **Date:** 12 December 2026 — Asia/Damascus (+03:00)
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`
-**Governing Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` (Articles 1–82 and Article 68 bis)
+**Governing Constitution:** `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05` (current operative Constitution; Articles 1–77)
 **Status:** ACTIVE — current reconciliation register; repository-wide closeout remains OPEN. The lab is fully frozen for engineering and operations under Article 76; only the complete Constitution file and root README may be read/synchronized for byte-identical parity. Cross-repository status is DOCS_ONLY_STANDING_EXCEPTION.
 
 ## 1. Binding identity rules
@@ -110,3 +111,19 @@ This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_P
 ### Verification status
 - Profile source/test changes require exact-commit Flutter CI. At that historical checkpoint, visual/browser acceptance was NOT RUN. Current Web/PWA physical-device acceptance is required in Phase 1; native device acceptance remains phase-gated to Android Phase 2 and iOS Phase 3.
 - PWA source and contract test passed on 2881919ec70274a0bd204237163f429ca9adbcb2; the remaining exact-SHA CodeQL, domain and full emulator workflows were still running at the time of this record.
+
+
+---
+
+## 12. Current operative identity-ban implementation register — 21 December 2026
+
+**Governing release:** `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`  
+**Status:** CONSTITUTIONAL REQUIREMENT ACTIVE; REPOSITORY-WIDE REMEDIATION OPEN UNTIL VERIFIED.
+
+- Articles 72–77 prohibit current use, handling, development, maintenance, testing, deployment, promotion or reactivation of the former platform identity, its applications, interfaces, screens, logos, symbols and visual experience.
+- Every active conflicting reference or asset must be removed or replaced. Unused legacy identity assets must be deleted where safe and where no legal or technical dependency requires retention.
+- Historical specifications, signed contracts, audit records and forensic evidence may be retained only when necessary, isolated and marked HISTORICAL / NON-OPERATIVE. They must not be bundled, loaded or exposed in current product surfaces.
+- Firebase, package, signing, OAuth and cloud-resource identifiers are not brand assets and must not be changed solely because their strings resemble a historical name.
+- Android Native and iOS Native paths may be inventoried read-only during the current Web/PWA-first phase. No Native source/configuration edits or Native release builds are authorized before the relevant acceptance gates and separate Super Owner approval.
+- Previously identified legacy SVG heart-mark assets were `web/icons/mawdda-192.svg`, `web/icons/mawdda-512.svg`, and `web/mawdda-app-icon.svg`; their existence and complete reference graph must be rechecked at the new audit SHA before deletion. The prior findings do not prove that all references have been located or removed.
+- Record each file, asset, UI surface and screen with path/route, category, fingerprint, references, disposition, test result and exact commit. Keep overall closure OPEN until every required repository surface and visual/device acceptance criterion in Articles 74–77 has evidence. Do not report completion from source-string searches alone.
