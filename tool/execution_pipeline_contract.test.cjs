@@ -69,6 +69,7 @@ test("static verification follows constitutional preflight and tests follow the 
     const source = workflow(file);
     assert.ok(source.includes('"Constitution Governance Gate"'), file + " must wait for constitutional preflight");
     assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
+    assert.match(source, /github\.event\.workflow_run\.head_sha == github\.sha/);
   }
 
   const gate = workflow("execution-verification-gate.yml");
@@ -91,6 +92,7 @@ test("static verification follows constitutional preflight and tests follow the 
     const source = workflow(file);
     assert.ok(source.includes('"Execution Verification Gate"'), file + " must wait for static verification");
     assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
+    assert.match(source, /github\.event\.workflow_run\.head_sha == github\.sha/);
   }
 });
 
