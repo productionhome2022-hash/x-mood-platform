@@ -75,7 +75,7 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("repository.visibility !== 'private'", WORKFLOW)
         self.assertIn("name: x-mood-platform-universal-release-apk", WORKFLOW)
         self.assertIn("path: release-output/x-mood-platform-universal-release.apk", WORKFLOW)
-        upload_step = WORKFLOW.split("      - name: Publish standalone universal APK", 1)[1].split("      - name: Archive signed release evidence", 1)[0]
+        upload_step = WORKFLOW.split("      - name: Publish standalone universal APK", 1)[1].split("      - name: Confirm repository is private before release publication", 1)[0]
         self.assertIn("path: release-output/x-mood-platform-universal-release.apk", upload_step)
         self.assertNotIn("release-evidence", upload_step)
         self.assertNotIn("release-output/\\n", upload_step)
