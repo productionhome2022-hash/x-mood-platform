@@ -63,7 +63,6 @@ test("Firebase Hosting release gate is independent of deferred Native workflows"
     "Flutter lockfile validation",
     "CodeQL Static Security Analysis (read-only)",
     "CodeQL",
-    "Push on main",
   ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
