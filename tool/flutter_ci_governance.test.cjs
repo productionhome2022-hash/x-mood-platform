@@ -53,7 +53,9 @@ test("workflow permissions are read-only except the explicitly gated Android rel
 test("Firebase Hosting uses one aggregate exact-SHA test gate and remains independent of deferred Native workflows", () => {
   assert.match(hosting, /workflows:\s*\n\s+- "Test Verification Gate"/);
   assert.match(hosting, /"Constitution Governance Gate\\|push"/);
-  assert.match(hosting, /"Test Verification Gate\\|workflow_run"/);
+  assert.match(hosting, /workflows:\\s*\\n\\s+- "Test Verification Gate"/);
+  assert.match(hosting, /TEST_GATE_RUN_ID/);
+  assert.match(hosting, /test_gate_jobs/);
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
   const testGate = fs.readFileSync(path.join(wd, "test-verification-gate.yml"), "utf8");
