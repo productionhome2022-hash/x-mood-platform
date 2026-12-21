@@ -1315,9 +1315,9 @@ The constitution controls over this guide and all templates. This guide does not
 
 **Implementation scope**
 - Build and reconcile the complete BetaCoins economy: wallet balance and immutable ledger, credit/debit entries, before/after balances, idempotency, concurrency/atomicity, reversals, reconciliation and audit evidence.
-- Complete all store surfaces and catalogs: BetaCoins store/packages; special features store; badges store; titles store; VIP and all approved feature/entitlement categories; bundles and gifting where constitutionally approved.
+- Complete all store surfaces and catalogs: BetaCoins store/packages; specialized digital entitlements store; badges store; titles store; VIP and all approved feature/entitlement categories; bundles and gifting where constitutionally approved.
 - Ensure every catalog category has a complete product/feature model, eligibility, price/duration, purchase preview, confirmation, fulfillment, entitlement activation, expiry/renewal, refund/reversal policy where applicable, transaction history and support/error state.
-- Integrate gifts: BetaCoins, store items, features and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
+- Integrate gifts: BetaCoins, store items, entitlements and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
 - Integrate rewards: attendance, ordinary and featured ad rewards, email verification, biometric rewards and other approved grants. Enforce server-side limits, UTC timing, eligibility, idempotency and budget controls.
 - Keep prices and durations under Super Owner authority. Payment and purchase paths use the actual production services and real provider responses; no artificial success or balance effect is recorded.
 
