@@ -40,7 +40,7 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   const required = [
     "Constitution Governance Gate",
     "Execution Verification Gate",
-    "Web/PWA CI — production browser build and validation",
+    "Web/PWA CI — responsive validation and tests",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
     "X-MOOD Platform economy regression",
