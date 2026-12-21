@@ -162,7 +162,7 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
 وتحال المسألة إلى المادة 2.
 توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 """
-    assert not structural_errors(sample), structural_errors(sample, require_article71=False)
+    assert not structural_errors(sample), structural_errors(sample)
     invalid = (
         sample.replace("## المادة 2:", "## المادة 1:"),
         sample + "\nإحالة غير صحيحة إلى المادة 99.",
