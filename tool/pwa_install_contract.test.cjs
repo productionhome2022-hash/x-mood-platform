@@ -43,8 +43,10 @@ test("PWA access and dedicated install button are separate and non-obstructing",
   assert.ok(downloads.includes("_requestDeviceInstall(context)"));
   assert.ok(downloads.includes("_installPromptAvailable"));
   assert.ok(downloads.includes("Direct installation is available in this browser"));
-  assert.ok(downloads.includes("Android APK — frozen pending the Android phase"));
-  assert.ok(downloads.includes("iOS — frozen pending the iOS phase"));
+  assert.ok(downloads.includes("Android APK — unavailable until a signed, verified Release artifact is available"));
+  assert.ok(!downloads.includes("frozen pending the Android phase"));
+  assert.ok(downloads.includes("iOS — distribution is not ready yet"));
+  assert.ok(!downloads.includes("frozen pending the iOS phase"));
   assert.ok(!prompt.includes("showAutomaticPrompt"));
   assert.ok(!prompt.includes('position:"fixed"'));
 });

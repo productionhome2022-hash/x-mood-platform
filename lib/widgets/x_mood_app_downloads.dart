@@ -212,7 +212,7 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
           const SizedBox(height: 8),
           Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 6, runSpacing: 6, children: [
             Tooltip(
-              message: _tr(ar: 'Android APK — مجمّد حتى اعتماد مرحلة Android', en: 'Android APK — frozen pending the Android phase', es: 'APK Android — suspendido hasta la fase de Android', fr: 'APK Android — suspendu jusqu’à la phase Android'),
+              message: _tr(ar: 'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه؛ يستمر التطوير والاختبار بالتوازي.', en: 'Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.', es: 'APK Android — no disponible hasta que exista un artefacto Release firmado y verificado; el desarrollo y las pruebas continúan en paralelo.', fr: 'APK Android — indisponible jusqu’à la disponibilité d’un artefact Release signé et vérifié ; le développement et les tests se poursuivent en parallèle.'),
               child: OutlinedButton.icon(
                 onPressed: null, style: nativeStyle,
                 icon: const Icon(Icons.android, color: Color(0xFF2EAA57), size: 18),
@@ -220,7 +220,7 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
               ),
             ),
             Tooltip(
-              message: _tr(ar: 'iOS — مجمّد حتى اعتماد مرحلة iOS', en: 'iOS — frozen pending the iOS phase', es: 'iOS — suspendido hasta la fase de iOS', fr: 'iOS — suspendu jusqu’à la phase iOS'),
+              message: _tr(ar: 'iOS — التوزيع غير جاهز بعد؛ يستمر التطوير والاختبار بالتوازي.', en: 'iOS — distribution is not ready yet; development and testing continue in parallel.', es: 'iOS — la distribución aún no está lista; el desarrollo y las pruebas continúan en paralelo.', fr: 'iOS — la distribution n’est pas encore prête ; le développement et les tests se poursuivent en parallèle.'),
               child: OutlinedButton.icon(
                 onPressed: null, style: nativeStyle,
                 icon: const Icon(Icons.apple, size: 18),
