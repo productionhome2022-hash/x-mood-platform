@@ -22,7 +22,7 @@ PRODUCTION_IDS = (
     "1:697303475139:web:8869603bda6f1a3c3ed376",
     "com.mawdda.platform.app",
 )
-ORDINALS = {"الأول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6, "السابع": 7, "الثامن": 8, "التاسع": 9, "العاشر": 10, "الحادي عشر": 11, "الثاني عشر": 12, "الثالث عشر": 13, "الرابع عشر": 14, "الخامس عشر": 15, "السادس عشر": 16, "السابع عشر": 17, "الثامن عشر": 18, "التاسع عشر": 19, "العشرون": 20}
+ORDINALS = {"الأول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6, "السابع": 7, "الثامن": 8, "التاسع": 9, "العاشر": 10, "الحادي عشر": 11, "الثاني عشر": 12, "الثالث عشر": 13, "الرابع عشر": 14, "الخامس عشر": 15, "السادس عشر": 16, "السابع عشر": 17, "الثامن عشر": 18, "التاسع عشر": 19, "العشرون": 20, "الحادي والعشرون": 21, "الثاني والعشرون": 22, "الثالث والعشرون": 23, "الرابع والعشرون": 24, "الخامس والعشرون": 25, "السادس والعشرون": 26, "السابع والعشرون": 27, "الثامن والعشرون": 28, "التاسع والعشرون": 29, "الثلاثون": 30}
 ASSET_HASHES = {
     "assets/Xmodule platform logo web.webp": "18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33",
     "assets/Xmodule platform symbol web.webp": "9f92699df158556b8b7480d4839bccede735d867",
@@ -114,7 +114,7 @@ def structural_errors(text: str) -> list[str]:
     operative = operative_text(text)
     header = "\n".join(text.splitlines()[:30])
     chapter_labels = re.findall(r"^# الباب (.+?):", operative, re.M)
-    chapter_numbers = [ORDINALS.get(label, 0) for label in chapter_labels]
+    chapter_numbers = [ORDINALS.get(label, int(label.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))) if label.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")).isdecimal() else 0) for label in chapter_labels]
     if not chapter_numbers or chapter_numbers != list(range(1, len(chapter_numbers) + 1)):
         errors.append("Chapter numbering is missing, duplicated, or out of sequence; no fixed chapter count is imposed.")
     article_numbers = [int(x) for x in re.findall(r"^## المادة (\d+):", operative, re.M)]
@@ -149,7 +149,7 @@ def structural_errors(text: str) -> list[str]:
 def self_test() -> None:
     sample = """# الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM
 **الحالة:** معتمد ونافذ
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-TEST-FIXTURE
 **لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 # الباب الأول: السيادة
 # الباب الثاني: الهوية
