@@ -13,6 +13,7 @@ on:
       - 'tool/verify_android_release_metadata.py'
       - 'tool/*android_plugin_compile_sdk.py'
       - 'tool/test_patch_android_plugin_compile_sdk.py'
+      - 'tool/test_android_release_contract.py'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ permissions:
 
 concurrency:
   group: mawdda-android-signed-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
 # iOS GoogleService-Info.plist production validation is an independent native gate; it must not freeze Android release work.
@@ -98,6 +99,18 @@ jobs:
         with:
           # Pin the source to the immutable dispatch SHA; never follow a moving branch ref.
           ref: ${{ github.sha }}
+
+      - name: Confirm repository is private before any build or artifact creation
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data: repository } = await github.rest.repos.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            if (repository.visibility !== 'private') {
+              core.setFailed("Refusing to build or upload any APK/AAB or release evidence while the repository is public. Super Owner must explicitly approve the repository visibility change first.");
+            }
 
       - uses: actions/setup-java@v5
         with:
