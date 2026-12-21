@@ -69,7 +69,7 @@ expected_chapters = ["الأول", "الثاني", "الثالث", "الرابع
 if chapter_labels != expected_chapters:
     fail("Chapter labels are missing, duplicated or out of order")
 articles = [int(x) for x in re.findall(r"^## المادة (\d+):", constitution, re.M)]
-if not articles or articles != list(range(1, len(articles)+1)):
+if len(articles) != 65 or not articles or articles != list(range(1, len(articles)+1)):
     fail("Article numbering is not continuous and unique")
 chapter_names = re.findall(r"^# الباب (?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع):\s*(.+)$", constitution, re.M)
 if len(chapter_names) != len(set(chapter_names)):
@@ -81,6 +81,11 @@ if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constit
     fail("Placeholder or visibly truncated text remains")
 for required in (
     "يتوقف العمل بالسياسة القائمة بكاملها",
+    "تتوقف السياسة القائمة بكاملها",
+    "لا تعلن PASS دون دليل",
+    "التفصيل الدستوري الكامل للهوية البصرية",
+    "التفصيل التنفيذي والهندسي الكامل",
+    "المبادئ التسعة عشر",
     "لا تعود السياسة إلى النفاذ إلا بعد مراجعتها",
     "تثبيت المنصة على جهازي",
     "Installer la plateforme sur mon appareil",
