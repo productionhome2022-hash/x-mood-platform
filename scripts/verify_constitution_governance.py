@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 REPO = "productionhome2022-hash/x-mood-platform"
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"
-IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-03"
+IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04"
 PRODUCTION_IDS = (
     "mawda-app-2026",
     "697303475139",
@@ -105,7 +105,7 @@ def structural_errors(text: str) -> list[str]:
 def self_test() -> None:
     sample = """# الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM
 **الحالة:** معتمد ونافذ
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-03
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04
 **لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 # الباب الأول: السيادة
 # الباب الثاني: الهوية
