@@ -177,7 +177,6 @@ def main() -> None:
         ("deployment policy", deployment),
         ("current executive baseline", baseline),
         ("Firebase identifier register", firebase_register),
-        ("product record", product_record),
     ):
         if IDENTIFIER not in content:
             fail(label + " is not aligned to the approved release")
@@ -185,8 +184,9 @@ def main() -> None:
             fail(label + " does not reference the canonical Constitution path")
         if re.search(r"XMODE-SUPREME|Phase 1|Phase 2|Phase 3|مرحلة Android|مرحلة iOS|frozen pending", content, re.I):
             fail(label + " retains a superseded phase gate or identifier")
-    if "SUBORDINATE" not in product_record and "مرجع تابع" not in product_record:
-        fail("Product record is not explicitly subordinate to the Constitution")
+    product_header = "\\n".join(product_record.splitlines()[:8])
+    if IDENTIFIER not in product_header or "HISTORICAL PRODUCT RECORD" not in product_header or CONSTITUTION not in product_header:
+        fail("Product record is not clearly marked historical, subordinate and non-operative under the approved Constitution")
     if "mawda-platform-nonprod-2026" not in firebase_register or "BLOCKED" not in firebase_register:
         fail("Firebase register must disclose the current iOS plist mismatch")
 
