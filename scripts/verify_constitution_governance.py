@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -351,33 +352,60 @@ def main() -> None:
             fail("Identity asset Git Blob SHA mismatch: " + path)
 
     token = os.environ.get("GH_TOKEN")
-    if token:
-        req = urllib.request.Request(
-            "https://api.github.com/repos/" + REPO + "/issues/102",
-            headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28"},
-        )
-        with urllib.request.urlopen(req, timeout=20) as response:
-            issue_body = json.loads(response.read().decode("utf-8")).get("body", "")
-        control = issue_body.split("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE", 1)[0]
-        for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
-            if phrase not in control:
-                fail("Issue #102 current-control block is not aligned: " + phrase)
+    if not token:
+        fail("GH_TOKEN is required; remote Issue #102 synchronization cannot be skipped.")
+
+    api_headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + token,
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
+    def github_json(url: str) -> dict:
+        request = urllib.request.Request(url, headers=api_headers)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    run_sha = os.environ.get("GITHUB_SHA", "")
+    if not run_sha:
+        fail("GITHUB_SHA is required for exact-commit governance verification.")
+    main_sha = github_json("https://api.github.com/repos/" + REPO + "/commits/main").get("sha", "")
+    if not main_sha:
+        fail("Could not resolve the current remote main commit SHA.")
+
+    if run_sha != main_sha:
+        # A push starts several workflows immediately. Older queued/running jobs
+        # must not fail merely because Issue #102 has already advanced to a newer
+        # commit. They still execute all local structural checks above.
+        print("SUPERSEDED COMMIT: remote Issue #102 current-state check is not applicable; current main is " + main_sha)
+    else:
         blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
         expected_timestamp = f"**Approval/seal timestamp:** {header_stamp.group(1)} (UTC) = {header_stamp.group(2)} (Asia/Damascus)."
         expected_blob = f"**Constitution/README Git Blob SHA:** {blob_sha} (identical)."
         expected_structure = f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;"
-        current_sha = os.environ.get("GITHUB_SHA", "")
-        expected_commit = f"**Current main Commit SHA:** {current_sha}"
-        if not current_sha or expected_commit not in control:
-            fail("Issue #102 current-control block does not identify this exact main commit SHA.")
+        expected_commit = f"**Current main Commit SHA:** {run_sha}"
+        control = ""
+        for attempt in range(18):
+            issue = github_json("https://api.github.com/repos/" + REPO + "/issues/102")
+            issue_body = issue.get("body", "")
+            control = issue_body.split("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE", 1)[0]
+            if expected_commit in control:
+                break
+            if attempt < 17:
+                print(f"Issue #102 SHA synchronization is still propagating (attempt {attempt + 1}/18); retrying in 5 seconds.")
+                time.sleep(5)
+        else:
+            fail("Latest-main Issue #102 SHA synchronization did not complete within the 90-second propagation window.")
+
+        for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
+            if phrase not in control:
+                fail("Issue #102 current-control block is not aligned: " + phrase)
         if expected_timestamp not in control:
             fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
         if expected_blob not in control:
             fail("Issue #102 Constitution/README blob SHA is stale.")
         if expected_structure not in control:
             fail("Issue #102 chapter/article counts are stale.")
-    else:
-        fail("GH_TOKEN is required; remote Issue #102 synchronization cannot be skipped.")
 
     print("CONSTITUTION GOVERNANCE PASS")
     print("Repository: " + REPO)
