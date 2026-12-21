@@ -25,7 +25,7 @@ test("required validation workflows preserve in-flight exact-SHA runs", () => {
     "firebase-hosting-merge.yml",
   ];
   for (const file of files) {
-    assert.doesNotMatch(workflow(file), /cancel-in-progress:\s*true/, file + " must not cancel an in-flight validation/release run");
+    assert.doesNotMatch(workflow(file), /cancel-in-progress:assert.match(source, /select\(\.status != "completed" or \.conclusion != "success"\)/);s*true/, file + " must not cancel an in-flight validation/release run");
   }
 });
 
