@@ -585,7 +585,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 ## 8. التشغيل والموافقات
 
-توفر لوحة Super Owner حالة المزود وصحة SFU/TURN والأعطال والتأخير والاستهلاك والتكلفة والتنبيهات وحالة القبول أو الرفض أو التوقف كما يقررها المزود. تُنشأ موارد الإنتاج وتُستخدم الخدمات المجانية والمفوترة بمعرفات الإنتاج الفعلية؛ ولا يحجب التطبيق خدمة بسبب الكلفة. لا يخمن أي مورد أو معرف، ولا يثبت وجود الكود أو الوثيقة وحده النشر أو الجاهزية.
+توفر لوحة Super Owner حالة المزود وصحة SFU/TURN والأعطال والتأخير والاستهلاك والتكلفة والتنبيهات وحالة القبول أو الرفض أو التوقف كما يقررها المزود. تُستخدم خدمات الإنتاج المجانية والمفوترة بمعرفات الإنتاج الفعلية، ولا يحجب التطبيق خدمة بسبب الكلفة. لا يخمن أي مورد أو معرف، ولا يثبت وجود الكود أو الوثيقة وحده النشر أو الجاهزية.
 
 ## 9. المراجع الرسمية
 
@@ -1303,7 +1303,7 @@ The constitution controls over this guide and all templates. This guide does not
 - Ensure every catalog category has a complete product/feature model, eligibility, price/duration, purchase preview, confirmation, fulfillment, entitlement activation, expiry/renewal, refund/reversal policy where applicable, transaction history and support/error state.
 - Integrate gifts: BetaCoins, store items, features and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
 - Integrate rewards: attendance, ordinary and featured ad rewards, email verification, biometric rewards and other approved grants. Enforce server-side limits, UTC timing, eligibility, idempotency and budget controls.
-- Keep prices and durations under Super Owner authority. During development, all payment/purchase paths remain Production and create no real payment, billing or member balance effect.
+- Keep prices and durations under Super Owner authority. Payment and purchase paths use the actual production services and real provider responses; no artificial success or balance effect is recorded.
 
 **Acceptance evidence**
 - Full purchase/gift/reward lifecycle Productions from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
@@ -1364,7 +1364,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 - Build the unified Super Owner operations information architecture and responsive control-room surfaces.
 - Integrate authoritative dashboards and controls for members/roles/entitlements, rooms and moderation, economy/pricing/catalogs, wallet/reconciliation, gifts/rewards, advertising/campaigns/Media Workspace, calls/provider health and settlement evidence, media/scanner/retention, contracts/services, applications/download status, security, audit and governance/CI.
 - Every control must call a real authorized backend operation with server-side Super Owner authorization, confirmation for consequential actions, reason/context where required, immutable audit event, idempotency and post-action read-back.
-- Provide clear operational state and evidence; distinguish Production from production, and never represent a simulated state as a live service.
+- Provide clear operational state and evidence; distinguish actual provider acceptance, refusal and unavailable states, and never represent a simulated state as a live service.
 - Preserve privacy and explicit access constraints for conversations and personal data. No covert access, secret display, privilege escalation or bypass of approval boundaries.
 - Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
 
@@ -1406,7 +1406,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 **Wave 5 — Super Owner operational integration and controlled readiness:**
 - Complete Track 5's integrated control room after all governed service APIs and audit contracts are available.
 - Verify end-to-end administration in Production only.
-- Production activation, deployment, billing, live Firebase, physical-device Productioning, release signing and other reserved actions remain separate and prohibited until their independent constitutional approvals.
+- Production activation, deployment, billing, live Firebase, physical-device verification, release signing and other reserved actions remain separate and prohibited until their independent constitutional approvals.
 
 **D. Mandatory execution record for every work package**
 
@@ -1634,11 +1634,8 @@ Before implementation, during implementation, at integration and at acceptance, 
 
 يجب حساب قائمة الملفات والخدمات المتغيرة مقارنة بآخر Commit ثبت نجاح نشر Hosting عليه فعلياً، لا مقارنة بالوالد المباشر للـCommit الجاري. يُستخرج خط الأساس من أحدث Workflow إصدار مكتمل نجح فيه Job النشر وخطوة نشر Hosting والتحقق الحي معاً؛ وعند غياب هذا الدليل يستخدم آخر SHA منشور مثبت في Card #102، وهو `de46a1289f6c3c3352ccd2b07acd473587f9bb21`. إذا تعذر إثبات خط الأساس أو لم يكن سلفاً للـSHA الحالي، تكون الحالة BLOCKED ولا ينفذ نشر. تُقارن جميع التغييرات المتراكمة بين خط الأساس والـSHA الحالي، حتى لا تسقط دفعات إصلاح سابقة لم تُنشر بعد. تمنع آلية التزامن إلغاء عملية نشر جارية بسبب أحداث Workflow Run متكررة؛ وتُمنع إعادة النشر المكرر بالتحقق من وجود نشر ناجح للـSHA نفسه. لا يُعلن نجاح النشر إلا بعد خطوة النشر والتحقق الحي معاً.
 
-**بوابة قبول Web/PWA قبل فتح Android Native وiOS Native:**
-1. تظل جميع Workflows الأصلية لـAndroid وiOS محجوبة عندما يكون `XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED` غير مضبوط أو `false`.
-2. لا يفتح المتغير إلا بعد استيفاء معايير المادة 17 وتوثيق أدلة الأجهزة والمتصفحات واللغات والاتجاهات والمظهر وحالات المصادقة على Issue #102، ثم موافقة Super Owner الصريحة.
-3. لا يثبت نجاح Web CI أو Flutter build وحده قبول الواجهة، ولا يثبت قبول Web/PWA نجاح Android Native أو iOS Native.
-4. تظل متطلبات كل تطبيق أصلية ومستقلة، وتنفذ أعمال البناء والتوقيع والإصدار وفق معرفات الإنتاج والأدلة الفعلية.
+
+**قاعدة استمرار جميع التطبيقات:** لا توجد بوابة تجميد مرحلي لـAndroid Native أو iOS Native بسبب Web/PWA. تستمر أعمال Web/PWA وAndroid Native وiOS Native بالتوازي المنسق، وتُفتح Workflows والبناء والتوقيع والإصدار لكل تطبيق وفق معرفات الإنتاج والأدلة الفعلية ومتطلبات مزوده. لا يُستخدم المتغير `XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED` لمنع أعمال Native أو تعطيلها؛ وتبقى معايير قبول كل تطبيق مستقلة ومتكاملة.
 
 # الباب الثامن: الفحوص والنشر والفوترة والحوكمة والمزامنة
 
@@ -1971,7 +1968,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 2. يجب وسم كل سجل تاريخي مستثنى بعبارة واضحة مثل `HISTORICAL — NON-OPERATIVE — DO NOT USE FOR IMPLEMENTATION`، وفصله عن مسارات التشغيل والبناء والتوزيع والأصول الحالية، ومنع استيراده أو تحميله أو عرضه في واجهة المنتج.
 3. لا يُعد الاسم أو النص القديم الموجود داخل سجل تاريخي معزول ترخيصاً باستخدامه في واجهة أو شاشة أو شعار أو خدمة أو حملة أو عقد جديد أو اتصال حالي. ولا يجوز إنشاء محتوى حالي جديد يكرر تلك الهوية.
 4. تُحفظ المعرفات التقنية الثابتة التي يثبت أنها لازمة للتشغيل أو التوافق أو التوقيع أو الربط، بما فيها Firebase Project ID/App IDs وأرقام المشاريع وBundle ID وApplication ID ومعرفات OAuth ومفاتيح الربط وأسماء الموارد والمسارات التاريخية اللازمة، دون تغيير لمجرد احتوائها على سلسلة اسم قديم. وتُعامل بوصفها معرفات تقنية لا هوية تجارية، ولا تعرض كعلامة للمستخدم.
-5. لا يجوز حذف أو تبديل معرف تقني أو سر أو مورد إنتاج أو إعداد تكامل أو سجل قانوني بموجب هذا الباب وحده. وتظل تغييرات الموارد المحمية والأسرار والتوقيع والنشر والفوترة خاضعة لموافقات Super Owner المستقلة والمواد المختصة.
+5. لا يجوز حذف أو تبديل معرف تقني أو سر أو مورد إنتاج أو إعداد تكامل أو سجل قانوني بموجب هذا الباب وحده. وتظل تغييرات الموارد المحمية والأسرار والتوقيع وإعدادات الحسابات المحمية خاضعة لموافقات Super Owner المستقلة والمواد المختصة؛ ولا تحتاج الاستفادة من خدمة إنتاجية مفوترة أو مجانية إلى موافقة منفصلة لكل طلب، ويظل قرار قبولها أو رفضها للمزود.
 6. عند تعذر تحديد ما إذا كان العنصر دليلاً تاريخياً أو استخداماً نشطاً أو معرفاً تقنياً، يوقف استخدامه الجديد ويصنف BLOCKED / NEEDS REVIEW، ولا يُحذف أو يعاد توظيفه قبل توثيق طبيعته وقرار معالجته.
 
 ## المادة 76: منع العودة والاختبارات الحوكمية الإلزامية
