@@ -3,16 +3,7 @@ name: Firebase Hosting — automatic exact-SHA production release
 on:
   workflow_run:
     workflows:
-      - "Constitution Governance Gate"
-      - "Execution Verification Gate"
-      - "Web/PWA CI — responsive validation and tests"
-      - "Full Safe Functions Emulator Regression"
-      - "X-MOOD Platform domain regression"
-      - "X-MOOD Platform economy regression"
-      - "X-MOOD media scanner regression"
-      - "Dependency Security Audit"
-      - "Flutter lockfile validation"
-      - "CodeQL Static Security Analysis (read-only)"
+      - "Test Verification Gate"
     types: [completed]
     branches: [main]
 
@@ -61,6 +52,7 @@ jobs:
             "Flutter lockfile validation|workflow_run"
             "CodeQL Static Security Analysis (read-only)|workflow_run"
             "Execution Verification Gate|workflow_run"
+            "Test Verification Gate|workflow_run"
             "Web/PWA CI — responsive validation and tests|workflow_run"
             "Full Safe Functions Emulator Regression|workflow_run"
             "X-MOOD Platform domain regression|workflow_run"
