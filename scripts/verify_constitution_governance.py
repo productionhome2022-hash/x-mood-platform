@@ -66,11 +66,11 @@ def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]
     """Require one matching UTC/Damascus seal in the header and exactly one operative article, regardless of its current number."""
     errors: list[str] = []
     stamp_pattern = (
-        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\)\\s*=\\s*"
-        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*"
-        r"\\(Asia/Damascus\\)"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
+        r"\(Asia/Damascus\)"
     )
-    header = "\\n".join(text.splitlines()[:30])
+    header = "\n".join(text.splitlines()[:30])
     header_stamp = re.search(stamp_pattern, header)
     if not header_stamp:
         return ["Paired UTC and Damascus approval seal is missing from the header."]
@@ -80,12 +80,12 @@ def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]
         errors.append("Header UTC and Damascus timestamps do not identify the same instant.")
 
     operative = operative_text(text)
-    headings = list(re.finditer(r"^## المادة (\\d+):.*$", operative, re.M))
+    headings = list(re.finditer(r"^## المادة (\d+):.*$", operative, re.M))
     matching_articles = []
     article_stamp_pattern = (
-        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\).*?"
-        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*"
-        r"\\(Asia/Damascus\\)"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
+        r"\(Asia/Damascus\)"
     )
     for index, heading in enumerate(headings):
         section_end = headings[index + 1].start() if index + 1 < len(headings) else len(operative)
