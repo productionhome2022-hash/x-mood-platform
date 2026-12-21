@@ -80,7 +80,7 @@ if len(article_titles) != len(set(article_titles)):
 if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constitution, re.I):
     fail("Placeholder or visibly truncated text remains")
 for required in (
-    "تتوقف السياسة القائمة بكاملها",
+    "يتوقف العمل بالسياسة القائمة بكاملها",
     "لا تعود السياسة إلى النفاذ إلا بعد مراجعتها",
     "تثبيت المنصة على جهازي",
     "Installer la plateforme sur mon appareil",
