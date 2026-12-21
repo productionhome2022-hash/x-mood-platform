@@ -12,8 +12,6 @@ on:
       - "Dependency Security Audit"
       - "Flutter lockfile validation"
       - "CodeQL Static Security Analysis (read-only)"
-      - "CodeQL"
-      - "Push on main"
     types: [completed]
     branches: [main]
 
@@ -232,7 +230,7 @@ jobs:
   deploy_firestore:
     name: Deploy eligible changed Firestore rules and indexes
     needs: [verify_all_gates, resource_plan, build_web]
-    if: ${{ !cancelled() && needs.verify_all_gates.outputs.release_ready == 'true' && needs.resource_plan.outputs.firestore_changed == 'true' && needs.resource_plan.outputs.firestore_safe == 'true' && (needs.resource_plan.outputs.hosting_changed != 'true' || needs.build_web.result == 'success') }}
+    if: ${{ !cancelled() && needs.verify_all_gates.outputs.release_ready == 'true' && (needs.resource_plan.outputs.hosting_changed != 'true' || needs.build_web.result == 'success') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -240,6 +238,7 @@ jobs:
           ref: ${{ needs.verify_all_gates.outputs.release_sha }}
           fetch-depth: 0
       - name: Install pinned Firebase CLI
+        if: needs.resource_plan.outputs.firestore_changed == 'true' && needs.resource_plan.outputs.firestore_safe == 'true'
         run: npm install --global firebase-tools@15.37.0
       - name: Deploy changed Firestore rules and indexes
         if: needs.resource_plan.outputs.firestore_changed == 'true' && needs.resource_plan.outputs.firestore_safe == 'true'
