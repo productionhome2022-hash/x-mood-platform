@@ -27,6 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          EXECUTION_GATE_STARTED_AT: ${{ github.event.workflow_run.created_at }}
         run: |
           set -euo pipefail
           required_tests=(
@@ -47,7 +48,7 @@ jobs:
             waiting=()
             failed=()
             for required_name in "${required_tests[@]}"; do
-              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
+              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name and .created_at >= env.EXECUTION_GATE_STARTED_AT)] | sort_by(.run_number) | reverse' <<< "$runs")"
               if [[ "$(jq 'length' <<< "$matching")" -eq 0 ]]; then
                 waiting+=("$required_name=not-started")
                 continue
