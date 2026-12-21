@@ -5,7 +5,7 @@ const test = require("node:test");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const constitutionPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md";
-const release = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01";
+const release = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02";
 
 test("approved Constitution defines continuous parallel application tracks and Production identity", () => {
   const constitution = read(constitutionPath);

@@ -96,26 +96,26 @@ test('login interface uses the shared four-language service for core actions and
 });
 
 
-test('native Android and iOS controls remain visible but disabled while PWA installation remains available', () => {
+test('native distribution controls remain unavailable until verified artifacts while engineering continues in parallel and PWA installation remains available', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
   assert.ok(downloads.includes('AppLanguageService.tr('));
   for (const localizedCopy of [
-    'Android APK — مجمّد حتى اعتماد مرحلة Android',
-    'Android APK — frozen pending the Android phase',
-    'iOS — مجمّد حتى اعتماد مرحلة iOS',
-    'iOS — frozen pending the iOS phase',
+    'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه؛ يستمر التطوير والاختبار بالتوازي.',
+    'Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.',
+    'iOS — التوزيع غير جاهز بعد؛ يستمر التطوير والاختبار بالتوازي.',
+    'iOS — distribution is not ready yet; development and testing continue in parallel.',
     'PWA — use the web app',
     'Install the platform on my device',
     'Add to Home Screen',
   ]) {
     assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
   }
-  const androidLabel = downloads.indexOf('Android APK — frozen pending the Android phase');
+  const androidLabel = downloads.indexOf('Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.');
   const androidTooltip = downloads.lastIndexOf('Tooltip(', androidLabel);
   const androidNextTooltip = downloads.indexOf('Tooltip(', androidLabel + 1);
   assert.ok(androidTooltip >= 0 && androidNextTooltip > androidTooltip);
   assert.ok(downloads.slice(androidTooltip, androidNextTooltip).includes('onPressed: null'));
-  const iosLabel = downloads.indexOf('iOS — frozen pending the iOS phase');
+  const iosLabel = downloads.indexOf('iOS — distribution is not ready yet; development and testing continue in parallel.');
   const iosTooltip = downloads.lastIndexOf('Tooltip(', iosLabel);
   const iosNextTooltip = downloads.indexOf('Tooltip(', iosLabel + 1);
   assert.ok(iosTooltip >= 0 && iosNextTooltip > iosTooltip);

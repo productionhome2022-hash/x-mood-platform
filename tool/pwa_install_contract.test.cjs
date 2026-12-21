@@ -63,7 +63,7 @@ test("Localized browser guidance remains present", () => {
   assert.ok(downloads.includes("Add to Home Screen"));
   assert.ok(downloads.includes("Add to Dock"));
   assert.ok(baseline.includes("getInstalledRelatedApps"));
-  assert.ok(baseline.includes("official website"));
+  assert.ok(baseline.includes("الموقع الرسمي"));
   assert.ok(decisions.includes("PWA option"));
 });
 
