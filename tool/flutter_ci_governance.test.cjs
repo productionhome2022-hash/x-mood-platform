@@ -10,9 +10,10 @@ const metadata = fs.readFileSync(path.join(wd, "android-release-metadata-tests.y
 const ios = fs.readFileSync(path.join(wd, "ios-native-build.yml"), "utf8");
 const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
 
-test("Web/PWA CI builds and validates the web surface without native build dependencies", () => {
+test("Web/PWA CI validates the web surface without building before the release build stage", () => {
   assert.match(web, /Web and PWA validation only/);
-  assert.match(web, /flutter build web --release/);
+  assert.doesNotMatch(web, /flutter build web --release/);
+  assert.match(hosting, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
   assert.match(web, /flutter analyze --no-fatal-infos/);
   assert.match(web, /flutter test --no-pub/);
   assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios/i);
@@ -52,7 +53,7 @@ test("workflow permissions are read-only except the explicitly gated Android rel
 test("Firebase Hosting release gate is independent of deferred Native workflows", () => {
   for (const required of [
     "Constitution Governance Gate",
-    "Web/PWA CI — production browser build and validation",
+    "Web/PWA CI — responsive validation and tests",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
     "X-MOOD Platform economy regression",
