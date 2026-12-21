@@ -18,7 +18,7 @@ concurrency:
 jobs:
   verify:
     name: Wait for exact-SHA static verification stage
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
