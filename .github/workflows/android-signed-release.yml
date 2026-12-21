@@ -11,7 +11,7 @@ on:
       - '.github/workflows/android-signed-release.yml'
       - '.github/workflows/android-release-metadata-tests.yml'
       - 'tool/verify_android_release_metadata.py'
-      - 'tool/patch_android_plugin_compile_sdk.py'
+      - 'tool/*android_plugin_compile_sdk.py'
       - 'tool/test_patch_android_plugin_compile_sdk.py'
   workflow_dispatch:
 
@@ -40,7 +40,13 @@ jobs:
               "Constitution Governance Gate",
               "Android Release Metadata Contract Tests",
               "CodeQL Static Security Analysis (read-only)",
-              "Dependency Security Audit"
+              "Dependency Security Audit",
+              "Flutter lockfile validation",
+              "Web/PWA CI — production browser build and validation",
+              "X-MOOD Platform domain regression",
+              "X-MOOD Platform economy regression",
+              "X-MOOD media scanner regression",
+              "Full Safe Functions Emulator Regression"
             ];
             const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
             for (let attempt = 1; attempt <= 60; attempt++) {
@@ -144,6 +150,9 @@ jobs:
               "appId": option("appId"),
               "messagingSenderId": option("messagingSenderId"),
           }
+          production_android_app_id = "1:697303475139:android:0aad1a52d2276f273ed376"
+          if expected["appId"] != production_android_app_id:
+              raise SystemExit("Production Android Firebase App ID does not match the registered Production app.")
           if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
           if any(not value or re.search(r"placeholder|replace|your_|abcdef|697303675139|actualapikey", value, re.I) for value in expected.values()):

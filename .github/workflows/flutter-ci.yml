@@ -25,6 +25,48 @@ jobs:
           cache: true
       - run: flutter config --enable-web
       - run: flutter pub get --enforce-lockfile
+      - name: Verify Android release identity and metadata contracts
+        run: python3 -m unittest tool.test_android_release_contract -v
+
+      - name: Prepare and validate platform-specific Production Firebase identities
+        env:
+          MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
+          XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
+          XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64"
+          test -n "$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
+          test -n "$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY"
+          test -n "$MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY"
+          test -n "$MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY"
+          test "$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY" = "$MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY"
+          printf '%s' "$MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64" | base64 --decode > android/app/google-services.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          config = json.loads(Path("android/app/google-services.json").read_text(encoding="utf-8"))
+          info = config.get("project_info", {})
+          if info.get("project_id") != "mawda-app-2026" or str(info.get("project_number")) != "697303475139":
+              raise SystemExit("Android google-services.json does not target the registered Production Firebase project.")
+          clients = [c for c in config.get("client", []) if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.mawdda.platform.app"]
+          if len(clients) != 1:
+              raise SystemExit("Production google-services.json must contain exactly one approved Android client.")
+          client = clients[0]
+          if client.get("client_info", {}).get("mobilesdk_app_id") != "1:697303475139:android:0aad1a52d2276f273ed376":
+              raise SystemExit("Android Firebase App ID mismatch.")
+          if os.environ["XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"] not in [x.get("current_key") for x in client.get("api_key", [])]:
+              raise SystemExit("Injected Android Production API key does not match the official app registration.")
+          print("Verified Android and Web Production Firebase identity metadata without printing credentials.")
+          PY
+
+      - name: Build Android debug APK
+        env:
+          XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
+        run: flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
+
       - name: Web/PWA and cross-platform governance contract tests
         run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs
       - run: flutter analyze --no-fatal-infos
@@ -32,15 +74,17 @@ jobs:
       - name: Validate Production Web client configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY }}
           WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
         run: |
           set -euo pipefail
           test -n "$WEB_FIREBASE_API_KEY"
           test -n "$WEB_APP_CHECK_SITE_KEY"
+          test "$WEB_FIREBASE_API_KEY" = "$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY"
           case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
       - name: Build Web release
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
           WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
-        run: flutter build web --release --pwa-strategy=none --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
+        run: flutter build web --release --pwa-strategy=none --no-wasm-dry-run --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY" --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY"
       - run: node --test tool/pwa_build_output_contract.test.cjs
