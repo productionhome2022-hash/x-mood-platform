@@ -245,3 +245,14 @@
 - أزيلت آخر إشارة عامة إلى إعداد بيئة غير محددة من ضوابط هندسة البناء؛ أصبحت متطلبات التوافق مرتبطة بإعدادات التهيئة الإنتاجية.
 - مصفوفة المقارنة محدثة ببصمة المرشح.
 - لم يُستبدل النص الحاكم أو README، ولا يوجد اعتماد نهائي أو ختم نفاذ.
+
+ 
+### نتيجة بوابة الحوكمة المرتبطة بدفعة المرشح — 21 ديسمبر 2026
+
+- Candidate commit: `f58d7ee457c31649f7616ac2e7834d2e7812c482`.
+- Workflow: `Constitution Governance Gate`, Run `50789432065`, Run #1008.
+- Job: `Verify supreme constitution and repository parity` — `success`.
+- الخطوات: Set up job، Checkout full history، Set up Python، Test governance seal validator، Enforce constitution governance، Post steps، Complete job — جميعها `success`.
+- **حدود هذه النتيجة:** ملف Workflow يستدعي `scripts/verify_constitution_governance.py` الذي يقرأ المسار التشغيلي `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md` وREADME الجذري وملفات الحوكمة التابعة. لذلك تثبت النتيجة سلامة بوابة الحوكمة والتماثل للنص التشغيلي القائم عند ذلك Commit؛ ولا تمثل اعتماداً أو PASS خاصاً بملف المرشح المنفصل.
+- Commit الفرع الأحدث وقت هذا التحديث: `f31211b103cc6b9e2d534539ff36c3fea344648f`، وتشغيل بوابته Run `50789507829` ما زال `in_progress`. لا تُنسب إليه نتيجة نجاح قبل اكتماله.
+- يلزم بعد اعتماد المرشح مزامنة المسار التشغيلي وREADME والمدقق والسياسات والملفات التابعة، ثم تشغيل البوابة والفحوص الشاملة على Commit واحد يحتوي النسخة المعتمدة.
