@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: x-mood-dependency-candidate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   candidate:
