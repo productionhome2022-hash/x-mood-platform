@@ -171,7 +171,10 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
 توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00 (Asia/Damascus).
 """
     assert not approval_seal_errors(seal_fixture), approval_seal_errors(seal_fixture)
-    mismatched_seal = seal_fixture.replace("01:42:50Z", "01:00:46Z").replace("04:42:50+03:00", "04:00:46+03:00")
+    mismatched_seal = seal_fixture.replace(
+        "توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00",
+        "توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:00:46Z (UTC) = 2026-12-21T04:00:46+03:00",
+    )
     assert approval_seal_errors(mismatched_seal), "Header/Article 71 timestamp mismatch was accepted."
     print("Governance validator self-tests: PASS (structure, fail-closed cases and header/Article 71 seal parity)")
 
