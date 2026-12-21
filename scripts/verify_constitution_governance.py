@@ -34,7 +34,7 @@ def self_test() -> None:
     assert len(headings(sample, r"^# الباب .+$")) == 1
     assert [int(x) for x in re.findall(r"^## المادة (\d+):", sample, re.M)] == [1, 2]
     assert "معتمد ونافذ" in "معتمد ونافذ"
-    assert re.search(r"تتوقف السياسة القائمة بكاملها", "إذا تعارضت تتوقف السياسة القائمة بكاملها")
+    assert re.search(r"يتوقف العمل بالسياسة القائمة بكاملها", "إذا تعارضت تتوقف السياسة القائمة بكاملها")
     print("Governance validator self-tests: PASS")
 
 if "--self-test" in sys.argv:
