@@ -18,10 +18,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main revision
+      - name: Checkout exact triggering commit revision
         uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
