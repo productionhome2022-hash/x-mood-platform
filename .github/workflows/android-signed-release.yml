@@ -23,6 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+# iOS GoogleService-Info.plist production validation is an independent native gate; it must not freeze Android release work.
   ci-acceptance-gate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
