@@ -4,6 +4,7 @@
 **معرّف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261220-82ARTICLES-FINAL`.  
 **تاريخ إنشاء الدستور:** 20 ديسمبر 2026 — Asia/Damascus.  
 **تاريخ إعداد النسخة النهائية للمراجعة:** 21 ديسمبر 2026 — Asia/Damascus.  
+**المصدر التاريخي المعتمد للمقارنة النصية:** دستور 10 ديسمبر 2026 بآخر تحديث في 18 ديسمبر 2026، الساعة 19:04:19 بتوقيت Asia/Damascus (+03:00)؛ Source Commit `415ad572b69608e0a324c9165d7dabe5fb92972d`؛ Source Git Blob `96bf91c0dda90b908d17c434f34a9b831c16255d`؛ ويشمل 13 باباً و82 مادة مرقمة والحكم التكميلي للمادة 68.  
 **حالة النسخة:** صياغة نهائية للمراجعة السيادية؛ غير نافذة إلى حين اعتماد Super Owner الصريح واستكمال إجراءات الإصدار والختم والمزامنة.  
 **السلطة السيادية:** Super Owner.  
 **المستودع التنفيذي الوحيد:** `productionhome2022-hash/x-mood-platform`.  
@@ -544,7 +545,7 @@
 
 **الاستثناء الثنائي الصريح:** قفل المشاركة الجماعية لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة، مع أصدقائه ضمن محادثاته الخاصة الثنائية المؤهلة. تُدار أقفال المكالمات الثنائية والجماعية في نطاقين مستقلين؛ فلا يستبدل أحدهما الآخر ولا يحرره، ولا يستهلك الاتصال الثنائي مقعداً من الحد الجماعي.
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ وتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 
 ### السياسة التنفيذية الحرفية لمزود المكالمات
 **الوثيقة المطابقة:** `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md`
@@ -859,7 +860,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 #### التفصيل الدستوري الكامل لملكية نظام الإعلانات وMedia Workspace
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ وتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 
 ### السياسة التنفيذية الحرفية لمزود الإعلانات
 **الحكم:** تندرج السياسة التنفيذية الكاملة ضمن هذه المادة وأحكامها التالية.
@@ -1356,7 +1357,7 @@ This track has two independently executable subtracks. They share integration ch
 **4A — Advertising and Media Workspace**
 **Constitutional coverage:** Articles 37–43, 48–60, 63, 65–70, plus the embedded advertising provider and media-security policies.
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ وتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 - Complete advertiser intake, campaign creation/versioning, creative upload/quarantine/scanning, rights and policy review, approval, scheduling, targeting/eligibility, placement, serving, player integration, authoritative proof-of-view, anti-replay/fraud, budgets, reporting, reward/ledger settlement, pause/withdraw/archive and audit.
 - Complete Media Workspace as an integrated workspace for advertising, collaboration, contracts and creator proposals, with server-authorized roles and workflow transitions.
 - Complete Watch Ads and the player: only genuinely served eligible campaigns; server-bound session/nonce/campaign version; verifiable progress/visibility evidence; secure completion; no reward for preview/open/rotation; idempotent settlement.
@@ -1367,14 +1368,14 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 **Constitutional coverage:** Articles 23–24, 45, 54, 59–70, plus the complete call provider/lifecycle policy.
 
 - X-MOOD PLATFORM remains the owner/operator of signaling, control plane, session lifecycle and media plane; no external call provider substitution.
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+
 - Complete one-to-one audio/video calls in eligible private chats; complete group audio and video calls only inside active rented private rooms. Public Rooms/Public Chats do not support calls.
 - Enforce participant ceilings including initiator: one-to-one = 2 total; group audio = 5 total; group video = 4 total. Preserve group durations: audio 5 minutes, video 3 minutes. Enforce one active group-call lock per member while preserving the explicit independent one-to-one-call exception.
-- Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior in isolated Production, authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
+- Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior against actual production services with non-mutating test fixtures and authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
 - Ensure the call UI accurately reflects participant count/layout, connection state, time remaining, failure/reconnect and final settlement; UI must not claim connection or charge without authoritative evidence.
 
 **Acceptance evidence for 4A and 4B**
-- Full provider contract and lifecycle production service verification, not fixed-success واجهة شكلية.
+- Full provider contract and lifecycle tests against the actual production services, not fixed-success mocks.
 - End-to-end client -> backend -> internal provider adapter/production service -> authoritative evidence -> data/permissions -> ledger/reward tests.
 - Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency tests.
 - Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
@@ -1440,7 +1441,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 **Wave 4 — Hardening and acceptance:**
 - Run complete safe/applicable CI and security/governance checks; inspect each run/job/step/log for the exact SHA.
-- Resolve failures at root cause and rerun affected Productions plus the complete required safe suite.
+- Resolve failures at root cause and rerun affected tests plus the complete required safe suite.
 - Perform regression, isolation, privacy, abuse, idempotency, concurrency, accessibility, responsive and recovery tests.
 - Mark each track PASS only when its acceptance matrix is satisfied. Otherwise retain OPEN/IN_PROGRESS/BLOCKED with exact evidence and continue independent tracks.
 
