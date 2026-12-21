@@ -53,6 +53,8 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   assert.match(source, /\.status != "completed" \|\| \.conclusion != "success"/);
   assert.doesNotMatch(source, /\.event == "dynamic"/);
   assert.doesNotMatch(source, /select\(\.head_sha == \$sha and \(\.event == "push" or \.event == "dynamic"\)\)/);
+  assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?head_sha=\$SHA&per_page=100"/);
+  assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?per_page=100"/);
 });
 
 test("production deployment is sequenced after the required build and resource plan", () => {
