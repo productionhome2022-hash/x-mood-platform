@@ -305,3 +305,13 @@
 - أعيد ترقيم المادة 53 إلى 15 بنداً متسلسلاً دون تكرار.
 - الفحص البنيوي بعد التحديث: 13 باباً و82 مادة، دون أرقام مفقودة أو مكررة، ودون إحالات داخلية خارج النطاق.
 - مصفوفة المقارنة تشير إلى البصمة الحالية؛ والمرشح لا يزال غير نافذ.
+
+ 
+### نتيجة بوابة الحوكمة بعد استكمال Web/PWA ومزود الخدمة — 21 ديسمبر 2026
+
+- Candidate commit: `14e44e89f8fb5aded1a9df27af4d6bb0987330af`.
+- Workflow Run `50791483854` (#1027): `completed / success`.
+- Job `Verify supreme constitution and repository parity`: `success`.
+- جميع الخطوات: Set up job، Checkout full history، Set up Python، Test governance seal validator، Enforce constitution governance، Complete job — `success`.
+- **حدود النتيجة:** هذا الـWorkflow يقرأ النص التشغيلي الحالي وREADME والملفات الحاكمة الموصولة به، ولا يفحص المرشح المنفصل. النتيجة تثبت سلامة البوابة القائمة عند هذا Commit ولا تمنح المرشح اعتماداً أو PASS.
+- تشغيل أحدث على Commit `520166b97226df186f64a1793af12322c55a3a37`، Run `50791581683` (#1029)، حالته `pending` عند التسجيل.
