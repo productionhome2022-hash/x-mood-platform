@@ -52,15 +52,20 @@ test('web metadata uses only the official platform name and full branded PWA art
   }
 });
 
-test('the approved Arabic font family and licensed weights are bundled globally', () => {
+test('typography follows device defaults and uses Arabic fallback families without bundling a forced font', () => {
   const pubspec = read('pubspec.yaml');
   const main = read('lib/main.dart');
-  assert.match(pubspec, /family: IBM Plex Sans Arabic/);
-  for (const weight of ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    assert.ok(fs.existsSync(path.join(root, `assets/fonts/IBMPlexSansArabic-${weight}.ttf`)));
+  const html = read('web/index.html');
+  assert.doesNotMatch(pubspec, /family: IBM Plex Sans Arabic/);
+  assert.doesNotMatch(pubspec, /IBMPlexSansArabic-/);
+  assert.doesNotMatch(main, /fontFamily:\s*['"]IBM Plex Sans Arabic['"]/);
+  assert.equal((main.match(/fontFamilyFallback: const \[/g) || []).length, 2);
+  for (const family of ['Noto Sans Arabic', 'Noto Naskh Arabic', 'Tahoma', 'Arial']) {
+    assert.ok(main.includes(family), `Flutter Arabic fallback stack is missing ${family}`);
+    assert.ok(html.includes(family), `Web Arabic fallback stack is missing ${family}`);
   }
-  assert.ok(fs.existsSync(path.join(root, 'assets/fonts/OFL-1.1.txt')));
-  assert.match(main, /fontFamily: 'IBM Plex Sans Arabic'/);
+  assert.match(html, /font-family:\s*system-ui,\s*-apple-system,\s*BlinkMacSystemFont/);
+  assert.doesNotMatch(html, /@font-face|IBM Plex Sans Arabic|IBMPlexSansArabic-/);
 });
 
 
