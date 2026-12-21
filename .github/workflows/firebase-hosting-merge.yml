@@ -32,6 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
           REPOSITORY: ${{ github.repository }}
+          TEST_GATE_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           run_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
@@ -46,12 +47,27 @@ jobs:
           # Only named, required push checks participate in release readiness.
           # Unrelated, optional, native/deferred, scheduled and manual workflows
           # must never accidentally block or authorize a production release.
-          # The successful Test Verification Gate is the aggregate attestation:
-          # it is only executable for the current SHA and validates governance,
-          # all static checks, and all five test suites with job-level evidence.
+          # The triggering Test Verification Gate run is checked directly below;
+          # the only separately queried prerequisite is the original push governance run.
+          test_gate_jobs_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$TEST_GATE_RUN_ID/jobs?per_page=100")"
+          test_gate_jobs="$(jq 'add' <<< "$test_gate_jobs_pages")"
+          test_gate_job_count="$(jq '.jobs | length' <<< "$test_gate_jobs")"
+          if [[ "$test_gate_job_count" -eq 0 ]]; then
+            echo "BLOCKED: triggering Test Verification Gate has no executed jobs."
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test_gate_job_failures="$(jq -r '[.jobs[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | join(", ")' <<< "$test_gate_jobs")"
+          if [[ -n "$test_gate_job_failures" ]]; then
+            echo "BLOCKED: triggering Test Verification Gate job evidence is not successful: $test_gate_job_failures"
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # The Test Verification Gate is the aggregate attestation for static
+          # verification and every test suite. Recheck the originating push gate.
           required_workflows=(
             "Constitution Governance Gate|push"
-            "Test Verification Gate|workflow_run"
           )
           failures=()
           for required_entry in "${required_workflows[@]}"; do
