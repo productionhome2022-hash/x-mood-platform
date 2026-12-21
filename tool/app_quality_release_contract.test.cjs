@@ -50,7 +50,7 @@ test("approval timestamp is identical in the Constitution header and the dynamic
   const headerPattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/;
   const articlePattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/s;
   const headerStamp = header.match(headerPattern);
-  const articleStamp = sealSections[0]?.[0].match(articlePattern);
+  const articleStamp = sealSections[0]?.match(articlePattern);
   assert.ok(headerStamp, "Header must contain one paired seal");
   assert.ok(articleStamp, "The dynamically located approval article must contain one UTC/Damascus timestamp pair");
   assert.deepEqual(articleStamp.slice(1), headerStamp.slice(1));
