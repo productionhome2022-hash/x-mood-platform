@@ -8,6 +8,11 @@ on:
       - 'lib/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - '.github/workflows/android-signed-release.yml'
+      - '.github/workflows/android-release-metadata-tests.yml'
+      - 'tool/verify_android_release_metadata.py'
+      - 'tool/patch_android_plugin_compile_sdk.py'
+      - 'tool/test_patch_android_plugin_compile_sdk.py'
   workflow_dispatch:
 
 permissions:
@@ -18,10 +23,69 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  signed-release:
+  ci-acceptance-gate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    steps:
+      - uses: actions/github-script@v8
+        name: Wait for exact-SHA Android and governance acceptance
+        with:
+          script: |
+            const required = [
+              "Constitution Governance Gate",
+              "Android Release Metadata Contract Tests",
+              "CodeQL Static Security Analysis (read-only)",
+              "Dependency Security Audit"
+            ];
+            const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+            for (let attempt = 1; attempt <= 60; attempt++) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                head_sha: context.sha,
+                per_page: 100
+              });
+              const waiting = [];
+              for (const name of required) {
+                const matches = runs
+                  .filter(run => run.name === name && run.head_sha === context.sha && ["push", "workflow_dispatch"].includes(run.event))
+                  .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                if (!matches.length) {
+                  waiting.push(name + ": not started");
+                  continue;
+                }
+                const latest = matches[0];
+                if (latest.status !== "completed") {
+                  waiting.push(name + ": " + latest.status);
+                  continue;
+                }
+                if (latest.conclusion !== "success") {
+                  core.setFailed(name + " failed on exact SHA " + context.sha + ": " + latest.conclusion);
+                  return;
+                }
+              }
+              if (waiting.length === 0) {
+                core.info("All required governance, Android metadata, CodeQL and dependency checks passed on " + context.sha);
+                return;
+              }
+              core.info("Waiting for exact-SHA checks (attempt " + attempt + "/60): " + waiting.join("; "));
+              await sleep(20000);
+            }
+            core.setFailed("Timed out waiting for all required exact-SHA checks.");
+  signed-release:
+    needs: ci-acceptance-gate
+    if: github.actor == 'productionhome2022-hash' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      actions: read
+      checks: read
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -46,6 +110,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.MAWDDA_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.MAWDDA_KEY_PASSWORD }}
           PRODUCTION_GOOGLE_SERVICES_BASE64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
+          PRODUCTION_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
           EXPECTED_CERT_SHA256: '21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56'
         run: |
           set -euo pipefail
@@ -54,10 +119,12 @@ jobs:
           test -n "$KEY_ALIAS" || { echo "::error::Missing MAWDDA_KEY_ALIAS"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::Missing MAWDDA_KEY_PASSWORD"; exit 1; }
           test -n "$PRODUCTION_GOOGLE_SERVICES_BASE64" || { echo "::error::Missing MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64; refusing to build a production release with non-production Firebase settings."; exit 1; }
+          test -n "$PRODUCTION_FIREBASE_API_KEY" || { echo "::error::Missing XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY; refusing to build with an unverified Firebase API key."; exit 1; }
 
           printf '%s' "$PRODUCTION_GOOGLE_SERVICES_BASE64" | base64 --decode > android/app/google-services.json
           python3 - <<'PY'
           import json
+          import os
           import re
           from pathlib import Path
 
@@ -75,9 +142,7 @@ jobs:
           expected = {
               "projectId": option("projectId"),
               "appId": option("appId"),
-              "apiKey": option("apiKey"),
               "messagingSenderId": option("messagingSenderId"),
-              "storageBucket": option("storageBucket"),
           }
           if expected["projectId"] != "mawda-app-2026" or expected["messagingSenderId"] != "697303475139":
               raise SystemExit("Committed production Android FirebaseOptions do not target the approved production project.")
@@ -85,8 +150,8 @@ jobs:
               raise SystemExit("Production Android FirebaseOptions contain missing or placeholder values.")
 
           info = project.get("project_info", {})
-          if info.get("project_id") != expected["projectId"] or str(info.get("project_number")) != expected["messagingSenderId"] or info.get("storage_bucket") != expected["storageBucket"]:
-              raise SystemExit("Production google-services.json project identity does not match FlutterFire production options.")
+          if info.get("project_id") != expected["projectId"] or str(info.get("project_number")) != expected["messagingSenderId"]:
+              raise SystemExit("Production google-services.json project identity does not match verified FlutterFire project options.")
 
           matching = [
               client for client in project.get("client", [])
@@ -98,9 +163,10 @@ jobs:
           if client.get("client_info", {}).get("mobilesdk_app_id") != expected["appId"]:
               raise SystemExit("Production Android Firebase App ID does not match google-services.json.")
           api_keys = [item.get("current_key") for item in client.get("api_key", [])]
-          if expected["apiKey"] not in api_keys:
-              raise SystemExit("Production Android API key does not match google-services.json.")
-          print("Verified production Android Firebase project, app ID, package, API key and storage bucket.")
+          production_api_key = os.environ.get("PRODUCTION_FIREBASE_API_KEY", "")
+          if not production_api_key or production_api_key not in api_keys:
+              raise SystemExit("Injected Production Android Firebase API key does not match the official google-services.json.")
+          print("Verified Production Firebase project, App ID, package and injected API key without printing credentials.")
           PY
 
           mkdir -p "$RUNNER_TEMP/mawdda-signing"
@@ -150,18 +216,24 @@ jobs:
       - name: Resolve locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Test and align resolved Android plugin compileSdk contracts
+        run: |
+          set -euo pipefail
+          python3 tool/test_patch_android_plugin_compile_sdk.py
+          python3 tool/patch_android_plugin_compile_sdk.py
+
       - name: Build universal release APK
         run: |
           set -euo pipefail
           mkdir -p release-output release-evidence
-          flutter build apk --release --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build apk --release --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"
           install -m 644 build/app/outputs/flutter-apk/app-release.apk \
-            release-output/mawdda-universal-release.apk
+            release-output/x-mood-platform-universal-release.apk
 
       - name: Build ABI-specific release APKs
         run: |
           set -euo pipefail
-          flutter build apk --release --split-per-abi --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build apk --release --split-per-abi --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"
           shopt -s nullglob
           apks=(build/app/outputs/flutter-apk/app-*-release.apk)
           test "${#apks[@]}" -gt 0
@@ -172,9 +244,20 @@ jobs:
       - name: Build Google Play Android App Bundle
         run: |
           set -euo pipefail
-          flutter build appbundle --release --dart-define=MAWDDA_FIREBASE_ENV=production
+          flutter build appbundle --release --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$PRODUCTION_FIREBASE_API_KEY"
           install -m 644 build/app/outputs/bundle/release/app-release.aab \
             release-output/mawdda-google-play-release.aab
+
+      - name: Download and verify pinned Bundletool
+        env:
+          BUNDLETOOL_VERSION: '1.18.3'
+          BUNDLETOOL_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+        run: |
+          set -euo pipefail
+          BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          curl -fsSL "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar" -o "$BUNDLETOOL_JAR"
+          echo "${BUNDLETOOL_SHA256}  ${BUNDLETOOL_JAR}" | sha256sum --check
+          echo "BUNDLETOOL_JAR=${BUNDLETOOL_JAR}" >> "$GITHUB_ENV"
 
       - name: Verify APK and AAB package identity and version metadata
         run: |
@@ -186,7 +269,7 @@ jobs:
             --aapt "$AAPT" \
             --apk-dir release-output \
             --aab release-output/mawdda-google-play-release.aab \
-            --bundle-metadata build/app/outputs/bundle/release/output-metadata.json \
+            --bundletool "$BUNDLETOOL_JAR" \
             --evidence release-evidence/android-artifact-metadata.txt
 
       - name: Scan signed APK and AAB artifacts with fresh ClamAV signatures
@@ -217,7 +300,7 @@ jobs:
           shopt -s nullglob
           apks=(release-output/*.apk)
           test "${#apks[@]}" -gt 0
-          test -f release-output/mawdda-universal-release.apk
+          test -f release-output/x-mood-platform-universal-release.apk
 
           for apk in "${apks[@]}"; do
             "$APKSIGNER" verify --verbose "$apk"
@@ -288,14 +371,59 @@ jobs:
           cat release-evidence/apk-signer-sha256.txt
           cat release-evidence/aab-signer-sha256.txt
 
-      - uses: actions/upload-artifact@v7.0.2
+      - name: Publish standalone universal APK
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: mawdda-android-release-apk-aab-${{ github.sha }}
+          name: x-mood-platform-universal-release-apk
+          path: release-output/x-mood-platform-universal-release.apk
+          if-no-files-found: error
+          retention-days: 45
+
+      - name: Archive signed release evidence
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: x-mood-platform-android-release-evidence-${{ github.sha }}
           path: |
-            release-output/
+            release-output/app-*-release.apk
+            release-output/mawdda-google-play-release.aab
             release-evidence/
           if-no-files-found: error
           retention-days: 45
+
+      - name: Confirm repository is private before release publication
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data: repository } = await github.rest.repos.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            if (repository.visibility !== 'private') {
+              core.setFailed("Refusing to publish an APK release asset outside the private repository.");
+            }
+
+      - name: Publish verified standalone APK as a private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk_name="X-MOOD-PLATFORM.apk"
+          cp release-output/x-mood-platform-universal-release.apk "$apk_name"
+          version="$(awk -F': ' '/^version:/{gsub(/["\047]/, "", $2); print $2}' pubspec.yaml)"
+          tag="x-mood-platform-android-trial-${GITHUB_RUN_NUMBER}-${GITHUB_SHA:0:7}"
+          gh release create "$tag" "$apk_name" \
+            --title "X-MOOD PLATFORM Android private trial ${version}" \
+            --notes "Private 45-day Super Owner-authorized Android trial. Source SHA: ${GITHUB_SHA}. This is not a public release or Google Play publication." \
+            --prerelease
+          mkdir -p "$RUNNER_TEMP/release-verify"
+          gh release download "$tag" --pattern "$apk_name" --dir "$RUNNER_TEMP/release-verify"
+          source_sha="$(sha256sum release-output/x-mood-platform-universal-release.apk | cut -d' ' -f1)"
+          downloaded_sha="$(sha256sum "$RUNNER_TEMP/release-verify/$apk_name" | cut -d' ' -f1)"
+          source_size="$(stat -c '%s' release-output/x-mood-platform-universal-release.apk)"
+          downloaded_size="$(stat -c '%s' "$RUNNER_TEMP/release-verify/$apk_name")"
+          test "$downloaded_sha" = "$source_sha"
+          test "$downloaded_size" = "$source_size"
+          echo "Verified private release asset SHA-256 and byte size."
 
       - name: Remove transient signing files
         if: always()

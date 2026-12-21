@@ -11,6 +11,8 @@ on:
       - 'tool/verify_android_release_metadata.py'
       - 'tool/test_android_release_metadata.py'
       - 'tool/test_android_release_contract.py'
+      - '.github/workflows/android-signed-release.yml'
+      - '.github/workflows/android-release-metadata-tests.yml'
   workflow_dispatch:
 
 permissions:
