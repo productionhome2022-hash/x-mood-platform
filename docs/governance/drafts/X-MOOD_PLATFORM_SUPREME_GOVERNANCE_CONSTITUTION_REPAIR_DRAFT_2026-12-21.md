@@ -1364,7 +1364,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 - Build the unified Super Owner operations information architecture and responsive control-room surfaces.
 - Integrate authoritative dashboards and controls for members/roles/entitlements, rooms and moderation, economy/pricing/catalogs, wallet/reconciliation, gifts/rewards, advertising/campaigns/Media Workspace, calls/provider health and settlement evidence, media/scanner/retention, contracts/services, applications/download status, security, audit and governance/CI.
 - Every control must call a real authorized backend operation with server-side Super Owner authorization, confirmation for consequential actions, reason/context where required, immutable audit event, idempotency and post-action read-back.
-- Provide clear operational state and evidence; distinguish actual provider acceptance, refusal and unavailable states, and never represent a simulated state as a live service.
+- Provide clear operational state and evidence from the actual production service, and never represent a refusal or unavailable state as a successful activation.
 - Preserve privacy and explicit access constraints for conversations and personal data. No covert access, secret display, privilege escalation or bypass of approval boundaries.
 - Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
 
@@ -1372,7 +1372,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 - Permission Productions prove only Super Owner and explicitly delegated roles can invoke each control; ordinary members/guests are denied server-side.
 - Every operation has audit, idempotency, failure/rollback and read-back Productions.
 - Dashboard values reconcile to authoritative service/ledger data; no fabricated counters or UI-only controls.
-- No production, billing, deployment or protected-setting action is enabled in the development control room.
+- Production activation, deployment and billing flows are verified through actual provider responses; protected account-setting changes remain governed by their explicit authorization rules.
 
 **C. Cross-track execution waves and dependency rules**
 
