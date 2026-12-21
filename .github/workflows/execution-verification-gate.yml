@@ -70,6 +70,19 @@ jobs:
                 waiting+=("$required_name=$status")
               elif [[ "$conclusion" != "success" ]]; then
                 failed+=("$required_name=$conclusion")
+              else
+                run_id="$(jq -r '.[0].id' <<< "$matching")"
+                job_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$run_id/jobs?per_page=100")"
+                jobs="$(jq 'add' <<< "$job_pages")"
+                job_count="$(jq '.jobs | length' <<< "$jobs")"
+                if [[ "$job_count" -eq 0 ]]; then
+                  failed+=("$required_name=no-executed-jobs")
+                else
+                  job_failures="$(jq -r '[.jobs[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | join(", ")' <<< "$jobs")"
+                  if [[ -n "$job_failures" ]]; then
+                    failed+=("$required_name=job-evidence:$job_failures")
+                  fi
+                fi
               fi
             done
 
