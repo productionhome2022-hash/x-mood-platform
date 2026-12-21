@@ -24,3 +24,7 @@
 
 ## 6. سجل الإثبات
 سجل في Issue #102: SHA وRun ID وJobs/Steps والسجلات وArtifact hashes وهوية المورد المنشور ونتائج التحقق الحي. احتفظ بالتعليقات والسجل التاريخي. لا تعلن PASS أو نشر أو قبول جهاز فعلي دون دليل مباشر.
+
+
+## 7. Latest-source constitutional synchronization gate
+Before every deployment or release decision, fetch the latest `main` commit and derive the approved release identifier, approval seal, chapter/article structure, and article sequence from the canonical Constitution. Do not hard-code a release identifier, chapter count, article count, or approval-article number in deployment logic or tests. Any constitutional change requires same-commit synchronization of the root README byte-for-byte, this policy, AGENTS instructions, governance guide, execution policy, validators, release-contract tests, relevant GitHub Actions workflows, and the current operative-control block in Issue #102. A missing, stale, mismatched, or unverified dependent reference is FAIL/BLOCKED and must prevent release; it cannot be treated as a warning, skipped check, or historical exception. Historical records must be explicitly separated from the current operative-control block. Verify all required Actions runs on the exact SHA after the Issue #102 control block is updated.
