@@ -1,11 +1,11 @@
 # Mandatory instructions for X-MOOD PLATFORM
 
 **Supreme Constitution:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md
-**Release:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01
+**Release:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02
 **Execution record:** GitHub Issue #102
 **Repository:** productionhome2022-hash/x-mood-platform
 **Branch:** main only
-**Runtime environment:** verified Production identities and original Production resources.
+**Runtime environment:** the actual Production environment using its verified original identifiers and existing resources.
 
 The 21 December 2026 Supreme Constitution is approved and operative. It is the supreme authority for X-MOOD PLATFORM, its applications, services, policies and documentation. Use the complete official name X-MOOD PLATFORM in all current identity-bearing text. Super Owner retains exclusive sovereign authority.
 

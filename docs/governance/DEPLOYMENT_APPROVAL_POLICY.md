@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — سياسة النشر والإصلاح والتنفيذ
 
 **المرجع الدستوري الأعلى:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform
 **الفرع الوحيد:** main
 **سجل التنفيذ:** GitHub Issue #102
@@ -14,7 +14,7 @@
 تعمل مسارات Web/PWA وAndroid Native وiOS Native بالتوازي. لا تفرض بوابات قديمة على بدء التطوير أو البناء أو الاختبار. يجب اختبار التطبيقات على أجهزة فعلية ومتصفحات فعلية مع حفظ الأدلة. Android Release يوقع بالمفتاح الأصلي المحمي. يستمر تطوير iOS؛ ولا يستخدم ملف إعداد iOS غير الإنتاجي الحالي لبناء Production.
 
 ## 3. الهوية والإنتاج
-تُحفظ المعرفات المثبتة: mawda-app-2026، 697303475139، Android 1:697303475139:android:0aad1a52d2276f273ed376، iOS registered 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web 1:697303475139:web:8869603bda6f1a3c3ed376، package/bundle com.mawdda.platform.app. ملف iOS plist المحلي الحالي يشير إلى Non-Production ويجب تصحيحه قبل بناء Production. Storage Bucket ID غير مثبت.
+تُحفظ المعرفات المثبتة: mawda-app-2026، 697303475139، Android 1:697303475139:android:0aad1a52d2276f273ed376، iOS registered 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web 1:697303475139:web:8869603bda6f1a3c3ed376، package/bundle com.mawdda.platform.app. ملف iOS plist المحلي الحالي يشير إلى Non-Production ويجب استبداله بالملف الرسمي المطابق لمعرف iOS الإنتاجي 1:697303475139:ios:7be58cfe1ac9c4c23ed376 ثم إعادة بناء iOS Production. Storage Bucket ID غير مثبت.
 
 ## 4. بوابات النشر
 اربط كل فحص بالـCommit SHA الجاري. يجب اكتمال كل Workflows الإلزامية بنتيجة success؛ أي failure أو cancelled أو pending أو skipped غير مبرر أو not run أو نتيجة مفقودة تمنع نشر المورد التابع. لا تنشر موارد غير متأثرة ولا تخمن معرف مورد. بعد النشر نفذ تحققاً حياً للموارد والمسارات المتأثرة وخطة رجوع مناسبة.

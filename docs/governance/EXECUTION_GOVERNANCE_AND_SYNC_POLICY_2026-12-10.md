@@ -1,7 +1,7 @@
 # سياسة التنفيذ والإصلاح والإصدار والحوكمة — X-MOOD PLATFORM
 
 **المرجع الدستوري الأعلى:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02
 **المستودع:** productionhome2022-hash/x-mood-platform — main
 **سجل الاستمرارية:** GitHub Issue #102
 **بيئة التشغيل:** بيئة الإنتاج الفعلية ومعرّفاتها ومواردها الأصلية.
@@ -12,10 +12,10 @@
 جميع الأعمال الهندسية والحوكمية والتوثيقية حصراً في المستودع الأساسي وعلى main. لا فروع أو Pull Requests أو دمج فروع أو إعادة كتابة للتاريخ.
 
 ## 2. التطوير المتوازي
-تطوير وإصلاح وبناء واختبار Web/PWA وAndroid Native وiOS Native مستمر بالتوازي. لا يجوز فرض بوابة مرحلية تمنع بدء التطوير أو البناء أو الاختبار في مسار مستقل. متطلبات التوقيع أو النشر الرسمي لا توقف التطوير الهندسي.
+تطوير وإصلاح وبناء واختبار Web/PWA وAndroid Native وiOS Native مستمر بالتوازي. لا يجوز فرض بوابة مرحلية أو تجميد يمنع بدء التطوير أو البناء أو الاختبار في مسار مستقل. متطلبات التوقيع أو النشر الرسمي لا توقف التطوير الهندسي.
 
 ## 3. بيئة الإنتاج والمعرفات
-تستخدم معرفات Production المثبتة فقط: mawda-app-2026، 697303475139، Android 1:697303475139:android:0aad1a52d2276f273ed376، iOS registered 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web 1:697303475139:web:8869603bda6f1a3c3ed376، package/bundle com.mawdda.platform.app. ملف iOS GoogleService-Info.plist الحالي غير إنتاجي ويجب تصحيحه قبل بناء iOS Production. Storage Bucket ID غير مثبت ولا يجوز تخمينه.
+تستخدم معرفات Production المثبتة فقط: mawda-app-2026، 697303475139، Android 1:697303475139:android:0aad1a52d2276f273ed376، iOS registered 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web 1:697303475139:web:8869603bda6f1a3c3ed376، package/bundle com.mawdda.platform.app. ملف iOS GoogleService-Info.plist الحالي غير إنتاجي ويجب استبداله بالملف الرسمي المطابق لمعرف الإنتاج 1:697303475139:ios:7be58cfe1ac9c4c23ed376 ثم إعادة بناء iOS والتحقق من Artifact. Storage Bucket ID غير مثبت ولا يجوز تخمينه.
 
 ## 4. مزودو الخدمات والفوترة
 المزود وحده يقرر قبول الخدمة أو تفعيلها أو رفضها أو إيقافها. لا يفرض التطبيق عزلاً أو قاطع دائرة أو تعطيل خدمة لمجرد Billing أو بطاقة أو غياب حصة مجانية. لا تحذف ميزة لهذا السبب. لا تفعّل Billing أو خطة مدفوعة أو شراء أو إنفاق أو تغيير مورد محمي دون موافقة مستقلة من Super Owner.

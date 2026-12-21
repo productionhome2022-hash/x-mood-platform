@@ -1,7 +1,7 @@
 # خط الأساس التنفيذي الحالي لمنصة X-MOOD PLATFORM
 
 **المرجعية العليا:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md — الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM.
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02
 **المستودع:** productionhome2022-hash/x-mood-platform
 **الفرع:** main فقط
 **بيئة التشغيل:** Production الفعلية ومعرفاتها ومواردها الأصلية
@@ -17,7 +17,7 @@ Super Owner صاحب السلطة السيادية والقرار النهائي
 Web/PWA وAndroid Native وiOS Native تتطور وتُصلح وتُبنى وتُختبر بالتوازي. لا تجميد هندسي أو بوابات مرحلية تمنع مساراً مستقلاً. الموقع وPWA والتطبيقات الأصلية تشترك في الحساب وUID والجلسات والبيانات والخدمات. يتحقق PWA من التثبيت عبر navigator.getInstalledRelatedApps عند توفرها، مع fallback إلى display-mode standalone وحالة iOS الخاصة. يكون مصدر التوزيع والتنزيل هو الموقع الرسمي للمنصة. متطلبات التوقيع والتوزيع الرسمي منفصلة عن التطوير.
 
 ## بيئة الإنتاج والمعرفات
-المشروع الإنتاجي mawda-app-2026 ورقمه 697303475139. معرفات Android وWeb مثبتة. معرف iOS الإنتاجي مسجل، لكن ملف GoogleService-Info.plist المحلي الحالي يشير إلى Non-Production، ولذلك لا يستخدم في بناء iOS Production حتى استبداله بملف إنتاج موثق. Storage Bucket ID غير مثبت ولا يخمن.
+المشروع الإنتاجي mawda-app-2026 ورقمه 697303475139. معرفات Android وWeb مثبتة. معرف iOS الإنتاجي الصحيح هو 1:697303475139:ios:7be58cfe1ac9c4c23ed376. ملف GoogleService-Info.plist المحلي الحالي يشير إلى Non-Production ويجب استبداله بالملف الرسمي المطابق ثم إعادة بناء iOS والتحقق من Artifact. Storage Bucket ID غير مثبت ولا يخمن.
 
 ## مزودو الخدمات والاقتصاد
 قرار المزود وحده يحكم قبول تفعيل الخدمة أو رفضها أو إيقافها. لا يعطل التطبيق خدمة لمجرد Billing أو بطاقة أو غياب حصة مجانية، ولا تحذف ميزة لهذا السبب. لا إنفاق أو Billing أو شراء أو تغيير مورد محمي دون موافقة مستقلة من Super Owner. BetaCoins العملة الداخلية الوحيدة.

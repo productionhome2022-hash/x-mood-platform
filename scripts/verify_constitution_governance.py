@@ -6,7 +6,7 @@ from pathlib import Path
 
 REPO = "productionhome2022-hash/x-mood-platform"
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"
-IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01"
+IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02"
 PRODUCTION_IDS = (
     "mawda-app-2026",
     "697303475139",
@@ -64,8 +64,8 @@ for item in ("# الدستور الأعلى المعتمد والنافذ لمن
 header = "\n".join(constitution.splitlines()[:25])
 if re.search(r"^\*\*(?:الحالة|Status):.*(?:مسودة|مقترح|للمراجعة)", header, re.M | re.I) or "XMODE PLATFORM" in constitution:
     fail("Draft status or alternate current identity remains")
-chapter_labels = re.findall(r"^# الباب (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع):", constitution, re.M)
-expected_chapters = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"]
+chapter_labels = re.findall(r"^# الباب (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر):", constitution, re.M)
+expected_chapters = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"]
 if chapter_labels != expected_chapters:
     fail("Chapter labels are missing, duplicated or out of order")
 articles = [int(x) for x in re.findall(r"^## المادة (\d+):", constitution, re.M)]
@@ -102,6 +102,9 @@ for required in (
     "GitHub Issue #102",
     "Storage Bucket ID غير مثبت",
     "GoogleService-Info.plist الموجود حالياً يشير إلى مشروع",
+    "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
+    "المبادئ التسعة عشر",
+    "Release Manifest",
 ):
     if required not in constitution:
         fail("Missing non-reducible constitutional rule: " + required)
