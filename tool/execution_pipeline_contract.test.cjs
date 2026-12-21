@@ -74,6 +74,7 @@ test("static verification follows constitutional preflight and tests follow the 
   const gate = workflow("execution-verification-gate.yml");
   assert.ok(gate.includes('"Constitution Governance Gate"'));
   assert.match(gate, /STATIC_VERIFICATION_GATE_PASS/);
+  assert.match(gate, /main advanced to \\$current_main/);
   for (const name of ["Dependency Security Audit", "Flutter lockfile validation", "CodeQL Static Security Analysis (read-only)"]) {
     assert.ok(gate.includes('"' + name + '"'), "Verification gate missing " + name);
   }
