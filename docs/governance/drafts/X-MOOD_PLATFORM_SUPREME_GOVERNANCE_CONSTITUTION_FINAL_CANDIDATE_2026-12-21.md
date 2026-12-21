@@ -544,7 +544,7 @@
 
 **الاستثناء الثنائي الصريح:** قفل المشاركة الجماعية لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة، مع أصدقائه ضمن محادثاته الخاصة الثنائية المؤهلة. تُدار أقفال المكالمات الثنائية والجماعية في نطاقين مستقلين؛ فلا يستبدل أحدهما الآخر ولا يحرره، ولا يستهلك الاتصال الثنائي مقعداً من الحد الجماعي.
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 
 ### السياسة التنفيذية الحرفية لمزود المكالمات
 **الوثيقة المطابقة:** `docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md`
@@ -859,7 +859,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 #### التفصيل الدستوري الكامل لملكية نظام الإعلانات وMedia Workspace
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 
 ### السياسة التنفيذية الحرفية لمزود الإعلانات
 **الحكم:** تندرج السياسة التنفيذية الكاملة ضمن هذه المادة وأحكامها التالية.
@@ -1290,11 +1290,11 @@ The constitution controls over this guide and all templates. This guide does not
 
 **A. Execution architecture — parallel tracks, not serial stop/start phases**
 
-1. **Foundation and contract map (continuous control):** establish a verified baseline, trace every user journey from screen to route/state to callable/API to authorization to database/ledger/provider to evidence and Productions. Create a dependency map and a path-level work ledger. This is not a standalone phase that delays implementation.
+1. **Foundation and contract map (continuous control):** establish a verified baseline, trace every user journey from screen to route/state to callable/API to authorization to database/ledger/provider to evidence and tests. Create a dependency map and a path-level work ledger. This is not a standalone phase that delays implementation.
 2. **Track 1 — Authentication and entry journeys (first critical path):** prioritize and stabilize the common identity/session/authorization contract because every other track depends on it. Complete login, account creation, mandatory email verification, optional biometric verification, guest entry, session restoration/expiry, recovery and logout, including every pre-login/post-login screen and transition.
 3. **Tracks 2–4 and 6 advance concurrently as soon as their contracts are defined:** Stores/economy; member profile and user journeys; internal ads/Media Workspace and internal calls; official website/Android/PWA. A dependency in one subtrack must not idle independent work in another.
 4. **Track 5 — Super Owner Operations Room:** begin permission model, information architecture, audit requirements and read-only operational surfaces early; integrate complete controls as the governed services and APIs become available. Do not invent capabilities or bypass Article 1/11/13/62/67/82 authorization.
-5. Every track is decomposed into small executable work packages. Each package includes implementation, contract Productions, lifecycle Productions, integration Productions, UI Productions where applicable, security/negative Productions and exact-SHA evidence. Track completion is gated by evidence, not by a calendar or by completion of another unrelated track.
+5. Every track is decomposed into small executable work packages. Each package includes implementation, contract tests, lifecycle tests, integration tests, UI tests where applicable, security/negative tests and exact-SHA evidence. Track completion is gated by evidence, not by a calendar or by completion of another unrelated track.
 
 **B. Six engineering tracks and scope**
 
@@ -1313,7 +1313,7 @@ The constitution controls over this guide and all templates. This guide does not
 **Acceptance evidence**
 - Automated end-to-end journeys for login success/failure, registration, verification success/expired/replay, optional biometric success/cancel/failure, guest entry, session restore/expiry/revocation, logout and recovery.
 - Role/entitlement matrix proves guest, unverified, email-verified, biometric-verified and Super Owner separation on both client and server.
-- UI/navigation Productions prove each state shows the correct screen and permitted actions; backend/rules Productions prove hidden buttons cannot be bypassed.
+- UI/navigation tests prove each state shows the correct screen and permitted actions; backend/rules tests prove hidden buttons cannot be bypassed.
 - No unresolved auth/session/route/permission mismatch across Android and web/PWA.
 
 **Track 2 — Complete platform economy and all stores**
@@ -1328,10 +1328,10 @@ The constitution controls over this guide and all templates. This guide does not
 - Keep prices and durations under Super Owner authority. Payment and purchase paths use the actual production services and real provider responses; no artificial success or balance effect is recorded.
 
 **Acceptance evidence**
-- Full purchase/gift/reward lifecycle Productions from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
-- Negative Productions for insufficient balance, stale price, expired item, ineligible recipient, duplicate/replayed request, concurrent purchase, partial failure, reversal and unauthorized price changes.
+- Full purchase/gift/reward lifecycle tests from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
+- Negative tests for insufficient balance, stale price, expired item, ineligible recipient, duplicate/replayed request, concurrent purchase, partial failure, reversal and unauthorized price changes.
 - Every displayed store item maps to a valid backend catalog entry and entitlement; no dead CTA, placeholder-only category or UI-only purchase.
-- Ledger invariants and wallet/store/reward/call/ad integration Productions pass in isolated Production.
+- Ledger invariants and wallet/store/reward/call/ad integration tests pass using the actual production services and non-mutating test fixtures.
 
 **Track 3 — Member profile and the complete user workspace/journey**
 **Constitutional coverage:** Articles 8–17, 18–26, 37–54, 61–70, plus all approved profile, communication, privacy and navigation policies.
@@ -1346,8 +1346,8 @@ The constitution controls over this guide and all templates. This guide does not
 
 **Acceptance evidence**
 - End-to-end member journeys from successful entry -> home -> profile -> edit -> media -> room/chat -> wallet/store/gift -> return navigation.
-- Cross-role Productions for guest, email-verified and biometric-verified members; cross-account isolation and Firestore/security-rule negative Productions.
-- Deep-link, refresh, reconnect, responsive layout, navigation history and state synchronization Productions.
+- Cross-role tests for guest, email-verified and biometric-verified members; cross-account isolation and Firestore/security-rule negative tests.
+- Deep-link, refresh, reconnect, responsive layout, navigation history and state synchronization tests.
 - No orphaned route, dead action, unauthorized data exposure or divergence between displayed and server-confirmed state.
 
 **Track 4 — Platform-owned advertising, Media Workspace, and platform-owned voice/video calls**
@@ -1356,7 +1356,7 @@ This track has two independently executable subtracks. They share integration ch
 **4A — Advertising and Media Workspace**
 **Constitutional coverage:** Articles 37–43, 48–60, 63, 65–70, plus the embedded advertising provider and media-security policies.
 
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 - Complete advertiser intake, campaign creation/versioning, creative upload/quarantine/scanning, rights and policy review, approval, scheduling, targeting/eligibility, placement, serving, player integration, authoritative proof-of-view, anti-replay/fraud, budgets, reporting, reward/ledger settlement, pause/withdraw/archive and audit.
 - Complete Media Workspace as an integrated workspace for advertising, collaboration, contracts and creator proposals, with server-authorized roles and workflow transitions.
 - Complete Watch Ads and the player: only genuinely served eligible campaigns; server-bound session/nonce/campaign version; verifiable progress/visibility evidence; secure completion; no reward for preview/open/rotation; idempotent settlement.
@@ -1367,7 +1367,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 **Constitutional coverage:** Articles 23–24, 45, 54, 59–70, plus the complete call provider/lifecycle policy.
 
 - X-MOOD PLATFORM remains the owner/operator of signaling, control plane, session lifecycle and media plane; no external call provider substitution.
-X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
+X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ووتُستخدم لهذه الخدمات معرفات الإنتاج المسجلة في المادة 63.
 - Complete one-to-one audio/video calls in eligible private chats; complete group audio and video calls only inside active rented private rooms. Public Rooms/Public Chats do not support calls.
 - Enforce participant ceilings including initiator: one-to-one = 2 total; group audio = 5 total; group video = 4 total. Preserve group durations: audio 5 minutes, video 3 minutes. Enforce one active group-call lock per member while preserving the explicit independent one-to-one-call exception.
 - Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior in isolated Production, authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
@@ -1375,8 +1375,8 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 **Acceptance evidence for 4A and 4B**
 - Full provider contract and lifecycle production service verification, not fixed-success واجهة شكلية.
-- End-to-end client -> backend -> internal provider adapter/production service -> authoritative evidence -> data/permissions -> ledger/reward Productions.
-- Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency Productions.
+- End-to-end client -> backend -> internal provider adapter/production service -> authoritative evidence -> data/permissions -> ledger/reward tests.
+- Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency tests.
 - Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
 
 **Track 5 — Super Owner full Operations and Control Room**
@@ -1391,25 +1391,44 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 - Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
 
 **Acceptance evidence**
-- Permission Productions prove only Super Owner and explicitly delegated roles can invoke each control; ordinary members/guests are denied server-side.
-- Every operation has audit, idempotency, failure/rollback and read-back Productions.
+- Permission tests prove only Super Owner and explicitly delegated roles can invoke each control; ordinary members/guests are denied server-side.
+- Every operation has audit, idempotency, failure/rollback and read-back tests.
 - Dashboard values reconcile to authoritative service/ledger data; no fabricated counters or UI-only controls.
 - Production activation, deployment and billing flows are verified through actual provider responses; protected account-setting changes remain governed by their explicit authorization rules.
+
+**Track 6 — Official distribution portal, unified Web/PWA, Android Native and iOS Native**
+**Constitutional coverage:** Articles 7–17, 48–55, 63, 70–77, plus the official distribution, installation, device-compatibility and production-identity provisions.
+
+**Implementation scope**
+- The official X-MOOD PLATFORM website and verified production domain are the primary distribution and access portal. Do not invent a domain, download path or third-party source.
+- Complete the responsive Web application and PWA as one application using the same account, UID, services, authorization contracts and production data. Implement the manifest, service worker, secure versioned cache/update strategy, install prompt, standalone launch, deep links, session restoration, offline/error/retry states, performance, accessibility and AR/EN/FR/ES RTL/LTR behavior.
+- Continue Android Native and iOS Native source engineering, repairs, configuration validation and independent tests in parallel with Web/PWA according to real technical dependencies. Do not freeze an independent Native source task merely because Web/PWA work is underway.
+- Produce or sign Android APK/AAB production artifacts only after the responsive UI acceptance criteria in Article 77 are evidenced and Super Owner has approved opening the production-artifact gate. Use the original protected signing identity and the exact Android Production registration in Article 63; never substitute a Debug or unsigned APK for a release artifact.
+- Preserve Android package identity and compatibility, including `minSdk = 23` unless Super Owner explicitly approves a change. Verify the Release APK/AAB, original certificate, package identity, version metadata, signature, SHA-256, malware scan, upgrade compatibility and artifact provenance before making a download path active.
+- Continue iOS Native source repairs and configuration validation in parallel. Produce or sign iOS Native production artifacts only after responsive UI acceptance and explicit Super Owner approval, using the registered Production iOS App ID and protected signing identity already recorded in Article 63. Do not request known production identifiers again or invent replacement identifiers.
+- Test Web/PWA on actual Android and iOS devices and supported browsers; test native applications on their respective physical devices when their production-artifact gate is opened. Record device, OS, browser/app version, viewport, orientation, language, appearance, result and evidence.
+
+**Acceptance evidence**
+- Web/PWA end-to-end journeys, installation/update/session/deep-link tests and cross-surface account/UID parity.
+- Physical-device and browser evidence for the responsive UI acceptance matrix, including Chrome, Safari and Opera and the 600–899px viewport range.
+- Android Release artifact verification only after UI acceptance: original certificate/package/version/SHA-256/malware/upgrade checks and API 23-to-latest supported compatibility.
+- iOS Native production artifact verification only after UI acceptance and explicit approval: registered App ID, Bundle ID, protected signing identity, artifact integrity and device installation/update evidence.
+- Distribution portal tests prove HTTPS, official-domain routing, artifact metadata/checksum/signature validation and fail-closed behavior when a valid production artifact or verified download path is unavailable.
 
 **C. Cross-track execution waves and dependency rules**
 
 **Wave 0 — Baseline and contract map (immediate, continuous):**
 - Verify Constitution/HEAD/Blob, branch and working tree; inspect active workflows and current exact-SHA CI.
-- Inventory actual screens/routes, backend handlers, data models, rules, providers, Production suites and known gaps for all six tracks.
+- Inventory actual screens/routes, backend handlers, data models, rules, providers, test suites and known gaps for all six tracks.
 - Produce a dependency graph and work packages with exact paths. Start Track 1 as the first critical path while preparing independent work in the other tracks.
 
 **Wave 1 — Authentication contract and parallel foundation:**
 - Stabilize auth/session/role/entitlement contracts and route guards first.
 - In parallel, prepare store catalog/ledger contracts (Track 2), profile/home/navigation component map (Track 3), provider contract/lifecycle maps for ads/calls/media (Track 4), control-room permission/audit model (Track 5), and web/Android/PWA compatibility baseline (Track 6).
-- Do not wait for all Track 1 UI polish to start independent Production model or contract work; dependent flows must use the approved auth contract and isolated Production identities.
+- Do not wait for all Track 1 UI polish to start independent contract-test work; dependent flows must use the approved auth contract and isolated Production identities.
 
 **Wave 2 — Concurrent vertical slices:**
-- Advance one complete vertical slice in each available track: UI -> route/state -> backend/API -> authorization -> persistence/provider -> evidence -> lifecycle/regression Productions.
+- Advance one complete vertical slice in each available track: UI -> route/state -> backend/API -> authorization -> persistence/provider -> evidence -> lifecycle/regression tests.
 - Track 4A and 4B proceed independently.
 - Track 6 integrates the same journeys as they stabilize; it is not postponed to the end.
 - Track 5 builds authorized observability and service-specific controls as real APIs become available.
@@ -1417,12 +1436,12 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 **Wave 3 — Cross-track integration:**
 - Integrate identity/entitlements with stores, profile, rooms, ads, calls, media and applications.
 - Verify shared user state, BetaCoins ledger, entitlements, rewards, notifications, audit and navigation consistency.
-- Run end-to-end journeys across the platform rather than only package-local Productions.
+- Run end-to-end journeys across the platform rather than only package-local tests.
 
 **Wave 4 — Hardening and acceptance:**
 - Run complete safe/applicable CI and security/governance checks; inspect each run/job/step/log for the exact SHA.
 - Resolve failures at root cause and rerun affected Productions plus the complete required safe suite.
-- Perform regression, isolation, privacy, abuse, idempotency, concurrency, accessibility, responsive and recovery Productions.
+- Perform regression, isolation, privacy, abuse, idempotency, concurrency, accessibility, responsive and recovery tests.
 - Mark each track PASS only when its acceptance matrix is satisfied. Otherwise retain OPEN/IN_PROGRESS/BLOCKED with exact evidence and continue independent tracks.
 
 **Wave 5 — Super Owner operational integration and controlled readiness:**
@@ -1462,11 +1481,11 @@ Before implementation, during implementation, at integration and at acceptance, 
 5. **Notifications and navigation:** verify event-to-notification contracts, authorization, delivery state, deduplication and deep-link routing; ensure back/forward navigation, route guards, session changes, refresh and cross-surface transitions preserve correct state without bypassing permissions.
 6. **Cross-application and cross-service integration:** verify consistent contracts and state across official web/PWA, Android, backend services, stores, wallet, profile, rooms, ads, media and calls. A change must not silently break dependent surfaces or introduce incompatible versions.
 7. **Testing, performance and resilience:** include applicable unit, integration, UI/widget, end-to-end, regression, security, negative, boundary, concurrency, replay, recovery and production-service verification. Measure relevant latency/resource behavior; verify failure, retry, reconnect and graceful degradation; record only observed production results.
-8. **Monitoring, audit and operational evidence:** emit privacy-safe structured telemetry and immutable audit events for consequential actions; provide meaningful error and health states; correlate Productions, logs, workflow runs/jobs/steps and outcomes with the exact commit SHA. Never invent metrics or expose secrets/personal data in logs.
-9. **No deferred gate:** the above controls are designed and Productioned in the same work package as the feature or repair. A work package cannot be accepted if any applicable cross-cutting control is absent, even if its screen, API or happy-path Production passes.
+8. **Monitoring, audit and operational evidence:** emit privacy-safe structured telemetry and immutable audit events for consequential actions; provide meaningful error and health states; correlate tests, logs, workflow runs/jobs/steps and outcomes with the exact commit SHA. Never invent metrics or expose secrets/personal data in logs.
+9. **No deferred gate:** the above controls are designed and tested in the same work package as the feature or repair. A work package cannot be accepted if any applicable cross-cutting control is absent, even if its screen, API or happy-path test passes.
 10. **Scoped exceptions:** where a control is genuinely inapplicable, record the reason and affected scope. Where it is blocked, record exact technical cause and evidence, classify only that control/work package as blocked, and continue independent work. No exception may override the Constitution or Super Owner approval boundaries.
 
-**Mandatory per-package acceptance matrix:** feature behavior; screen/route consistency; server-side authorization; privacy/isolation; data/ledger integrity; localization/accessibility/responsive layout; notifications/navigation; cross-app integration; lifecycle and negative Productions; performance/resilience; monitoring/audit; exact-SHA CI evidence. Every applicable row must have a Production or inspectable evidence before PASS.
+**Mandatory per-package acceptance matrix:** feature behavior; screen/route consistency; server-side authorization; privacy/isolation; data/ledger integrity; localization/accessibility/responsive layout; notifications/navigation; cross-app integration; lifecycle and negative tests; performance/resilience; monitoring/audit; exact-SHA CI evidence. Every applicable row must have a test or inspectable evidence before PASS.
 
 **Binding execution rule:** These controls apply continuously and simultaneously to Tracks 1–6. Security, privacy, permissions, integrity, accessibility, localization, notifications, integration, physical-device verification, performance, monitoring and audit are not postponed to the end of the project.
 
