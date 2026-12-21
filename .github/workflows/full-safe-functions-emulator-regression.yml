@@ -1,9 +1,11 @@
 name: Full Safe Functions Emulator Regression
 
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows:
+      - "Execution Verification Gate"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,7 @@ concurrency:
 jobs:
   full-safe-emulator:
     name: Complete safe Functions and Firebase Emulator suite
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.name == 'Execution Verification Gate' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     defaults:
@@ -24,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
