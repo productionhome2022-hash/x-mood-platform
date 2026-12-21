@@ -140,3 +140,36 @@ test("execution policy defines ordered review, verification, testing, build, dep
   assert.match(policy, /Superseded SHA runs may finish and preserve evidence/);
   assert.match(policy, /explicit, version-controlled allowlist/);
 });
+
+
+test("eight-step execution cycle and eight governing controls are present in all agent and execution policies", () => {
+  const expectedSteps = [
+    "الاستلام والفحص الدستوري",
+    "تحليل الأثر وخطة التنفيذ",
+    "اعتماد النطاق وفتح البوابات",
+    "التنفيذ على المصدر الوحيد",
+    "التحقق الساكن والحوكمي والأمني",
+    "الاختبارات والقبول",
+    "البناء وجاهزية الإصدار والنشر المصرح",
+    "التحقق اللاحق والتوثيق والإغلاق",
+  ];
+  const expectedControls = [
+    "سيادة الدستور",
+    "مصدر ومستودع وفرع واحد",
+    "إلزام جميع المشاركين",
+    "عزل الأدلة بالـSHA",
+    "صدق الحالات والإثبات",
+    "ترتيب البوابات ومنع السباق",
+    "حماية الإنتاج والسلطة المالية",
+    "سجل موحد ومزامنة قابلة للتدقيق",
+  ];
+  for (const file of [
+    "AGENTS.md",
+    "docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md",
+    "docs/governance/DEPLOYMENT_APPROVAL_POLICY.md",
+  ]) {
+    const source = read(file);
+    for (const heading of expectedSteps) assert.ok(source.includes("**" + heading + ":**"), file + " missing execution step " + heading);
+    for (const heading of expectedControls) assert.ok(source.includes("**" + heading + ":**"), file + " missing governing control " + heading);
+  }
+});
