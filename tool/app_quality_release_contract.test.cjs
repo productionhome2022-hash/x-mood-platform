@@ -16,7 +16,7 @@ test("approved Constitution defines continuous parallel application tracks and P
     "المسارات الهندسية الستة الملزمة",
     "المبادئ التسعة عشر للتنفيذ المتوازي والإغلاق",
     "المزود نفسه هو الحاكم",
-    "تتوقف السياسة القائمة بكاملها",
+    "يتوقف العمل بالسياسة القائمة بكاملها",
     release,
   ]) assert.ok(constitution.includes(phrase), "Missing constitutional requirement: " + phrase);
   assert.doesNotMatch(constitution, /بعد قبول المرحلة الأولى|المرحلة الثانية فقط|المرحلة الثالثة|frozen pending/i);
