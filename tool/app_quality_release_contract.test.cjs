@@ -8,7 +8,7 @@ const constitutionPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CON
 
 test("approved Constitution defines Web/PWA-first acceptance and preserves Production identity", () => {
   const constitution = read(constitutionPath);
-  const releaseMatch = constitution.slice(0, 3000).match(/^\\*\\*معرّف الإصدار المعتمد:\\*\\*\\s*([A-Z0-9-]+)\\s*$/m);
+  const releaseMatch = constitution.slice(0, 3000).match(/^\*\*معرّف الإصدار المعتمد:\*\*\s*([A-Z0-9-]+)\s*$/m);
   assert.ok(releaseMatch, "The current release identifier must be read from the Constitution header");
   const release = releaseMatch[1];
   for (const phrase of [
