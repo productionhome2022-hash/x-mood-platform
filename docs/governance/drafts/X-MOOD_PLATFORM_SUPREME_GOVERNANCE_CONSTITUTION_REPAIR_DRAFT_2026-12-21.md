@@ -1229,7 +1229,7 @@ The constitution controls over this guide and all templates. This guide does not
 
 يجب أن يعكس التنفيذ الدستور المعتمد، وتُحفظ الاختبارات والنجاحات القائمة، ولا تُضعف الاختبارات ولا تُخفى إخفاقات CI. ويشمل التنفيذ صيانة المكونات القائمة ومراجعتها وإصلاحها وتحسين قابليتها للاختبار والأمن والتوافق، لا إضافة ميزات جديدة فحسب.
 
-**التزام البناء والاستكمال البرمجي الشامل:** كل متطلب دستوري أو ميزة أو قسم أو تطبيق أو خدمة أو تكامل غير مكتمل يجب تحويله إلى تنفيذ برمجي فعلي في جميع طبقاته المتأثرة: العميل، والخلفية، وواجهات API، ونماذج البيانات، والصلاحيات وقواعد الأمان، والتخزين، ودورة الحياة، والواجهات، والاقتصاد والتسوية، والمراقبة والاختبارات. يُمنع اعتبار إنشاء Issue أو تقرير أو واجهة شكلية أو endpoint منفرد أو parser أو simulated substitutes وحده إغلاقاً للمتطلب. يجب استكمال المكونات المترابطة واختبارها معاً، واستكمال المسارات المستقلة بالتوازي، وعدم ترك فجوة قابلة للإصلاح ضمن الصلاحيات لمجرد تأجيل التفعيل الحقيقي.
+**التزام البناء والاستكمال البرمجي الشامل:** كل متطلب دستوري أو ميزة أو قسم أو تطبيق أو خدمة أو تكامل غير مكتمل يجب تحويله إلى تنفيذ برمجي فعلي في جميع طبقاته المتأثرة: العميل، والخلفية، وواجهات API، ونماذج البيانات، والصلاحيات وقواعد الأمان، والتخزين، ودورة الحياة، والواجهات، والاقتصاد والتسوية، والمراقبة والاختبارات. يُمنع اعتبار إنشاء Issue أو تقرير أو واجهة شكلية أو endpoint منفرد أو parser أو واجهة شكلية وحده إغلاقاً للمتطلب. يجب استكمال المكونات المترابطة واختبارها معاً، واستكمال المسارات المستقلة بالتوازي، وعدم ترك فجوة قابلة للإصلاح ضمن الصلاحيات لمجرد تأجيل التفعيل الحقيقي.
 
 **إلزام الاختبار الفعلي بهوية الإنتاج الصحيحة:** يجب تشغيل اختبارات العقد ودورة الحياة والتكامل لكل خدمة باستخدام معرفات الإنتاج الحقيقية واعتماداتها الأصلية، سواء كانت مجانية أو مفوترة. تُنفذ طلبات الخدمة عبر واجهات المزود الفعلية؛ ويكون رد المزود وحده هو الحكم في القبول أو الرفض أو التفعيل أو الإيقاف. لا تُنشأ هوية بديلة ولا يُحاكى قبول المزود ولا يُعزل الاتصال بقرار من التطبيق. تُختبر حالات النجاح والرفض والخطأ وإعادة المحاولة والتزامن ومنع التكرار والتسوية على الخدمة الإنتاجية، مع تسجيل الاستجابة الفعلية وربطها بـCommit SHA.
 
@@ -1250,7 +1250,7 @@ The constitution controls over this guide and all templates. This guide does not
 
 **المكالمات ووسائطها:** يجب أن يشمل التحقق الفعلي تكامل signaling/control plane وSFU/media plane وTURN/ICE وبيانات الاتصال الإنتاجية وربطها بالجلسة والمشاركين، offer/answer وICE routing، والانضمام والمغادرة والانقطاع وإعادة الاتصال وقياس الجودة، والتحقق من أدلة الاتصال الموثوقة، ثم إنهاء الجلسة والتسوية الذرية أو رفضها عند غياب الدليل. لا يكفي اختبار استقبال webhook أو parser أو اتصال P2P جزئي لإثبات اكتمال مزود المكالمات.
 
-**الإعلانات وإثبات المشاهدة:** يجب أن يشمل الاختبار دورة الحملة والمواد الإبداعية والأهلية والعرض والمشغل وجلسة المشاهدة والnonce والتسلسل الزمني والتقدم والظهور في المقدمة واستمرارية المشاهدة وفقدان الرؤية والخلفية والتوقف وإعادة التشغيل والتلاعب وإعادة إرسال الأحداث ومنع replay وربط الحدث بالحملة والعضو والجلسة والميزانية، ثم قرار المكافأة وإضافة BetaCoins إلى Ledger مرة واحدة والتسوية والمصالحة. لا يُعد heartbeat من العميل أو توقيع حدث منفرد أو endpoint أو simulated substitutes player دليلاً كافياً على اكتمال دورة إثبات المشاهدة.
+**الإعلانات وإثبات المشاهدة:** يجب أن يشمل الاختبار دورة الحملة والمواد الإبداعية والأهلية والعرض والمشغل وجلسة المشاهدة والnonce والتسلسل الزمني والتقدم والظهور في المقدمة واستمرارية المشاهدة وفقدان الرؤية والخلفية والتوقف وإعادة التشغيل والتلاعب وإعادة إرسال الأحداث ومنع replay وربط الحدث بالحملة والعضو والجلسة والميزانية، ثم قرار المكافأة وإضافة BetaCoins إلى Ledger مرة واحدة والتسوية والمصالحة. لا يُعد heartbeat من العميل أو توقيع حدث منفرد أو endpoint أو واجهة تشغيل غير مكتملة دليلاً كافياً على اكتمال دورة إثبات المشاهدة.
 
 **معيار الإغلاق:** لا تُغلق أي فجوة أو ميزة إلا بعد تنفيذ التكامل المطلوب وتشغيل اختبارات Unit/Integration/End-to-End/Regression على معرفات Production الأصلية لجميع الخدمات المجانية والمفوترة، وفحص النتائج على Commit SHA الدقيق. تُنفذ العمليات الفعلية وفق صلاحيات الحساب واستجابة المزود، ولا تُنشأ هوية بديلة أو استجابة مصطنعة. إذا رفض المزود الطلب أو أوقف الخدمة، توثق استجابته الحقيقية وتبقى الميزة محفوظة دون ادعاء نجاح غير حاصل.
 
@@ -1303,13 +1303,13 @@ The constitution controls over this guide and all templates. This guide does not
 - Ensure every catalog category has a complete product/feature model, eligibility, price/duration, purchase preview, confirmation, fulfillment, entitlement activation, expiry/renewal, refund/reversal policy where applicable, transaction history and support/error state.
 - Integrate gifts: BetaCoins, store items, features and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
 - Integrate rewards: attendance, ordinary and featured ad rewards, email verification, biometric rewards and other approved grants. Enforce server-side limits, UTC timing, eligibility, idempotency and budget controls.
-- Keep prices and durations under Super Owner authority. During development, all payment/purchase paths remain Production/production service and create no real payment, billing or member balance effect.
+- Keep prices and durations under Super Owner authority. During development, all payment/purchase paths remain Production and create no real payment, billing or member balance effect.
 
 **Acceptance evidence**
 - Full purchase/gift/reward lifecycle Productions from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
 - Negative Productions for insufficient balance, stale price, expired item, ineligible recipient, duplicate/replayed request, concurrent purchase, partial failure, reversal and unauthorized price changes.
 - Every displayed store item maps to a valid backend catalog entry and entitlement; no dead CTA, placeholder-only category or UI-only purchase.
-- Ledger invariants and wallet/store/reward/call/ad integration Productions pass in isolated Production/production service.
+- Ledger invariants and wallet/store/reward/call/ad integration Productions pass in isolated Production.
 
 **Track 3 — Member profile and the complete user workspace/journey**
 **Constitutional coverage:** Articles 8–17, 18–26, 37–54, 61–70, plus all approved profile, communication, privacy and navigation policies.
@@ -1348,11 +1348,11 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات والإعلانات داخل المنصة. تُنفذ وظائف الإشارات والوسائط وSFU وTURN/ICE والحملات والعرض وإثبات المشاهدة والتسوية عبر الخدمات الفعلية ومعرفات الإنتاج المعتمدة وحدها؛ ولا تنشأ لهذه الخدمات هويات أو معرفات تشغيل بديلة.
 - Complete one-to-one audio/video calls in eligible private chats; complete group audio and video calls only inside active rented private rooms. Public Rooms/Public Chats do not support calls.
 - Enforce participant ceilings including initiator: one-to-one = 2 total; group audio = 5 total; group video = 4 total. Preserve group durations: audio 5 minutes, video 3 minutes. Enforce one active group-call lock per member while preserving the explicit independent one-to-one-call exception.
-- Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior in isolated Production/production service, authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
+- Implement signaling, invitations/consent, authorization, room eligibility, session creation, media transport/SFU and TURN/ICE behavior in isolated Production, authoritative connection evidence, quality, reconnect, interruption/recovery, termination, cleanup and atomic settlement.
 - Ensure the call UI accurately reflects participant count/layout, connection state, time remaining, failure/reconnect and final settlement; UI must not claim connection or charge without authoritative evidence.
 
 **Acceptance evidence for 4A and 4B**
-- Full provider contract and lifecycle production service Productions, not fixed-success simulated substitutes.
+- Full provider contract and lifecycle production service verification, not fixed-success واجهة شكلية.
 - End-to-end client -> backend -> internal provider adapter/production service -> authoritative evidence -> data/permissions -> ledger/reward Productions.
 - Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency Productions.
 - Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
@@ -1364,7 +1364,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 - Build the unified Super Owner operations information architecture and responsive control-room surfaces.
 - Integrate authoritative dashboards and controls for members/roles/entitlements, rooms and moderation, economy/pricing/catalogs, wallet/reconciliation, gifts/rewards, advertising/campaigns/Media Workspace, calls/provider health and settlement evidence, media/scanner/retention, contracts/services, applications/download status, security, audit and governance/CI.
 - Every control must call a real authorized backend operation with server-side Super Owner authorization, confirmation for consequential actions, reason/context where required, immutable audit event, idempotency and post-action read-back.
-- Provide clear operational state and evidence; distinguish Production/production service from production, and never represent a simulated state as a live service.
+- Provide clear operational state and evidence; distinguish Production from production, and never represent a simulated state as a live service.
 - Preserve privacy and explicit access constraints for conversations and personal data. No covert access, secret display, privilege escalation or bypass of approval boundaries.
 - Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
 
@@ -1405,7 +1405,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 **Wave 5 — Super Owner operational integration and controlled readiness:**
 - Complete Track 5's integrated control room after all governed service APIs and audit contracts are available.
-- Verify end-to-end administration in Production/production service only.
+- Verify end-to-end administration in Production only.
 - Production activation, deployment, billing, live Firebase, physical-device Productioning, release signing and other reserved actions remain separate and prohibited until their independent constitutional approvals.
 
 **D. Mandatory execution record for every work package**
@@ -1416,7 +1416,7 @@ Each checkpoint/comment in this Issue must include:
 - User journey and affected components: screen/route, client state, API/callable, authorization/rules, data/ledger, provider, event/evidence and dependent application.
 - Exact expected paths and actual changed paths; complete diff review and destructive-change check.
 - Actual code/configuration/integration implemented (not just documentation).
-- Production/production service identity used and lifecycle scenarios covered.
+- Production identity used and lifecycle scenarios covered.
 - Commands/workflows actually run; exact SHA, run IDs, job IDs, step/log links and conclusions.
 - Defects fixed, unresolved gaps, root causes, blockers and next exact executable action.
 - Prohibited boundaries checked and preserved.
@@ -1439,7 +1439,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 4. **Accessibility, localization and responsive behavior:** support AR, EN, ES and FR with correct RTL/LTR behavior; keyboard/screen-reader semantics and accessible contrast/focus; adaptable layouts across supported desktop, laptop, tablet, Android and PWA viewport sizes; no clipped or inaccessible controls.
 5. **Notifications and navigation:** verify event-to-notification contracts, authorization, delivery state, deduplication and deep-link routing; ensure back/forward navigation, route guards, session changes, refresh and cross-surface transitions preserve correct state without bypassing permissions.
 6. **Cross-application and cross-service integration:** verify consistent contracts and state across official web/PWA, Android, backend services, stores, wallet, profile, rooms, ads, media and calls. A change must not silently break dependent surfaces or introduce incompatible versions.
-7. **Testing, performance and resilience:** include applicable unit, integration, UI/widget, end-to-end, regression, security, negative, boundary, concurrency, replay, recovery and production-service verification. Measure relevant latency/resource behavior; verify failure, retry, reconnect and graceful degradation; do not treat simulated results as production evidence.
+7. **Testing, performance and resilience:** include applicable unit, integration, UI/widget, end-to-end, regression, security, negative, boundary, concurrency, replay, recovery and production-service verification. Measure relevant latency/resource behavior; verify failure, retry, reconnect and graceful degradation; record only observed production results.
 8. **Monitoring, audit and operational evidence:** emit privacy-safe structured telemetry and immutable audit events for consequential actions; provide meaningful error and health states; correlate Productions, logs, workflow runs/jobs/steps and outcomes with the exact commit SHA. Never invent metrics or expose secrets/personal data in logs.
 9. **No deferred gate:** the above controls are designed and Productioned in the same work package as the feature or repair. A work package cannot be accepted if any applicable cross-cutting control is absent, even if its screen, API or happy-path Production passes.
 10. **Scoped exceptions:** where a control is genuinely inapplicable, record the reason and affected scope. Where it is blocked, record exact technical cause and evidence, classify only that control/work package as blocked, and continue independent work. No exception may override the Constitution or Super Owner approval boundaries.
@@ -1653,7 +1653,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 
 #### التفصيل الدستوري الكامل للاختبارات والتكامل الفعلي وحماية بيانات الإنتاج
 
-لا يفرض التطبيق أو المساعد حظراً أو قاطعاً ذاتياً على Billing أو Blaze أو SKU مدفوع أو معاملة مالية أو إنفاق لمجرد الكلفة. تُستخدم خدمات الإنتاج المجانية والمفوترة بهوياتها الحقيقية، ويكون قرار قبول الطلب أو رفضه أو إيقاف الخدمة للمزود وحده وفق حساب الإنتاج وشروطه. لا يجوز التحايل على قرار المزود أو تجاوز ضوابطه أو تزوير الاستجابة. لا تُنشأ حسابات أو حركة وهمية لمحاكاة آلاف الأعضاء.
+لا يفرض التطبيق أو المساعد حظراً أو قاطعاً ذاتياً على Billing أو Blaze أو SKU مدفوع أو معاملة مالية أو إنفاق لمجرد الكلفة. تُستخدم خدمات الإنتاج المجانية والمفوترة بهوياتها الحقيقية، ويكون قرار قبول الطلب أو رفضه أو إيقاف الخدمة للمزود وحده وفق حساب الإنتاج وشروطه. لا يجوز التحايل على قرار المزود أو تجاوز ضوابطه أو تزوير الاستجابة. لا تُنشأ حسابات أو حركة وهمية لنشاط وهمي لآلاف الأعضاء.
 
 تشمل الاختبارات الفعلية في الأولوية الحالية تشغيل Web/PWA وتثبيته على أجهزة Android وiOS، واختبار Chrome وSafari وOpera والمتصفحات المدعومة، والاتجاهين العمودي والأفقي، واللغات والواجهات والمصادقة والجلسات والوظائف. يؤجل تنزيل APK Native وتثبيته وتشغيله وتحديثه، وكذلك بناء iOS Native واختباره، إلى ما بعد بوابة المادة 17 وموافقة Super Owner. تُوثق النتائج بالأجهزة والإصدارات وCommit SHA والأدلة، ولا يُعلن PASS دون مراجعتها.
 
@@ -1850,7 +1850,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 4. **الإعلانات وMedia Workspace والمكالمات:** إكمال دورة المعلن والحملات والإصدارات والمواد والفحص والحقوق والمراجعة والاعتماد والجدولة والاستهداف والعرض وإثبات المشاهدة ومنع replay والميزانيات والمكافآت والتسوية والتقارير؛ إكمال Media Workspace للتعاون والعقود ومقترحات المنشئين؛ إكمال signaling وSFU وTURN/ICE والجلسات والأقفال وإعادة الاتصال وإنهاء المكالمات والتسوية. X-MOOD PLATFORM هي المزود الداخلي للإعلانات والمكالمات. قبول مسار الإعلانات مستقل عن المكالمات.
 5. **غرفة عمليات Super Owner:** بناء هيكل لوحة التحكم ومصفوفة الصلاحيات ولوحات القراءة وسجلات التدقيق؛ ربط الأعضاء والأدوار والغرف والاقتصاد والمحفظة والإعلانات والوسائط والمكالمات والعقود والأمن والحوكمة؛ كل إجراء خادمي بتفويض وتأكيد وسبب وسجل تدقيق وidempotency وقراءة تحقق؛ اختبار المنع الخادمي والتراجع والتدقيق والمصالحة.
 6. **جميع التطبيقات والواجهات:** تُستكمل واجهات الموقع وPWA وAndroid Native وiOS Native بالتوازي المنسق، وتُختبر على الأجهزة والمتصفحات الفعلية، وتُبنى التطبيقات الأصلية وتُجهز مخرجاتها الإنتاجية وفق معرفات الإنتاج دون تجميد أو تأجيل عام.
-7. كل حزمة عمل تتضمن نطاقها واعتمادياتها وملفاتها واختباراتها ودليل قبولها وCommit SHA. لا يعد تقرير أو واجهة شكلية أو endpoint أو simulated substitutes وحده إغلاقاً لمتطلب.
+7. كل حزمة عمل تتضمن نطاقها واعتمادياتها وملفاتها واختباراتها ودليل قبولها وCommit SHA. لا يعد تقرير أو واجهة شكلية أو endpoint أو واجهة شكلية وحده إغلاقاً لمتطلب.
 
 ## المادة 66: ضوابط التنسيق والاعتماديات وإدارة التعارض
 
