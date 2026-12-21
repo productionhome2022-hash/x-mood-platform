@@ -57,8 +57,8 @@ test("production release gate uses an explicit exact-SHA required workflow allow
 
 test("production deployment is sequenced after the required build and resource plan", () => {
   const source = workflow("firebase-hosting-merge.yml");
-  assert.match(source, /deploy_firestore:\s+\n\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web\]/);
-  assert.match(source, /deploy_production:\s+\n\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web, deploy_firestore\]/);
+  assert.match(source, /deploy_firestore:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web\]/);
+  assert.match(source, /deploy_production:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web, deploy_firestore\]/);
   assert.match(source, /needs\.build_web\.result == 'success'/);
   assert.match(source, /needs\.deploy_firestore\.result == 'success'/);
 });
