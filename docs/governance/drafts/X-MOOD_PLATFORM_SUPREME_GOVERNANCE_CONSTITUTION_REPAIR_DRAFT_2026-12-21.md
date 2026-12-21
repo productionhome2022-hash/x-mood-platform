@@ -547,7 +547,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 # X-MOOD PLATFORM — سياسة مزود المكالمات الصوتية والمرئية
 
 **الصفة:** سياسة تنفيذية حاكمة مدمجة حرفياً في المادة 24 من الدستور الأعلى.
-**آخر تعديل معتمد للسياسة:** 2026-12-12 21:24:58 Asia/Damascus (+03:00) — قرار Super Owner بشأن الأسعار التجريبية وقاعدة أولوية النصوص والوثائق الخاصة بالميزات والخدمات؛ دون تعديل المدد الحاكمة للمكالمات الجماعية.
+
 **الملكية:** X-MOOD PLATFORM هي مزود المكالمات عبر الموقع والتطبيقات والخدمات، ومالكة طبقة التحكم والإشارات والجلسات وطبقة نقل الوسائط. لا يعتمد المنتج على مزود مكالمات خارجي.
 
 ## 1. النطاق وحدود المشاركين
@@ -747,7 +747,7 @@ X-MOOD PLATFORM هي المزود الأصلي لخدمات المكالمات �
 
 ### سجل التحديث الدستوري المعتمد
 
-أُدرج توضيح Super Owner بأن الحضور اليومي يُقاس تراكمياً من فترات خادمية متقطعة، وبحد أدنى 180 دقيقة في كل يوم من سبعة أيام متتالية، بتاريخ 10 ديسمبر 2026. ويحل هذا الحكم محل أي تفسير يشترط نشاطاً متواصلاً أو جلسة واحدة، أو يسمح بترحيل المدد بين الأيام.
+يُقاس الحضور اليومي تراكمياً من فترات خادمية متقطعة، وبحد أدنى 180 دقيقة في كل يوم من سبعة أيام متتالية. لا يشترط نشاطاً متواصلاً أو جلسة واحدة، ولا يسمح بترحيل المدد بين الأيام.
 
 ## المادة 32: قواعد المكافآت والمنح
 
@@ -994,12 +994,6 @@ This article governs repository and Contract Center documentation for contracts,
 3. Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
 4. Other users may view blank templates only, according to server-enforced permissions.
 5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
-
-## 2A. Current implementation status — 11 December 2026
-- Current contract callables enforce Super Owner access for draft creation, lifecycle transitions, Company signature and owner listing. Counterparty signing/listing is bound to the exact authenticated UID and verified email; direct client Firestore access to contract records is denied.
-- No delegated legal-supervisor callable is currently wired. The repository does not yet expose a canonical server-side formal-role source proving that the target assignee already holds `Admin` or `Media Admin`.
-- A secure completed-contract download path and verified platform-mailbox delivery path are not established. Delegated view/download/send therefore remain `BLOCKED`, not operational permissions.
-- Do not expose or activate these actions in the UI until the server-side role mapping, exact resource scope, immutable audit, secure download and verified delivery are implemented and pass the full production-service regression on the actual production identity. A repository policy statement or UI control is not authorization.
 
 ## 3. Drafting and identity
 - Use `X-MOOD PLATFORM` exactly as the product name, in English only.
@@ -1262,7 +1256,7 @@ The constitution controls over this guide and all templates. This guide does not
 1. قبل أي تعديل في ملفات البناء أو الاعتماديات، يجب رسم خريطة مسارات البناء لكل تطبيق ومنصة، وتحديد المصدر المشترك لإصدارات SDK/toolchains والاعتماديات والـlockfiles وإعدادات Debug/Profile/Release، والـplugins ومتطلبات compile/target/min SDK، وبيانات الهوية والتوقيع. تُمنع النسخ المتضاربة أو القيم المتكررة غير المحكومة متى أمكن توحيدها دون كسر استقلال المنصات.
 2. يجب أن تستخدم CI والبناء الموقع والـlocal release checks نفس عقود الإعداد والتحقق. كل خطوة تطبيع أو patch مطلوبة بعد حل الاعتماديات يجب أن تُستدعى في كل مسار بناء متأثر، مع اختبار عقد يثبت ترتيبها قبل أول مهمة تجميع. لا يكفي إصلاح Workflow واحد إذا بقي مسار آخر يستخدم إعداداً مختلفاً.
 3. تُثبت إصدارات الأدوات والاعتماديات، وتُراجع ملاحظات التوافق والترقيات والثغرات، وتُجرى ترقيات SDK/plugins/Gradle/Kotlin/Flutter/Node بصورة منسقة مع اختبارات مسبقة. لا تُستخدم ترقيات تلقائية عمياء ولا تُخفض إصدارات أو معايير أمنية لتجاوز خطأ بناء.
-4. تُنشأ اختبارات عقود تمنع تكرار أسباب الفشل المعروفة، ومنها اختلاف compileSdk بين التطبيق والإضافات، واختلاف إعدادات Flutter CI عن signed Release، وخلط مفاتيح Android/Web/iOS، واختلاف هوية الحزمة أو الشهادة أو إعدادات البيئة، ونقص مساحة البناء، واختلاف مخرجات Debug عن Release. يجب أن تختبر العقود الملفات الفعلية والأوامر الفعلية لا افتراضات نصية هشة.
+4. تُنشأ اختبارات عقود تمنع تكرار أسباب الفشل المعروفة، ومنها اختلاف compileSdk بين التطبيق والإضافات، واختلاف إعدادات CI عن إعدادات البناء الإنتاجي الموقع، وخلط مفاتيح Android/Web/iOS، واختلاف هوية الحزمة أو الشهادة أو إعدادات البيئة، ونقص مساحة البناء، واختلاف إعدادات البناء الإنتاجي أو هوية الحزمة أو الشهادة. يجب أن تختبر العقود الملفات الفعلية والأوامر الفعلية لا افتراضات نصية هشة.
 5. يجب تنفيذ فحوص ما قبل البناء للتحقق من مساحة القرص والأدوات وSDKs والاعتماديات والـlockfiles والأسرار المطلوبة دون طباعتها وهوية المشروع/المنصة. أي نقص أو عدم تطابق يوقف المسار مبكراً برسالة محددة وFail-closed، بدلاً من متابعة بناء معروف أنه غير صالح.
 6. بعد البناء، تُفحص الملفات الناتجة فعلياً لكل منصة: النوع والحجم والهوية والإصدار والاعتماديات والتوقيع والبصمة والسلامة والتوافق مع مسار التوزيع. وتُشغل اختبارات تثبيت/تحديث أو تحقق Artifact حيث تسمح البيئة. نجاح compile وحده ليس قبولاً.
 7. يجب أن تتضمن مراجعة الإصلاح تحليلاً للسبب الجذري والآثار العابرة للتطبيقات والمسارات، وتحديث اختبار انحدار يمنع عودته، وتشغيل مجموعة الاختبارات المناسبة ثم جميع Workflows الإلزامية على SHA نفسه. لا تُعطل أو تُخفف بوابات الأمن أو التوقيع أو فحص البرمجيات الضارة أو الحوكمة لمعالجة الفشل.
@@ -1450,7 +1444,7 @@ Each checkpoint/comment in this Issue must include:
 
 **Cross-cutting acceptance gate — security, privacy, integrity, accessibility and integration**
 
-**Adopted by Super Owner instruction on 2026-12-15. This is a mandatory acceptance condition for every work package in all six tracks, not a seventh sequential phase and not a deferred final hardening stage.**
+**This is a mandatory acceptance condition for every work package in all six tracks, not a seventh sequential phase and not a deferred final hardening stage.**
 
 Before implementation, during implementation, at integration and at acceptance, each affected component must satisfy the following cross-cutting controls:
 
