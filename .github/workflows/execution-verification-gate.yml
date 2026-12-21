@@ -28,6 +28,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.event.workflow_run.head_sha }}
           PREFLIGHT_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          PREFLIGHT_STARTED_AT: ${{ github.event.workflow_run.created_at }}
         run: |
           set -euo pipefail
           if [[ "$PREFLIGHT_CONCLUSION" != "success" ]]; then
@@ -57,7 +58,7 @@ jobs:
             waiting=()
             failed=()
             for required_name in "${required_checks[@]}"; do
-              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
+              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name and .created_at >= env.PREFLIGHT_STARTED_AT)] | sort_by(.run_number) | reverse' <<< "$runs")"
               count="$(jq 'length' <<< "$matching")"
               if [[ "$count" -eq 0 ]]; then
                 waiting+=("$required_name=not-started")
