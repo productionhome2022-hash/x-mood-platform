@@ -385,27 +385,37 @@ def main() -> None:
         expected_structure = f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;"
         expected_commit = f"**Current main Commit SHA:** {run_sha}"
         control = ""
-        for attempt in range(18):
+        superseded_while_syncing = False
+        # Issue edits can propagate more slowly than a push-triggered workflow.
+        # Keep the check bounded, but allow ten minutes and re-resolve main on
+        # every poll so a run superseded during propagation cannot fail the new head.
+        for attempt in range(120):
+            latest_main_sha = github_json("https://api.github.com/repos/" + REPO + "/commits/main").get("sha", "")
+            if latest_main_sha != run_sha:
+                print("SUPERSEDED DURING ISSUE #102 SYNCHRONIZATION: main advanced to " + latest_main_sha)
+                superseded_while_syncing = True
+                break
             issue = github_json("https://api.github.com/repos/" + REPO + "/issues/102")
             issue_body = issue.get("body", "")
             control = issue_body.split("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE", 1)[0]
             if expected_commit in control:
                 break
-            if attempt < 17:
-                print(f"Issue #102 SHA synchronization is still propagating (attempt {attempt + 1}/18); retrying in 5 seconds.")
+            if attempt < 119:
+                print(f"Issue #102 SHA synchronization is still propagating (attempt {attempt + 1}/120); retrying in 5 seconds.")
                 time.sleep(5)
         else:
-            fail("Latest-main Issue #102 SHA synchronization did not complete within the 90-second propagation window.")
+            fail("Latest-main Issue #102 SHA synchronization did not complete within the 10-minute propagation window.")
 
-        for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
-            if phrase not in control:
-                fail("Issue #102 current-control block is not aligned: " + phrase)
-        if expected_timestamp not in control:
-            fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
-        if expected_blob not in control:
-            fail("Issue #102 Constitution/README blob SHA is stale.")
-        if expected_structure not in control:
-            fail("Issue #102 chapter/article counts are stale.")
+        if not superseded_while_syncing:
+            for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
+                if phrase not in control:
+                    fail("Issue #102 current-control block is not aligned: " + phrase)
+            if expected_timestamp not in control:
+                fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
+            if expected_blob not in control:
+                fail("Issue #102 Constitution/README blob SHA is stale.")
+            if expected_structure not in control:
+                fail("Issue #102 chapter/article counts are stale.")
 
     print("CONSTITUTION GOVERNANCE PASS")
     print("Repository: " + REPO)
