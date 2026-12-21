@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows:
       - "Constitution Governance Gate"
+      - "Execution Verification Gate"
       - "Web/PWA CI — production browser build and validation"
       - "Full Safe Functions Emulator Regression"
       - "X-MOOD Platform domain regression"
@@ -55,19 +56,22 @@ jobs:
           # Unrelated, optional, native/deferred, scheduled and manual workflows
           # must never accidentally block or authorize a production release.
           required_workflows=(
-            "Constitution Governance Gate"
-            "Web/PWA CI — production browser build and validation"
-            "Full Safe Functions Emulator Regression"
-            "X-MOOD Platform domain regression"
-            "X-MOOD Platform economy regression"
-            "X-MOOD media scanner regression"
-            "Dependency Security Audit"
-            "Flutter lockfile validation"
-            "CodeQL Static Security Analysis (read-only)"
+            "Constitution Governance Gate|push"
+            "Dependency Security Audit|workflow_run"
+            "Flutter lockfile validation|workflow_run"
+            "CodeQL Static Security Analysis (read-only)|workflow_run"
+            "Execution Verification Gate|workflow_run"
+            "Web/PWA CI — production browser build and validation|workflow_run"
+            "Full Safe Functions Emulator Regression|workflow_run"
+            "X-MOOD Platform domain regression|workflow_run"
+            "X-MOOD Platform economy regression|workflow_run"
+            "X-MOOD media scanner regression|workflow_run"
           )
           failures=()
-          for required_name in "${required_workflows[@]}"; do
-            matching_runs="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push" and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
+          for required_entry in "${required_workflows[@]}"; do
+            required_name="${required_entry%|*}"
+            required_event="${required_entry##*|}"
+            matching_runs="$(jq -c --arg sha "$SHA" --arg name "$required_name" --arg event "$required_event" '[.workflow_runs[] | select(.head_sha == $sha and .event == $event and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
             count="$(jq 'length' <<< "$matching_runs")"
             if [[ "$count" -eq 0 ]]; then
               failures+=("$required_name=missing")
@@ -198,8 +202,6 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Run constitutional UI, PWA, and governance contracts
         run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs tool/execution_pipeline_contract.test.cjs
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter test --no-pub
       - name: Validate production Web configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
