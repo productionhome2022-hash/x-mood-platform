@@ -1,17 +1,20 @@
 # Mandatory instructions for X-MOOD PLATFORM
 
-**Supreme Constitution:** `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`
-**Release:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-20261221-FINAL`
+**Supreme Constitution:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md
+**Release:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-01
 **Execution record:** GitHub Issue #102
-**Repository:** `productionhome2022-hash/x-mood-platform`
-**Branch:** `main`
+**Repository:** productionhome2022-hash/x-mood-platform
+**Branch:** main only
+**Runtime environment:** verified Production identities and original Production resources.
 
-The 21 December 2026 Constitution is the sole supreme authority for X-MOOD PLATFORM, its applications, services, policies and documentation. Use the complete official name **X-MOOD PLATFORM** in all current identity-bearing text. Never abbreviate or substitute the platform name. Super Owner retains exclusive sovereign authority.
+The 21 December 2026 Supreme Constitution is approved and operative. It is the supreme authority for X-MOOD PLATFORM, its applications, services, policies and documentation. Use the complete official name X-MOOD PLATFORM in all current identity-bearing text. Super Owner retains exclusive sovereign authority.
 
-Perform all engineering, governance, testing, repair, build and documentation work only in the primary repository on `main`. Do not create branches, use alternate branches, open Pull Requests, merge branches, or move work to another repository. Never rewrite Git history or force-push.
+Perform engineering, governance, testing, repair, build and documentation work only in the primary repository on main. Do not create branches, use alternate branches, open Pull Requests, merge branches, move work to another repository, rewrite Git history or force-push.
 
-Web/PWA, Android Native and iOS development, repair and testing proceed in parallel. Do not enforce superseded phase gates against development or testing. Physical-device and real-browser testing is required; record device model, OS, browser/version, test result and reproducible evidence. Android distribution artifacts must be Release builds signed with the original protected signing identity. iOS signing/store publication remains subject to Apple account prerequisites and separate approval; this does not suspend development or testing.
+Web/PWA, Android Native and iOS development, repair, build preparation and testing proceed in parallel. Do not enforce phase gates against engineering or testing. Physical-device and real-browser testing is required; record model, OS, browser/version, result and reproducible evidence. Android distribution requires a genuine Release APK signed with the original protected signing identity. iOS development continues; the current iOS GoogleService-Info.plist is non-production and must not be treated as a Production configuration until replaced with verified Production registration data.
 
-Preserve production Firebase identity: Project `mawda-app-2026`, Number `697303475139`, Android App ID `1:697303475139:android:0aad1a52d2276f273ed376`, iOS App ID `1:697303475139:ios:7be58cfe1ac9c4c23ed376`, Web App ID `1:697303475139:web:8869603bda6f1a3c3ed376`. Never expose secrets or signing keys. No billing, paid plan, purchase, spending, or protected production-resource mutation without explicit Super Owner approval. Free services use genuine production identities within the provider's free allowance.
+Preserve verified Production Firebase identity: Project mawda-app-2026, Number 697303475139, Android App ID 1:697303475139:android:0aad1a52d2276f273ed376, registered Production iOS App ID 1:697303475139:ios:7be58cfe1ac9c4c23ed376, Web App ID 1:697303475139:web:8869603bda6f1a3c3ed376, package/bundle ID com.mawdda.platform.app. Never guess a Storage Bucket ID or other unverified resource identifier. Never expose secrets or signing keys.
 
-Read the complete Constitution before and after each governance change. Keep `README.md` byte-identical to the Constitution in the same commit. Align this file, execution/deployment policies, the governance validator and the current-control block in Issue #102. Review every Actions run, job, step and log triggered by each push, tied to the exact commit SHA. Never report PASS, deployment, device acceptance or completion without direct evidence on that SHA.
+The provider alone determines whether its service is accepted, enabled, refused, or stopped under its actual plan, quota, region and terms. Do not impose an application-side isolation layer or disable/delete a feature merely because billing or a payment card may be required. Do not activate Billing, paid plans, purchases, spending or protected resource changes without separate explicit Super Owner approval.
+
+If any part of an existing policy conflicts with the Constitution, stop applying that entire policy until it is fully corrected and expressly approved by Super Owner. Keep README.md byte-identical to the Constitution in the same governance commit. Align execution/deployment policies, the governance validator and Issue #102. Review every Actions run, job, step and log on the exact commit SHA. Never report PASS, deployment, device acceptance or completion without direct evidence on that SHA.
