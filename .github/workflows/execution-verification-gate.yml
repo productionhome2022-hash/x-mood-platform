@@ -1,0 +1,83 @@
+name: Execution Verification Gate
+
+on:
+  workflow_run:
+    workflows:
+      - "Constitution Governance Gate"
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: x-mood-execution-verification-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Wait for exact-SHA static verification stage
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require constitutional preflight and all static verification checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          PREFLIGHT_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          if [[ "$PREFLIGHT_CONCLUSION" != "success" ]]; then
+            echo "BLOCKED: constitutional review/preflight concluded $PREFLIGHT_CONCLUSION on $SHA."
+            exit 1
+          fi
+
+          required_checks=(
+            "Dependency Security Audit"
+            "Flutter lockfile validation"
+            "CodeQL Static Security Analysis (read-only)"
+          )
+          for attempt in $(seq 1 60); do
+            pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+            runs="$(jq 'add' <<< "$pages")"
+            waiting=()
+            failed=()
+            for required_name in "${required_checks[@]}"; do
+              matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name)] | sort_by(.run_number) | reverse' <<< "$runs")"
+              count="$(jq 'length' <<< "$matching")"
+              if [[ "$count" -eq 0 ]]; then
+                waiting+=("$required_name=not-started")
+                continue
+              fi
+              latest="$(jq -c '.[0]' <<< "$matching")"
+              status="$(jq -r '.status' <<< "$latest")"
+              conclusion="$(jq -r '.conclusion // "pending"' <<< "$latest")"
+              if [[ "$status" != "completed" ]]; then
+                waiting+=("$required_name=$status")
+              elif [[ "$conclusion" != "success" ]]; then
+                failed+=("$required_name=$conclusion")
+              fi
+            done
+
+            if (( ${#failed[@]} > 0 )); then
+              echo "STATIC_VERIFICATION_FAILED on exact SHA $SHA:"
+              printf '%s\n' "${failed[@]}"
+              exit 1
+            fi
+            if (( ${#waiting[@]} == 0 )); then
+              current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+              if [[ "$current_main" != "$SHA" ]]; then
+                echo "SUPERSEDED: static verification passed for $SHA, but main advanced to $current_main. No downstream test or release is authorized for this stale SHA."
+                exit 0
+              fi
+              echo "STATIC_VERIFICATION_GATE_PASS: constitutional preflight and all three exact-SHA static checks succeeded."
+              exit 0
+            fi
+            echo "Waiting for static verification (attempt $attempt/60): ${waiting[*]}"
+            sleep 15
+          done
+          echo "BLOCKED: static verification did not complete within the 15-minute gate window."
+          exit 1
