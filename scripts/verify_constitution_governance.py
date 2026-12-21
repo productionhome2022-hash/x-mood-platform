@@ -61,7 +61,37 @@ def operative_text(text: str) -> str:
     )
 
 
-def structural_errors(text: str) -> list[str]:
+
+def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]:
+    """Require one identical UTC/Damascus seal in the header and operative Article 71."""
+    errors: list[str] = []
+    stamp_pattern = (
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*"
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
+        r"\(Asia/Damascus\)"
+    )
+    header = "\n".join(text.splitlines()[:30])
+    header_stamp = re.search(stamp_pattern, header)
+    if not header_stamp:
+        return ["Paired UTC and Damascus approval seal is missing from the header."]
+    utc_time = datetime.fromisoformat(header_stamp.group(1).replace("Z", "+00:00"))
+    damascus_time = datetime.fromisoformat(header_stamp.group(2))
+    if utc_time.astimezone(ZoneInfo("Asia/Damascus")) != damascus_time.astimezone(ZoneInfo("Asia/Damascus")):
+        errors.append("Header UTC and Damascus timestamps do not identify the same instant.")
+    article_match = re.search(r"^## المادة 71:.*?(?=^## المادة 72:|\Z)", text, re.M | re.S)
+    if not article_match:
+        if require_article71:
+            errors.append("Operative Article 71 approval/seal section is missing.")
+        return errors
+    article_stamps = re.findall(stamp_pattern, article_match.group(0))
+    if len(article_stamps) != 1:
+        errors.append("Article 71 must contain exactly one paired approval/seal timestamp.")
+    elif article_stamps[0] != header_stamp.groups():
+        errors.append("Article 71 approval timestamp does not exactly match the constitutional header seal.")
+    return errors
+
+
+def structural_errors(text: str, require_article71: bool = True) -> list[str]:
     errors: list[str] = []
     operative = operative_text(text)
     header = "\n".join(text.splitlines()[:30])
@@ -95,17 +125,8 @@ def structural_errors(text: str) -> list[str]:
             errors.append("Superseded native phase gate remains: " + forbidden)
     if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", operative, re.M | re.I):
         errors.append("Placeholder, encoding corruption, or incomplete marker remains.")
-    stamp = re.search(
-        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia/Damascus\)",
-        header,
-    )
-    if not stamp:
-        errors.append("Paired UTC and Damascus approval seal is missing.")
-    else:
-        utc_time = datetime.fromisoformat(stamp.group(1).replace("Z", "+00:00"))
-        damascus_time = datetime.fromisoformat(stamp.group(2))
-        if utc_time.astimezone(ZoneInfo("Asia/Damascus")) != damascus_time.astimezone(ZoneInfo("Asia/Damascus")):
-            errors.append("UTC and Damascus approval timestamps do not identify the same instant.")
+    errors.extend(approval_seal_errors(text, require_article71=require_article71))
+    errors.extend(approval_seal_errors(text, require_article71=require_article71))
     return errors
 
 def self_test() -> None:
@@ -123,7 +144,7 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
 ## المادة 2: الحكم الثاني
 وتحال المسألة إلى المادة 2.
 """
-    assert not structural_errors(sample), structural_errors(sample)
+    assert not structural_errors(sample, require_article71=False), structural_errors(sample, require_article71=False)
     invalid = (
         sample.replace("## المادة 2:", "## المادة 1:"),
         sample + "\nإحالة غير صحيحة إلى المادة 99.",
@@ -140,7 +161,15 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
         assert errors, f"Invalid fixture {index} was accepted."
     assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" in sample
     assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" not in invalid[-1]
-    print("Governance validator self-tests: PASS (one valid fixture and six fail-closed cases)")
+    seal_fixture = """# Seal test
+**لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00 (Asia/Damascus).
+## المادة 71: الاعتماد والنفاذ
+توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00 (Asia/Damascus).
+"""
+    assert not approval_seal_errors(seal_fixture), approval_seal_errors(seal_fixture)
+    mismatched_seal = seal_fixture.replace("01:42:50Z", "01:00:46Z").replace("04:42:50+03:00", "04:00:46+03:00")
+    assert approval_seal_errors(mismatched_seal), "Header/Article 71 timestamp mismatch was accepted."
+    print("Governance validator self-tests: PASS (structure, fail-closed cases and header/Article 71 seal parity)")
 
 def main() -> None:
     if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != "main":
@@ -216,6 +245,19 @@ def main() -> None:
 
     if IDENTIFIER not in governance_readme or "../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md" not in governance_readme:
         fail("Governance README is not aligned or lacks the subordinate canonical terminology link")
+    header_stamp = re.search(
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\)\\s*=\\s*(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*\\(Asia/Damascus\\)",
+        "\\n".join(constitution.splitlines()[:30]),
+    )
+    if not header_stamp:
+        fail("Constitution header seal cannot be parsed for subordinate synchronization.")
+    tick = chr(96)
+    seal_line = f"**ختم الاعتماد والنفاذ الموحد:** {tick}{header_stamp.group(1)}{tick} (UTC) = {tick}{header_stamp.group(2)}{tick} (Asia/Damascus)."
+    structure_line = f"**بنية الإصدار الحالية:** {len(chapters)} باباً و{len(articles)} مادة مرقمة بالتسلسل."
+    if seal_line not in governance_readme or structure_line not in governance_readme:
+        fail("Governance README seal timestamp or chapter/article counts are stale.")
+    if "تتطور وتُصلح وتُبنى وتُختبر بالتوازي" in governance_readme or "عشرة أبواب" in governance_readme or "واحد وسبعين مادة" in governance_readme:
+        fail("Governance README retains superseded phase policy or article counts.")
     if re.search(r"82\s*(?:articles|مادة)|13\s*(?:chapters|باب)|XMOOD-SUPREME|المختبر مجمداً|تجميد Android|تجميد iOS", governance_readme, re.I):
         fail("Governance README retains superseded article counts, identity, or phase gates")
     if "official website" not in baseline or "getInstalledRelatedApps" not in baseline:
@@ -292,11 +334,18 @@ def main() -> None:
         for phrase in (IDENTIFIER, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
             if phrase not in control:
                 fail("Issue #102 current-control block is not aligned: " + phrase)
-        expected_sha = os.environ.get("GITHUB_SHA")
-        if expected_sha and expected_sha not in control:
-            fail("Issue #102 current-control block does not identify this exact GitHub SHA")
+        blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
+        expected_timestamp = f"**Approval/seal timestamp:** {header_stamp.group(1)} (UTC) = {header_stamp.group(2)} (Asia/Damascus)."
+        expected_blob = f"**Constitution/README Git Blob SHA:** {blob_sha} (identical)."
+        expected_structure = f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;"
+        if expected_timestamp not in control:
+            fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
+        if expected_blob not in control:
+            fail("Issue #102 Constitution/README blob SHA is stale.")
+        if expected_structure not in control:
+            fail("Issue #102 chapter/article counts are stale.")
     else:
-        print("NOTICE: GH_TOKEN is unavailable; remote Issue #102 control-block check was not run.")
+        fail("GH_TOKEN is required; remote Issue #102 synchronization cannot be skipped.")
 
     print("CONSTITUTION GOVERNANCE PASS")
     print("Repository: " + REPO)
