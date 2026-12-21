@@ -39,16 +39,16 @@ jobs:
         with:
           script: |
             const required = [
-              "Constitution Governance Gate",
-              "Android Release Metadata Contract Tests",
-              "CodeQL Static Security Analysis (read-only)",
-              "Dependency Security Audit",
-              "Flutter lockfile validation",
-              "Web/PWA CI — responsive validation and tests",
-              "X-MOOD Platform domain regression",
-              "X-MOOD Platform economy regression",
-              "X-MOOD media scanner regression",
-              "Full Safe Functions Emulator Regression"
+              { name: "Constitution Governance Gate", event: "push" },
+              { name: "Android Release Metadata Contract Tests", event: "push" },
+              { name: "CodeQL Static Security Analysis (read-only)", event: "workflow_run" },
+              { name: "Dependency Security Audit", event: "workflow_run" },
+              { name: "Flutter lockfile validation", event: "workflow_run" },
+              { name: "Web/PWA CI — responsive validation and tests", event: "workflow_run" },
+              { name: "X-MOOD Platform domain regression", event: "workflow_run" },
+              { name: "X-MOOD Platform economy regression", event: "workflow_run" },
+              { name: "X-MOOD media scanner regression", event: "workflow_run" },
+              { name: "Full Safe Functions Emulator Regression", event: "workflow_run" }
             ];
             const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
             for (let attempt = 1; attempt <= 60; attempt++) {
@@ -59,21 +59,21 @@ jobs:
                 per_page: 100
               });
               const waiting = [];
-              for (const name of required) {
+              for (const requirement of required) {
                 const matches = runs
-                  .filter(run => run.name === name && run.head_sha === context.sha && ["push", "workflow_dispatch"].includes(run.event))
+                  .filter(run => run.name === requirement.name && run.head_sha === context.sha && run.event === requirement.event)
                   .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
                 if (!matches.length) {
-                  waiting.push(name + ": not started");
+                  waiting.push(requirement.name + ": not started");
                   continue;
                 }
                 const latest = matches[0];
                 if (latest.status !== "completed") {
-                  waiting.push(name + ": " + latest.status);
+                  waiting.push(requirement.name + ": " + latest.status);
                   continue;
                 }
                 if (latest.conclusion !== "success") {
-                  core.setFailed(name + " failed on exact SHA " + context.sha + ": " + latest.conclusion);
+                  core.setFailed(requirement.name + " failed on exact SHA " + context.sha + ": " + latest.conclusion);
                   return;
                 }
               }
