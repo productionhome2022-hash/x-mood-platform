@@ -35,8 +35,9 @@ def self_test() -> None:
     assert [int(x) for x in re.findall(r"^## المادة (\d+):", sample, re.M)] == [1, 2]
     assert "معتمد ونافذ" in "هذا الدستور معتمد ونافذ"
     assert re.search(r"يتوقف العمل بالسياسة القائمة بكاملها", "إذا تعارض جزء من السياسة يتوقف العمل بالسياسة القائمة بكاملها")
-    assert not re.search(r"\\b(?:TODO|TBD|INSERT HERE)\\b|(?<!-)PLACEHOLDER(?!-only)|\\.{4,}|\\[\\s*\\]", "placeholder-only category", re.I)
-    assert re.search(r"\\b(?:TODO|TBD|INSERT HERE)\\b|(?<!-)PLACEHOLDER(?!-only)|\\.{4,}|\\[\\s*\\]", "TODO", re.I)
+    placeholder_pattern = re.compile(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\.{4,}|\[\s*\]", re.I)
+    assert placeholder_pattern.search("TODO")
+    assert not placeholder_pattern.search("placeholder-only category")
     print("Governance validator self-tests: PASS")
 
 if "--self-test" in sys.argv:
