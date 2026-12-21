@@ -20,7 +20,7 @@ jobs:
     name: Wait for exact-SHA static verification stage
     if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 70
     steps:
       - name: Require constitutional preflight and all static verification checks
         env:
@@ -46,7 +46,7 @@ jobs:
             "Flutter lockfile validation"
             "CodeQL Static Security Analysis (read-only)"
           )
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 240); do
             current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
             if [[ "$current_main" != "$SHA" ]]; then
               echo "SUPERSEDED: main advanced to $current_main while static verification was pending. Downstream jobs will reject this stale SHA."
@@ -100,8 +100,8 @@ jobs:
               echo "STATIC_VERIFICATION_GATE_PASS: constitutional preflight and all three exact-SHA static checks succeeded."
               exit 0
             fi
-            echo "Waiting for static verification (attempt $attempt/60): ${waiting[*]}"
+            echo "Waiting for static verification (attempt $attempt/240): ${waiting[*]}"
             sleep 15
           done
-          echo "BLOCKED: static verification did not complete within the 15-minute gate window."
+          echo "BLOCKED: static verification did not complete within the 60-minute gate window."
           exit 1
