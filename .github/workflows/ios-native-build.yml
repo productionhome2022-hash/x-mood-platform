@@ -1,4 +1,4 @@
-name: iOS Native Build — unsigned device-ready compile
+name: iOS Native Build — Production Firebase identity, unsigned release compile
 
 on:
   push:
@@ -19,21 +19,73 @@ concurrency:
 
 jobs:
   ios:
-    name: Compile iOS Native target without store signing
+    name: Validate Production Firebase identity and compile iOS Release
+    if: github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
           channel: stable
           cache: true
+
+      - name: Inject and verify official Production GoogleService-Info.plist
+        env:
+          PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "$PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64" || {
+            echo "::error::Missing MAWDDA_PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64. The registered Production iOS App ID is known, but a Production build requires the original plist from that Firebase registration."
+            exit 1
+          }
+          printf '%s' "$PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          path = Path("ios/Runner/GoogleService-Info.plist")
+          data = plistlib.loads(path.read_bytes())
+          expected = {
+              "PROJECT_ID": "mawda-app-2026",
+              "GCM_SENDER_ID": "697303475139",
+              "GOOGLE_APP_ID": "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
+              "BUNDLE_ID": "com.mawdda.platform.app",
+          }
+          mismatches = [key for key, value in expected.items() if data.get(key) != value]
+          if mismatches:
+              raise SystemExit("Production GoogleService-Info.plist identity mismatch: " + ", ".join(mismatches))
+          if not data.get("API_KEY"):
+              raise SystemExit("Production GoogleService-Info.plist is missing API_KEY.")
+          print("Verified official Production iOS Firebase project, sender, App ID and Bundle ID.")
+          PY
+
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
+
       - name: Analyze and test shared application code
         run: |
           flutter analyze --no-fatal-infos
           flutter test --no-pub
-      - name: Compile iOS release target without Apple distribution signing
-        run: flutter build ios --release --no-codesign
+
+      - name: Compile iOS Release target without Apple distribution signing
+        run: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign
+          APP="build/ios/iphoneos/Runner.app"
+          test -d "$APP"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          test "$BUNDLE_ID" = "com.mawdda.platform.app"
+          mkdir -p ios-release
+          ditto -c -k --sequesterRsrc --keepParent "$APP" ios-release/mawdda-ios-production-identity-unsigned.zip
+          shasum -a 256 ios-release/mawdda-ios-production-identity-unsigned.zip > ios-release/sha256.txt
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mawdda-ios-production-identity-unsigned-${{ github.sha }}
+          path: ios-release/
+          if-no-files-found: error
+          retention-days: 45

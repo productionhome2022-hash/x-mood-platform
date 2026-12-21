@@ -2,8 +2,7 @@ name: x_mood_app
 # CI refreshes pubspec.lock with the pinned Flutter SDK before strict validation.
 description: عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية
 publish_to: 'none'
-version: 1.0.0+1
-
+version: 1.0.0+2
 environment:
   sdk: '>=3.0.0 <4.0.0'
 
