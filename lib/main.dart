@@ -23,6 +23,22 @@ String _safeRuntimeErrorMessage(Object error) {
   return redacted.length > 180 ? '${redacted.substring(0, 180)}…' : redacted;
 }
 
+String _platformSystemFontFamily() {
+  if (kIsWeb) return 'system-ui';
+  switch (defaultTargetPlatform) {
+    case TargetPlatform.android:
+    case TargetPlatform.fuchsia:
+    case TargetPlatform.linux:
+      return 'sans-serif';
+    case TargetPlatform.iOS:
+      return 'CupertinoSystemText';
+    case TargetPlatform.macOS:
+      return '.AppleSystemUIFont';
+    case TargetPlatform.windows:
+      return 'Segoe UI';
+  }
+}
+
 void _recordRuntimeError(Object error, StackTrace stackTrace) {
   final message = _safeRuntimeErrorMessage(error);
   _runtimeErrorNotice.value = message;
@@ -194,6 +210,7 @@ class x_moodPlatformApp extends StatelessWidget {
             ),
           ),
           theme: ThemeData(
+            fontFamily: _platformSystemFontFamily(),
             fontFamilyFallback: const [
               'Noto Sans Arabic',
               'Noto Naskh Arabic',
@@ -228,6 +245,7 @@ class x_moodPlatformApp extends StatelessWidget {
             useMaterial3: true,
           ),
           darkTheme: ThemeData(
+            fontFamily: _platformSystemFontFamily(),
             fontFamilyFallback: const [
               'Noto Sans Arabic',
               'Noto Naskh Arabic',
