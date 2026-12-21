@@ -59,6 +59,12 @@ test('typography follows device defaults and uses Arabic fallback families witho
   assert.doesNotMatch(pubspec, /family: IBM Plex Sans Arabic/);
   assert.doesNotMatch(pubspec, /IBMPlexSansArabic-/);
   assert.doesNotMatch(main, /fontFamily:\s*['"]IBM Plex Sans Arabic['"]/);
+  assert.equal((main.match(/fontFamily: _platformSystemFontFamily\(\)/g) || []).length, 2);
+  assert.match(main, /String _platformSystemFontFamily\(\)/);
+  for (const systemFamily of [
+    "'system-ui'", "'sans-serif'", "'CupertinoSystemText'",
+    "'.AppleSystemUIFont'", "'Segoe UI'",
+  ]) assert.ok(main.includes(systemFamily), `platform system font mapping is missing ${systemFamily}`);
   assert.equal((main.match(/fontFamilyFallback: const \[/g) || []).length, 2);
   for (const family of ['Noto Sans Arabic', 'Noto Naskh Arabic', 'Tahoma', 'Arial']) {
     assert.ok(main.includes(family), `Flutter Arabic fallback stack is missing ${family}`);
