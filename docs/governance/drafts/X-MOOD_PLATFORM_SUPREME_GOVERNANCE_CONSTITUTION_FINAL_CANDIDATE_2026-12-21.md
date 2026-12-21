@@ -3013,7 +3013,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 ### أحكام تفصيلية مدمجة ضمن هذه المادة
 
 **Track 6 — Official distribution portal, unified Web/PWA, Android Native Phase 2 and iOS Native Phase 3**
-**Constitutional coverage:** Articles 9, 16–22, 23–36, 68, 68 bis, 69–71, 77, 81 and 82.
+**Constitutional coverage:** Articles 9, 16–22, 23–36, 68–71, 77, 81 and 82.
 
 **بوابة التفويض المرحلي الملزمة داخل المادة 68 — Web/PWA ثم Android Native ثم iOS Native:**
 
