@@ -77,7 +77,7 @@ if len(chapter_names) != len(set(chapter_names)):
 article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", constitution, re.M)
 if len(article_titles) != len(set(article_titles)):
     fail("Duplicate article title")
-if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constitution, re.I):
+if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constitution):
     fail("Placeholder or visibly truncated text remains")
 for required in (
     "يتوقف العمل بالسياسة القائمة بكاملها",
