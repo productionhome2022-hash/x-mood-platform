@@ -408,14 +408,6 @@ jobs:
           if-no-files-found: error
           retention-days: 45
 
-      - name: Publish standalone universal APK
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: x-mood-platform-universal-release-apk
-          path: release-output/x-mood-platform-universal-release.apk
-          if-no-files-found: error
-          retention-days: 45
-
       - name: Confirm repository is private before release publication
         uses: actions/github-script@v8
         with:
@@ -427,6 +419,15 @@ jobs:
             if (repository.visibility !== 'private') {
               core.setFailed("Refusing to publish an APK release asset outside the private repository.");
             }
+
+      - name: Publish standalone universal APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: x-mood-platform-universal-release-apk
+          path: release-output/x-mood-platform-universal-release.apk
+          if-no-files-found: error
+          retention-days: 45
+
 
       - name: Publish verified standalone APK as a private GitHub Release asset
         env:

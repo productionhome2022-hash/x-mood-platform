@@ -8,6 +8,7 @@ on:
       - 'lib/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - '.github/workflows/ios-native-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,7 @@ jobs:
           }
           printf '%s' "$PRODUCTION_GOOGLE_SERVICE_INFO_PLIST_B64" | base64 --decode > ios/Runner/GoogleService-Info.plist
           python3 - <<'PY'
+          import os
           import plistlib
           from pathlib import Path
           path = Path("ios/Runner/GoogleService-Info.plist")
@@ -58,9 +60,13 @@ jobs:
           mismatches = [key for key, value in expected.items() if data.get(key) != value]
           if mismatches:
               raise SystemExit("Production GoogleService-Info.plist identity mismatch: " + ", ".join(mismatches))
-          if not data.get("API_KEY"):
-              raise SystemExit("Production GoogleService-Info.plist is missing API_KEY.")
-          print("Verified official Production iOS Firebase project, sender, App ID and Bundle ID.")
+          api_key = data.get("API_KEY")
+          if not isinstance(api_key, str) or not api_key.startswith("AIza") or len(api_key) < 30:
+              raise SystemExit("Production GoogleService-Info.plist has a missing or invalid API_KEY.")
+          print("::add-mask::" + api_key)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("XMOOD_PRODUCTION_IOS_FIREBASE_API_KEY=" + api_key + "\\n")
+          print("Verified official Production iOS Firebase project, sender, App ID, Bundle ID and protected API key.")
           PY
 
       - name: Resolve locked dependencies
@@ -74,14 +80,46 @@ jobs:
       - name: Compile iOS Release target without Apple distribution signing
         run: |
           set -euo pipefail
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-codesign --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_IOS_FIREBASE_API_KEY"
           APP="build/ios/iphoneos/Runner.app"
           test -d "$APP"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           test "$BUNDLE_ID" = "com.mawdda.platform.app"
+          python3 - <<'PY'
+          import os
+          import plistlib
+          from pathlib import Path
+          app = Path("build/ios/iphoneos/Runner.app")
+          with (app / "GoogleService-Info.plist").open("rb") as stream:
+              data = plistlib.load(stream)
+          expected = {
+              "PROJECT_ID": "mawda-app-2026",
+              "GCM_SENDER_ID": "697303475139",
+              "GOOGLE_APP_ID": "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
+              "BUNDLE_ID": "com.mawdda.platform.app",
+          }
+          for key, value in expected.items():
+              if data.get(key) != value:
+                  raise SystemExit("Embedded Production iOS plist mismatch: " + key)
+          if data.get("API_KEY") != os.environ.get("XMOOD_PRODUCTION_IOS_FIREBASE_API_KEY"):
+              raise SystemExit("Embedded Production iOS API key does not match the verified build key.")
+          print("Compiled iOS bundle and embedded Production Firebase identity verified.")
+          PY
           mkdir -p ios-release
           ditto -c -k --sequesterRsrc --keepParent "$APP" ios-release/mawdda-ios-production-identity-unsigned.zip
           shasum -a 256 ios-release/mawdda-ios-production-identity-unsigned.zip > ios-release/sha256.txt
+
+      - name: Confirm repository is private before uploading iOS trial artifact
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data: repository } = await github.rest.repos.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            if (repository.visibility !== 'private') {
+              core.setFailed("Private iOS trial artifacts are not uploaded from a public repository.");
+            }
 
       - uses: actions/upload-artifact@v7.0.2
         with:
