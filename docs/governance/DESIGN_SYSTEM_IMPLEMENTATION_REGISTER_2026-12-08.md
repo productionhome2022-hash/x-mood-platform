@@ -30,14 +30,7 @@ This register records implementation evidence and remaining work. It does not am
 
 ## 3. Typography
 
-The approved Arabic family `IBM Plex Sans Arabic` is now included in the Flutter asset bundle:
-- `assets/fonts/IBMPlexSansArabic-Regular.ttf` — weight 400
-- `assets/fonts/IBMPlexSansArabic-Medium.ttf` — weight 500
-- `assets/fonts/IBMPlexSansArabic-SemiBold.ttf` — weight 600
-- `assets/fonts/IBMPlexSansArabic-Bold.ttf` — weight 700
-- `assets/fonts/OFL-1.1.txt` — upstream license
-
-The family is registered in `pubspec.yaml` and applied globally in the light and dark `ThemeData` definitions in `lib/main.dart`.
+**Superseded by the Super Owner's adaptive typography direction (22 December 2026).** The application must not bundle or globally force `IBM Plex Sans Arabic`. Flutter uses the device/platform default font first and applies available Arabic fallback families (`Noto Sans Arabic`, `Noto Naskh Arabic`, `Tahoma`, `Arial`) when required. Web bootstrap surfaces use the browser's system font stack with the same Arabic fallbacks. Translation and locale selection remain independent from font selection.
 
 ## 4. Theme tokens
 
