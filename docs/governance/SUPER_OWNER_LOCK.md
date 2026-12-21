@@ -1,36 +1,46 @@
-# X-MOOD PLATFORM — Super Owner Governance Lock
+# X-MOOD PLATFORM — قفل الحوكمة التشغيلي الحالي
 
-**Status:** Current concise execution lock, subordinate to the complete constitution.
-**Constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-**Effective reference:** 11 December 2026 — `Asia/Damascus`.
+**معرّف الإصدار الدستوري:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02  
+**المرجعية الدستورية:** docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md  
+**الحالة:** ملخص تشغيلي تابع — لا ينشئ سلطة أو استثناءً مستقلاً.  
+**المستودع:** productionhome2022-hash/x-mood-platform  
+**الفرع:** main فقط.  
+**بيئة التشغيل:** Production الفعلية بمعرفاتها ومواردها الأصلية.
 
-This file replaces the earlier charter text at this path. Earlier sections that described a repair authority for the 5,000-persona simulation engine, lab-side engineering, or any broader lab execution are superseded by Articles 67, 68, 68 bis, 69–71, 76 and 77.
+## 1. السلطة والهوية
 
-## 1. Sovereign authority
-Super Owner is the sole sovereign owner and final decision authority for X-MOOD PLATFORM, its applications, repositories, identity, policies, roles, pricing, contracts, services, operational settings and approvals. Admin and Media Admin authority is delegated and limited. No tool, developer, assistant, workflow or automation may create an exception or override the owner's explicit decisions.
+Super Owner هو صاحب السلطة السيادية والقرار النهائي. الاسم الرسمي الكامل والحصري هو X-MOOD PLATFORM. جميع الأدوار المفوضة والأدوات والمطورين والـWorkflows تابعون لسلطته ولا يملكون تجاوز أو تعديل الدستور.
 
-## 2. Canonical identity
-- Product name: `X-MOOD PLATFORM` — exact English spelling only.
-- Product mark: the original complete platform logo; no alternate symbol-only app identity.
-- Company identity: `Production Home Company`, separate from the platform/product.
-- Internal currency: `BetaCoins` only.
-- Native package/bundle ID: `com.mawdda.platform.app`; protected technical identity, not a brand label.
+## 2. المستودع والفرع
 
-## 3. Repository and branch scope
-- Primary engineering repository: `productionhome2022-hash/x-mood-platform`.
-- Authorized branch: `main` only.
-- All source-code changes, builds, engineering fixes, security remediation and engineering tests occur in the primary repository only.
-- Lab repository: `productionhome2022-hash/x-mood-5000-simulation-lab`; fully frozen under Article 76. No reading, inspection, query, API access, code, build, test, Workflow, configuration, documentation, report, synchronization, commit, push or automated/manual activity unless a new independent, explicit and specific Super Owner order changes that scope.
+جميع أعمال التطوير والإصلاح والبناء والاختبار والحوكمة والتوثيق والنشر المصرح به تتم في المستودع الأساسي وعلى main فقط. لا فروع جديدة، ولا Pull Requests، ولا دمج فروع، ولا نقل عمل إلى مستودع آخر، ولا إعادة كتابة لتاريخ Git أو Force Push.
 
-## 4. Protected operations
-During development, do not request or suggest physical-device tests, deployment, production execution, Firebase Live, production resource access, billing/Blaze activation, live retention changes, production-data deletion, signing identity changes, or real-member/real-balance effects.
-Do not request, suggest, prepare, configure, start, restart, resume, or ask for approval for the 5,000-persona simulation during development. The constitutional prohibition and independent approval requirements remain controlling.
+## 3. بيئة الإنتاج والمعرفات
 
-## 5. Verification and reporting
-Run every safe, available, applicable check required by Articles 68 and 68 bis in the primary repository. Review every triggered workflow, run, job, step and relevant log. Bind every result to its exact commit SHA. Classify results honestly as PASS, FAIL, PENDING, CANCELLED, SKIPPED, NOT RUN or BLOCKED. Never claim success without evidence. Do not inspect, query, read, document, rerun or otherwise access the lab or any workflow/run/job/step in it while frozen. Preserve pre-freeze evidence only as historical records already present in the primary repository.
+تستخدم التطبيقات والخدمات معرفات Production الأصلية المثبتة في الدستور: Project ID mawda-app-2026، Project Number 697303475139، Android App ID 1:697303475139:android:0aad1a52d2276f273ed376، iOS App ID 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web App ID 1:697303475139:web:8869603bda6f1a3c3ed376، وPackage/Bundle ID com.mawdda.platform.app. لا تخمين لأي Bucket أو Zone أو Worker أو Database ID غير مثبت.
 
-## 6. Contracts and privacy
-Contract permissions follow Article 59. Super Owner has full access; four approved legal supervisors have view/download/send rights only, without edit/delete. Signed-contract changes remain owner-controlled and must preserve the executed original and legal amendment trail. Privacy and private-content access follow the declared policy and applicable law; no hidden access or unlogged intervention.
+ملف ios/Runner/GoogleService-Info.plist الحالي غير مطابق لبيئة Production ويشير إلى مشروع ومعرف iOS غير إنتاجيين. يجب استبداله بالملف الرسمي الأصلي لتسجيل iOS Production الصحيح، والتحقق من PROJECT_ID وGCM_SENDER_ID وGOOGLE_APP_ID وBUNDLE_ID، ثم إعادة بناء iOS والتحقق من Artifact. لا يُغيّر App ID الإنتاجي الصحيح ولا تُخترع مفاتيح أو قيم OAuth.
 
-## 7. Constitutional precedence
-This lock is a navigation aid, not a replacement for the full constitution. On any conflict, the complete constitution and the latest explicit Super Owner order control. Stop the affected action and escalate unresolved ambiguity.
+## 4. التطوير والبناء المتوازي
+
+تطوير وإصلاح وبناء واختبار Web/PWA وAndroid Native وiOS Native مستمر بالتوازي. لا بوابات مرحلية أو تجميد لمسار مستقل. Android Release يجب أن يكون APK فعلياً موقعاً بمفتاح التوقيع الأصلي المحمي، بالحزمة com.mawdda.platform.app وminSdk API 23. تجربة APK الخاصة 45 يوماً تستخدم هوية Production وحسابات اصطناعية معزولة، ولا تعني إطلاقاً عاماً أو Google Play أو إنفاقاً أو فوترة. يستمر تطوير iOS؛ متطلبات Apple تقيد إجراءات التوقيع والتوزيع الرسمي التي تتطلبها فقط.
+
+## 5. الاختبارات والأدلة
+
+تُجرى اختبارات الأجهزة الفعلية والمتصفحات الفعلية لكل منصة بالتوازي، وتوثق مواصفات الجهاز والنظام والمتصفح والاتجاه واللغة والنتيجة والدليل. ترتبط جميع نتائج CI وRuns وJobs وSteps وArtifacts بCommit SHA نفسه. تصنف الحالات بدقة PASS أو FAIL أو PENDING أو CANCELLED أو SKIPPED أو NOT RUN أو BLOCKED. لا PASS دون دليل مباشر. لا تطلب أو تجهز أو تشغل محاكاة 5,000 شخصية.
+
+## 6. الخدمات والفوترة والموارد المحمية
+
+قرار مزود الخدمة هو الحاكم لقبول الخدمة أو تفعيلها أو رفضها أو إيقافها؛ لا ينشئ التطبيق عزلاً أو قاطع دائرة لمجرد Billing أو بطاقة أو حصة مجانية، ولا تحذف ميزة لهذا السبب. لا Billing/Blaze أو شراء خطة أو SKU أو إنفاق أو تغيير IAM أو Secrets أو مفاتيح التوقيع أو DNS أو Bucket أو Zone أو حذف/ترحيل هدّام لبيانات Production أو نشر عام على المتاجر دون موافقة Super Owner المستقلة الصريحة.
+
+## 7. الخصوصية والعقود
+
+تُفرض الصلاحيات خادمياً وتُسجل التدخلات الحساسة. لا وصول خفي إلى المحادثات الخاصة. صلاحيات مركز العقود محكومة بالمادة 41؛ Super Owner صاحب السلطة الكاملة، وأربعة مشرفين قانونيين معتمدين يملكون الاطلاع والتنزيل والإرسال للعقود المكتملة فقط، دون تعديل أو حذف أو اعتماد شروط أو توقيع نيابة عن الشركة.
+
+## 8. أولوية الدستور وتوقف السياسة كاملة
+
+هذا القفل ملخص تابع للدستور ولا يحل محله. إذا تعارض أي جزء من هذا القفل أو أي سياسة أو وثيقة تنفيذية مع الدستور، يتوقف العمل بالقفل أو السياسة أو الوثيقة المتعارضة بكاملها حتى إصلاحها بالكامل واعتماد Super Owner الصريح وربطها بالمادة المختصة. لا يملك أي منفذ أو Workflow تقرير استمرار بقية السياسة عند وجود تعارض.
+
+## 9. المزامنة والتقارير
+
+يجب أن يطابق README الدستور بايتياً في Commit الحوكمة نفسه. تُحدّث AGENTS وسياسات التنفيذ والنشر والمدقق والاختبارات وكتلة التحكم الحالية في Issue #102 بما يطابق الإصدار المعتمد. تحفظ التعليقات والوقائع السابقة في Issue #102 دون حذف أو إعادة توصيف. لا يعلن اكتمال أو نشر أو قبول جهاز أو جاهزية مورد دون دليل على SHA نفسه.

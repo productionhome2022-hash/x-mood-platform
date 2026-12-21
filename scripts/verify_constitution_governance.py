@@ -23,7 +23,7 @@ PRODUCTION_IDS = (
     "1:697303475139:web:8869603bda6f1a3c3ed376",
     "com.mawdda.platform.app",
 )
-ORDINALS = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"]
+ORDINALS = {"الأول": 1, "الثاني": 2, "الثالث": 3, "الرابع": 4, "الخامس": 5, "السادس": 6, "السابع": 7, "الثامن": 8, "التاسع": 9, "العاشر": 10, "الحادي عشر": 11, "الثاني عشر": 12, "الثالث عشر": 13, "الرابع عشر": 14, "الخامس عشر": 15, "السادس عشر": 16, "السابع عشر": 17, "الثامن عشر": 18, "التاسع عشر": 19, "العشرون": 20}
 ASSET_HASHES = {
     "assets/Xmodule platform logo web.webp": "18d4df6c72c1f9a4c8fc6bf3ebdf74d3abffff33",
     "assets/Xmodule platform symbol web.webp": "9f92699df158556b8b7480d4839bccede735d867",
@@ -48,13 +48,14 @@ def read(path: str) -> str:
 def structural_errors(text: str) -> list[str]:
     errors: list[str] = []
     header = "\n".join(text.splitlines()[:30])
-    chapter_labels = re.findall(r"^# الباب (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر):", text, re.M)
-    if not chapter_labels or chapter_labels != ORDINALS[:len(chapter_labels)]:
-        errors.append("Chapter labels are missing, duplicated, or out of sequence.")
+    chapter_labels = re.findall(r"^# الباب (.+?):", text, re.M)
+    chapter_numbers = [ORDINALS.get(label, 0) for label in chapter_labels]
+    if not chapter_numbers or chapter_numbers != list(range(1, len(chapter_numbers) + 1)):
+        errors.append("Chapter numbering is missing, duplicated, or out of sequence; no fixed chapter count is imposed.")
     article_numbers = [int(x) for x in re.findall(r"^## المادة (\d+):", text, re.M)]
     if not article_numbers or article_numbers != list(range(1, len(article_numbers) + 1)):
         errors.append("Article numbering is missing, duplicated, or non-sequential.")
-    chapter_titles = re.findall(r"^# الباب (?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر):\s*(.+)$", text, re.M)
+    chapter_titles = re.findall(r"^# الباب .+?:\s*(.+)$", text, re.M)
     if len(chapter_titles) != len(set(chapter_titles)):
         errors.append("Duplicate chapter title.")
     article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", text, re.M)
@@ -67,8 +68,14 @@ def structural_errors(text: str) -> list[str]:
             break
     if re.search(r"^\*\*(?:الحالة|Status):.*(?:مسودة|مقترح|للمراجعة)", header, re.M | re.I):
         errors.append("Draft or review-only status remains in the constitutional seal.")
-    if "XMODE PLATFORM" in text or "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL" in header or "APPROVED-01" in header:
+    if "XMODE PLATFORM" in text or "XMOOD PLATFORM" in text or "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL" in text or "APPROVED-01" in header:
         errors.append("Superseded platform identity or release identifier remains.")
+    for forbidden in ("XMOOD_SEALED_PUSH_REPORT_START", "نهاية الدستور الأعلى المعتمد والنافذ", "معروض على Super Owner للمراجعة والاعتماد", "docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md", "docs/legal-governance/MAWDDA_CONTRACTS_PACKAGE_APPROVAL_REGISTER_2026.md", "docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md", "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"):
+        if forbidden in text:
+            errors.append("Historical or non-operative constitutional residue remains: " + forbidden)
+    for forbidden in ("بعد قبول المرحلة الأولى", "بعد قبول Android", "لا يبدأ Android Native إلا بعد", "لا يبدأ iOS Native إلا بعد", "Phase 1", "Phase 2", "Phase 3", "PHASE_1_", "PHASE_2_", "PHASE_3_"):
+        if forbidden in text:
+            errors.append("Superseded native phase gate remains: " + forbidden)
     if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", text, re.M | re.I):
         errors.append("Placeholder, encoding corruption, or incomplete marker remains.")
     stamp = re.search(
@@ -120,6 +127,7 @@ def main() -> None:
     governance_readme = read("docs/governance/README.md")
     firebase_register = read("docs/FIREBASE_PROJECT_CONFIGURATION.md")
     product_record = read("docs/MAWADDA_PRODUCT_CONSTITUTION.md")
+    lock = read("docs/governance/SUPER_OWNER_LOCK.md")
     android_config = json.loads(read("android/app/google-services.json"))
     ios_plist = read("ios/Runner/GoogleService-Info.plist")
     flutter_options = read("lib/firebase_options.dart")
@@ -159,7 +167,7 @@ def main() -> None:
         if item not in constitution:
             fail("Verified Production identifier missing: " + item)
 
-    chapters = re.findall(r"^# الباب (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر):", constitution, re.M)
+    chapters = re.findall(r"^# الباب (.+?):", constitution, re.M)
     articles = re.findall(r"^## المادة (\d+):", constitution, re.M)
     if "68 bis" in constitution or "68 مكرر" in constitution:
         fail("Superseded article-number references remain")
@@ -176,6 +184,7 @@ def main() -> None:
         ("execution policy", execution),
         ("deployment policy", deployment),
         ("current executive baseline", baseline),
+        ("SUPER_OWNER_LOCK.md", lock),
         ("Firebase identifier register", firebase_register),
     ):
         if IDENTIFIER not in content:
@@ -200,8 +209,8 @@ def main() -> None:
     )
     if android_client is None or android_client.get("client_info", {}).get("mobilesdk_app_id") != PRODUCTION_IDS[2]:
         fail("Android Firebase App ID/package mismatch")
-    if 'applicationId = "com.mawdda.platform.app"' not in gradle:
-        fail("Android applicationId mismatch")
+    if 'applicationId = "com.mawdda.platform.app"' not in gradle or "minSdk = 23" not in gradle:
+        fail("Android applicationId or minSdk mismatch")
     for item in (PRODUCTION_IDS[0], PRODUCTION_IDS[1], PRODUCTION_IDS[3], PRODUCTION_IDS[4]):
         if item not in flutter_options:
             fail("Flutter Production options mismatch: " + item)
