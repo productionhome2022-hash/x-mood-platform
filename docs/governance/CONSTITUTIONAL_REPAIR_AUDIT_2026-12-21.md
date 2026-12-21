@@ -5,7 +5,7 @@
 **HEAD عند بدء هذه الدفعة:** `d93f562c9a708be1afc6bea1eca71b2e4ac5b29d`.
 **تحديثات العمل على main:** مسودة الدستور وسجل المعرفات: `86b7cce7564eadc27d14fe32e282d67a13bd5224`؛ تصحيح مصدر المقارنة: `37a22c92b17c572b9aeb0259162ed5b679a7b538`؛ مصفوفة المطابقة: `b2faf521c5f353470d607f30148d5c3279faf906`.
 **الدستور النافذ عند بدء العمل:** `APPROVED-05`، 11 باباً و77 مادة.
-**مسودة الدستور:** `docs/governance/drafts/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_REPAIR_DRAFT_2026-12-21.md`.
+**مسودة الدستور:** `docs/governance/drafts/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_FINAL_CANDIDATE_2026-12-21.md`.
 **مسودة السياسة التنفيذية:** `docs/governance/drafts/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_REPAIR_DRAFT_2026-12-21.md`.
 
 ## 1. تصحيح مصدر المقارنة التاريخي — نسخة 18 ديسمبر 2026
@@ -165,7 +165,7 @@
 
 ## تحديث حالة المراجعة — 21 ديسمبر 2026، Asia/Damascus
 
-**آخر تحديث للمسودة:** Commit `047310802a5d1343701841f630b4b61c48551121`، Git Blob `8bd7b22d51f398be0aaee4f9200783f68f18c9df`، المسار `docs/governance/drafts/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_REPAIR_DRAFT_2026-12-21.md`.
+**آخر تحديث للمسودة:** Commit `047310802a5d1343701841f630b4b61c48551121`، Git Blob `8bd7b22d51f398be0aaee4f9200783f68f18c9df`، المسار `docs/governance/drafts/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_FINAL_CANDIDATE_2026-12-21.md`.
 
 **مصفوفة المطابقة التفصيلية:** Commit `6f26621dbc5955d9fbc776b5334b2fd103ef8b7b`، Git Blob `31862dc95964e20dc516e03f10d67453a9772508`. تشمل 82 مادة مرقمة والحكم التكميلي 68 مكرر، بإجمالي 83 وحدة مقارنة، وتحدد مواضع الإدماج والاستبعاد والتعارض الجزئي.
 
@@ -208,3 +208,13 @@
 - البنية ما زالت 13 باباً و82 مادة، دون أرقام مفقودة أو مكررة.
 - مصفوفة المقارنة تشير الآن إلى Blob المسودة المصحح.
 - لا تزال المسودة غير نافذة، ولم يجر استبدال الدستور النافذ أو README أو وضع ختم اعتماد.
+
+ 
+### تحديث المسار والبصمة المعتمدة للمراجعة — 21 ديسمبر 2026، Asia/Damascus
+
+- مسار المرشح الدستوري: `docs/governance/drafts/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_FINAL_CANDIDATE_2026-12-21.md`.
+- Commit إنشاء المسار: `284c00c9468552de7fc5e94d63795be6e743cf77`.
+- Commit تحديث معرّف الإصدار وتاريخ الإنشاء والمراجعة: `0ffea08168229f6944f6993d1fae7df7112650a9`.
+- Git Blob الحالي: `0fe88bbcf5d844a5b102392512795767adf5aef8`.
+- أزيل مسار العمل الذي كان يحمل توصيف الإصلاح من الفرع `main` بعد إنشاء مسار المرشح النهائي.
+- لا يزال المرشح غير نافذ، ولم تُستبدل الوثيقة الحاكمة أو README، ولم يصدر ختم اعتماد.
