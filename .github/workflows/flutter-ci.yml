@@ -66,6 +66,12 @@ jobs:
           print("Verified Android and Web Production Firebase identity metadata without printing credentials.")
           PY
 
+      - name: Test and align resolved Android plugin compileSdk contracts
+        run: |
+          set -euo pipefail
+          python3 tool/test_patch_android_plugin_compile_sdk.py
+          python3 tool/patch_android_plugin_compile_sdk.py
+
       - name: Build Android debug APK
         run: flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
 
