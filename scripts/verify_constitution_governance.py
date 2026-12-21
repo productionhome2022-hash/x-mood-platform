@@ -69,9 +69,9 @@ expected_chapters = ["الأول", "الثاني", "الثالث", "الرابع
 if chapter_labels != expected_chapters:
     fail("Chapter labels are missing, duplicated or out of order")
 articles = [int(x) for x in re.findall(r"^## المادة (\d+):", constitution, re.M)]
-if len(articles) != 65 or not articles or articles != list(range(1, len(articles)+1)):
+if len(articles) != 71 or not articles or articles != list(range(1, len(articles)+1)):
     fail("Article numbering is not continuous and unique")
-chapter_names = re.findall(r"^# الباب (?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع):\s*(.+)$", constitution, re.M)
+chapter_names = re.findall(r"^# الباب (?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر):\s*(.+)$", constitution, re.M)
 if len(chapter_names) != len(set(chapter_names)):
     fail("Duplicate chapter title")
 article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", constitution, re.M)
@@ -101,7 +101,7 @@ for required in (
     "1,500 BetaCoins",
     "GitHub Issue #102",
     "Storage Bucket ID غير مثبت",
-    "GoogleService-Info.plist الموجود حالياً يشير إلى مشروع",
+    "الموجود حالياً يشير إلى mawda-platform-nonprod-2026",
     "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
     "المبادئ التسعة عشر",
     "Release Manifest",
@@ -127,10 +127,10 @@ for item in (PRODUCTION_IDS[0], PRODUCTION_IDS[1], PRODUCTION_IDS[3], PRODUCTION
     if item not in flutter_options:
         fail("Flutter Production options mismatch: " + item)
 if "mawda-platform-nonprod-2026" in ios_plist:
-    for phrase in ("ios/Runner/GoogleService-Info.plist", "not a valid Production iOS configuration", "BLOCKED"):
+    for phrase in ("ios/Runner/GoogleService-Info.plist", "This file is not a valid Production iOS configuration.", "BLOCKED"):
         if phrase not in firebase_register:
             fail("iOS plist mismatch is not accurately disclosed in Firebase register")
-    for phrase in ("GoogleService-Info.plist", "mawda-platform-nonprod-2026", "لا يعد ملف plist الحالي إعداد إنتاج صحيحاً"):
+    for phrase in ("GoogleService-Info.plist", "mawda-platform-nonprod-2026", "هذا عيب في ملف الإعداد المحلي"):
         if phrase not in constitution:
             fail("Constitution does not disclose the iOS Production configuration mismatch")
 else:
