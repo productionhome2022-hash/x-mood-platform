@@ -35,6 +35,12 @@ ASSET_HASHES = {
     "assets/file_00000000de4081f4bac59d87252204d4.png": "a74ab599766d7001571908ee209708d2148014e2",
 }
 
+FORBIDDEN_ACTIVE_ASSETS = (
+    "web/mawdda-app-icon.svg",
+    "web/icons/mawdda-192.svg",
+    "web/icons/mawdda-512.svg",
+)
+
 def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
@@ -262,6 +268,10 @@ def main() -> None:
         configuration_blockers.append("Committed Android google-services.json contains a secret-injection marker; the signed release must use the verified secret-injected file.")
     if configuration_blockers and "BLOCKED" not in firebase_register:
         fail("Production configuration blockers are not disclosed in the Firebase register")
+
+    for path in FORBIDDEN_ACTIVE_ASSETS:
+        if Path(path).exists():
+            fail("Former-identity public asset has reappeared: " + path)
 
     for path, expected in ASSET_HASHES.items():
         if not Path(path).is_file():
