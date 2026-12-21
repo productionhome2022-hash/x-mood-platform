@@ -18,7 +18,9 @@ test("Android Native Release is mechanically gated on responsive Web/PWA accepta
 test("Web/PWA CI is independent of Android and iOS native build toolchains", () => {
   const source = fs.readFileSync(path.join(wd, "flutter-ci.yml"), "utf8");
   assert.match(source, /Web and PWA validation only/);
-  assert.match(source, /flutter build web --release/);
+  assert.doesNotMatch(source, /flutter build web --release/);
+  const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
+  assert.match(hosting, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
   assert.doesNotMatch(source, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios|GoogleService-Info\.plist|google-services\.json/i);
 });
 
