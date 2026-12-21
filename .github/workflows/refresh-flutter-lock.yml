@@ -1,9 +1,11 @@
 name: Flutter lockfile validation
 
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows:
+      - "Constitution Governance Gate"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,13 +17,13 @@ concurrency:
 
 jobs:
   validate:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout exact triggering commit revision
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -33,6 +35,6 @@ jobs:
       - name: Upload validated lockfile
         uses: actions/upload-artifact@v7
         with:
-          name: x-mood-pubspec-lock-${{ github.sha }}
+          name: x-mood-pubspec-lock-${{ github.event.workflow_run.head_sha || github.sha }}
           path: pubspec.lock
           if-no-files-found: error
