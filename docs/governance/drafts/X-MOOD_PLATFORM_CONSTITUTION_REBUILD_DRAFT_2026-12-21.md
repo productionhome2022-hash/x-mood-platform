@@ -746,55 +746,49 @@
 1. X-MOOD PLATFORM هي المزود الرئيسي والوحيد للإعلانات داخل المنصة، وصاحبة محرك إنشاء الحملات ومراجعتها ونشرها وخدمتها وعرضها وقياسها ومحاسبتها وإيقافها. لا تعتمد على شبكة إعلانية خارجية أو Ad Network أو SDK إعلاني خارجي أو منصة مستقلة شرطاً لتشغيل الخدمة.
 2. تملك المنصة دورة الإعلان كاملة عبر الموقع والتطبيقات والخدمات. وتبقى Google Cloud وFirebase وGoogle IAM وCloud Storage/Firebase Storage وCloudflare بنية داعمة ولا تصبح مزود الإعلان التجاري بدلاً من المنصة.
 3. Media Workspace مساحة عمل مستقلة للتعاون والإعلانات والعقود ومقترحات صناع المحتوى، وتربط طلبات المعلنين بمحرك الإعلانات الداخلي. الصلاحيات وفق تفويض Super Owner الخادمي ولا تنشأ سلطة مالية بمجرد ظهور واجهة.
-4. تشمل دورة الإعلان: استقبال الطلب؛ إنشاء حملة بمعرف وإصدار ثابت؛ رفع المواد؛ فحص النوع والتوقيع والمحتوى والحجم والملفات الضارة وإنشاء مشتقات آمنة؛ مراجعة المحتوى والحقوق والسياسات؛ اعتماد الشروط والمواضع والجمهور والمدة والتكرار والميزانية والمكافآت؛ الجدولة والنشر؛ اختيار الحملة المؤهلة خادمياً؛ عرض الإعلان الفعلي؛ تسجيل أدلة العرض والمشاهدة؛ قياس الأداء؛ إدارة الميزانية والمكافآت والتسوية؛ الإيقاف أو السحب أو الأرشفة. جميع هذه الوظائف داخل X-MOOD PLATFORM.
-5. تتكون منظومة المزود الداخلي من:
-   - Campaign Management للحملات والمعلنين والإصدارات والمواضع والجمهور والجدول والميزانية.
-   - Creative Management للرفع والتحقق والفحص والمشتقات الآمنة.
-   - Moderation and Approval لمراجعة المحتوى والحقوق؛ لا نشر قبل الموافقة.
-   - Inventory and Placement لإدارة Watch Ads والإعلانات العادية والمميزة والشرائح الترويجية.
-   - Ad Decision and Serving Engine لاتخاذ قرار عرض خادمي قابل للتدقيق.
-   - Measurement and Evidence لأحداث التسليم والعرض والتشغيل والظهور والمدة مع منع replay والتزوير.
-   - Budget and Ledger لحجز الميزانية والصرف والمكافآت والتسوية والمصالحة الذرية.
-   - Reporting and Audit للتقارير والاعتمادات والإيقاف.
-   - Owner Control Plane لكل قرارات النشر والميزانية والإيقاف والتفويض.
-6. توزع مسؤوليات الخدمات الداعمة على النحو الآتي:
-   - Firebase Authentication لهوية الأعضاء والمعلنين والمشرفين.
-   - Firebase App Check لحماية نقاط الدخول المدعومة بعد اختبار التوافق.
-   - Cloud Firestore لسجلات الحملات والإصدارات والأهلية والجلسات والأحداث والمكافآت والميزانيات؛ يمنع العميل من الكتابة الحساسة.
-   - Firebase Cloud Functions لقرارات العرض والجلسات والنبضات والتحقق والحجز والمكافآت والتسوية والإيقاف والتدقيق.
-   - Google Cloud لخدمات التحكم والمعالجة الخلفية والمهام والتحليل والتوسع؛ يمكن استخدام Cloud Run لواجهات HTTP والخدمات المناسبة.
-   - Google IAM بحسابات خدمة منفصلة وأقل صلاحية وWorkload Identity Federation عند الملاءمة واعتمادات قصيرة العمر؛ لا مفاتيح ثابتة في التطبيق أو المستودع أو Firestore.
-   - Cloud Storage/Firebase Storage لعزل وفحص المواد وربط النسخ المعتمدة بالحملة وإتاحتها كمشتقات آمنة بروابط مؤقتة.
-   - Cloudflare لـDNS وWAF وCDN وHTTP(S)/WebSocket بحسب التوافق؛ لا تخزن جلسات مشاهدة خاصة أو بيانات شخصية في Cache عام.
-7. ينشئ المالك أو المعلن المخول مسودة غير منشورة؛ يربط كل أصل بمعرف ونسخة ومالك ونتيجة فحص؛ تراجع الهوية والحقوق والمحتوى والروابط والموضع والجمهور والجدول والميزانية؛ يوافق Super Owner على النشر التجاري والميزانية والأسعار والمواضع المميزة والشروط المالية؛ تنشأ نسخة immutable snapshot عند النشر؛ لا تعرض إلا حملة منشورة وسارية ومؤهلة ومجازة وذات ميزانية وأصل آمن؛ يوقف المالك الحملة فوراً ويمنع جلسات جديدة. لا يدعى نشر أو عرض أو دفع دون إثبات خادمي.
-8. يختار المحرك الحملات خادمياً وفق الأهلية والموضع والحالة والجدول والميزانية والتكرار. لا يستخدم الاستهداف سمات حساسة أو استنتاجات محظورة، ولا تباع بيانات الأعضاء ولا تكشف المحادثات الخاصة. لا يخترع النظام إعلانات عند خلو المخزون. معاينات Featured Ads والتدوير وفتح البطاقة لا تمنح BetaCoins. يعرض Watch Ads إعلانات فعلية منشورة فقط. لا يتجاوز مشغل الإعلان 60% من المسرح المركزي. إعلان المعلن منفصل عن تمويل مكافأة العضو.
-9. يجب أن تكون مراحل إنشاء الحملة ومراجعتها واعتمادها ونشرها خادمية ومسجلة، وألا تُعرض حملة قبل اجتياز مراجعة المحتوى والحقوق والموضع والجمهور والجدول والميزانية والموافقة المطلوبة. لا يعد وجود واجهة أو حملة مسودة دليلاً على النشر أو العرض أو التسوية.
-10. لا يستخدم مزود إعلاني أو سحابي أو IAM أو Storage أو CDN آخر بديلاً عن البنية المعتمدة للمنصة.
+
+## 2. دورة الإعلان
+استقبال الطلب؛ إنشاء حملة بمعرف وإصدار ثابت؛ رفع المواد؛ فحص النوع والتوقيع والمحتوى والحجم والملفات الضارة وإنشاء مشتقات آمنة؛ مراجعة المحتوى والحقوق والسياسات؛ اعتماد الشروط والمواضع والجمهور والمدة والتكرار والميزانية والمكافآت؛ الجدولة والنشر؛ اختيار الحملة المؤهلة خادمياً؛ عرض الإعلان الفعلي؛ تسجيل أدلة العرض والمشاهدة؛ قياس الأداء؛ إدارة الميزانية والمكافآت والتسوية؛ الإيقاف أو السحب أو الأرشفة. جميع هذه الوظائف داخل X-MOOD PLATFORM.
+
+## 3. مكونات المزود الداخلي
+1. Campaign Management للحملات والمعلنين والإصدارات والمواضع والجمهور والجدول والميزانية.
+2. Creative Management للرفع والتحقق والفحص والمشتقات الآمنة.
+3. Moderation and Approval لمراجعة المحتوى والحقوق؛ لا نشر قبل الموافقة.
+4. Inventory and Placement لإدارة Watch Ads والإعلانات العادية والمميزة والشرائح الترويجية.
+5. Ad Decision and Serving Engine لاتخاذ قرار عرض خادمي قابل للتدقيق.
+6. Measurement and Evidence لأحداث التسليم والعرض والتشغيل والظهور والمدة مع منع replay والتزوير.
+7. Budget and Ledger لحجز الميزانية والصرف والمكافآت والتسوية والمصالحة الذرية.
+8. Reporting and Audit للتقارير والاعتمادات والإيقاف.
+9. Owner Control Plane لكل قرارات النشر والميزانية والإيقاف والتفويض.
+
+## 4. البنية ومسؤوليات الخدمات
+1. Firebase Authentication لهوية الأعضاء والمعلنين والمشرفين.
+2. Firebase App Check لحماية نقاط الدخول المدعومة بعد اختبار التوافق.
+3. Cloud Firestore لسجلات الحملات والإصدارات والأهلية والجلسات والأحداث والمكافآت والميزانيات؛ يمنع العميل من الكتابة الحساسة.
+4. Firebase Cloud Functions لقرارات العرض والجلسات والنبضات والتحقق والحجز والمكافآت والتسوية والإيقاف والتدقيق.
+5. Google Cloud لخدمات التحكم والمعالجة الخلفية والمهام والتحليل والتوسع؛ يمكن استخدام Cloud Run لواجهات HTTP والخدمات المناسبة.
+6. Google IAM بحسابات خدمة منفصلة وأقل صلاحية وWorkload Identity Federation عند الملاءمة واعتمادات قصيرة العمر؛ لا مفاتيح ثابتة في التطبيق أو المستودع أو Firestore.
+7. Cloud Storage/Firebase Storage لعزل وفحص المواد وربط النسخ المعتمدة بالحملة وإتاحتها كمشتقات آمنة بروابط مؤقتة.
+8. Cloudflare لـDNS وWAF وCDN وHTTP(S)/WebSocket بحسب التوافق؛ لا تخزن جلسات مشاهدة خاصة أو بيانات شخصية في Cache عام.
+9. لا يستخدم مزود إعلاني أو سحابي أو IAM أو Storage أو CDN آخر.
+
+## 5. إنشاء الحملة ومراجعتها ونشرها
+ينشئ المالك أو المعلن المخول مسودة غير منشورة؛ يربط كل أصل بمعرف ونسخة ومالك ونتيجة فحص؛ تراجع الهوية والحقوق والمحتوى والروابط والموضع والجمهور والجدول والميزانية؛ يوافق Super Owner على النشر التجاري والميزانية والأسعار والمواضع المميزة والشروط المالية؛ تنشأ نسخة immutable snapshot عند النشر؛ لا تعرض إلا حملة منشورة وسارية ومؤهلة ومجازة وذات ميزانية وأصل آمن؛ يوقف المالك الحملة فوراً ويمنع جلسات جديدة. لا يدعى نشر أو عرض أو دفع دون إثبات خادمي.
+
+## 6. العرض والاستهداف والمواضع
+يختار المحرك الحملات خادمياً وفق الأهلية والموضع والحالة والجدول والميزانية والتكرار. لا يستخدم الاستهداف سمات حساسة أو استنتاجات محظورة، ولا تباع بيانات الأعضاء ولا تكشف المحادثات الخاصة. لا يخترع النظام إعلانات عند خلو المخزون. معاينات Featured Ads والتدوير وفتح البطاقة لا تمنح BetaCoins. يعرض Watch Ads إعلانات فعلية منشورة فقط. لا يتجاوز مشغل الإعلان 60% من المسرح المركزي. إعلان المعلن منفصل عن تمويل مكافأة العضو.
 
 ## المادة 39: Watch Ads ومشغل الإعلان
 
-1. يعرض Watch Ads الإعلانات الفعلية المنشورة والمؤهلة فقط من محرك X-MOOD PLATFORM الداخلي. تظهر حالات التحميل والفراغ والخطأ بوضوح، ولا يخترع النظام إعلانات عند خلو المخزون.
-2. تبدأ جلسة صريحة مرتبطة بالعضو والحملة والإصدار والميزانية والسياسة ومعرف فريد. الأدلة خادمية؛ نبضات العميل أو انتهاء مؤقت محلي ليست دليلاً.
-3. تمنع الجلسات المتزامنة وإعادة الإرسال والتلاعب بالتوقيت. لا تبدأ جلسة مكافأة إلا بفعل صريح وجلسة خادمية مرتبطة بإصدار الحملة وسياسة المكافأة والميزانية.
-4. تطبق قواعد مكافآت الإعلانات العادية والمميزة وفق الأحكام التفصيلية الخاصة بكل منهما: لا مكافأة للمعاينة أو التدوير أو فتح البطاقة أو العرض الجزئي؛ وتتحقق أهلية المشاهدة وإكمال الفيديو أو مدة الصورة والحدود والمبالغ والتكرار خادمياً.
-5. تصرف المكافأة بمعاملة ذرية idempotent بعد تحقق الأهلية والإكمال والميزانية، وتسجل في BetaCoins ledger. عند غياب الدليل يفشل الصرف مغلقاً.
-6. يجب أن يميز العرض الإعلاني عن المحتوى العضوي، وأن يحترم اللغة وحجم الشاشة والاتجاه.
-7. يعمل المشغل داخل المسرح المركزي ولا يتجاوز 60% من مساحته، ولا يغطي الشريط العلوي أو السفلي أو يعطل التنقل أو يحجب الشخصيات والعناصر الأساسية.
-8. يختار محرك العرض الداخلي الحملات خادمياً وفق الحالة والموضع والأهلية والجدول والميزانية والتكرار. لا تعرض إعلانات وهمية ولا تنشأ إحصاءات مصطنعة.
-9. يجب أن تتضمن أدلة المشاهدة أحداث التسليم والعرض والتشغيل والظهور والمدة، مع منع replay والتزوير وإعادة الإرسال والتلاعب بالتوقيت. لا تعد نبضات العميل أو انتهاء مؤقت محلي دليلاً مستقلاً على المشاهدة.
-10. لا تمنح المعاينات والبطاقات والتمرير ودوران الشريط وفتح البطاقة مكافآت. يبدأ الاستحقاق بعد اختيار الإعلان وبدء جلسة مشاهدة مؤهلة، ولا تصرف مكافأة جزئية.
+## 7. إثبات المشاهدة والمكافآت
+تبدأ جلسة صريحة مرتبطة بالعضو والحملة والإصدار والميزانية والسياسة ومعرف فريد. الأدلة خادمية؛ نبضات العميل أو انتهاء مؤقت محلي ليست دليلاً. تمنع الجلسات المتزامنة وإعادة الإرسال والتلاعب بالتوقيت. تطبق المادتان 48 و49 حرفياً: العادي وفق سقف مطالبات الحملة؛ والمميز وفق إكمال الفيديو 90% أو الصورة الثابتة 10 ثوانٍ والحدود والمبالغ والتكرار المحددة في المادة 49. لا مكافأة للمعاينة أو التدوير أو فتح البطاقة أو العرض الجزئي. تصرف المكافأة بمعاملة ذرية idempotent بعد تحقق الأهلية والإكمال والميزانية، وتسجل في BetaCoins ledger. عند غياب الدليل يفشل الصرف مغلقاً.
+
 
 ## المادة 40: أمن الوسائط والإعلانات
 
-1. ترسل المواد الإبداعية عبر مسار المنصة الآمن، وتعزل وتفحص وتتحقق أنواعها وتوقيعاتها ومحتوياتها وأحجامها قبل النشر، وتُنشأ مشتقات آمنة.
-2. تستخدم روابط خاصة قصيرة العمر للملفات الخاصة، وتُفرض صلاحيات الوصول خادمياً. لا تخزن جلسات مشاهدة خاصة أو بيانات شخصية في Cache عام.
-3. يجب دعم الحجر والفحص والرفض والمشتقات الآمنة والحصص والاحتفاظ والتنظيف وإعادة المحاولة.
-4. لا يجوز تجاوز نوع الملف أو حجمه أو سلامته بتعديل العميل، ولا إتاحة ملف قبل اكتمال الفحص والتحقق والمراجعة اللازمة.
-5. تسجل عمليات الرفع والفحص والرفض والتنزيل والحذف مع حماية الخصوصية، كما تسجل نسخ الحملات وأدلة العرض والمشاهدة والميزانيات والمكافآت خادمياً مع منع التكرار والتلاعب.
-6. قواعد Firestore وStorage افتراضية المنع، وتطبق IAM بأقل صلاحية؛ الملفات في الحجر والفحص والتحقق؛ والروابط الخاصة قصيرة العمر.
-7. لا يحصل المعلن على UID أو البريد أو الرسائل الخاصة أو سجل العضو التفصيلي. كل فعل إداري أو مالي يسجل.
-8. يفصل مالياً بين مدفوعات المعلنين وميزانية المكافآت وعائد المنصة والعمولات وأرصدة الأعضاء.
-9. لا يعد قبول الملف أو إنشاء الحملة دليلاً على اكتمال تشغيلها أو نشرها أو عرضها أو تسويتها. لا يوجد مزود إعلانات خارجي إلزامي أو وضع Provider-connected؛ مزود الإعلانات هو X-MOOD PLATFORM حصراً ضمن البنية المعتمدة.
+## 8. الأمن والالتزامات
+تغييرات الحملات والسياسات والنشر والإيقاف والمكافآت خادمية؛ قواعد Firestore وStorage افتراضية المنع وIAM بأقل صلاحية؛ الملفات في الحجر والفحص والتحقق؛ الروابط الخاصة قصيرة العمر؛ لا يحصل المعلن على UID أو البريد أو الرسائل الخاصة أو سجل العضو التفصيلي؛ كل فعل إداري أو مالي يسجل. يحدد Super Owner الأسعار والعمولات والميزانيات. لا دفع إلكتروني أو فوترة حقيقية أو خدمة مدفوعة أثناء التطوير، وكل التزام مالي يحتاج الموافقة المستقلة وفق المادة 67. تفصل سجلات المعلن عن BetaCoins والمحفظة.
+
 
 ## المادة 41: مركز العقود وصلاحيات المشرفين القانونيين
 
@@ -810,6 +804,36 @@
 10. لا تُخترع أسماء قانونية أو عناوين أو رسائل بريد أو أرقام هواتف أو رسوم أو عمولات أو شروط دفع أو قانون حاكم أو معاملة ضريبية أو التزامات خدمة. كل مسودة غير مكتملة تحمل علامة `DRAFT — NOT FOR SIGNATURE`.
 11. تظل هوية `Production Home Company` منفصلة عن هوية المنتج `X-MOOD PLATFORM`، ويستخدم شعار المنصة الكامل لهوية المنتج وشعار الشركة المعتمد لهويتها القانونية؛ ولا يحل أحدهما محل الآخر.
 12. لا تُدرج أسرار أو كلمات مرور أو مفاتيح توقيع أو بيانات اعتماد خاصة ضمن سجل العقد. ولا يثبت هذا النص أن عقداً معيناً قد وُقّع أو أصبح نافذاً أو سُلّم أو اعتُمد.
+
+### الأحكام التنفيذية الحرفية لصلاحيات المشرفين القانونيين ودورة حياة العقود
+
+## 2. Authority and access
+1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and countersign for the Company, subject to law and the executed agreement.
+2. Article 41 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
+3. Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
+4. Other users may view blank templates only, according to server-enforced permissions.
+5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
+
+## 3. Drafting and identity
+- Use `X-MOOD PLATFORM` exactly as the product name, in English only.
+- Identify `Production Home Company` separately where it is the actual legal contracting party.
+- Use the complete original platform logo for product identity and the verified company logo for corporate/legal identity. Do not substitute either mark for the other.
+- Do not use the separate symbol asset as an alternate platform logo or application identity.
+- Do not invent legal names, addresses, emails, phone numbers, fees, commissions, payment terms, governing law, tax treatment or service commitments.
+- Every incomplete draft must be labelled `DRAFT — NOT FOR SIGNATURE`.
+
+## 4. Signature and post-signature lifecycle
+1. Before signature, Super Owner reviews and approves the final contract version and its parties, scope, terms, attachments and signature process.
+2. After signature, preserve the exact signed original and its signature/evidence metadata.
+3. After execution, send signed copies only to verified and approved company/platform email destinations, then archive delivery and receipt evidence. The platform mailbox is not currently verified; no send is claimed or attempted until Super Owner verifies the actual address and domain.
+4. A post-signature change is reserved to Super Owner within the platform. Preserve the original signed copy and create a traceable amendment; obtain any additional party signatures or formalities required by applicable law.
+5. Never silently overwrite a signed document or erase its prior version.
+
+## 5. Contact validation
+The legacy string `admin@X-MOOD PLATFORM-app.com` is unverified and syntactically unsuitable as a published email address. Do not use it. The platform destination must remain unpublished/unconfigured until Super Owner verifies the actual mailbox and domain. Do not infer a mailbox from the platform name or fabricate a domain.
+
+## 6. File security and audit
+Contract uploads must be isolated, scanned and type-validated. Private contract downloads use short-lived links. Access, download, sending, approval, signature, amendment and delivery events must be logged with actor, purpose, timestamp and document/version reference. No secret, password, signing key or private credential may be included in a contract record.
 
 ## المادة 42: Digital Technology & Software Services
 
