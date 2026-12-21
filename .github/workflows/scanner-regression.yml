@@ -93,7 +93,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: x-mood-scanner-dependency-evidence-${{ github.sha }}
+          name: x-mood-scanner-dependency-evidence-${{ github.event.workflow_run.head_sha || github.sha }}
           path: |
             scanner/package-lock.json
             scanner/npm-audit.json
