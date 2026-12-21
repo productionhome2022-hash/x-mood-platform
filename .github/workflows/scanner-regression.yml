@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: x-mood-scanner-regression-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   scanner-tests:
