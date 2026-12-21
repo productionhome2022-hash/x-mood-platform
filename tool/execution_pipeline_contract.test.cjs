@@ -49,7 +49,7 @@ test("production release gate uses an explicit exact-SHA required workflow allow
     "Flutter lockfile validation",
     "CodeQL Static Security Analysis (read-only)",
   ];
-  for (const name of required) assert.ok(source.includes('"' + name + '"'), "Missing release prerequisite: " + name);
+  for (const name of required) assert.ok(source.includes('"' + name + '|'), "Missing release prerequisite: " + name);
   assert.match(source, /\.event == \$event/);
   assert.match(source, /\.head_sha == \$sha/);
   assert.match(source, /\.status != "completed" \|\| \.conclusion != "success"/);
@@ -73,6 +73,7 @@ test("static verification follows constitutional preflight and tests follow the 
 
   const gate = workflow("execution-verification-gate.yml");
   assert.ok(gate.includes('"Constitution Governance Gate"'));
+  assert.match(gate, /STATIC_VERIFICATION_GATE_PASS/);
   for (const name of ["Dependency Security Audit", "Flutter lockfile validation", "CodeQL Static Security Analysis (read-only)"]) {
     assert.ok(gate.includes('"' + name + '"'), "Verification gate missing " + name);
   }
