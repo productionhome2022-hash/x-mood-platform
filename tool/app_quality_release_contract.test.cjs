@@ -41,8 +41,8 @@ test("README and Constitution are byte-identical", () => {
 test("approval timestamp is identical in the Constitution header and the dynamically located operative article", () => {
   const constitution = read(constitutionPath);
   const header = constitution.split("\n").slice(0, 30).join("\n");
-  const articleHeadings = [...constitution.matchAll(/^## المادة (\\d+):.*$/gm)];
-  const sealPattern = /\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\s*\\(UTC\\).*?\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}\\s*\\(Asia\\/Damascus\\)/s;
+  const articleHeadings = [...constitution.matchAll(/^## المادة (\d+):.*$/gm)];
+  const sealPattern = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\s*\(UTC\).*?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}\s*\(Asia\/Damascus\)/s;
   const sealSections = articleHeadings.map((heading, index) => constitution.slice(heading.index, articleHeadings[index + 1]?.index ?? constitution.length)).filter(section => sealPattern.test(section));
   assert.equal(sealSections.length, 1, "Exactly one current article must carry the approval seal");
   const headerPattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/;
