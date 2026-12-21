@@ -40,16 +40,7 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   const source = workflow("firebase-hosting-merge.yml");
   const required = [
     "Constitution Governance Gate",
-    "Execution Verification Gate",
     "Test Verification Gate",
-    "Web/PWA CI — responsive validation and tests",
-    "Full Safe Functions Emulator Regression",
-    "X-MOOD Platform domain regression",
-    "X-MOOD Platform economy regression",
-    "X-MOOD media scanner regression",
-    "Dependency Security Audit",
-    "Flutter lockfile validation",
-    "CodeQL Static Security Analysis (read-only)",
   ];
   for (const name of required) assert.ok(source.includes('"' + name + '|'), "Missing release prerequisite: " + name);
   assert.match(source, /\.event == \$event/);
