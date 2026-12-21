@@ -1203,10 +1203,11 @@ Contract uploads must be isolated, scanned and type-validated. Private contract 
    - Android applicationId وiOS Bundle ID: `com.mawdda.platform.app`.
    - Firebase Hosting Site ID: `mawda-app-2026`.
    - Firebase Hosting URL: `https://mawda-app-2026.web.app`.
-   - Firebase Authentication/Web Auth domain: `mawda-app-2026.firebaseapp.com`.
 5. **حسابات الخدمة التابعة لمشروع الإنتاج:**
    - Firebase Admin service account: `firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com`.
+   - Firebase Admin Unique ID: `114820384974768871442`.
    - GitHub Actions deployer service account: `github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com`.
+   - GitHub Actions deployer Unique ID: `109189557268140644928`.
    - GitHub Actions deployer user-managed Key ID: `6605984b313b9e645cf7f6a77a947a1d0cb4cc3b` (معرّف المفتاح فقط، وليس مادة المفتاح أو بيانات اعتماده).
    - الحالة المسجلة لكلا الحسابين: `Disabled=False`.
    هذه معرّفات حسابات خدمة وليست مفاتيح خاصة؛ لا تُدرج مفاتيح خاصة أو Tokens أو كلمات مرور أو قيم اعتماد سرية في الدستور أو Git أو السجلات.
