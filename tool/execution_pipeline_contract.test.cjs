@@ -1,0 +1,87 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
+const workflow = name => read(".github/workflows/" + name);
+
+test("required validation workflows preserve in-flight exact-SHA runs", () => {
+  const files = [
+    "constitution-governance.yml",
+    "flutter-ci.yml",
+    "economy-regression.yml",
+    "mawdda-domain-regression.yml",
+    "scanner-regression.yml",
+    "full-safe-functions-emulator-regression.yml",
+    "dependency-security-audit.yml",
+    "refresh-flutter-lock.yml",
+    "codeql-analysis.yml",
+    "dependency-remediation-candidate.yml",
+    "android-signed-release.yml",
+    "ios-native-build.yml",
+    "firebase-hosting-merge.yml",
+  ];
+  for (const file of files) {
+    assert.doesNotMatch(workflow(file), /cancel-in-progress:\s*true/, file + " must not cancel an in-flight validation/release run");
+  }
+});
+
+test("Flutter lockfile validation checks the exact triggering commit, not floating main", () => {
+  const source = workflow("refresh-flutter-lock.yml");
+  assert.match(source, /ref:\s*\$\{\{\s*github\.sha\s*\}\}/);
+  assert.doesNotMatch(source, /ref:\s*main\b/);
+});
+
+test("production release gate uses an explicit exact-SHA required workflow allowlist", () => {
+  const source = workflow("firebase-hosting-merge.yml");
+  const required = [
+    "Constitution Governance Gate",
+    "Web/PWA CI — production browser build and validation",
+    "Full Safe Functions Emulator Regression",
+    "X-MOOD Platform domain regression",
+    "X-MOOD Platform economy regression",
+    "X-MOOD media scanner regression",
+    "Dependency Security Audit",
+    "Flutter lockfile validation",
+    "CodeQL Static Security Analysis (read-only)",
+  ];
+  for (const name of required) assert.ok(source.includes('"' + name + '"'), "Missing release prerequisite: " + name);
+  assert.match(source, /\.event == "push"/);
+  assert.match(source, /\.head_sha == \$sha/);
+  assert.match(source, /\.status != "completed" \|\| \.conclusion != "success"/);
+  assert.doesNotMatch(source, /\.event == "dynamic"/);
+  assert.doesNotMatch(source, /select\(\.head_sha == \$sha and \(\.event == "push" or \.event == "dynamic"\)\)/);
+});
+
+test("production deployment is sequenced after the required build and resource plan", () => {
+  const source = workflow("firebase-hosting-merge.yml");
+  assert.match(source, /deploy_firestore:\s+\n\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web\]/);
+  assert.match(source, /deploy_production:\s+\n\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web, deploy_firestore\]/);
+  assert.match(source, /needs\.build_web\.result == 'success'/);
+  assert.match(source, /needs\.deploy_firestore\.result == 'success'/);
+});
+
+test("execution policy defines ordered review, verification, testing, build, deployment and closure stages", () => {
+  const policy = read("docs/governance/DEPLOYMENT_APPROVAL_POLICY.md");
+  const stages = [
+    "Intake and scope review",
+    "Source and change review",
+    "Preflight verification",
+    "Static and policy verification",
+    "Test stage",
+    "Build stage",
+    "Release readiness and authorization",
+    "Production deployment",
+    "Post-deployment verification and closure",
+  ];
+  let previous = -1;
+  for (const stage of stages) {
+    const current = policy.indexOf("**" + stage + ":**");
+    assert.ok(current > previous, "Execution stage is missing or out of order: " + stage);
+    previous = current;
+  }
+  assert.match(policy, /Superseded SHA runs may finish and preserve evidence/);
+  assert.match(policy, /explicit, version-controlled allowlist/);
+});
