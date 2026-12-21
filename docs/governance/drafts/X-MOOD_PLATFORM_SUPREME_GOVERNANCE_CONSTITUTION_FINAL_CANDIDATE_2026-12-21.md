@@ -1009,7 +1009,7 @@ This article governs repository and Contract Center documentation for contracts,
 2. After signature, preserve the exact signed original and its signature/evidence metadata.
 3. After execution, send signed copies only to verified and approved company/platform email destinations, then archive delivery and receipt evidence. The platform mailbox is not currently verified; no send is claimed or attempted until Super Owner verifies the actual address and domain.
 4. A post-signature change is reserved to Super Owner within the platform. Preserve the original signed copy and create a traceable amendment; obtain any additional party signatures or formalities required by applicable law.
-5. Never silently overwrite a signed document or erase its prior version.
+5. Never silently overwrite a signed document or erase any signed version or its evidence.
 
 ## 5. Contact validation
 لا ينشر أو يهيأ عنوان بريد رسمي للمنصة قبل أن يتحقق Super Owner من عنوان صندوق البريد والنطاق الفعليين ويعتمدهما صراحة. لا يُخمن عنوان أو نطاق من اسم المنصة، ولا تُنشأ بيانات اتصال غير مثبتة.
@@ -1201,7 +1201,7 @@ The constitution controls over this guide and all templates. This guide does not
 تُنفذ الأعمال ضمن ستة مسارات متكاملة ومتوازية تشمل المنتج والواجهات والخلفية والاقتصاد والإعلانات والمكالمات والتطبيقات الأصلية والويب وPWA والحوكمة. لا يُجمّد مسار مستقل قابل للتنفيذ؛ وتُنسق فقط الاعتماديات الفنية الفعلية، مع استخدام معرفات الإنتاج وخدماته على جميع المسارات.
 
 1. **الهوية والمصادقة والدخول والضيف:** تسجيل الدخول وإنشاء الحساب والتحقق من البريد والتوثيق البيومتري الاختياري والضيف والجلسات والاستعادة والخروج، مع اختبارات حالات النجاح والفشل والانتهاء والتكرار والرفض والصلاحيات.
-2. **الاقتصاد والمتاجر:** BetaCoins والمحفظة والدفتر المركزي والإضافات والخصومات والمصالحة والمتاجر والكتالوجات والمنتجات والهدايا والمكافآت والاستحقاقات، مع اختبارات الرصيد غير الكافي والسعر القديم وانتهاء المنتج والتزامن والفشل الجزئي والعكس ومنع التكرار.
+2. **الاقتصاد والمتاجر:** BetaCoins والمحفظة والدفتر المركزي والإضافات والخصومات والمصالحة والمتاجر والكتالوجات والمنتجات والهدايا والمكافآت والاستحقاقات، مع اختبارات الرصيد غير الكافي والسعر غير الساري وانتهاء المنتج والتزامن والفشل الجزئي والعكس ومنع التكرار.
 3. **الملف الشخصي ومساحة العضو:** الملف والإعدادات والخصوصية والوسائط والغرف والمحادثات والتنقل والإشعارات والهدايا والمتاجر والعودة بين الشاشات، مع اختبارات الأدوار والعزل والروابط العميقة والتحديث واستعادة الحالة.
 4. **الإعلانات وMedia Workspace والمكالمات:** للإعلانات ومساحة الوسائط والمكالمات مسارات فرعية مستقلة؛ تشمل الحملة والمواد والفحص والموافقة والعرض وإثبات المشاهدة والمكافآت والميزانيات، وتشمل المكالمات الثنائية والجماعية وSFU وTURN والجلسات والأقفال وإعادة الاتصال والتسوية. لا ينجح مسار فرعي بمجرد نجاح الآخر.
 5. **غرفة عمليات Super Owner:** بنية لوحة التحكم ومصفوفة الصلاحيات والتدقيق ولوحات القراءة، ثم العمليات الفعلية لكل خدمة بعد اكتمال عقدها الخادمي. كل إجراء يتطلب تحقق صلاحية خادمي وتأكيداً عند اللزوم وسبباً وسجل تدقيق وidempotency وقراءة تحقق بعد التنفيذ.
