@@ -76,7 +76,7 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertIn("name: x-mood-platform-universal-release-apk", WORKFLOW)
         self.assertIn("path: release-output/x-mood-platform-universal-release.apk", WORKFLOW)
         upload_start = WORKFLOW.index("      - name: Publish standalone universal APK")
-        upload_end = WORKFLOW.index("\\n      - name:", upload_start + 1)
+        upload_end = WORKFLOW.index("\n      - name:", upload_start + 1)
         upload_step = WORKFLOW[upload_start:upload_end]
         privacy_gate = WORKFLOW.index("      - name: Confirm repository is private before release publication")
         self.assertLess(privacy_gate, upload_start, "private-repository gate must run before any APK artifact upload")

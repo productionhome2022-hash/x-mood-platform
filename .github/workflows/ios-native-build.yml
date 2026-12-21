@@ -65,7 +65,7 @@ jobs:
               raise SystemExit("Production GoogleService-Info.plist has a missing or invalid API_KEY.")
           print("::add-mask::" + api_key)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write("XMOOD_PRODUCTION_IOS_FIREBASE_API_KEY=" + api_key + "\\n")
+              env.write("XMOOD_PRODUCTION_IOS_FIREBASE_API_KEY=" + api_key + "\n")
           print("Verified official Production iOS Firebase project, sender, App ID, Bundle ID and protected API key.")
           PY
 
