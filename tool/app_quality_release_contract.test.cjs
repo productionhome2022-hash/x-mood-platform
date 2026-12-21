@@ -5,7 +5,7 @@ const test = require("node:test");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const constitutionPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md";
-const release = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-04";
+const release = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05";
 
 test("approved Constitution defines Web/PWA-first acceptance and preserves Production identity", () => {
   const constitution = read(constitutionPath);
@@ -18,6 +18,16 @@ test("approved Constitution defines Web/PWA-first acceptance and preserves Produ
     "المبادئ التسعة عشر للتنفيذ المتوازي والإغلاق",
     "المزود نفسه هو الحاكم",
     "يتوقف العمل بالسياسة القائمة بكاملها",
+    "# الباب الحادي عشر: الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
+    "## المادة 72: الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
+    "## المادة 73: حظر التطبيقات والواجهات والشاشات والأصول السابقة",
+    "## المادة 74: الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
+    "## المادة 75: الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
+    "## المادة 76: منع العودة والاختبارات الحوكمية الإلزامية",
+    "## المادة 77: قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
+    "يُحظر حظراً صريحاً ونهائياً",
+    "حذف كل شعار أو رمز أو صورة أو أصل أو ملف أو نص أو مكوّن سابق",
+    "HISTORICAL — NON-OPERATIVE — DO NOT USE FOR IMPLEMENTATION",
     release,
   ]) assert.ok(constitution.includes(phrase), "Missing constitutional requirement: " + phrase);
   assert.ok(constitution.includes("1:697303475139:ios:7be58cfe1ac9c4c23ed376"));
