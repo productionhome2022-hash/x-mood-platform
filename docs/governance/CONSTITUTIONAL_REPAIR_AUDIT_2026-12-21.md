@@ -315,3 +315,14 @@
 - جميع الخطوات: Set up job، Checkout full history، Set up Python، Test governance seal validator، Enforce constitution governance، Complete job — `success`.
 - **حدود النتيجة:** هذا الـWorkflow يقرأ النص التشغيلي الحالي وREADME والملفات الحاكمة الموصولة به، ولا يفحص المرشح المنفصل. النتيجة تثبت سلامة البوابة القائمة عند هذا Commit ولا تمنح المرشح اعتماداً أو PASS.
 - تشغيل أحدث على Commit `520166b97226df186f64a1793af12322c55a3a37`، Run `50791581683` (#1029)، حالته `pending` عند التسجيل.
+
+ 
+### حسم أحكام مزود الخدمة وحماية Cloudflare Workers — 21 ديسمبر 2026
+
+- Candidate commit: `dc6b7c3f143d127724e672f4673a79af94857eec`.
+- Candidate Git Blob المسجل: `92b9de1898318b0bcdff0ee17700c30f0607e998`.
+- أضيفت حالات مزود داخلية واضحة تعكس الاستجابة الحقيقية: `PROVIDER_ENABLED` و`PROVIDER_REQUIRES_BILLING` و`PROVIDER_QUOTA_EXCEEDED` و`PROVIDER_DISABLED` و`PROVIDER_REJECTED` و`PROVIDER_ERROR` و`PROVIDER_UNKNOWN`.
+- أضيف سجل حالة لكل خدمة يتضمن معرف مورد الإنتاج والخطة والحصة وآخر استجابة ومعرف تتبع الطلب وآخر نجاح مثبت.
+- قُصر `BLOCKED_FINANCIAL_AUTHORIZATION` على خطوة تفعيل أو شراء تنشئ التزاماً مالياً جديداً؛ ولا يجوز استخدامه لتعطيل طلبات الخدمة القائمة أو وظائفها أو Jobs.
+- أضيفت إعدادات Cloudflare Workers إلى قائمة الموارد المحمية التي تتطلب الموافقة المستقلة عند تغييرها.
+- Workflow Run `50791351509` (#1025) على Commit `dc6b7c3f143d127724e672f4673a79af94857eec` اكتمل `success`، وجميع خطوات Job نجحت. نطاق المدقق هو النص التشغيلي الحالي وREADME، وليس المرشح المنفصل.
