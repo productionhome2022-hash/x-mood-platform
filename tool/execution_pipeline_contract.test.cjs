@@ -11,6 +11,7 @@ test("required validation workflows preserve in-flight exact-SHA runs", () => {
   const files = [
     "constitution-governance.yml",
     "execution-verification-gate.yml",
+    "test-verification-gate.yml",
     "flutter-ci.yml",
     "economy-regression.yml",
     "mawdda-domain-regression.yml",
@@ -25,7 +26,7 @@ test("required validation workflows preserve in-flight exact-SHA runs", () => {
     "firebase-hosting-merge.yml",
   ];
   for (const file of files) {
-    assert.doesNotMatch(workflow(file), /cancel-in-progress:assert.match(source, /select\(\.status != "completed" or \.conclusion != "success"\)/);s*true/, file + " must not cancel an in-flight validation/release run");
+    assert.doesNotMatch(workflow(file), /cancel-in-progress:\s*true/, file + " must not cancel an in-flight validation/release run");
   }
 });
 
@@ -40,6 +41,7 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   const required = [
     "Constitution Governance Gate",
     "Execution Verification Gate",
+    "Test Verification Gate",
     "Web/PWA CI — responsive validation and tests",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
@@ -52,11 +54,12 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   for (const name of required) assert.ok(source.includes('"' + name + '|'), "Missing release prerequisite: " + name);
   assert.match(source, /\.event == \$event/);
   assert.match(source, /\.head_sha == \$sha/);
-  assert.match(source, /\.status != "completed" \|\| \.conclusion != "success"/);
+  assert.match(source, /select\(\.status != "completed" or \.conclusion != "success"\)/);
   assert.doesNotMatch(source, /\.event == "dynamic"/);
-  assert.doesNotMatch(source, /select\(\.head_sha == \$sha and \(\.event == "push" or \.event == "dynamic"\)\)/);
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?head_sha=\$SHA&per_page=100"/);
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?per_page=100"/);
+  assert.match(source, /workflows:\s*\n\s+- "Test Verification Gate"/);
+  assert.doesNotMatch(source, /workflows:\s*\n[\s\S]*?Constitution Governance Gate[\s\S]*?Web\/PWA CI/);
 });
 
 test("static verification follows constitutional preflight and tests follow the verification gate", () => {
@@ -99,6 +102,12 @@ test("static verification follows constitutional preflight and tests follow the 
     const checkoutCount = (source.match(/uses: actions\/checkout@v5/g) || []).length;
     const exactShaCheckoutCount = (source.match(/ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/g) || []).length;
     assert.equal(exactShaCheckoutCount, checkoutCount, file + " must pin every checkout to the originating SHA");
+  }
+
+  const testGate = workflow("test-verification-gate.yml");
+  assert.ok(testGate.includes('"Execution Verification Gate"'));
+  for (const name of ["Web/PWA CI — responsive validation and tests", "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression", "X-MOOD Platform economy regression", "X-MOOD media scanner regression"]) {
+    assert.ok(testGate.includes('"' + name + '"'), "Test verification gate missing " + name);
   }
 });
 
