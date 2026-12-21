@@ -194,7 +194,12 @@ class x_moodPlatformApp extends StatelessWidget {
             ),
           ),
           theme: ThemeData(
-            fontFamily: 'IBM Plex Sans Arabic',
+            fontFamilyFallback: const [
+              'Noto Sans Arabic',
+              'Noto Naskh Arabic',
+              'Tahoma',
+              'Arial',
+            ],
             colorScheme: ColorScheme.fromSeed(
               seedColor: const Color(0xFF168CFF),
               brightness: Brightness.light,
@@ -223,7 +228,12 @@ class x_moodPlatformApp extends StatelessWidget {
             useMaterial3: true,
           ),
           darkTheme: ThemeData(
-            fontFamily: 'IBM Plex Sans Arabic',
+            fontFamilyFallback: const [
+              'Noto Sans Arabic',
+              'Noto Naskh Arabic',
+              'Tahoma',
+              'Arial',
+            ],
             colorScheme: ColorScheme.fromSeed(
               seedColor: const Color(0xFF168CFF),
               brightness: Brightness.dark,
