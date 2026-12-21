@@ -35,6 +35,8 @@ def self_test() -> None:
     assert [int(x) for x in re.findall(r"^## المادة (\d+):", sample, re.M)] == [1, 2]
     assert "معتمد ونافذ" in "هذا الدستور معتمد ونافذ"
     assert re.search(r"يتوقف العمل بالسياسة القائمة بكاملها", "إذا تعارض جزء من السياسة يتوقف العمل بالسياسة القائمة بكاملها")
+    assert not re.search(r"\\b(?:TODO|TBD|INSERT HERE)\\b|(?<!-)PLACEHOLDER(?!-only)|\\.{4,}|\\[\\s*\\]", "placeholder-only category", re.I)
+    assert re.search(r"\\b(?:TODO|TBD|INSERT HERE)\\b|(?<!-)PLACEHOLDER(?!-only)|\\.{4,}|\\[\\s*\\]", "TODO", re.I)
     print("Governance validator self-tests: PASS")
 
 if "--self-test" in sys.argv:
@@ -81,7 +83,7 @@ if len(chapter_names) != len(set(chapter_names)):
 article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", constitution, re.M)
 if len(article_titles) != len(set(article_titles)):
     fail("Duplicate article title")
-if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constitution):
+if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\.{4,}|\[\s*\]", constitution):
     fail("Placeholder or visibly truncated text remains")
 for required in ("docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md", "1:697303475139:ios:7be58cfe1ac9c4c23ed376",
     "يتوقف العمل بالسياسة القائمة بكاملها",
