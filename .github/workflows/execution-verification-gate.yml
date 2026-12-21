@@ -35,12 +35,23 @@ jobs:
             exit 1
           fi
 
+          current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+          if [[ "$current_main" != "$SHA" ]]; then
+            echo "SUPERSEDED: constitutional preflight completed for $SHA after main advanced to $current_main. No static verification, tests, build or release will run for this stale SHA."
+            exit 0
+          fi
+
           required_checks=(
             "Dependency Security Audit"
             "Flutter lockfile validation"
             "CodeQL Static Security Analysis (read-only)"
           )
           for attempt in $(seq 1 60); do
+            current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
+            if [[ "$current_main" != "$SHA" ]]; then
+              echo "SUPERSEDED: main advanced to $current_main while static verification was pending. Downstream jobs will reject this stale SHA."
+              exit 0
+            fi
             pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
             runs="$(jq 'add' <<< "$pages")"
             waiting=()
