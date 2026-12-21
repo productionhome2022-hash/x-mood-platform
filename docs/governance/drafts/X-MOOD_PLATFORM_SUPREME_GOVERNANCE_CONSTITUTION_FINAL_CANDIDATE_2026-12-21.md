@@ -190,10 +190,10 @@
 
 ## المادة 15: الأشرطة والقوائم وتسميات الخدمات
 
-1. يستبدل عنصر Features في الشريط العلوي بأيقونة وتسمية «الغرف العامة والخاصة».
+1. يظهر في الشريط العلوي عنصر مخصص للغرف العامة والخاصة بأيقونة وتسمية «الغرف العامة والخاصة».
 2. تكون تسمية قسم المتاجر «المتاجر الخاصة والاقتصاد».
 3. يظهر Media Workspace بجوار Ads في الشريط العلوي.
-4. يزال Community من التنقل ولا يعاد استخدامه كعنصر مستقل.
+4. يقتصر عنصر التنقل الإعلامي على Media Workspace، ويظهر بجوار Ads وفق التصميم المعتمد، دون إنشاء عنصر مستقل غير منصوص عليه.
 5. قبل المصادقة لا تعمل إلا الوظائف العامة المصرح بها مثل اللغة والمظهر. وبعد المصادقة أو جلسة الزائر تتفعل الوظائف وفق الدور والصلاحيات.
 6. بعد المصادقة يختفي الشريط التسويقي السفلي ويحل محله شريط تنقل وظيفي. وتضم القائمة العمودية بقية الخدمات غير الموجودة في الشريطين، وتكون مغلقة افتراضياً.
 7. تُفتح القائمة الجانبية عند الطلب، وتُغلق بعد اختيار الخدمة، وتُعرض الخدمة المختارة داخل المسرح المركزي مع الحفاظ على سياق المستخدم وحالة الجلسة.
@@ -1012,7 +1012,7 @@ This article governs repository and Contract Center documentation for contracts,
 5. Never silently overwrite a signed document or erase its prior version.
 
 ## 5. Contact validation
-The legacy string `admin@X-MOOD PLATFORM-app.com` is unverified and syntactically unsuitable as a published email address. Do not use it. The platform destination must remain unpublished/unconfigured until Super Owner verifies the actual mailbox and domain. Do not infer a mailbox from the platform name or fabricate a domain.
+لا ينشر أو يهيأ عنوان بريد رسمي للمنصة قبل أن يتحقق Super Owner من عنوان صندوق البريد والنطاق الفعليين ويعتمدهما صراحة. لا يُخمن عنوان أو نطاق من اسم المنصة، ولا تُنشأ بيانات اتصال غير مثبتة.
 
 ## 6. File security and audit
 Contract uploads must be isolated, scanned and type-validated. Private contract downloads use short-lived links. Access, download, sending, approval, signature, amendment and delivery events must be logged with actor, purpose, timestamp and document/version reference. No secret, password, signing key or private credential may be included in a contract record.
