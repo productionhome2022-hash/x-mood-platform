@@ -73,6 +73,8 @@ test("static verification follows constitutional preflight and tests follow the 
   assert.ok(gate.includes('"Constitution Governance Gate"'));
   assert.match(gate, /github\.event\.workflow_run\.head_sha == github\.sha/);
   assert.match(gate, /STATIC_VERIFICATION_GATE_PASS/);
+  assert.match(gate, /PREFLIGHT_STARTED_AT/);
+  assert.match(gate, /created_at >= env\.PREFLIGHT_STARTED_AT/);
   assert.match(gate, /no-executed-jobs/);
   assert.match(gate, /main advanced to \$current_main/);
   for (const name of ["Dependency Security Audit", "Flutter lockfile validation", "CodeQL Static Security Analysis (read-only)"]) {
@@ -99,6 +101,8 @@ test("static verification follows constitutional preflight and tests follow the 
   const testGate = workflow("test-verification-gate.yml");
   assert.ok(testGate.includes('"Execution Verification Gate"'));
   assert.match(testGate, /github\.event\.workflow_run\.head_sha == github\.sha/);
+  assert.match(testGate, /EXECUTION_GATE_STARTED_AT/);
+  assert.match(testGate, /created_at >= env\.EXECUTION_GATE_STARTED_AT/);
   assert.match(workflow("firebase-hosting-merge.yml"), /github\.event\.workflow_run\.head_sha == github\.sha/);
   for (const name of ["Web/PWA CI — responsive validation and tests", "Full Safe Functions Emulator Regression", "X-MOOD Platform domain regression", "X-MOOD Platform economy regression", "X-MOOD media scanner regression"]) {
     assert.ok(testGate.includes('"' + name + '"'), "Test verification gate missing " + name);
