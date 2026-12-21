@@ -32,7 +32,7 @@ def headings(text: str, pattern: str) -> list[str]:
 def self_test() -> None:
     sample = """# Test\n# الباب الأول\n## المادة 1: واحد\n## المادة 2: اثنان\n"""
     assert len(headings(sample, r"^# الباب .+$")) == 1
-    assert [int(x) for x in re.findall(r"^## المادة (\\d+):", sample, re.M)] == [1, 2]
+    assert [int(x) for x in re.findall(r"^## المادة (\d+):", sample, re.M)] == [1, 2]
     assert "معتمد ونافذ" in "معتمد ونافذ"
     assert re.search(r"تتوقف السياسة القائمة بكاملها", "إذا تعارضت تتوقف السياسة القائمة بكاملها")
     print("Governance validator self-tests: PASS")
@@ -62,22 +62,22 @@ for item in ("# الدستور الأعلى المعتمد والنافذ لمن
     if item not in constitution:
         fail("Constitution missing required metadata or rule: " + item)
 header = "\n".join(constitution.splitlines()[:25])
-if re.search(r"^\\*\\*(?:الحالة|Status):.*(?:مسودة|مقترح|للمراجعة)", header, re.M | re.I) or "XMODE PLATFORM" in constitution:
+if re.search(r"^\*\*(?:الحالة|Status):.*(?:مسودة|مقترح|للمراجعة)", header, re.M | re.I) or "XMODE PLATFORM" in constitution:
     fail("Draft status or alternate current identity remains")
 chapter_labels = re.findall(r"^# الباب (الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع):", constitution, re.M)
 expected_chapters = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"]
 if chapter_labels != expected_chapters:
     fail("Chapter labels are missing, duplicated or out of order")
-articles = [int(x) for x in re.findall(r"^## المادة (\\d+):", constitution, re.M)]
+articles = [int(x) for x in re.findall(r"^## المادة (\d+):", constitution, re.M)]
 if not articles or articles != list(range(1, len(articles)+1)):
     fail("Article numbering is not continuous and unique")
 chapter_names = re.findall(r"^# الباب (?:الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع):\s*(.+)$", constitution, re.M)
 if len(chapter_names) != len(set(chapter_names)):
     fail("Duplicate chapter title")
-article_titles = re.findall(r"^## المادة \\d+:\\s*(.+)$", constitution, re.M)
+article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", constitution, re.M)
 if len(article_titles) != len(set(article_titles)):
     fail("Duplicate article title")
-if re.search(r"\\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\\b|\\.{4,}|\\[\\s*\\]", constitution, re.I):
+if re.search(r"\b(?:TODO|TBD|PLACEHOLDER|INSERT HERE)\b|\.{4,}|\[\s*\]", constitution, re.I):
     fail("Placeholder or visibly truncated text remains")
 for required in (
     "تتوقف السياسة القائمة بكاملها",
