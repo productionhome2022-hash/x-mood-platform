@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 REPO = "productionhome2022-hash/x-mood-platform"
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"
-IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02"
+IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-03"
 PRODUCTION_IDS = (
     "mawda-app-2026",
     "697303475139",
@@ -45,38 +45,49 @@ def read(path: str) -> str:
         fail("Required file missing: " + path)
     return p.read_text(encoding="utf-8")
 
+def operative_text(text: str) -> str:
+    """Exclude verbatim preserved source clauses from current-rule checks only."""
+    return re.sub(
+        r"<!-- RETAINED_LEGACY_ARTICLE_START -->.*?<!-- RETAINED_LEGACY_ARTICLE_END -->",
+        "",
+        text,
+        flags=re.S,
+    )
+
+
 def structural_errors(text: str) -> list[str]:
     errors: list[str] = []
+    operative = operative_text(text)
     header = "\n".join(text.splitlines()[:30])
-    chapter_labels = re.findall(r"^# الباب (.+?):", text, re.M)
+    chapter_labels = re.findall(r"^# الباب (.+?):", operative, re.M)
     chapter_numbers = [ORDINALS.get(label, 0) for label in chapter_labels]
     if not chapter_numbers or chapter_numbers != list(range(1, len(chapter_numbers) + 1)):
         errors.append("Chapter numbering is missing, duplicated, or out of sequence; no fixed chapter count is imposed.")
-    article_numbers = [int(x) for x in re.findall(r"^## المادة (\d+):", text, re.M)]
+    article_numbers = [int(x) for x in re.findall(r"^## المادة (\d+):", operative, re.M)]
     if not article_numbers or article_numbers != list(range(1, len(article_numbers) + 1)):
         errors.append("Article numbering is missing, duplicated, or non-sequential.")
-    chapter_titles = re.findall(r"^# الباب .+?:\s*(.+)$", text, re.M)
+    chapter_titles = re.findall(r"^# الباب .+?:\s*(.+)$", operative, re.M)
     if len(chapter_titles) != len(set(chapter_titles)):
         errors.append("Duplicate chapter title.")
-    article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", text, re.M)
+    article_titles = re.findall(r"^## المادة \d+:\s*(.+)$", operative, re.M)
     if len(article_titles) != len(set(article_titles)):
         errors.append("Duplicate article title.")
     valid_articles = set(article_numbers)
-    for reference in re.findall(r"المادة\s+(\d+)", text):
+    for reference in re.findall(r"المادة\s+(\d+)", operative):
         if int(reference) not in valid_articles:
             errors.append("Broken internal article reference: " + reference)
             break
     if re.search(r"^\*\*(?:الحالة|Status):.*(?:مسودة|مقترح|للمراجعة)", header, re.M | re.I):
         errors.append("Draft or review-only status remains in the constitutional seal.")
-    if "XMODE PLATFORM" in text or "XMOOD PLATFORM" in text or "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL" in text or "APPROVED-01" in header:
+    if "XMODE PLATFORM" in operative or "XMOOD PLATFORM" in operative or "XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL" in operative or "APPROVED-01" in header:
         errors.append("Superseded platform identity or release identifier remains.")
     for forbidden in ("XMOOD_SEALED_PUSH_REPORT_START", "نهاية الدستور الأعلى المعتمد والنافذ", "معروض على Super Owner للمراجعة والاعتماد", "docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md", "docs/legal-governance/MAWDDA_CONTRACTS_PACKAGE_APPROVAL_REGISTER_2026.md", "docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md", "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"):
-        if forbidden in text:
+        if forbidden in operative:
             errors.append("Historical or non-operative constitutional residue remains: " + forbidden)
     for forbidden in ("بعد قبول المرحلة الأولى", "بعد قبول Android", "لا يبدأ Android Native إلا بعد", "لا يبدأ iOS Native إلا بعد", "Phase 1", "Phase 2", "Phase 3", "PHASE_1_", "PHASE_2_", "PHASE_3_"):
-        if forbidden in text:
+        if forbidden in operative:
             errors.append("Superseded native phase gate remains: " + forbidden)
-    if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", text, re.M | re.I):
+    if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", operative, re.M | re.I):
         errors.append("Placeholder, encoding corruption, or incomplete marker remains.")
     stamp = re.search(
         r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia/Damascus\)",
@@ -94,7 +105,7 @@ def structural_errors(text: str) -> list[str]:
 def self_test() -> None:
     sample = """# الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM
 **الحالة:** معتمد ونافذ
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-03
 **لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 # الباب الأول: السيادة
 # الباب الثاني: الهوية
@@ -167,9 +178,9 @@ def main() -> None:
         if item not in constitution:
             fail("Verified Production identifier missing: " + item)
 
-    chapters = re.findall(r"^# الباب (.+?):", constitution, re.M)
-    articles = re.findall(r"^## المادة (\d+):", constitution, re.M)
-    if "68 bis" in constitution or "68 مكرر" in constitution:
+    chapters = re.findall(r"^# الباب (.+?):", operative_text(constitution), re.M)
+    articles = re.findall(r"^## المادة (\d+):", operative_text(constitution), re.M)
+    if "68 bis" in operative_text(constitution) or "68 مكرر" in operative_text(constitution):
         fail("Superseded article-number references remain")
 
     if IDENTIFIER not in governance_readme or "../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md" not in governance_readme:
