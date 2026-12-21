@@ -126,7 +126,6 @@ def structural_errors(text: str, require_article71: bool = True) -> list[str]:
     if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", operative, re.M | re.I):
         errors.append("Placeholder, encoding corruption, or incomplete marker remains.")
     errors.extend(approval_seal_errors(text, require_article71=require_article71))
-    errors.extend(approval_seal_errors(text, require_article71=require_article71))
     return errors
 
 def self_test() -> None:
@@ -246,8 +245,8 @@ def main() -> None:
     if IDENTIFIER not in governance_readme or "../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md" not in governance_readme:
         fail("Governance README is not aligned or lacks the subordinate canonical terminology link")
     header_stamp = re.search(
-        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\)\\s*=\\s*(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*\\(Asia/Damascus\\)",
-        "\\n".join(constitution.splitlines()[:30]),
+        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia/Damascus\)",
+        "\n".join(constitution.splitlines()[:30]),
     )
     if not header_stamp:
         fail("Constitution header seal cannot be parsed for subordinate synchronization.")

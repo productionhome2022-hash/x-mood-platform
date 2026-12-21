@@ -40,9 +40,9 @@ test("README and Constitution are byte-identical", () => {
 
 test("approval timestamp is identical in the Constitution header and Article 71", () => {
   const constitution = read(constitutionPath);
-  const header = constitution.split("\\n").slice(0, 30).join("\\n");
+  const header = constitution.split("\n").slice(0, 30).join("\n");
   const article71 = constitution.split(/^## المادة 71:/m)[1]?.split(/^## المادة 72:/m)[0] ?? "";
-  const pattern = /(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\)\\s*=\\s*(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*\\(Asia\\/Damascus\\)/g;
+  const pattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/g;
   const headerStamp = [...header.matchAll(pattern)];
   const articleStamp = [...article71.matchAll(pattern)];
   assert.equal(headerStamp.length, 1, "Header must contain exactly one paired seal");
