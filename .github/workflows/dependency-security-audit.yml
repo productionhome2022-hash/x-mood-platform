@@ -1,12 +1,11 @@
 name: Dependency Security Audit
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  workflow_run:
+    workflows:
+      - "Constitution Governance Gate"
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +18,7 @@ concurrency:
 jobs:
   functions-dependency-audit:
     name: Functions dependency audit (Node 22)
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout exact source revision
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up Node.js 22 with npm cache
         uses: actions/setup-node@v4
@@ -134,7 +136,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: x-mood-npm-audit-${{ github.sha }}
+          name: x-mood-npm-audit-${{ github.event.workflow_run.head_sha || github.sha }}
           path: functions/npm-audit.json
           if-no-files-found: warn
           retention-days: 14
