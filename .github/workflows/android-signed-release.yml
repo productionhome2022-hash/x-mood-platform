@@ -220,7 +220,7 @@ jobs:
             exit 1
           }
 
-          printf '%s\n' "$EXPECTED_CERT_SHA256" > release-evidence-owner-cert.tmp
+          printf '%s\n' "$EXPECTED_CERT_SHA256" > owner-cert.tmp
 
       - name: Resolve locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
@@ -438,4 +438,4 @@ jobs:
         if: always()
         run: |
           rm -f android/key.properties android/app/mawdda-identity-key.jks
-          rm -f release-evidence-owner-cert.tmp
+          rm -f owner-cert.tmp
