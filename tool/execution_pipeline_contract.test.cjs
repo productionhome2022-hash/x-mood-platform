@@ -40,7 +40,6 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   const source = workflow("firebase-hosting-merge.yml");
   const required = [
     "Constitution Governance Gate",
-    "Test Verification Gate",
   ];
   for (const name of required) assert.ok(source.includes('"' + name + '|'), "Missing release prerequisite: " + name);
   assert.match(source, /\.event == \$event/);
@@ -50,6 +49,8 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?head_sha=\$SHA&per_page=100"/);
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?per_page=100"/);
   assert.match(source, /workflows:\s*\n\s+- "Test Verification Gate"/);
+  assert.match(source, /TEST_GATE_RUN_ID/);
+  assert.match(source, /test_gate_jobs/);
   assert.doesNotMatch(source, /workflows:\s*\n[\s\S]*?Constitution Governance Gate[\s\S]*?Web\/PWA CI/);
 });
 
