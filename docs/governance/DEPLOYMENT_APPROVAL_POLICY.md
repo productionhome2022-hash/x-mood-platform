@@ -54,3 +54,15 @@ All routine engineering and release work follows one immutable order on the exac
 - Superseded SHA runs may finish and preserve evidence. They cannot publish, and their result cannot be substituted for the current `main` SHA.
 - A skipped job is acceptable only when the resource plan proves that its stage/resource is genuinely unaffected. The release gate evaluates only the explicit required workflow list; deployment jobs separately enforce resource-specific dependencies.
 - No workflow may combine source mutation, validation, artifact creation and production deployment in an uncontrolled single step. CI defaults to read-only; production mutation remains isolated in the final authorized deployment jobs.
+
+## 9. GitHub Actions stage wiring
+
+The operational workflow graph implements the lifecycle above as follows:
+
+- `Constitution Governance Gate` is the single push-triggered entry point for `main`. It validates the constitutional source, repository parity, current operative Issue #102 control block and exact commit.
+- `Dependency Security Audit`, `Flutter lockfile validation`, and `CodeQL Static Security Analysis (read-only)` are triggered only after that governance workflow completes. Each checks out the originating `workflow_run.head_sha`.
+- `Execution Verification Gate` waits for all three static-verification workflows to finish successfully on the same SHA. It fails closed on missing, failed, cancelled, skipped, or timed-out checks. It does not start downstream tests for a superseded SHA.
+- Web/PWA, economy, domain, media-scanner and full Functions emulator tests are triggered only after `Execution Verification Gate` succeeds. They may run concurrently because they are independent, read-only/emulator test suites and share one immutable source SHA.
+- The Firebase Hosting release workflow is triggered by the completion events, but its explicit allowlist requires the successful governance, static-verification, verification-gate and test runs. It also checks that every required workflow has actual executed jobs, not merely a green summary with skipped jobs.
+- Only after the complete test stage passes does the release workflow build the immutable Web/PWA artifact. Changed Firestore rules/indexes deploy only after the Web/PWA build succeeds when that build is affected; Hosting deploy follows the Firestore stage and is the final Web/PWA production mutation.
+- Manual and scheduled workflow runs are diagnostic evidence only; they cannot substitute for the exact push-triggered release pipeline. Native Android/iOS workflows remain separately gated by the constitutional Web/PWA acceptance and Super Owner approval.
