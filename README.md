@@ -458,6 +458,8 @@
 2. لا تمنح صفة Admin أو Media Admin أو Legal Moderator صلاحية سيادية أو مالية أو اعتماد نهائي ما لم يفوض Super Owner ذلك صراحة.
 3. يجب تسجيل منح الصلاحيات وتعديلها وسحبها والعمليات الإدارية الحساسة.
 4. لا يجوز لأي مستخدم منح نفسه صلاحيات أعلى أو تعديل سجلات التدقيق أو حذف أدلتها.
+### مرجع التسمية الرسمية للأدوار
+تُستخدم التسميات الرسمية Super Owner وAdmin وMedia Admin حصراً للأدوار العامة، وتبقى صلاحيات الاختصاصات والتعيينات منفصلة ومحددة النطاق وخاضعة للتفويض الخادمي. ويجب أن تتطابق كل واجهة أو رسالة أو سجل أو مستند مشتق مع المرجع المركزي للتسمية الرسمية: [docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md](docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md).
 
 ## المادة 23: الغرف والمحادثات
 
@@ -952,7 +954,7 @@ Super Owner يملك الوصول الكامل.
 # X-MOOD PLATFORM — Legal Contract Access and Lifecycle Governance
 
 **Status:** Current subordinate operating guide.
-**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
+**Governing constitution:** `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02`.
 **Company identity:** Production Home Company.
 **Product identity:** X-MOOD PLATFORM.
 
@@ -1327,7 +1329,7 @@ The constitution controls over this guide and all templates. This guide does not
 **B. Six engineering tracks and scope**
 
 **Track 1 — Identity, authentication, account creation and guest entry (first priority)**
-**Constitutional coverage:** Articles 3, 13, 23–25, 37, 50–51, 61, 63–65, 68, 68 bis, 77 and 82, plus all applicable embedded policies.
+**Constitutional coverage:** Articles 3, 18–26, 46, 50–55, 58, 65–70, plus all applicable embedded policies.
 
 **Implementation scope**
 - Reconcile all login, registration, guest, auth-gate, session and route implementations across web/PWA and Android with the constitutional user journeys and exact screen states.
@@ -1345,7 +1347,7 @@ The constitution controls over this guide and all templates. This guide does not
 - No unresolved auth/session/route/permission mismatch across Android and web/PWA.
 
 **Track 2 — Complete platform economy and all stores**
-**Constitutional coverage:** Articles 41–54, 44–52, 53–54, 45, 68, 68 bis, 77 and 82, plus applicable store, wallet, reward and pricing policies.
+**Constitutional coverage:** Articles 27–36, 57–60, 63, 65–70, plus applicable store, wallet, reward and pricing policies.
 
 **Implementation scope**
 - Build and reconcile the complete BetaCoins economy: wallet balance and immutable ledger, credit/debit entries, before/after balances, idempotency, concurrency/atomicity, reversals, reconciliation and audit evidence.
@@ -1362,7 +1364,7 @@ The constitution controls over this guide and all templates. This guide does not
 - Ledger invariants and wallet/store/reward/call/ad integration tests pass in isolated TEST/Emulator.
 
 **Track 3 — Member profile and the complete user workspace/journey**
-**Constitutional coverage:** Articles 19–31, 37–54, 61–65, 68, 68 bis, 77 and 81–82, plus all approved profile, communication, privacy and navigation policies.
+**Constitutional coverage:** Articles 8–17, 18–26, 37–54, 61–70, plus all approved profile, communication, privacy and navigation policies.
 
 **Implementation scope**
 - Complete profile view/edit, identity presentation, privacy controls, avatar/cover/gallery/media, profile themes/layouts/colors and all approved entitlements.
@@ -1382,7 +1384,7 @@ The constitution controls over this guide and all templates. This guide does not
 This track has two independently executable subtracks. They share integration checkpoints but must not block one another.
 
 **4A — Advertising and Media Workspace**
-**Constitutional coverage:** Articles 48–49, 52, 55–60, 65, 68, 68 bis, 77 and 82, plus the embedded advertising provider and media-security policies.
+**Constitutional coverage:** Articles 37–43, 48–60, 63, 65–70, plus the embedded advertising provider and media-security policies.
 
 - X-MOOD PLATFORM remains the sole internal advertising provider. Use only the constitutional TEST identifiers: `FEATURED_AD_PROVIDER_ID=x_mood_platform_featured_ad_v1`, `FEATURED_AD_PROVIDER_DEPLOYMENT_ID=x_mood_featured_ad_emulator_2026`, `FEATURED_AD_PROVIDER_ENVIRONMENT=emulator`, `FEATURED_AD_PROVIDER_CREDENTIAL_VERSION=emulator-hmac-v1`.
 - Complete advertiser intake, campaign creation/versioning, creative upload/quarantine/scanning, rights and policy review, approval, scheduling, targeting/eligibility, placement, serving, player integration, authoritative proof-of-view, anti-replay/fraud, budgets, reporting, reward/ledger settlement, pause/withdraw/archive and audit.
@@ -1392,7 +1394,7 @@ This track has two independently executable subtracks. They share integration ch
 - Do not use an external ad network, external ad-serving provider or external advertising SDK as a substitute.
 
 **4B — Voice/video calls**
-**Constitutional coverage:** Articles 38–39, 45, 54, 61, 65, 68, 68 bis, 70, 77 and 82, plus the complete call provider/lifecycle policy.
+**Constitutional coverage:** Articles 23–24, 45, 54, 59–70, plus the complete call provider/lifecycle policy.
 
 - X-MOOD PLATFORM remains the owner/operator of signaling, control plane, session lifecycle and media plane; no external call provider substitution.
 - Use only constitutional TEST identifiers: `CALL_MEDIA_PROVIDER_ID=x_mood_platform_sfu_v1` and `CALL_MEDIA_EMULATOR_DEPLOYMENT_ID=x_mood_sfu_emulator_2026`.
@@ -1408,7 +1410,7 @@ This track has two independently executable subtracks. They share integration ch
 - Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
 
 **Track 5 — Super Owner full Operations and Control Room**
-**Constitutional coverage:** Articles 1–3, 11–13, 26–30, 40, 44–45, 59–60, 62, 66–68 bis, 70–82 and all applicable delegated authority policies.
+**Constitutional coverage:** Articles 1–3, 11–13, 26–30, 40, 44–45, 59–60, 62, 66–67, 70–82 and all applicable delegated authority policies.
 
 **Implementation scope**
 - Build the unified Super Owner operations information architecture and responsive control-room surfaces.
@@ -1498,7 +1500,7 @@ Before implementation, during implementation, at integration and at acceptance, 
 
 **Binding execution rule:** These controls apply continuously and simultaneously to Tracks 1–6. Security, privacy, permissions, integrity, accessibility, localization, notifications, integration, testing, performance, monitoring and audit are not postponed to the end of the project.
 
-**قاعدة الدمج الدستوري:** تُقرأ هذه الخطة وبوابة القبول العابرة للمسارات مع الترويسة والمواد 3 و13 و68 و68 مكرر و69 و70 و71 و76 و77 و81 و82 والمواد الموضوعية المختصة بكل مسار. وهي أحكام تنفيذية مدمجة في جسم المادة 57، وليست ملحقاً أو وثيقة أدنى أو بديلاً عن النصوص الموضوعية لتلك المواد. عند كل حزمة عمل، تطبق أحكام المسار المختص وجميع ضوابط القبول العابرة للمسارات معاً، ويُوثق سبب عدم انطباق أي ضابط أو العائق التقني المحدد وفق شروط هذه المادة.
+**قاعدة الدمج الدستوري:** تُقرأ هذه الخطة وبوابة القبول العابرة للمسارات مع الترويسة والمواد 3 و8–17 و13 و48 و50 و57–70 و63 والمواد الموضوعية المختصة بكل مسار. وهي أحكام تنفيذية مدمجة في جسم المادة 57، وليست ملحقاً أو وثيقة أدنى أو بديلاً عن النصوص الموضوعية لتلك المواد. عند كل حزمة عمل، تطبق أحكام المسار المختص وجميع ضوابط القبول العابرة للمسارات معاً، ويُوثق سبب عدم انطباق أي ضابط أو العائق التقني المحدد وفق شروط هذه المادة.
 
 ### الأحكام التفصيلية الملزمة لمنظومة التنفيذ المتوازي والمترابط والمستقل — البنود الدستورية (1–19)
 
