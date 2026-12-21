@@ -21,7 +21,7 @@ concurrency:
 jobs:
   ios:
     name: Validate Production Firebase identity and compile iOS Release
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'
     runs-on: macos-15
     timeout-minutes: 60
     steps:

@@ -10,55 +10,49 @@ const metadata = fs.readFileSync(path.join(wd, "android-release-metadata-tests.y
 const ios = fs.readFileSync(path.join(wd, "ios-native-build.yml"), "utf8");
 const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
 
-test("Web/PWA CI builds and validates the web surface without swallowing native work", () => {
+test("Web/PWA CI builds and validates the web surface without native build dependencies", () => {
   assert.match(web, /Web and PWA validation only/);
   assert.match(web, /flutter build web --release/);
   assert.match(web, /flutter analyze --no-fatal-infos/);
   assert.match(web, /flutter test --no-pub/);
-  assert.doesNotMatch(web, /phase-gated|Phase 1/i);
   assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios/i);
+  assert.doesNotMatch(web, /MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64|XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY/);
 });
 
-test("Android Release workflow runs from main and verifies the original production signing identity", () => {
+test("Android Release and metadata workflows remain blocked until explicit UI acceptance", () => {
   assert.match(android, /branches:\s*\[main\]/);
-  assert.match(android, /if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(android, /ci-acceptance-gate:[\s\S]*?vars\.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'/);
+  assert.match(android, /signed-release:[\s\S]*?vars\.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'/);
   assert.match(android, /flutter build apk --release/);
   assert.match(android, /flutter build appbundle --release/);
-  assert.match(android, /MAWDDA_IDENTITY_KEY_B64/);
-  assert.match(android, /EXPECTED_CERT_SHA256/);
-  assert.match(android, /com\.mawdda\.platform\.app/);
-  assert.doesNotMatch(android, /DISABLED|PHASE_2_NOT_ACTIVE|if:\s*false/);
+  assert.match(metadata, /metadata:[\s\S]*?vars\.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'/);
 });
 
-test("Android metadata contract tests run independently of phase gates", () => {
-  assert.match(metadata, /python3 -m unittest discover -s tool -p 'test_android_release\*\.py'/);
-  assert.doesNotMatch(metadata, /PHASE_|phase-gated|if:\s*false/i);
-});
-
-test("iOS Native target compiles on macOS without requiring App Store signing", () => {
+test("iOS Native target remains blocked until explicit UI acceptance", () => {
   assert.match(ios, /runs-on: macos-15/);
+  assert.match(ios, /ios:[\s\S]*?vars\.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'/);
   assert.match(ios, /flutter build ios --release --no-codesign/);
-  assert.match(ios, /flutter analyze/);
-  assert.doesNotMatch(ios, /PHASE_|phase-gated|if:\s*false/i);
 });
 
-test("active workflow files retain read-only repository permissions", () => {
+test("workflow permissions are read-only except the explicitly gated Android release publisher", () => {
   const files = fs.readdirSync(wd).filter(name => /\.ya?ml$/.test(name));
   for (const name of files) {
     const source = fs.readFileSync(path.join(wd, name), "utf8");
     assert.match(source, /^permissions:\s*\n(?:^[ \t].*\n)+/m, name);
-    assert.match(source, /^\s+contents:\s*read\s*$/m, name);
-    assert.doesNotMatch(source, /^\s+contents:\s*write\s*$/m, name);
+    assert.match(source, /^  contents:\s*read\s*$/m, name);
+    if (name === "android-signed-release.yml") {
+      const releaseJob = source.slice(source.indexOf("  signed-release:"));
+      assert.match(releaseJob, /if: github\.actor == 'productionhome2022-hash' && github\.ref == 'refs\/heads\/main' && vars\.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'[\s\S]*?contents: write/);
+    } else {
+      assert.doesNotMatch(source, /^\s+contents:\s*write\s*$/m, name);
+    }
   }
 });
 
-test("Firebase release gate depends on the parallel cross-platform verification set", () => {
+test("Firebase Hosting release gate is independent of deferred Native workflows", () => {
   for (const required of [
     "Constitution Governance Gate",
     "Web/PWA CI — production browser build and validation",
-    "Android Signed Release — Production APK/AAB",
-    "Android Release Metadata Contract Tests",
-    "iOS Native Build — unsigned device-ready compile",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
     "X-MOOD Platform economy regression",
@@ -71,4 +65,5 @@ test("Firebase release gate depends on the parallel cross-platform verification 
   ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
   assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
   assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
+  assert.doesNotMatch(hosting, /Android Signed Release|Android Release Metadata|iOS Native Build/);
 });

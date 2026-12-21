@@ -32,26 +32,19 @@ class AndroidReleaseContractTests(unittest.TestCase):
         self.assertEqual(client["client_info"]["android_client_info"]["package_name"], "com.mawdda.platform.app")
         self.assertIn("PRODUCTION_ANDROID_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD", client["api_key"][0]["current_key"])
 
-    def test_flutter_ci_uses_production_android_web_identities_and_keys(self):
-        self.assertIn("MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64", FLUTTER_CI)
+    def test_web_pwa_ci_uses_only_the_web_production_identity(self):
         self.assertIn("MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY", FLUTTER_CI)
         self.assertIn("MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY", FLUTTER_CI)
-        self.assertIn("XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY", FLUTTER_CI)
-        self.assertIn("XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertIn("flutter build web --release", FLUTTER_CI)
         self.assertIn("x_mood_FIREBASE_ENV=production", FLUTTER_CI)
-        self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"', FLUTTER_CI)
-        self.assertIn('x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY"', FLUTTER_CI)
+        self.assertIn('x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY"', FLUTTER_CI)
+        self.assertNotIn("MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64", FLUTTER_CI)
+        self.assertNotIn("XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY", FLUTTER_CI)
+        self.assertNotIn("Verify Android release identity and metadata contracts", FLUTTER_CI)
+        self.assertNotIn("Build Android debug APK", FLUTTER_CI)
+        self.assertNotIn("patch_android_plugin_compile_sdk.py", FLUTTER_CI)
         self.assertNotIn("MAWDDA_NONPROD", FLUTTER_CI)
         self.assertNotIn("x_mood_FIREBASE_ENV=nonprod", FLUTTER_CI)
-        self.assertNotIn("XMOOD_NONPROD", FLUTTER_CI)
-        self.assertLess(
-            FLUTTER_CI.index("Verify Android release identity and metadata contracts"),
-            FLUTTER_CI.index("Prepare and validate platform-specific Production Firebase identities"),
-        )
-        self.assertLess(
-            FLUTTER_CI.index("Prepare and validate platform-specific Production Firebase identities"),
-            FLUTTER_CI.index("Build Android debug APK"),
-        )
 
     def test_signed_release_is_production_connected_and_45_day_private_trial(self):
         self.assertIn("push:", WORKFLOW)

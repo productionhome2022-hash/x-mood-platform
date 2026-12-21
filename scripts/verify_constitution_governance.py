@@ -84,7 +84,7 @@ def structural_errors(text: str) -> list[str]:
     for forbidden in ("XMOOD_SEALED_PUSH_REPORT_START", "نهاية الدستور الأعلى المعتمد والنافذ", "معروض على Super Owner للمراجعة والاعتماد", "docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md", "docs/legal-governance/MAWDDA_CONTRACTS_PACKAGE_APPROVAL_REGISTER_2026.md", "docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md", "X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md"):
         if forbidden in operative:
             errors.append("Historical or non-operative constitutional residue remains: " + forbidden)
-    for forbidden in ("بعد قبول المرحلة الأولى", "بعد قبول Android", "لا يبدأ Android Native إلا بعد", "لا يبدأ iOS Native إلا بعد", "Phase 1", "Phase 2", "Phase 3", "PHASE_1_", "PHASE_2_", "PHASE_3_"):
+    for forbidden in ("Web/PWA وAndroid Native وiOS Native بالتوازي", "لا يجوز تجميد التطوير أو الإصلاح أو البناء أو الاختبار لأي مسار", "يستمر تطوير iOS Native وإصلاحه وبناؤه واختباره بالتوازي"):
         if forbidden in operative:
             errors.append("Superseded native phase gate remains: " + forbidden)
     if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", operative, re.M | re.I):
@@ -110,6 +110,10 @@ def self_test() -> None:
 # الباب الأول: السيادة
 # الباب الثاني: الهوية
 ## المادة 1: الحكم الأول
+إصلاح المنصة وواجهاتها وموقع الويب وPWA أولاً.
+تُستأنف أعمال Android Native وiOS Native بعد اعتماد قبول الواجهة المتجاوبة.
+XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
+لا يبدأ تعديل ملفات Android Native أو iOS Native قبل اجتياز بوابة قبول Web/PWA.
 ## المادة 2: الحكم الثاني
 وتحال المسألة إلى المادة 2.
 """
@@ -121,9 +125,12 @@ def self_test() -> None:
         sample.replace("معتمد ونافذ", "مسودة للمراجعة"),
         sample.replace("X-MOOD PLATFORM", "XMODE PLATFORM"),
         sample + "\nTODO",
+        sample.replace("XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED", ""),
     )
     for index, candidate in enumerate(invalid, 1):
         assert structural_errors(candidate), f"Invalid fixture {index} was accepted."
+    assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" in sample
+    assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" not in invalid[-1]
     print("Governance validator self-tests: PASS (one valid fixture and six fail-closed cases)")
 
 def main() -> None:
@@ -160,7 +167,10 @@ def main() -> None:
         "التفصيل التنفيذي والهندسي الكامل", "المبادئ التسعة عشر",
         "لا تعود السياسة إلى النفاذ إلا بعد مراجعتها", "تثبيت المنصة على جهازي",
         "Installer la plateforme sur mon appareil", "Install the platform on my device",
-        "Instalar la plataforma en mi dispositivo", "Web/PWA وAndroid Native وiOS Native بالتوازي",
+        "Instalar la plataforma en mi dispositivo", "إصلاح المنصة وواجهاتها وموقع الويب وPWA أولاً",
+        "تُستأنف أعمال Android Native وiOS Native بعد اعتماد قبول الواجهة المتجاوبة",
+        "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED",
+        "لا يبدأ تعديل ملفات Android Native أو iOS Native قبل اجتياز بوابة قبول Web/PWA",
         "قرار المزود نفسه هو الحاكم", "لا يجوز للتطبيق أو المساعد أو طبقة وسيطة فرض عزل",
         "180 دقيقة", "45 ثانية", "90 ثانية", "72 ساعة", "1,500 BetaCoins",
         "GitHub Issue #102", "Storage Bucket ID غير مثبت",

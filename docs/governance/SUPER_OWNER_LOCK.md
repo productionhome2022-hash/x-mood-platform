@@ -19,15 +19,15 @@ Super Owner هو صاحب السلطة السيادية والقرار النه�
 
 تستخدم التطبيقات والخدمات معرفات Production الأصلية المثبتة في الدستور: Project ID mawda-app-2026، Project Number 697303475139، Android App ID 1:697303475139:android:0aad1a52d2276f273ed376، iOS App ID 1:697303475139:ios:7be58cfe1ac9c4c23ed376، Web App ID 1:697303475139:web:8869603bda6f1a3c3ed376، وPackage/Bundle ID com.mawdda.platform.app. لا تخمين لأي Bucket أو Zone أو Worker أو Database ID غير مثبت.
 
-ملف ios/Runner/GoogleService-Info.plist الحالي غير مطابق لبيئة Production ويشير إلى مشروع ومعرف iOS غير إنتاجيين. يجب استبداله بالملف الرسمي الأصلي لتسجيل iOS Production الصحيح، والتحقق من PROJECT_ID وGCM_SENDER_ID وGOOGLE_APP_ID وBUNDLE_ID، ثم إعادة بناء iOS والتحقق من Artifact. لا يُغيّر App ID الإنتاجي الصحيح ولا تُخترع مفاتيح أو قيم OAuth.
+ملف ios/Runner/GoogleService-Info.plist الحالي غير مطابق لبيئة Production ويشير إلى مشروع ومعرف iOS غير إنتاجيين. يسجل هذا الاختلاف كعائق مؤجل، ولا يستبدل الملف ولا تعدل ملفات iOS أو يعاد بناء iOS قبل قبول Web/PWA وموافقة Super Owner الصريحة. بعد فتح البوابة يستخدم الملف الرسمي الأصلي لتسجيل iOS Production الصحيح، مع التحقق من PROJECT_ID وGCM_SENDER_ID وGOOGLE_APP_ID وBUNDLE_ID. لا يُغيّر App ID الإنتاجي الصحيح ولا تُخترع مفاتيح أو قيم OAuth.
 
 ## 4. التطوير والبناء المتوازي
 
-تطوير وإصلاح وبناء واختبار Web/PWA وAndroid Native وiOS Native مستمر بالتوازي. لا بوابات مرحلية أو تجميد لمسار مستقل. Android Release يجب أن يكون APK فعلياً موقعاً بمفتاح التوقيع الأصلي المحمي، بالحزمة com.mawdda.platform.app وminSdk API 23. تجربة APK الخاصة 45 يوماً تستخدم هوية Production وحسابات اصطناعية معزولة، ولا تعني إطلاقاً عاماً أو Google Play أو إنفاقاً أو فوترة. يستمر تطوير iOS؛ متطلبات Apple تقيد إجراءات التوقيع والتوزيع الرسمي التي تتطلبها فقط.
+تُقدَّم أعمال إصلاح المنصة وواجهاتها وموقع الويب وPWA واختبار قبولها أولاً. تؤجل أعمال إصلاح Android Native وiOS Native وتعديل ملفاتهما وبناءاتهما واختباراتهما وتوقيعهما وإنتاجهما إلى ما بعد قبول Web/PWA وموافقة Super Owner الصريحة. يبقى XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED غير مضبوط أو false حتى ذلك الحين. بعد فتح البوابة تبقى متطلبات Android Release الأصلية نافذة: APK فعلي موقع بمفتاح التوقيع الأصلي المحمي، بالحزمة com.mawdda.platform.app وminSdk API 23. تجربة APK الخاصة 45 يوماً تستخدم هوية Production وحسابات اصطناعية معزولة، ولا تعني إطلاقاً عاماً أو Google Play أو إنفاقاً أو فوترة.
 
 ## 5. الاختبارات والأدلة
 
-تُجرى اختبارات الأجهزة الفعلية والمتصفحات الفعلية لكل منصة بالتوازي، وتوثق مواصفات الجهاز والنظام والمتصفح والاتجاه واللغة والنتيجة والدليل. ترتبط جميع نتائج CI وRuns وJobs وSteps وArtifacts بCommit SHA نفسه. تصنف الحالات بدقة PASS أو FAIL أو PENDING أو CANCELLED أو SKIPPED أو NOT RUN أو BLOCKED. لا PASS دون دليل مباشر. لا تطلب أو تجهز أو تشغل محاكاة 5,000 شخصية.
+تُجرى حالياً اختبارات الأجهزة الفعلية والمتصفحات الفعلية لـWeb/PWA على أجهزة Android وiOS، وتوثق مواصفات الجهاز والنظام والمتصفح والاتجاه واللغة والنتيجة والدليل. تؤجل اختبارات Android Native وiOS Native إلى ما بعد قبول Web/PWA وموافقة Super Owner. ترتبط جميع نتائج CI وRuns وJobs وSteps وArtifacts بCommit SHA نفسه. تصنف الحالات بدقة PASS أو FAIL أو PENDING أو CANCELLED أو SKIPPED أو NOT RUN أو BLOCKED. لا PASS دون دليل مباشر. لا تطلب أو تجهز أو تشغل محاكاة 5,000 شخصية.
 
 ## 6. الخدمات والفوترة والموارد المحمية
 

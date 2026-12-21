@@ -25,6 +25,7 @@ concurrency:
 jobs:
   metadata:
     name: Verify Android release metadata contracts
+    if: github.ref == 'refs/heads/main' && vars.XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
