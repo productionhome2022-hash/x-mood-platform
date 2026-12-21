@@ -46,18 +46,12 @@ jobs:
           # Only named, required push checks participate in release readiness.
           # Unrelated, optional, native/deferred, scheduled and manual workflows
           # must never accidentally block or authorize a production release.
+          # The successful Test Verification Gate is the aggregate attestation:
+          # it is only executable for the current SHA and validates governance,
+          # all static checks, and all five test suites with job-level evidence.
           required_workflows=(
             "Constitution Governance Gate|push"
-            "Dependency Security Audit|workflow_run"
-            "Flutter lockfile validation|workflow_run"
-            "CodeQL Static Security Analysis (read-only)|workflow_run"
-            "Execution Verification Gate|workflow_run"
             "Test Verification Gate|workflow_run"
-            "Web/PWA CI — responsive validation and tests|workflow_run"
-            "Full Safe Functions Emulator Regression|workflow_run"
-            "X-MOOD Platform domain regression|workflow_run"
-            "X-MOOD Platform economy regression|workflow_run"
-            "X-MOOD media scanner regression|workflow_run"
           )
           failures=()
           for required_entry in "${required_workflows[@]}"; do
