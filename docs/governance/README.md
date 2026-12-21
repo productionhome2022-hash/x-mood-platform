@@ -1,66 +1,61 @@
 # دليل الحوكمة — X-MOOD PLATFORM
 
-**المرجع الأعلى الحالي:** [الدستور الكامل — 10 ديسمبر 2026](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md)  
-**معرف الإصدار:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`  
-**الحالة:** دليل تنقل وتوضيح؛ ليس دستوراً موازياً ولا يضيف أو يغير أي مادة.
+**المرجعية العليا الوحيدة:** [الدستور الأعلى المعتمد والنافذ](X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md)  
+**معرّف الإصدار النافذ:** `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-02`  
+**الحالة:** معتمد ونافذ.  
+**المستودع:** `productionhome2022-hash/x-mood-platform`  
+**الفرع الوحيد:** `main`  
+**بيئة التشغيل المعتمدة:** بيئة الإنتاج الفعلية بمعرّفاتها ومواردها الأصلية.  
+**سجل الاستمرارية:** [GitHub Issue #102](https://github.com/productionhome2022-hash/x-mood-platform/issues/102)
 
-## الترويسة الدستورية الخاصة والتزامات القراءة والتحديث والصيانة
+هذا الملف دليل تنقل ومرجع مساعد تابع للدستور، ولا ينشئ حكماً أعلى أو استثناءً أو سياسة موازية. عند أي اختلاف، يُعمل بالنص الدستوري النافذ وحده، وتطبق قاعدة توقف السياسة بكاملها عند تعارض أي جزء منها.
 
-تتضمن الترويسة أحكام التطوير والبناء والاختبار على `main` والفصل بين التطوير والإنتاج وضوابط CI والاختبارات ومراحل العمل. وتضيف الأحكام 14 و15 التزاماً حاكماً بمطابقة جميع أعمال وسياسات ووثائق وأقسام وميزات المنصة للدستور كاملاً، وواجب الصيانة المستمرة والوقائية والتصحيحية للأكواد في المستودع الأساسي وحده. يظل المختبر مجمداً هندسياً وتشغيلياً بالكامل، مع الاستثناء الوثائقي الدائم المحصور في ملف الدستور الكامل وREADME الجذري فقط وبيانات Git اللازمة للتحقق، وفق المادة 76. كما تم تعزيز المواد 8 و68 و69 و73 بنطاق الدستور والصيانة الهندسية والمراجعة المستمرة، مع تفعيل التحقق الوثائقي المحدود وفق المادتين 76 و79. تتكون النسخة النافذة من المواد المرقمة 1–82 والمادة 68 مكرر، وتُحفظ جميع المواد بنصوصها وترتيبها دون إعادة ترقيم أو حذف.
+## الهوية والمصطلحات
+- الاسم الرسمي الكامل والحصري هو **X-MOOD PLATFORM**.
+- تُستخدم الأدوار الرسمية وفق [مرجع المصطلحات الإدارية](../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md)، بوصفه مرجعاً تابعاً لا يتجاوز الدستور.
+- لا يجوز إحياء اسم بديل أو تسمية دور غير معتمدة أو اختراع صلاحية سيادية.
 
-**آخر ختم دستوري محلي موثق:** 2026-12-18 14:49:21 Asia/Damascus (+03:00)
-**حالة المزامنة العابرة للمستودعين:** `DOCS_ONLY_STANDING_EXCEPTION` — التحقق محصور في ملف الدستور الكامل وREADME الجذري وبيانات Git اللازمة فقط.
-**Git Blob SHA الحالي:** يُقرأ من ختم README الجذري عند كل Commit؛ لا تُكرر البصمة في هذا الفهرس لتجنب القيم القديمة.
+## التنفيذ والتطبيقات
+- جميع الأعمال الهندسية والحوكمية والتوثيقية في المستودع الأساسي وعلى `main` فقط.
+- لا فروع جديدة ولا Pull Requests ولا دمج فروع.
+- Web/PWA وAndroid Native وiOS Native تتطور وتُصلح وتُبنى وتُختبر بالتوازي وفق الاعتماديات الفعلية.
+- لا يوجد تجميد هندسي لمسار مستقل. وقد يتوقف التوزيع الفعلي مؤقتاً فقط عند غياب ملف Release موقع ومتحقق أو متطلبات متجر رسمية، دون تجميد التطوير والاختبار.
+- الموقع وPWA والتطبيقات الأصلية تشترك في الحساب وUID والجلسات والبيانات والخدمات وفق الدستور.
 
+## بيئة الإنتاج والمعرفات
+- Firebase Production Project ID: `mawda-app-2026`.
+- Project Number: `697303475139`.
+- Android App ID: `1:697303475139:android:0aad1a52d2276f273ed376`.
+- iOS Production App ID: `1:697303475139:ios:7be58cfe1ac9c4c23ed376`.
+- Web App ID: `1:697303475139:web:8869603bda6f1a3c3ed376`.
+- Package ID وBundle ID: `com.mawdda.platform.app`.
+- ملف `ios/Runner/GoogleService-Info.plist` الموجود في المستودع لا يطابق تسجيل iOS الإنتاجي؛ لا يُستخدم لبناء أو إصدار iOS Production. يجب استبداله بالملف الرسمي من Firebase Console والتحقق من Project ID وSender ID وApp ID وBundle ID.
+- Storage Bucket ID وهدف Realtime Database وCloudflare Zone ID وWorker ID غير مثبتة في سجل التحقق الحالي؛ لا يجوز تخمينها أو النشر إليها قبل التحقق من مصدرها الرسمي.
+- يجب الحفاظ على المعرّفات الإنتاجية الصحيحة وعدم استبدالها بمعرفات TEST أو Sandbox.
 
-## نقطة البدء الوحيدة
+## المزودون والميزات والإنفاق
+- مزود الخدمة يقرر قبول الخدمة أو تفعيلها أو رفضها أو إيقافها وفق حسابه وخطته ومنطقته وحصته وشروطه.
+- لا تُحذف ميزة معتمدة ولا تُعطل لمجرد احتمال وجود فوترة أو بطاقة دفع؛ تُستخدم الحصة المجانية إذا أتاحها المزود.
+- لا تُنشأ Billing/Blaze أو خطة مدفوعة أو عملية شراء أو إنفاق أو تغيير مورد محمي دون موافقة مستقلة من Super Owner.
+- لا يجوز وضع حاجز محلي يمنع خدمة لم يمنعها المزود.
 
-يجب على كل مطور بشري أو مساعد ذكاء اصطناعي أو CLI أو سكربت أو Workflow قراءة الدستور الكامل ذي المواد 1–82 والمادة 68 مكرر قبل أي عمل. ثم تُقرأ تعليمات [AGENTS.md](../../AGENTS.md)، وملف [README.md](../../README.md)، وسياسة [الحوكمة التنفيذية والمزامنة](EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md).
+## الاختبارات والحوكمة والنشر
+- يجب تشغيل الاختبارات والفحوص الآمنة والملائمة ومراجعة كل Run وJob وStep وLog.
+- تُربط النتائج بـCommit SHA نفسه؛ ولا يُعلن PASS دون دليل مباشر.
+- تُستخدم حسابات اصطناعية معزولة لاختبارات التطوير والقبول، ولا تمس بيانات الأعضاء أو أرصدتهم أو جلساتهم.
+- تُنشر التغييرات المؤهلة إلى موارد الإنتاج القائمة بعد اجتياز بوابات SHA نفسه، ثم يُتحقق من النتيجة الحية.
+- يتحقق المدقق من الترويسة والاعتماد والختم والتوقيت والترقيم والإحالات والتعارضات وسلامة النص والأصول والمعرفات وتطابق README والوثائق التابعة.
+- يجب أن يكون `README.md` الجذري مطابقاً للدستور بايتياً.
 
-## المرجعيات التاريخية
+## الوثائق التشغيلية التابعة
+- [خط الأساس التنفيذي الحالي](CURRENT_EXECUTIVE_BASELINE.md).
+- [سياسة التنفيذ والحوكمة](EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md).
+- [سياسة النشر](DEPLOYMENT_APPROVAL_POLICY.md).
+- [سجل معرفات Firebase](../FIREBASE_PROJECT_CONFIGURATION.md).
+- [المدقق الحوكمي](../../scripts/verify_constitution_governance.py).
 
-الملفات التالية تحفظ كسجلات تاريخية أو أدلة مصدرية فقط، ولا تملك سلطة حاكمة مستقلة بعد دستور 10 ديسمبر 2026:
-- دستور 9 ديسمبر 2026: `X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-09.md`.
-- قرارات Super Owner بتاريخ 9 ديسمبر المتعلقة بالبريد والبيومتري والشعار والتثبيت.
-- سياسات وختم 8 ديسمبر المتعلقة بالهوية والمكافآت.
-- `CURRENT_EXECUTIVE_BASELINE.md` و`DECISION_REGISTER.md` السابقان.
-- الدساتير والرؤى والسجلات الأقدم الموجودة في `docs/` أو مجلدات `history/` و`_archive/`.
+## البنية الحالية
+يتكون الإصدار النافذ حالياً من عشرة أبواب وواحد وسبعين مادة مرقمة بالتسلسل. هذا وصف للبنية الحالية فقط، وليس قيداً دستورياً على عدد الأبواب أو المواد؛ ويجوز إعادة تنظيمها بقرار Super Owner مع الحفاظ على جميع الأحكام وعدم اختزالها.
 
-لا تُحذف السجلات التاريخية لمجرد قدمها؛ لكنها لا تُستخدم كتعليمات تنفيذية حالية عند تعارضها مع الدستور المعتمد.
-
-## حالة المزامنة والحوكمة الحالية
-
-- المستودع الأساسي وحده هو نطاق الهندسة والاختبارات والبناء والتشغيل على `main`.
-- المختبر مجمّد هندسياً وتشغيلياً؛ الاستثناء الوثائقي الدائم يسمح فقط بقراءة ومزامنة ملف الدستور الكامل وREADME الجذري، مع بيانات Git اللازمة للتحقق. لا يُقرأ أو يُفحص أو يُحدّث أي مسار آخر.
-- تدقيق التطابق الوثائقي المحدود بين المستودعين ACTIVE بالحالة `DOCS_ONLY_STANDING_EXCEPTION`، ويُحتسب PASS فقط بعد إثبات تطابق المحتوى وبصمات Git Blob للملفين المحددين؛ وإلا يسجل FAIL أو BLOCKED.
-- بعد كل Push إلى المستودع الأساسي، تُراجع جميع Workflows وJobs وSteps وLogs الناتجة عن Commit نفسه. تستمر فحوص الحوكمة المحلية ومطابقة الدستور وREADME بايتياً داخل المستودع الأساسي.
-- فحص `.github/workflows/constitution-governance.yml` يتحقق من المواد 1–82 والمادة 68 مكرر، وترتيب أقسام المادة 79، وREADME المحلي وبصمة Git Blob وصلاحيات Workflows؛ ولا يستعلم عن المختبر.
-- أي خطأ أو تعارض أو غموض أو موافقة ناقصة يوجب التوقف والرجوع إلى Super Owner.
-
-## أدلة التنفيذ
-
-التوثيق لا يثبت تنفيذ الميزة. يجب تسجيل نتائج Local وCI وEmulators وFirebase Emulator وLoad وPhysical وProduction بصورة منفصلة. لا يُعلن PASS دون دليل فعلي.
-
-
-## Current documentation and legal alignment — 11 December 2026
-
-- [Constitutional documentation and legal alignment audit](CONSTITUTIONAL_DOCUMENTATION_AND_LEGAL_ALIGNMENT_2026-12-11.md).
-- [Canonical nomenclature and role catalog](../MAWADDA_CANONICAL_NOMENCLATURE_AND_ROLE_CATALOG_2026.md).
-- [Contracts and governance register](../MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md).
-- [Contract access and lifecycle governance](../LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md).
-
-Legacy filenames and archived report wording are evidence/path identifiers only, not current product identity or governing policy. The full constitution controls.
-
-
-## Call provider and lifecycle policy
-
-- [Call provider, participant limits, group/direct lock separation and lifecycle policy](../CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md). Article 39 embeds the exact current text; this historical policy is subordinate and must remain byte-identical to the embedded policy body.
-- [Group-call engineering audit and remaining blockers](../GROUP_CALL_P0_ENGINEERING_AUDIT_2026-11-25.md).
-
-## Current repository and approval policies
-
-- [Deployment Approval and Repository Scope Policy](DEPLOYMENT_APPROVAL_POLICY.md).
-- [Repository Scope, Documentation and Evidence Policy](DUAL_REPOSITORY_REPORTING_POLICY.md).
-- [Platform Identity and Service Guide](VISION_AND_PLATFORM_GUIDE.md).
-
-These policies are subordinate summaries. Article 76 keeps lab engineering and operations fully frozen while allowing only the exact Constitution and root README documentation exception; Article 79 governs that restricted parity check. Articles 67, 70 and 77 govern protected operations and test boundaries.
+## السجل التاريخي
+أي سجل أو تعليمات تاريخية لا تتطابق مع الدستور النافذ لا تُستخدم في التنفيذ. وتبقى السجلات السابقة أدلة تاريخية فقط، دون قوة تشغيلية عند التعارض.
