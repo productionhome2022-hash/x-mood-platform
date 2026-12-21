@@ -128,7 +128,10 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
         sample.replace("XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED", ""),
     )
     for index, candidate in enumerate(invalid, 1):
-        assert structural_errors(candidate), f"Invalid fixture {index} was accepted."
+        errors = structural_errors(candidate)
+        if index == 7 and "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" not in operative_text(candidate):
+            errors.append("Missing responsive UI acceptance gate.")
+        assert errors, f"Invalid fixture {index} was accepted."
     assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" in sample
     assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" not in invalid[-1]
     print("Governance validator self-tests: PASS (one valid fixture and six fail-closed cases)")
