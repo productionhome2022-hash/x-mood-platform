@@ -14,7 +14,6 @@ from zoneinfo import ZoneInfo
 
 REPO = "productionhome2022-hash/x-mood-platform"
 CONSTITUTION = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"
-IDENTIFIER = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05"
 PRODUCTION_IDS = (
     "mawda-app-2026",
     "697303475139",
@@ -45,6 +44,15 @@ def fail(message: str) -> None:
     print("CONSTITUTION GOVERNANCE FAIL: " + message, file=sys.stderr)
     raise SystemExit(1)
 
+
+def release_identifier(text: str) -> str:
+    """Read the operative release identifier from the live Constitution header."""
+    header = "\n".join(text.splitlines()[:30])
+    matches = re.findall(r"^\*\*معرّف الإصدار المعتمد:\*\*\s*([A-Z0-9-]+)\s*$", header, re.M)
+    if len(matches) != 1:
+        fail("Exactly one approved release identifier must be discoverable in the constitutional header.")
+    return matches[0]
+
 def read(path: str) -> str:
     p = Path(path)
     if not p.is_file():
@@ -62,7 +70,7 @@ def operative_text(text: str) -> str:
 
 
 
-def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]:
+def approval_seal_errors(text: str) -> list[str]:
     """Require one matching UTC/Damascus seal in the header and exactly one operative article, regardless of its current number."""
     errors: list[str] = []
     stamp_pattern = (
@@ -101,7 +109,7 @@ def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]
         errors.append("Operative approval article timestamp does not exactly match the constitutional header seal.")
     return errors
 
-def structural_errors(text: str, require_article71: bool = True) -> list[str]:
+def structural_errors(text: str) -> list[str]:
     errors: list[str] = []
     operative = operative_text(text)
     header = "\n".join(text.splitlines()[:30])
@@ -135,7 +143,7 @@ def structural_errors(text: str, require_article71: bool = True) -> list[str]:
             errors.append("Superseded native phase gate remains: " + forbidden)
     if re.search(r"\b(?:TODO|TBD|INSERT HERE)\b|(?<!-)PLACEHOLDER(?!-only)|\ufffd|\x00|^\s*(?:\.\.\.|…)\s*$|\[\s*\]", operative, re.M | re.I):
         errors.append("Placeholder, encoding corruption, or incomplete marker remains.")
-    errors.extend(approval_seal_errors(text, require_article71=require_article71))
+    errors.extend(approval_seal_errors(text))
     return errors
 
 def self_test() -> None:
@@ -152,8 +160,9 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
 لا يبدأ تعديل ملفات Android Native أو iOS Native قبل اجتياز بوابة قبول Web/PWA.
 ## المادة 2: الحكم الثاني
 وتحال المسألة إلى المادة 2.
+توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T00:34:12Z (UTC) = 2026-12-21T03:34:12+03:00 (Asia/Damascus).
 """
-    assert not structural_errors(sample, require_article71=False), structural_errors(sample, require_article71=False)
+    assert not structural_errors(sample), structural_errors(sample, require_article71=False)
     invalid = (
         sample.replace("## المادة 2:", "## المادة 1:"),
         sample + "\nإحالة غير صحيحة إلى المادة 99.",
@@ -172,7 +181,7 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
     assert "XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED" not in invalid[-1]
     seal_fixture = """# Seal test
 **لحظة اعتماد النسخة وختم نفاذها وتوثيقها في GitHub:** 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00 (Asia/Damascus).
-## المادة 71: الاعتماد والنفاذ
+## المادة 2: الاعتماد والنفاذ
 توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00 (Asia/Damascus).
 """
     assert not approval_seal_errors(seal_fixture), approval_seal_errors(seal_fixture)
@@ -180,13 +189,20 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
         "توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:42:50Z (UTC) = 2026-12-21T04:42:50+03:00",
         "توقيت اعتماد هذا الإصدار وختم نفاذه هو 2026-12-21T01:00:46Z (UTC) = 2026-12-21T04:00:46+03:00",
     )
-    assert approval_seal_errors(mismatched_seal), "Header/Article 71 timestamp mismatch was accepted."
-    print("Governance validator self-tests: PASS (structure, fail-closed cases and header/Article 71 seal parity)")
+    assert approval_seal_errors(mismatched_seal), "Header/operative-article timestamp mismatch was accepted."
+    moved_seal = seal_fixture.replace("## المادة 2:", "## المادة 1:")
+    assert not approval_seal_errors(moved_seal), "Approval seal failed after its article was renumbered."
+    expanded = sample + "\n## المادة 3: حكم مضاف\nإضافة دستورية صحيحة.\n"
+    assert not structural_errors(expanded), "A validly added sequential article was rejected."
+    removed_middle = expanded.replace("## المادة 2: الحكم الثاني\n", "")
+    assert structural_errors(removed_middle), "A removed article that leaves a numbering gap was accepted."
+    print("Governance validator self-tests: PASS (structure, fail-closed cases and header/dynamically located approval-article seal parity)")
 
 def main() -> None:
     if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != "main":
         fail("Must run on main")
     constitution = read(CONSTITUTION)
+    identifier = release_identifier(constitution)
     readme = read("README.md")
     agents = read("AGENTS.md")
     execution = read("docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md")
@@ -209,7 +225,7 @@ def main() -> None:
 
     required = (
         "# الدستور الأعلى المعتمد والنافذ لمنصة X-MOOD PLATFORM",
-        IDENTIFIER, "معتمد ونافذ", "بيئة الإنتاج الفعلية ومعرّفاتها ومواردها الأصلية",
+        identifier, "معتمد ونافذ", "بيئة الإنتاج الفعلية ومعرّفاتها ومواردها الأصلية",
         "Asia/Damascus", "UTC", "Super Owner",
         "docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md",
         "يتوقف العمل بالسياسة القائمة بكاملها", "تتوقف السياسة القائمة بكاملها",
@@ -255,7 +271,7 @@ def main() -> None:
     if "68 bis" in operative_text(constitution) or "68 مكرر" in operative_text(constitution):
         fail("Superseded article-number references remain")
 
-    if IDENTIFIER not in governance_readme or "../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md" not in governance_readme:
+    if identifier not in governance_readme or "../MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md" not in governance_readme:
         fail("Governance README is not aligned or lacks the subordinate canonical terminology link")
     header_stamp = re.search(
         r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia/Damascus\)",
@@ -283,14 +299,14 @@ def main() -> None:
         ("SUPER_OWNER_LOCK.md", lock),
         ("Firebase identifier register", firebase_register),
     ):
-        if IDENTIFIER not in content:
+        if identifier not in content:
             fail(label + " is not aligned to the approved release")
         if CONSTITUTION not in content and label not in ("Firebase identifier register",):
             fail(label + " does not reference the canonical Constitution path")
         if re.search(r"XMODE-SUPREME|Phase 1|Phase 2|Phase 3|مرحلة Android|مرحلة iOS|frozen pending", content, re.I):
             fail(label + " retains a superseded phase gate or identifier")
     product_header = "\\n".join(product_record.splitlines()[:8])
-    if IDENTIFIER not in product_header or "HISTORICAL PRODUCT RECORD" not in product_header or CONSTITUTION not in product_header:
+    if identifier not in product_header or "HISTORICAL PRODUCT RECORD" not in product_header or CONSTITUTION not in product_header:
         fail("Product record is not clearly marked historical, subordinate and non-operative under the approved Constitution")
     if "mawda-platform-nonprod-2026" not in firebase_register or "BLOCKED" not in firebase_register:
         fail("Firebase register must disclose the current iOS plist mismatch")
@@ -343,7 +359,7 @@ def main() -> None:
         with urllib.request.urlopen(req, timeout=20) as response:
             issue_body = json.loads(response.read().decode("utf-8")).get("body", "")
         control = issue_body.split("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE", 1)[0]
-        for phrase in (IDENTIFIER, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
+        for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
             if phrase not in control:
                 fail("Issue #102 current-control block is not aligned: " + phrase)
         blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
@@ -362,7 +378,7 @@ def main() -> None:
     print("CONSTITUTION GOVERNANCE PASS")
     print("Repository: " + REPO)
     print("Branch: main")
-    print("Release: " + IDENTIFIER)
+    print("Release: " + identifier)
     print(f"Chapters: {len(chapters)}; Articles: {len(articles)} unique and sequential")
     print("README byte-for-byte parity: PASS")
     print("Identity assets, internal references, UTC/Damascus seal, production IDs and subordinate governance alignment: PASS")
