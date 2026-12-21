@@ -366,6 +366,10 @@ def main() -> None:
         expected_timestamp = f"**Approval/seal timestamp:** {header_stamp.group(1)} (UTC) = {header_stamp.group(2)} (Asia/Damascus)."
         expected_blob = f"**Constitution/README Git Blob SHA:** {blob_sha} (identical)."
         expected_structure = f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;"
+        current_sha = os.environ.get("GITHUB_SHA", "")
+        expected_commit = f"**Current main Commit SHA:** {current_sha}."
+        if not current_sha or expected_commit not in control:
+            fail("Issue #102 current-control block does not identify this exact main commit SHA.")
         if expected_timestamp not in control:
             fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
         if expected_blob not in control:
