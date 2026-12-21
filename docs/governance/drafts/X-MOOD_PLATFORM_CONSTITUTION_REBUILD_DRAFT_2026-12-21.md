@@ -1334,13 +1334,111 @@
 # الباب العاشر: الأحكام التنفيذية التفصيلية والقبول والإصدار والحوكمة
 
 ## المادة 65: برنامج التنفيذ التفصيلي للمسارات الستة
-تطبق هذه المادة تفصيلاً تنفيذياً للمسارات الستة المعرفة في المادة 56، ولا تنشئ مراحل متسلسلة أو شروط تجميد:
-1. **الهوية والمصادقة:** توحيد login/registration/guest/auth-gate/session/route عبر Web/PWA وAndroid وiOS؛ استكمال email/password والتحقق الخادمي واستعادة الحساب وانتهاء الجلسة والخروج؛ فصل حالات guest وغير المتحقق والمتأكد بالبريد والبيومتري؛ منع deep-link وAPI bypass؛ إضافة abuse/rate/replay controls وتدقيق يحافظ على الخصوصية. القبول برحلات نجاح وفشل وتحقق منتهي ومكرر وبيومتري وضيف واستعادة وإبطال وخروج ومصفوفة صلاحيات خادمية.
-2. **الاقتصاد والمتاجر:** إكمال BetaCoins wallet وimmutable ledger والقيود before/after وidempotency والتزامن والعكس والمصالحة؛ إكمال الكتالوجات والمتاجر والعناصر والباقات والشارات والألقاب وميزات الملف والهدايا والاستحقاقات؛ لكل عنصر نموذج خادمي وأهلية وسعر ومدة وشراء وتسليم وتفعيل وانتهاء وتجديد وتاريخ ودعم؛ اختبار الرصيد غير الكافي والسعر القديم والانتهاء وعدم الأهلية والتكرار والتزامن والفشل الجزئي والعكس.
-3. **الملف ومساحة العضو:** إكمال الملف والتحرير والخصوصية والوسائط والثيمات والإعدادات؛ ربط الرئيسية والتنقل والإشعارات والمراسلات والغرف والمحفظة والمتاجر والهدايا والمكافآت؛ إكمال الغرف العامة والمحادثات العامة والخاصة والغرف الخاصة المؤجرة؛ فرض الأدوار والأهلية خادمياً؛ اختبار العزل والروابط العميقة والتحديث وإعادة الاتصال واستعادة الحالة.
-4. **الإعلانات وMedia Workspace والمكالمات:** إكمال دورة المعلن والحملات والإصدارات والمواد والفحص والحقوق والمراجعة والاعتماد والجدولة والاستهداف والعرض وإثبات المشاهدة ومنع replay والميزانيات والمكافآت والتسوية والتقارير؛ إكمال Media Workspace للتعاون والعقود ومقترحات المنشئين؛ إكمال signaling وSFU وTURN/ICE والجلسات والأقفال وإعادة الاتصال وإنهاء المكالمات والتسوية. X-MOOD PLATFORM هي المزود الداخلي للإعلانات والمكالمات. قبول مسار الإعلانات مستقل عن المكالمات.
-5. **غرفة عمليات Super Owner:** بناء هيكل لوحة التحكم ومصفوفة الصلاحيات ولوحات القراءة وسجلات التدقيق؛ ربط الأعضاء والأدوار والغرف والاقتصاد والمحفظة والإعلانات والوسائط والمكالمات والعقود والأمن والحوكمة؛ كل إجراء خادمي بتفويض وتأكيد وسبب وسجل تدقيق وidempotency وقراءة تحقق؛ اختبار المنع الخادمي والتراجع والتدقيق والمصالحة.
-6. **الموقع وPWA وAndroid وiOS:** إكمال الموقع وPWA والتطبيقات الأصلية والهوية والأصول والتنقل والتجاوب واللغات وإمكانية الوصول والتوقيع والتوزيع؛ توحيد الحساب والهوية والخدمات؛ إنتاج APK Release حقيقي؛ إصلاح ملف iOS plist غير الإنتاجي وإعادة بناء iOS بالهوية الإنتاجية المسجلة؛ اختبار مستقل لكل منصة وجهاز ومتصفح.
+
+**Track 1 — Identity, authentication, account creation and guest entry (first priority)**
+
+**Implementation scope**
+- Reconcile all login, registration, guest, auth-gate, session and route implementations across web/PWA and Android with the constitutional user journeys and exact screen states.
+- Complete email/password login, validation, error states, secure session establishment, persistence/restoration, expiry, logout and account recovery.
+- Complete registration as a state machine: registration input -> pending email verification -> server-confirmed verification -> permitted account completion -> optional biometric verification. No client-only verified flag.
+- Complete Guest Login as a distinct limited principal/session with server-enforced entitlements. Guest must not inherit verified-member or Super Owner permissions.
+- Model identity/assurance states separately: guest; registered but email-unverified (restricted/pending); email-verified member; optional biometric-verified member. Biometric status must not silently replace email verification or grant unrelated entitlements.
+- Bind every screen and CTA to the actual state machine and route guard; ensure direct/deep links cannot bypass authorization.
+- Add abuse controls, rate limits, replay protection, account enumeration safeguards, audit events and privacy-safe error handling.
+
+**Acceptance evidence**
+- Automated end-to-end journeys for login success/failure, registration, verification success/expired/replay, optional biometric success/cancel/failure, guest entry, session restore/expiry/revocation, logout and recovery.
+- Role/entitlement matrix proves guest, unverified, email-verified, biometric-verified and Super Owner separation on both client and server.
+- UI/navigation tests prove each state shows the correct screen and permitted actions; backend/rules tests prove hidden buttons cannot be bypassed.
+- No unresolved auth/session/route/permission mismatch across Android and web/PWA.
+
+**Track 2 — Complete platform economy and all stores**
+
+**Implementation scope**
+- Build and reconcile the complete BetaCoins economy: wallet balance and immutable ledger, credit/debit entries, before/after balances, idempotency, concurrency/atomicity, reversals, reconciliation and audit evidence.
+- Complete all store surfaces and catalogs: BetaCoins store/packages; special features store; badges store; titles store; VIP and all approved feature/entitlement categories; bundles and gifting where constitutionally approved.
+- Ensure every catalog category has a complete product/feature model, eligibility, price/duration, purchase preview, confirmation, fulfillment, entitlement activation, expiry/renewal, refund/reversal policy where applicable, transaction history and support/error state.
+- Integrate gifts: BetaCoins, store items, features and approved bundles; validate sender/recipient eligibility and atomic transfer/fulfillment.
+- Integrate rewards: attendance, ordinary and featured ad rewards, email verification, biometric rewards and other approved grants. Enforce server-side limits, UTC timing, eligibility, idempotency and budget controls.
+
+**Acceptance evidence**
+- Full purchase/gift/reward lifecycle tests from catalog display through server authorization, ledger mutation, entitlement delivery, history and reconciliation.
+- Negative tests for insufficient balance, stale price, expired item, ineligible recipient, duplicate/replayed request, concurrent purchase, partial failure, reversal and unauthorized price changes.
+- Every displayed store item maps to a valid backend catalog entry and entitlement; no dead CTA, placeholder-only category or UI-only purchase.
+
+**Track 3 — Member profile and the complete user workspace/journey**
+
+**Implementation scope**
+- Complete profile view/edit, identity presentation, privacy controls, avatar/cover/gallery/media, profile themes/layouts/colors and all approved entitlements.
+- Connect profile and home workspace to top bar, bottom navigation, side services/navigation, notifications, direct messages, rooms, chat, wallet, BetaCoins recharge/purchase requests, gifts, stores, rewards, media and account settings.
+- Complete public rooms, public chats, private one-to-one chats and rented private rooms with membership, rental eligibility, capacity, permissions, moderation, entry/exit, expiry and event lifecycle.
+- Enforce the constitutional distinction between guest, email-verified member and optional biometric-verified member at every action and data boundary. Show unavailable actions with an accurate reason; never rely only on hiding a control.
+- Ensure actions and selected preferences appear immediately and consistently across the profile, home workspace, navigation and relevant application surfaces, with server-confirmed state and safe optimistic UI rollback.
+- Preserve privacy, data minimization, user consent and authorized access; no covert privilege or data leakage between profiles, rooms or conversations.
+
+**Acceptance evidence**
+- End-to-end member journeys from successful entry -> home -> profile -> edit -> media -> room/chat -> wallet/store/gift -> return navigation.
+- Cross-role tests for guest, email-verified and biometric-verified members; cross-account isolation and Firestore/security-rule negative tests.
+- Deep-link, refresh, reconnect, responsive layout, navigation history and state synchronization tests.
+- No orphaned route, dead action, unauthorized data exposure or divergence between displayed and server-confirmed state.
+
+**Track 4 — Platform-owned advertising, Media Workspace, and platform-owned voice/video calls**
+This track has two independently executable subtracks. They share integration checkpoints but must not block one another.
+
+**4A — Advertising and Media Workspace**
+
+- Complete advertiser intake, campaign creation/versioning, creative upload/quarantine/scanning, rights and policy review, approval, scheduling, targeting/eligibility, placement, serving, player integration, authoritative proof-of-view, anti-replay/fraud, budgets, reporting, reward/ledger settlement, pause/withdraw/archive and audit.
+- Complete Media Workspace as an integrated workspace for advertising, collaboration, contracts and creator proposals, with server-authorized roles and workflow transitions.
+- Complete Watch Ads and the player: only genuinely served eligible campaigns; server-bound session/nonce/campaign version; verifiable progress/visibility evidence; secure completion; no reward for preview/open/rotation; idempotent settlement.
+- Complete media upload security, MIME/signature/content validation, scanner verdicts, safe derivatives, signed access, quotas, retention, legal holds, deletion, retry and cleanup.
+- Do not use an external ad network, external ad-serving provider or external advertising SDK as a substitute.
+
+**4B — Voice/video calls**
+
+- X-MOOD PLATFORM remains the owner/operator of signaling, control plane, session lifecycle and media plane; no external call provider substitution.
+- Complete one-to-one audio/video calls in eligible private chats; complete group audio and video calls only inside active rented private rooms. Public Rooms/Public Chats do not support calls.
+- Enforce participant ceilings including initiator: one-to-one = 2 total; group audio = 5 total; group video = 4 total. Preserve group durations: audio 5 minutes, video 3 minutes. Enforce one active group-call lock per member while preserving the explicit independent one-to-one-call exception.
+- Ensure the call UI accurately reflects participant count/layout, connection state, time remaining, failure/reconnect and final settlement; UI must not claim connection or charge without authoritative evidence.
+
+**Acceptance evidence for 4A and 4B**
+- Full provider contract and lifecycle tests using the production identity and dedicated synthetic accounts, not fixed-success mocks.
+- End-to-end client -> backend -> internal provider -> authoritative evidence -> data/permissions -> ledger/reward tests.
+- Negative, boundary, concurrency, replay, tampering, network interruption, retry, recovery, cancellation and settlement-idempotency tests.
+- Separate acceptance for advertising and calls; one subtrack passing cannot mark the other complete.
+
+**Track 5 — Super Owner full Operations and Control Room**
+
+**Implementation scope**
+- Build the unified Super Owner operations information architecture and responsive control-room surfaces.
+- Integrate authoritative dashboards and controls for members/roles/entitlements, rooms and moderation, economy/pricing/catalogs, wallet/reconciliation, gifts/rewards, advertising/campaigns/Media Workspace, calls/provider health and settlement evidence, media/scanner/retention, contracts/services, applications/download status, security, audit and governance/CI.
+- Every control must call a real authorized backend operation with server-side Super Owner authorization, confirmation for consequential actions, reason/context where required, immutable audit event, idempotency and post-action read-back.
+- Preserve privacy and explicit access constraints for conversations and personal data. No covert access, secret display, privilege escalation or bypass of approval boundaries.
+- Start the information architecture, access matrix, audit event contracts and read-only dashboards in parallel with Tracks 1–4. Complete mutating controls only when the corresponding service contracts and constitutional approvals are available.
+
+**Acceptance evidence**
+- Permission tests prove only Super Owner and explicitly delegated roles can invoke each control; ordinary members/guests are denied server-side.
+- Every operation has audit, idempotency, failure/rollback and read-back tests.
+- Dashboard values reconcile to authoritative service/ledger data; no fabricated counters or UI-only controls.
+- No production, billing, deployment or protected-setting action is enabled in the development control room.
+
+**Track 6 — Official distribution portal, unified Web/PWA, Android Native Phase 2 and iOS Native Phase 3**
+
+- The official X-MOOD PLATFORM website/domain is the primary official distribution and access portal. Do not invent a domain, download path or third-party source.
+- Complete the responsive web application and PWA using current stable, supported toolchains, standards-based APIs and actively maintained dependencies; avoid deprecated APIs, obsolete build patterns and end-of-life dependencies. Implement manifest, service worker, secure versioned cache/update strategy, install prompt, standalone launch, deep links, session restoration, offline/error/retry states, performance budgets, accessibility, supported screen sizes and AR/EN/ES/FR RTL/LTR behavior. Verify current stable browser/OS combinations and the declared backward-compatibility range; preserve HTTPS, CSP and secure session boundaries.
+- Complete Android integration with all platform journeys and shared authorization/service contracts. Verify package identity and build/test integration without changing protected Firebase configuration or signing identity. The distributable Android package is a genuine `release`-variant APK signed with the original protected X-MOOD PLATFORM signing identity; a Debug APK is never the user download or a release substitute.
+- Set and enforce Android `minSdk = 23` (Android 6.0) and maintain compatibility from API 23 through the latest supported Android releases. Test OS/API/ABI, vendor, screen-size, permission, background execution, storage, notifications, network, camera, microphone, media, install and update behavior; do not raise the minimum API without Super Owner approval.
+- Produce and verify a universal Release APK plus ABI-specific Release APKs where appropriate; produce a signed AAB only for the separately approved Google Play distribution path. Verify original certificate, package identity, version metadata, APK signature, SHA-256, malware scan, upgrade compatibility and artifact provenance. Keep protected signing material outside source control and mask it in CI logs.
+- Android APK download must remain disabled until a complete real Release artifact, original authorized signing identity, checksum, package identity and official download path have been verified under the Constitution and separate approvals. Do not publish/deploy or use a debug/unsigned artifact as a release.
+- **iOS Native engineering, builds, signing and release are phase-gated to Phase 3** after Android acceptance, availability of the required Apple registration/signing identity/key, and the required Super Owner authorization. During Phases 1 and 2, preserve the Web/PWA route and accurate browser-specific installation guidance; do not start iOS Native implementation early.
+- Test responsive behavior and functional parity across desktop, laptop, tablet, Android and supported browsers. Treat PWA as the interim iOS access route exactly as the Constitution specifies.
+
+**Acceptance evidence**
+- Web/PWA end-to-end user journeys and install/update/session/deep-link tests.
+- Phase 1 requires physical-device/browser testing of Web/PWA on supported Android and iOS devices. Android Native Release APK artifact verification (not Debug), certificate/package/version/SHA-256/malware/upgrade checks, `minSdk=23` enforcement, API 23-to-latest compatibility matrix, static analysis, widget/integration and backend contract tests, and the authorized private physical-device trial are Phase 2 acceptance work only after Phase 1 is accepted.
+- Web/PWA current-toolchain and dependency-support checks, browser/OS compatibility matrix, Lighthouse/performance/accessibility/security checks where applicable, service-worker update/cache/deep-link/session/offline regression, and built-output integrity verification.
+- Distribution portal tests prove HTTPS, official-domain routing, artifact metadata/checksum/signature validation and fail-closed behavior when a valid release artifact is unavailable.
+- iOS Native remains phase-gated until Phase 3; PWA operation and browser-specific installation guidance on iOS devices are mandatory Phase 1 tests.
+
 7. كل حزمة عمل تتضمن نطاقها واعتمادياتها وملفاتها واختباراتها ودليل قبولها وCommit SHA. لا يعد تقرير أو واجهة شكلية أو endpoint أو mock وحده إغلاقاً لمتطلب.
 
 ## المادة 66: المبادئ التسعة عشر للتنفيذ المتوازي والمترابط والمستقل
