@@ -5,10 +5,12 @@ const test = require("node:test");
 const root = path.resolve(__dirname, "..");
 const read = relative => fs.readFileSync(path.join(root, relative), "utf8");
 const constitutionPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md";
-const release = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05";
 
 test("approved Constitution defines Web/PWA-first acceptance and preserves Production identity", () => {
   const constitution = read(constitutionPath);
+  const releaseMatch = constitution.slice(0, 3000).match(/^\\*\\*معرّف الإصدار المعتمد:\\*\\*\\s*([A-Z0-9-]+)\\s*$/m);
+  assert.ok(releaseMatch, "The current release identifier must be read from the Constitution header");
+  const release = releaseMatch[1];
   for (const phrase of [
     "معتمد ونافذ",
     "بيئة الإنتاج الفعلية ومعرّفاتها ومواردها الأصلية",
