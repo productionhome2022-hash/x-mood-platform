@@ -130,7 +130,6 @@ jobs:
           KEY_ALIAS: ${{ secrets.MAWDDA_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.MAWDDA_KEY_PASSWORD }}
           PRODUCTION_GOOGLE_SERVICES_BASE64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
-          PRODUCTION_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
           EXPECTED_CERT_SHA256: '21:F9:E6:01:80:E2:03:8D:DD:57:4E:DC:F1:2A:63:4B:C6:25:D9:BA:3F:65:53:B2:9D:61:70:62:C6:36:84:56'
         run: |
           set -euo pipefail
@@ -139,7 +138,6 @@ jobs:
           test -n "$KEY_ALIAS" || { echo "::error::Missing MAWDDA_KEY_ALIAS"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::Missing MAWDDA_KEY_PASSWORD"; exit 1; }
           test -n "$PRODUCTION_GOOGLE_SERVICES_BASE64" || { echo "::error::Missing MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64; refusing to build a production release with non-production Firebase settings."; exit 1; }
-          test -n "$PRODUCTION_FIREBASE_API_KEY" || { echo "::error::Missing XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY; refusing to build with an unverified Firebase API key."; exit 1; }
 
           printf '%s' "$PRODUCTION_GOOGLE_SERVICES_BASE64" | base64 --decode > android/app/google-services.json
           python3 - <<'PY'
@@ -185,11 +183,16 @@ jobs:
           client = matching[0]
           if client.get("client_info", {}).get("mobilesdk_app_id") != expected["appId"]:
               raise SystemExit("Production Android Firebase App ID does not match google-services.json.")
-          api_keys = [item.get("current_key") for item in client.get("api_key", [])]
-          production_api_key = os.environ.get("PRODUCTION_FIREBASE_API_KEY", "")
-          if not production_api_key or production_api_key not in api_keys:
-              raise SystemExit("Injected Production Android Firebase API key does not match the official google-services.json.")
-          print("Verified Production Firebase project, App ID, package and injected API key without printing credentials.")
+          api_keys = sorted({item.get("current_key") for item in client.get("api_key", []) if item.get("current_key")})
+          if len(api_keys) != 1:
+              raise SystemExit("Production Android app registration must resolve to exactly one API key.")
+          production_api_key = api_keys[0]
+          if re.search(r"placeholder|replace|your_|abcdef|example", production_api_key, re.I):
+              raise SystemExit("Official Production Android app registration contains a placeholder API key.")
+          print("::add-mask::" + production_api_key)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("PRODUCTION_FIREBASE_API_KEY=" + production_api_key + "\n")
+          print("Verified Production Firebase project, App ID, package and API key sourced from the official app registration.")
           PY
 
           mkdir -p "$RUNNER_TEMP/mawdda-signing"

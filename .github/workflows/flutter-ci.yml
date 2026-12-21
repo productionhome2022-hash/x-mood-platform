@@ -31,21 +31,16 @@ jobs:
       - name: Prepare and validate platform-specific Production Firebase identities
         env:
           MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64: ${{ secrets.MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64 }}
-          XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
-          XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY }}
           MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
           MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
         run: |
           set -euo pipefail
           test -n "$MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64"
-          test -n "$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
-          test -n "$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY"
           test -n "$MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY"
           test -n "$MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY"
-          test "$XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY" = "$MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY"
           printf '%s' "$MAWDDA_PRODUCTION_GOOGLE_SERVICES_JSON_B64" | base64 --decode > android/app/google-services.json
           python3 - <<'PY'
-          import json, os
+          import json, os, re
           from pathlib import Path
           config = json.loads(Path("android/app/google-services.json").read_text(encoding="utf-8"))
           info = config.get("project_info", {})
@@ -57,14 +52,21 @@ jobs:
           client = clients[0]
           if client.get("client_info", {}).get("mobilesdk_app_id") != "1:697303475139:android:0aad1a52d2276f273ed376":
               raise SystemExit("Android Firebase App ID mismatch.")
-          if os.environ["XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"] not in [x.get("current_key") for x in client.get("api_key", [])]:
-              raise SystemExit("Injected Android Production API key does not match the official app registration.")
+          api_keys = sorted({x.get("current_key") for x in client.get("api_key", []) if x.get("current_key")})
+          if len(api_keys) != 1 or re.search(r"placeholder|replace|your_|abcdef|example", api_keys[0], re.I):
+              raise SystemExit("Official Android Production registration has no unique valid API key.")
+          android_key = api_keys[0]
+          web_key = os.environ["MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY"]
+          if not web_key.startswith("AIza"):
+              raise SystemExit("Production Web Firebase API key has an invalid format.")
+          print("::add-mask::" + android_key)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY=" + android_key + "\n")
+              env_file.write("XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY=" + web_key + "\n")
           print("Verified Android and Web Production Firebase identity metadata without printing credentials.")
           PY
 
       - name: Build Android debug APK
-        env:
-          XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY }}
         run: flutter build apk --debug --dart-define=x_mood_FIREBASE_ENV=production --dart-define=x_mood_FIREBASE_API_KEY="$XMOOD_PRODUCTION_ANDROID_FIREBASE_API_KEY"
 
       - name: Web/PWA and cross-platform governance contract tests
@@ -74,7 +76,6 @@ jobs:
       - name: Validate Production Web client configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
-          XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY: ${{ secrets.XMOOD_PRODUCTION_WEB_FIREBASE_API_KEY }}
           WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
         run: |
           set -euo pipefail
