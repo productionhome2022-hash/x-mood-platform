@@ -31,7 +31,7 @@ test("required validation workflows preserve in-flight exact-SHA runs", () => {
 
 test("Flutter lockfile validation checks the exact triggering commit, not floating main", () => {
   const source = workflow("refresh-flutter-lock.yml");
-  assert.match(source, /ref:\s*\$\{\{\s*github\.sha\s*\}\}/);
+  assert.match(source, /ref:\s*\$\{\{\s*github\.event\.workflow_run\.head_sha\s*\|\|\s*github\.sha\s*\}\}/);
   assert.doesNotMatch(source, /ref:\s*main\b/);
 });
 
