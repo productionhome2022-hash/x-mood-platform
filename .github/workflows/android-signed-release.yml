@@ -380,14 +380,6 @@ jobs:
           cat release-evidence/apk-signer-sha256.txt
           cat release-evidence/aab-signer-sha256.txt
 
-      - name: Publish standalone universal APK
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: x-mood-platform-universal-release-apk
-          path: release-output/x-mood-platform-universal-release.apk
-          if-no-files-found: error
-          retention-days: 45
-
       - name: Archive signed release evidence
         uses: actions/upload-artifact@v7.0.2
         with:
@@ -396,6 +388,14 @@ jobs:
             release-output/app-*-release.apk
             release-output/mawdda-google-play-release.aab
             release-evidence/
+          if-no-files-found: error
+          retention-days: 45
+
+      - name: Publish standalone universal APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: x-mood-platform-universal-release-apk
+          path: release-output/x-mood-platform-universal-release.apk
           if-no-files-found: error
           retention-days: 45
 
