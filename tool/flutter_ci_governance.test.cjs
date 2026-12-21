@@ -53,6 +53,7 @@ test("workflow permissions are read-only except the explicitly gated Android rel
 test("Firebase Hosting release gate is independent of deferred Native workflows", () => {
   for (const required of [
     "Constitution Governance Gate",
+    "Test Verification Gate",
     "Web/PWA CI — responsive validation and tests",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
