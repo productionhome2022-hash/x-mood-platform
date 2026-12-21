@@ -50,21 +50,23 @@ test("workflow permissions are read-only except the explicitly gated Android rel
   }
 });
 
-test("Firebase Hosting release gate is independent of deferred Native workflows", () => {
+test("Firebase Hosting uses one aggregate exact-SHA test gate and remains independent of deferred Native workflows", () => {
+  assert.match(hosting, /workflows:\s*\n\s+- "Test Verification Gate"/);
+  assert.match(hosting, /"Constitution Governance Gate\\|push"/);
+  assert.match(hosting, /"Test Verification Gate\\|workflow_run"/);
+  assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
+  assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
+  const testGate = fs.readFileSync(path.join(wd, "test-verification-gate.yml"), "utf8");
   for (const required of [
-    "Constitution Governance Gate",
-    "Test Verification Gate",
     "Web/PWA CI — responsive validation and tests",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
     "X-MOOD Platform economy regression",
     "X-MOOD media scanner regression",
-    "Dependency Security Audit",
-    "Flutter lockfile validation",
-    "CodeQL Static Security Analysis (read-only)",
-    "CodeQL",
-  ]) assert.ok(hosting.includes(required), "Missing exact-SHA prerequisite: " + required);
-  assert.ok(hosting.includes("github.event.workflow_run.head_sha"));
-  assert.ok(hosting.includes("BLOCKED_STALE_SHA"));
+  ]) assert.ok(testGate.includes('"' + required + '"'), "Test gate missing exact-SHA prerequisite: " + required);
+  const staticGate = fs.readFileSync(path.join(wd, "execution-verification-gate.yml"), "utf8");
+  for (const required of ["Dependency Security Audit", "Flutter lockfile validation", "CodeQL Static Security Analysis (read-only)"]) {
+    assert.ok(staticGate.includes('"' + required + '"'), "Static gate missing exact-SHA prerequisite: " + required);
+  }
   assert.doesNotMatch(hosting, /Android Signed Release|Android Release Metadata|iOS Native Build/);
 });
