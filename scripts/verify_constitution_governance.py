@@ -63,14 +63,14 @@ def operative_text(text: str) -> str:
 
 
 def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]:
-    """Require one identical UTC/Damascus seal in the header and operative Article 71."""
+    """Require one matching UTC/Damascus seal in the header and exactly one operative article, regardless of its current number."""
     errors: list[str] = []
     stamp_pattern = (
-        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*"
-        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
-        r"\(Asia/Damascus\)"
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\)\\s*=\\s*"
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*"
+        r"\\(Asia/Damascus\\)"
     )
-    header = "\n".join(text.splitlines()[:30])
+    header = "\\n".join(text.splitlines()[:30])
     header_stamp = re.search(stamp_pattern, header)
     if not header_stamp:
         return ["Paired UTC and Damascus approval seal is missing from the header."]
@@ -78,23 +78,28 @@ def approval_seal_errors(text: str, require_article71: bool = True) -> list[str]
     damascus_time = datetime.fromisoformat(header_stamp.group(2))
     if utc_time.astimezone(ZoneInfo("Asia/Damascus")) != damascus_time.astimezone(ZoneInfo("Asia/Damascus")):
         errors.append("Header UTC and Damascus timestamps do not identify the same instant.")
-    article_match = re.search(r"^## المادة 71:.*?(?=^## المادة 72:|\Z)", text, re.M | re.S)
-    if not article_match:
-        if require_article71:
-            errors.append("Operative Article 71 approval/seal section is missing.")
-        return errors
-    article_stamp_pattern = (
-        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?"
-        r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*"
-        r"\(Asia/Damascus\)"
-    )
-    article_stamps = re.findall(article_stamp_pattern, article_match.group(0), re.S)
-    if len(article_stamps) != 1:
-        errors.append("Article 71 must contain exactly one UTC/Damascus approval timestamp pair.")
-    elif article_stamps[0] != header_stamp.groups():
-        errors.append("Article 71 approval timestamp does not exactly match the constitutional header seal.")
-    return errors
 
+    operative = operative_text(text)
+    headings = list(re.finditer(r"^## المادة (\\d+):.*$", operative, re.M))
+    matching_articles = []
+    article_stamp_pattern = (
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z)\\s*\\(UTC\\).*?"
+        r"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2})\\s*"
+        r"\\(Asia/Damascus\\)"
+    )
+    for index, heading in enumerate(headings):
+        section_end = headings[index + 1].start() if index + 1 < len(headings) else len(operative)
+        section = operative[heading.start():section_end]
+        stamps = re.findall(article_stamp_pattern, section, re.S)
+        if stamps:
+            matching_articles.append((heading.group(1), stamps))
+    if len(matching_articles) != 1:
+        errors.append("Exactly one operative article must contain the approval UTC/Damascus seal; article numbering is discovered dynamically.")
+    elif len(matching_articles[0][1]) != 1:
+        errors.append("The operative approval article must contain exactly one UTC/Damascus timestamp pair.")
+    elif matching_articles[0][1][0] != header_stamp.groups():
+        errors.append("Operative approval article timestamp does not exactly match the constitutional header seal.")
+    return errors
 
 def structural_errors(text: str, require_article71: bool = True) -> list[str]:
     errors: list[str] = []
@@ -225,13 +230,13 @@ def main() -> None:
         "github-actions-deployer@mawda-app-2026.iam.gserviceaccount.com",
         "firebase-adminsdk-fbsvc@mawda-app-2026.iam.gserviceaccount.com",
         "69cb2c74e4f02e4b3addb134a5ad3a63",
-        "الباب الحادي عشر: الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
-        "## المادة 72: الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
-        "## المادة 73: حظر التطبيقات والواجهات والشاشات والأصول السابقة",
-        "## المادة 74: الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
-        "## المادة 75: الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
-        "## المادة 76: منع العودة والاختبارات الحوكمية الإلزامية",
-        "## المادة 77: قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
+        "الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
+        "الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
+        "حظر التطبيقات والواجهات والشاشات والأصول السابقة",
+        "الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
+        "الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
+        "منع العودة والاختبارات الحوكمية الإلزامية",
+        "قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
         "يُحظر حظراً صريحاً ونهائياً",
         "حذف كل شعار أو رمز أو صورة أو أصل أو ملف أو نص أو مكوّن سابق",
         "HISTORICAL — NON-OPERATIVE — DO NOT USE FOR IMPLEMENTATION",

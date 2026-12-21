@@ -18,3 +18,9 @@ Preserve verified Production Firebase identity: Project mawda-app-2026, Number 6
 The provider alone determines whether its service is accepted, enabled, refused, or stopped under its actual plan, quota, region and terms. Do not impose an application-side isolation layer or disable/delete a feature merely because billing or a payment card may be required. Do not activate Billing, paid plans, purchases, spending or protected resource changes without separate explicit Super Owner approval.
 
 If any part of an existing policy conflicts with the Constitution, stop applying that entire policy until it is fully corrected and expressly approved by Super Owner. Keep README.md byte-identical to the Constitution in the same governance commit. Align execution/deployment policies, the governance validator and Issue #102. Review every Actions run, job, step and log on the exact commit SHA. Never report PASS, deployment, device acceptance or completion without direct evidence on that SHA.
+
+
+## Mandatory latest-source governance preflight
+Before every task, agent action, repository edit, test, build or deployment, fetch the current `main` head and the complete operative Constitution from its canonical path. Derive the current release identifier, chapter/article counts, article sequence, titles, cross-references and approval-seal article from that source at runtime. Never carry forward remembered counts or hard-code an article number as the location of a rule.
+
+After any constitutional change, scan all dependent governance documents, AGENTS instructions, scripts, tests and GitHub Actions workflows, then synchronize the current-control block of Issue #102. A stale dependent reference is FAIL/BLOCKED, never PASS. Run negative tests for article renumbering and additions/removals. Do not claim that external agents or tools were updated unless their repository configuration or tool settings were actually changed and verified.

@@ -18,13 +18,13 @@ test("approved Constitution defines Web/PWA-first acceptance and preserves Produ
     "المبادئ التسعة عشر للتنفيذ المتوازي والإغلاق",
     "المزود نفسه هو الحاكم",
     "يتوقف العمل بالسياسة القائمة بكاملها",
-    "# الباب الحادي عشر: الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
-    "## المادة 72: الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
-    "## المادة 73: حظر التطبيقات والواجهات والشاشات والأصول السابقة",
-    "## المادة 74: الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
-    "## المادة 75: الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
-    "## المادة 76: منع العودة والاختبارات الحوكمية الإلزامية",
-    "## المادة 77: قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
+    "الحظر النهائي للهوية السابقة وإزالة آثارها ومنع عودتها",
+    "الحصرية المطلقة للهوية الحالية وحظر الهوية السابقة",
+    "حظر التطبيقات والواجهات والشاشات والأصول السابقة",
+    "الجرد الشامل والحذف والإزالة والاستبدال الإلزامي",
+    "الاستثناءات التاريخية والقانونية والمعرفات التقنية المحمية",
+    "منع العودة والاختبارات الحوكمية الإلزامية",
+    "قبول الهوية والشاشات وإغلاق ملف الهوية السابقة",
     "يُحظر حظراً صريحاً ونهائياً",
     "حذف كل شعار أو رمز أو صورة أو أصل أو ملف أو نص أو مكوّن سابق",
     "HISTORICAL — NON-OPERATIVE — DO NOT USE FOR IMPLEMENTATION",
@@ -38,16 +38,16 @@ test("README and Constitution are byte-identical", () => {
   assert.equal(read("README.md"), read(constitutionPath));
 });
 
-test("approval timestamp is identical in the Constitution header and Article 71", () => {
+test("approval timestamp is identical in the Constitution header and the dynamically located operative article", () => {
   const constitution = read(constitutionPath);
   const header = constitution.split("\n").slice(0, 30).join("\n");
-  const article71 = constitution.split(/^## المادة 71:/m)[1]?.split(/^## المادة 72:/m)[0] ?? "";
+  const articleSections = [...constitution.matchAll(/^## المادة (\\d+):.*$(.*?)(?=^## المادة \\d+:|\\Z)/gms)];\n  const sealSections = articleSections.filter(match => /\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z\\s*\\(UTC\\).*?\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}\\s*\\(Asia\\/Damascus\\)/s.test(match[0]));\n  assert.equal(sealSections.length, 1, "Exactly one current article must carry the approval seal");
   const headerPattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\)\s*=\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/;
   const articlePattern = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*\(UTC\).*?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*\(Asia\/Damascus\)/s;
   const headerStamp = header.match(headerPattern);
-  const articleStamp = article71.match(articlePattern);
+  const articleStamp = sealSections[0]?.[0].match(articlePattern);
   assert.ok(headerStamp, "Header must contain one paired seal");
-  assert.ok(articleStamp, "Article 71 must contain one UTC/Damascus timestamp pair");
+  assert.ok(articleStamp, "The dynamically located approval article must contain one UTC/Damascus timestamp pair");
   assert.deepEqual(articleStamp.slice(1), headerStamp.slice(1));
 });
 
