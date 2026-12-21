@@ -10,6 +10,7 @@ const workflow = name => read(".github/workflows/" + name);
 test("required validation workflows preserve in-flight exact-SHA runs", () => {
   const files = [
     "constitution-governance.yml",
+    "execution-verification-gate.yml",
     "flutter-ci.yml",
     "economy-regression.yml",
     "mawdda-domain-regression.yml",
@@ -38,6 +39,7 @@ test("production release gate uses an explicit exact-SHA required workflow allow
   const source = workflow("firebase-hosting-merge.yml");
   const required = [
     "Constitution Governance Gate",
+    "Execution Verification Gate",
     "Web/PWA CI — production browser build and validation",
     "Full Safe Functions Emulator Regression",
     "X-MOOD Platform domain regression",
@@ -48,13 +50,45 @@ test("production release gate uses an explicit exact-SHA required workflow allow
     "CodeQL Static Security Analysis (read-only)",
   ];
   for (const name of required) assert.ok(source.includes('"' + name + '"'), "Missing release prerequisite: " + name);
-  assert.match(source, /\.event == "push"/);
+  assert.match(source, /\.event == \$event/);
   assert.match(source, /\.head_sha == \$sha/);
   assert.match(source, /\.status != "completed" \|\| \.conclusion != "success"/);
   assert.doesNotMatch(source, /\.event == "dynamic"/);
   assert.doesNotMatch(source, /select\(\.head_sha == \$sha and \(\.event == "push" or \.event == "dynamic"\)\)/);
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?head_sha=\$SHA&per_page=100"/);
   assert.match(source, /gh api --paginate --slurp "repos\/\$REPOSITORY\/actions\/runs\?per_page=100"/);
+});
+
+test("static verification follows constitutional preflight and tests follow the verification gate", () => {
+  const staticWorkflows = [
+    "dependency-security-audit.yml",
+    "refresh-flutter-lock.yml",
+    "codeql-analysis.yml",
+  ];
+  for (const file of staticWorkflows) {
+    const source = workflow(file);
+    assert.ok(source.includes('"Constitution Governance Gate"'), file + " must wait for constitutional preflight");
+    assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
+  }
+
+  const gate = workflow("execution-verification-gate.yml");
+  assert.ok(gate.includes('"Constitution Governance Gate"'));
+  for (const name of ["Dependency Security Audit", "Flutter lockfile validation", "CodeQL Static Security Analysis (read-only)"]) {
+    assert.ok(gate.includes('"' + name + '"'), "Verification gate missing " + name);
+  }
+
+  const testWorkflows = [
+    "flutter-ci.yml",
+    "economy-regression.yml",
+    "mawdda-domain-regression.yml",
+    "scanner-regression.yml",
+    "full-safe-functions-emulator-regression.yml",
+  ];
+  for (const file of testWorkflows) {
+    const source = workflow(file);
+    assert.ok(source.includes('"Execution Verification Gate"'), file + " must wait for static verification");
+    assert.match(source, /github\.event\.workflow_run\.head_sha \|\| github\.sha/);
+  }
 });
 
 test("production deployment is sequenced after the required build and resource plan", () => {
