@@ -6362,16 +6362,16 @@ export const joinRoom = onCall(async (request) => {
       if (!guestProfile.exists || !isGuestSessionActive(guestSession.data())) {
         throw new HttpsError("permission-denied", "جلسة الزائر غير مكتملة أو انتهت صلاحيتها.");
       }
-      const approverValid = data.guestAudienceApprovedByRole === "platform_owner"
-        ? typeof data.guestAudienceApprovedBy === "string" && data.guestAudienceApprovedBy.length > 0
-        : data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
-          approvalModeratorExists &&
-          approvalModeratorUserData?.profileCompleted === true &&
-          isMemberAccountInGoodStanding(approvalModeratorUserData) &&
-          typeof approvalModeratorUserData?.age === "number" && Number.isSafeInteger(approvalModeratorUserData.age) && approvalModeratorUserData.age >= 18 &&
-          hasSuperOwnerGuestApprovalPermission(
-            approvalModeratorData?.permissions, approvalModeratorData?.assignedByPlatformOwner,
-          );
+      const approverValid =
+        data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
+        approvalModeratorExists &&
+        approvalModeratorUserData?.profileCompleted === true &&
+        isMemberAccountInGoodStanding(approvalModeratorUserData) &&
+        typeof approvalModeratorUserData?.age === "number" &&
+        Number.isSafeInteger(approvalModeratorUserData.age) && approvalModeratorUserData.age >= 18 &&
+        hasSuperOwnerGuestApprovalPermission(
+          approvalModeratorData?.permissions, approvalModeratorData?.assignedByPlatformOwner,
+        );
       if (!approverValid || !canJoinGuestRoom({
         roomAudience: data.audience, roomKind: data.kind, roomStatus: data.status,
         guestAudienceApproved: data.guestAudienceApproved,
@@ -6445,12 +6445,13 @@ export const setRoomAudience = onCall(async (request) => {
       const moderator = moderatorSnapshot.data() ?? {};
       const delegatedApproval = moderatorSnapshot.exists &&
         hasSuperOwnerGuestApprovalPermission(moderator.permissions, moderator.assignedByPlatformOwner);
-      if (!platformOwner && !delegatedApproval) {
-        throw new HttpsError("permission-denied", "اعتماد إتاحة الغرفة للضيف يتطلب مشرفاً عينه Super Owner ومنحه صلاحية اعتماد الضيوف صراحةً.");
+      if (!delegatedApproval) {
+        throw new HttpsError("permission-denied", "الموافقة التشغيلية على دخول الضيوف لا تصدر إلا من مشرف عيّنه Super Owner ومنحه صلاحية اعتماد الضيوف صراحةً.");
       }
-      if (!platformOwner && (!actorSnapshot.exists ||
+      if (!actorSnapshot.exists ||
           !isMemberAccountInGoodStanding(actorSnapshot.data()) ||
-          !Number.isSafeInteger(actorSnapshot.data()?.age) || actorSnapshot.data()!.age < 18)) {
+          typeof actorSnapshot.data()?.age !== "number" ||
+          !Number.isSafeInteger(actorSnapshot.data()?.age) || actorSnapshot.data()!.age < 18) {
         throw new HttpsError("permission-denied", "اعتماد غرفة للجمهور العام يتطلب مشرفاً مفوضاً بعضوية فعالة وبالغاً.");
       }
       if (room.kind !== "public") {
@@ -6466,7 +6467,7 @@ export const setRoomAudience = onCall(async (request) => {
       guestAudiencePolicyVersion: audience === "all_ages" ? "2026-12-22" : FieldValue.delete(),
       guestAudienceApprovedBy: audience === "all_ages" ? actorUid : FieldValue.delete(),
       guestAudienceApprovedByRole: audience === "all_ages"
-        ? (platformOwner ? "platform_owner" : "super_owner_delegated_room_moderator") : FieldValue.delete(),
+        ? "super_owner_delegated_room_moderator" : FieldValue.delete(),
       guestAudienceApprovedAt: audience === "all_ages" ? now : FieldValue.delete(),
       updatedAt: now,
     });
