@@ -2,7 +2,7 @@
 
 > ** — 2026-11-28:** / . `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`. . ( ) .
 
-Status: mode-aware code and emulator coverage exist on the development branch; **no production worker is deployed or enabled**. This document is subordinate to the binding constitution, especially sections 19.1–19.3.
+Status: mode-aware source behavior and emulator coverage are documented; **no production retention worker is deployed or enabled**. This is a subordinate operational specification, not a constitution or production-activation authority. The current approved Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md` (`X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`). Its Articles 23, 44, 45 and 47 govern conversation types, privacy, administrative access and file security; they do not set the numeric direct-chat retention periods.
 
 ## Approved product policy (do not flatten into one universal text lifetime)
 
@@ -145,7 +145,7 @@ The development branch now contains the first-sender mode selection, fixed first
 
 ## Current governing-policy implementation addendum — 2026-11-28
 
-This addendum supersedes the historical inactivity/notice/selector statements above. The authoritative product decisions are in `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`.
+This addendum supersedes the historical inactivity/notice/selector statements above. The referenced 2026-11-28 policy file carries a 2026-12-14 governance override marking its dated body historical/superseded; it is retained as decision-traceability evidence, not as an independent current authority. The Binding behavior below is the latest operational clarification for these implementation details, subject to the approved 2026-12-21 Constitution and later non-conflicting Super Owner decisions.
 
 ### Binding behavior
 - Temporary direct-chat expiry is anchored to the server timestamp of the **first successful message**. It is not an inactivity timer and never resets when more messages arrive. The four-hour deadline is stored in `temporaryRetentionStartedAt` and `temporaryRetentionExpiresAt`.
