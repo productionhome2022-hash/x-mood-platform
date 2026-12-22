@@ -12,6 +12,13 @@ Do not block engineering work merely because final commercial prices have not be
 
 All amounts below are experimental starter values, not fixed commercial commitments. Callable validation, versioning and audit logging remain server-side.
 
+## Current room access, capacity and call boundaries — 2026-12-22
+
+- Public rooms are owned and operated by X-MOOD PLATFORM. Guest access requires an active all-ages public room and a current room-scoped approval by a moderator appointed by Super Owner with the explicit approveGuestAccess permission. An all-ages label alone is insufficient.
+- Rented private-room capacity tiers are 5, 10, 25, 50, 100, 500 and 1,000 total room members. These are membership caps, not group-call participant caps.
+- Public rooms and public chats have no voice or video calls, one-to-one or group. Group audio/video calls are limited to active rented private rooms; group audio is capped at five participants total and group video at four total, including the creator. Eligible one-to-one calls remain confined to direct private conversations.
+- No rental plan or commercial price is preloaded by the Functions default configuration. The historical table below records experimental engineering values only. Rental purchase and renewal remain unavailable until Super Owner explicitly saves and enables the applicable owner-controlled plans and prices; this is separate from any production billing authorization.
+
 ## Private room rental (coins)
 
 | Plan | Duration | Experimental price |
@@ -21,7 +28,7 @@ All amounts below are experimental starter values, not fixed commercial commitme
 | room_180d | 180 days | 5,000 coins |
 | room_365d | 365 days | 9,000 coins |
 
-The member room flow reads published plans, displays the current price, and submits the displayed price as an expected-price confirmation. The server re-reads the current plan and performs the coin debit, room creation, rental receipt and wallet ledger write in one Firestore transaction. Request IDs make retries idempotent.
+The member room flow reads only Super Owner-published plans, displays the current price and selected capacity, and submits the displayed price as an expected-price confirmation. The code default catalog is empty; historical experimental rows below are not silently offered. The server re-reads the current plan and performs the coin debit, room creation, rental receipt and wallet ledger write in one Firestore transaction. Request IDs make retries idempotent.
 
 Renewal uses the same server-side pricing and transaction rules. Existing rental expiry is extended from the later of now or the current expiry. Expired rentals enter a 24-hour frozen grace period, then close without deleting room history. Closing does not refund already-consumed rental time. Ownership transfer requires an eligible existing room member and is audited. Members can leave rooms; owners must transfer or close first.
 
