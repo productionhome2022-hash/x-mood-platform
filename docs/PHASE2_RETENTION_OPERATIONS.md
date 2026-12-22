@@ -1,6 +1,6 @@
 # X-MOOD PLATFORM chat retention — implementation and infrastructure gate
 
- > **CURRENT RETENTION POLICY STATUS — 22 DECEMBER 2026:** The operational details below are subordinate to the approved 21 December Constitution. The 28 November policy documents are historical decision records only; see the current Binding behavior section below for the latest implementation rules.
+> **CURRENT RETENTION POLICY STATUS — 22 DECEMBER 2026:** The operational details below are subordinate to the approved 21 December Constitution. The 28 November policy documents are historical decision records only; see the current Binding behavior section below for the latest implementation rules.
 
 Status: mode-aware source behavior and emulator coverage are documented; **no production retention worker is deployed or enabled**. This is a subordinate operational specification, not a constitution or production-activation authority. The current approved Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md` (`X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`). Its Articles 23, 44, 45 and 47 govern conversation types, privacy, administrative access and file security; they do not set the numeric direct-chat retention periods.
 
