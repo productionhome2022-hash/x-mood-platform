@@ -29,21 +29,10 @@ test("room rental plan validation rejects duplicate identifiers and unsafe price
   });
 });
 
-test("experimental room rental prices remain bounded, unique, and explicitly provisional", () => {
-  assert.deepEqual(
-    DEFAULT_ROOM_RENTAL_PLANS.map(({ planId, durationDays, priceCoins, active }) => ({
-      planId, durationDays, priceCoins, active,
-    })),
-    [
-      { planId: "room_30d", durationDays: 30, priceCoins: 1000, active: true },
-      { planId: "room_90d", durationDays: 90, priceCoins: 2700, active: true },
-      { planId: "room_180d", durationDays: 180, priceCoins: 5000, active: true },
-      { planId: "room_365d", durationDays: 365, priceCoins: 9000, active: true },
-    ],
-  );
-  assert.equal(validateRoomRentalPlans(DEFAULT_ROOM_RENTAL_PLANS).length, 4);
+test("no rental price or duration is offered before Super Owner configures a plan", () => {
+  assert.deepEqual(DEFAULT_ROOM_RENTAL_PLANS, []);
+  assert.deepEqual(validateRoomRentalPlans(DEFAULT_ROOM_RENTAL_PLANS), []);
 });
-
 
 test("owner-configured room rental prices and durations accept safe custom terms", () => {
   const custom = [
