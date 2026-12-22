@@ -788,6 +788,12 @@
 19. في نمط normal، تنتهي صلاحية كل رسالة نصية بعد سبعة أيام من وقت إنشائها/إرسالها المسجل خادمياً. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 20. في نمط important، تنتهي صلاحية كل رسالة نصية بعد ثلاثين يوماً كاملة (720 ساعة) من وقت إنشاء الرسالة المسجل خادمياً؛ وقد حُسمت مدة الثلاثين يوماً ورفض بديل التسعين يوماً بقرار المالك. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 
+**النص الحرفي من RET-005 في النطاق الذي لم يستبدله قرار أحدث:**
+> - **Owner decision:** important-chat text retention is exactly **30 days (720 hours)** from the server-authoritative message creation timestamp. The 90-day alternative is rejected for this policy.
+> - Important-chat media remains subject to the existing four-hour media-retention rule; this decision changes text retention only.
+
+**قيد RET-005:** لا يُنقل السطر التاريخي التالي في RET-005 بشأن انتهاء المحادثة المؤقتة بعد أربع ساعات من الخمول؛ فقد استُبدل بقاعدة أول رسالة ناجحة ثابتة في قسم **Binding behavior** الأحدث.
+
 ### النص الحرفي للملحق التشغيلي الأحدث — PHASE2_RETENTION_OPERATIONS.md
 
 > This addendum supersedes the historical inactivity/notice/selector statements above.
