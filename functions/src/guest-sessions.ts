@@ -252,9 +252,9 @@ export const listGuestPublicRooms = onCall(async (request) => { enforceCallableG
   if (!profile.exists || !isGuestSessionActive(session.data())) {
     throw new HttpsError("permission-denied", "أكمل بيانات الزائر وابدأ جلسة صالحة قبل تصفح الغرف.");
   }
-  // Apply all eligibility predicates in Firestore before limiting. Filtering
-  // only the first 200 active rooms can hide eligible public rooms behind
-  // unrelated/private/adult rooms as the platform grows.
+  // Filter room-level eligibility in Firestore first. Delegated moderator
+  // status and authority are then revalidated against the room-scoped moderator
+  // record and the moderator's current account before exposing the room.
   const roomSnapshot = await db().collection("rooms")
     .where("status", "==", "active")
     .where("kind", "==", "public")
