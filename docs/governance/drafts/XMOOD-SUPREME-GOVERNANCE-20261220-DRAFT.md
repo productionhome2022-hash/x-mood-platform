@@ -851,12 +851,7 @@
 
 **قيد النسخ الحرفي:** لم يُنقل البند الثالث من RET-006 بصيغته الأقدم التي جمعت الرسالة والوسيط في صلاحية الحذف؛ لأن الملحق التشغيلي الأحدث في `docs/PHASE2_RETENTION_OPERATIONS.md` يحسم صراحةً أن الحذف اليدوي يقتصر على وسائط الرسائل، وأن حذف النص يدوياً مرفوض خادمياً. لذلك يحكم هذا القيد الفقرتين 30 و31 أعلاه، ولا تُعاد الصياغة التاريخية الأوسع بوصفها سياسة نافذة.
 
-**النص الحرفي الأحدث من قسم Binding behavior في `docs/PHASE2_RETENTION_OPERATIONS.md`:**
-> - Neither sender nor recipient may manually delete text in direct chats or rooms. The direct and room delete callables now reject text deletion.
-> - Sender-only manual deletion controls apply to media messages only. `delete for me` hides the sender's media message locally; `delete for everyone` tombstones the media asset and removes the media message from the conversation.
-> - Media expiry is measured independently from each successful server-side message link (`mediaSentAt`) and remains four hours. Manual delete and expiry first revoke new delivery by moving the asset out of `security_approved`; physical Storage generation deletion is delegated to the scheduled retention worker.
-> - The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
-> - The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
+**النص الحاكم للحذف:** تطبق على أدوات الحذف الفقرتان 30 و31 أعلاه وفق النص الحرفي الكامل لقسم **Binding behavior** المنقول في بداية هذه المادة؛ ولا يعاد نقل البند التاريخي من RET-006 الذي جمع `message/media` في صلاحية حذف واحدة.
 
 ### سابعاً — الحدود الفنية للوسائط والصوت المسجل
 
