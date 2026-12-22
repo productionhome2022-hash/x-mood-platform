@@ -1,6 +1,8 @@
-> **CURRENT GOVERNANCE OVERRIDE — 14 DECEMBER 2026:** The sole effective Constitution is `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL` (Articles 1–82 plus Article 68 bis). This document's dated body and earlier 81-article references remain historical evidence only. The lab is fully frozen under Article 76, including documentation and synchronization; cross-repository parity is `SUSPENDED_BY_SUPER_OWNER`. No lab access, production/Firebase Live, billing, physical-device testing or 5,000-persona simulation is authorized.
+> **CURRENT GOVERNANCE OVERRIDE — 22 DECEMBER 2026:** The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`. This 28 November policy body is preserved as historical decision evidence only; it is not an independent current authority. Current operational retention details are in `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**, read together with the non-conflicting owner-approved decisions retained for traceability and the current Constitution.
 
-> **HISTORICAL / SUPERSEDED — 11 DECEMBER 2026:** This technical retention policy is subordinate to Articles 61, 65, 67 and 77. It does not authorize live deletion, Firebase Production access, or changes to live retention. It is not an independent current authority. The sole governing source is [the complete X-MOOD PLATFORM constitution](../governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-10.md), identifier `XMOOD-SUPREME-GOVERNANCE-20261210-81ARTICLES-FINAL`. Any conflict is resolved by the complete constitution and the latest explicit Super Owner order.
+> **HISTORICAL / SUPERSEDED — 14 DECEMBER 2026:** The dated policy body was superseded as an independent authority on 14 December. Earlier references here to the 10 December constitutional identifier, article count, or article numbering are historical. Do not copy its old inactivity-reset, participant-notice, unresolved-selector, or broad message/media deletion wording as current policy where later binding behavior differs.
+
+---
 
 ---
 
