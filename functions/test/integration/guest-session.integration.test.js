@@ -118,6 +118,14 @@ test("guest onboarding stores no age and grants only active all-ages public-room
     await assert.rejects(
       () => setRoomAudience.run({
         data: { roomId, audience: "all_ages", confirmGeneralAudienceModeration: true },
+        auth: { uid: ownerOperatorUid, token: ownerToken },
+      }),
+      (error) => error && error.code === "permission-denied",
+      "Super Owner must use an explicitly appointed room moderator for operational guest approval",
+    );
+    await assert.rejects(
+      () => setRoomAudience.run({
+        data: { roomId, audience: "all_ages", confirmGeneralAudienceModeration: true },
         auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
       }),
       (error) => error && error.code === "permission-denied",
