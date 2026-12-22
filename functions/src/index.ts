@@ -6341,13 +6341,18 @@ export const joinRoom = onCall(async (request) => {
     const data = room.data()!;
     let approvalModeratorExists = false;
     let approvalModeratorData: Record<string, unknown> | null = null;
+    let approvalModeratorUserData: Record<string, unknown> | null = null;
     if (isGuest && data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
         typeof data.guestAudienceApprovedBy === "string") {
       const approvalModerator = await transaction.get(
         roomRef.collection("moderators").doc(data.guestAudienceApprovedBy),
       );
-      approvalModeratorExists = approvalModerator.exists;
+      const approvalModeratorUser = await transaction.get(
+        db.collection("users").doc(data.guestAudienceApprovedBy),
+      );
+      approvalModeratorExists = approvalModerator.exists && approvalModeratorUser.exists;
       approvalModeratorData = approvalModerator.data() ?? null;
+      approvalModeratorUserData = approvalModeratorUser.data() ?? null;
     }
     const [user, membership, guestProfile, guestSession] = await Promise.all([
       transaction.get(userRef), transaction.get(membershipRef),
@@ -6361,6 +6366,9 @@ export const joinRoom = onCall(async (request) => {
         ? typeof data.guestAudienceApprovedBy === "string" && data.guestAudienceApprovedBy.length > 0
         : data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
           approvalModeratorExists &&
+          approvalModeratorUserData?.profileCompleted === true &&
+          isMemberAccountInGoodStanding(approvalModeratorUserData) &&
+          Number.isSafeInteger(approvalModeratorUserData?.age) && approvalModeratorUserData!.age >= 18 &&
           hasSuperOwnerGuestApprovalPermission(
             approvalModeratorData?.permissions, approvalModeratorData?.assignedByPlatformOwner,
           );
