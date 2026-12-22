@@ -1698,7 +1698,7 @@ The current source contains a four-seat `legal_administrative_supervisor` capaci
 **Current state:** fail-closed and owner-controlled; no unauthorized delegation is enabled. The required implementation remains OPEN: bind each of the four owner-approved assignments to a person who already holds the formal `Admin` or `Media Admin` role; verify the exact active grant, permission, resource scope, expiry/version and step-up authentication on every contract operation; append the immutable owner audit event atomically; and test allowed/denied access, revocation, stale grants, cross-member scope and secure download/send in the emulator. Do not reinterpret a specialized assignment as a fourth formal platform role.
 ~~~
 
-تُقرأ الإشارات الواردة في النص الحرفي إلى «Article 59» باعتبارها ترقيم المادة في الدستور السابق الذي كان الدليل ينفذه، وتُطبق أحكامها الموضوعية هنا وفق ترقيم هذا الباب العاشر. ويظل هذا النقل الحرفي تابعاً للدستور الحالي ولا ينشئ سلطة تتجاوز Super Owner أو يفعّل صلاحية لم يثبت تنفيذها خادمياً.
+يُحفظ المقطع الإنجليزي السابق بوصفه نقلاً حرفياً من نسخة تاريخية للدليل التشغيلي، ولا يُعد وصفه الداخلي بأنه «Current subordinate operating guide» إثباتاً لاستمرار سريانه حتى تاريخ هذه المسودة. كما أن خانة «Governing constitution» التي تسمي دستور 10 ديسمبر 2026، وإشارات «Article 59»، بيانات مرجعية تاريخية تخص النسخة المنقولة والدستور الذي كان الدليل ينفذه وقت إعدادها، ولا تمثل مرجعية دستورية حالية أو ترقيمًا موازياً لهذه المسودة. وتُطبق الأحكام الموضوعية التي اعتمدتها هذه المسودة وفق موادها الحالية، ولا يُحتج بأي بيان تاريخي في المقطع المنقول لتجاوزها أو لإنشاء صلاحية أو تفويض أو تفعيل وظيفة لم يثبت تنفيذها خادمياً.
 
 ## المادة 94: النماذج والاتفاقيات الخاصة والاحتفاظ وعدم اختلاق الشروط
 
