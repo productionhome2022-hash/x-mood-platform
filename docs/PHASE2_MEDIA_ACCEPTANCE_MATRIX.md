@@ -2,6 +2,8 @@
 
 Status snapshot: 2026-11-13. This document is a release gate, not a claim that every gate has passed.
 
+> **Current retention-policy supersession — 22 December 2026:** The dated 2026-11-13 retention schedule and its universal seven-day chat-text wording below are historical acceptance evidence only. Current direct-chat retention is: temporary conversation deletion four hours after the first successful server-recorded message; normal text seven days; important text thirty days; all chat/room media four hours from `mediaSentAt`. Manual text deletion is prohibited; sender-only manual deletion is limited to the sender's own media. The current operational detail is in `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**. This notice preserves historical test evidence and does not claim production activation.
+
 ## Owner-approved chat attachment policy
 
 - Ordinary members may send only ordinary images, animated GIF images, audio and video in direct chats, public rooms and rented private rooms. The same rule applies to their ability to receive peer-sent attachments: document attachments from another member are not deliverable.
