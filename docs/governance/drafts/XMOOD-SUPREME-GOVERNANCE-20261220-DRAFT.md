@@ -788,16 +788,22 @@
 19. في نمط normal، تنتهي صلاحية كل رسالة نصية بعد سبعة أيام من وقت إنشائها/إرسالها المسجل خادمياً. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 20. في نمط important، تنتهي صلاحية كل رسالة نصية بعد ثلاثين يوماً كاملة (720 ساعة) من وقت إنشاء الرسالة المسجل خادمياً؛ وقد حُسمت مدة الثلاثين يوماً ورفض بديل التسعين يوماً بقرار المالك. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 
-**النص الحرفي لقرار RET-005 المعتمد بتاريخ 19 نوفمبر 2026:**
+### النص الحرفي للملحق التشغيلي الأحدث — PHASE2_RETENTION_OPERATIONS.md
 
-> - **Owner decision:** important-chat text retention is exactly **30 days (720 hours)** from the server-authoritative message creation timestamp. The 90-day alternative is rejected for this policy.
-> - Important-chat media remains subject to the existing four-hour media-retention rule; this decision changes text retention only.
-> - Normal-chat text remains seven days; normal/important chat media remains four hours; temporary direct-chat mode remains a full-conversation deletion after four hours of server-recorded inactivity, subject to the unresolved selection/consent and complete lifecycle gates in RET-004.
-> - This entry resolves any earlier documentation conflict between 30 and 90 days for important-chat text. The unified constitution, vision, decision register, implementation traceability, backend policy constants, scheduled worker and boundary tests must all remain aligned to 30 days.
-> - **Implementation status:** policy value is already represented as 30 days in the inspected constitution, RET-003, backend constant and unit/integration boundary tests. This approval does not certify full temporary-chat deletion, production activation, exact-head CI success, or release readiness.
-> - **Authority:** explicit owner confirmation in the project conversation dated 19 November 2026.
+> This addendum supersedes the historical inactivity/notice/selector statements above. The authoritative product decisions are in `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`.
 
-**تحديد نطاق النقل:** يثبت هذا الاقتباس قرار الثلاثين يوماً للنص المهم وحده. أما عبارة RET-005 القديمة عن احتساب انتهاء المحادثة المؤقتة من آخر نشاط، وما ورد فيها عن بقاء قرار اختيار النمط والموافقة الثنائية مفتوحاً، فقد تجاوزها قرار RET-006 ثم توضيح المالك التنفيذي اللاحق؛ لذلك لا تُنقل بوصفها حكماً نافذاً. الحكم الجاري للمحادثة المؤقتة هو ما ورد في الفقرات 17 و18 و22 و23 أعلاه، أي أربع ساعات من أول رسالة ناجحة مسجلة خادمياً، دون تمديد بالرسائل اللاحقة ودون اشتراط موافقة ثنائية أو إشعار مستقل.
+**Binding behavior — النص الحرفي:**
+
+> - Temporary direct-chat expiry is anchored to the server timestamp of the **first successful message**. It is not an inactivity timer and never resets when more messages arrive. The four-hour deadline is stored in `temporaryRetentionStartedAt` and `temporaryRetentionExpiresAt`.
+> - The first sender supplies one of `temporary`, `normal`, or `important`; the server persists it once and later requests cannot change it. Direct text and direct attachment send paths both enforce this.
+> - No standalone retention-mode notice is sent to either participant.
+> - Neither sender nor recipient may manually delete text in direct chats or rooms. The direct and room delete callables now reject text deletion.
+> - Sender-only manual deletion controls apply to media messages only. `delete for me` hides the sender's media message locally; `delete for everyone` tombstones the media asset and removes the media message from the conversation.
+> - Media expiry is measured independently from each successful server-side message link (`mediaSentAt`) and remains four hours. Manual delete and expiry first revoke new delivery by moving the asset out of `security_approved`; physical Storage generation deletion is delegated to the scheduled retention worker.
+> - The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
+> - The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
+
+**حدود الاستناد:** هذا هو الملحق الذي يصرح صراحةً بأنه يتجاوز صيغ الخمول والإشعار واختيار النمط التاريخية. لذلك لا تُنقل أحكام RET-005 أو RET-006 التاريخية المتعارضة معه بوصفها سياسة جارية؛ ويظل قرار RET-005 صالحاً فقط في نطاق تثبيت مدة النص المهم بثلاثين يوماً، كما هو مثبت في الفقرة 20 أعلاه، دون استيراد صياغته القديمة عن المحادثة المؤقتة.
 21. يطبق الخادم المدد باستخدام توقيت موثوق UTC والطوابع الزمنية الخادمية وحدها، ولا تعتمد المدة على ساعة جهاز العضو أو المنطقة الزمنية المحلية أو وقت فتح الإشعار أو وقت تحميل الملف أو وقت إعادة الاتصال. ويجب أن تبقى مدة النص مستقلة عن مدة الوسائط؛ فلا تمتد مدة الوسائط إلى سبعة أو ثلاثين يوماً بسبب نمط النص.
 22. النص الحرفي الأحدث المعتمد في توجيه تشغيل الاحتفاظ هو:
 > - Temporary direct chat: delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
