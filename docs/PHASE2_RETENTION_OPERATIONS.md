@@ -1,6 +1,6 @@
 # X-MOOD PLATFORM chat retention — implementation and infrastructure gate
 
-> ** — 2026-11-28:** / . `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`. . ( ) .
+ > **CURRENT RETENTION POLICY STATUS — 22 DECEMBER 2026:** The operational details below are subordinate to the approved 21 December Constitution. The 28 November policy documents are historical decision records only; see the current Binding behavior section below for the latest implementation rules.
 
 Status: mode-aware source behavior and emulator coverage are documented; **no production retention worker is deployed or enabled**. This is a subordinate operational specification, not a constitution or production-activation authority. The current approved Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md` (`X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`). Its Articles 23, 44, 45 and 47 govern conversation types, privacy, administrative access and file security; they do not set the numeric direct-chat retention periods.
 
@@ -9,15 +9,15 @@ Status: mode-aware source behavior and emulator coverage are documented; **no pr
 - **Temporary direct chat:** delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
 - **Normal chat:** media expires four hours after each media item is sent; text expires seven days after each text message is sent.
 - **Important chat:** media expires four hours after each media item is sent; text expires thirty days after each text message is sent.
-- The first successful sender selects the immutable conversation mode (`temporary`, `normal`, or `important`). The receiver cannot change it; no bilateral consent or standalone retention notice is required. See the governing retention policy.
+- The first successful sender selects the immutable conversation mode (`temporary`, `normal`, or `important`). The receiver cannot change it; no bilateral consent or standalone retention notice is required. See the current Binding behavior below and the non-conflicting owner-approved decision excerpts in the traceability register; the 28 November policy file is historical only.
 - Media expiry is independent of text expiry. The four-hour media deadline applies to all chat/room media, with originals and platform-controlled derivatives/references handled under the approved exact-object deletion process.
 
-## Current development implementation and limitations
+## Implementation snapshot and limitations (historical branch references)
 
 - Chat media assets with purpose `chat` or `room` receive a four-hour retention deadline when the validated asset is linked to a sent direct-chat/room message (`mediaSentAt`), not when upload finalization or an unused upload intent is created. The sweep targets exact original object paths/generations and deterministic sanitized WebP derivative paths, then leaves a content-free tombstone.
 - Tombstones remain as non-content metadata. Chat/room media reconciliation runs every five minutes; the temporary full-chat worker runs every minute. Stories and stickers retain their separate hourly cadence; profile albums and avatar/cover retain their separate daily cadence.
 - The chat text worker reads the persisted direct-chat `retentionMode`: legacy/missing mode resolves to normal (7 days), important mode uses 30 days, and temporary mode is excluded from the per-message 7/30-day worker. Room text follows the normal seven-day path.
-- The first-message temporary-chat worker and legacy first-message-clock backfill are now present on the development branch. Production activation remains disabled. Exact-head GitHub CI/emulator verification is still required before source-level closure.
+- The first-message temporary-chat worker and legacy first-message-clock backfill are present in the repository source snapshot. Any prior development-branch references in this section are historical and do not alter the current main-only execution rule. Production activation remains disabled. Exact-head GitHub CI/emulator verification is still required before source-level closure.
 - Operational media access audit events are stamped with a 90-day expiry and removed by a scheduled cleanup job.
 - Jobs are disabled by default through `x_mood_RETENTION_JOBS_ENABLED=false`. Enabling is additionally refused unless the active Google Cloud project ID is explicitly named as test/staging/dev/demo/nonprod/sandbox and is not the production project `mawda-app-2026`.
 - The chat/room worker now uses cursor-based pagination for due assets and tombstone reconciliation, with no fixed page-count ceiling. Failed assets remain eligible for a later five-minute retry, while the cursor allows the current invocation to continue to later records. This source change still requires exact-head CI execution and emulator proof. No bucket-wide prefix sweep is permitted.
@@ -35,14 +35,16 @@ Status: mode-aware source behavior and emulator coverage are documented; **no pr
 
 ## Important limitations and remaining work
 
-- The hourly scheduler is a periodic cleanup mechanism, not a hard real-time SLA. Immediate access denial at expiry must be enforced by the server delivery/authorization paths. Production-grade guarantees also require monitoring, alerting, retry/dead-letter handling and proof that scheduler outages/backlogs cannot leave data accessible beyond the approved deadline. The current workers remain disabled by default and are not deployed in production.
+- The scheduled cleanup worker is a periodic mechanism, not a hard real-time SLA. Immediate access denial at expiry must be enforced by the server delivery/authorization paths. Production-grade guarantees also require monitoring, alerting, retry/dead-letter handling and proof that scheduler outages/backlogs cannot leave data accessible beyond the approved deadline. The current workers remain disabled by default and are not deployed in production.
 - The code deletes GCS object generations but cannot override bucket soft-delete, retention lock, legal hold, replication or an independent backup. Infrastructure settings must be verified, not assumed.
 - The text worker removes supported Firestore message documents, associated direct-message notifications and known direct-chat text previews. Repository-wide review of any additional text-bearing caches, exports, search indexes or analytics payloads remains a release gate.
 - The 24-month owner-review hash-chain retention requires checkpoint/anchor design before old chain entries can be pruned without destroying verifiability.
 - Story expiry, weekly profile-gallery cleanup, 30-day avatar/cover fallback and non-production live ClamAV/GCS end-to-end deployment remain separate acceptance items.
 - No production project, live member data, production Storage bucket, production Firestore backup, or production deployment was modified.
 
-## Validation evidence
+## Historical validation evidence (exact SHAs only)
+
+The runs below are tied to the historical application SHAs shown. They do not prove CI on the current main HEAD, real GCS behavior, deployed schedulers, or production deletion.
 
 - Current development-head CI run [43759278023](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/43759278023) passed on SHA `46f1021c98701a42fb85a02757f35166edf7c866`; its backend job includes mode-aware chat-retention integration and Firestore/Storage emulator rules. The documentation-only successor SHA is being revalidated separately.
 - Domain regression run [43759278052](https://github.com/productionhome2022-hash/x-mood-platform/actions/runs/43759278052) passed on the same application HEAD and includes retention/room reservation emulator regression.
@@ -157,7 +159,7 @@ This addendum supersedes the historical inactivity/notice/selector statements ab
 - The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
 - The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
 
-### Source changes made on the development branch
+### Historical source-change notes (branch references are not current execution authority)
 - `functions/src/chat-retention-policy.ts`: fixed first-message expiry helpers; removed the participant-facing retention notice helper.
 - `functions/src/direct-message.ts` and `functions/src/index.ts`: accept and persist the first sender's mode, reject sends after temporary expiry, hide expired/pending temporary chats from read/inbox paths, and reject manual text deletion.
 - `functions/src/media.ts`: direct attachment creation persists the first sender's mode; manual delete now immediately tombstones access and queues physical deletion rather than deleting Storage objects inline.
@@ -166,6 +168,6 @@ This addendum supersedes the historical inactivity/notice/selector statements ab
 - Added/updated unit and emulator integration coverage for fixed first-message expiry, mode immutability, protected text, queued media deletion, full temporary-chat deletion, and legal-hold deferral.
 
 ### Verification status and explicit limitations
-These source edits have been committed to the development branch, but they are **not considered closed until GitHub Actions on the final exact SHA completes successfully**. This record does not claim a successful build or emulator run.
+These source edits were committed at the time to the branch identified in the historical record; that branch reference is not current execution authority. They are **not considered closed until GitHub Actions on the final exact SHA completes successfully**. This record does not claim a successful build or emulator run.
 The scheduled functions remain guarded by the existing explicit enablement/project allowlist. No production worker was enabled, no deployment or Firebase mutation was performed, and no 5,000-persona simulation was run.
 Signed URLs already issued before a deletion tombstone may remain usable until their own expiry; the current signed-URL architecture must be assessed separately before claiming instantaneous revocation of already-issued bearer URLs. The tombstone blocks new URL issuance and all new server-mediated delivery. Physical deletion of Storage generations is worker-driven. Bucket soft-delete/versioning, backup/PITR, replication and CDN/cache behavior remain separate infrastructure evidence gates; no claim of universal physical erasure is made without that evidence.
