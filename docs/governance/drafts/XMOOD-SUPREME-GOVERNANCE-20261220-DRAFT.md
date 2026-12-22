@@ -787,6 +787,17 @@
 18. في نمط temporary، يثبت الخادم موعد حذف المحادثة بالكامل بعد أربع ساعات من أول رسالة ناجحة مسجلة خادمياً. ويشمل الحذف جميع الرسائل النصية والوسائط والمرفقات والمراجع والمشتقات التابعة للمحادثة. ولا تمدد الرسائل اللاحقة الموعد ولا تعيد ضبطه ولا تنشئ مهلة جديدة؛ كما لا يعد إغلاق التطبيق أو الخروج منه أو انقطاع الشبكة وحده دليلاً على نشاط أو خمول يغير الموعد.
 19. في نمط normal، تنتهي صلاحية كل رسالة نصية بعد سبعة أيام من وقت إنشائها/إرسالها المسجل خادمياً. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 20. في نمط important، تنتهي صلاحية كل رسالة نصية بعد ثلاثين يوماً كاملة (720 ساعة) من وقت إنشاء الرسالة المسجل خادمياً؛ وقد حُسمت مدة الثلاثين يوماً ورفض بديل التسعين يوماً بقرار المالك. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
+
+**النص الحرفي لقرار RET-005 المعتمد بتاريخ 19 نوفمبر 2026:**
+
+> - **Owner decision:** important-chat text retention is exactly **30 days (720 hours)** from the server-authoritative message creation timestamp. The 90-day alternative is rejected for this policy.
+> - Important-chat media remains subject to the existing four-hour media-retention rule; this decision changes text retention only.
+> - Normal-chat text remains seven days; normal/important chat media remains four hours; temporary direct-chat mode remains a full-conversation deletion after four hours of server-recorded inactivity, subject to the unresolved selection/consent and complete lifecycle gates in RET-004.
+> - This entry resolves any earlier documentation conflict between 30 and 90 days for important-chat text. The unified constitution, vision, decision register, implementation traceability, backend policy constants, scheduled worker and boundary tests must all remain aligned to 30 days.
+> - **Implementation status:** policy value is already represented as 30 days in the inspected constitution, RET-003, backend constant and unit/integration boundary tests. This approval does not certify full temporary-chat deletion, production activation, exact-head CI success, or release readiness.
+> - **Authority:** explicit owner confirmation in the project conversation dated 19 November 2026.
+
+**تحديد نطاق النقل:** يثبت هذا الاقتباس قرار الثلاثين يوماً للنص المهم وحده. أما عبارة RET-005 القديمة عن احتساب انتهاء المحادثة المؤقتة من آخر نشاط، وما ورد فيها عن بقاء قرار اختيار النمط والموافقة الثنائية مفتوحاً، فقد تجاوزها قرار RET-006 ثم توضيح المالك التنفيذي اللاحق؛ لذلك لا تُنقل بوصفها حكماً نافذاً. الحكم الجاري للمحادثة المؤقتة هو ما ورد في الفقرات 17 و18 و22 و23 أعلاه، أي أربع ساعات من أول رسالة ناجحة مسجلة خادمياً، دون تمديد بالرسائل اللاحقة ودون اشتراط موافقة ثنائية أو إشعار مستقل.
 21. يطبق الخادم المدد باستخدام توقيت موثوق UTC والطوابع الزمنية الخادمية وحدها، ولا تعتمد المدة على ساعة جهاز العضو أو المنطقة الزمنية المحلية أو وقت فتح الإشعار أو وقت تحميل الملف أو وقت إعادة الاتصال. ويجب أن تبقى مدة النص مستقلة عن مدة الوسائط؛ فلا تمتد مدة الوسائط إلى سبعة أو ثلاثين يوماً بسبب نمط النص.
 22. النص الحرفي الأحدث المعتمد في توجيه تشغيل الاحتفاظ هو:
 > - Temporary direct chat: delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
