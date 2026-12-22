@@ -58,3 +58,13 @@ test("owner-configured room rental prices and durations accept safe custom terms
     { ...custom[0], priceCoins: 0 },
   ]), { message: "INVALID_ROOM_RENTAL_PLAN_FIELDS" });
 });
+
+
+test("rented-room capacities are restricted to the seven approved tiers", () => {
+  const { ROOM_RENTAL_CAPACITIES, isSupportedRoomRentalCapacity } = require("../lib/room-rental");
+  assert.deepEqual(ROOM_RENTAL_CAPACITIES, [5, 10, 25, 50, 100, 500, 1000]);
+  for (const capacity of ROOM_RENTAL_CAPACITIES) assert.equal(isSupportedRoomRentalCapacity(capacity), true);
+  for (const capacity of [0, 6, 24, 49, 99, 101, 499, 501, 999, 1001, "50", null]) {
+    assert.equal(isSupportedRoomRentalCapacity(capacity), false);
+  }
+});
