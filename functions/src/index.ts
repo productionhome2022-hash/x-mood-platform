@@ -6368,7 +6368,7 @@ export const joinRoom = onCall(async (request) => {
           approvalModeratorExists &&
           approvalModeratorUserData?.profileCompleted === true &&
           isMemberAccountInGoodStanding(approvalModeratorUserData) &&
-          Number.isSafeInteger(approvalModeratorUserData?.age) && approvalModeratorUserData!.age >= 18 &&
+          typeof approvalModeratorUserData?.age === "number" && Number.isSafeInteger(approvalModeratorUserData.age) && approvalModeratorUserData.age >= 18 &&
           hasSuperOwnerGuestApprovalPermission(
             approvalModeratorData?.permissions, approvalModeratorData?.assignedByPlatformOwner,
           );
