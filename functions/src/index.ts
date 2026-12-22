@@ -7001,7 +7001,7 @@ export const listMemberRooms = onCall(async (request) => {
       memberCount: room.data()?.memberCount ?? 0,
       capacity: room.data()?.capacity ?? 0,
       isMember: true,
-      isRoomOwner: room.data()?.ownerUid === uid,
+      isRoomOwner: room.data()?.kind !== "public" && room.data()?.ownerUid === uid,
       isModerator: membershipByRoom.get(room.id)?.role === "moderator",
       canApproveGuestAccess: (() => {
         const moderator = joinedModeratorSnapshots.find((item) => item.ref.parent.parent?.id === room.id)?.data();
