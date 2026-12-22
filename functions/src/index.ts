@@ -6334,20 +6334,41 @@ export const joinRoom = onCall(async (request) => {
   const guestProfileRef = db.collection("guestProfiles").doc(uid);
   const guestSessionRef = db.collection("guestSessions").doc(uid);
   await db.runTransaction(async (transaction) => {
-    const [room, user, membership, guestProfile, guestSession] = await Promise.all([
-      transaction.get(roomRef), transaction.get(userRef), transaction.get(membershipRef),
-      transaction.get(guestProfileRef), transaction.get(guestSessionRef),
-    ]);
+    const room = await transaction.get(roomRef);
     if (!room.exists || room.data()?.status !== "active") {
       throw new HttpsError("not-found", "الغرفة غير موجودة أو غير نشطة.");
     }
     const data = room.data()!;
+    let approvalModeratorExists = false;
+    let approvalModeratorData: Record<string, unknown> | null = null;
+    if (isGuest && data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
+        typeof data.guestAudienceApprovedBy === "string") {
+      const approvalModerator = await transaction.get(
+        roomRef.collection("moderators").doc(data.guestAudienceApprovedBy),
+      );
+      approvalModeratorExists = approvalModerator.exists;
+      approvalModeratorData = approvalModerator.data() ?? null;
+    }
+    const [user, membership, guestProfile, guestSession] = await Promise.all([
+      transaction.get(userRef), transaction.get(membershipRef),
+      transaction.get(guestProfileRef), transaction.get(guestSessionRef),
+    ]);
     if (isGuest) {
       if (!guestProfile.exists || !isGuestSessionActive(guestSession.data())) {
         throw new HttpsError("permission-denied", "جلسة الزائر غير مكتملة أو انتهت صلاحيتها.");
       }
-      if (!canJoinGuestRoom({ roomAudience: data.audience, roomKind: data.kind, roomStatus: data.status, guestAudienceApproved: data.guestAudienceApproved })) {
-        throw new HttpsError("permission-denied", "يمكن للزائر دخول الغرف العامة المصنفة لجميع الأعمار فقط.");
+      const approverValid = data.guestAudienceApprovedByRole === "platform_owner"
+        ? typeof data.guestAudienceApprovedBy === "string" && data.guestAudienceApprovedBy.length > 0
+        : data.guestAudienceApprovedByRole === "super_owner_delegated_room_moderator" &&
+          approvalModeratorExists &&
+          hasSuperOwnerGuestApprovalPermission(
+            approvalModeratorData?.permissions, approvalModeratorData?.assignedByPlatformOwner,
+          );
+      if (!approverValid || !canJoinGuestRoom({
+        roomAudience: data.audience, roomKind: data.kind, roomStatus: data.status,
+        guestAudienceApproved: data.guestAudienceApproved,
+      })) {
+        throw new HttpsError("permission-denied", "دخول الضيف يتطلب غرفة عامة نشطة معتمدة للجمهور العام وموافقاً عليها من Super Owner أو مشرف مفوض ما زال تفويضه فعالاً.");
       }
     } else {
       if (!user.exists || user.data()?.profileCompleted !== true) {
@@ -6358,10 +6379,8 @@ export const joinRoom = onCall(async (request) => {
       }
       const invited = Array.isArray(data.invitedUids) && data.invitedUids.includes(uid);
       if (!canJoinRoom({
-        memberAge: user.data()?.age,
-        roomAudience: data.audience,
-        roomKind: data.kind,
-        invited,
+        memberAge: user.data()?.age, roomAudience: data.audience,
+        roomKind: data.kind, invited,
       })) {
         throw new HttpsError("permission-denied", "لا تملك صلاحية دخول هذه الغرفة أو فئتها العمرية غير مناسبة.");
       }
@@ -6373,12 +6392,10 @@ export const joinRoom = onCall(async (request) => {
     const now = FieldValue.serverTimestamp();
     transaction.create(membershipRef, {
       uid, role: isGuest ? "guest" : "member",
-      accountType: isGuest ? "guest" : "member",
-      joinedAt: now,
+      accountType: isGuest ? "guest" : "member", joinedAt: now,
     });
     const roomUpdate: Record<string, unknown> = {
-      memberCount: data.memberCount + 1,
-      updatedAt: now,
+      memberCount: data.memberCount + 1, updatedAt: now,
     };
     if (!isGuest && Array.isArray(data.invitedUids) && data.invitedUids.includes(uid)) {
       roomUpdate.invitedUids = FieldValue.arrayRemove(uid);
