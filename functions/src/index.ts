@@ -6519,8 +6519,10 @@ export const setRoomModerator = onCall(async (request) => {
         previousModerator.data()?.permissions?.approveGuestAccess === true) {
       permissions.approveGuestAccess = true;
     }
-    if (!room.exists || (room.data()?.ownerUid !== actorUid && !platformOwner)) {
-      throw new HttpsError("permission-denied", "تعيين مشرفي الغرفة من صلاحية مالك الغرفة أو مالك المنصة فقط.");
+    if (!room.exists ||
+        (room.data()?.kind === "public" && !platformOwner) ||
+        (room.data()?.kind !== "public" && room.data()?.ownerUid !== actorUid && !platformOwner)) {
+      throw new HttpsError("permission-denied", "تعيين مشرفي الغرف العامة من صلاحية Super Owner بعد MFA فقط؛ أما الغرف الخاصة فتخضع لمالكها أو Super Owner.");
     }
     if (!membership.exists) {
       throw new HttpsError("failed-precondition", "يجب أن يكون المشرف عضواً في الغرفة أولاً.");
@@ -6579,8 +6581,10 @@ export const removeRoomModerator = onCall(async (request) => {
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    if (!room.exists || (room.data()?.ownerUid !== actorUid && !platformOwner)) {
-      throw new HttpsError("permission-denied", "سحب الإشراف متاح لمالك الغرفة أو مالك المنصة فقط.");
+    if (!room.exists ||
+        (room.data()?.kind === "public" && !platformOwner) ||
+        (room.data()?.kind !== "public" && room.data()?.ownerUid !== actorUid && !platformOwner)) {
+      throw new HttpsError("permission-denied", "سحب إشراف الغرف العامة من صلاحية Super Owner بعد MFA فقط؛ أما الغرف الخاصة فتخضع لمالكها أو Super Owner.");
     }
     if (!membership.exists) {
       throw new HttpsError("not-found", "عضوية الغرفة غير موجودة.");
