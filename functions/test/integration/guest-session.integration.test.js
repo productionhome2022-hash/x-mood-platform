@@ -108,10 +108,14 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       data: { roomId, memberUid: counterUid, permissions: { approveGuestAccess: true } },
       auth: { uid: ownerOperatorUid, token: ownerToken },
     });
-    await setRoomModerator.run({
-      data: { roomId, memberUid: counterUid, permissions: { manageMessages: true } },
-      auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
-    });
+    await assert.rejects(
+      () => setRoomModerator.run({
+        data: { roomId, memberUid: counterUid, permissions: { manageMessages: true } },
+        auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
+      }),
+      (error) => error && error.code === "permission-denied",
+      "public-room moderator appointments remain exclusively under Super Owner authority",
+    );
     const retainedModerator = await roomRef(roomId).collection("moderators").doc(counterUid).get();
     assert.equal(retainedModerator.data().permissions.approveGuestAccess, true);
     assert.equal(retainedModerator.data().assignedByPlatformOwner, true);
