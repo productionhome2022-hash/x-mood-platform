@@ -6413,7 +6413,7 @@ export const joinRoom = onCall(async (request) => {
   return { roomId, joined: true, guest: isGuest };
 });
 
-/** Room owner or MFA-backed platform owner explicitly classifies a public room for all-age guest access. */
+/** Super Owner or a Super Owner-delegated moderator explicitly approves a public room for guest access. */
 export const setRoomAudience = onCall(async (request) => {
   const actorUid = requireAuthenticatedUid(request.auth?.uid);
   const roomId = typeof request.data?.roomId === "string" ? request.data.roomId.trim() : "";
