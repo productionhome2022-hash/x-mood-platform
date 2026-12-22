@@ -437,6 +437,10 @@
         {
           "fieldPath": "guestAudienceApproved",
           "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "guestAudienceApprovedByRole",
+          "order": "ASCENDING"
         }
       ]
     },
