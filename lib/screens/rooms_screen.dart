@@ -291,6 +291,13 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
     final actions = <Widget>[];
     if (joined) {
+      if (room['canApproveGuestAccess'] == true && room['kind'] == 'public' && room['audience'] != 'all_ages') {
+        actions.add(IconButton(
+          tooltip: 'اعتماد دخول الضيوف إلى الغرفة',
+          onPressed: () => _enableGuestAudience(room),
+          icon: const Icon(Icons.verified_user_outlined),
+        ));
+      }
       if (room['isSuperAdmin'] == true || room['isRoomOwner'] == true) {
         actions.add(
           IconButton(
@@ -305,17 +312,11 @@ class _RoomsScreenState extends State<RoomsScreen> {
           PopupMenuButton<String>(
             tooltip: 'خيارات الغرفة',
             onSelected: (value) {
-              if (value == 'guest-audience') _enableGuestAudience(room);
               if (value == 'renew') _renewRoom(room);
               if (value == 'transfer') _transferRoom(room);
               if (value == 'close') _closeRoom(room);
             },
             itemBuilder: (_) => [
-              if (room['kind'] == 'public' && room['audience'] != 'all_ages')
-                const PopupMenuItem(
-                  value: 'guest-audience',
-                  child: Text('إتاحة للزوار (جميع الأعمار)'),
-                ),
               if (room['isRented'] == true)
                 const PopupMenuItem(value: 'renew', child: Text('تجديد الاستئجار')),
               const PopupMenuItem(value: 'transfer', child: Text('نقل الملكية')),
