@@ -887,6 +887,57 @@
 > - A separate announced-review action may display an explicit administrative notice/message to the affected participants. The owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
 > - The silent mode suppresses per-event real-time notice only. It must not be described as invisible or undisclosed processing: the published privacy policy and pre-entry acknowledgement must explain the capability in advance.
 
+### النصوص المصدرية الحرفية — المكالمات الثنائية
+
+**الوثيقة المصدرية:** docs/MAWADDA_PRODUCT_CONSTITUTION.md، قسم المكالمات الصوتية والمرئية، مع مراعاة إشعار التجاوز الحالي المؤرخ 2026-12-12: أحكام الأسعار أدناه تجريبية وليست أسعاراً نهائية، وأحكام المكالمات الجماعية والأقفال يحكمها النص الأحدث في docs/CALLS_PROVIDER_AND_LIFECYCLE_POLICY_2026.md.
+
+> Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are test defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
+
+> ### Included allowance and quota
+> - An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
+> - An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
+> - Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
+> - The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
+> - A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
+> - Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
+> - The interface displays remaining included calls and the server-calculated next eligible reset time.
+
+> ### Individual call duration and session authority
+> - Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
+> - Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
+> - Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
+> - The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
+> - Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
+> - A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
+
+> ### Metered continuation after quota exhaustion
+> - **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
+> - Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
+> - Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
+> - The published combined price is **120 coins per connected minute for voice** and **400 coins per connected minute for video**. These are combined prices, not automatically the amount charged to each participant.
+> - If both participants have exhausted their matching included quotas, the combined price is split equally: **60 coins/minute from each participant for voice**, and **200 coins/minute from each participant for video**.
+> - If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined price**: 120 coins/minute for voice or 400 coins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
+> - The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
+> - Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
+> - The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
+> - Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
+> - If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a coin balance for that metered interval.
+> - Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
+> - Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
+
+> ### Product identifiers and release gates
+> - Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
+> - Video products: video_call_24h, video_call_7d, video_call_30d.
+> - The six catalog prices currently seeded for testing are not final commercial prices and must remain owner-editable.
+> - The feature remains unavailable and must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, physical-device acceptance and emulator/integration tests are complete.
+
+**النص الحرفي من سياسة مزود المكالمات — آخر تعديل معتمد 2026-12-12 21:24:58 Asia/Damascus (+03:00):**
+
+> 1. المكالمات الثنائية الصوتية والمرئية متاحة داخل المحادثات الخاصة الثنائية المؤهلة فقط، وتتكون كل مكالمة ثنائية من طرفين لا أكثر.
+> 5. **الاستثناء الثنائي الصريح:** قفل المشاركة الجماعية لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة، مع أي صديق ضمن محادثاته الخاصة الثنائية المؤهلة. يظل هذا الحق نافذاً أثناء وجوده منشئاً أو مدعواً أو مشاركاً في المكالمة الجماعية.
+> 6. للمكالمات الثنائية أقفال مستقلة عن أقفال المكالمات الجماعية. لا يؤدي بدء المكالمة الثنائية أو قبولها أو إنهاؤها إلى الكتابة فوق قفل المجموعة أو تحريره، ولا يؤدي قفل المجموعة إلى رفض المكالمة الثنائية. كما لا يستهلك الاتصال الثنائي مقعداً من الحد الجماعي للصوت أو الفيديو.
+> 7. لا يسمح فصل الأقفال بتعدد المكالمات الجماعية؛ يظل قفل المجموعة مانعاً لأي مكالمة جماعية ثانية، بينما يقتصر الاستثناء على المكالمات الثنائية المباشرة المذكورة صراحةً.
+
 ### حالة المراجعة التحريرية
 
 هذه المادة تجمع الأحكام المتوافقة من أحدث سجلات القرار والسياسات التي أمكن التحقق منها في المستودع على main. وقد استُبعدت صراحةً الصياغات الأقدم التي تجعل موعد المحادثة المؤقتة محسوباً من آخر نشاط، أو تشترط إشعاراً مستقلاً أو موافقة ثنائية، لأنها تجاوزت بالتوضيح التنفيذي اللاحق. أما الأسعار 120/400 و60/200 فهي قيم تجريبية وليست أسعاراً نهائية، كما أن وحدة تقريب الفوترة لم تُحسم في الوثائق التي تمت مراجعتها. ولا تعني هذه المادة اكتمال المطابقة الحرفية لكل ملف تاريخي أو اكتمال التنفيذ.
