@@ -3,8 +3,6 @@
 Snapshot: 2026-11-13  
 Status: **NOT CLOSED — non-production end-to-end and governance gates remain**
 
-> **Current retention-policy supersession — 22 December 2026:** This dated validation snapshot and its historical universal seven-day chat-text and inactivity-based temporary-chat statements are evidence of the earlier phase only. They do not define current direct-chat retention. Apply the latest `Binding behavior` in `docs/PHASE2_RETENTION_OPERATIONS.md`: temporary conversation deletion four hours after the first successful server-recorded message; normal text seven days; important text thirty days; all chat/room media four hours from `mediaSentAt`; no manual text deletion; sender-only manual deletion of own media. The status and acceptance gaps below remain historical unless separately reverified against an exact current commit.
-
 ## Verified green CI
 
 The current development line passed the complete validation workflow on code commit `45b707eee0f765af9ccf260753622fada47a753f`:

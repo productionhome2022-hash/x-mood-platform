@@ -1,10 +1,6 @@
-> **CURRENT CONSTITUTIONAL / RETENTION OVERRIDE — 22 DECEMBER 2026:** The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`. This is a technical/economic design reference, not an independent retention-policy authority. Current direct-chat retention is governed by `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**. Any older development-branch status is historical; current work is main-only. No production resource, billing, paid service, or live retention change is authorized by this document.
-
----
-
 # X-MOOD PLATFORM Media Economy — Operating Model
 
-Status: technical/economic design and implementation traceability. Current engineering and verification are main-only. This document does not authorize production resources, billing, paid activation, or changes to retention periods.
+Status: engineering policy and implementation traceability, development branch only.
 Owner-approved technical limits are normative. No production resources, billing settings, or commercial prices are changed by this document.
 
 ## 1. User experience objective

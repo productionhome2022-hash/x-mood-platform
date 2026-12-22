@@ -1,7 +1,3 @@
-> **HISTORICAL RECOVERY REPORT — 22 DECEMBER 2026:** This 30 November report preserves a dated source-recovery and policy snapshot. Its branch, code-head and validation references are not current execution authority or current acceptance evidence. The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`; current retention details are in `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**. No production retention activation is authorized.
-
----
-
 # X-MOOD PLATFORM 2026 — P02 Callable Entrypoint Recovery Report
 
 - **Date:** 2026-11-30

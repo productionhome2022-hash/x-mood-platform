@@ -1,7 +1,3 @@
-> **HISTORICAL STATUS SNAPSHOT — RETENTION AND EXECUTION POLICY SUPERSEDED — 22 DECEMBER 2026:** This status document preserves earlier development-line findings. Its branch references and its section **Retention policy documentation correction** (including the four-hour inactivity clock, unresolved mode selection/consent, and participant-notice assumptions) are historical only and must not be used as current instructions. The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`. Current direct-chat retention details are in the `Binding behavior` section of `docs/PHASE2_RETENTION_OPERATIONS.md`; no production retention worker is deployed or enabled.
-
----
-
 # X-MOOD PLATFORM 2026 — Development and Release Readiness
 
 This document distinguishes source-code implementation, automated test evidence, and production acceptance. A passing emulator/CI run is not proof of a deployed production service.

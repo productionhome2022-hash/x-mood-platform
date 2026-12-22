@@ -1,13 +1,9 @@
-> **RETENTION AUTHORITY AND STATUS OVERRIDE — 22 DECEMBER 2026:** The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`. The 28 November policy file cited below is historical decision evidence only, not an independent current authority. Current operational behavior is defined in `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**. This F17 file is implementation/acceptance evidence; its old development-branch and policy labels are historical. No production retention worker is deployed or enabled.
-
----
-
 # F17 — Current Status & Acceptance
 
-- **Historical primary status snapshot:** `IMPLEMENTED_NOT_FULLY_VERIFIED` (not revalidated against the current main HEAD).
-- **Historical governing-policy source:** `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`; it is not an independent current authority. The non-conflicting no-bilateral-consent decision remains reflected in the current `Binding behavior` section of `docs/PHASE2_RETENTION_OPERATIONS.md`.
+- **Primary Status:** `IMPLEMENTED_NOT_FULLY_VERIFIED`
+- **Governing policy:** `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md` (owner-approved; no bilateral sender/recipient consent gate).
 - **Owner execution authorization:** `docs/governance/OWNER_EXECUTION_AUTHORIZATION_2026-11-30.md`.
-- **Historical source implementation evidence:** The earlier source snapshot recorded mode-aware text retention, fixed first-successful-message expiry for temporary direct chats, a separate full-conversation retention worker/backfill, purpose-scoped media expiry, access-expiry checks, cursor-based reconciliation, retry/legal-hold handling, and corresponding unit/emulator integration tests. These statements do not identify the current branch head or prove current-head acceptance.
+- **Source implementation evidence:** The development branch contains mode-aware text retention, fixed first-successful-message expiry for temporary direct chats, a separate full-conversation retention worker/backfill, purpose-scoped media expiry, access-expiry checks, cursor-based reconciliation, retry/legal-hold handling, and corresponding unit/emulator integration tests.
 - **Verified acceptance:** Existing test source covers immutable mode resolution, exact 7/30-day text boundaries, fixed four-hour temporary expiry, and exclusion of temporary messages from the per-message text worker. These are source-level test definitions; they are not a claim that tests passed on the current branch head.
 - **Pending / Unverified:**
   1. Exact-head Cloud Functions build, unit suite, retention emulator suite, media/legal-hold regression suite, and full relevant CI confirmation.
