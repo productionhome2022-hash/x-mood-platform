@@ -6642,7 +6642,7 @@ export const muteRoomMember = onCall(async (request) => {
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    const isRoomOwner = room.data()?.ownerUid === actorUid;
+    const isRoomOwner = room.data()?.kind !== "public" && room.data()?.ownerUid === actorUid;
     const canMute = actorModerator.data()?.permissions?.muteMembers === true;
     if (!room.exists || (!platformOwner && !isRoomOwner && !canMute) ||
         (!platformOwner && !actorMembership.exists)) {
@@ -6702,7 +6702,7 @@ export const removeRoomMember = onCall(async (request) => {
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    const isRoomOwner = room.data()?.ownerUid === actorUid;
+    const isRoomOwner = room.data()?.kind !== "public" && room.data()?.ownerUid === actorUid;
     const canRemove = actorModerator.data()?.permissions?.removeMembers === true;
     if (!room.exists || (!platformOwner && !isRoomOwner && !canRemove) ||
         (!platformOwner && !actorMembership.exists)) {
@@ -6756,7 +6756,8 @@ export const listRoomMembers = onCall(async (request) => {
   const isPlatformOwner = hasPlatformOwnerSession(
     (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
   );
-  if (!room.exists || (room.data()?.ownerUid !== actorUid && !isPlatformOwner)) {
+  const isRoomOwner = room.data()?.kind !== "public" && room.data()?.ownerUid === actorUid;
+  if (!room.exists || (room.data()?.kind === "public" ? !isPlatformOwner : !isRoomOwner && !isPlatformOwner)) {
     throw new HttpsError("permission-denied", "عرض أعضاء الغرفة متاح لمالكها أو مالك المنصة فقط.");
   }
 
