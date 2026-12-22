@@ -6698,10 +6698,18 @@ export const removeRoomMember = onCall(async (request) => {
     const count = Number.isSafeInteger(roomData.memberCount) ? roomData.memberCount : 1;
     transaction.delete(targetMembershipRef);
     transaction.delete(targetModeratorRef);
-    transaction.update(roomRef, {
+    const roomUpdate: Record<string, unknown> = {
       memberCount: Math.max(0, count - 1),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    };
+    if (roomData.guestAudienceApprovedBy === memberUid) {
+      roomUpdate.guestAudienceApproved = false;
+      roomUpdate.guestAudienceApprovedBy = FieldValue.delete();
+      roomUpdate.guestAudienceApprovedByRole = FieldValue.delete();
+      roomUpdate.guestAudienceApprovedAt = FieldValue.delete();
+      roomUpdate.guestAudiencePolicyVersion = FieldValue.delete();
+    }
+    transaction.update(roomRef, roomUpdate);
     const auditRef = db.collection("roomAuditLogs").doc();
     transaction.create(auditRef, {
       roomId,
