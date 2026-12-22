@@ -26,13 +26,16 @@ test("private rooms require an invitation and a matching audience", () => {
 test("moderator permissions are scoped and cannot grant platform privileges", () => {
   assert.deepEqual(normalizeModeratorPermissions({
     manageMessages: true, muteMembers: true, removeMembers: false,
-  }), { manageMessages: true, muteMembers: true, removeMembers: false });
+  }), { manageMessages: true, muteMembers: true, removeMembers: false, approveGuestAccess: false });
   assert.throws(() => normalizeModeratorPermissions({
     manageMessages: true, platformOwner: true,
   }), /ROOM_MODERATOR_PERMISSION_NOT_ALLOWED/);
   assert.throws(() => normalizeModeratorPermissions({
-    manageMessages: false, muteMembers: false, removeMembers: false,
+    manageMessages: false, muteMembers: false, removeMembers: false, approveGuestAccess: false,
   }), /ROOM_MODERATOR_PERMISSION_REQUIRED/);
+  assert.deepEqual(normalizeModeratorPermissions({ approveGuestAccess: true }), {
+    manageMessages: false, muteMembers: false, removeMembers: false, approveGuestAccess: true,
+  });
 });
 
 
@@ -53,4 +56,13 @@ test("guest audience is unknown and can join only active all-ages public rooms",
 test("all-ages label alone is insufficient without explicit guest-safety approval", () => {
   const { canJoinGuestRoom } = require("../lib/room-policy");
   assert.equal(canJoinGuestRoom({ roomAudience: "all_ages", roomKind: "public", roomStatus: "active", guestAudienceApproved: false }), false);
+});
+
+
+test("guest-room approval requires explicit Super Owner appointment and permission", () => {
+  const { hasSuperOwnerGuestApprovalPermission } = require("../lib/room-policy");
+  assert.equal(hasSuperOwnerGuestApprovalPermission({ approveGuestAccess: true }, true), true);
+  assert.equal(hasSuperOwnerGuestApprovalPermission({ approveGuestAccess: true }, false), false);
+  assert.equal(hasSuperOwnerGuestApprovalPermission({ manageMessages: true }, true), false);
+  assert.equal(hasSuperOwnerGuestApprovalPermission(null, true), false);
 });
