@@ -824,7 +824,7 @@
 
 ### سادساً — حذف الرسائل وحق الحفظ المحلي
 
-30. تقتصر أدوات الحذف اليدوي في المحادثات الثنائية والغرف على وسائط الرسائل التي أرسلها العضو نفسه، ولا يجوز حذف نصوص الرسائل يدوياً من أي من الطرفين. ويملك مرسل الوسيط خيارين منفصلين: Delete for me لإخفاء وسيطه من عرضه الشخصي وحده دون حذف نسخة الطرف الآخر؛ وDelete for everyone لإبطال وصول الطرفين إلى وسيطه المرسل من جهة الخادم ووضع أصل الوسيط ومشتقاته ومراجعه تحت مسار الحذف الآمن، بعد التحقق من الصلاحية والتفويض والتدقيق والحجز القانوني. ولا يجوز استعمال أداة المرسل لحذف وسيط أرسله الطرف الآخر.
+30. تقتصر أدوات الحذف اليدوي في المحادثات الثنائية والغرف على وسائط الرسائل التي أرسلها العضو نفسه، ولا يجوز حذف نصوص الرسائل يدوياً من أي من الطرفين؛ وترفض دوال الحذف المباشرة طلبات حذف النصوص خادمياً. ويملك مرسل الوسيط خيارين منفصلين: Delete for me لإخفاء وسيطه من عرضه الشخصي وحده دون حذف نسخة الطرف الآخر؛ وDelete for everyone لإبطال وصول الطرفين إلى وسيطه المرسل، ووضع أصل الوسيط في tombstone، وإزالة رسالة الوسيط من المحادثة، وإحالة الأصل ومشتقاته ومراجعه إلى مسار الحذف الآمن، بعد التحقق من الصلاحية والتفويض والتدقيق والحجز القانوني. ولا يجوز استعمال أداة المرسل لحذف وسيط أرسله الطرف الآخر.
 31. لا يمحو Delete for everyone نسخة وسيط سبق أن حفظها المستلم محلياً أو لقطة شاشة أو نسخة مستقلة خارج أنظمة X-MOOD PLATFORM، ولا يجوز تقديم وعد للمستخدم بأن المنصة تستطيع حذف نسخة خارج سيطرتها. ويجب أن يوضح وصف الوظيفة أن الإزالة تخص وسيط الرسالة ومراجعه ونسخه التي تسيطر عليها المنصة، ولا تمتد إلى نص الرسالة أو النسخ الخارجية.
 32. يجوز للمستلم حفظ الوسائط المؤهلة التي وصلته محلياً من خلال منتج Media Saver إذا كان يملك استحقاقه الفعال واجتاز الطلب التحقق الخادمي والأمني. وMedia Saver منتج واحد مدفوع يشمل الصور وGIF والفيديو والتسجيلات الصوتية في المحادثات المباشرة والغرف العامة والغرف الخاصة المستأجرة، ويتحقق الخادم من الاستحقاق عند كل عملية حفظ. وتكون مدد المنتج التي يتيحها Super Owner هي 24 ساعة أو 7 أيام أو 30 يوماً وفق الكتالوج المعتمد؛ أما قيمة الأسبوع الواحد/200 BetaCoins الواردة في سجل التخطيط فهي قيمة اختبارية فقط وليست سعراً تجارياً نهائياً. ولا يملك المرسل منع هذا الحفظ أو رفضه. ولا يوقف الحفظ المحلي مدة الاحتفاظ الخادمية ولا يمددها ولا يعيد ضبطها؛ وتصبح النسخة المحلية خارج سيطرة X-MOOD PLATFORM بعد حفظها.
 33. النصوص الحرفية المتوافقة من قرار RET-006 بشأن عدم اشتراط الموافقة الثنائية وحق الحفظ المحلي وحدود النسخ الخارجية هي:
@@ -833,6 +833,13 @@
 > - Delete for everyone cannot erase a recipient's previously saved local copy or other independent copy outside X-MOOD PLATFORM's server control.
 
 **قيد النسخ الحرفي:** لم يُنقل البند الثالث من RET-006 بصيغته الأقدم التي جمعت الرسالة والوسيط في صلاحية الحذف؛ لأن الملحق التشغيلي الأحدث في `docs/PHASE2_RETENTION_OPERATIONS.md` يحسم صراحةً أن الحذف اليدوي يقتصر على وسائط الرسائل، وأن حذف النص يدوياً مرفوض خادمياً. لذلك يحكم هذا القيد الفقرتين 30 و31 أعلاه، ولا تُعاد الصياغة التاريخية الأوسع بوصفها سياسة نافذة.
+
+**النص الحرفي الأحدث من قسم Binding behavior في `docs/PHASE2_RETENTION_OPERATIONS.md`:**
+> - Neither sender nor recipient may manually delete text in direct chats or rooms. The direct and room delete callables now reject text deletion.
+> - Sender-only manual deletion controls apply to media messages only. `delete for me` hides the sender's media message locally; `delete for everyone` tombstones the media asset and removes the media message from the conversation.
+> - Media expiry is measured independently from each successful server-side message link (`mediaSentAt`) and remains four hours. Manual delete and expiry first revoke new delivery by moving the asset out of `security_approved`; physical Storage generation deletion is delegated to the scheduled retention worker.
+> - The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
+> - The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
 
 ### سابعاً — الحدود الفنية للوسائط والصوت المسجل
 
