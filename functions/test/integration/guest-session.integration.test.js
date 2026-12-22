@@ -5,7 +5,7 @@ const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const personasFixture = require("../fixtures/test-account-personas.json");
 const {
   startGuestSession, getGuestSessionStatus, endGuestSession, listGuestPublicRooms, cleanupExpiredGuestSessions,
-  joinRoom, sendRoomMessage, getRoomMessages, setRoomAudience, sendChatMediaAttachment,
+  joinRoom, sendRoomMessage, getRoomMessages, setRoomAudience, setRoomModerator, sendChatMediaAttachment,
   sendDirectMessage, purchaseStoreItem, setMemberBlock, createMediaUploadIntent,
   transferCoins, listRoomEvents, createRoomEvent, listSafetyAppeals,
 } = require("../../lib/index");
@@ -94,9 +94,30 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       age: 28, isBanned: false, suspended: false,
     }, { merge: true });
     await roomRef(roomId).set({ ownerUid }, { merge: true });
+    await joinRoom.run({
+      data: { roomId },
+      auth: { uid: counterUid, token: { firebase: { sign_in_provider: "password" } } },
+    });
+    const ownerToken = {
+      platformOwner: true,
+      platformOwnerUid: ownerOperatorUid,
+      auth_time: Math.floor(Date.now() / 1000),
+      firebase: { sign_in_provider: "password", sign_in_second_factor: "totp" },
+    };
+    await setRoomModerator.run({
+      data: { roomId, memberUid: counterUid, permissions: { approveGuestAccess: true } },
+      auth: { uid: ownerOperatorUid, token: ownerToken },
+    });
+    await assert.rejects(
+      () => setRoomAudience.run({
+        data: { roomId, audience: "all_ages", confirmGeneralAudienceModeration: true },
+        auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
+      }),
+      (error) => error && error.code === "permission-denied",
+    );
     const audienceUpdate = await setRoomAudience.run({
       data: { roomId, audience: "all_ages", confirmGeneralAudienceModeration: true },
-      auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
+      auth: { uid: counterUid, token: { firebase: { sign_in_provider: "password" } } },
     });
     assert.equal(audienceUpdate.guestAudienceApproved, true);
 
