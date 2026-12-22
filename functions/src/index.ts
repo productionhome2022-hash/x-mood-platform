@@ -45,7 +45,7 @@ import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPla
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
-import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions } from "./room-policy";
+import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
@@ -59,7 +59,7 @@ import { isStoreItemPurchasable, projectStoreCatalogItem, validateStoreCatalogIt
 import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchasePriceCurrent, isStorePurchaseReplayCompatible, projectStoreEntitlementFeatures } from "./store-purchase";
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
 import { deleteMediaAssetForMessage, mediaBucket } from "./media";
-import { DEFAULT_ROOM_RENTAL_PLANS, validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, type RoomRentalPlan } from "./room-rental";
+import { DEFAULT_ROOM_RENTAL_PLANS, validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, isSupportedRoomRentalCapacity, type RoomRentalPlan } from "./room-rental";
 import { normalizeRoomEventInput, nextRoomEventStatus } from "./room-events";
 import { DEFAULT_STORE_CATALOG } from "./default-store-catalog";
 import { validateCoinPackages, validateAdPrices, currencyExponentForCode, EXPERIMENTAL_DEFAULT_COIN_PACKAGES, EXPERIMENTAL_DEFAULT_AD_PRICES, validateBilateralCallTariffs, defaultEmailVerificationRewardPolicy, validateEmailVerificationRewardPolicy } from "./economy-pricing";
@@ -6403,34 +6403,45 @@ export const setRoomAudience = onCall(async (request) => {
   }
   const roomRef = db.collection("rooms").doc(roomId);
   const actorRef = db.collection("users").doc(actorUid);
+  const moderatorRef = roomRef.collection("moderators").doc(actorUid);
   await db.runTransaction(async (transaction) => {
-    const [roomSnapshot, actorSnapshot] = await Promise.all([
-      transaction.get(roomRef), transaction.get(actorRef),
+    const [roomSnapshot, actorSnapshot, moderatorSnapshot] = await Promise.all([
+      transaction.get(roomRef), transaction.get(actorRef), transaction.get(moderatorRef),
     ]);
     if (!roomSnapshot.exists || roomSnapshot.data()?.status !== "active") {
       throw new HttpsError("not-found", "الغرفة غير موجودة أو غير نشطة.");
     }
     const room = roomSnapshot.data()!;
-    const ownerSession = hasPlatformOwnerSession(
+    const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    if (room.ownerUid !== actorUid && !ownerSession) {
+    const roomOwner = room.ownerUid === actorUid;
+    if (audience === "all_ages") {
+      const moderator = moderatorSnapshot.data() ?? {};
+      const delegatedApproval = moderatorSnapshot.exists &&
+        hasSuperOwnerGuestApprovalPermission(moderator.permissions, moderator.assignedByPlatformOwner);
+      if (!platformOwner && !delegatedApproval) {
+        throw new HttpsError("permission-denied", "اعتماد إتاحة الغرفة للضيف يتطلب مشرفاً عينه Super Owner ومنحه صلاحية اعتماد الضيوف صراحةً.");
+      }
+      if (!platformOwner && (!actorSnapshot.exists ||
+          !isMemberAccountInGoodStanding(actorSnapshot.data()) ||
+          !Number.isSafeInteger(actorSnapshot.data()?.age) || actorSnapshot.data()!.age < 18)) {
+        throw new HttpsError("permission-denied", "اعتماد غرفة للجمهور العام يتطلب مشرفاً مفوضاً بعضوية فعالة وبالغاً.");
+      }
+      if (room.kind !== "public") {
+        throw new HttpsError("failed-precondition", "لا يمكن إتاحة غرفة خاصة للزوار.");
+      }
+    } else if (!roomOwner && !platformOwner) {
       throw new HttpsError("permission-denied", "تغيير تصنيف جمهور الغرفة متاح لمالكها أو مالك المنصة بعد MFA.");
-    }
-    if (!ownerSession && (!actorSnapshot.exists ||
-        !isMemberAccountInGoodStanding(actorSnapshot.data()) ||
-        !Number.isSafeInteger(actorSnapshot.data()?.age) || actorSnapshot.data()!.age < 18)) {
-      throw new HttpsError("permission-denied", "اعتماد غرفة للجمهور العام يتطلب مالك غرفة بالغاً وعضوية فعالة.");
-    }
-    if (audience === "all_ages" && room.kind !== "public") {
-      throw new HttpsError("failed-precondition", "لا يمكن إتاحة غرفة خاصة للزوار.");
     }
     const now = FieldValue.serverTimestamp();
     transaction.update(roomRef, {
       audience,
       guestAudienceApproved: audience === "all_ages",
-      guestAudiencePolicyVersion: audience === "all_ages" ? "2026-11-14" : FieldValue.delete(),
+      guestAudiencePolicyVersion: audience === "all_ages" ? "2026-12-22" : FieldValue.delete(),
       guestAudienceApprovedBy: audience === "all_ages" ? actorUid : FieldValue.delete(),
+      guestAudienceApprovedByRole: audience === "all_ages"
+        ? (platformOwner ? "platform_owner" : "super_owner_delegated_room_moderator") : FieldValue.delete(),
       guestAudienceApprovedAt: audience === "all_ages" ? now : FieldValue.delete(),
       updatedAt: now,
     });
@@ -6439,6 +6450,8 @@ export const setRoomAudience = onCall(async (request) => {
       roomId, actorUid, action: "room_audience_updated",
       previousAudience: room.audience ?? null, audience,
       guestAudienceApproved: audience === "all_ages",
+      approvalAuthority: audience === "all_ages"
+        ? (platformOwner ? "platform_owner" : "super_owner_delegated_room_moderator") : null,
       createdAt: now,
     });
   });
@@ -6470,6 +6483,9 @@ export const setRoomModerator = onCall(async (request) => {
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
+    if (permissions.approveGuestAccess && (!platformOwner || room.data()?.kind !== "public")) {
+      throw new HttpsError("permission-denied", "صلاحية اعتماد دخول الضيوف لا يمنحها إلا Super Owner لمشرف غرفة عامة.");
+    }
     if (!room.exists || (room.data()?.ownerUid !== actorUid && !platformOwner)) {
       throw new HttpsError("permission-denied", "تعيين مشرفي الغرفة من صلاحية مالك الغرفة أو مالك المنصة فقط.");
     }
@@ -6480,6 +6496,7 @@ export const setRoomModerator = onCall(async (request) => {
       uid: memberUid,
       permissions,
       assignedBy: actorUid,
+      assignedByPlatformOwner: platformOwner,
       assignedAt: FieldValue.serverTimestamp(),
     });
     transaction.update(membershipRef, { role: "moderator" });
@@ -7888,8 +7905,8 @@ export const createRentedRoom = onCall(async (request) => {
   const planId = request.data?.planId;
   const expectedPriceCoins = request.data?.expectedPriceCoins;
   const requestId = requireRequestId(request.data?.requestId);
-  if (name.length < 3 || name.length > 60 || !Number.isSafeInteger(capacity) ||
-      capacity < 5 || capacity > 1000 || typeof planId !== "string" ||
+  if (name.length < 3 || name.length > 60 || !isSupportedRoomRentalCapacity(capacity) ||
+      typeof planId !== "string" ||
       !Number.isSafeInteger(expectedPriceCoins)) {
     throw new HttpsError("invalid-argument", "بيانات الغرفة أو خطة الاستئجار غير صالحة.");
   }
