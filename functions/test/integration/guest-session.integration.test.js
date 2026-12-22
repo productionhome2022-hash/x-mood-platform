@@ -108,6 +108,13 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       data: { roomId, memberUid: counterUid, permissions: { approveGuestAccess: true } },
       auth: { uid: ownerOperatorUid, token: ownerToken },
     });
+    await setRoomModerator.run({
+      data: { roomId, memberUid: counterUid, permissions: { manageMessages: true } },
+      auth: { uid: ownerUid, token: { firebase: { sign_in_provider: "password" } } },
+    });
+    const retainedModerator = await roomRef(roomId).collection("moderators").doc(counterUid).get();
+    assert.equal(retainedModerator.data().permissions.approveGuestAccess, true);
+    assert.equal(retainedModerator.data().assignedByPlatformOwner, true);
     await assert.rejects(
       () => setRoomAudience.run({
         data: { roomId, audience: "all_ages", confirmGeneralAudienceModeration: true },
