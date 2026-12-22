@@ -3,6 +3,7 @@ import { requireAuthenticatedUid, requireOwnerOrAdmin, requirePositiveFiniteAmou
 import { FieldPath, FieldValue, Timestamp, getFirestore, type QueryDocumentSnapshot } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 
 const db = () => getFirestore();
 const GUEST_DURATION_MS = 60 * 60 * 1000;
@@ -258,11 +259,23 @@ export const listGuestPublicRooms = onCall(async (request) => { enforceCallableG
     .where("kind", "==", "public")
     .where("audience", "==", "all_ages")
     .where("guestAudienceApproved", "==", true)
+    .where("guestAudienceApprovedByRole", "in", ["platform_owner", "super_owner_delegated_room_moderator"])
     .limit(100)
     .get();
-  const rooms = roomSnapshot.docs;
+  const approvedRooms = await Promise.all(roomSnapshot.docs.map(async (room) => {
+    const data = room.data();
+    if (data.guestAudienceApprovedByRole === "platform_owner") {
+      return typeof data.guestAudienceApprovedBy === "string" ? room : null;
+    }
+    if (data.guestAudienceApprovedByRole !== "super_owner_delegated_room_moderator" ||
+        typeof data.guestAudienceApprovedBy !== "string") return null;
+    const moderator = await room.ref.collection("moderators").doc(data.guestAudienceApprovedBy).get();
+    return moderator.exists && hasSuperOwnerGuestApprovalPermission(
+      moderator.data()?.permissions, moderator.data()?.assignedByPlatformOwner,
+    ) ? room : null;
+  }));
   return {
-    rooms: rooms.map((room) => ({
+    rooms: approvedRooms.filter((room): room is NonNullable<typeof room> => room !== null).map((room) => ({
       roomId: room.id,
       name: room.data().name ?? "غرفة عامة",
       memberCount: room.data().memberCount ?? 0,
