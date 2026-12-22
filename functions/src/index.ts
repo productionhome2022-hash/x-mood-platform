@@ -6492,6 +6492,7 @@ export const setRoomModerator = onCall(async (request) => {
       roomId.length > 128 || memberUid.length > 128 || actorUid === memberUid) {
     throw new HttpsError("invalid-argument", "بيانات المشرف غير صالحة.");
   }
+  const requestedGuestApproval = request.data?.permissions?.approveGuestAccess === true;
   let permissions;
   try {
     permissions = normalizeModeratorPermissions(request.data?.permissions ?? {});
@@ -6502,14 +6503,21 @@ export const setRoomModerator = onCall(async (request) => {
   const membershipRef = roomRef.collection("members").doc(memberUid);
   const moderatorRef = roomRef.collection("moderators").doc(memberUid);
   await db.runTransaction(async (transaction) => {
-    const [room, membership] = await Promise.all([
-      transaction.get(roomRef), transaction.get(membershipRef),
+    const [room, membership, previousModerator] = await Promise.all([
+      transaction.get(roomRef), transaction.get(membershipRef), transaction.get(moderatorRef),
     ]);
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    if (permissions.approveGuestAccess && (!platformOwner || room.data()?.kind !== "public")) {
+    if (requestedGuestApproval && !platformOwner) {
       throw new HttpsError("permission-denied", "صلاحية اعتماد دخول الضيوف لا يمنحها إلا Super Owner لمشرف غرفة عامة.");
+    }
+    if (permissions.approveGuestAccess && room.data()?.kind !== "public") {
+      throw new HttpsError("failed-precondition", "صلاحية اعتماد دخول الضيوف لا تعمل إلا في الغرف العامة.");
+    }
+    if (!platformOwner && previousModerator.data()?.assignedByPlatformOwner === true &&
+        previousModerator.data()?.permissions?.approveGuestAccess === true) {
+      permissions.approveGuestAccess = true;
     }
     if (!room.exists || (room.data()?.ownerUid !== actorUid && !platformOwner)) {
       throw new HttpsError("permission-denied", "تعيين مشرفي الغرفة من صلاحية مالك الغرفة أو مالك المنصة فقط.");
