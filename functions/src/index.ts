@@ -6767,6 +6767,8 @@ export const listRoomMembers = onCall(async (request) => {
         manageMessages: moderator.permissions?.manageMessages === true,
         muteMembers: moderator.permissions?.muteMembers === true,
         removeMembers: moderator.permissions?.removeMembers === true,
+        approveGuestAccess: moderator.permissions?.approveGuestAccess === true &&
+          moderator.assignedByPlatformOwner === true,
       },
     };
   });
