@@ -6494,8 +6494,8 @@ export const setRoomModerator = onCall(async (request) => {
   const membershipRef = roomRef.collection("members").doc(memberUid);
   const moderatorRef = roomRef.collection("moderators").doc(memberUid);
   await db.runTransaction(async (transaction) => {
-    const [room, membership] = await Promise.all([
-      transaction.get(roomRef), transaction.get(membershipRef),
+    const [room, membership, previousModerator] = await Promise.all([
+      transaction.get(roomRef), transaction.get(membershipRef), transaction.get(moderatorRef),
     ]);
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
@@ -6516,6 +6516,16 @@ export const setRoomModerator = onCall(async (request) => {
       assignedByPlatformOwner: platformOwner,
       assignedAt: FieldValue.serverTimestamp(),
     });
+    if (room.data()?.guestAudienceApprovedBy === memberUid && !permissions.approveGuestAccess) {
+      transaction.update(roomRef, {
+        guestAudienceApproved: false,
+        guestAudienceApprovedBy: FieldValue.delete(),
+        guestAudienceApprovedByRole: FieldValue.delete(),
+        guestAudienceApprovedAt: FieldValue.delete(),
+        guestAudiencePolicyVersion: FieldValue.delete(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
     transaction.update(membershipRef, { role: "moderator" });
     const auditRef = db.collection("roomAuditLogs").doc();
     transaction.create(auditRef, {
@@ -6562,6 +6572,16 @@ export const removeRoomModerator = onCall(async (request) => {
     if (!moderator.exists) return;
     transaction.delete(moderatorRef);
     transaction.update(membershipRef, { role: "member" });
+    if (room.data()?.guestAudienceApprovedBy === memberUid.trim()) {
+      transaction.update(roomRef, {
+        guestAudienceApproved: false,
+        guestAudienceApprovedBy: FieldValue.delete(),
+        guestAudienceApprovedByRole: FieldValue.delete(),
+        guestAudienceApprovedAt: FieldValue.delete(),
+        guestAudiencePolicyVersion: FieldValue.delete(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
     const auditRef = db.collection("roomAuditLogs").doc();
     transaction.create(auditRef, {
       roomId: roomRef.id,
@@ -8137,8 +8157,19 @@ export const leaveRoom = onCall(async (request) => {
     const count = Number.isSafeInteger(room.data()?.memberCount) ? room.data()!.memberCount : 1;
     transaction.delete(memberRef);
     transaction.delete(moderatorRef);
-    transaction.update(roomRef, { memberCount: Math.max(0, count - 1), invitedUids: FieldValue.arrayRemove(uid),
-      updatedAt: FieldValue.serverTimestamp() });
+    const roomUpdate: Record<string, unknown> = {
+      memberCount: Math.max(0, count - 1),
+      invitedUids: FieldValue.arrayRemove(uid),
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    if (room.data()?.guestAudienceApprovedBy === uid) {
+      roomUpdate.guestAudienceApproved = false;
+      roomUpdate.guestAudienceApprovedBy = FieldValue.delete();
+      roomUpdate.guestAudienceApprovedByRole = FieldValue.delete();
+      roomUpdate.guestAudienceApprovedAt = FieldValue.delete();
+      roomUpdate.guestAudiencePolicyVersion = FieldValue.delete();
+    }
+    transaction.update(roomRef, roomUpdate);
     const auditRef = db.collection("roomAuditLogs").doc();
     transaction.create(auditRef, { roomId, actorUid: uid, action: "room_member_left",
       createdAt: FieldValue.serverTimestamp() });
