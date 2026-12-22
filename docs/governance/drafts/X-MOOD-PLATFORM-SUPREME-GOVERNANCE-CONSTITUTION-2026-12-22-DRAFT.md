@@ -71,7 +71,7 @@
 
 3.5. عند التعارض بين اجتهاد تنفيذي أو توصية فنية وبين أمر السوبر أونر، يقدم أمره، ويعاد ضبط التنفيذ بما يتفق معه، ولا يُستعمل الرأي الفني ذريعة لتجاوزه.
 
-3.6. يُعرّف السوبر أونر في نطاق هذه المرجعية بأنه مالك X-MOOD PLATFORM وصاحب حساب GitHub المالك للمستودع الأساسي للمنصة. وتتلازم ملكيته لحساب GitHub المالك للمستودع الأساسي مع صفته كسوبر أونر عند تحديد سلطة إصدار الأوامر والاعتماد النهائي.
+3.6. يُعرّف السوبر أونر في نطاق هذه المرجعية بأنه مالك X-MOOD PLATFORM وصاحب حساب GitHub المالك للمستودع الأساسي للمنصة. وترتبط صفة السوبر أونر بملكيته لحساب GitHub المالك للمستودع الأساسي عند تحديد سلطة إصدار الأوامر والاعتماد النهائي.
 
 3.7. تُنسب سلطة اعتماد الميزات والأقسام والوظائف وتحديد نطاقها وأولوياتها وشروط قبولها إلى السوبر أونر بصفته مالك المنصة وصاحب حساب GitHub المالك للمستودع الأساسي، ولا تمنح إدارة المستودع أو صلاحيات المساهمة الفنية أي طرف آخر صفة المالك أو سلطة سيادية.
 
@@ -1262,14 +1262,14 @@
 > - **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
 > - Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
 > - Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
-> - The published combined price is **120 coins per connected minute for voice** and **400 coins per connected minute for video**. These are combined prices, not automatically the amount charged to each participant.
-> - If both participants have exhausted their matching included quotas, the combined price is split equally: **60 coins/minute from each participant for voice**, and **200 coins/minute from each participant for video**.
-> - If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined price**: 120 coins/minute for voice or 400 coins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
+> - The current experimental combined rate is **120 BetaCoins per connected minute for voice** and **400 BetaCoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
+> - If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
+> - If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
 > - The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
 > - Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
 > - The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
 > - Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
-> - If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a coin balance for that metered interval.
+> - If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
 > - Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
 > - Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
 
@@ -1998,7 +1998,7 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 99.5. يتضمن الطلب مدة التعاون أو الحملة والنطاق الجغرافي والميزانية أو السعر المقترح، أو طلب عرض سعر من الإدارة. وينشئ الخادم معرفاً فريداً ويربطه بهوية مقدم الطلب والتوقيت والروابط والمرفقات ذات الإصدارات وسجل منع التكرار.
 99.6. ينشأ لكل مقترح سجل ومحادثة خاصة لا يطلع عليهما إلا مقدم الطلب وSuper Owner والمكلفون المصرح لهم. وتشمل المراجعة سلامة المحتوى والروابط وإقرار الحقوق والملاءمة والنطاق الجغرافي والجدوى التجارية. وتحفظ المفاوضات والعروض بإصدارات مستقلة، وكل تعديل يتطلب قبولاً صريحاً جديداً من المؤثر أو صانع المحتوى.
 99.7. لا ينشئ المقترح تلقائياً حملة أو حجزاً للمخزون أو موضعاً مميزاً أو نشراً أو أهلية لمكافآت المشاهدة، ولا يمنح المؤثر إعلاناً مجانياً أو أولوية أو وصولاً مضموناً أو عمولة مندوب أو مكافآت Watch Ads.
-99.8. إذا تحول المقترح المقبول إلى حملة، تمر الحملة بدورة الاعتماد القائمة، بما يشمل اعتماد Super Owner للشروط التجارية والاستهداف، والتحقق من الحقوق وسلامة الوسائط وتأكيد الاستلام الفعلي للدفعة واجتياز بوابات النشر، مع حفظ معرف المقترح الأصلي ورابط التدقيق. ويخضع كل ارتباط نهائي مع المؤثر أو صانع المحتوى لعقد مستقل يحدد نطاق العمل والمخرجات والحقوق والترخيص والمدة والمقابل وشروط الاستخدام والقبول والالتزامات والمسؤولية والإنهاء.
+99.8. إذا تحول المقترح المقبول إلى حملة، تمر الحملة بدورة الاعتماد القائمة، بما يشمل اعتماد Super Owner للشروط التجارية والاستهداف، والتحقق من الحقوق وسلامة الوسائط وتحقق Super Owner فعلياً من استلام الدفعة واجتياز بوابات النشر، مع حفظ معرف المقترح الأصلي ورابط التدقيق. ويخضع كل ارتباط نهائي مع المؤثر أو صانع المحتوى لعقد مستقل يحدد نطاق العمل والمخرجات والحقوق والترخيص والمدة والمقابل وشروط الاستخدام والقبول والالتزامات والمسؤولية والإنهاء.
 99.9. لا يجوز اختلاق أسعار المؤثرين أو الوصول المضمون أو شروط الدفع أو حقوق الاستخدام أو التصنيف القانوني. ولا يجيز هذا المسار دفعاً نقدياً أو صرفاً أو تفعيلًا إنتاجياً دون الاعتمادات المنفصلة المطلوبة.
 
 99.10. **متطلبات مسار مقترحات المؤثرين وصنّاع المحتوى:**
