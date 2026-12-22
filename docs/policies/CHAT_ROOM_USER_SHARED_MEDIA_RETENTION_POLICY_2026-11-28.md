@@ -4,8 +4,6 @@
 
 ---
 
----
-
 # Super Owner :
 
 > ** — 2026-11-28:** / . `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`. . ( ) .
