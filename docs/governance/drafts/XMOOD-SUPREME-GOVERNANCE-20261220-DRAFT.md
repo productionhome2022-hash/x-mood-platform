@@ -590,6 +590,17 @@
 28. توفر لوحة Super Owner حالة المزود وصحة SFU/TURN والأعطال والتأخير والاستهلاك والتكلفة والتنبيهات والإيقاف الآمن. ولا تنشأ موارد GKE أو Compute Engine أو موازنات UDP أو TURN عامة أو DNS إنتاجي أو فوترة أو خدمات مدفوعة دون موافقة مستقلة.
 29. لا اتصال بموارد الإنتاج حتى للقراءة أثناء التطوير أو الاختبار. وتبقى الاستضافة أو الخدمة غير المنشأة بحالة BLOCKED/NOT CONFIGURED، ولا يجوز الادعاء بأنها منشورة أو مفعلة قبل إثبات ذلك. وتظل فجوات SFU/TURN والأحداث الموثوقة والتسوية والاختبارات مفتوحة حتى إثباتها على Commit SHA محدد.
 
+**المراجع التقنية الرسمية المعتمدة للتصميم والتحقق:**
+- Cloud Run WebSockets: https://docs.cloud.google.com/run/docs/triggering/websockets
+- GKE LoadBalancer Services: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer
+- Google Cloud UDP Load Balancing: https://docs.cloud.google.com/load-balancing/docs/network/udp-with-network-load-balancing
+- Cloudflare WebSockets: https://developers.cloudflare.com/network/websockets/
+- Cloudflare Spectrum: https://developers.cloudflare.com/spectrum/
+- Firebase App Check: https://firebase.google.com/docs/app-check
+- Firestore Security Rules: https://firebase.google.com/docs/firestore/security/rules-conditions
+- Cloud Storage access control: https://docs.cloud.google.com/storage/docs/access-control
+- Google IAM Workload Identity Federation: https://docs.cloud.google.com/iam/docs/workload-identity-federation
+
 ## المادة 37: الوسائط والفعاليات والإشراف والاحتفاظ والقبول البرمجي
 1. يجوز أن تتضمن الغرف العامة والخاصة المستأجرة فعاليات واستطلاعات ومساهمات وإحصاءات وترتيب داعمين ولوحات صدارة وفق نوع الغرفة وصلاحياتها وإعداداتها. وترتبط سعة كل فعالية بسعة الغرفة وبحد مستقل يعتمده Super Owner؛ ويمنع تجاوز المقاعد بمعاملة ذرية والتسجيل المكرر، ويدعم الإلغاء وفق قواعد الفعالية.
 2. يستند ترتيب الغرفة والداعمين إلى النشاط الحقيقي والمساهمات الفعلية المعلنة، ولا يجوز التلاعب المخفي بالترتيب أو بيع مرتبة غير حقيقية أو احتساب نشاط آلي على أنه نشاط عضو بشري.
