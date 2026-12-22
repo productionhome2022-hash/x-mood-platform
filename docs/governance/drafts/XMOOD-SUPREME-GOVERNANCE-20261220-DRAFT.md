@@ -1635,9 +1635,9 @@
 This guide governs repository and Contract Center documentation for contracts, agreements, templates, signed copies, amendments and delivery evidence. It implements Article 59 and does not create additional legal powers or alter the terms of any executed agreement.
 
 ## 2. Authority and access
-1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and countersign for the Company, subject to law and the executed agreement.
+1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and to countersign for the Company, subject to law and the executed agreement. Super Owner may issue a separate, valid, written signing delegation authorizing a named legal supervisor to countersign specified contracts within the exact scope and term of that delegation.
 2. Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
-3. Legal supervisors may not edit, amend, delete, approve commercial terms or countersign for the Company.
+3. Legal supervisors may not edit, amend, delete or approve commercial terms. A named legal supervisor may countersign for the Company only under a separate, valid, written signing delegation issued by Super Owner and only within its express scope and term.
 4. Other users may view blank templates only, according to server-enforced permissions.
 5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
 
