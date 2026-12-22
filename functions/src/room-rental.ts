@@ -1,3 +1,9 @@
+export const ROOM_RENTAL_CAPACITIES = [5, 10, 25, 50, 100, 500, 1000] as const;
+
+export function isSupportedRoomRentalCapacity(value: unknown): value is (typeof ROOM_RENTAL_CAPACITIES)[number] {
+  return typeof value === "number" && ROOM_RENTAL_CAPACITIES.includes(value as (typeof ROOM_RENTAL_CAPACITIES)[number]);
+}
+
 export type RoomRentalPlan = {
   planId: string;
   name: string;
