@@ -7,10 +7,12 @@ class RoomModerationScreen extends StatefulWidget {
     super.key,
     required this.roomId,
     required this.roomName,
+    required this.canAssignGuestApproval,
   });
 
   final String roomId;
   final String roomName;
+  final bool canAssignGuestApproval;
 
   @override
   State<RoomModerationScreen> createState() => _RoomModerationScreenState();
@@ -48,6 +50,7 @@ class _RoomModerationScreenState extends State<RoomModerationScreen> {
     var manageMessages = current['manageMessages'] == true;
     var muteMembers = current['muteMembers'] == true;
     var removeMembers = current['removeMembers'] == true;
+    var approveGuestAccess = current['approveGuestAccess'] == true;
 
     final permissions = await showDialog<Map<String, bool>>(
       context: context,
@@ -75,6 +78,13 @@ class _RoomModerationScreenState extends State<RoomModerationScreen> {
                 onChanged: (value) => setDialogState(() => removeMembers = value),
                 title: const Text('إزالة أعضاء من الغرفة'),
               ),
+              if (widget.canAssignGuestApproval)
+                SwitchListTile(
+                  value: approveGuestAccess,
+                  onChanged: (value) => setDialogState(() => approveGuestAccess = value),
+                  title: const Text('اعتماد دخول الضيوف إلى الغرف العامة'),
+                  subtitle: const Text('صلاحية سيادية يفوضها Super Owner فقط'),
+                ),
             ],
           ),
           actions: [
@@ -83,11 +93,12 @@ class _RoomModerationScreenState extends State<RoomModerationScreen> {
               child: const Text('إلغاء'),
             ),
             FilledButton(
-              onPressed: manageMessages || muteMembers || removeMembers
+              onPressed: manageMessages || muteMembers || removeMembers || approveGuestAccess
                   ? () => Navigator.pop(dialogContext, {
                         'manageMessages': manageMessages,
                         'muteMembers': muteMembers,
                         'removeMembers': removeMembers,
+                        if (widget.canAssignGuestApproval) 'approveGuestAccess': approveGuestAccess,
                       })
                   : null,
               child: const Text('حفظ الصلاحيات'),
