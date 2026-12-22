@@ -1,3 +1,7 @@
+> **RETENTION AUTHORITY AND STATUS OVERRIDE — 22 DECEMBER 2026:** The operative Constitution is `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, release `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05`. The 28 November policy file cited below is historical decision evidence only, not an independent current authority. Current operational behavior is defined in `docs/PHASE2_RETENTION_OPERATIONS.md` under **Binding behavior**. This F17 file is implementation/acceptance evidence; its old development-branch and policy labels are historical. No production retention worker is deployed or enabled.
+
+---
+
 # F17 — Current Status & Acceptance
 
 - **Primary Status:** `IMPLEMENTED_NOT_FULLY_VERIFIED`
