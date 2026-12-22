@@ -1281,7 +1281,7 @@
 > - The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
 > - The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
 
-**النص الحرفي من سياسة مزود المكالمات — آخر تعديل معتمد 2026-12-12 21:24:58 Asia/Damascus (+03:00):**
+**أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
 
 > 1. المكالمات الثنائية الصوتية والمرئية متاحة داخل المحادثات الخاصة الثنائية المؤهلة فقط، وتتكون كل مكالمة ثنائية من طرفين لا أكثر.
 > 5. **الاستثناء الثنائي الصريح:** قفل المشاركة الجماعية لا يمنع العضو المرتبط بمكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة، مع أي صديق ضمن محادثاته الخاصة الثنائية المؤهلة. يظل هذا الحق نافذاً أثناء وجوده منشئاً أو مدعواً أو مشاركاً في المكالمة الجماعية.
@@ -1980,7 +1980,7 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 10. لا تضمن X-MOOD PLATFORM مبيعات أو تفاعلاً أو وصولاً أو نتائج تجارية محددة إلا إذا نص عقد الحملة صراحة على مقياس تسليم محدد وطريقة قياسه وشروطه. ولا تحول مؤشرات المشاهدة أو التفاعل وحدها إلى ضمان مبيعات أو عائد.
 11. يستخدم المعلن المباشر عقد إعلان شامل واحداً يتضمن الشروط العامة والتجارية والفنية وحقوق المواد والإلغاء والتسوية، ما لم يعتمد Super Owner ترتيباً تعاقدياً آخر. ولا ينشأ عقد منفذ من استفسار أو عرض سعر أو محادثة أو قبول مبدئي.
 
-**النصوص الحرفية من نموذج عقد الإعلان المباشر:**
+**البيانات والشروط الأساسية لعقد الإعلان المباشر:**
 
 ~~~text
 **بيانات الحملة:** وصف الإعلان، المواد والمصدر وحقوقها، نوع الموضع، الاستهداف الجغرافي، تواريخ البداية والنهاية، المنصات، الميزانية والسعر والعملة والضرائب، عدد/نوع التسليمات أو نموذج القياس، شروط الدفع، الموافقات، الجدولة.
@@ -2004,22 +2004,19 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 8. إذا تحول المقترح المقبول إلى حملة، تمر الحملة بدورة الاعتماد القائمة واعتماد الشروط التجارية والاستهداف من Super Owner والتحقق من الحقوق وسلامة الوسائط وتأكيد الاستلام الفعلي للدفعة وبوابات النشر، مع حفظ معرف المقترح الأصلي ورابط التدقيق. وكل ارتباط نهائي مع المؤثر أو صانع المحتوى يخضع لعقد مستقل يحدد نطاق العمل والمخرجات والحقوق والترخيص والمدة والمقابل وشروط الاستخدام والقبول والالتزامات والمسؤولية والإنهاء.
 9. لا يجوز اختلاق أسعار المؤثرين أو الوصول المضمون أو شروط الدفع أو حقوق الاستخدام أو التصنيف القانوني. ولا يجيز هذا المسار دفعاً نقدياً أو صرفاً أو تفعيلًا إنتاجياً دون الاعتمادات المنفصلة المطلوبة.
 
-**النص الحرفي لقرار CREATOR-001 المعتمد بتاريخ 16 نوفمبر 2026:**
+**متطلبات مسار مقترحات المؤثرين وصنّاع المحتوى:**
 
 ~~~text
-## CREATOR-001 — Fifth Media Workspace route: Creator Content & Influencer Proposals (16 November 2026)
-
-**Authority:** Explicit owner approval in the X-MOOD PLATFORM HQ conversation on 16 November 2026. This is a binding product-scope decision, not evidence of implementation or legal clearance.
+## Creator Content & Influencer Proposals
 
 - Add a fifth peer-level Media Workspace destination named **Creator Content & Influencer Proposals** for influencers, YouTubers, public-page owners, video creators, photographers and advertising-content producers.
 - Creators may submit a public channel/account/post/portfolio URL, supported media uploaded through the secure media pipeline, or a written proposal with optional attachments. The platform/source name and a substantive proposal description are required.
-- Capture creator identity/category, audience/content focus, target geography from the existing Owner-controlled taxonomy, proposed duration, proposed price/budget or request for an administration quote, and a rights/permission declaration.
-- Create a unique request and private request-bound conversation. Access is limited to the submitter, Owner and explicitly authorized assignees. Review, assignment, discussion and commercial offers are versioned and audited.
-- The Owner may handle the proposal or assign an authorized reviewer. Offers preserve price, duration, geography, placement and terms; amended terms require renewed explicit acceptance.
+- Capture creator identity/category, audience/content focus, target geography from the existing Super Owner-controlled taxonomy, proposed duration, proposed price/budget or request for an administration quote, and a rights/permission declaration.
+- Create a unique request and private request-bound conversation. Access is limited to the submitter, Super Owner and explicitly authorized assignees. Review, assignment, discussion and commercial offers are versioned and audited.
+- The Super Owner may handle the proposal or assign an authorized reviewer. Offers preserve price, duration, geography, placement and terms; amended terms require renewed explicit acceptance.
 - This route is distinct from **Advertise Directly**. It does not automatically create a campaign, reserve inventory, publish content, grant featured priority, create representative commission rights or qualify the creator for Watch Ads rewards.
-- Any accepted proposal that becomes an advertising campaign must pass the existing campaign lifecycle, Owner commercial approval, rights/media safety checks, actual-payment confirmation and publication gates. Preserve the creator request ID and audit linkage through handoff.
+- Any accepted proposal that becomes an advertising campaign must pass the existing campaign lifecycle, Super Owner commercial approval, rights/media safety checks, actual-payment confirmation and publication gates. Preserve the creator request ID and audit linkage through handoff.
 - Do not invent creator rates, guaranteed reach, legal classification, payment terms or usage rights. No real-money checkout, payout, or production activation is authorized.
-- **Implementation status:** Requirements documented and traceability row added. UI, data model, server authorization, media/link integration, negotiation workflow and tests remain open until implemented and verified on an identified commit.
 ~~~
 
 
@@ -2028,7 +2025,7 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 12. لا تلزم اتفاقية الإطار المؤثر بتنفيذ حملة محددة ولا تنشئ عملاً أو دخلاً مضموناً. ولا تبدأ الحملة أو النشر قبل إبرام عقدها المستقل واستكمال الموافقات والحقوق والشروط والتوقيعات المطلوبة.
 13. إذا أبرمت عضوية إنتاجية لصانع محتوى، فهي لا تضمن عملاً أو دخلاً ولا تنشئ مقابلاً مالياً تلقائياً؛ وتقتصر المشاركة على المهام المحددة بعد القبول والتكليف. ولا يمنح قبول العضوية وحده صلاحية إنشاء غرفة أو الإشراف أو التفاوض أو تمثيل الشركة أو قبض أموالها.
 
-**النصوص الحرفية من عقد التعاون الإعلاني مع صُنّاع المحتوى والمؤثرين والفصل بين الإطار والحملة:**
+**بنود اتفاقية الإطار وعقود حملات المؤثرين وصنّاع المحتوى:**
 
 ~~~text
 **بيانات الملحق:** حساب/قناة، روابط المواد، المنتج/الخدمة، نوع وعدد المنشورات/الفيديوهات، مواصفات المادة، الجمهور، المنطقة الجغرافية، جدول النشر، مدة بقاء المادة، المقابل والعملة والضرائب عند انطباقها، مراحل الدفع، المراجعات، الإفصاح الإعلاني.
@@ -2120,7 +2117,7 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 9. تكون الإشعارات التعاقدية إلى الحساب الموثق والبريد الموثق المرتبط به وسيلة إخطار بالقدر الذي يسمح به القانون، مع حفظ نسخة الإشعار والطابع الزمني وسجل الإرسال والتسليم أو الفشل. وإذا اشترط القانون تبليغاً رسمياً إضافياً فيستخدم إلى جانب القناة الرقمية. ولا يعد البريد أو الرسالة وحدهما توقيعاً نهائياً ما لم يستوفيا آلية التوقيع ومتطلبات القانون.
 10. ينظم إشعار الإنهاء أو الفسخ أو التعليق أو عدم التجديد برقم العقد وإصداره، ووصف العلاقة، والقرار والصفة المخولة، والبند أو الأساس القانوني، وتاريخ ووقت ومنطقة سريان الإجراء، والالتزامات المستقبلية التي ستتوقف، وتسوية الأعمال المنفذة والمبالغ والحقوق المكتسبة، وتسليم الملفات والمواد والبيانات، ووقف استخدام الاسم والعلامة والتفويضات، والالتزامات المستمرة بعد الإنهاء، ومعرف الإشعار ودليل إرساله وتسليمه. ولا يعد الإشعار مخالصة نهائية إلا بمستند مستقل صحيح وموقع. وتخضع مشروعية القرار وانتقال حالة العقد لشروط المادة 90، ولا ينشئ الإشعار وحده قراراً أو صلاحية غير معتمدة.
 
-**النصوص الحرفية من الأحكام المشتركة لنماذج العقود وإشعار الإنهاء:**
+**الأحكام المشتركة لنماذج العقود وإشعار الإنهاء:**
 
 ~~~text
 ### د. الآثار المشتركة
