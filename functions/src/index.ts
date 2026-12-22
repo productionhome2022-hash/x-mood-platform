@@ -6756,8 +6756,7 @@ export const listRoomMembers = onCall(async (request) => {
   const isPlatformOwner = hasPlatformOwnerSession(
     (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
   );
-  const isRoomOwner = room.data()?.kind !== "public" && room.data()?.ownerUid === actorUid;
-  if (!room.exists || (room.data()?.kind === "public" ? !isPlatformOwner : !isRoomOwner && !isPlatformOwner)) {
+  if (!room.exists || (room.data()?.kind === "public" ? !isPlatformOwner : room.data()?.ownerUid !== actorUid && !isPlatformOwner)) {
     throw new HttpsError("permission-denied", "عرض أعضاء الغرفة متاح لمالكها أو مالك المنصة فقط.");
   }
 
