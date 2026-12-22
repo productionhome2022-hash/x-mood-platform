@@ -1924,7 +1924,7 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 ~~~text
 Create a distinct workspace type named **Media Workspace**. It is not an ordinary direct chat and must not inherit self-destruct behavior, deletion timers or permissions from personal chats.
 
-Each representative sees a dedicated Advertising area in their profile after activation. The workspace supports a private operational conversation with the authorized advertising team; structured requests with unique IDs; per-request media/link previews, status, decisions and commercial terms; versioned messages, actions and official notifications; and access limited to the submitting representative, Owner and supervisors authorized for that scope/task.
+Each representative sees a dedicated Advertising area in their profile after activation. The workspace supports a private operational conversation with the authorized advertising team; structured requests with unique IDs; per-request media/link previews, status, decisions and commercial terms; versioned messages, actions and official notifications; and access limited to the submitting representative, Super Owner and Media Admins authorized for that scope/task.
 
 The same request record is shown to the representative and authorized administrators with role-specific controls. Shared visibility does not imply shared authority.
 
@@ -2205,9 +2205,9 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 
 تعالج X-MOOD PLATFORM بيانات الحساب والاتصال والتحقق والملف الشخصي والمحتوى الذي تنشئه، بما في ذلك الرسائل وبيانات الغرف والوسائط وسجلات المحفظة والشراء والأمان والموافقات، لتشغيل الخدمة وحماية الحسابات وتنفيذ الميزات التي تختارها والامتثال للالتزامات القانونية. ويجب ألا يتجاوز جمع البيانات أو استخدامها ما يلزم لهذه الأغراض المعلنة والمشروعة.
 
-قد تتم معالجة البيانات عبر خدمات Firebase/Google المستخدمة لتشغيل المصادقة وقواعد البيانات والوظائف السحابية والتخزين. وقد تتضمن المعالجة نقلاً دولياً للبيانات وفق مواقع مراكز البيانات وإعدادات الخدمة والضمانات التعاقدية المعمول بها. ويجب أن يحدد إشعار الخصوصية المنشور الجهات المعالجة ومواقع المعالجة أو النقل الدولي وأساس المعالجة والضمانات التعاقدية والتقنية وحقوق الأعضاء والضيوف وقنوات ممارسة الحقوق والشكوى والتواصل الرسمي، بحسب الواقع الفعلي للخدمات وإعداداتها؛ ولا يجوز الجزم بموقع أو نقل أو ضمان لم يتم التحقق منه.
+قد تتم معالجة البيانات عبر خدمات Firebase/Google المستخدمة لتشغيل المصادقة وقواعد البيانات والوظائف السحابية والتخزين. وقد تتضمن المعالجة نقلاً دولياً للبيانات وفق مواقع مراكز البيانات وإعدادات الخدمة والضمانات التعاقدية المعمول بها. يجب الرجوع إلى النسخة الكاملة المنشورة لمعرفة الجهات المعالجة ومواقع النقل والأسس القانونية ووسائل التواصل وحقوقك. ويجب أن يحدد إشعار الخصوصية المنشور الجهات المعالجة ومواقع المعالجة أو النقل الدولي وأساس المعالجة والضمانات التعاقدية والتقنية وحقوق الأعضاء والضيوف وقنوات ممارسة الحقوق والشكوى والتواصل الرسمي، بحسب الواقع الفعلي للخدمات وإعداداتها؛ ولا يجوز الجزم بموقع أو نقل أو ضمان لم يتم التحقق منه.
 
-تُحتفظ البيانات للمدة اللازمة للأغراض المعلنة والالتزامات القانونية والأمنية والمالية، وفق جداول احتفاظ موثقة؛ ولا يجوز اعتبار هذه العبارة بديلاً عن مدد الاحتفاظ التفصيلية المنشورة. ويجب نشر قناة الخصوصية الرسمية وبيانات التواصل اللازمة لطلب ممارسة الحقوق قبل إطلاق الخدمة التي تتطلبها. ولا يشرعن النقر على الإقرار معالجة لا تستند إلى أساس قانوني صالح.
+تُحتفظ البيانات للمدة اللازمة للأغراض المعلنة والالتزامات القانونية والأمنية والمالية، وفق جداول احتفاظ موثقة؛ ولا يجوز اعتبار هذه العبارة بديلاً عن مدد الاحتفاظ التفصيلية المنشورة. يمكنك طلب ممارسة حقوقك المتعلقة ببياناتك عبر قناة الخصوصية الرسمية التي يجب نشر بيانات الاتصال بها قبل الإطلاق. ولا يشرعن النقر على الإقرار معالجة لا تستند إلى أساس قانوني صالح.
 
 وتطبق هذه المبادئ على الملف الشخصي وفق المادة 37، وعلى المحادثات الثنائية وفق المادة 44، وعلى بيانات الغرف والوسائط وفق المواد 76 و84، وعلى مساحة العمل الإعلامية وفق المادة 100، مع مراعاة الأحكام الخاصة بكل نوع من البيانات والوسائط.
 
