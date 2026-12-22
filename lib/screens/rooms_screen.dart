@@ -62,7 +62,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
       if (!mounted || plans.isEmpty) return;
       final name = TextEditingController();
-      final capacity = TextEditingController(text: '50');
+      int selectedCapacity = 50;
       String selected = plans.first['planId'] as String;
       final values = await showDialog<Map<String, dynamic>>(context: context,
         builder: (ctx) => StatefulBuilder(builder: (ctx, update) {
@@ -72,8 +72,13 @@ class _RoomsScreenState extends State<RoomsScreen> {
             content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
               TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
-              TextField(controller: capacity, keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'السعة (5 إلى 1000)')),
+              DropdownButtonFormField<int>(
+                initialValue: selectedCapacity,
+                decoration: const InputDecoration(labelText: 'سعة الغرفة الخاصة المستأجرة'),
+                items: const [5, 10, 25, 50, 100, 500, 1000].map((value) =>
+                  DropdownMenuItem<int>(value: value, child: Text('$value عضو'))).toList(),
+                onChanged: (value) { if (value != null) update(() => selectedCapacity = value); },
+              ),
               DropdownButtonFormField<String>(
                 initialValue: selected,
                 decoration: const InputDecoration(labelText: 'مدة الاستئجار والسعر'),
@@ -89,15 +94,14 @@ class _RoomsScreenState extends State<RoomsScreen> {
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
               FilledButton(onPressed: () {
-                final count = int.tryParse(capacity.text);
-                if (name.text.trim().length < 3 || count == null || count < 5 || count > 1000) return;
-                Navigator.pop(ctx, {'name': name.text.trim(), 'capacity': count,
+                if (name.text.trim().length < 3) return;
+                Navigator.pop(ctx, {'name': name.text.trim(), 'capacity': selectedCapacity,
                   'planId': selected, 'priceCoins': plan['priceCoins']});
               }, child: const Text('تأكيد الاستئجار')),
             ],
           );
         }));
-      name.dispose(); capacity.dispose();
+      name.dispose();
       if (values == null || !mounted) return;
       setState(() => _joining = true);
       final result = await FirebaseFunctions.instance.httpsCallable('createRentedRoom').call({
