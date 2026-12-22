@@ -65,6 +65,7 @@ This checklist is a release gate, not a statement that the listed work is comple
 - [ ] Verify public-room guest entry requires an active all-ages public room and a current approval recorded by a Super Owner-appointed moderator with the explicit approveGuestAccess permission; room owners and ordinary moderators must be denied self-approval.
 - [ ] Verify guest discovery, join, message send/read and audio delivery all fail closed after the delegated moderator is removed, leaves, loses the approval permission, or becomes ineligible.
 - [ ] Verify rented private-room capacity accepts only 5, 10, 25, 50, 100, 500 and 1,000 members; reject all other values in both client and trusted backend, and test concurrent joins and capacity changes.
+- [ ] Verify the room-rental catalog remains empty and fail-closed until Super Owner explicitly saves approved plan prices and durations; historical experimental prices must never be offered automatically.
 - [ ] Verify all call creation/join/signaling is rejected in public rooms, including direct and group audio/video; verify group calls are allowed only in active rented private rooms, with five total audio participants and four total video participants, independent of room membership capacity.
 - [x] Add owner-managed store catalog, atomic coin purchase transaction, immutable purchase ledger/receipt, entitlement record, idempotency and stale-price checks.
 - [ ] Implement and test entitlement consumers for each product before setting `purchaseEnabled` and `fulfillmentReady`; purchases remain fail-closed until then.
