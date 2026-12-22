@@ -6440,7 +6440,7 @@ export const setRoomAudience = onCall(async (request) => {
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
     );
-    const roomOwner = room.ownerUid === actorUid;
+    const roomOwner = room.kind !== "public" && room.ownerUid === actorUid;
     if (audience === "all_ages") {
       const moderator = moderatorSnapshot.data() ?? {};
       const delegatedApproval = moderatorSnapshot.exists &&
