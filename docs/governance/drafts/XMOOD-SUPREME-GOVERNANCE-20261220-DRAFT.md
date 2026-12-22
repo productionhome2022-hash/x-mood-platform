@@ -295,7 +295,7 @@
 
 8. يجب أن يحقق التوزيع المعتمد تكاملاً واضحاً بين الشريط العلوي والشريط السفلي وعمود الخدمات، وأن يمنع ازدواج الأزرار والوظائف وتضارب المسارات، مع ضمان سهولة الوصول إلى جميع الأقسام والخدمات والميزات المعتمدة، دون أن يؤدي منع التكرار إلى إخفاء وظيفة أو إسقاط مسار وصول لازم.
 
-9. في تسمية مداخل الشريط العلوي، يستبدل مدخل **Features** بالتسمية العربية الحرفية «الغرف العامة والخاصة» عند عرض الواجهة باللغة العربية، ويستبدل اسم قسم «المتاجر والاقتصاد» بالتسمية الحرفية «المتاجر الخاصة والاقتصاد». ولا يجوز إبقاء التسميات السابقة أو إظهارها بالتوازي مع التسميات المعتمدة، وتترجم هذه التسميات إلى اللغات الأخرى وفق قاموس التوطين المعتمد مع الحفاظ على المعنى والوظيفة. ويظل مدخل **Media Workspace** باللغة الإنجليزية حصراً، ويجاوره مدخل **Ads** وفق المادة 63، دون دمج المدخلين أو تغيير وظيفة أي منهما.
+9. تكون تسمية مدخل الغرف العامة والخاصة باللغة العربية «الغرف العامة والخاصة»، وتكون تسمية قسم المتاجر «المتاجر الخاصة والاقتصاد»، وتترجم التسميتان إلى اللغات الأخرى وفق قاموس التوطين المعتمد مع الحفاظ على المعنى والوظيفة. ويظل مدخل **Media Workspace** باللغة الإنجليزية حصراً، ويجاوره مدخل **Ads** وفق المادة 63، دون دمج المدخلين أو تغيير وظيفة أي منهما.
 
 ## المادة 21: اللغات والاتجاهات وتكييف التخطيط
 
@@ -1548,19 +1548,9 @@
 6. لا يكفي ظهور زر أو عنصر في الواجهة أو وجود سجل تفويض أو مفتاح صلاحية في الكود لإثبات الإذن. يجب على الخادم في كل عملية محمية التحقق من هوية المنفذ ودوره الرسمي ومنحة Super Owner النشطة والقدرة المحددة ونطاق العقد والطرف المقصود وحالة المنحة وإصدارها ومدة صلاحيتها والتحقق الإضافي المطلوب. ويكون الرفض هو الأصل عند غياب أي شرط أو تعذر التحقق منه.
 7. لا يجوز لأي موظف أو مشرف أو وكيل أو حساب خدمة اكتساب سلطة مساوية أو أعلى أو مستقلة عن Super Owner، ولا يجوز تفويض سلطة المالك السيادية أو حق اعتماد قراراته أو تجاوزها.
 
-**النص التشغيلي الحرفي المعتمد بشأن حدود الوصول:**
+لا يطلع أي مستخدم لم يُمنح تكليفاً قانونياً فعالاً ومحدداً على المحتوى الكامل للعقود أو مرفقاتها؛ ويقتصر ما يجوز له عرضه على النماذج الفارغة وفق صلاحيات خادمية محددة.
 
-> "Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and countersign for the Company, subject to law and the executed agreement."
->
-> "Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner."
->
-> "Legal supervisors may not edit, amend, delete or approve commercial terms. A legal supervisor may countersign for the Company only when Super Owner has issued a separate, valid, written signing delegation that expressly covers the contract and its scope."
->
-> "Other users may view blank templates only, according to server-enforced permissions."
->
-> "UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited."
-
-ويُقصد بعبارة Article 59 في النص التشغيلي المنقول رقم المادة في الدستور السابق الذي استند إليه الدليل؛ أما موضع هذه الأحكام في هذه المسودة فهو هذا الباب العاشر، ولا تنشئ الإحالة التاريخية ترقيمًا موازياً.
+وتخضع جميع عمليات القراءة والعرض والتنزيل والإرسال والتعديل والإلحاق والحذف والاعتماد والتوقيع لقرار خادمي يتحقق من هوية الفاعل ودوره ومنحته ونطاقه وحالة العقد، مع تسجيل كل عملية في سجل تدقيق محمي. ولا تُعد إتاحة زر أو ظهور عنصر في الواجهة إذناً بالوصول أو دليلاً على الصلاحية.
 
 
 8. يعتمد هذا الدستور نموذج «وثيقة تفويض مستقل بالتوقيع» الوارد في المادة 102 بوصفه نموذجاً فارغاً جاهزاً ليصدره Super Owner للمشرف القانوني الذي يختاره، ولا يعد النموذج غير المعبأ أو غير الموقع تفويضاً قائماً. ويجوز لـ Super Owner، بعد تحديد الجهة القانونية التي يمثلها المفوض والصفة والسند القانوني، إصدار التفويض كتابةً للمشرف القانوني بالتوقيع نيابة عن Production Home Company أو عن X-MOOD PLATFORM بحسب ما تحدده الوثيقة. ويجب أن يحدد التفويض أنواع العقود المسموح بها حصراً وحدود القيمة والعملة والالتزام والنطاق الجغرافي وتاريخ البداية والانتهاء وما إذا كان يتطلب توقيعاً مشتركاً، وأن يمنع التفويض من الباطن ويبين آلية الإلغاء والسحب والإشعار ومستند الصفة أو الوكالة القانونية الداعمة. ولا يسري التفويض إلا بعد استكماله واعتماده وتوقيعه والتحقق من صحته القانونية ومنحته الخادمية المحددة، ولا ينفذ التطبيق توقيعاً مفوضاً إذا انتهت الوثيقة أو سحبت أو خرج العقد عن نطاقها. وتظل سلطة Super Owner أصلية وعليا، ويكون توقيع المفوض مشتقاً ومحصوراً في النطاق المكتوب، ولا يكتسب المفوض سلطة مساوية أو مستقلة عن Super Owner.
@@ -1615,7 +1605,7 @@
 4. تخضع المرفقات للتحقق من النوع والحجم والسلامة والعزل والفحص الأمني قبل إتاحتها. وتحفظ الملفات الخاصة في تخزين محمي، ولا تستخدم روابط عامة أو دائمة للوصول إليها.
 5. تكون روابط التنزيل الخاصة قصيرة العمر ومحددة بالمستخدم والعقد والعملية، وتصدر بعد تحقق الخادم من الصلاحية في وقت الطلب. ولا يسمح بتسريب مسارات التخزين أو تجاوز صلاحيات الملف عبر رابط مباشر أو معرف يمكن تخمينه.
 6. لا تتضمن سجلات العقد كلمات مرور أو مفاتيح توقيع أو رموز وصول أو بيانات اعتماد خاصة. وتخزن الأسرار في مخازن أسرار محمية منفصلة.
-7. لا يثبت وجود ملف Markdown أو قالب أو سجل في GitHub أن العقد وقع أو أصبح نافذاً أو أرسل أو استلم أو حفظ في مركز العقود. ويظل سجل الأصل الموقع وأدلة التنفيذ في مركز العقود المرجع الحاسم لحالة التنفيذ.
+7. لا يثبت وجود ملف أو قالب أو سجل إلكتروني أن العقد وقع أو أصبح نافذاً أو أرسل أو استلم أو حفظ في مركز العقود. ويظل سجل الأصل الموقع وأدلة التنفيذ في مركز العقود المرجع الحاسم لحالة التنفيذ.
 
 ## المادة 92: الاطلاع والتنزيل والتوزيع والإرسال والاستلام والتدقيق
 
@@ -1634,72 +1624,15 @@
 2. يجب أن يتحقق كل مسار خادمي من هوية المستخدم ومصادقته ودوره الرسمي ومنحة التفويض الفعالة وفئة الدور والقدرة المحددة ونطاق المورد والطرف المستهدف وإصدار المنحة وحالتها ووقت بدايتها وانتهائها والتحقق الإضافي المطلوب. وتفشل العملية مغلقة عند غياب البيانات أو قدمها أو تعارضها أو تعليق المنحة أو سحبها أو تجاوز نطاقها.
 3. يجب أن تكون تغييرات الصلاحيات والقرارات الحساسة ذرية وقابلة للتدقيق ومحمية من إعادة التشغيل والتكرار والتزامن، وأن تحفظ هوية المنفذ والهدف والصلاحيات السابقة واللاحقة والسبب والتوقيت ومعرف الطلب.
 4. يتضمن سجل التدقيق أحداث تعيين المشرف القانوني وتعديل صلاحياته وتعليقها واستعادتها وسحبها، وعمليات الوصول والتنزيل والإرسال والتوقيع والتعديل والتوزيع، مع حفظ الأدلة وعدم السماح للمفوض بتغيير سجل أفعاله.
-5. **لقطة تاريخية لآخر حالة تنفيذ موثقة بتاريخ 14 ديسمبر 2026، وليست تحققاً راهناً:** كانت سعة التكليفات القانونية الأربعة ومفردات الصلاحيات المتخصصة موجودة، لكن مقيّم الصلاحيات كان يرفض جميع أفعال `contracts.*` إلى حين تنفيذ مسارات خادمية مخصصة والتحقق من سلسلة التفويض كاملة. وفي ذلك التاريخ لم يثبت وجود callable مفوض يتيح للمشرفين القانونيين الاطلاع على المحتوى الكامل أو تنزيل العقود المكتملة أو إرسالها للأعضاء، كما لم يثبت مسار تنزيل آمن مكتمل أو مسار تسليم عبر صندوق بريد المنصة متحقق منه.
-6. وفق اللقطة التاريخية المذكورة، كانت صلاحيات المشرفين القانونيين في الاطلاع الكامل والتنزيل والإرسال **مقررة دستورياً وموقوفة تشغيلياً (BLOCKED)**. ولا تثبت هذه اللقطة الحالة بعد 14 ديسمبر 2026؛ لذلك يجب قبل أي تفعيل جلب أحدث نسخة من `main` والتحقق من تنفيذ كل مسار خادمي وسلسلة التفويض والمنحة والنطاق والإصدار والانتهاء والمصادقة الإضافية وسجل التدقيق والتنزيل والإرسال، ثم توثيق نتيجة التحقق على Commit SHA محدد. وإلى أن يوجد تحقق أحدث موثق، لا تعرض هذه الوظائف في الواجهة على أنها فعالة ولا تفعّلها.
-7. لا تعرض هذه الوظائف في الواجهة على أنها فعالة ولا تفعّلها قبل اجتياز جميع بوابات التنفيذ والاختبار. وجود الحكم الدستوري أو مفردات الصلاحيات أو زر في الواجهة لا يثبت تنفيذها.
-8. يجب أن تشمل اختبارات القبول السماح والرفض، والدور الرسمي غير الصحيح، والمنحة المفقودة أو المنتهية أو المعلقة أو المسحوبة أو القديمة، وتجاوز النطاق، والوصول إلى عقد عضو آخر، وغياب المصادقة الإضافية، والتكرار وإعادة التشغيل والتزامن، وسلامة بصمة النسخة، وروابط التنزيل قصيرة العمر، وفشل الإرسال وإثبات التسليم، وسلامة سجل التدقيق.
-9. لا يثبت هذا النص اكتمال التنفيذ البرمجي أو النفاذ القانوني لعقد بعينه؛ ولا يجوز إعلان الجاهزية قبل إرفاق دليل الاختبارات وCommit SHA الدقيق وسجلات التحقق.
+5. يقتصر عدد التكليفات القانونية المخولة بالاطلاع على المحتوى الكامل للعقود المكتملة وتنزيلها وإرسالها إلى الطرف المعني على أربعة تكليفات فقط، يعتمد Super Owner كل تكليف منها صراحة وبصورة فردية. ويجب أن يحتفظ كل مكلف بدوره الرسمي `Admin` أو `Media Admin`، وأن يتلقى منحة خادمية مستقلة ومحددة بأقل صلاحية لازمة.
 
-**النص التشغيلي الحرفي الكامل للدليل القانوني المعتمد، بما في ذلك تحديث التحقق التشغيلي المؤرخ 14 ديسمبر 2026:**
+6. لا يمنح التكليف القانوني صاحبه حق إنشاء العقود أو تحريرها أو تعديلها أو حذفها أو اعتماد الشروط التجارية أو قبولها نيابة عن Super Owner. ولا يجوز له التوقيع نيابة عن الشركة إلا بموجب تفويض مستقل مكتوب وصريح وساري، يحدد العقد والنطاق والمدة والحدود والصلاحيات الممنوحة.
 
-~~~text
-# X-MOOD PLATFORM — Legal Contract Access and Lifecycle Governance
+7. لا يجوز تفعيل الاطلاع الكامل أو التنزيل أو الإرسال قبل تنفيذ المسارات الخادمية المخصصة والتحقق في كل عملية من هوية المستخدم ومصادقته ودوره الرسمي والمنحة النشطة والقدرة ونطاق العقد والطرف المستهدف وإصدار المنحة ومدة سريانها والتحقق الإضافي المطلوب. وتفشل العملية مغلقة عند غياب أي شرط أو تعذر التحقق منه أو انتهاء المنحة أو تعليقها أو سحبها أو تجاوز نطاقها.
 
-**Status:** Current subordinate operating guide.
-**Governing constitution:** `XMOOD-SUPREME-GOVERNANCE-20261210-82ARTICLES-FINAL`.
-**Company identity:** Production Home Company.
-**Product identity:** X-MOOD PLATFORM.
+8. يجب أن يكون تنزيل العقود المكتملة عبر مسار آمن محدود الصلاحية، وأن يكون إرسالها إلى الأطراف عبر قناة موثوقة ومتحقق من وجهتها، مع حفظ دليل الإرسال والتسليم أو الفشل. ولا تعرض هذه الوظائف في الواجهة على أنها متاحة ولا تفعّل قبل اجتياز اختبارات السماح والرفض وسحب التفويض وانتهائه وتجاوز النطاق والوصول إلى عقود الغير والتكرار والتزامن وسلامة النسخة وسجل التدقيق.
 
-## 1. Scope and governing rule
-This guide governs repository and Contract Center documentation for contracts, agreements, templates, signed copies, amendments and delivery evidence. It implements Article 59 and does not create additional legal powers or alter the terms of any executed agreement.
-
-## 2. Authority and access
-1. Super Owner has full access to the Contract Center and exclusive authority to create, approve, edit, amend, or delete contract content and to countersign for the Company, subject to law and the executed agreement. Super Owner may issue a separate, valid, written signing delegation authorizing a named legal supervisor to countersign specified contracts within the exact scope and term of that delegation.
-2. Article 59 permits exactly four Super Owner-approved legal-supervisor assignments to view full contract content, download completed contracts and send them to the relevant member. These assignments are not a fourth formal platform role. Each assignee must retain a formal `Admin` or `Media Admin` identity and receive a specific, least-privilege server-side grant from Super Owner.
-3. Legal supervisors may not edit, amend, delete or approve commercial terms. A named legal supervisor may countersign for the Company only under a separate, valid, written signing delegation issued by Super Owner and only within its express scope and term.
-4. Other users may view blank templates only, according to server-enforced permissions.
-5. UI visibility is not authorization. Every read, download, send, edit, amendment and deletion decision must be enforced server-side and audited.
-
-## 2A. Current implementation status — 11 December 2026
-- Current contract callables enforce Super Owner access for draft creation, lifecycle transitions, Company signature and owner listing. Counterparty signing/listing is bound to the exact authenticated UID and verified email; direct client Firestore access to contract records is denied.
-- No delegated legal-supervisor callable is currently wired. The repository does not yet expose a canonical server-side formal-role source proving that the target assignee already holds `Admin` or `Media Admin`.
-- A secure completed-contract download path and verified platform-mailbox delivery path are not established. Delegated view/download/send therefore remain `BLOCKED`, not operational permissions.
-- Do not expose or activate these actions in the UI until the server-side role mapping, exact resource scope, immutable audit, secure download and verified delivery are implemented and pass the full safe emulator regression. A repository policy statement or UI control is not authorization.
-
-## 3. Drafting and identity
-- Use `X-MOOD PLATFORM` exactly as the product name, in English only.
-- Identify `Production Home Company` separately where it is the actual legal contracting party.
-- Use the complete original platform logo for product identity and the verified company logo for corporate/legal identity. Do not substitute either mark for the other.
-- Do not use the separate symbol asset as an alternate platform logo or application identity.
-- Do not invent legal names, addresses, emails, phone numbers, fees, commissions, payment terms, governing law, tax treatment or service commitments.
-- Every incomplete draft must be labelled `DRAFT — NOT FOR SIGNATURE`.
-
-## 4. Signature and post-signature lifecycle
-1. Before signature, Super Owner reviews and approves the final contract version and its parties, scope, terms, attachments and signature process.
-2. After signature, preserve the exact signed original and its signature/evidence metadata.
-3. After execution, send signed copies only to verified and approved company/platform email destinations, then archive delivery and receipt evidence. The platform mailbox is not currently verified; no send is claimed or attempted until Super Owner verifies the actual address and domain.
-4. A post-signature change is reserved to Super Owner within the platform. Preserve the original signed copy and create a traceable amendment; obtain any additional party signatures or formalities required by applicable law.
-5. Never silently overwrite a signed document or erase its prior version.
-
-## 5. Contact validation
-The legacy string `admin@X-MOOD PLATFORM-app.com` is unverified and syntactically unsuitable as a published email address. Do not use it. The platform destination must remain unpublished/unconfigured until Super Owner verifies the actual mailbox and domain. Do not infer a mailbox from the platform name or fabricate a domain.
-
-## 6. File security and audit
-Contract uploads must be isolated, scanned and type-validated. Private contract downloads use short-lived links. Access, download, sending, approval, signature, amendment and delivery events must be logged with actor, purpose, timestamp and document/version reference. No secret, password, signing key or private credential may be included in a contract record.
-
-## 7. Precedence and limitations
-The constitution controls over this guide and all templates. This guide does not establish that any file is executed, legally enforceable, delivered or approved. For uncertainty about a signed agreement or legal effect, stop the affected change and refer it to Super Owner.
-
-
-## Current implementation verification — 14 December 2026
-
-The current source contains a four-seat `legal_administrative_supervisor` capacity and specialized grant vocabulary. However, the advertising permission evaluator deliberately denies `contracts.*` actions until dedicated contract callables enforce the complete authorization chain. No current delegated callable path was verified for legal supervisors to view full contract content, download completed contracts or send contracts to members.
-
-**Current state:** fail-closed and owner-controlled; no unauthorized delegation is enabled. The required implementation remains OPEN: bind each of the four owner-approved assignments to a person who already holds the formal `Admin` or `Media Admin` role; verify the exact active grant, permission, resource scope, expiry/version and step-up authentication on every contract operation; append the immutable owner audit event atomically; and test allowed/denied access, revocation, stale grants, cross-member scope and secure download/send in the emulator. Do not reinterpret a specialized assignment as a fourth formal platform role.
-~~~
-
-يُحفظ المقطع الإنجليزي السابق بوصفه نقلاً حرفياً من نسخة تاريخية للدليل التشغيلي، ولا يُعد وصفه الداخلي بأنه «Current subordinate operating guide» إثباتاً لاستمرار سريانه حتى تاريخ هذه المسودة. كما أن خانة «Governing constitution» التي تسمي دستور 10 ديسمبر 2026، وإشارات «Article 59»، بيانات مرجعية تاريخية تخص النسخة المنقولة والدستور الذي كان الدليل ينفذه وقت إعدادها، ولا تمثل مرجعية دستورية حالية أو ترقيمًا موازياً لهذه المسودة. وتُطبق الأحكام الموضوعية التي اعتمدتها هذه المسودة وفق موادها الحالية، ولا يُحتج بأي بيان تاريخي في المقطع المنقول لتجاوزها أو لإنشاء صلاحية أو تفويض أو تفعيل وظيفة لم يثبت تنفيذها خادمياً.
-
+9. لا يثبت وجود نموذج أو سجل أو صلاحية أو عنصر واجهة اكتمال التنفيذ أو نفاذ عقد بعينه. ولا تعلن الجاهزية قبل تحقق فعلي موثق من المسارات الخادمية والتفويض والتنزيل والإرسال والتدقيق، مع حفظ الأصل الموقع وأدلة التوقيع والتسليم دون تغيير.
 ## المادة 94: النماذج والاتفاقيات الخاصة والاحتفاظ وعدم اختلاق الشروط
 
 1. تحفظ النماذج الفارغة منفصلة عن العقود المكتملة والموقعة، وتخضع لإصدار ومراجعة واعتماد، ولا تتحول إلى عقد نافذ بمجرد تعبئتها أو تخزينها.
@@ -1766,47 +1699,6 @@ Email delivery/return alone is not the signature. It supports notice and evidenc
 12. يلتزم المندوب بصحة بياناته، والحصول على إذن مشاركة بيانات المعلن والمواد الإبداعية، وعدم تقديم وعود أو خصومات أو أسعار أو مدد أو نشر أو وصول مضمون لم يعتمدها Super Owner، وعدم جمع أموال المعلن أو استلامها باسم Production Home Company إلا بموجب تفويض مستقل مكتوب وصريح وساري ومحدد النطاق، صادر عن Super Owner ومراجع قانونياً للحالة والبلد والحملة المعنية. ولا يمنح هذا الاستثناء المندوب سلطة تأكيد استلام الشركة أو حصة المنصة؛ إذ يبقى التحقق من وصول المبلغ المستحق للشركة وتأكيده اختصاصاً حصرياً لـ Super Owner. ويحظر في جميع الأحوال جمع بيانات الدفع الحساسة أو كلمات المرور أو رموز التحقق نيابة عن الشركة، كما يحظر أي تحصيل خارج حدود التفويض أو بعد انتهائه أو سحبه.
 13. تلتزم الشركة بتوضيح الشروط التجارية المقبولة قبل قبول المندوب، وحفظ سجل قابل للتدقيق للطلبات وإصدارات الشروط والاعتمادات وتأكيدات الدفع والعمولات والتسويات، وتوفير وصول آمن للمندوب إلى نسخته الخاصة من الاتفاقية وبيانات العمولة التي تخصه.
 14. لا تجمع وثائق الهوية أو أرقامها أو صورها أو تاريخ الميلاد أو البيانات المصرفية أو غيرها من البيانات شديدة الحساسية كشرط افتراضي. ولا تطلب إلا عند وجود أساس قانوني أو حاجة دفع معتمدة ومثبتة، ومن خلال مسار آمن مقيد مع تحديد الغرض والاحتفاظ والوصول. ويحظر وضع هذه البيانات في GitHub أو المصدر أو التحليلات أو السجلات التشغيلية العادية أو سجلات الطلبات المشتركة.
-
-**مقتطفات حرفية إضافية من اتفاقية مندوب الإعلانات المؤرخة 16 نوفمبر 2026، بعد استبعاد أحكام النسبة العامة القديمة:**
-
-~~~text
-The moderator cannot set, negotiate directly in the system, alter, or approve their own commission rate. They may accept or decline the campaign-specific commercial terms before the request becomes committed for publication processing. A changed rate requires a new explicit acceptance; silence or continued login is not acceptance.
-
-No commission is earned merely because a request was submitted, a price was proposed, or a campaign was approved. The earning event and payable date must be explicitly configured and disclosed. The intended basis is a valid campaign approved by the Owner and the corresponding advertiser funds actually received and confirmed by the Owner, subject to refunds, cancellations, chargebacks, partial payments, fraud review and applicable law.
-
-No commission payout is authorized by this document alone. Payout channels, identity/tax checks, payment schedule, minimum payout thresholds (if any), currency conversion, fees, withholding, disputes and reconciliation must be separately defined and legally reviewed before payout activation.
-
-Rate changes apply prospectively. The exact accepted campaign rate is immutable for that campaign except by a mutually accepted amendment recorded in the audit trail.
-
-The moderator must not collect advertiser money, payment credentials, passwords or verification codes on the Company's behalf.
-
-All role permissions are enforced on the server. Hiding a control in the interface is not an authorization mechanism.
-~~~
-
-ويُحفظ السطر السابق بوصفه صياغة أقدم أشد تقييداً من مسودة 16 نوفمبر، لا باعتباره إلغاءً نهائياً لكل تفويض تحصيل محتمل؛ فقد صاغت وثيقة الاتفاقية المنقحة اللاحقة القاعدة على أن المندوب لا يحق له التحصيل نيابة عن الشركة **دون تفويض مستقل مكتوب ومراجع قانونياً**. ويُعمل في هذه المسودة بالصياغة الأحدث والأكثر تحديداً الواردة في البند 12 ومسار التحصيل المشروط أعلاه، مع بقاء التحصيل غير مفعل افتراضياً وبقاء تأكيد الاستلام للشركة حصرياً لدى Super Owner.
-
-
-**تسجيل تاريخي لنسبة العمولة العامة — غير نافذ حالياً:**
-
-ورد في مسودة اتفاقية مندوب الإعلانات المؤرخة 16 نوفمبر 2026 النص التالي:
-
-~~~text
-The initial platform-wide advertising commission setting is 20%. It is an editable starting rate, not a guaranteed immutable rate for every campaign.
-The Super Admin / Owner may increase or decrease the global default rate through the authorized administrative control plane. Changes must be versioned, audited, and prospective; they must not silently rewrite a rate already accepted and locked for an existing campaign/request.
-The Super Admin / Owner may set a campaign-specific commission rate for an individual advertising request. For example, the Owner may set 10% for one campaign even when the global default is 20%. The campaign-specific rate overrides the default only for that request after it is explicitly shown to and accepted by the moderator through the shared request workspace.
-~~~
-
-هذا نص تاريخي محفوظ لإثبات ما كان مقترحاً في تلك المسودة، وليس اعتماداً لنسبة 20% حالياً. فقد قررت النسخة الموحدة الأحدث من نماذج العقود، ثم مواصفة الإعلانات الحالية، صراحةً أنه لا توجد نسبة عامة أو افتراضية أو احتياطية، وأن نسبة كل إعلان يحددها Super Owner بصورة مستقلة. لذلك لا تُزرع نسبة 20% في الإعدادات أو العقود الجديدة ولا تطبق على حملة، ولا تعود نافذة إلا بقرار صريح لاحق يغير قاعدة «لا نسبة عامة» ويحدد أثره الزمني.
-
-**النصوص الحرفية لمساري التحصيل الواردين في النموذج الموحد التاريخي:**
-
-~~~text
-مسار الإدارة المباشرة: يدفع المعلن حصة المنصة إلى الشركة وعمولة المندوب إليه مباشرة. لا تمر عمولة المندوب عبر محفظة المنصة.
-
-مسار تحصيل المندوب: يقبض المندوب القيمة الكاملة، يحتفظ بالعمولة المتفق عليها، ويحول صافي حصة المنصة. يقدم كشفاً وإثباتات صحيحة. لا تتابع المنصة تحصيل المعلن نيابة عنه في هذا المسار، مع حق التدقيق والمساءلة.
-
-القيود: لا يعلن أو ينشر أو يعدل السعر أو يستلم أموالاً باسم الشركة خارج التفويض. لا نشر قبل تسوية حصة المنصة واعتماد المالك. لا payout آلي مفعل بهذه الاتفاقية.
-~~~
 
 15. **مسار الإدارة المباشرة:** يجوز أن يكون دفع المعلن إلى الشركة مباشرة، وأن تدفع عمولة المندوب إليه بصورة مستقلة وفق الملحق، مع حفظ إثبات كل دفعة وقيدها وتسويتها. ولا تنشأ من هذا الوصف وحده وسيلة دفع أو قناة مالية مفعلة.
 16. **مسار التحصيل بواسطة المندوب:** لا يعمل إلا بعد التفويض الخطي المستقل المذكور في البند 12، وأن يحدد التفويض الحملة والمعلن والمبلغ والعملة والنطاق الجغرافي ومدة التفويض وطريقة التحصيل والتوريد والمهلة ومستندات الإثبات والتسوية والاسترداد والضرائب والمسؤولية والتدقيق. وعند إعماله، يقدم المندوب كشفاً بالمبلغ الإجمالي والعمولة المقبولة وصافي حصة الشركة وإثباتات التحصيل والتحويل؛ ولا يعد احتفاظه بالعمولة أو تقديمه إيصالاً تأكيداً لاستلام الشركة.
@@ -2029,7 +1921,7 @@ Recipients receive only what their role is allowed to know. A rejection notice g
    **شرط النفاذ:** «لا ينفذ التطبيق توقيعاً مفوضاً إذا انتهت الوثيقة أو سحبت أو خرج العقد عن نطاقها».
 
    هذا نموذج فارغ وليس تفويضاً موقعاً أو نافذاً بذاته؛ ويُسلّم إلى المشرف القانوني الذي يختاره Super Owner لاستكماله وإصداره وفق الصفة القانونية والنطاق المحددين. ولا يجوز حذف النموذج بحجة أنه لا يحمل توقيعاً مسبقاً، لأن التوقيع يُستكمل عند إصدار التفويض الفعلي.
-14. لا يجوز إسقاط أحكام العقود والاتفاقيات أو بيانات الشركة التاريخية لمجرد أن اسم المنتج أو الشعار أو القالب البصري تغير. تُحدّث هوية المنتج الظاهرة إلى الاسم الكامل المعتمد `X-MOOD PLATFORM` مع شعار المنصة الجديد بجانب اسمها، وتبقى `Production Home Company` هوية الطرف القانوني حيث تكون هي المتعاقدة فعلاً مع شعار الشركة المستقل بجانب اسمها. وتظل عناوين البريد وأرقام الاتصال والفروع والمكاتب والعناوين والمدن والدول التي سبق أن اعتمدها Super Owner في وثائق الشركة محفوظة ومعتمدة، ولا تُحذف أو تُعلق أو تُستبدل بسبب تحديث هوية المنصة. ولا يغيرها إلا توجيه أحدث صريح أو مستند موثق بتغييرها أو إلغاء اعتمادها. ولا يؤدي تحديث الهوية إلى إسقاط موضوع العقد أو التزامات الأطراف أو شروطه غير المتعارضة.
+14. لا يجوز إسقاط أحكام العقود والاتفاقيات أو بيانات الشركة القانونية والتشغيلية المعتمدة. ويستخدم الاسم الرسمي `X-MOOD PLATFORM` وشعار المنصة المعتمد في مواضع هوية المنتج، وتبقى `Production Home Company` هوية الطرف القانوني حيث تكون هي المتعاقدة فعلاً، مع استخدام شعار الشركة في موضعه القانوني المستقل. وتظل عناوين البريد وأرقام الاتصال والفروع والمكاتب والعناوين والمدن والدول المعتمدة للشركة محفوظة، ولا تُحذف أو تُعلق أو تُستبدل إلا بتوجيه صريح من Super Owner أو مستند صحيح يثبت تغييرها أو إلغاء اعتمادها. ولا يؤثر تنظيم الهوية البصرية أو بيانات الشركة على موضوع العقد أو التزامات الأطراف أو شروطه.
 15. يتضمن سجل النماذج المترابطة، مع الفصل بين الاتفاقية الإطارية والعقد التنفيذي عند اللزوم: (أ) اتفاقية عضوية صُنّاع المحتوى؛ (ب) اتفاقية تكليف مشرف الإنتاج؛ (ج) اتفاقية تكليف المشرف العام للإنتاج؛ (د) اتفاقية تكليف المشرف العام للإعلانات وصناعة المحتوى؛ (هـ) اتفاقية التعاون التجاري بالعمولة لمندوب الإعلانات؛ (و) اتفاقية الإطار العامة للتعاون مع المؤثرين وصنّاع المحتوى؛ (ز) عقد مستقل لكل إعلان أو حملة أو مادة ينفذها المؤثر؛ (ح) عقد إعلان مباشر شامل مع الجهة المعلنة؛ (ط) اتفاقية التكليف والإشراف القانوني والإداري وإدارة العقود ضمن الصلاحيات الحالية؛ (ي) نموذج التفويض المستقل بالتوقيع بوصفه نموذجاً فارغاً معتمداً لإصداره من Super Owner للمشرف القانوني، ولا يصبح التفويض نافذاً إلا بعد استكماله وتوقيعه والتحقق من صحته؛ (ك) إشعار إنهاء أو فسخ أو تعليق أو عدم تجديد مرتبط بالعقد الأصلي. ولا يثبت إدراج أي نموذج أو ربطه بمعرف C-01 إلى C-11 أنه وُقّع أو أصبح نافذاً؛ ويثبت ذلك فقط من الأصل الموقع وسجل أدلته في مركز العقود.
 
 16. لا يؤدي انتهاء اتفاقية أو عضوية أو تكليف إلى إسقاط الحقوق المكتسبة أو المبالغ التي استحقت فعلياً أو الالتزامات التي لا يجوز إسقاطها قانوناً. وتسوّى الأعمال المنفذة والمستحقات السابقة لتاريخ السريان وفق العقد والقانون، ولا يستحق الطرف مقابلاً عن أعمال مستقبلية لم تنفذ أو مدد لم تستحق، في الحدود المسموح بها قانوناً.
@@ -2206,7 +2098,7 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 
 تعالج X-MOOD PLATFORM بيانات الحساب والاتصال والتحقق والملف الشخصي والمحتوى الذي تنشئه، بما في ذلك الرسائل وبيانات الغرف والوسائط وسجلات المحفظة والشراء والأمان والموافقات، لتشغيل الخدمة وحماية الحسابات وتنفيذ الميزات التي تختارها والامتثال للالتزامات القانونية. وقد تشمل البيانات الأمنية عنوان IP وإشارات تقنية محدودة للجهاز وسجلات الدخول ومحاولات الوصول، وتستخدم لأغراض حماية المنصة ومنع إساءة الاستخدام والتحقيق في المخالفات وفق الضرورة والتناسب وتقليل البيانات. ويجب ألا يتجاوز جمع البيانات أو استخدامها ما يلزم لهذه الأغراض المعلنة والمشروعة.
 
-قد تتم معالجة البيانات عبر خدمات Firebase/Google المستخدمة لتشغيل المصادقة وقواعد البيانات والوظائف السحابية والتخزين. وقد تتضمن المعالجة نقلاً دولياً للبيانات وفق مواقع مراكز البيانات وإعدادات الخدمة والضمانات التعاقدية المعمول بها. والمرجع التشغيلي الموثق عند إعداد هذه المسودة هو إشعار الخصوصية ذي الإصدار 2026-12-08.1 وبصمة SHA-256 التالية: cf41fa8256fda0e75b00d7ea86982541b9d3ac7d9fadc378f1f2e28a0e5155df، والموجود في docs/PRIVACY_NOTICE_AR.md والمطابق للنص البرمجي في lib/privacy_policy.dart. ويعد هذا الإصدار أساساً تشغيلياً موثقاً لا ادعاءً باكتمال المراجعة القانونية؛ ويجب تحديث الإشعار وإصداره وبصمته في المصدرين وواجهات التطبيق والخدمات قبل نشر النسخة الكاملة أو فتح التسجيل العام، مع استبدال أي إحالات قديمة إلى أرقام مواد الدستور السابق بالمرجع الذي يقره الترقيم النهائي لهذه المسودة بعد اعتماده، واجتياز اختبارات التطابق والمراجعة القانونية. ويجب أن تتضمن النسخة الكاملة المنشورة الجهات المعالجة ومواقع المعالجة أو النقل الدولي وأساس المعالجة والضمانات التعاقدية والتقنية وحقوق الأعضاء والضيوف وقنوات ممارسة الحقوق والشكوى والتواصل الرسمي، بحسب الواقع الفعلي للخدمات وإعداداتها؛ ولا يجوز الجزم بموقع أو نقل أو ضمان لم يتم التحقق منه.
+قد تتم معالجة البيانات عبر خدمات Firebase/Google المستخدمة لتشغيل المصادقة وقواعد البيانات والوظائف السحابية والتخزين. وقد تتضمن المعالجة نقلاً دولياً للبيانات وفق مواقع مراكز البيانات وإعدادات الخدمة والضمانات التعاقدية المعمول بها. ويجب أن يعرض إشعار الخصوصية داخل X-MOOD PLATFORM وتطبيقاتها قبل جمع البيانات أو بدء المعالجة، وأن يوضح الجهات التي تعالج البيانات، وأغراض المعالجة وأساسها القانوني، وفئات البيانات، ومواقع المعالجة أو النقل الدولي وضماناته، ومدد الاحتفاظ، وحقوق الأعضاء والضيوف، وقنوات ممارسة الحقوق والشكوى والتواصل. ويجب تحديث الإشعار ومحتواه في جميع مواضع عرضه كلما تغيرت الخدمات أو إعداداتها أو الجهات المعالجة أو أغراض المعالجة أو مدد الاحتفاظ؛ ولا يجوز الجزم بموقع أو نقل أو ضمان لم يتم التحقق منه.
 
 تحترم X-MOOD PLATFORM خصوصية المحادثات الخاصة. لا يوجد وصول خفي غير موثق إلى المحادثات الثنائية الخاصة، ولا يجوز الاطلاع على محتواها إلا في نطاق صلاحية وغرض مشروعين وموثقين، مع تسجيل الوصول وفق ضوابط التدقيق المعتمدة. ولا تمنح صلاحيات الاطلاع لمجرد كون الشخص مشرفاً أو موظف دعم أو عضواً في فريق آخر. وتقتصر المراجعة الإدارية على Super Owner وحده وفق المادة 44. ويجب أن يوضح إشعار الخصوصية وإقرار ما قبل الدخول أن المراجعة قد تكون للقراءة فقط دون إشعار فوري عند كل حدث قراءة، أو مراجعة معلنة بإشعار إداري صريح للطرفين، وأن وضع المراجعة المختار يظهر قبل فتح المحتوى. ولا يعد غياب الإشعار الفوري لكل حدث معالجةً غير معلنة متى تم الإفصاح المسبق الواضح، ولا تمنح المراجعة صلاحية الانضمام إلى المحادثة أو إرسال رسائل أو تغيير محتواها أو عضويتها أو إيصالات القراءة أو مؤشرات الكتابة والحضور. وتُحمى بيانات الأعضاء ومرفقاتهم، ويقتصر الوصول إليها على القدر اللازم وللأشخاص المخولين.
 
@@ -2392,8 +2284,3 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 
 ---
 
-## بيان حالة التحرير
-
-آخر تحديث تحريري موثق لهذه المسودة: 2026-12-22 (Asia/Damascus). أضيف الباب الحادي عشر المستقل لصناعة المنصات والتطبيقات الرقمية ومركز التطبيقات والتوزيع الرقمي، مع تأكيد صفة X-MOOD PLATFORM كمزودها الرسمي والرئيسي، وواجهات التطبيقات الرسمية والمنتجات المستقبلية والتطبيقات الخارجية وطلبات العملاء، وضوابط مفاتيح الإنتاج الرسمية والتحديثات. أضيف الباب التاسع المستقل للغرف العامة والغرف الخاصة المستأجرة. وأضيفت مواد مستقلة للمعرّف الفريد والظاهر للعضو، ولوحة التحكم الموحدة للعضو، والمحادثات الثنائية الخاصة ورسائلها ووسائطها ومكالماتها واحتفاظها وحذفها وخصوصيتها. وثُبت عدم قابلية العمر والجنس والدولة أو الجنسية للتعديل الذاتي بعد التسجيل الأول، وأُدرج حكم الانتهاء والحذف الفوري لوسائط القصص عند انتهاء صلاحيتها، وأعيد ترقيم المواد اللاحقة وتحديث الإحالات. أصبح الهيكل 18 باباً و160 مادة بعد إضافة الباب الحادي عشر المستقل لصناعة المنصات والتطبيقات الرقمية ومركز التطبيقات والتوزيع الرقمي، واستكمال مواد العقود والاتفاقيات التاريخية غير المتعارضة، وإضافة المادتين 101–102 لنماذج العقود وعرضها وقنواتها، وإعادة ترقيم المواد اللاحقة.
-
-هذه نسخة تحريرية موسعة للمراجعة، وقد أُدرجت فيها الأحكام التشغيلية والنصوص الحرفية المتاحة من نماذج العقود والاتفاقيات السابقة الخاصة بالمندوبين والمعلنين والمؤثرين وصنّاع المحتوى والإنتاج والإشراف ومركز العقود، بعد استبعاد النسب والبيانات والهويات والصلاحيات ومسارات التحصيل التي تعارضت مع المرجعية الأحدث أو لم تعد متحققة. ووُحّدت أحكام خدمات التكنولوجيا والبرمجيات في المادتين 95 و96، وحُولت المادتان 119 و120 إلى إحالتين تطبيقيتين خاصتين بمركز التطبيقات لمنع تكرار النص مع إبقاء نطاقه وأحكامه نافذة. ووُحّدت أحكام تثبيت بيانات الملف الشخصي بين المادتين 32 و43 بإضافة اسم المستخدم إلى البيانات غير القابلة للتحرير في لوحة العضو، ومزامنة النص مع قاعدة المادة 32. كما وُضحت الإحالات في المادتين 64 و121 لربط حدود إكمال الإعلان المميز بأحكام المكافأة الخاصة، ولتحديد مواضع أحكام الخصوصية الخاصة بالوسائط والغرف ومساحة العمل الإعلامية دون لبس. ولا يثبت إدراج المتطلبات اكتمال تنفيذها برمجياً أو توقيع أي عقد بعينه. لم تُعتمد هذه المسودة ولم تُنشر كدستور نافذ.
