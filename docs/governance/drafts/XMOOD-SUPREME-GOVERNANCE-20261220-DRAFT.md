@@ -817,7 +817,7 @@
 > - Temporary direct chat: delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
 > - Normal chat: media expires four hours after each media item is sent; text expires seven days after each text message is sent.
 > - Important chat: media expires four hours after each media item is sent; text expires thirty days after each text message is sent.
-> - The first successful sender selects the immutable conversation mode (temporary, normal, or important). The receiver cannot change it; no bilateral consent or standalone retention notice is required. See the governing retention policy.
+> - The first successful sender selects the immutable conversation mode (`temporary`, `normal`, or `important`). The receiver cannot change it; no bilateral consent or standalone retention notice is required. See the current Binding behavior below and the non-conflicting owner-approved decision excerpts in the traceability register; the 28 November policy file is historical only.
 > - Media expiry is independent of text expiry. The four-hour media deadline applies to all chat/room media, with originals and platform-controlled derivatives/references handled under the approved exact-object deletion process.
 23. تُعد صياغة «أربع ساعات من آخر نشاط» الواردة في سجل RET-006 بتاريخ 28 نوفمبر، وكذلك عبارة «يتلقى الطرفان إشعاراً مستقلاً» في السجل نفسه، صياغة تاريخية تجاوزها التوضيح التنفيذي اللاحق: الموعد ثابت من أول رسالة ناجحة، ولا تمدده الرسائل اللاحقة، ولا يلزم إشعار احتفاظ مستقل. ولا يجوز إعادة إدراج الصياغة الأقدم بوصفها السياسة الحالية.
 
