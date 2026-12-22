@@ -277,7 +277,7 @@ export const listGuestPublicRooms = onCall(async (request) => { enforceCallableG
     return moderator.exists && moderatorUser.exists &&
       moderatorUser.data()?.profileCompleted === true &&
       isMemberAccountInGoodStanding(moderatorUser.data()) &&
-      Number.isSafeInteger(moderatorUser.data()?.age) && moderatorUser.data()!.age >= 18 &&
+      typeof moderatorUser.data()?.age === "number" && Number.isSafeInteger(moderatorUser.data()?.age) && moderatorUser.data()!.age >= 18 &&
       hasSuperOwnerGuestApprovalPermission(
         moderator.data()?.permissions, moderator.data()?.assignedByPlatformOwner,
       ) ? room : null;
