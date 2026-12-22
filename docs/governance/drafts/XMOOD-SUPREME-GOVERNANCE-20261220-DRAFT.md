@@ -1704,179 +1704,312 @@ The current source contains a four-seat `legal_administrative_supervisor` capaci
 4. يجب أن يحدد عقد كل مزود الغرض ونطاق المعالجة والبيانات المسموح بها والاحتفاظ والحذف والحوادث والإخطار والتدقيق والمقاولين الفرعيين ونقل البيانات وحقوق الإنهاء والاستعادة، مع مراعاة القانون والخصوصية والأمن.
 5. لا تمنح اتفاقية الخدمة التقنية أي مزود حقاً تلقائياً في بيانات الأعضاء أو المحتوى الخاص أو العقود أو السجلات المالية أو مفاتيح المنصة أو موارد الإنتاج، ولا يجوز توسيع الوصول إلا بموافقة صريحة محددة ومتحققة خادمياً من Super Owner وبالقدر اللازم.
 
+
+## المادة 97: اتفاقيات مندوبي الإعلانات والتعاون التجاري وتفعيل الصفة
+
+1. يفصل مركز العقود بين طلب التقدم للتعاون وبين إبرام الاتفاقية؛ فتقديم الطلب أو قبوله مبدئياً أو إسناد مراجعته لا ينشئ وكالة أو علاقة عمل أو صفة تعاقدية أو استحقاق عمولة أو صلاحية تشغيلية.
+2. لا تفترض المنصة أن علاقة مندوب الإعلانات علاقة توظيف؛ ويحدد التوصيف القانوني وفق نطاق الخدمات والاتفاق المكتمل والقانون واجب التطبيق. ولا تُفعّل صفة المندوب إلا بعد اكتمال الاتفاق الإلكتروني المعتمد وتوقيع الطرف المقابل وSuper Owner عن Production Home Company على الإصدار والبصمة نفسيهما والتحقق الخادمي من التوقيعين.
+3. يقدم المندوب بيانات المعلن ووصف الإعلان والوسائط أو الروابط والاستهداف الجغرافي والسعر الأولي والمدة المطلوبة، ويتابع طلباته ويقبل صراحة الشروط والعمولة المحددة لكل إعلان. ولا يحدد السعر النهائي أو المدة النهائية، ولا يؤكد استلام الدفعة أو يعتمد الحملة أو ينشرها أو يدير مندوبين آخرين أو يطلع على التقارير المالية العامة.
+4. لا يملك المندوب وضع نسبة العمولة أو تغييرها أو قبولها نيابة عن طرف آخر. ولا توجد نسبة عامة أو افتراضية أو احتياطية أو رجعية. ويحدد ملحق كل حملة أو إعلان النسبة أو المبلغ وأساس الحساب والحدث المؤهل والعملة وموعد الاستحقاق ودليله؛ ويعتمد Super Owner الشروط ويقبلها المندوب صراحة.
+5. تغيير العمولة أو أساس احتسابها أو السعر أو المدة أو النطاق أو أي شرط تجاري يتطلب إصداراً جديداً موثقاً وقبولاً صريحاً متجدداً قبل تطبيقه. وتظل اتفاقية المندوب مستقلة عن عقد كل حملة أو إعلان.
+6. لا يمنح إبرام اتفاقية المندوب بذاته صلاحية دخول مركز العقود أو الاطلاع على عقود الغير أو بياناتهم أو ملفاتهم، ولا حق تأكيد الدفعات أو إدارة دفاتر الشركة أو التسويات أو الصرف أو التوقيع عن Production Home Company.
+
+**النص التشغيلي الحرفي المعتمد بشأن دورة اتفاقية المندوب:**
+
+~~~text
+Appointment is inactive until both parties complete the approved electronic agreement process.
+
+- Representative's official notice address is the verified email on their X-MOOD PLATFORM account. Changing it requires re-verification and an auditable event.
+- Company's notice address is the actual official company email stored in approved server-controlled company settings; do not invent or hardcode an unverified address.
+- Super Owner's Firebase identity authenticates the authorized Company signatory. It must be linked to the Company email/authorized actor through verified configuration; Firebase account existence alone is not a signature.
+
+1. System renders exact agreement version/language and privacy notice; representative can review/download.
+2. Representative confirms profile data and actively accepts; acceptance is unchecked by default.
+3. Step-up verification is sent to the representative's verified email or another approved factor. Server records authenticated UID, exact agreement hash/version, language, UTC timestamp, signature event ID and verification method.
+4. Pending countersignature appears in Super Owner dashboard and a notice is sent to Company's official email.
+5. Super Owner reviews the same immutable version and signs/countersigns from the authorized Firebase account with MFA/step-up.
+6. Server records Super Owner actor, authority, timestamp, authentication context and exact same agreement hash/version.
+7. Only after both signatures verify server-side does agreement become active and representative role activate.
+8. Generate final read-only copy for both parties and send in-app plus email notices.
+9. Preserve every signed version and evidence record. Amendments create a new version and never overwrite a signed document.
+
+Email delivery/return alone is not the signature. It supports notice and evidence, but authoritative acceptance is the in-app, authenticated, version-bound, tamper-evident signing event. Counsel must confirm acceptable electronic-signature level and evidence requirements in relevant jurisdictions. A typed name or email OTP alone is not presumed sufficient everywhere.
+~~~
+
+## المادة 98: عقود المعلنين المباشرين وطلبات الإعلان وإدارة عروض الحملات
+
+1. يميز المسار بين طلب المعلن المباشر وطلب مندوب الإعلانات ومقترح المؤثر أو صانع المحتوى؛ ولا يدمجها تشابه الوسائط أو الموضوع في نوع واحد أو قائمة مراجعة أو شروط أو سجل تدقيق واحد.
+2. تشمل فئات الطلب المباشر الإعلانات الصورية والمرئية، وترويج المنتجات والخدمات والشركات والعلامات والمتاجر والأغذية والمشروبات والعقارات والأراضي والإنشاءات والمقاولات والتسويق الرقمي والتكنولوجيا والتعليم والتدريب والسفر والضيافة والمركبات والصحة والجمال والعناية الشخصية والفعاليات والتطبيقات والمواقع والخدمات الرقمية، وفئة أخرى بوصف حر. وتظل الفئات قابلة للتوسعة بقرار Super Owner، مع السماح باختيار أكثر من فئة.
+3. يجمع الطلب هوية المعلن أو اسم المنشأة وهوية حسابه في X-MOOD PLATFORM إن وجدت ووسيلة الاتصال المفضلة والوصف الإعلاني التفصيلي الإلزامي ونوع المادة الإبداعية والملف الآمن أو الرابط الخارجي واسم مصدره والنطاق الجغرافي ومدة العرض والميزانية أو السعر المقترح. ويجوز اختيار طلب عرض سعر من الإدارة بدلاً من إدخال ميزانية.
+4. المدة والميزانية والسعر والنطاق المقترح بيانات أولية لا تمثل سعراً مقبولاً أو توافراً أو حجزاً أو التزاماً بالنشر. ويجب أن يحدد العرض الإداري النهائي السعر والمدة ونطاق العرض والاستهداف والمواضع والشروط، مع حفظ إصدارات العروض وقبول المعلن أو رفضه وتاريخ الإسناد وأثر التدقيق.
+5. ينشئ الخادم معرف طلب فريداً ومحادثة خاصة مرتبطة به، ويقصر الاطلاع على المعلن وSuper Owner والمكلفين المصرح لهم ضمن نطاقهم. ويجوز لـ Super Owner معالجة الطلب أو إسناده إلى Media Admin مخول أو توجيهه إلى مندوب إعلانات؛ ولا يمنح الإسناد المندوب صلاحية تتجاوز دوره واتفاقيته.
+6. تكون استجابة الإدارة عبر صندوق الوارد الخاص المرتبط بحساب المعلن. ولا ينشأ عن الطلب نشر أو حجز تلقائي. ولا تنشر الحملة إلا بعد الاعتمادات والشروط المقبولة وتأكيد Super Owner الفعلي لاستلام الدفعة واجتياز بوابات النشر.
+7. إذا أحيل الطلب إلى مسار حملة مندوب، يحفظ معرف الاستفسار الأصلي ويربط بمعرف الحملة وسجل التدقيق والعروض والقبول، دون إنشاء طلب موازٍ يفقد الصلة أو يكرر الاستحقاقات. ولا يثبت رفع إيصال أو تصريح المعلن أو المندوب أو المشرف استلام الأموال.
+
+**النص التشغيلي الحرفي المعتمد لمسار المعلن المباشر:**
+
+~~~text
+The direct advertising form must support structured categories, including but not limited to: image creative, video creative, product promotion, service promotion, company/brand, retail/store, food and beverages, real estate/land, construction/contracting, digital marketing/technology, education/training, travel/hospitality, vehicles, health/beauty/personal care, events, applications/websites/digital services, and Other with a free-text category. The taxonomy is extensible and Super Owner-controlled; multiple applicable categories may be selected.
+
+The form collects advertiser identity/business name, X-MOOD PLATFORM account identity, contact preference, mandatory detailed advertisement description, creative format and secure upload or external URL (including source platform/site name), requested target geography, requested display duration, and proposed/expected budget. The proposed budget may be omitted through an explicit “request an administration quote” choice. The requested duration and budget are proposals only, not accepted price, availability, booking or publication commitments.
+
+On submission, the server creates a unique inquiry/request ID and a private conversation bound to that request. The inquiry enters an administrative review queue and is visible only to the advertiser, Super Owner and explicitly authorized assignees. Super Owner may handle it directly, assign a named Media Admin with suitable permissions, or route it to an Advertising Representative when appropriate. Assignment does not itself authorize the representative to act outside their own role and agreement.
+
+Administration responds through the advertiser's X-MOOD PLATFORM account-bound private inbox/conversation. Offers must state the proposed final price, duration, placement/geographic scope and relevant terms. Preserve versioned offers, advertiser acceptance/rejection, assignment history and audit events. No direct inquiry may publish or reserve inventory automatically. Publication requires the existing Super Owner-controlled approval and actual-payment-confirmation gates. Any later handoff into the representative campaign workflow must preserve the original inquiry ID and audit linkage.
+~~~
+
+## المادة 99: اتفاقيات المؤثرين وصنّاع المحتوى ومقترحات التعاون والحملات المستقلة
+
+1. يخصص مسار مستقل لمقترحات المؤثرين وصنّاع المحتوى، منفصل عن مسار «الإعلان المباشر». فالمعلن المباشر يطلب الترويج لمنتج أو خدمة أو نشاط، أما المؤثر أو صانع المحتوى فيتقدم لعرض قناته أو جمهوره أو محتواه المنشور أو ملف أعماله أو خدماته الإبداعية أو مقترح التعاون معه.
+2. يشمل مقدمو المقترحات المؤثرين ومستخدمي YouTube ومالكي الصفحات العامة وصنّاع الفيديو والمصورين ومنتجي المحتوى الإعلاني، وأي فئات أخرى يضيفها Super Owner. ولا يفترض الوصف القانوني أو علاقة عمل أو وكالة أو حقاً مالياً لمجرد تصنيف مقدم الطلب.
+3. يتضمن الطلب هوية المبدع واسمه المهني أو الظاهر وحسابه المرتبط في X-MOOD PLATFORM وقناة التواصل المتحقق منها وتصنيف نشاطه، واسم المنصة أو المصدر والرابط العام الدقيق للقناة أو الحساب أو المنشور أو ملف الأعمال، ووصف الجمهور ومجال المحتوى، وطريقة أو أكثر لعرض المقترح عبر رابط عام أو وسائط آمنة أو مقترح مكتوب بعنوان ووصف ومرفقات اختيارية.
+4. يجب أن يتضمن المقترح شرحاً إلزامياً للمحتوى أو التعاون المقترح وإقراراً بامتلاك الحقوق أو الأذونات اللازمة لتقديم المادة والتصريح بالاستخدام المقترح. ولا يعد الرابط العام دليلاً على ملكية المحتوى أو حقوق استعماله.
+5. يتضمن الطلب مدة التعاون أو الحملة والنطاق الجغرافي والميزانية أو السعر المقترح، أو طلب عرض سعر من الإدارة. وينشئ الخادم معرفاً فريداً ويربطه بهوية مقدم الطلب والتوقيت والروابط والمرفقات ذات الإصدارات وسجل منع التكرار.
+6. ينشأ لكل مقترح سجل ومحادثة خاصة لا يطلع عليهما إلا مقدم الطلب وSuper Owner والمكلفون المصرح لهم. وتشمل المراجعة سلامة المحتوى والروابط وإقرار الحقوق والملاءمة والنطاق الجغرافي والجدوى التجارية. وتحفظ المفاوضات والعروض بإصدارات مستقلة، وكل تعديل يتطلب قبولاً صريحاً جديداً من المؤثر أو صانع المحتوى.
+7. لا ينشئ المقترح تلقائياً حملة أو حجزاً للمخزون أو موضعاً مميزاً أو نشراً أو أهلية لمكافآت المشاهدة، ولا يمنح المؤثر إعلاناً مجانياً أو أولوية أو وصولاً مضموناً أو عمولة مندوب أو مكافآت Watch Ads.
+8. إذا تحول المقترح المقبول إلى حملة، تمر الحملة بدورة الاعتماد القائمة واعتماد الشروط التجارية والاستهداف من Super Owner والتحقق من الحقوق وسلامة الوسائط وتأكيد الاستلام الفعلي للدفعة وبوابات النشر، مع حفظ معرف المقترح الأصلي ورابط التدقيق. وكل ارتباط نهائي مع المؤثر أو صانع المحتوى يخضع لعقد مستقل يحدد نطاق العمل والمخرجات والحقوق والترخيص والمدة والمقابل وشروط الاستخدام والقبول والالتزامات والمسؤولية والإنهاء.
+9. لا يجوز اختلاق أسعار المؤثرين أو الوصول المضمون أو شروط الدفع أو حقوق الاستخدام أو التصنيف القانوني. ولا يجيز هذا المسار دفعاً نقدياً أو صرفاً أو تفعيلًا إنتاجياً دون الاعتمادات المنفصلة المطلوبة.
+
+**النص الحرفي لقرار CREATOR-001 المعتمد بتاريخ 16 نوفمبر 2026:**
+
+~~~text
+## CREATOR-001 — Fifth Media Workspace route: Creator Content & Influencer Proposals (16 November 2026)
+
+**Authority:** Explicit owner approval in the X-MOOD PLATFORM HQ conversation on 16 November 2026. This is a binding product-scope decision, not evidence of implementation or legal clearance.
+
+- Add a fifth peer-level Media Workspace destination named **Creator Content & Influencer Proposals** for influencers, YouTubers, public-page owners, video creators, photographers and advertising-content producers.
+- Creators may submit a public channel/account/post/portfolio URL, supported media uploaded through the secure media pipeline, or a written proposal with optional attachments. The platform/source name and a substantive proposal description are required.
+- Capture creator identity/category, audience/content focus, target geography from the existing Owner-controlled taxonomy, proposed duration, proposed price/budget or request for an administration quote, and a rights/permission declaration.
+- Create a unique request and private request-bound conversation. Access is limited to the submitter, Owner and explicitly authorized assignees. Review, assignment, discussion and commercial offers are versioned and audited.
+- The Owner may handle the proposal or assign an authorized reviewer. Offers preserve price, duration, geography, placement and terms; amended terms require renewed explicit acceptance.
+- This route is distinct from **Advertise Directly**. It does not automatically create a campaign, reserve inventory, publish content, grant featured priority, create representative commission rights or qualify the creator for Watch Ads rewards.
+- Any accepted proposal that becomes an advertising campaign must pass the existing campaign lifecycle, Owner commercial approval, rights/media safety checks, actual-payment confirmation and publication gates. Preserve the creator request ID and audit linkage through handoff.
+- Do not invent creator rates, guaranteed reach, legal classification, payment terms or usage rights. No real-money checkout, payout, or production activation is authorized.
+- **Implementation status:** Requirements documented and traceability row added. UI, data model, server authorization, media/link integration, negotiation workflow and tests remain open until implemented and verified on an identified commit.
+~~~
+
+## المادة 100: مساحة العمل الإعلامية ومحادثاتها وإشعاراتها واحتفاظها
+
+1. تكون Media Workspace مساحة تشغيلية مستقلة عن المحادثات الثنائية العادية، ولا ترث سلوك الاختفاء الذاتي أو مؤقتات الحذف أو صلاحيات المحادثات الشخصية. وتظهر المساحة المخصصة بعد استيفاء شروط التفعيل ذات الصلة.
+2. تدعم المساحة محادثة تشغيلية خاصة مع الفريق المصرح له، وطلبات ذات معرفات فريدة، ومعاينات الوسائط والروابط، والحالات والقرارات والشروط التجارية، والرسائل والإجراءات والإشعارات الرسمية ذات الإصدارات. ولا تعني الرؤية المشتركة تساوي السلطات.
+3. تقتصر رؤية كل طلب ومحادثته ومرفقاته على مقدم الطلب وSuper Owner والمكلفين المخولين صراحة ضمن النطاق والمهمة.
+4. تحتفظ المحادثة التشغيلية في Media Workspace لمدة ستة أشهر من آخر نشاط مؤهل. وبعد انقضاء المهلة تحذف الرسائل التشغيلية والأصول الإبداعية والروابط، باستثناء السجلات الرسمية والمستندات الموقعة والأدلة والسجلات المالية وما يرتبط بحملة نشطة أو نزاع أو تحقيق أو حجز قانوني.
+5. تشمل العناصر القابلة للحذف الرسائل التشغيلية التي لا تعد إشعارات رسمية أو اتفاقيات موقعة، وصور وفيديوهات الإعلان، وروابط المواد الإبداعية ومشتقات المعاينة والصور المصغرة، وملفات المعاينة المؤقتة والمشتقات غير الضرورية.
+6. يستثنى من الحذف الوصف الإعلاني الإلزامي ومعرف الطلب، والحد الأدنى من بيانات الطلب اللازمة لتفسير المعاملة، وإصدارات الاتفاقيات الموقعة وتوقيعاتها وبصماتها وأدلة التحقق، والإشعارات الرسمية وسجلات تسليمها، وإشعارات تقديم الإعلان واعتماده ورفضه ونشره وسحبه، وتأكيدات Super Owner باستلام الدفعات وإشعارات الدفع والعمولة والتسوية، وإصدارات نسب العمولة وقبول المندوب لها، ومراجع الدفاتر المالية وأحداث التدقيق والنزاعات والحجز القانوني، والسجلات المحاسبية والضريبية واجبة الحفظ.
+7. لا تحذف وسائط لازمة لحملة منشورة نشطة أو دفعة غير محسومة أو نزاع أو تحقيق أو حجز قانوني. وينفذ الحذف بجدولة خادمية آمنة من التكرار وقابلة لإعادة المحاولة والتدقيق؛ ولا يملك مؤقت العميل حذف السجلات. ويظل الوصف الإلزامي محفوظاً بعد حذف الوسائط والرابط.
+8. تحدد مدد الاحتفاظ الدقيقة للسجلات المستثناة بعد المراجعة القانونية والمحاسبية؛ ولا يفترض أن ستة أشهر كافية لها أو أن الاحتفاظ الأبدي مطلوب دون أساس. ولا يمحو الأرشيف أو الحذف دليلاً رسمياً واجب الحفظ.
+9. تكون الإشعارات دائمة ومحددة المستلم وآمنة من التكرار ويطلقها الخادم. وتشمل استلام طلب التعاون أو طلب معلومات أو قبوله أو رفضه؛ وإرسال الاتفاق وتوقيع مقدم الطلب وتوقيع Super Owner والتفعيل؛ وتقديم الإعلان وطلب التصحيح وقبوله أو رفضه؛ واعتماد السعر والمدة؛ واقتراح العمولة أو تغييرها أو قبولها؛ وتأكيد استلام الدفع؛ ونشر الإعلان أو تعليقه أو سحبه أو اكتماله؛ والتنبيه إلى الاحتفاظ أو الحذف.
+10. لا يتلقى أي طرف إلا الإشعارات التي تسمح بها صلاحياته. ويرسل إشعار الرفض إلى مقدم الطلب والمكلفين المخولين فقط. ويظل البريد الإلكتروني قناة تسليم وإخطار، لا مصدراً للصلاحية أو التفويض أو إثبات التوقيع.
+
+**النص التشغيلي الحرفي المعتمد بشأن مساحة العمل والاحتفاظ والإشعارات:**
+
+~~~text
+Create a distinct workspace type named **Media Workspace**. It is not an ordinary direct chat and must not inherit self-destruct behavior, deletion timers or permissions from personal chats.
+
+Each representative sees a dedicated Advertising area in their profile after activation. The workspace supports a private operational conversation with the authorized advertising team; structured requests with unique IDs; per-request media/link previews, status, decisions and commercial terms; versioned messages, actions and official notifications; and access limited to the submitting representative, Owner and supervisors authorized for that scope/task.
+
+The same request record is shown to the representative and authorized administrators with role-specific controls. Shared visibility does not imply shared authority.
+
+The operational Media Workspace conversation is retained for **six months from its last qualifying activity**. After the inactivity deadline, delete operational messages and advertising creative assets/links, except retained records below and any legal hold or active campaign dependency.
+
+- operational conversation messages not constituting official notices or signed agreements;
+- uploaded advertising images and videos;
+- external creative URLs and stored link-preview/thumbnail derivatives;
+- temporary preview files and other nonessential creative derivatives.
+
+Preserve:
+- mandatory advertising description and request/ad ID;
+- minimum request metadata needed to explain the transaction;
+- signed agreement versions, signatures, hashes and verification evidence;
+- formal notices and delivery records relating to agreement/onboarding;
+- official advertising submission/approval/rejection/publication/withdrawal notices;
+- Super Owner payment-received confirmations and payment/commission/settlement notices;
+- commission-rate versions and representative acceptances;
+- financial ledger references, audit events and dispute/legal-hold records;
+- required accounting/tax records for the legally mandated period.
+
+Exact retention periods for preserved records must be set after legal/accounting review; do not assume six months is enough or retain forever without basis.
+
+Do not delete media still required by an active published campaign, unresolved payment, dispute, investigation or legal hold. Resolve or explicitly preserve the dependency first. Deletion is server-scheduled, idempotent, retryable and auditable. A client timer must never delete records. Preserve the mandatory description even when media and URL are removed. Super Owner archive/delete actions follow the same legal/audit safeguards and cannot erase immutable official evidence.
+
+Notifications are durable, recipient-scoped, idempotent and server-triggered. Events include application received/information requested/accepted/rejected; agreement sent/representative signed/Super Owner countersigned/activated; ad submitted/correction requested/accepted/rejected; final price and duration set; per-ad commission proposed/changed/accepted; payment confirmed by Super Owner; ad published/paused/withdrawn/completed; and retention warning/deletion where applicable.
+
+Recipients receive only what their role is allowed to know. A rejection notice goes to the submitting representative and authorized administrators only, not unrelated representatives. Email is a delivery channel, not the source of authorization.
+~~~
+
 # الباب الحادي عشر: الخصوصية والأمن وحماية البيانات
 
-## المادة 97: مبادئ الخصوصية
+## المادة 101: مبادئ الخصوصية
 
 تجمع المنصة البيانات اللازمة لتقديم الخدمة فقط، وتوضح أغراض المعالجة وأساسها ومدد الاحتفاظ وحقوق المستخدمين، وتطبق ضوابط تقليل البيانات وتحديد الغرض.
 
-## المادة 98: حماية البيانات والوصول
+## المادة 102: حماية البيانات والوصول
 
 تشفّر البيانات أثناء النقل والتخزين حيث تدعم الخدمة ذلك، وتفرض صلاحيات الوصول والتحقق والتسجيل، وتمنع إتاحة البيانات الشخصية عبر واجهات أو سجلات عامة.
 
-## المادة 99: صلاحيات Super Owner والاطلاع
+## المادة 103: صلاحيات Super Owner والاطلاع
 
 تخضع صلاحيات الاطلاع الإداري على بيانات المستخدمين ومحتوى المحادثات للسلطة السيادية والضوابط القانونية والأمنية الموثقة، ويقتصر الوصول على الغرض والصلاحية المصرح بهما مع تسجيل الأثر.
 
-## المادة 100: استعادة الحساب وكلمات المرور
+## المادة 104: استعادة الحساب وكلمات المرور
 
 توفر المنصة استعادة آمنة للحساب وتغيير كلمات المرور والتحقق من ملكية الحساب، وتمنع كشف كلمات المرور أو رموز الاستعادة أو أسرار المصادقة في السجلات أو الواجهات.
 
-## المادة 101: أمن الملفات والخدمات
+## المادة 105: أمن الملفات والخدمات
 
 تطبق ضوابط فحص الملفات والتحقق من النوع والحجم والمحتوى والصلاحيات، وحماية نقاط الخدمة وواجهات API، ومنع الوصول المباشر غير المصرح به إلى الموارد.
 
-## المادة 102: الحوادث الأمنية
+## المادة 106: الحوادث الأمنية
 
 عند اكتشاف حادث أمني أو تسرب أو وصول غير مشروع، يعزل الجزء المتأثر ضمن أضيق نطاق ممكن، ويحفظ الدليل، ويبلغ Super Owner، ويحدد السبب الجذري والأثر والإجراءات التصحيحية.
 
 # الباب الثاني عشر: التنفيذ والبناء والاختبار والنشر
 
-## المادة 103: المستودع الأساسي وفرع العمل
+## المادة 107: المستودع الأساسي وفرع العمل
 
 تنفذ أعمال X-MOOD PLATFORM في المستودع الأساسي `productionhome2022-hash/x-mood-platform` وعلى الفرع `main` حصراً. ويحظر إنشاء فروع عمل أو Pull Requests أو دمج فروع، وتنفذ التغييرات مباشرة وفق الصلاحيات والحماية المعتمدة.
 
-## المادة 104: مشروع Firebase الإنتاجي
+## المادة 108: مشروع Firebase الإنتاجي
 
 المشروع الإنتاجي الأساسي هو Firebase Project ID: `mawda-app-2026` ورقم المشروع `697303475139`. ومعرفات تطبيقات Firebase الإنتاجية هي: Android `1:697303475139:android:0aad1a52d2276f273ed376`، وiOS `1:697303475139:ios:7be58cfe1ac9c4c23ed376`، وWeb `1:697303475139:web:8869603bda6f1a3c3ed376`.
 
-## المادة 105: معرف التطبيق الموحد
+## المادة 109: معرف التطبيق الموحد
 
 معرف الحزمة التقنية لتطبيقات X-MOOD PLATFORM هو `com.mawdda.platform.app`. ويطبق على Android namespace وapplicationId وحزمة MainActivity، وعلى iOS PRODUCT_BUNDLE_IDENTIFIER، وعلى تسجيلات Firebase المقابلة. ولا يجوز تغييره أو إعادة توليده دون اعتماد صريح.
 
-## المادة 106: أولوية Web/PWA
+## المادة 110: أولوية Web/PWA
 
 تكون الأولوية لإصلاح واجهات الويب وPWA وإكمال وظائفها والتحقق من الاستجابة والتثبيت وتوحيد الحسابات والبيانات. ولا يبدأ إنتاج إصدارات Android Native أو iOS Native قبل اجتياز معايير قبول Web/PWA واعتماد الانتقال إلى المرحلة اللاحقة.
 
-## المادة 107: تطبيق Android
+## المادة 111: تطبيق Android
 
 بعد اعتماد المرحلة المخصصة له، يبنى تطبيق Android ويختبر ويوقع ويوزع باستخدام معرف الإنتاج الصحيح، مع التحقق من الحزمة والتوقيع والأذونات والروابط العميقة والتوافق وعدم كشف أسرار البناء.
 
-## المادة 108: تطبيق iOS
+## المادة 112: تطبيق iOS
 
 بعد اعتماد المرحلة المخصصة له، يبنى تطبيق iOS باستخدام معرف الإنتاج الصحيح `com.mawdda.platform.app` ومعرف Firebase الإنتاجي المثبت، وتراجع إعدادات Bundle Identifier والتوقيع والشهادات والاستحقاقات قبل الإصدار.
 
-## المادة 109: الويب وPWA
+## المادة 113: الويب وPWA
 
 يجب أن يعمل الموقع وPWA كتطبيق ويب متكامل قابل للتثبيت، لا كمجرد اختصار. ويستخدمان الحساب وقاعدة البيانات نفسيهما، مع دعم التحديث والتخزين المؤقت والعمل وفق قدرات المتصفح دون إنشاء هوية مستخدم منفصلة.
 
-## المادة 110: مصفوفة التوافق والأجهزة
+## المادة 114: مصفوفة التوافق والأجهزة
 
 يشمل التحقق أجهزة Android وiPhone وiPad والأجهزة اللوحية والكمبيوتر، مع اهتمام خاص بعروض الشاشات بين 600 و899 بكسل. وتشمل الأجهزة المستهدفة Infinix X6852 وSamsung A10s وRedmi Note 8 وRedmi Note 10 وRedmi Note 11 وأجهزة Tecno وأجهزة iPhone X وما بعدها، والمتصفحات Chrome وSafari وOpera.
 
 # الباب الثالث عشر: الفحوص والنشر والفوترة والحوكمة
 
-## المادة 111: جودة البناء والاعتماديات
+## المادة 115: جودة البناء والاعتماديات
 
 تثبت إصدارات الاعتماديات وأدوات البناء وتراجع تغييراتها وتأثيرها الأمني والتوافقي. ولا يعتمد بناء لمجرد نجاح خطوة واحدة إذا بقيت خطوات لازمة أو تحذيرات مؤثرة دون معالجة.
 
-## المادة 112: المسارات الهندسية المتوازية
+## المادة 116: المسارات الهندسية المتوازية
 
 تقسم الأعمال إلى مسارات هندسية محددة ذات مخرجات واعتماديات واضحة. تنفذ المسارات المستقلة بالتوازي، وتنسق المسارات المترابطة وفق ترتيب اعتمادياتها، ولا يوقف مسار مستقل بسبب تعطل مسار آخر.
 
-## المادة 113: دورة التنفيذ الحاكمة
+## المادة 117: دورة التنفيذ الحاكمة
 
 تتبع كل مهمة دورة موثقة تشمل: تحديد الأمر والنطاق والمرجعية؛ تحليل الحالة والأثر والاعتماديات؛ وضع خطة تنفيذ ومعايير قبول؛ تنفيذ التغيير؛ تشغيل الفحوص والاختبارات؛ مراجعة النتائج والأدلة؛ إصلاح الإخفاقات وإعادة التحقق؛ ثم الإغلاق والتوثيق والنشر عند استيفاء شروطه.
 
-## المادة 114: المبادئ التنفيذية للتوازي والإغلاق
+## المادة 118: المبادئ التنفيذية للتوازي والإغلاق
 
 تحدد الملكية والمسؤولية لكل مسار، وتثبت المدخلات والمخرجات والاعتماديات، وتمنع الكتابة المتعارضة، وتحافظ على استقلال المسارات، وتجمع نتائجها في بوابة قبول واحدة، ولا تغلق المهمة قبل تحقق جميع معاييرها وتوثيق الأدلة.
 
-## المادة 115: بوابة القبول
+## المادة 119: بوابة القبول
 
 لا يعد التغيير مقبولاً إلا بعد اجتياز الفحوص المرتبطة به على Commit SHA نفسه، بما يشمل الاختبارات الوظيفية والأمنية والتوافقية والحوكمية وفحوص البناء. ويجب ألا تستبدل نتائج رأس سابق بنتائج التغيير الحالي.
 
-## المادة 116: مراجعة GitHub Actions
+## المادة 120: مراجعة GitHub Actions
 
 بعد كل تغيير، تراجع جميع GitHub Actions Workflows التي أطلقها التغيير، بما فيها Runs وJobs وSteps والحالات والسجلات. ويحدد السبب الجذري لكل فشل أو إلغاء أو تخطٍ غير متوقع، ويصلح ما يقع ضمن الصلاحيات أو يوثق العائق ويرفع إلى Super Owner.
 
-## المادة 117: النشر متعدد الموارد والتحقق الحي
+## المادة 121: النشر متعدد الموارد والتحقق الحي
 
 يشمل النشر المؤهل Firebase Hosting وFunctions وStorage وFirestore وقواعد البيانات والموارد المرتبطة بالتغيير. ولا ينشر إلا الإصدار الذي اجتاز بوابات SHA ذاتها، ثم يتحقق من الموقع والخدمات والوظائف الحية بعد النشر وتوثق النتيجة.
 
-## المادة 118: الفحوص الشاملة والعدائية
+## المادة 122: الفحوص الشاملة والعدائية
 
 تشمل الاختبارات وحدات النظام والتكامل والواجهات والأمن والأداء وإمكانية الوصول والتوافق والأجهزة والمتصفحات والوظائف الاقتصادية والإعلانات والصلاحيات. وتنفذ جميع الاختبارات المتاحة ذات الصلة، بما فيها الاختبارات السلبية التي تكشف تجاوز الصلاحيات والتلاعب بأحداث العميل وتكرار الطلبات وفشل المزود.
 
 # الباب الرابع عشر: المعرفات التقنية وحماية الموارد
 
-## المادة 119: سجل معرفات الإنتاج
+## المادة 123: سجل معرفات الإنتاج
 
 يحفظ سجل مركزي لمعرفات الإنتاج الحقيقية لكل تطبيق وخدمة وموضع إعداد، مع تحديد نوع المعرف ومصدره وموضع استخدامه وتاريخ التحقق منه. وتراجع المطابقة قبل كل بناء أو إصدار أو تغيير تقني ذي صلة.
 
-## المادة 120: سلامة الأسرار والمفاتيح
+## المادة 124: سلامة الأسرار والمفاتيح
 
 لا تدرج كلمات المرور أو مفاتيح التوقيع أو الرموز السرية أو بيانات الاعتماد الخاصة في الدستور أو السجلات العامة أو مخرجات CI. وتدار الأسرار عبر آليات آمنة بصلاحيات محدودة وتدوير موثق.
 
-## المادة 121: حماية موارد الإنتاج
+## المادة 125: حماية موارد الإنتاج
 
 لا تغير إعدادات Firebase أو IAM أو Storage أو Cloudflare أو قواعد البيانات أو صلاحيات الوصول أو الموارد الحية إلا ضمن تفويض صريح ونطاق محدد. ويحظر تجاوز آليات الحماية أو تعديل إعداد محمي بوسيلة التفافية.
 
-## المادة 122: الفوترة والالتزامات المالية
+## المادة 126: الفوترة والالتزامات المالية
 
 لا تنشأ عملية شراء أو ترقية مدفوعة أو التزام مالي جديد دون التفويض المستقل المطلوب. وتظل حالة الخدمة والموارد وفق قرار المزود الفعلي، ولا تنشأ حالة تعطيل اصطناعية أو حظر تطبيقي يخالف واقع الخدمة.
 
-## المادة 123: الموارد والخدمات التابعة
+## المادة 127: الموارد والخدمات التابعة
 
 تدرج جميع الموارد والخدمات الفعلية ذات الصلة في سجل قابل للتدقيق، وتحدد تبعيتها ووظيفتها ومالكها التشغيلي وقيودها ومصدر اعتمادها، ولا يغير مورد أو يستبدل إلا وفق قرار موثق من Super Owner.
 
 # الباب الخامس عشر: الوثائق والحوكمة والتدقيق
 
-## المادة 124: وحدة الدستور والوثائق التابعة
+## المادة 128: وحدة الدستور والوثائق التابعة
 
 يعد هذا الدستور المرجع الأعلى بعد اعتماده، وتفسر README والسياسات والإجراءات والاختبارات والسجلات التابعة بما يتفق معه. وعند اعتماد تعديل دستوري تحدث الوثائق التابعة المتأثرة بما يحفظ وحدة النص وتطابق الأحكام.
 
-## المادة 125: المدقق الحوكمي ومنع التراجع
+## المادة 129: المدقق الحوكمي ومنع التراجع
 
 تستخدم فحوص حوكمية آلية للتحقق من هوية الإصدار وترقيم المواد والإحالات والمرجعيات ومعرفات الإنتاج وسلامة الختم. ويجب أن تفشل البوابة عند اكتشاف تعارض أو تراجع أو قيمة غير مطابقة، دون قبول صوري.
 
-## المادة 126: خريطة التنفيذ والتتبع
+## المادة 130: خريطة التنفيذ والتتبع
 
 تتحول أحكام الدستور إلى خريطة تنفيذ قابلة للتتبع، تربط كل حكم بمسارات العمل والملفات والاختبارات والأدلة ومعايير القبول والجهة المسؤولة. ولا يعد إدراج المتطلب في الخطة دليلاً على تنفيذه.
 
-## المادة 127: سجل التنفيذ والأدلة
+## المادة 131: سجل التنفيذ والأدلة
 
 يرفق بكل عمل دليل مناسب يشمل الأمر والنطاق والملفات المتأثرة والنتائج والروابط وCommit SHA والتوقيت. ويميز السجل بين التنفيذ المثبت والادعاء والخطوة المعلقة.
 
-## المادة 128: المراجعة الدورية
+## المادة 132: المراجعة الدورية
 
 تجرى مراجعات دورية للحوكمة والأمن والواجهات والموارد والاختبارات والوثائق، وتوثق النتائج والمخاطر والإجراءات التصحيحية والمسؤوليات ومواعيد الإغلاق.
 
 # الباب السادس عشر: استمرارية التشغيل وإدارة الحوادث
 
-## المادة 129: استمرارية الخدمات
+## المادة 133: استمرارية الخدمات
 
 تصمم الخدمات بما يحد من نقاط الفشل المنفردة، ويضمن حفظ البيانات واستعادة الخدمة والتعامل مع تعطل المزود وفق خطط موثقة ومختبرة.
 
-## المادة 130: المراقبة والسجلات
+## المادة 134: المراقبة والسجلات
 
 تجمع مؤشرات الصحة والأداء والأخطاء وسجلات التدقيق بالقدر اللازم، مع حماية البيانات الحساسة وضبط مدد الاحتفاظ والوصول. ويجب أن تكون السجلات قابلة للربط بالنسخة وCommit SHA.
 
-## المادة 131: إدارة الحوادث والتصعيد
+## المادة 135: إدارة الحوادث والتصعيد
 
 تصنف الحوادث بحسب أثرها على المستخدم والبيانات والأمن والتوافر. ويوقف الجزء المتأثر ويصعد إلى Super Owner عند الحاجة، مع توثيق التسلسل الزمني والسبب الجذري وخطة المعالجة.
 
-## المادة 132: استعادة البيانات والتحقق
+## المادة 136: استعادة البيانات والتحقق
 
 تختبر إجراءات النسخ الاحتياطي والاستعادة وسلامة البيانات والتسوية بعد الانقطاع. ولا يعلن نجاح الاستعادة قبل التحقق من الاتساق وإمكانية الوصول وصحة العمليات الأساسية.
 
 # الباب السابع عشر: الإصدار والاعتماد والأحكام الختامية
 
-## المادة 133: إدارة التغيير والإصلاح
+## المادة 137: إدارة التغيير والإصلاح
 
 يسجل لكل تغيير نطاقه ومدخلاته ومخرجاته والملفات المتأثرة والاعتماديات ومخاطر الرجوع. وتجمع الإصلاحات التي تشترك في سبب أو وظيفة أو اعتماديات في دفعات متماسكة، وتختبر كوحدة واحدة، ولا تنشر حالة وسيطة معطوبة أو غير متوافقة.
 
-## المادة 134: الإصدار والتراجع الآمن
+## المادة 138: الإصدار والتراجع الآمن
 
 يكون لكل إصدار سجل واضح للنسخة وCommit SHA والموارد المتأثرة ونتائج التحقق وخطة الرجوع. وعند ظهور خلل بعد الإصدار، يوقف التوسع ويطبق الإجراء الآمن المعتمد مع الحفاظ على سلامة البيانات.
 
-## المادة 135: القبول المستمر للواجهات وPWA
+## المادة 139: القبول المستمر للواجهات وPWA
 
 لا يعد التصميم مقبولاً بمجرد وجوده في ملف أو نموذج؛ بل يجب التحقق من ظهوره الفعلي في الواجهات الحية ومقارنته بالأصول المرجعية وفحص التنقل والتفاعلات والحالات. ويشترط لقبول PWA اكتمال manifest وservice worker والتحديث والتثبيت والتشغيل والتوجيه والتخزين المؤقت والروابط، والتحقق من سلوك التثبيت على المتصفحات المدعومة.
 
 ويشترط لقبول أي شاشة أو واجهة أو مسار استخدام استيفاء الالتزامات التنفيذية والبرمجية الواردة في المواد 16 إلى 23، وإثبات أن جميع عناصرها وأزرارها وروابطها وأدوات التحكم والتنقل والتفاعلات تعمل فعلياً وفق وظائفها وصلاحياتها، وأنها متصلة بالشاشات والخدمات والبيانات ذات الصلة. ويشمل القبول اختبار الرحلة الكاملة من أول فتح الموقع أو تشغيل التطبيق وتثبيته، عبر جميع حالات المصادقة والتنقل واستخدام الأقسام والخدمات، حتى إتمام الإجراءات المصرح بها، على أنظمة التشغيل والمتصفحات وفئات الأجهزة وأحجام العرض المعتمدة. ولا يقبل أي مسار جزئياً إذا بقيت شاشة أو وظيفة أو حالة أو عنصر تفاعلي مطلوب غير منفذ أو غير مربوط أو غير مختبر أو لم يقدم دليل تحقق قابل للمراجعة.
 
-## المادة 136: الاعتماد والنفاذ
+## المادة 140: الاعتماد والنفاذ
 
 هذه الوثيقة مسودة تحريرية معدة لمراجعة Super Owner، ولا تكتسب صفة الدستور النافذ ولا تستبدل المرجع القائم إلا بعد اعتماد صريح موثق. وبعد الاعتماد يثبت رقم الإصدار والختم والتوقيت بتوقيت دمشق، وتحدث الوثائق التابعة ذات الصلة، وتقرأ مواد الدستور كوحدة دستورية واحدة.
 
@@ -1884,6 +2017,6 @@ The current source contains a four-seat `legal_administrative_supervisor` capaci
 
 ## بيان حالة التحرير
 
-آخر تحديث تحريري موثق لهذه المسودة: 2026-12-22 (Asia/Damascus). أضيف الباب التاسع المستقل للغرف العامة والغرف الخاصة المستأجرة. وأضيفت مواد مستقلة للمعرّف الفريد والظاهر للعضو، ولوحة التحكم الموحدة للعضو، والمحادثات الثنائية الخاصة ورسائلها ووسائطها ومكالماتها واحتفاظها وحذفها وخصوصيتها. وثُبت عدم قابلية العمر والجنس والدولة أو الجنسية للتعديل الذاتي بعد التسجيل الأول، وأُدرج حكم الانتهاء والحذف الفوري لوسائط القصص عند انتهاء صلاحيتها، وأعيد ترقيم المواد اللاحقة وتحديث الإحالات. أصبح الهيكل 17 باباً و127 مادة.
+آخر تحديث تحريري موثق لهذه المسودة: 2026-12-22 (Asia/Damascus). أضيف الباب التاسع المستقل للغرف العامة والغرف الخاصة المستأجرة. وأضيفت مواد مستقلة للمعرّف الفريد والظاهر للعضو، ولوحة التحكم الموحدة للعضو، والمحادثات الثنائية الخاصة ورسائلها ووسائطها ومكالماتها واحتفاظها وحذفها وخصوصيتها. وثُبت عدم قابلية العمر والجنس والدولة أو الجنسية للتعديل الذاتي بعد التسجيل الأول، وأُدرج حكم الانتهاء والحذف الفوري لوسائط القصص عند انتهاء صلاحيتها، وأعيد ترقيم المواد اللاحقة وتحديث الإحالات. أصبح الهيكل 17 باباً و140 مادة بعد إضافة المواد 97–100 الخاصة باتفاقيات المندوبين والمعلنين والمؤثرين ومساحة العمل الإعلامية، وإعادة ترقيم المواد اللاحقة.
 
-هذه نسخة تحريرية منظمة ومتكاملة البنية الأولية، وليست شهادة بأن كل فقرة في المرجعين قد نُقلت حرفياً. يلزم قبل وصفها بالنسخة النهائية إجراء مطابقة نصية فقرةً فقرةً مع المصدرين الكاملين، وإدراج أي حكم مستقل صالح لم يرد هنا دون اختصار أو إسقاط. لم تُعتمد هذه المسودة ولم تُنشر كدستور نافذ.
+هذه نسخة تحريرية موسعة للمراجعة، وقد أُدرجت فيها النصوص التشغيلية الحرفية المتاحة بشأن العقود والإعلانات والمندوبين والمؤثرين وصنّاع المحتوى ومساحة العمل الإعلامية، مع استبعاد التسميات والصلاحيات والأحكام التي superseded أو تعارضت مع المرجعية الأحدث. ولا يثبت إدراج المتطلبات اكتمال تنفيذها برمجياً أو توقيع أي عقد بعينه. لم تُعتمد هذه المسودة ولم تُنشر كدستور نافذ.
