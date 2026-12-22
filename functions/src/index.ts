@@ -6504,8 +6504,8 @@ export const setRoomModerator = onCall(async (request) => {
   const membershipRef = roomRef.collection("members").doc(memberUid);
   const moderatorRef = roomRef.collection("moderators").doc(memberUid);
   await db.runTransaction(async (transaction) => {
-    const [room, membership, previousModerator] = await Promise.all([
-      transaction.get(roomRef), transaction.get(membershipRef), transaction.get(moderatorRef),
+    const [room, membership] = await Promise.all([
+      transaction.get(roomRef), transaction.get(membershipRef),
     ]);
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
@@ -6515,10 +6515,6 @@ export const setRoomModerator = onCall(async (request) => {
     }
     if (permissions.approveGuestAccess && room.data()?.kind !== "public") {
       throw new HttpsError("failed-precondition", "صلاحية اعتماد دخول الضيوف لا تعمل إلا في الغرف العامة.");
-    }
-    if (!platformOwner && previousModerator.data()?.assignedByPlatformOwner === true &&
-        previousModerator.data()?.permissions?.approveGuestAccess === true) {
-      permissions.approveGuestAccess = true;
     }
     if (!room.exists ||
         (room.data()?.kind === "public" && !platformOwner) ||
