@@ -277,6 +277,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
       builder: (_) => RoomModerationScreen(
         roomId: room['roomId'] as String,
         roomName: room['name'] as String? ?? 'الغرفة',
+        canAssignGuestApproval: room['isSuperAdmin'] == true,
       ),
     ));
   }
