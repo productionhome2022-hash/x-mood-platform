@@ -6953,9 +6953,12 @@ export const listMemberRooms = onCall(async (request) => {
   const isPlatformOwner = hasPlatformOwnerSession(
     (request.auth?.token ?? {}) as Record<string, unknown>, undefined, uid,
   );
-  const joinedSnapshots = joinedRoomRefs.length > 0
-    ? await db.getAll(...joinedRoomRefs)
-    : [];
+  const [joinedSnapshots, joinedModeratorSnapshots] = joinedRoomRefs.length > 0
+    ? await Promise.all([
+      db.getAll(...joinedRoomRefs),
+      db.getAll(...joinedRoomRefs.map((roomRef) => roomRef.collection("moderators").doc(uid))),
+    ])
+    : [[], []];
   const joined = joinedSnapshots
     .filter((room) => room.exists && (room.data()?.status === "active" ||
       (room.data()?.ownerUid === uid && room.data()?.status === "frozen")))
@@ -6969,6 +6972,11 @@ export const listMemberRooms = onCall(async (request) => {
       isMember: true,
       isRoomOwner: room.data()?.ownerUid === uid,
       isModerator: membershipByRoom.get(room.id)?.role === "moderator",
+      canApproveGuestAccess: (() => {
+        const moderator = joinedModeratorSnapshots.find((item) => item.ref.parent.parent?.id === room.id)?.data();
+        return moderator?.permissions?.approveGuestAccess === true &&
+          moderator?.assignedByPlatformOwner === true;
+      })(),
       isSuperAdmin: isPlatformOwner,
       status: room.data()?.status ?? "unknown",
       isRented: room.data()?.isRented === true,
