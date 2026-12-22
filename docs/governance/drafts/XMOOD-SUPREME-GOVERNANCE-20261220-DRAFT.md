@@ -790,7 +790,9 @@
 
 ### النص الحرفي للملحق التشغيلي الأحدث — PHASE2_RETENTION_OPERATIONS.md
 
-> This addendum supersedes the historical inactivity/notice/selector statements above. The authoritative product decisions are in `docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md`.
+> This addendum supersedes the historical inactivity/notice/selector statements above.
+
+**قيد الإحالة في المصدر:** يذكر السطر التالي في الملف التشغيلي سياسة 28 نوفمبر بوصفها مرجع القرارات؛ لكن وثيقة 28 نوفمبر نفسها تحمل إشعار تجاوز حوكمي بتاريخ 14 ديسمبر يقرر أن متنها التاريخي لم يعد مرجعاً مستقلاً نافذاً. لذلك لا تُعتمد تلك الإحالة وحدها لإثبات سلطة حالية؛ ويُستفاد من قراراتها فقط في الحدود غير المتعارضة وغير المستبدلة، بينما يحكم التفصيل التشغيلي قسم **Binding behavior** الأحدث، مع أولوية دستور 21 ديسمبر 2026 النافذ.
 
 **Binding behavior — النص الحرفي:**
 
@@ -896,6 +898,7 @@
    - docs/policies/RETENTION_AND_DELETION_GOVERNING_POLICY_2026-11-28.md وdocs/policies/CHAT_ROOM_USER_SHARED_MEDIA_RETENTION_POLICY_2026-11-28.md: سجلات سياسة مؤرخة تحمل إشعار تجاوز حوكمي بتاريخ 2026-12-14؛ تحفظ كأدلة تاريخية ومساندة ولا تعامل كمرجع مستقل نافذ عند التعارض مع الدستور والقرارات اللاحقة.
    - docs/governance/OWNER_EXECUTION_AUTHORIZATION_2026-11-30.md: توثيق تأكيد المالك أن أول مرسل ناجح يختار النمط الثابت، وأن الطرف المستلم لا يملك حق نقض، وأن الموعد المؤقت أربع ساعات من أول رسالة خادمية ناجحة ولا تمدده الرسائل اللاحقة. أحكام التفويض الهندسي والفرع والاختبار في هذا السجل تاريخية ولا تنقل إلى هذه المادة.
    - docs/SECURE_MEDIA_INTAKE.md وdocs/PHASE2_MEDIA_ACCEPTANCE_MATRIX.md وdocs/MEDIA_ECONOMY_OPERATING_MODEL.md: فحص المرفقات والتصنيف والمعالجة الآمنة والحدود الفنية ومشتقات الوسائط وحالات التسليم.
+   - docs/PHASE2_MEDIA_ACCEPTANCE_MATRIX.md وdocs/PHASE2_VALIDATION_AND_CLOSURE_PROGRESS.md: لقطتا قبول/حالة مؤرختان في 13 نوفمبر 2026؛ أي صياغة قديمة فيهما عن سبعة أيام لكل نصوص المحادثات أو انتهاء المحادثة المؤقتة بالخمول لا تحكم السياسة الحالية، وقد استُبدلت بجدول الأنماط والتوضيح التشغيلي في PHASE2_RETENTION_OPERATIONS.md. تحفظ نتائجهما كأدلة تاريخية ولا تُعامل كمرجع سياسة أحدث.
    - docs/MAWADDA_MASTER_DEVELOPMENT_CHARTER_2026.md: حكم MEDIA-005 للحد الأقصى العام البالغ 60 ثانية للتسجيل الصوتي ورسائل الصوت.
    - docs/PHASE2_VALIDATION_AND_CLOSURE_PROGRESS.md: يسجل قرار 13 نوفمبر السابق بقاعدة النص العامة ذات السبعة أيام، ومدة 90 يوماً لسجلات الوصول التشغيلي، و24 شهراً لأدلة مراجعة المالك والأمن الحساسة. يظل حد السبعة أيام للنصوص العادية والغرف، بينما يحل RET-005 اللاحق محله في النص المهم للمحادثة الثنائية وحده ويثبت 30 يوماً؛ كما أن مدد التدقيق مستقلة عن مدد محتوى الرسائل والوسائط.
    - docs/RELEASE_READINESS_CHECKLIST.md وdocs/IMPLEMENTATION_TRACEABILITY.md: حالة التنفيذ والاختبارات والفجوات وبوابات القبول، ولا تعد وثائق إثبات نشر أو تشغيل إنتاجي.
