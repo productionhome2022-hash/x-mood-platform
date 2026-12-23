@@ -52,3 +52,10 @@ After any constitutional change, scan all dependent governance documents, AGENTS
 7. **حماية الإنتاج والسلطة المالية:** لا Billing أو إنفاق أو خطة مدفوعة أو شراء أو تغيير IAM/Secrets/Signing/DNS/Bucket أو مورد محمي أو نشر عام أو تعديل بيانات حقيقية دون الموافقة المستقلة الصريحة المطلوبة دستورياً.
 8. **سجل موحد ومزامنة قابلة للتدقيق:** Issue #102 هو سجل الاستمرارية والتحكم؛ تُحفظ تعليقاته التاريخية، وتُحدّث كتلة التحكم الحالية والأدلة وSHA وRun/Job/Step والنتائج. تُزامن السياسات وAGENTS والمدققات والاختبارات والـWorkflows المتأثرة، ولا يُمحى تاريخ أو يُعاد وصف إخفاق قديم على أنه نجاح حالي.
 
+
+
+## Mandatory constitutional version identity lifecycle
+
+Before every commit that changes the constitutional draft or, after adoption, the operative Constitution, run python3 scripts/refresh_constitutional_version.py --refresh on main. This refreshes the current version's creation date, last-modified date, revision identifier, date-bearing filename/path and active references. It must not rewrite the substantive constitutional text or historical records. The same rule applies after the draft is expressly adopted as the Constitution.
+
+The push-triggered Constitutional Version Identity Gate must pass --self-test and --check. It validates the current path/header date against the actual commit date in Asia/Damascus and requires a new revision identifier whenever the document changes. Git history, prior blobs and prior commits remain immutable historical evidence. Never backdate, fabricate a commit timestamp, or treat a draft refresh as constitutional approval. Keep the existing operative Constitution and byte-identical README relationship unchanged until the new draft is explicitly adopted and a separately authorized transition is performed.

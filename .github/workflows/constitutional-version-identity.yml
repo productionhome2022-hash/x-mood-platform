@@ -1,0 +1,34 @@
+name: Constitutional Version Identity Gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-DRAFT.md"
+      - "scripts/refresh_constitutional_version.py"
+      - ".github/workflows/constitutional-version-identity.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: constitutional-version-identity-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-version-identity:
+    name: Verify constitutional version identity and history
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Test version identity tooling
+        run: python3 scripts/refresh_constitutional_version.py --self-test
+      - name: Enforce current version identity
+        run: python3 scripts/refresh_constitutional_version.py --check
