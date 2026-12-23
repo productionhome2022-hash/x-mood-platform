@@ -1,3 +1,22 @@
+<!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->
+# هوية إصدار مسودة دستور X-MOOD PLATFORM
+
+**الاسم الرسمي:** X-MOOD PLATFORM  
+**اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261223-DRAFT-001  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-23  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-23  
+**منطقة التوقيت المرجعية:** Asia/Damascus  
+**المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
+**الفرع:** main  
+**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-23-DRAFT.md  
+**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  
+**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA يسجلان بعد إنشاء Commit الإصدار في GitHub، ولا يُختلق أي معرّف قبل إنشائه.
+
+---
+
+<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->
+
 ## المادة 1: السيادة المطلقة لـ Super Owner
 
 1.1. Super Owner، مالك X-MOOD PLATFORM، هو صاحب السيادة المطلقة والعليا والاختصاص الأصيل والقرار النهائي والنافذ على المنصة بكامل كيانها ومكوناتها، ولا تعلو على سلطته أو تنازعها أي جهة أو إدارة أو لجنة أو أداة أو نظام أو وكيل أو مطور أو وثيقة أو إجراء.
