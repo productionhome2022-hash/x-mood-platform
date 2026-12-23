@@ -1154,64 +1154,64 @@
 68.46. لا يوصف وضع المراجعة الصامتة بأنه معالجة غير معلنة أو غير مرئية؛ بل يجب الإفصاح للمستخدمين مسبقاً، ضمن معلومات الخصوصية المعروضة قبل الدخول وإقرارهم بها، عن وجود هذه القدرة ونطاقها وضوابطها، مع عدم اعتبار الإقرار تنازلاً عن الحقوق القانونية غير القابلة للتنازل. وتخضع القدرة لتقييم أثر حماية البيانات والمراجعة القانونية بحسب الاختصاص قبل استخدامها إنتاجياً.
 
 
-68.48. تطبق هذه القاعدة العامة مع القيود الأكثر تخصيصاً الواردة في هذه المادة، ولا توسع صلاحيات أي دور أو جهة إدارية ولا تتجاوز الحصر والضوابط الواردة في الفقرات 68.38–68.46.
+68.47. تطبق هذه القاعدة العامة مع القيود الأكثر تخصيصاً الواردة في هذه المادة، ولا توسع صلاحيات أي دور أو جهة إدارية ولا تتجاوز الحصر والضوابط الواردة في الفقرات 68.38–68.46.
 
 ### عاشراً — الفصل بين سياسات المحادثات الأخرى ودورات حياة الوسائط
 
-68.49. لا تطبق مدة الستة أشهر الخاصة بالمحادثات التشغيلية ومواد Media Workspace على المحادثات الثنائية بين الأعضاء؛ فهذه المدة تخص مسار Media Workspace التشغيلي وحده. كما لا يطبق تنظيف وسائط المحادثة الثنائية على الصور الشخصية أو الغلاف أو معرض الصور أو القصص أو الملصقات أو الأصول المستقلة أو السجلات المالية والتدقيقية أو أي غرض آخر له سياسة احتفاظ مستقلة.
-68.50. تخضع الملصقات وحزم الملصقات والأصوات ذات الأصول المستقلة لدورة حياتها وسياسة حذفها الخاصة، ولا تُدرج تلقائياً ضمن عامل حذف وسائط chat/room لمجرد ظهورها داخل واجهة المحادثة. وتكون دورة الملصقات المعتمدة 60 دقيقة وفق موعد انتهاء خادمي صريح، ويعمل عاملها المستقل كل ساعة UTC؛ ولا يجوز أن يؤدي ظهور الملصق داخل رسالة إلى تمديد عمره أو نقله إلى عامل chat/room. أما أي ملف مستخدم يرسل كمرفق محادثة ويرتبط برسالة chat فيخضع لتصنيف الغرض الصحيح وسياسة وسائط المحادثات.
-68.51. يجب أن يطبق الخادم تصنيف الغرض الصحيح لكل أصل عند ربطه برسالته أو استخدامه، وأن يفصل بين وسائط chat/room والملف الشخصي ومعرض الصور والغلاف والقصص والملصقات والسجلات المالية والتدقيقية، بحيث لا تنتقل وسائط غرض إلى دورة حذف غرض آخر.
-68.52. لا يجوز اعتبار وجود واجهة رفع أو عنصر اختيار ملف أو كود جزئي دليلاً على اكتمال رفع الوسيط أو فحصه أو معالجته أو إتاحته؛ ويجب التحقق من النوع والحجم والتوقيع والمدة والخصائص والجيل والملكية والفحص والمشتق الآمن والتفويض الخادمي قبل التسليم.
+68.47. لا تطبق مدة الستة أشهر الخاصة بالمحادثات التشغيلية ومواد Media Workspace على المحادثات الثنائية بين الأعضاء؛ فهذه المدة تخص مسار Media Workspace التشغيلي وحده. كما لا يطبق تنظيف وسائط المحادثة الثنائية على الصور الشخصية أو الغلاف أو معرض الصور أو القصص أو الملصقات أو الأصول المستقلة أو السجلات المالية والتدقيقية أو أي غرض آخر له سياسة احتفاظ مستقلة.
+68.47. تخضع الملصقات وحزم الملصقات والأصوات ذات الأصول المستقلة لدورة حياتها وسياسة حذفها الخاصة، ولا تُدرج تلقائياً ضمن عامل حذف وسائط chat/room لمجرد ظهورها داخل واجهة المحادثة. وتكون دورة الملصقات المعتمدة 60 دقيقة وفق موعد انتهاء خادمي صريح، ويعمل عاملها المستقل كل ساعة UTC؛ ولا يجوز أن يؤدي ظهور الملصق داخل رسالة إلى تمديد عمره أو نقله إلى عامل chat/room. أما أي ملف مستخدم يرسل كمرفق محادثة ويرتبط برسالة chat فيخضع لتصنيف الغرض الصحيح وسياسة وسائط المحادثات.
+68.47. يجب أن يطبق الخادم تصنيف الغرض الصحيح لكل أصل عند ربطه برسالته أو استخدامه، وأن يفصل بين وسائط chat/room والملف الشخصي ومعرض الصور والغلاف والقصص والملصقات والسجلات المالية والتدقيقية، بحيث لا تنتقل وسائط غرض إلى دورة حذف غرض آخر.
+68.47. لا يجوز اعتبار وجود واجهة رفع أو عنصر اختيار ملف أو كود جزئي دليلاً على اكتمال رفع الوسيط أو فحصه أو معالجته أو إتاحته؛ ويجب التحقق من النوع والحجم والتوقيع والمدة والخصائص والجيل والملكية والفحص والمشتق الآمن والتفويض الخادمي قبل التسليم.
 
-68.53. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
+68.47. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
 
 ### Included allowance and quota
-68.53.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
-68.53.2. An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
-68.53.3. Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
-68.53.4. The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
-68.53.5. A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
-68.53.6. Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
-68.53.7. The interface displays remaining included calls and the server-calculated next eligible reset time.
+68.47.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
+68.47.2. An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
+68.47.3. Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
+68.47.4. The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
+68.47.5. A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
+68.47.6. Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
+68.47.7. The interface displays remaining included calls and the server-calculated next eligible reset time.
 
 ### Individual call duration and session authority
-68.53.8. Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
-68.53.9. Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
-68.53.10. Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
-68.53.11. The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
-68.53.12. Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
-68.53.13. A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
+68.47.8. Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
+68.47.9. Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
+68.47.10. Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
+68.47.11. The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
+68.47.12. Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
+68.47.13. A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
 
 ### Metered continuation after quota exhaustion
-68.53.14. **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
-68.53.15. Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
-68.53.16. Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
-68.53.17. The current experimental combined rate is **120 BetaCoins per connected minute for voice** and **400 BetaCoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
-68.53.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
-68.53.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
-68.53.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
-68.53.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
-68.53.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
-68.53.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
-68.53.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
-68.53.25. Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
-68.53.26. Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
+68.47.14. **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
+68.47.15. Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
+68.47.16. Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
+68.47.17. The current experimental combined rate is **120 BetaCoins per connected minute for voice** and **400 BetaCoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
+68.47.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
+68.47.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
+68.47.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
+68.47.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
+68.47.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
+68.47.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
+68.47.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
+68.47.25. Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
+68.47.26. Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
 
 ### Product identifiers and release gates
-68.53.27. Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
-68.53.28. Video products: video_call_24h, video_call_7d, video_call_30d.
-68.53.29. The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
-68.53.30. The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
+68.47.27. Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
+68.47.28. Video products: video_call_24h, video_call_7d, video_call_30d.
+68.47.29. The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
+68.47.30. The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
 
-68.54. **أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
+68.47. **أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
 
-68.54.1. **الاستثناء الثنائي الصريح:** لا يمنع قفل مشاركة العضو في مكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة مع صديق ضمن محادثة خاصة ثنائية مؤهلة، ويظل هذا الحق نافذاً أثناء ارتباطه بالمكالمة الجماعية.
+68.47.1. **الاستثناء الثنائي الصريح:** لا يمنع قفل مشاركة العضو في مكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة مع صديق ضمن محادثة خاصة ثنائية مؤهلة، ويظل هذا الحق نافذاً أثناء ارتباطه بالمكالمة الجماعية.
 
-68.54.2. تكون أقفال المكالمات الثنائية مستقلة عن أقفال المكالمات الجماعية في نطاقين خادميين منفصلين. ولا يؤدي بدء المكالمة الثنائية أو قبولها أو إنهاؤها إلى الكتابة فوق قفل جماعي أو تحريره، ولا يؤدي قفل المجموعة إلى رفض المكالمة الثنائية، ولا يستهلك الاتصال الثنائي مقعداً جماعياً.
+68.47.2. تكون أقفال المكالمات الثنائية مستقلة عن أقفال المكالمات الجماعية في نطاقين خادميين منفصلين. ولا يؤدي بدء المكالمة الثنائية أو قبولها أو إنهاؤها إلى الكتابة فوق قفل جماعي أو تحريره، ولا يؤدي قفل المجموعة إلى رفض المكالمة الثنائية، ولا يستهلك الاتصال الثنائي مقعداً جماعياً.
 
-68.54.3. لا يسمح فصل الأقفال بتعدد المكالمات الجماعية. ويظل قفل المجموعة قائماً حتى يحرره الخادم بعد تحقق خادمي من أن القفل يعود إلى معرف المكالمة الجماعية نفسها، ولا يحرر بمجرد إغلاق واجهة العميل أو انقطاع جهازه.
+68.47.3. لا يسمح فصل الأقفال بتعدد المكالمات الجماعية. ويظل قفل المجموعة قائماً حتى يحرره الخادم بعد تحقق خادمي من أن القفل يعود إلى معرف المكالمة الجماعية نفسها، ولا يحرر بمجرد إغلاق واجهة العميل أو انقطاع جهازه.
 
-68.55. وتخضع ملفات المحادثات ووسائطها، إلى جانب الضوابط التفصيلية الواردة في هذه المادة، للقاعدة العامة لأمن الملفات والخدمات في المادة 18، دون تغيير تصنيف الغرض أو مدد الاحتفاظ الخاصة بالمحادثات الثنائية.
+68.47. وتخضع ملفات المحادثات ووسائطها، إلى جانب الضوابط التفصيلية الواردة في هذه المادة، للقاعدة العامة لأمن الملفات والخدمات في المادة 18، دون تغيير تصنيف الغرض أو مدد الاحتفاظ الخاصة بالمحادثات الثنائية.
 
 # الباب التاسع: الاقتصاد والمتاجر والمحفظة ووسائل الشحن والسداد
 
@@ -3171,145 +3171,145 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 ### 160.5: Media Admin 5
 ### الأحكام التشغيلية والتنفيذية المنقولة الخاصة بالدور
 
-160.6. يجوز تفويض بعض العمليات غير المالية للحملات، مثل تعديل البيانات الوصفية غير المالية واقتراح الجدولة أو تنفيذها ضمن الحدود المعتمدة والإيقاف التشغيلي ومتابعة حالة التسليم والتقارير المجمعة، وفق صلاحية مستقلة لكل إجراء.
+160.82. يجوز تفويض بعض العمليات غير المالية للحملات، مثل تعديل البيانات الوصفية غير المالية واقتراح الجدولة أو تنفيذها ضمن الحدود المعتمدة والإيقاف التشغيلي ومتابعة حالة التسليم والتقارير المجمعة، وفق صلاحية مستقلة لكل إجراء.
 
-160.7. تشمل صلاحيات التواصل إدارة المراسلات المهنية ضمن الطلبات المسندة وإرسال الإشعارات المعتمدة وعرض تقارير الطلبات غير المالية أو تصديرها في حدود التفويض.
+160.81. تشمل صلاحيات التواصل إدارة المراسلات المهنية ضمن الطلبات المسندة وإرسال الإشعارات المعتمدة وعرض تقارير الطلبات غير المالية أو تصديرها في حدود التفويض.
 
-160.8. تكون القاعدة الافتراضية رفض الصلاحية ما لم تثبت صراحةً، وتفرض جميع الصلاحيات خادمياً على كل قراءة وكتابة وإجراء، ولا تعد رؤية زر أو شاشة أو قائمة دليلاً على امتلاك الإذن.
+160.80. تكون القاعدة الافتراضية رفض الصلاحية ما لم تثبت صراحةً، وتفرض جميع الصلاحيات خادمياً على كل قراءة وكتابة وإجراء، ولا تعد رؤية زر أو شاشة أو قائمة دليلاً على امتلاك الإذن.
 
-160.9. الخيار الثاني: **Message Media Admin**، لعرض Media Admin المعينين فعلياً والنشطين فقط، بأسمائهم المعروضة وإتاحة التواصل المصرح بها، دون اختلاق أسماء أو كشف بيانات اتصال شخصية غير مصرح بها.
+160.79. الخيار الثاني: **Message Media Admin**، لعرض Media Admin المعينين فعلياً والنشطين فقط، بأسمائهم المعروضة وإتاحة التواصل المصرح بها، دون اختلاق أسماء أو كشف بيانات اتصال شخصية غير مصرح بها.
 
-160.10. يجب تنفيذ جميع صلاحيات Media Admin والتفويضات والنطاقات والتحقق الإضافي والتدقيق في المسارات الخادمية الفعلية، ولا تكفي شاشة إعداد الصلاحيات أو دالة تحقق منفصلة ما لم تستدعها كل العمليات المحمية وتثبت اختبارات الرفض والقبول ذلك.
+160.78. يجب تنفيذ جميع صلاحيات Media Admin والتفويضات والنطاقات والتحقق الإضافي والتدقيق في المسارات الخادمية الفعلية، ولا تكفي شاشة إعداد الصلاحيات أو دالة تحقق منفصلة ما لم تستدعها كل العمليات المحمية وتثبت اختبارات الرفض والقبول ذلك.
 
-160.11. تشمل اختبارات القبول عزل بيانات كل مقدم طلب، وحدود صلاحيات Media Admin والمندوب، وتوقيع الاتفاقات والتحقق من النسخ، وطلبات الإعلان المباشر ومقترحات صناع المحتوى، وفحص الوسائط والروابط، وسلامة الإشعارات وتكرارها، وسير الحالات والتزامن وإعادة المحاولة، والاحتفاظ والحذف والاستثناءات القانونية.
+160.77. تشمل اختبارات القبول عزل بيانات كل مقدم طلب، وحدود صلاحيات Media Admin والمندوب، وتوقيع الاتفاقات والتحقق من النسخ، وطلبات الإعلان المباشر ومقترحات صناع المحتوى، وفحص الوسائط والروابط، وسلامة الإشعارات وتكرارها، وسير الحالات والتزامن وإعادة المحاولة، والاحتفاظ والحذف والاستثناءات القانونية.
 ### أحكام الدور التشغيلية والتنفيذية والتعاقدية المنقولة
 
-160.12. يمثل Media Workspace مساحة تشغيل وعمل مستقلة للتعاون والإنتاج الإعلامي والإعلاني وإدارة الطلبات والمراسلات المهنية والتنسيق مع الإدارة والمندوبين وصناع المحتوى والمؤثرين والمعلنين، وفق المسارات والصلاحيات المعتمدة.
+160.76. يمثل Media Workspace مساحة تشغيل وعمل مستقلة للتعاون والإنتاج الإعلامي والإعلاني وإدارة الطلبات والمراسلات المهنية والتنسيق مع الإدارة والمندوبين وصناع المحتوى والمؤثرين والمعلنين، وفق المسارات والصلاحيات المعتمدة.
 
-160.13. لا يعد Media Workspace شاشة مشاهدة إعلانات أو امتداداً لمشغل الإعلان أو محادثة شخصية بين عضوين؛ فمشاهدة الإعلانات ومكافآتها تخضع لباب الإعلانات، بينما يختص Media Workspace بطلبات التعاون والإنتاج والمراجعة والتفاوض والإدارة والتواصل المهني.
+160.75. لا يعد Media Workspace شاشة مشاهدة إعلانات أو امتداداً لمشغل الإعلان أو محادثة شخصية بين عضوين؛ فمشاهدة الإعلانات ومكافآتها تخضع لباب الإعلانات، بينما يختص Media Workspace بطلبات التعاون والإنتاج والمراجعة والتفاوض والإدارة والتواصل المهني.
 
-160.14. يجب أن تكون مساحة العمل مرتبطة بحساب العضو وهويته الموثقة، وبسجل طلب مستقل ومعرف خادمي ثابت، وأن تتيح عرض السجل نفسه للعضو والأطراف الإدارية المصرح بها مع اختلاف الأزرار والإجراءات بحسب صلاحية كل طرف.
+160.74. يجب أن تكون مساحة العمل مرتبطة بحساب العضو وهويته الموثقة، وبسجل طلب مستقل ومعرف خادمي ثابت، وأن تتيح عرض السجل نفسه للعضو والأطراف الإدارية المصرح بها مع اختلاف الأزرار والإجراءات بحسب صلاحية كل طرف.
 
-160.15. يجب تنفيذ جميع مكونات Media Workspace كوظائف حقيقية متكاملة، ولا يجوز إبقاء أي مسار أو خيار أو أداة أو شاشة أو إجراء من الخيارات المحددة في هذا الباب مجرد تصور أو واجهة شكلية أو توثيق غير موصول.
+160.73. يجب تنفيذ جميع مكونات Media Workspace كوظائف حقيقية متكاملة، ولا يجوز إبقاء أي مسار أو خيار أو أداة أو شاشة أو إجراء من الخيارات المحددة في هذا الباب مجرد تصور أو واجهة شكلية أو توثيق غير موصول.
 
-160.16. تعرض شاشة الدخول إلى Media Workspace ستة خيارات أساسية مستقلة، وتحافظ على أسمائها ووظائفها وحدودها ومساراتها دون دمجها في زر واحد أو تحويلها إلى مسار إعلاني واحد.
+160.72. تعرض شاشة الدخول إلى Media Workspace ستة خيارات أساسية مستقلة، وتحافظ على أسمائها ووظائفها وحدودها ومساراتها دون دمجها في زر واحد أو تحويلها إلى مسار إعلاني واحد.
 
-160.17. يجب أن تكون الخيارات الستة مستقلة في الصلاحيات والتنقل وسجلات البيانات، وأن تفتح المسار الخاص بكل منها مباشرةً. ولا يجوز إجبار طلب المعلن المباشر على المرور بمسار المندوبين، أو تحويل مقترحات صناع المحتوى إلى مشاهدة إعلانات، أو تحويل سجل المكافآت إلى وسيلة صرف ثانية.
+160.71. يجب أن تكون الخيارات الستة مستقلة في الصلاحيات والتنقل وسجلات البيانات، وأن تفتح المسار الخاص بكل منها مباشرةً. ولا يجوز إجبار طلب المعلن المباشر على المرور بمسار المندوبين، أو تحويل مقترحات صناع المحتوى إلى مشاهدة إعلانات، أو تحويل سجل المكافآت إلى وسيلة صرف ثانية.
 
-160.18. يوفر Media Workspace محادثات تشغيلية خاصة مرتبطة بكل طلب أو تعاون أو اتفاق، وتظل منفصلة عن الدردشة الثنائية بين الأعضاء وعن غرف المنصة العامة والخاصة.
+160.70. يوفر Media Workspace محادثات تشغيلية خاصة مرتبطة بكل طلب أو تعاون أو اتفاق، وتظل منفصلة عن الدردشة الثنائية بين الأعضاء وعن غرف المنصة العامة والخاصة.
 
-160.19. يجب أن تدعم المحادثة الرسائل والإشعارات والملفات والروابط والمعاينات والحالات والقرارات والعروض والشروط التجارية والإجراءات الرسمية، مع ربط كل عنصر بمعرف الطلب والنسخة والفاعل والتوقيت.
+160.69. يجب أن تدعم المحادثة الرسائل والإشعارات والملفات والروابط والمعاينات والحالات والقرارات والعروض والشروط التجارية والإجراءات الرسمية، مع ربط كل عنصر بمعرف الطلب والنسخة والفاعل والتوقيت.
 
-160.20. لا يجوز الانتقال إلى حالة لاحقة بتغيير واجهة العميل أو تعديل مباشر للبيانات؛ بل يجب أن يتحقق الخادم من صلاحية الفاعل والحالة السابقة والنسخة والمتطلبات والموافقات ومعرف عدم التكرار.
+160.68. لا يجوز الانتقال إلى حالة لاحقة بتغيير واجهة العميل أو تعديل مباشر للبيانات؛ بل يجب أن يتحقق الخادم من صلاحية الفاعل والحالة السابقة والنسخة والمتطلبات والموافقات ومعرف عدم التكرار.
 
-160.21. يجب أن يسجل كل انتقال الحالة السابقة والجديدة والفاعل ودوره ووقته وسببه وإصدار الطلب ومعرف العملية، وأن يمنع تكرار الإرسال أو التوقيع أو القبول أو الإشعار أو تأكيد الدفع أو تنفيذ الانتقال.
+160.67. يجب أن يسجل كل انتقال الحالة السابقة والجديدة والفاعل ودوره ووقته وسببه وإصدار الطلب ومعرف العملية، وأن يمنع تكرار الإرسال أو التوقيع أو القبول أو الإشعار أو تأكيد الدفع أو تنفيذ الانتقال.
 
-160.22. يجب أن يتيح Media Workspace للمستخدم متابعة حالة طلبه والاطلاع على ما يخصه من قرارات وملاحظات وعروض وشروط ومراسلات وإشعارات، دون كشف ملاحظات الإدارة الداخلية أو البيانات المالية أو بيانات الأطراف الأخرى غير المصرح بها.
+160.66. يجب أن يتيح Media Workspace للمستخدم متابعة حالة طلبه والاطلاع على ما يخصه من قرارات وملاحظات وعروض وشروط ومراسلات وإشعارات، دون كشف ملاحظات الإدارة الداخلية أو البيانات المالية أو بيانات الأطراف الأخرى غير المصرح بها.
 
-160.23. تستخدم جميع المواد المرفوعة مسار الوسائط الآمن المعتمد، مع فحص النوع الفعلي والتوقيع والحجم والمدة والملفات الضارة والعزل والمعالجة والمشتقات الآمنة وضوابط الوصول. ولا يعتمد على اسم الملف أو امتداده أو نوعه المرسل من العميل.
+160.65. تستخدم جميع المواد المرفوعة مسار الوسائط الآمن المعتمد، مع فحص النوع الفعلي والتوقيع والحجم والمدة والملفات الضارة والعزل والمعالجة والمشتقات الآمنة وضوابط الوصول. ولا يعتمد على اسم الملف أو امتداده أو نوعه المرسل من العميل.
 
-160.24. تخضع الروابط الخارجية للتحقق الخادمي من المخطط والمضيف والوجهة وإعادة التوجيه والعناوين الخاصة ومخاطر SSRF، وتمنع الروابط غير الآمنة أو المحتوية على بيانات اعتماد أو التي تتجاوز قواعد الوصول المعتمدة.
+160.64. تخضع الروابط الخارجية للتحقق الخادمي من المخطط والمضيف والوجهة وإعادة التوجيه والعناوين الخاصة ومخاطر SSRF، وتمنع الروابط غير الآمنة أو المحتوية على بيانات اعتماد أو التي تتجاوز قواعد الوصول المعتمدة.
 
-160.25. لا تشغل المعاينات النشطة أو غير الموثوقة تلقائياً، ولا تكشف روابط التخزين الخاصة أو مفاتيح الوصول أو بيانات الطلب أو محتوياته في السجلات العامة أو التحليلات أو عناوين التنقل.
+160.63. لا تشغل المعاينات النشطة أو غير الموثوقة تلقائياً، ولا تكشف روابط التخزين الخاصة أو مفاتيح الوصول أو بيانات الطلب أو محتوياته في السجلات العامة أو التحليلات أو عناوين التنقل.
 
-160.26. يجب أن تكون الإشعارات مرتبطة بمعرف الطلب أو الاتفاق أو الإجراء، وأن ترسل عبر سجل إرسال دائم قابل لإعادة المحاولة دون تكرار، مع تسجيل نجاح التسليم أو فشله وإعادة المحاولة والفاعل والمستلم والوقت.
+160.62. يجب أن تكون الإشعارات مرتبطة بمعرف الطلب أو الاتفاق أو الإجراء، وأن ترسل عبر سجل إرسال دائم قابل لإعادة المحاولة دون تكرار، مع تسجيل نجاح التسليم أو فشله وإعادة المحاولة والفاعل والمستلم والوقت.
 
-160.27. تحتفظ المحادثة التشغيلية وموادها الإبداعية مدة ستة أشهر من آخر نشاط مؤهل، ثم تحذف الرسائل التشغيلية والمواد والروابط ومشتقات المعاينة غير اللازمة بعد انقضاء المدة، ما لم يوجد ارتباط بحملة نشطة أو التزام احتفاظ أو حجز قانوني واجب.
+160.61. تحتفظ المحادثة التشغيلية وموادها الإبداعية مدة ستة أشهر من آخر نشاط مؤهل، ثم تحذف الرسائل التشغيلية والمواد والروابط ومشتقات المعاينة غير اللازمة بعد انقضاء المدة، ما لم يوجد ارتباط بحملة نشطة أو التزام احتفاظ أو حجز قانوني واجب.
 
-160.28. يستثنى من الحذف الوصف الإعلاني الإلزامي ومعرف الطلب والحد الأدنى من بيانات المعاملة اللازمة لتفسيرها، والاتفاقيات الموقعة ونسخها وبصماتها وأدلة توقيعها، والإشعارات الرسمية وسجلات تسليمها، والسجلات المالية والتدقيقية التي يلزم الاحتفاظ بها، وأي مواد مشمولة بحجز قانوني.
+160.60. يستثنى من الحذف الوصف الإعلاني الإلزامي ومعرف الطلب والحد الأدنى من بيانات المعاملة اللازمة لتفسيرها، والاتفاقيات الموقعة ونسخها وبصماتها وأدلة توقيعها، والإشعارات الرسمية وسجلات تسليمها، والسجلات المالية والتدقيقية التي يلزم الاحتفاظ بها، وأي مواد مشمولة بحجز قانوني.
 
-160.29. يجب أن يكون الحذف وإدارة المشتقات والروابط والمعاينات والإشعارات وإزالة البيانات الشخصية متسقاً مع مدد الاحتفاظ والصلاحيات وسجلات التدقيق، وألا يؤدي حذف المحادثة التشغيلية إلى محو دليل رسمي أو اتفاق موقع أو قيد مالي واجب الاحتفاظ.
+160.59. يجب أن يكون الحذف وإدارة المشتقات والروابط والمعاينات والإشعارات وإزالة البيانات الشخصية متسقاً مع مدد الاحتفاظ والصلاحيات وسجلات التدقيق، وألا يؤدي حذف المحادثة التشغيلية إلى محو دليل رسمي أو اتفاق موقع أو قيد مالي واجب الاحتفاظ.
 
-160.30. يجب ربط Media Workspace بمنظومة الإعلانات ومحرك الحملات والمواضع الجغرافية والمراجعة والوسائط والحقوق والعقود والمحفظة والدفتر المالي والإشعارات والهوية والصلاحيات والتدقيق، دون تكرار منطق الأعمال أو إنشاء خدمات أو سجلات مالية موازية.
+160.58. يجب ربط Media Workspace بمنظومة الإعلانات ومحرك الحملات والمواضع الجغرافية والمراجعة والوسائط والحقوق والعقود والمحفظة والدفتر المالي والإشعارات والهوية والصلاحيات والتدقيق، دون تكرار منطق الأعمال أو إنشاء خدمات أو سجلات مالية موازية.
 
-160.31. لا يملك Media Workspace إصدار مكافأة مشاهدة أو تغيير مبلغها أو حدودها؛ فالمكافآت وسجل المطالبة والصرف تخضع حصراً لمحرك الإعلانات والمحفظة المركزية. ويقتصر خيار Featured Ad Viewing Rewards على الإرشاد وعرض سجل العضو الذي يخصه.
+160.57. لا يملك Media Workspace إصدار مكافأة مشاهدة أو تغيير مبلغها أو حدودها؛ فالمكافآت وسجل المطالبة والصرف تخضع حصراً لمحرك الإعلانات والمحفظة المركزية. ويقتصر خيار Featured Ad Viewing Rewards على الإرشاد وعرض سجل العضو الذي يخصه.
 
-160.32. يجب تحويل كل خيار وحقول ونموذج وزر وإجراء وصلاحية وسجل وتكامل في هذا الباب إلى عناصر تنفيذ قابلة للتتبع، وربط كل عنصر بملفاته وأكواد واجهته وخدماته وبياناته واختباراته ومعيار قبوله ودليل عمله.
+160.56. يجب تحويل كل خيار وحقول ونموذج وزر وإجراء وصلاحية وسجل وتكامل في هذا الباب إلى عناصر تنفيذ قابلة للتتبع، وربط كل عنصر بملفاته وأكواد واجهته وخدماته وبياناته واختباراته ومعيار قبوله ودليل عمله.
 
-160.33. لا يغلق باب Media Workspace ولا يعلن اكتماله ما دام أي خيار أو مسار أو صلاحية أو شاشة أو إجراء أو تكامل أو اختبار مطلوب غير منفذ أو غير مربوط أو غير مثبت العمل الفعلي. وتظل جميع الفجوات أعمالاً واجبة التنفيذ والمعالجة.
+160.55. لا يغلق باب Media Workspace ولا يعلن اكتماله ما دام أي خيار أو مسار أو صلاحية أو شاشة أو إجراء أو تكامل أو اختبار مطلوب غير منفذ أو غير مربوط أو غير مثبت العمل الفعلي. وتظل جميع الفجوات أعمالاً واجبة التنفيذ والمعالجة.
 
-160.34. لا يجوز عرض أسماء Media Admin أو المندوبين أو إتاحة التواصل معهم إلا استناداً إلى تعيينات فعلية نشطة وسجلات خادمية صحيحة؛ ويحظر إنشاء أسماء أو حسابات أو أشخاص وهميين في الواجهات أو القوائم.
+160.54. لا يجوز عرض أسماء Media Admin أو المندوبين أو إتاحة التواصل معهم إلا استناداً إلى تعيينات فعلية نشطة وسجلات خادمية صحيحة؛ ويحظر إنشاء أسماء أو حسابات أو أشخاص وهميين في الواجهات أو القوائم.
 
-160.35. لا يترتب على تعيين `Media Admin` أو مندوب إعلانات أو مشرف إنتاج أو ممثل أو متعاون أو إسناد طلب أو محادثة تشغيلية إليه حق تلقائي في مركز العقود أو محتواها أو ملفاتها أو تنزيلها أو إرسالها أو صلاحيات المشرفين القانونيين. كما لا تورث أي عائلة أدوار صلاحيات عائلة أخرى.
+160.53. لا يترتب على تعيين `Media Admin` أو مندوب إعلانات أو مشرف إنتاج أو ممثل أو متعاون أو إسناد طلب أو محادثة تشغيلية إليه حق تلقائي في مركز العقود أو محتواها أو ملفاتها أو تنزيلها أو إرسالها أو صلاحيات المشرفين القانونيين. كما لا تورث أي عائلة أدوار صلاحيات عائلة أخرى.
 
-160.36. لا يطلع المستخدمون الآخرون إلا على القوالب الفارغة التي تسمح بها صلاحيات الخادم، ولا يكشف لهم محتوى عقد عضو آخر أو مرفقاته أو أدلة توقيعه أو بياناته الخاصة.
+160.52. لا يطلع المستخدمون الآخرون إلا على القوالب الفارغة التي تسمح بها صلاحيات الخادم، ولا يكشف لهم محتوى عقد عضو آخر أو مرفقاته أو أدلة توقيعه أو بياناته الخاصة.
 
-160.37. يجب أن يتحقق كل مسار خادمي من هوية المستخدم ومصادقته ودوره الرسمي ومنحة التفويض الفعالة وفئة الدور والقدرة المحددة ونطاق المورد والطرف المستهدف وإصدار المنحة وحالتها ووقت بدايتها وانتهائها والتحقق الإضافي المطلوب. وتفشل العملية مغلقة عند غياب البيانات أو قدمها أو تعارضها أو تعليق المنحة أو سحبها أو تجاوز نطاقها.
+160.51. يجب أن يتحقق كل مسار خادمي من هوية المستخدم ومصادقته ودوره الرسمي ومنحة التفويض الفعالة وفئة الدور والقدرة المحددة ونطاق المورد والطرف المستهدف وإصدار المنحة وحالتها ووقت بدايتها وانتهائها والتحقق الإضافي المطلوب. وتفشل العملية مغلقة عند غياب البيانات أو قدمها أو تعارضها أو تعليق المنحة أو سحبها أو تجاوز نطاقها.
 
-160.38. يجب أن تكون تغييرات الصلاحيات والقرارات الحساسة ذرية وقابلة للتدقيق ومحمية من إعادة التشغيل والتكرار والتزامن، وأن تحفظ هوية المنفذ والهدف والصلاحيات السابقة واللاحقة والسبب والتوقيت ومعرف الطلب.
+160.50. يجب أن تكون تغييرات الصلاحيات والقرارات الحساسة ذرية وقابلة للتدقيق ومحمية من إعادة التشغيل والتكرار والتزامن، وأن تحفظ هوية المنفذ والهدف والصلاحيات السابقة واللاحقة والسبب والتوقيت ومعرف الطلب.
 
-160.39. يجب أن تكون تغييرات الصلاحيات مؤرخة ومحددة الإصدار والنطاق والفاعل والسبب، وأن تتطلب مصادقة إضافية للسوبر أونر في الإجراءات الحساسة، مع منع التفويض الذاتي أو انتقال الصلاحية ضمناً.
+160.49. يجب أن تكون تغييرات الصلاحيات مؤرخة ومحددة الإصدار والنطاق والفاعل والسبب، وأن تتطلب مصادقة إضافية للسوبر أونر في الإجراءات الحساسة، مع منع التفويض الذاتي أو انتقال الصلاحية ضمناً.
 
-160.40. يحظر على Media Admin والمندوبين تحديد عمولة الإعلان أو تعديلها أو قبولها نيابة عن المندوب، أو تأكيد استلام أموال المعلن، أو إدارة دفاتر إيرادات الشركة وتسوياتها ومدفوعاتها، أو منح الصلاحيات لأنفسهم أو لغيرهم، أو تغيير سلطة السوبر أونر أو ضوابط الإيقاف، أو حذف الاتفاقات الموقعة أو أدلة التدقيق أو السجلات المالية المحتفظ بها.
+160.48. يحظر على Media Admin والمندوبين تحديد عمولة الإعلان أو تعديلها أو قبولها نيابة عن المندوب، أو تأكيد استلام أموال المعلن، أو إدارة دفاتر إيرادات الشركة وتسوياتها ومدفوعاتها، أو منح الصلاحيات لأنفسهم أو لغيرهم، أو تغيير سلطة السوبر أونر أو ضوابط الإيقاف، أو حذف الاتفاقات الموقعة أو أدلة التدقيق أو السجلات المالية المحتفظ بها.
 
-160.41. لا تمنح صلاحية النشر إلا بتفويض صريح منفصل من السوبر أونر، ولا تشمل تحديد العمولة أو تغييرها أو اعتماد السعر النهائي أو تأكيد الدفع أو الوصول إلى السجلات المالية العامة أو تجاوز الإيقاف أو السحب السيادي.
+160.47. لا تمنح صلاحية النشر إلا بتفويض صريح منفصل من السوبر أونر، ولا تشمل تحديد العمولة أو تغييرها أو اعتماد السعر النهائي أو تأكيد الدفع أو الوصول إلى السجلات المالية العامة أو تجاوز الإيقاف أو السحب السيادي.
 
-160.42. يشمل كتالوج الصلاحيات، بحسب ما يمنحه السوبر أونر لكل Media Admin، إدارة طلبات المتعاونين ومراجعة بياناتهم وطلب معلومات إضافية ومراسلتهم؛ وإدارة الاتفاقات من حيث التحضير والإرسال أو متابعة الحالة ضمن الحدود المصرح بها؛ ومراجعة طلبات الإعلانات وأوصافها وموادها وروابطها ونطاقاتها الجغرافية؛ وإرجاع الطلب للتصحيح أو رفضه مع السبب أو قبوله مبدئياً أو إحالته إلى السوبر أونر.
+160.46. يشمل كتالوج الصلاحيات، بحسب ما يمنحه السوبر أونر لكل Media Admin، إدارة طلبات المتعاونين ومراجعة بياناتهم وطلب معلومات إضافية ومراسلتهم؛ وإدارة الاتفاقات من حيث التحضير والإرسال أو متابعة الحالة ضمن الحدود المصرح بها؛ ومراجعة طلبات الإعلانات وأوصافها وموادها وروابطها ونطاقاتها الجغرافية؛ وإرجاع الطلب للتصحيح أو رفضه مع السبب أو قبوله مبدئياً أو إحالته إلى السوبر أونر.
 ### أحكام إضافية من اختصاص الدور
 
-160.43. يراجع Super Owner وحده التسجيل الصوتي والفيديو والبيانات ذات الصلة مراجعة بشرية يدوية، ويصدر قرار القبول أو الرفض بنفسه. ولا يملك Admin أو Media Admin أو أي مشرف آخر صلاحية اتخاذ قرار القبول البيومتري نيابة عنه. ويجب أن تكون صلاحية المراجعة خادمية ومقصورة على هوية Super Owner المعتمدة مع جلسة مصادقة متعددة العوامل حديثة، وتسجيل كل وصول إلى الأدلة وكل قرار في سجل تدقيق محمي. ولا يجوز أن تحل رؤية عنصر في الواجهة أو قيمة دور يرسلها العميل محل التفويض الخادمي.
+160.45. يراجع Super Owner وحده التسجيل الصوتي والفيديو والبيانات ذات الصلة مراجعة بشرية يدوية، ويصدر قرار القبول أو الرفض بنفسه. ولا يملك Admin أو Media Admin أو أي مشرف آخر صلاحية اتخاذ قرار القبول البيومتري نيابة عنه. ويجب أن تكون صلاحية المراجعة خادمية ومقصورة على هوية Super Owner المعتمدة مع جلسة مصادقة متعددة العوامل حديثة، وتسجيل كل وصول إلى الأدلة وكل قرار في سجل تدقيق محمي. ولا يجوز أن تحل رؤية عنصر في الواجهة أو قيمة دور يرسلها العميل محل التفويض الخادمي.
 
-160.60. 7. تكون تسمية مدخل الغرف العامة والخاصة باللغة العربية «الغرف العامة والخاصة»، وتكون تسمية قسم المتاجر «المتاجر الخاصة والاقتصاد»، وتترجم التسميتان إلى اللغات الأخرى وفق قاموس التوطين المعتمد مع الحفاظ على المعنى والوظيفة. ويظل مدخل **Media Workspace** باللغة الإنجليزية حصراً، ويجاوره مدخل **Ads** وفق المادة 87، دون دمج المدخلين أو تغيير وظيفة أي منهما.
+160.44. 7. تكون تسمية مدخل الغرف العامة والخاصة باللغة العربية «الغرف العامة والخاصة»، وتكون تسمية قسم المتاجر «المتاجر الخاصة والاقتصاد»، وتترجم التسميتان إلى اللغات الأخرى وفق قاموس التوطين المعتمد مع الحفاظ على المعنى والوظيفة. ويظل مدخل **Media Workspace** باللغة الإنجليزية حصراً، ويجاوره مدخل **Ads** وفق المادة 87، دون دمج المدخلين أو تغيير وظيفة أي منهما.
 
-160.61. تحدد الأدوار والصلاحيات وفق مبدأ أقل امتياز لازم، وتفصل صلاحيات العضو والزائر والمشرف والإدارة وSuper Owner. ولا تمنح أي صلاحية لمجرد ظهور عنصر في الواجهة، بل يجب فرضها والتحقق منها في الخادم.
+160.43. تحدد الأدوار والصلاحيات وفق مبدأ أقل امتياز لازم، وتفصل صلاحيات العضو والزائر والمشرف والإدارة وSuper Owner. ولا تمنح أي صلاحية لمجرد ظهور عنصر في الواجهة، بل يجب فرضها والتحقق منها في الخادم.
 
-160.44. 1. يجب أن تعرض الشاشة الرئيسية للعضو مدخلين رئيسيين متجاورين ومستقلين بصرياً ووظيفياً: مدخل **Ads** لقسم الإعلانات، ومدخل **Media Workspace** لقسم مساحة العمل والتعاون. ويجب أن يكون لكل منهما رمز وعنوان ومسار تنقل وشاشة ووظائف مستقلة؛ ولا يدمجان في قسم واحد أو تبويب واحد أو زر واحد أو وجهة مشتركة.
+160.42. 1. يجب أن تعرض الشاشة الرئيسية للعضو مدخلين رئيسيين متجاورين ومستقلين بصرياً ووظيفياً: مدخل **Ads** لقسم الإعلانات، ومدخل **Media Workspace** لقسم مساحة العمل والتعاون. ويجب أن يكون لكل منهما رمز وعنوان ومسار تنقل وشاشة ووظائف مستقلة؛ ولا يدمجان في قسم واحد أو تبويب واحد أو زر واحد أو وجهة مشتركة.
 
-160.62. يجب أن يقتصر الوصول الإداري على Super Owner الموثق خادمياً مع تحقق حديث وMFA/step-up، وأن تسجل محاولات الوصول والرفض والمراجعة والإجراء والفاعل والوقت والنطاق والسبب وفق سجل تدقيق محمي. ولا تمنح صلاحيات Admin أو Media Admin أو المشرف أو الدعم أو الذكاء الاصطناعي حق قراءة المحادثات الخاصة أو توسيع نطاق المراجعة من تلقاء نفسه. وتفصل مدد التدقيق عن مدد محتوى الرسائل والوسائط: تحتفظ سجلات الوصول التشغيلي للوسائط 90 يوماً (ثلاثة أشهر)، ثم يعالجها عامل تنظيف مستقل كل 24 ساعة UTC؛ وتحتفظ أدلة مراجعة Super Owner وأدلة الأمن الحساسة لمدة 24 شهراً. ولا يجوز تعميم مدة 90 يوماً على أدلة المراجعة والأمن الحساسة، أو حذف سجلات سلسلة التدقيق الحساسة آلياً بمجرد بلوغ المدة؛ فلا يتم تقليم سلسلة المراجعة إلا بعد إنشاء checkpoint/anchor غير قابل للتعديل والتحقق من سلامته وقابليته للاستعادة والتحقق اللاحق، مع احترام الحجوزات القانونية المحددة. ولا يجوز تطبيق TTL أعمى على أحداث سلسلة التدقيق بما يهدم إمكانية التحقق من تاريخها.
+160.41. يجب أن يقتصر الوصول الإداري على Super Owner الموثق خادمياً مع تحقق حديث وMFA/step-up، وأن تسجل محاولات الوصول والرفض والمراجعة والإجراء والفاعل والوقت والنطاق والسبب وفق سجل تدقيق محمي. ولا تمنح صلاحيات Admin أو Media Admin أو المشرف أو الدعم أو الذكاء الاصطناعي حق قراءة المحادثات الخاصة أو توسيع نطاق المراجعة من تلقاء نفسه. وتفصل مدد التدقيق عن مدد محتوى الرسائل والوسائط: تحتفظ سجلات الوصول التشغيلي للوسائط 90 يوماً (ثلاثة أشهر)، ثم يعالجها عامل تنظيف مستقل كل 24 ساعة UTC؛ وتحتفظ أدلة مراجعة Super Owner وأدلة الأمن الحساسة لمدة 24 شهراً. ولا يجوز تعميم مدة 90 يوماً على أدلة المراجعة والأمن الحساسة، أو حذف سجلات سلسلة التدقيق الحساسة آلياً بمجرد بلوغ المدة؛ فلا يتم تقليم سلسلة المراجعة إلا بعد إنشاء checkpoint/anchor غير قابل للتعديل والتحقق من سلامته وقابليته للاستعادة والتحقق اللاحق، مع احترام الحجوزات القانونية المحددة. ولا يجوز تطبيق TTL أعمى على أحداث سلسلة التدقيق بما يهدم إمكانية التحقق من تاريخها.
 
 ### القاعدة العامة للاطلاع الإداري
 
-160.45. 3. يظهر اسم **Media Workspace** باللغة الإنجليزية حصراً في شاشة القسم وعناوينه وأزراره وواجهاته وقوائمه وإشعاراته، ويحظر تعريبه أو نقله صوتياً أو استبداله بترجمة أو اختصار.
+160.40. 3. يظهر اسم **Media Workspace** باللغة الإنجليزية حصراً في شاشة القسم وعناوينه وأزراره وواجهاته وقوائمه وإشعاراته، ويحظر تعريبه أو نقله صوتياً أو استبداله بترجمة أو اختصار.
 
-160.63. لا يجيز هذا الباب للمطورين أو Media Admin أو المندوبين أو سائر المشاركين تسجيل بطاقة دفع أو ربط وسيلة سداد أو تفعيل حساب فوترة أو Blaze أو قبول تجربة مدفوعة أو شراء خطة أو إنشاء التزام مالي من تلقاء أنفسهم. ولا يقع أي من ذلك إلا بموافقة مستقلة وصريحة ومحددة من Super Owner، وبعد قبول المزود واستيفاء متطلباته الفعلية. ويحظر تجاوز الحصة المجانية أو شروط المزود أو إنشاء إنفاق مفوتر دون ذلك الاعتماد.
+160.39. لا يجيز هذا الباب للمطورين أو Media Admin أو المندوبين أو سائر المشاركين تسجيل بطاقة دفع أو ربط وسيلة سداد أو تفعيل حساب فوترة أو Blaze أو قبول تجربة مدفوعة أو شراء خطة أو إنشاء التزام مالي من تلقاء أنفسهم. ولا يقع أي من ذلك إلا بموافقة مستقلة وصريحة ومحددة من Super Owner، وبعد قبول المزود واستيفاء متطلباته الفعلية. ويحظر تجاوز الحصة المجانية أو شروط المزود أو إنشاء إنفاق مفوتر دون ذلك الاعتماد.
 
-160.46. 10. لا تمنح زيارة Ads أو تجربة الإعلانات المميزة أو الضغط على الزر أو تحديث الشاشة أو اختيار المنطقة أو تصفح البطاقات أو فتح تفاصيل الإعلان أو ظهور المعاينة أي مكافأة، ولا تنشئ مطالبة مالية أو جلسة مشاهدة مؤهلة. ويقتصر خيار Featured Ad Viewing Rewards داخل Media Workspace على الإرشاد وعرض سجل العضو الذي يخصه.
+160.38. 10. لا تمنح زيارة Ads أو تجربة الإعلانات المميزة أو الضغط على الزر أو تحديث الشاشة أو اختيار المنطقة أو تصفح البطاقات أو فتح تفاصيل الإعلان أو ظهور المعاينة أي مكافأة، ولا تنشئ مطالبة مالية أو جلسة مشاهدة مؤهلة. ويقتصر خيار Featured Ad Viewing Rewards داخل Media Workspace على الإرشاد وعرض سجل العضو الذي يخصه.
 
-160.64. تخضع جميع القرارات التجارية والإعلانية والمالية والتشغيلية لسلطة السوبر أونر، ولا تنشأ لأي معلن أو مندوب أو Media Admin أو جهة تقنية سلطة مستقلة على المنظومة أو بياناتها أو قراراتها السيادية.
+160.37. تخضع جميع القرارات التجارية والإعلانية والمالية والتشغيلية لسلطة السوبر أونر، ولا تنشأ لأي معلن أو مندوب أو Media Admin أو جهة تقنية سلطة مستقلة على المنظومة أو بياناتها أو قراراتها السيادية.
 
-160.47. 11. يجب أن تبقى مداخل Ads وMedia Workspace وزر مشاهدة الإعلانات المميزة منفصلة في الوجهة والصلاحيات ومسارات البيانات، مع الحفاظ على سهولة الوصول إليها وعدم تكرار وظائفها أو الخلط بينها.
+160.36. 11. يجب أن تبقى مداخل Ads وMedia Workspace وزر مشاهدة الإعلانات المميزة منفصلة في الوجهة والصلاحيات ومسارات البيانات، مع الحفاظ على سهولة الوصول إليها وعدم تكرار وظائفها أو الخلط بينها.
 
-160.65. يجوز للسوبر أونر تحديد مبالغ المكافآت وحدود المطالبات والفواصل الزمنية والميزانيات وشروط الأهلية المختلفة بين إعلان وآخر، وبين الإعلان العادي والإعلان المميز، وتعديلها أو إيقافها أو إعادة تفعيلها وفق قرار موثق. وتظل الحدود الدنيا لإكمال الإعلان المميز الواردة في الفقرة 158.265 ملزمة ولا تتغير بإعداد خاص بحملة منفردة. ولا يجوز للمطور أو المعلن أو Media Admin تحديد المبلغ أو تغييره أو استنتاجه من قيمة المقابل التجاري.
+160.35. يجوز للسوبر أونر تحديد مبالغ المكافآت وحدود المطالبات والفواصل الزمنية والميزانيات وشروط الأهلية المختلفة بين إعلان وآخر، وبين الإعلان العادي والإعلان المميز، وتعديلها أو إيقافها أو إعادة تفعيلها وفق قرار موثق. وتظل الحدود الدنيا لإكمال الإعلان المميز الواردة في الفقرة 158.265 ملزمة ولا تتغير بإعداد خاص بحملة منفردة. ولا يجوز للمطور أو المعلن أو Media Admin تحديد المبلغ أو تغييره أو استنتاجه من قيمة المقابل التجاري.
 
-160.48. 4. الخيار الرابع: **Advertise Directly**، لتقديم استفسار أو طلب إعلان مباشر من فرد أو منشأة أو شركة، دون اشتراط أن يكون مقدم الطلب مندوباً إعلانياً أو أن يملك اتفاق مندوب.
+160.34. 4. الخيار الرابع: **Advertise Directly**، لتقديم استفسار أو طلب إعلان مباشر من فرد أو منشأة أو شركة، دون اشتراط أن يكون مقدم الطلب مندوباً إعلانياً أو أن يملك اتفاق مندوب.
 
-160.66. لا يجوز لأي Media Admin أو مندوب أو إجراء مجدول إعادة نشر حملة سحبها السوبر أونر أو تجاوز قرار إيقافه. ولا تتم إعادة النشر إلا بتفويض صريح منه وبعد استيفاء شروط الاعتماد مجدداً.
+160.33. لا يجوز لأي Media Admin أو مندوب أو إجراء مجدول إعادة نشر حملة سحبها السوبر أونر أو تجاوز قرار إيقافه. ولا تتم إعادة النشر إلا بتفويض صريح منه وبعد استيفاء شروط الاعتماد مجدداً.
 
-160.49. 5. الخيار الخامس: **Creator Content & Influencer Proposals**، لتقديم مقترحات صناع المحتوى والمؤثرين وأصحاب القنوات والصفحات العامة ومصوري الصور والفيديو ومنتجي المحتوى الإعلاني، لعرض قنواتهم وأعمالهم ومحافظهم ومشروعاتهم السابقة أو مقترحات التعاون على إدارة X-MOOD PLATFORM.
+160.32. 5. الخيار الخامس: **Creator Content & Influencer Proposals**، لتقديم مقترحات صناع المحتوى والمؤثرين وأصحاب القنوات والصفحات العامة ومصوري الصور والفيديو ومنتجي المحتوى الإعلاني، لعرض قنواتهم وأعمالهم ومحافظهم ومشروعاتهم السابقة أو مقترحات التعاون على إدارة X-MOOD PLATFORM.
 
-160.67. يجوز للسوبر أونر تعيين Media Admin ومنح كل منهم مجموعة مستقلة من الصلاحيات المحددة، ولا ينشأ عن هذا التكليف دور سيادي أو ملكية أو سلطة عامة أو صلاحية ضمنية خارج ما منحه السوبر أونر صراحةً.
+160.31. يجوز للسوبر أونر تعيين Media Admin ومنح كل منهم مجموعة مستقلة من الصلاحيات المحددة، ولا ينشأ عن هذا التكليف دور سيادي أو ملكية أو سلطة عامة أو صلاحية ضمنية خارج ما منحه السوبر أونر صراحةً.
 
-160.50. 6. الخيار السادس: **Featured Ad Viewing Rewards**، لعرض شروط أهلية مكافآت مشاهدة الإعلانات المميزة وسجل العضو نفسه للمشاهدات المؤهلة والمبالغ المقيدة وتقدم الحدود الزمنية عند توفر البيانات الخادمية. وهو مسار معلومات وسجل فقط، ولا يبدأ مشاهدة إعلان ولا ينشئ مطالبة أو مكافأة بمجرد فتحه.
+160.30. 6. الخيار السادس: **Featured Ad Viewing Rewards**، لعرض شروط أهلية مكافآت مشاهدة الإعلانات المميزة وسجل العضو نفسه للمشاهدات المؤهلة والمبالغ المقيدة وتقدم الحدود الزمنية عند توفر البيانات الخادمية. وهو مسار معلومات وسجل فقط، ولا يبدأ مشاهدة إعلان ولا ينشئ مطالبة أو مكافأة بمجرد فتحه.
 
-160.68. تكون الصلاحيات قدرات منفصلة ومحددة وليست أدواراً عامة أو امتيازات ضمنية، ويختص السوبر أونر بمنح كل قدرة أو سحبها أو تعديل نطاقها ومدتها وإصدارها، مع تسجيل كل تغيير في سجل تدقيق.
+160.29. تكون الصلاحيات قدرات منفصلة ومحددة وليست أدواراً عامة أو امتيازات ضمنية، ويختص السوبر أونر بمنح كل قدرة أو سحبها أو تعديل نطاقها ومدتها وإصدارها، مع تسجيل كل تغيير في سجل تدقيق.
 
-160.51. 8. لا يغير وجود خيار Featured Ad Viewing Rewards داخل Media Workspace من استقلال زر مشاهدة الإعلانات المميزة ومسار Watch Ads المحددين في باب الإعلانات.
+160.28. 8. لا يغير وجود خيار Featured Ad Viewing Rewards داخل Media Workspace من استقلال زر مشاهدة الإعلانات المميزة ومسار Watch Ads المحددين في باب الإعلانات.
 
-160.69. يشمل كتالوج الصلاحيات، بحسب ما يمنحه السوبر أونر لكل Media Admin، إدارة طلبات المتعاونين ومراجعة بياناتهم وطلب معلومات إضافية ومراسلتهم؛ وإدارة الاتفاقات من حيث التحضير والإرسال أو متابعة الحالة ضمن الحدود المصرح بها؛ ومراجعة طلبات الإعلانات وأوصافها وموادها وروابطها ونطاقاتها الجغرافية؛ وإرجاع الطلب للتصحيح أو رفضه مع السبب أو قبوله مبدئياً أو إحالته إلى السوبر أونر.
+160.27. يشمل كتالوج الصلاحيات، بحسب ما يمنحه السوبر أونر لكل Media Admin، إدارة طلبات المتعاونين ومراجعة بياناتهم وطلب معلومات إضافية ومراسلتهم؛ وإدارة الاتفاقات من حيث التحضير والإرسال أو متابعة الحالة ضمن الحدود المصرح بها؛ ومراجعة طلبات الإعلانات وأوصافها وموادها وروابطها ونطاقاتها الجغرافية؛ وإرجاع الطلب للتصحيح أو رفضه مع السبب أو قبوله مبدئياً أو إحالته إلى السوبر أونر.
 
-160.52. 1. تكون Media Workspace مساحة تشغيلية مستقلة عن المحادثات الثنائية العادية، ولا ترث سلوك الاختفاء الذاتي أو مؤقتات الحذف أو صلاحيات المحادثات الشخصية. وتظهر المساحة المخصصة بعد استيفاء شروط التفعيل ذات الصلة.
+160.26. 1. تكون Media Workspace مساحة تشغيلية مستقلة عن المحادثات الثنائية العادية، ولا ترث سلوك الاختفاء الذاتي أو مؤقتات الحذف أو صلاحيات المحادثات الشخصية. وتظهر المساحة المخصصة بعد استيفاء شروط التفعيل ذات الصلة.
 
-160.70. لا تمنح صلاحية النشر إلا بتفويض صريح منفصل من السوبر أونر، ولا تشمل تحديد العمولة أو تغييرها أو اعتماد السعر النهائي أو تأكيد الدفع أو الوصول إلى السجلات المالية العامة أو تجاوز الإيقاف أو السحب السيادي.
+160.25. لا تمنح صلاحية النشر إلا بتفويض صريح منفصل من السوبر أونر، ولا تشمل تحديد العمولة أو تغييرها أو اعتماد السعر النهائي أو تأكيد الدفع أو الوصول إلى السجلات المالية العامة أو تجاوز الإيقاف أو السحب السيادي.
 
-160.53. 2. تدعم المساحة محادثة تشغيلية خاصة مع الفريق المصرح له، وطلبات ذات معرفات فريدة، ومعاينات الوسائط والروابط، والحالات والقرارات والشروط التجارية، والرسائل والإجراءات والإشعارات الرسمية ذات الإصدارات. ولا تعني الرؤية المشتركة تساوي الصلاحيات.
+160.24. 2. تدعم المساحة محادثة تشغيلية خاصة مع الفريق المصرح له، وطلبات ذات معرفات فريدة، ومعاينات الوسائط والروابط، والحالات والقرارات والشروط التجارية، والرسائل والإجراءات والإشعارات الرسمية ذات الإصدارات. ولا تعني الرؤية المشتركة تساوي الصلاحيات.
 
-160.71. يحظر على Media Admin والمندوبين تحديد عمولة الإعلان أو تعديلها أو قبولها نيابة عن المندوب، أو تأكيد استلام أموال المعلن، أو إدارة دفاتر إيرادات الشركة وتسوياتها ومدفوعاتها، أو منح الصلاحيات لأنفسهم أو لغيرهم، أو تغيير سلطة السوبر أونر أو ضوابط الإيقاف، أو حذف الاتفاقات الموقعة أو أدلة التدقيق أو السجلات المالية المحتفظ بها.
+160.23. يحظر على Media Admin والمندوبين تحديد عمولة الإعلان أو تعديلها أو قبولها نيابة عن المندوب، أو تأكيد استلام أموال المعلن، أو إدارة دفاتر إيرادات الشركة وتسوياتها ومدفوعاتها، أو منح الصلاحيات لأنفسهم أو لغيرهم، أو تغيير سلطة السوبر أونر أو ضوابط الإيقاف، أو حذف الاتفاقات الموقعة أو أدلة التدقيق أو السجلات المالية المحتفظ بها.
 
-160.54. 3. تحتفظ المحادثة التشغيلية في Media Workspace لمدة ستة أشهر من آخر نشاط مؤهل. وبعد انقضاء المهلة تحذف الرسائل التشغيلية والأصول الإبداعية والروابط، باستثناء السجلات الرسمية والمستندات الموقعة والأدلة والسجلات المالية وما يرتبط بحملة نشطة أو نزاع أو تحقيق أو حجز قانوني.
+160.22. 3. تحتفظ المحادثة التشغيلية في Media Workspace لمدة ستة أشهر من آخر نشاط مؤهل. وبعد انقضاء المهلة تحذف الرسائل التشغيلية والأصول الإبداعية والروابط، باستثناء السجلات الرسمية والمستندات الموقعة والأدلة والسجلات المالية وما يرتبط بحملة نشطة أو نزاع أو تحقيق أو حجز قانوني.
 
-160.72. يجب أن تكون تغييرات الصلاحيات مؤرخة ومحددة الإصدار والنطاق والفاعل والسبب، وأن تتطلب مصادقة إضافية للسوبر أونر في الإجراءات الحساسة، مع منع التفويض الذاتي أو انتقال الصلاحية ضمناً.
+160.21. يجب أن تكون تغييرات الصلاحيات مؤرخة ومحددة الإصدار والنطاق والفاعل والسبب، وأن تتطلب مصادقة إضافية للسوبر أونر في الإجراءات الحساسة، مع منع التفويض الذاتي أو انتقال الصلاحية ضمناً.
 
-160.55. 4. تشمل العناصر القابلة للحذف الرسائل التشغيلية التي لا تعد إشعارات رسمية أو اتفاقيات موقعة، وصور وفيديوهات الإعلان، وروابط المواد الإبداعية ومشتقات المعاينة والصور المصغرة، وملفات المعاينة المؤقتة والمشتقات غير الضرورية.
+160.20. 4. تشمل العناصر القابلة للحذف الرسائل التشغيلية التي لا تعد إشعارات رسمية أو اتفاقيات موقعة، وصور وفيديوهات الإعلان، وروابط المواد الإبداعية ومشتقات المعاينة والصور المصغرة، وملفات المعاينة المؤقتة والمشتقات غير الضرورية.
 
-160.73. لا ينشر الإعلان إلا بعد اكتمال مراجعة المادة والحقوق والموافقات المطلوبة واعتماد السعر والمدة والعمولة وقبول المندوب للشروط وتأكيد الاستلام المالي من السوبر أونر متى كان مطلوباً. ويجوز تفويض صلاحية النشر لMedia Admin على نحو منفصل وصريح، دون أن تشمل العمولة أو تأكيد السداد أو تجاوز الإيقاف السيادي.
+160.19. لا ينشر الإعلان إلا بعد اكتمال مراجعة المادة والحقوق والموافقات المطلوبة واعتماد السعر والمدة والعمولة وقبول المندوب للشروط وتأكيد الاستلام المالي من السوبر أونر متى كان مطلوباً. ويجوز تفويض صلاحية النشر لMedia Admin على نحو منفصل وصريح، دون أن تشمل العمولة أو تأكيد السداد أو تجاوز الإيقاف السيادي.
 
-160.56. 5. لا تحذف وسائط لازمة لحملة منشورة نشطة أو دفعة غير محسومة أو نزاع أو تحقيق أو حجز قانوني. وينفذ الحذف بجدولة خادمية آمنة من التكرار وقابلة لإعادة المحاولة والتدقيق؛ ولا يجوز أن يؤدي أي مؤقت يعمل على جهاز العميل إلى حذف السجلات. ويظل الوصف الإلزامي محفوظاً بعد حذف الوسائط والرابط.
+160.18. 5. لا تحذف وسائط لازمة لحملة منشورة نشطة أو دفعة غير محسومة أو نزاع أو تحقيق أو حجز قانوني. وينفذ الحذف بجدولة خادمية آمنة من التكرار وقابلة لإعادة المحاولة والتدقيق؛ ولا يجوز أن يؤدي أي مؤقت يعمل على جهاز العميل إلى حذف السجلات. ويظل الوصف الإلزامي محفوظاً بعد حذف الوسائط والرابط.
 
-160.74. يشمل التنفيذ طلبات التعاون وتعيين المندوبين والاتفاقات والتوقيعات الثنائية ومراسلات Media Admin والسوبر أونر والإعلانات المباشرة ومقترحات صناع المحتوى والمحادثات التشغيلية وسير المراجعة والإسناد والتقارير والاحتفاظ والحذف الآمن.
+160.17. يشمل التنفيذ طلبات التعاون وتعيين المندوبين والاتفاقات والتوقيعات الثنائية ومراسلات Media Admin والسوبر أونر والإعلانات المباشرة ومقترحات صناع المحتوى والمحادثات التشغيلية وسير المراجعة والإسناد والتقارير والاحتفاظ والحذف الآمن.
 
-160.57. 6. تحدد مدد الاحتفاظ الدقيقة للسجلات المستثناة بعد المراجعة القانونية والمحاسبية؛ ولا يفترض أن ستة أشهر كافية لها أو أن الاحتفاظ الأبدي مطلوب دون أساس. ولا يمحو الأرشيف أو الحذف دليلاً رسمياً واجب الحفظ.
+160.16. 6. تحدد مدد الاحتفاظ الدقيقة للسجلات المستثناة بعد المراجعة القانونية والمحاسبية؛ ولا يفترض أن ستة أشهر كافية لها أو أن الاحتفاظ الأبدي مطلوب دون أساس. ولا يمحو الأرشيف أو الحذف دليلاً رسمياً واجب الحفظ.
 
-160.58. **النص التشغيلي الحرفي المعتمد بشأن مساحة العمل والاحتفاظ والإشعارات:**
+160.15. **النص التشغيلي الحرفي المعتمد بشأن مساحة العمل والاحتفاظ والإشعارات:**
 
 ~~~text
 Create a distinct workspace type named **Media Workspace**. It is not an ordinary direct chat and must not inherit self-destruct behavior, deletion timers or permissions from personal chats.
@@ -3345,25 +3345,25 @@ Notifications are durable, recipient-scoped, idempotent and server-triggered. Ev
 Recipients receive only what their role is allowed to know. A rejection notice goes to the submitting representative and authorized administrators only, not unrelated representatives. Email is a delivery channel, not the source of authorization.
 ~~~
 
-160.59. تحدد اتفاقية تكليف الإشراف العام للإعلانات وصناعة المحتوى نطاق متابعة الحملات والمندوبين وطلبات الإعلان والتنسيق مع الإنتاج ومراجعة الطلبات وإسنادها ووسائطها وطلب التصحيح والجدولة وتقارير الأداء والتواصل ضمن التفويض المحدد. ولا تتيح تحديد العمولة أو تأكيد قبض الأموال أو إدارة السجل المالي العام أو تعديل صلاحيات الآخرين أو رفع إيقاف Super Owner. وأي صلاحية نشر يجب أن تكون مستقلة وصريحة ومحددة وقابلة للسحب.
+160.14. تحدد اتفاقية تكليف الإشراف العام للإعلانات وصناعة المحتوى نطاق متابعة الحملات والمندوبين وطلبات الإعلان والتنسيق مع الإنتاج ومراجعة الطلبات وإسنادها ووسائطها وطلب التصحيح والجدولة وتقارير الأداء والتواصل ضمن التفويض المحدد. ولا تتيح تحديد العمولة أو تأكيد قبض الأموال أو إدارة السجل المالي العام أو تعديل صلاحيات الآخرين أو رفع إيقاف Super Owner. وأي صلاحية نشر يجب أن تكون مستقلة وصريحة ومحددة وقابلة للسحب.
 
 ### الأحكام التشغيلية الإضافية المنقولة من أبواب المنصة
 
-160.75. تخضع صلاحيات الاطلاع الإداري على بيانات المستخدمين ومحتوى المحادثات للسلطة السيادية والضوابط القانونية والأمنية الموثقة، ويقتصر الوصول على الغرض والصلاحية المصرح بهما مع تسجيل الأثر.
+160.13. تخضع صلاحيات الاطلاع الإداري على بيانات المستخدمين ومحتوى المحادثات للسلطة السيادية والضوابط القانونية والأمنية الموثقة، ويقتصر الوصول على الغرض والصلاحية المصرح بهما مع تسجيل الأثر.
 
-160.76. السوبر أونر هو صاحب السلطة العليا والحصرية في Media Workspace، ويختص بتعيين Media Admin أو تعليقهم أو إعادة تفعيلهم أو إلغاء تكليفهم، وتحديد صلاحيات كل منهم ونطاقه ومدته، ومراجعة أعمالهم وتجاوز قراراتهم وإيقاف أي طلب أو تعاون أو اتفاق أو إجراء.
+160.12. السوبر أونر هو صاحب السلطة العليا والحصرية في Media Workspace، ويختص بتعيين Media Admin أو تعليقهم أو إعادة تفعيلهم أو إلغاء تكليفهم، وتحديد صلاحيات كل منهم ونطاقه ومدته، ومراجعة أعمالهم وتجاوز قراراتهم وإيقاف أي طلب أو تعاون أو اتفاق أو إجراء.
 
-160.77. الخيار الثالث: **Message Super Owner**، لمسار مستقل إلى صندوق مراسلات السوبر أونر، مع تمكينه من الرد أو إسناد المحادثة إلى Media Admin محدد ومخول، وتوثيق الإسناد دون منح المفوض صلاحيات إضافية.
+160.11. الخيار الثالث: **Message Super Owner**، لمسار مستقل إلى صندوق مراسلات السوبر أونر، مع تمكينه من الرد أو إسناد المحادثة إلى Media Admin محدد ومخول، وتوثيق الإسناد دون منح المفوض صلاحيات إضافية.
 
-160.78. ينشئ الخادم معرف طلب فريداً ومحادثة خاصة مرتبطة بالطلب، ولا يطلع عليها إلا المعلن والسوبر أونر ومن يسنده إليه صراحةً بصلاحية محددة، مع حفظ عروض الأسعار ومددها ونطاقاتها وقبول المعلن أو رفضه وتاريخ كل إصدار.
+160.10. ينشئ الخادم معرف طلب فريداً ومحادثة خاصة مرتبطة بالطلب، ولا يطلع عليها إلا المعلن والسوبر أونر ومن يسنده إليه صراحةً بصلاحية محددة، مع حفظ عروض الأسعار ومددها ونطاقاتها وقبول المعلن أو رفضه وتاريخ كل إصدار.
 
-160.79. يجوز للسوبر أونر معالجة الطلب بنفسه أو إسناده إلى Media Admin أو إحالته إلى مندوب مناسب، ولا يمنح الإسناد الطرف المكلف سلطة خارج دوره أو اتفاقه أو نطاقه.
+160.9. يجوز للسوبر أونر معالجة الطلب بنفسه أو إسناده إلى Media Admin أو إحالته إلى مندوب مناسب، ولا يمنح الإسناد الطرف المكلف سلطة خارج دوره أو اتفاقه أو نطاقه.
 
-160.80. تكون سجلات الطلبات والمحادثات مرئية لمقدم الطلب والسوبر أونر والأطراف المكلفة والمصرح لها في حدود المهمة والنطاق، ولا تعني الرؤية المشتركة تساوي الصلاحيات أو امتلاك حق تعديل القرار.
+160.8. تكون سجلات الطلبات والمحادثات مرئية لمقدم الطلب والسوبر أونر والأطراف المكلفة والمصرح لها في حدود المهمة والنطاق، ولا تعني الرؤية المشتركة تساوي الصلاحيات أو امتلاك حق تعديل القرار.
 
-160.81. يمر الطلب، بحسب نوعه، بحالات خادمية منظمة تشمل المسودة والإرسال والمراجعة وطلب التصحيح والقبول المبدئي أو الرفض وإحالة الشروط إلى السوبر أونر وقبول الطرف المعني للشروط وتأكيد المتطلبات المالية والاستعداد للنشر ثم النشر أو الإيقاف أو السحب أو الإكمال أو الإلغاء.
+160.7. يمر الطلب، بحسب نوعه، بحالات خادمية منظمة تشمل المسودة والإرسال والمراجعة وطلب التصحيح والقبول المبدئي أو الرفض وإحالة الشروط إلى السوبر أونر وقبول الطرف المعني للشروط وتأكيد المتطلبات المالية والاستعداد للنشر ثم النشر أو الإيقاف أو السحب أو الإكمال أو الإلغاء.
 
-160.82. يمر طلب الإعلان أو الحملة، بحسب طبيعته، بمراحل خادمية موثقة تشمل المسودة والإرسال والمراجعة وطلب التصحيح أو القبول المبدئي أو الرفض، ثم اعتماد الشروط النهائية من السوبر أونر وقبول الطرف التجاري لها وتأكيد المتطلبات المالية والاستعداد للنشر، ثم النشر أو الإيقاف أو السحب أو الإكمال أو الإلغاء. ولا يجوز تجاوز مرحلة لازمة أو نشر الطلب تلقائياً.
+160.6. يمر طلب الإعلان أو الحملة، بحسب طبيعته، بمراحل خادمية موثقة تشمل المسودة والإرسال والمراجعة وطلب التصحيح أو القبول المبدئي أو الرفض، ثم اعتماد الشروط النهائية من السوبر أونر وقبول الطرف التجاري لها وتأكيد المتطلبات المالية والاستعداد للنشر، ثم النشر أو الإيقاف أو السحب أو الإكمال أو الإلغاء. ولا يجوز تجاوز مرحلة لازمة أو نشر الطلب تلقائياً.
 
 ## المادة 161: Advertising Representative
 ### الأحكام التشغيلية والتنفيذية المنقولة الخاصة بالدور
