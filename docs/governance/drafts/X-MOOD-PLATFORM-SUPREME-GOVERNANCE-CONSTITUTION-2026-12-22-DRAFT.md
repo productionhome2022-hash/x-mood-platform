@@ -1415,11 +1415,11 @@
 68.21. في نمط important، تنتهي صلاحية كل رسالة نصية بعد ثلاثين يوماً كاملة (720 ساعة) من وقت إنشاء الرسالة المسجل خادمياً؛ وقد حُسمت مدة الثلاثين يوماً ورفض بديل التسعين يوماً بقرار المالك. وتنتهي صلاحية كل عنصر وسائط بعد أربع ساعات من وقت إرساله وربطه برسالته المسجل خادمياً وفق mediaSentAt.
 68.22. يطبق الخادم المدد باستخدام توقيت موثوق UTC والطوابع الزمنية الخادمية وحدها، ولا تعتمد المدة على ساعة جهاز العضو أو المنطقة الزمنية المحلية أو وقت فتح الإشعار أو وقت تحميل الملف أو وقت إعادة الاتصال. ويجب أن تبقى مدة النص مستقلة عن مدة الوسائط؛ فلا تمتد مدة الوسائط إلى سبعة أو ثلاثين يوماً بسبب نمط النص.
 68.23. وتكون قواعد الاحتفاظ التشغيلية كما يأتي:
-> - Temporary direct chat: delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
-> - Normal chat: media expires four hours after each media item is sent; text expires seven days after each text message is sent.
-> - Important chat: media expires four hours after each media item is sent; text expires thirty days after each text message is sent.
-> - The first successful sender selects the immutable conversation mode (temporary, normal, or important). The receiver cannot change it; no bilateral consent or standalone retention notice is required.
-> - Media expiry is independent of text expiry. The four-hour media deadline applies to all chat/room media, with originals and platform-controlled derivatives/references handled under the approved exact-object deletion process.
+68.23.1. Temporary direct chat: delete the entire conversation four hours after the first successful server-recorded message. Later messages never reset or extend the deadline. No standalone retention notice is sent.
+68.23.2. Normal chat: media expires four hours after each media item is sent; text expires seven days after each text message is sent.
+68.23.3. Important chat: media expires four hours after each media item is sent; text expires thirty days after each text message is sent.
+68.23.4. The first successful sender selects the immutable conversation mode (temporary, normal, or important). The receiver cannot change it; no bilateral consent or standalone retention notice is required.
+68.23.5. Media expiry is independent of text expiry. The four-hour media deadline applies to all chat/room media, with originals and platform-controlled derivatives/references handled under the approved exact-object deletion process.
 68.24. يثبت موعد المحادثة المؤقتة من أول رسالة ناجحة مسجلة خادمياً، ولا يعتمد على آخر نشاط أو الرسائل اللاحقة، ولا يلزم إشعار احتفاظ مستقل أو موافقة ثنائية.
 
 ### خامساً — انتهاء الوسائط والحذف والمشتقات
@@ -1437,14 +1437,14 @@
 68.32. لا يمحو Delete for everyone نسخة وسيط سبق أن حفظها المستلم محلياً أو لقطة شاشة أو نسخة مستقلة خارج أنظمة X-MOOD PLATFORM، ولا يجوز تقديم وعد للمستخدم بأن المنصة تستطيع حذف نسخة خارج سيطرتها. ويجب أن يوضح وصف الوظيفة أن الإزالة تخص وسيط الرسالة ومراجعه ونسخه التي تسيطر عليها المنصة، ولا تمتد إلى نص الرسالة أو النسخ الخارجية.
 68.33. يجوز للمستلم حفظ الوسائط المؤهلة التي وصلته محلياً من خلال منتج Media Saver إذا كان يملك استحقاقه الفعال واجتاز الطلب التحقق الخادمي والأمني. وMedia Saver منتج واحد مدفوع يشمل الصور وGIF والفيديو والتسجيلات الصوتية في المحادثات المباشرة والغرف العامة والغرف الخاصة المستأجرة، ويتحقق الخادم من الاستحقاق عند كل عملية حفظ. وتكون مدد المنتج التي يتيحها Super Owner هي 24 ساعة أو 7 أيام أو 30 يوماً وفق الكتالوج المعتمد؛ أما قيمة الأسبوع الواحد/200 BetaCoins فهي قيمة تجريبية غير نهائية ولا تمثل سعراً تجارياً معتمداً. ولا يملك المرسل منع هذا الحفظ أو رفضه. ولا يوقف الحفظ المحلي مدة الاحتفاظ الخادمية ولا يمددها ولا يعيد ضبطها؛ وتصبح النسخة المحلية خارج سيطرة X-MOOD PLATFORM بعد حفظها.
 68.34. وتطبق الضوابط التالية بشأن الحذف والحفظ المحلي:
-> - No bilateral consent, second-participant approval, veto or consent workflow is required for the platform retention policy or for the sender to exercise the authorized deletion controls.
-> - The recipient may locally save eligible received media subject to entitlement and server-side security/access checks. The sender cannot veto the recipient's save. Local saving does not extend server retention.
-> - Neither sender nor recipient may manually delete text in direct chats or rooms. The direct and room delete callables reject text deletion.
-> - Sender-only manual deletion controls apply to media messages only. Delete for me hides the sender's media message locally; Delete for everyone tombstones the media asset and removes the media message from the conversation.
-> - Media expiry is measured independently from each successful server-side message link (mediaSentAt) and remains four hours. Manual delete and expiry first revoke new delivery by moving the asset out of security_approved; physical Storage generation deletion is delegated to the scheduled retention worker.
-> - The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
-> - The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
-> - Delete for everyone cannot erase a recipient's previously saved local copy or other independent copy outside X-MOOD PLATFORM's server control.
+68.34.1. No bilateral consent, second-participant approval, veto or consent workflow is required for the platform retention policy or for the sender to exercise the authorized deletion controls.
+68.34.2. The recipient may locally save eligible received media subject to entitlement and server-side security/access checks. The sender cannot veto the recipient's save. Local saving does not extend server retention.
+68.34.3. Neither sender nor recipient may manually delete text in direct chats or rooms. The direct and room delete callables reject text deletion.
+68.34.4. Sender-only manual deletion controls apply to media messages only. Delete for me hides the sender's media message locally; Delete for everyone tombstones the media asset and removes the media message from the conversation.
+68.34.5. Media expiry is measured independently from each successful server-side message link (mediaSentAt) and remains four hours. Manual delete and expiry first revoke new delivery by moving the asset out of security_approved; physical Storage generation deletion is delegated to the scheduled retention worker.
+68.34.6. The temporary-chat worker is scheduled every minute. It checks the immutable first-message deadline, removes participant notification documents and recursively deletes the conversation and its subcollections. It retains a content-free technical audit record. A legal hold on the chat, a message, or a linked media asset defers deletion fail-closed.
+68.34.7. The chat/room media reconciliation worker is scheduled every five minutes. It retries pending object deletion and reconciles late derivatives/tombstones.
+68.34.8. Delete for everyone cannot erase a recipient's previously saved local copy or other independent copy outside X-MOOD PLATFORM's server control.
 
 ### سابعاً — الحدود الفنية للوسائط والصوت المسجل
 
@@ -1453,15 +1453,15 @@
 68.37. كل تسجيل مباشر للميكروفون وكل رسالة صوتية مسجلة داخل المحادثات الثنائية يخضع لحد أقصى 60 ثانية لكل تسجيل، دون استثناء خاص بالمحادثات الثنائية أو للأعضاء المدفوعين. يفرض الخادم والماسح الموثوق الحد نفسه؛ ومؤقت العميل طبقة مساعدة فقط. ولا يجوز إعادة اعتماد أي صياغة قديمة تمنح المحادثة الثنائية عشر دقائق أو 120 ثانية.
 68.38. لا يجوز رفع أو تسليم أصل غير مفحوص. يجب التحقق من الحجم الدقيق والنوع والتوقيع الفعلي والمدة والخصائص والجيل، وعزل الملفات وفحصها ومعالجتها إلى مشتقات آمنة، وتقييد الوصول بروابط قصيرة العمر وصلاحيات خادمية. ويجب أن يمر كل أصل عبر ماسح Cloud Run الموثوق ومسار المعالجة الآمنة المعتمد، وألا يسلم أو يعرض للمستخدم قبل اكتمال الفحص والتحقق من المشتق الآمن والقبول الخادمي. ولا يحول وجود واجهة رفع أو عنصر اختيار ملف دون ذلك.
 68.39. الحدود الفنية المعتمدة للوسائط هي:
-> - Canonical unit: MiB, where 1 MiB = 1,048,576 bytes.
-> - Images: 3,145,728 bytes.
-> - GIF: 3,145,728 bytes.
-> - Uploaded audio: 5,242,880 bytes.
-> - Original video ingress: 26,214,400 bytes.
-> - Safe video derivative: 15,728,640 bytes.
-> - Owner-verified PDF: 20,971,520 bytes.
-> - Existing independent duration/frame/owner restrictions remain in force: GIF 20 seconds and 50 frames (plus existing complexity ceiling); audio 60 seconds; safe video derivative up to 90 seconds; PDF owner-only.
-> - These values are technical maximums, not member quotas or purchasable entitlements. Enforce exact byte counts in the client, backend/scanner, storage checks and tests.
+68.39.1. Canonical unit: MiB, where 1 MiB = 1,048,576 bytes.
+68.39.2. Images: 3,145,728 bytes.
+68.39.3. GIF: 3,145,728 bytes.
+68.39.4. Uploaded audio: 5,242,880 bytes.
+68.39.5. Original video ingress: 26,214,400 bytes.
+68.39.6. Safe video derivative: 15,728,640 bytes.
+68.39.7. Owner-verified PDF: 20,971,520 bytes.
+68.39.8. Existing independent duration/frame/owner restrictions remain in force: GIF 20 seconds and 50 frames (plus existing complexity ceiling); audio 60 seconds; safe video derivative up to 90 seconds; PDF owner-only.
+68.39.9. These values are technical maximums, not member quotas or purchasable entitlements. Enforce exact byte counts in the client, backend/scanner, storage checks and tests.
 
 ### ثامناً — المكالمات الصوتية والمرئية الثنائية
 
@@ -1504,59 +1504,59 @@
 
 ### أحكام المراسلة والاحتفاظ
 
-> - Direct messages and group/room messaging with participant authorization, request/accept controls where applicable, pagination, delivery/read receipts, notification preferences, and push notifications.
-> - Text, voice messages, stickers, sounds, images, GIFs, and video according to role, room policy, and validated limits.
-> - No message body in notification previews by default.
-> - If either participant blocks the other, neither party can retrieve the conversation through the inbox, read messages, or update read receipts. Unblocking restores access only after all other account and membership checks pass.
+68.64.1. Direct messages and group/room messaging with participant authorization, request/accept controls where applicable, pagination, delivery/read receipts, notification preferences, and push notifications.
+68.64.2. Text, voice messages, stickers, sounds, images, GIFs, and video according to role, room policy, and validated limits.
+68.64.3. No message body in notification previews by default.
+68.64.4. If either participant blocks the other, neither party can retrieve the conversation through the inbox, read messages, or update read receipts. Unblocking restores access only after all other account and membership checks pass.
 
-> - The owner may open the review workspace at any time without requiring a member report, safety ticket, court order, or case reference as a product-level precondition. This product permission does not override mandatory legal limits or establish a lawful basis by itself.
-> - Review scope includes any one-to-one direct conversation, whether active or ended, and member/guest files and media stored or processed by X-MOOD PLATFORM, subject to technical availability, retention/deletion state, legal holds, and applicable law.
-> - Reading is read-only by default. It must not send messages, alter content, change conversation membership, mark messages as read, modify read receipts, trigger typing/presence indicators, or send an immediate notification to participants.
-> - A separate announced-review action may display an explicit administrative notice/message to the affected participants. The owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
-> - The silent mode suppresses per-event real-time notice only. It must not be described as invisible or undisclosed processing: the published privacy policy and pre-entry acknowledgement must explain the capability in advance.
+68.64.5. The owner may open the review workspace at any time without requiring a member report, safety ticket, court order, or case reference as a product-level precondition. This product permission does not override mandatory legal limits or establish a lawful basis by itself.
+68.64.6. Review scope includes any one-to-one direct conversation, whether active or ended, and member/guest files and media stored or processed by X-MOOD PLATFORM, subject to technical availability, retention/deletion state, legal holds, and applicable law.
+68.64.7. Reading is read-only by default. It must not send messages, alter content, change conversation membership, mark messages as read, modify read receipts, trigger typing/presence indicators, or send an immediate notification to participants.
+68.64.8. A separate announced-review action may display an explicit administrative notice/message to the affected participants. The owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
+68.64.9. The silent mode suppresses per-event real-time notice only. It must not be described as invisible or undisclosed processing: the published privacy policy and pre-entry acknowledgement must explain the capability in advance.
 
 ### أحكام المكالمات الثنائية
 
 
-68.65. > Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
+68.65. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
 
-> ### Included allowance and quota
-> - An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
-> - An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
-> - Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
-> - The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
-> - A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
-> - Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
-> - The interface displays remaining included calls and the server-calculated next eligible reset time.
+### Included allowance and quota
+68.65.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
+68.65.2. An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
+68.65.3. Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
+68.65.4. The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
+68.65.5. A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
+68.65.6. Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
+68.65.7. The interface displays remaining included calls and the server-calculated next eligible reset time.
 
-> ### Individual call duration and session authority
-> - Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
-> - Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
-> - Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
-> - The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
-> - Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
-> - A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
+### Individual call duration and session authority
+68.65.8. Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
+68.65.9. Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
+68.65.10. Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
+68.65.11. The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
+68.65.12. Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
+68.65.13. A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
 
-> ### Metered continuation after quota exhaustion
-> - **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
-> - Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
-> - Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
-> - The current experimental combined rate is **120 BetaCoins per connected minute for voice** and **400 BetaCoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
-> - If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
-> - If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
-> - The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
-> - Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
-> - The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
-> - Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
-> - If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
-> - Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
-> - Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
+### Metered continuation after quota exhaustion
+68.65.14. **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
+68.65.15. Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
+68.65.16. Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
+68.65.17. The current experimental combined rate is **120 BetaCoins per connected minute for voice** and **400 BetaCoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
+68.65.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
+68.65.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
+68.65.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
+68.65.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
+68.65.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
+68.65.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
+68.65.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
+68.65.25. Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
+68.65.26. Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
 
-> ### Product identifiers and release gates
-> - Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
-> - Video products: video_call_24h, video_call_7d, video_call_30d.
-> - The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
-> - The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
+### Product identifiers and release gates
+68.65.27. Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
+68.65.28. Video products: video_call_24h, video_call_7d, video_call_30d.
+68.65.29. The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
+68.65.30. The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
 
 68.66. **أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
 
