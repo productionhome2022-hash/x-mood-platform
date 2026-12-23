@@ -61,6 +61,27 @@ def replace_block(text: str, new_block: str) -> str:
     return new_block + text
 
 
+def update_active_references(old_relative: str, new_relative: str) -> None:
+    result = subprocess.run(
+        ["git", "grep", "-l", "-F", old_relative],
+        cwd=ROOT, text=True, capture_output=True
+    )
+    if result.returncode not in (0, 1):
+        fail("Could not safely inventory active references to the previous path.")
+    for name in result.stdout.splitlines():
+        if name == old_relative:
+            continue
+        if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
+            continue
+        target = ROOT / name
+        if not target.is_file():
+            fail("Reference target disappeared during path synchronization: " + name)
+        original = target.read_text(encoding="utf-8")
+        updated = original.replace(old_relative, new_relative)
+        if updated != original:
+            target.write_text(updated, encoding="utf-8")
+
+
 def refresh() -> None:
     if git("branch", "--show-current") != "main":
         fail("Refresh is permitted only on main.")
@@ -76,8 +97,10 @@ def refresh() -> None:
         fail("Destination exists; refusing to overwrite.")
     relative = new_path.relative_to(ROOT).as_posix()
     new_text = replace_block(old_text, block(now_day, revision, relative))
+    old_relative = old_path.relative_to(ROOT).as_posix()
     if new_path != old_path:
         old_path.rename(new_path)
+        update_active_references(old_relative, relative)
     new_path.write_text(new_text, encoding="utf-8")
     print("Refreshed " + relative + " revision " + format(revision, "03d"))
     print("Substantive text outside the identity block was preserved.")
