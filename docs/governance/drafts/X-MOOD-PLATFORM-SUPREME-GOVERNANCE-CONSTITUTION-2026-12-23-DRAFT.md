@@ -3,7 +3,7 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261223-DRAFT-004  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261223-DRAFT-005  
 **تاريخ إنشاء الإصدار الحالي:** 2026-12-23  
 **تاريخ آخر تعديل لهذا الإصدار:** 2026-12-23  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
@@ -2796,4 +2796,77 @@ Recipients receive only what their role is allowed to know. A rejection notice g
 157.10. لا يغير تجديد هوية الإصدار بذاته مضمون الحكم أو مرتبته أو نطاق نفاذه أو قرار الاعتماد أو تاريخ نفاذه. ويظل تاريخ الاعتماد والنفاذ لكل إصدار معتمد حدثاً مستقلاً موثقاً بوقته الحقيقي، ولا يجوز الخلط بين تاريخ إنشاء الإصدار وتاريخ آخر تعديل وتاريخ اعتماد الدستور وتاريخ بدء نفاذه.
 
 ---
+# الباب السابع عشر: الهوية الاصطلاحية والمسميات الرسمية ونظام الأدوار الإدارية والإشرافية والصلاحيات السيادية والتفويض
+
+## المادة 158: Super Owner
+
+## المادة 159: Admin — إدارة المنصة
+
+### 159.1: Admin 1
+
+### 159.2: Admin 2
+
+### 159.3: Admin 3
+
+### 159.4: Admin N — التسلسل المفتوح
+
+## المادة 160: Media Admin — إدارة Media Workspace والإدارة الإعلانية
+
+### 160.1: Media Admin 1
+
+### 160.2: Media Admin 2
+
+### 160.3: Media Admin 3
+
+### 160.4: Media Admin 4
+
+### 160.5: Media Admin 5
+
+## المادة 161: Advertising Representative
+
+## المادة 162: General Production Supervisor — التكليف الإشرافي العام للإنتاج
+
+### 162.1: General Production Supervisor 1
+
+### 162.2: General Production Supervisor 2
+
+### 162.3: General Production Supervisor 3
+
+### 162.4: General Production Supervisor 4
+
+### 162.5: General Production Supervisor 5
+
+## المادة 163: Team Production Supervisor — تكليف الإشراف على فريق الإنتاج
+
+## المادة 164: Production Quality Reviewer — تكليف مراجعة جودة الإنتاج
+
+### 164.1: Production Quality Reviewer 1
+
+### 164.2: Production Quality Reviewer 2
+
+### 164.3: Production Quality Reviewer 3
+
+### 164.4: Production Quality Reviewer 4
+
+### 164.5: Production Quality Reviewer 5
+
+## المادة 165: Legal Administrative Supervisor — التكليف القانوني المحدود
+
+### 165.1: Legal Administrative Supervisor 1
+
+### 165.2: Legal Administrative Supervisor 2
+
+### 165.3: Legal Administrative Supervisor 3
+
+### 165.4: Legal Administrative Supervisor 4
+
+## المادة 166: المسميات الاصطلاحية والمالية المحمية
+
+### 166.1: X-MOOD PLATFORM
+
+### 166.2: Production Home Company
+
+### 166.3: Media Workspace
+
+### 166.4: BetaCoins
 
