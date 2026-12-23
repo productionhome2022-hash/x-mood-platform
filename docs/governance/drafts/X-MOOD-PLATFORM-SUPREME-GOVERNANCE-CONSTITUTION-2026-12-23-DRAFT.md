@@ -3,11 +3,11 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261223-DRAFT-018
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261223-DRAFT-019
 **تاريخ إنشاء الإصدار الحالي:** 2026-12-23  
 **تاريخ آخر تعديل لهذا الإصدار:** 2026-12-23  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
-**توقيت آخر تعديل:** 2026-12-23T23:04:45.778+03:00
+**توقيت آخر تعديل:** 2026-12-23T23:05:08.997+03:00
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
 **المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-23-DRAFT.md  
@@ -1320,71 +1320,77 @@
 ### تاسعاً — خصوصية المحادثات والمراجعة الإدارية واستخدام البيانات
 
 68.45. لا يجوز إعادة استخدام المحادثات الخاصة بوصفها بيانات تدريب عامة أو إتاحتها لشخص أو عضو أو شخصية ذكاء اصطناعي خارج سياق المحادثة المصرح به، ولا يجوز إنشاء وصول شامل أو خفي أو مراقبة سرية. ويقتصر أي وصول مساعد دعم إلى الحد الأدنى من سياق المحادثة اللازم لحالة الدعم النشطة، وبالصلاحيات والتدقيق والاحتفاظ المقررة.
-68.46. لا يوصف وضع المراجعة الصامتة بأنه معالجة غير معلنة أو غير مرئية؛ بل يجب الإفصاح للمستخدمين مسبقاً، ضمن معلومات الخصوصية المعروضة قبل الدخول وإقرارهم بها، عن وجود هذه القدرة ونطاقها وضوابطها، مع عدم اعتبار الإقرار تنازلاً عن الحقوق القانونية غير القابلة للتنازل. وتخضع القدرة لتقييم أثر حماية البيانات والمراجعة القانونية بحسب الاختصاص قبل استخدامها إنتاجياً.
+68.46. يقتصر حق مراجعة المحادثات الخاصة إدارياً على Super Owner الوحيد، وفق الضوابط القانونية وضوابط الخصوصية والحدود التقنية ومدة الاحتفاظ وحالة الحذف والحجز القانوني. ويجب أن تميز لوحة المراجعة بين المحتوى المتاح والمنتهي والمحذوف والمحفوظ بحجز قانوني وغير المتاح؛ ولا يجوز اختلاق محتوى محذوف أو استعادته بعد زواله.
+
+68.47. تكون القراءة الإدارية للعرض والمراجعة للقراءة فقط افتراضياً؛ فلا ترسل رسالة ولا تغير المحتوى أو العضوية ولا تضع علامة مقروء ولا تعدل إيصالات القراءة ولا تطلق مؤشرات الكتابة أو الحضور ولا ترسل إشعاراً فورياً عند كل حدث قراءة. ويجوز وجود مسار منفصل للمراجعة المعلنة يعرض إشعاراً إدارياً صريحاً للطرفين؛ ويختار Super Owner وضع المراجعة لكل جلسة، ويجب إظهار الوضع المختار قبل فتح المحتوى.
+
+68.48. لا يوصف وضع المراجعة الصامتة بأنه معالجة غير معلنة أو غير مرئية؛ بل يجب الإفصاح للمستخدمين مسبقاً، ضمن معلومات الخصوصية المعروضة قبل الدخول وإقرارهم بها، عن وجود هذه القدرة ونطاقها وضوابطها، مع عدم اعتبار الإقرار تنازلاً عن الحقوق القانونية غير القابلة للتنازل. وتخضع القدرة لتقييم أثر حماية البيانات والمراجعة القانونية بحسب الاختصاص قبل استخدامها إنتاجياً.
 
 
-68.47. تطبق هذه القاعدة العامة مع القيود الأكثر تخصيصاً الواردة في هذه المادة، ولا توسع صلاحيات أي دور أو جهة إدارية ولا تتجاوز الحصر والضوابط الواردة في الفقرات 68.38–68.46.
+68.49. يجب أن يقتصر الوصول الإداري على Super Owner الموثق خادمياً مع تحقق حديث وMFA/step-up، وأن تسجل محاولات الوصول والرفض والمراجعة والإجراء والفاعل والوقت والنطاق والسبب وفق سجل تدقيق محمي. ولا تمنح صلاحيات Admin أو Media Admin أو المشرف أو الدعم أو الذكاء الاصطناعي حق قراءة المحادثات الخاصة أو توسيع نطاق المراجعة من تلقاء نفسه. وتفصل مدد التدقيق عن مدد محتوى الرسائل والوسائط: تحتفظ سجلات الوصول التشغيلي للوسائط 90 يوماً (ثلاثة أشهر)، ثم يعالجها عامل تنظيف مستقل كل 24 ساعة UTC؛ وتحتفظ أدلة مراجعة Super Owner وأدلة الأمن الحساسة لمدة 24 شهراً. ولا يجوز تعميم مدة 90 يوماً على أدلة المراجعة والأمن الحساسة، أو حذف سجلات سلسلة التدقيق الحساسة آلياً بمجرد بلوغ المدة؛ فلا يتم تقليم سلسلة المراجعة إلا بعد إنشاء checkpoint/anchor غير قابل للتعديل والتحقق من سلامته وقابليته للاستعادة والتحقق اللاحق، مع احترام الحجوزات القانونية المحددة. ولا يجوز تطبيق TTL أعمى على أحداث سلسلة التدقيق بما يهدم إمكانية التحقق من تاريخها.
+
+68.50. تطبق هذه القاعدة العامة مع القيود الأكثر تخصيصاً الواردة في هذه المادة، ولا توسع صلاحيات أي دور أو جهة إدارية ولا تتجاوز الحصر والضوابط الواردة في الفقرات 68.38–68.46.
 
 ### عاشراً — الفصل بين سياسات المحادثات الأخرى ودورات حياة الوسائط
 
-68.48. لا تطبق مدة الستة أشهر الخاصة بالمحادثات التشغيلية ومواد Media Workspace على المحادثات الثنائية بين الأعضاء؛ فهذه المدة تخص مسار Media Workspace التشغيلي وحده. كما لا يطبق تنظيف وسائط المحادثة الثنائية على الصور الشخصية أو الغلاف أو معرض الصور أو القصص أو الملصقات أو الأصول المستقلة أو السجلات المالية والتدقيقية أو أي غرض آخر له سياسة احتفاظ مستقلة.
-68.49. تخضع الملصقات وحزم الملصقات والأصوات ذات الأصول المستقلة لدورة حياتها وسياسة حذفها الخاصة، ولا تُدرج تلقائياً ضمن عامل حذف وسائط chat/room لمجرد ظهورها داخل واجهة المحادثة. وتكون دورة الملصقات المعتمدة 60 دقيقة وفق موعد انتهاء خادمي صريح، ويعمل عاملها المستقل كل ساعة UTC؛ ولا يجوز أن يؤدي ظهور الملصق داخل رسالة إلى تمديد عمره أو نقله إلى عامل chat/room. أما أي ملف مستخدم يرسل كمرفق محادثة ويرتبط برسالة chat فيخضع لتصنيف الغرض الصحيح وسياسة وسائط المحادثات.
-68.50. يجب أن يطبق الخادم تصنيف الغرض الصحيح لكل أصل عند ربطه برسالته أو استخدامه، وأن يفصل بين وسائط chat/room والملف الشخصي ومعرض الصور والغلاف والقصص والملصقات والسجلات المالية والتدقيقية، بحيث لا تنتقل وسائط غرض إلى دورة حذف غرض آخر.
-68.51. لا يجوز اعتبار وجود واجهة رفع أو عنصر اختيار ملف أو كود جزئي دليلاً على اكتمال رفع الوسيط أو فحصه أو معالجته أو إتاحته؛ ويجب التحقق من النوع والحجم والتوقيع والمدة والخصائص والجيل والملكية والفحص والمشتق الآمن والتفويض الخادمي قبل التسليم.
+68.51. لا تطبق مدة الستة أشهر الخاصة بالمحادثات التشغيلية ومواد Media Workspace على المحادثات الثنائية بين الأعضاء؛ فهذه المدة تخص مسار Media Workspace التشغيلي وحده. كما لا يطبق تنظيف وسائط المحادثة الثنائية على الصور الشخصية أو الغلاف أو معرض الصور أو القصص أو الملصقات أو الأصول المستقلة أو السجلات المالية والتدقيقية أو أي غرض آخر له سياسة احتفاظ مستقلة.
+68.52. تخضع الملصقات وحزم الملصقات والأصوات ذات الأصول المستقلة لدورة حياتها وسياسة حذفها الخاصة، ولا تُدرج تلقائياً ضمن عامل حذف وسائط chat/room لمجرد ظهورها داخل واجهة المحادثة. وتكون دورة الملصقات المعتمدة 60 دقيقة وفق موعد انتهاء خادمي صريح، ويعمل عاملها المستقل كل ساعة UTC؛ ولا يجوز أن يؤدي ظهور الملصق داخل رسالة إلى تمديد عمره أو نقله إلى عامل chat/room. أما أي ملف مستخدم يرسل كمرفق محادثة ويرتبط برسالة chat فيخضع لتصنيف الغرض الصحيح وسياسة وسائط المحادثات.
+68.53. يجب أن يطبق الخادم تصنيف الغرض الصحيح لكل أصل عند ربطه برسالته أو استخدامه، وأن يفصل بين وسائط chat/room والملف الشخصي ومعرض الصور والغلاف والقصص والملصقات والسجلات المالية والتدقيقية، بحيث لا تنتقل وسائط غرض إلى دورة حذف غرض آخر.
+68.54. لا يجوز اعتبار وجود واجهة رفع أو عنصر اختيار ملف أو كود جزئي دليلاً على اكتمال رفع الوسيط أو فحصه أو معالجته أو إتاحته؛ ويجب التحقق من النوع والحجم والتوقيع والمدة والخصائص والجيل والملكية والفحص والمشتق الآمن والتفويض الخادمي قبل التسليم.
 
-68.52. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
+68.55. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by the authenticated platform owner. Default seeding must never overwrite owner-edited catalog values.
 
 ### Included allowance and quota
-68.52.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
-68.52.2. An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
-68.52.3. Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
-68.52.4. The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
-68.52.5. A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
-68.52.6. Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
-68.52.7. The interface displays remaining included calls and the server-calculated next eligible reset time.
+68.55.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
+68.55.2. An active video entitlement allows the holder to initiate up to **3 standard video-call sessions per rolling 24 hours**.
+68.55.3. Voice and video quotas are independent. Package validity determines how long the entitlement remains active; the rolling 24-hour quota determines the included initiation allowance during that validity period.
+68.55.4. The quota belongs to the initiating member. The recipient does not consume their own quota merely by receiving a call.
+68.55.5. A session consumes one initiation attempt only when the trusted server accepts the request and creates the call session. A request rejected before session creation consumes nothing. A created session counts even if the recipient does not answer or the call ends early.
+68.55.6. Quota reservation and session creation must be atomic and idempotent. Reconnects, rejoining, reinstalling, changing devices, renewing the package, or changing the device clock must not reset or multiply quota. The server owns quota timestamps and next-reset calculation.
+68.55.7. The interface displays remaining included calls and the server-calculated next eligible reset time.
 
 ### Individual call duration and session authority
-68.52.8. Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
-68.52.9. Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
-68.52.10. Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
-68.52.11. The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
-68.52.12. Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
-68.52.13. A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
+68.55.8. Every individual voice or video call, including a metered open call, is capped at **5 minutes (300 seconds)** from the server-authoritative connected/start timestamp.
+68.55.9. Package validity never extends the duration of one call. Reconnection, network handoff, app backgrounding, participant rejoining, or repeated signaling cannot reset the original call timer.
+68.55.10. Both participants must hold the same currently active entitlement for the requested call type. Voice entitlement does not authorize video, and video entitlement does not authorize voice. VIP alone grants neither unless a later approved amendment explicitly defines a transparent bundle.
+68.55.11. The trusted server rechecks both participants' entitlement, account standing, block/report state, incoming-call consent/preferences, age/guest/room restrictions and quota state at session creation and join. Client flags and cached entitlement state are never authority.
+68.55.12. Session creation, quota reservation, call signaling authorization and billing-session identity must be idempotent and auditable. No call media content is written to operational audit logs.
+68.55.13. A call engine must enforce automatic server-side termination at 300 seconds. A client countdown is informational only.
 
 ### Metered continuation after quota exhaustion
-68.52.14. **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
-68.52.15. Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
-68.52.16. Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
-68.52.17. The current experimental combined rate is **120 Bitcoins per connected minute for voice** and **400 Bitcoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
-68.52.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 Bitcoins/minute from each participant for voice**, and **200 Bitcoins/minute from each participant for video**.
-68.52.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 Bitcoins/minute for voice or 400 Bitcoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
-68.52.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
-68.52.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
-68.52.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
-68.52.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
-68.52.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a Bitcoins balance for that metered interval.
-68.52.25. Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
-68.52.26. Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
+68.55.14. **Open calling is the metered continuation of the same active voice/video package after the initiator exhausts their included quota. It is not a separate package or subscription and does not bypass the requirement to purchase the matching entitlement.**
+68.55.15. Open voice is eligible only after the initiator has used the five included voice sessions in the rolling 24-hour window. Open video is eligible only after the initiator has used the three included video sessions.
+68.55.16. Both participants must still hold the matching active entitlement. The recipient's remaining quota does not block the initiator from using open calling; it determines whether the recipient is chargeable.
+68.55.17. The current experimental combined rate is **120 Bitcoins per connected minute for voice** and **400 Bitcoins per connected minute for video**. These are combined rates, not automatically the amount charged to each participant.
+68.55.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 Bitcoins/minute from each participant for voice**, and **200 Bitcoins/minute from each participant for video**.
+68.55.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 Bitcoins/minute for voice or 400 Bitcoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
+68.55.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
+68.55.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
+68.55.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
+68.55.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
+68.55.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a Bitcoins balance for that metered interval.
+68.55.25. Every billing debit is idempotent and references the call-session ID and unique billing-period ID. Wallet entries for all chargeable participants reconcile exactly to the combined published price. Reconnects/retries must never double-charge.
+68.55.26. Open calling does not extend package validity or reset included quotas. The quota replenishes only as its rolling 24-hour window naturally advances.
 
 ### Product identifiers and release gates
-68.52.27. Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
-68.52.28. Video products: video_call_24h, video_call_7d, video_call_30d.
-68.52.29. The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
-68.52.30. The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
+68.55.27. Voice products: voice_call_24h, voice_call_7d, voice_call_30d.
+68.55.28. Video products: video_call_24h, video_call_7d, video_call_30d.
+68.55.29. The six catalog prices are experimental, are not final commercial prices, and must remain owner-editable.
+68.55.30. The feature must not be advertised as operational until WebRTC/signaling/TURN-STUN, native permissions, both-participant entitlement checks, rolling quota reservation, 300-second server enforcement, metered connected-time billing, asymmetric allocation, explicit consent, idempotent wallet ledgers, balance checks, reconnect handling, localized disclosures, integration acceptance and physical-device testing in the production environment are complete.
 
-68.53. **أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
+68.56. **أحكام المكالمات الثنائية والاستثناء من قفل المكالمات الجماعية:**
 
-68.53.1. **الاستثناء الثنائي الصريح:** لا يمنع قفل مشاركة العضو في مكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة مع صديق ضمن محادثة خاصة ثنائية مؤهلة، ويظل هذا الحق نافذاً أثناء ارتباطه بالمكالمة الجماعية.
+68.56.1. **الاستثناء الثنائي الصريح:** لا يمنع قفل مشاركة العضو في مكالمة جماعية من بدء مكالمة صوتية أو مرئية ثنائية، ولا من قبول أو الرد على مكالمة ثنائية واردة مع صديق ضمن محادثة خاصة ثنائية مؤهلة، ويظل هذا الحق نافذاً أثناء ارتباطه بالمكالمة الجماعية.
 
-68.53.2. تكون أقفال المكالمات الثنائية مستقلة عن أقفال المكالمات الجماعية في نطاقين خادميين منفصلين. ولا يؤدي بدء المكالمة الثنائية أو قبولها أو إنهاؤها إلى الكتابة فوق قفل جماعي أو تحريره، ولا يؤدي قفل المجموعة إلى رفض المكالمة الثنائية، ولا يستهلك الاتصال الثنائي مقعداً جماعياً.
+68.56.2. تكون أقفال المكالمات الثنائية مستقلة عن أقفال المكالمات الجماعية في نطاقين خادميين منفصلين. ولا يؤدي بدء المكالمة الثنائية أو قبولها أو إنهاؤها إلى الكتابة فوق قفل جماعي أو تحريره، ولا يؤدي قفل المجموعة إلى رفض المكالمة الثنائية، ولا يستهلك الاتصال الثنائي مقعداً جماعياً.
 
-68.53.3. لا يسمح فصل الأقفال بتعدد المكالمات الجماعية. ويظل قفل المجموعة قائماً حتى يحرره الخادم بعد تحقق خادمي من أن القفل يعود إلى معرف المكالمة الجماعية نفسها، ولا يحرر بمجرد إغلاق واجهة العميل أو انقطاع جهازه.
+68.56.3. لا يسمح فصل الأقفال بتعدد المكالمات الجماعية. ويظل قفل المجموعة قائماً حتى يحرره الخادم بعد تحقق خادمي من أن القفل يعود إلى معرف المكالمة الجماعية نفسها، ولا يحرر بمجرد إغلاق واجهة العميل أو انقطاع جهازه.
 
-68.54. وتخضع ملفات المحادثات ووسائطها، إلى جانب الضوابط التفصيلية الواردة في هذه المادة، للقاعدة العامة لأمن الملفات والخدمات في المادة 18، دون تغيير تصنيف الغرض أو مدد الاحتفاظ الخاصة بالمحادثات الثنائية.
+68.57. وتخضع ملفات المحادثات ووسائطها، إلى جانب الضوابط التفصيلية الواردة في هذه المادة، للقاعدة العامة لأمن الملفات والخدمات في المادة 18، دون تغيير تصنيف الغرض أو مدد الاحتفاظ الخاصة بالمحادثات الثنائية.
 
 
 # الباب التاسع: الاقتصاد والمتاجر والمحفظة ووسائل الشحن والسداد
-68.55. تخضع صلاحيات الاطلاع الإداري على بيانات المستخدمين ومحتوى المحادثات للسلطة السيادية والضوابط القانونية والأمنية الموثقة، ويقتصر الوصول على الغرض والصلاحية المصرح بهما مع تسجيل الأثر.
+68.58. تخضع صلاحيات الاطلاع الإداري على بيانات المستخدمين ومحتوى المحادثات للسلطة السيادية والضوابط القانونية والأمنية الموثقة، ويقتصر الوصول على الغرض والصلاحية المصرح بهما مع تسجيل الأثر.
 
 
 ## المادة 69: العملة الداخلية والاسم الرسمي الحصري Bitcoins
@@ -1395,9 +1401,10 @@
 
 69.3. يجب أن يظهر اسم متجر العملة الداخلية في واجهات العضو وشاشات المتاجر والقوائم والأزرار والتنقل والروابط والإشعارات باللغة الإنجليزية حصراً بالصيغة **Bitcoins Store**، ويحظر تعريبه أو نقله صوتياً أو اختصاره أو استبداله بتسمية عربية.
 
-69.4. لا تعد العملات المحلية أو الأجنبية المستخدمة في دفع قيمة المشتريات أو الشحن عملات داخلية إضافية، ولا يجوز إنشاء رصيد داخلي أو وحدة محاسبية منافسة لـ Bitcoins.
+69.4. تبقى المعرفات التقنية الداخلية وحقول قواعد البيانات وواجهات API ومفاتيح السجلات التاريخية كما هي ما لم يعتمد السوبر أونر ترحيلاً تقنياً مستقلاً؛ ولا يجيز ذلك إظهار أي تسمية مخالفة للاسم الرسمي للمستخدم أو في النصوص والواجهات المعتمدة.
+69.5. لا تعد العملات المحلية أو الأجنبية المستخدمة في دفع قيمة المشتريات أو الشحن عملات داخلية إضافية، ولا يجوز إنشاء رصيد داخلي أو وحدة محاسبية منافسة لـ Bitcoins.
 
-69.5. يسري هذا الحكم على جميع المنتجات والمتاجر والميزات الحالية والمستقبلية، وعلى جميع المطورين والفرق والأدوات والمزودين والتكاملات، ولا يعتد بأي تسمية أو ترجمة أو توثيق غير متوافق معه.
+69.6. يسري هذا الحكم على جميع المنتجات والمتاجر والميزات الحالية والمستقبلية، وعلى جميع المطورين والفرق والأدوات والمزودين والتكاملات، ولا يعتد بأي تسمية أو ترجمة أو توثيق غير متوافق معه.
 
 ## المادة 70: العملات الخارجية المعتمدة ووسائل السداد والتسوية
 
@@ -1789,7 +1796,7 @@
 
 110.9. تخضع جميع عمليات القراءة والعرض والتنزيل والإرسال والتعديل والإلحاق والحذف والاعتماد لقرار خادمي يتحقق من هوية الفاعل ودوره ومنحته ونطاقه وحالة العقد، مع تسجيل كل عملية في سجل تدقيق محمي. ويقتصر التوقيع على Super Owner عن Production Home Company وعلى الطرف المقابل بنفسه أو ممثله القانوني المخول بعد التحقق من الهوية والصفة وسند التمثيل وصلاحية النسخة النهائية؛ ولا يمنح أي تكليف قانوني أو إداري أو تشغيلي صلاحية توقيع الشركة أو تمثيلها. ولا تُعد إتاحة زر أو ظهور عنصر في الواجهة إذناً بالوصول أو دليلاً على الصلاحية.
 
-110.10. يعتمد هذا الدستور نموذج «وثيقة تكليف إداري محدود بالاطلاع والتنزيل والإرسال» الوارد في المادة 156.382 بوصفه نموذجاً فارغاً يصدره Super Owner للمشرف القانوني الذي يختاره، ولا يعد النموذج غير المعبأ أو غير الموقع تكليفاً قائماً. ويحدد التكليف هوية المكلف ودوره الرسمي ونطاق الاطلاع والتنزيل والإرسال والأطراف والمدة والقدرات الإجرائية حصراً، ويمنع التفويض من الباطن ويبين آلية الإلغاء والسحب والإشعار. ولا يجوز أن يخول التكليف المشرف القانوني التوقيع نيابة عن Production Home Company أو X-MOOD PLATFORM أو التصديق عنهما أو إلزامهما، ويظل توقيع الشركة محصوراً بـ Super Owner.
+110.10. يعتمد هذا الدستور نموذج «وثيقة تكليف إداري محدود بالاطلاع والتنزيل والإرسال» الوارد في المادة 156.381 بوصفه نموذجاً فارغاً يصدره Super Owner للمشرف القانوني الذي يختاره، ولا يعد النموذج غير المعبأ أو غير الموقع تكليفاً قائماً. ويحدد التكليف هوية المكلف ودوره الرسمي ونطاق الاطلاع والتنزيل والإرسال والأطراف والمدة والقدرات الإجرائية حصراً، ويمنع التفويض من الباطن ويبين آلية الإلغاء والسحب والإشعار. ولا يجوز أن يخول التكليف المشرف القانوني التوقيع نيابة عن Production Home Company أو X-MOOD PLATFORM أو التصديق عنهما أو إلزامهما، ويظل توقيع الشركة محصوراً بـ Super Owner.
 ## المادة 111: إنشاء العقد ومسودته وبيانات الأطراف ومحتواه
 
 111.1. يبدأ العقد بسجل أو طلب ذي معرّف فريد، ويرتبط بنوع العقد والجهة المنشئة والطرف المقابل والعضو أو الحساب ذي الصلة، وبالموضوع والغرض والنطاق والخدمات أو الالتزامات والمخرجات والمدة والمقابل المالي عند وجوده، وحالة المراجعة والاعتماد والتوقيع والتنفيذ.
