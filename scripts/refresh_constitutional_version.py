@@ -119,7 +119,7 @@ def check() -> None:
         fail("Declared path does not match actual path.")
     if version.group(1) != created.group(1).replace("-", ""):
         fail("Version identifier date does not match header date.")
-    if "## المادة 157: الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني" not in text:
+    if "## المادة 188: الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني" not in text:
         fail("Permanent constitutional Article 157 is missing.")
     latest = git("log", "-1", "--format=%cI", "--", path.relative_to(ROOT).as_posix())
     commit_day = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Damascus")).date().isoformat()
@@ -153,11 +153,11 @@ def check() -> None:
 
 
 def self_test() -> None:
-    sample = block("2026-12-23", 1, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-23-DRAFT.md")
+    sample = block("2026-12-24", 1, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
     assert VERSION_RE.search(sample)
     assert CREATED_RE.search(sample).group(1) == "2026-12-23"
     assert MODIFIED_RE.search(sample).group(1) == "2026-12-23"
-    updated = replace_block(sample + "BODY", block("2026-12-23", 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-23-DRAFT.md"))
+    updated = replace_block(sample + "BODY", block("2026-12-24", 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md"))
     assert "DRAFT-002" in updated and updated.endswith("BODY")
     assert updated.count(START) == 1
     print("Constitutional version identity self-tests: PASS")
