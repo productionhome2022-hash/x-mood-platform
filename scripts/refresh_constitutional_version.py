@@ -91,6 +91,22 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
             target.write_text(updated, encoding="utf-8")
 
 
+def check_active_references(current_relative: str) -> None:
+    pattern = re.escape(PREFIX) + r"\\d{4}-\\d{2}-\\d{2}-DRAFT\\.md"
+    result = subprocess.run(
+        ["git", "grep", "-l", "-E", pattern],
+        cwd=ROOT, text=True, capture_output=True
+    )
+    if result.returncode not in (0, 1):
+        fail("Could not safely verify active references to dated draft paths.")
+    allowed_targets = {current_relative, SCRIPT_RELATIVE}
+    for name in result.stdout.splitlines():
+        if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
+            continue
+        if name not in allowed_targets:
+            fail("Active dated-draft reference is outside the authorized draft/script scope: " + name)
+
+
 def refresh() -> None:
     if git("branch", "--show-current") != "main":
         fail("Refresh is permitted only on main.")
@@ -148,6 +164,7 @@ def check() -> None:
         fail("Version identifier date does not match header date.")
     if declared.group(1).strip() != path.relative_to(ROOT).as_posix():
         fail("Declared path does not match actual path.")
+    check_active_references(path.relative_to(ROOT).as_posix())
     if "## المادة 188: الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني" not in text:
         fail("Permanent constitutional Article 188 is missing.")
     latest_iso = git("log", "-1", "--format=%cI", "--", path.relative_to(ROOT).as_posix())
