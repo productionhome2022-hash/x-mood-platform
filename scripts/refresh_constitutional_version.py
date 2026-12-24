@@ -92,7 +92,7 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
 
 
 def check_active_references(current_relative: str) -> None:
-    pattern = re.escape(PREFIX) + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
+    pattern = PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
     result = subprocess.run(
         ["git", "grep", "-l", "-E", pattern],
         cwd=ROOT, text=True, capture_output=True
