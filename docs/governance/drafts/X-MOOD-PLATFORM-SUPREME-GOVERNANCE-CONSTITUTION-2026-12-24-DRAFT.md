@@ -3,10 +3,10 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-101  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T15:25:23+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T15:25:23+03:00  
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T12:25:23Z  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-102  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T15:25:48+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T15:25:48+03:00  
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T12:25:48Z  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
@@ -2966,10 +2966,10 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 156.208.3. No message body in notification previews by default.
 156.208.4. If either participant blocks the other, neither party can retrieve the conversation through the inbox, read messages, or update read receipts. Unblocking restores access only after all other account and membership checks pass.
 
-156.208.5. The owner may open the review workspace at any time without requiring a member report, safety ticket, court order, or case reference as a product-level precondition. This product permission does not override mandatory legal limits or establish a lawful basis by itself.
+156.208.5. Super Owner may open the review workspace at any time without requiring a member report, safety ticket, court order, or case reference as a product-level precondition. This product permission does not override mandatory legal limits or establish a lawful basis by itself.
 156.208.6. Review scope includes any one-to-one direct conversation, whether active or ended, and member/guest files and media stored or processed by X-MOOD PLATFORM, subject to technical availability, retention/deletion state, legal holds, and applicable law.
 156.208.7. Reading is read-only by default. It must not send messages, alter content, change conversation membership, mark messages as read, modify read receipts, trigger typing/presence indicators, or send an immediate notification to participants.
-156.208.8. A separate announced-review action may display an explicit administrative notice/message to the affected participants. The owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
+156.208.8. A separate announced-review action may display an explicit administrative notice/message to the affected participants. Super Owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
 156.208.9. The silent mode suppresses per-event real-time notice only. It must not be described as invisible or undisclosed processing: the privacy information presented before entry and the user's acknowledgement must explain the capability in advance.
 
 ### أحكام الهوية التقنية والعملة والأسعار والمحافظ
