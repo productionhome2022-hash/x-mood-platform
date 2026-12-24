@@ -156,6 +156,8 @@ def check() -> None:
         fail("Modification timestamp is not expressed in Asia/Damascus.")
     if created_at.date() != modified_at.date():
         fail("Current-version creation and last-modified dates must match.")
+    if created_at.astimezone(timezone.utc) > modified_at.astimezone(timezone.utc):
+        fail("Creation timestamp cannot be later than the last-modified timestamp.")
     if utc_edit_at.astimezone(timezone.utc).replace(microsecond=0) != modified_at.astimezone(timezone.utc).replace(microsecond=0):
         fail("UTC edit timestamp does not match the Damascus edit timestamp.")
     if "**منطقة التوقيت المرجعية:** Asia/Damascus" not in text:
