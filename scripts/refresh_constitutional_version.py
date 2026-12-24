@@ -146,6 +146,8 @@ def refresh() -> None:
 
 def check() -> None:
     self_test()
+    if git("branch", "--show-current") != "main":
+        fail("Check is permitted only on main.")
     path = locate()
     text = path.read_text(encoding="utf-8")
     version, created, modified, utc_edit, declared = (
@@ -190,30 +192,49 @@ def check() -> None:
         fail("Header date does not match latest file Commit date in Asia/Damascus.")
     if modified_at.astimezone(timezone.utc) > commit_at.astimezone(timezone.utc):
         fail("Recorded file-edit timestamp is later than the actual Git Commit time.")
-    changes = git("diff-tree", "--no-commit-id", "--name-status", "-r", "HEAD").splitlines()
-    changed = any(PREFIX in line for line in changes)
-    if changed:
-        parent = git("rev-parse", "HEAD^")
-        prior_paths = []
-        for line in changes:
-            parts = line.split("\t")
-            if parts[0].startswith("R") and len(parts) == 3 and PREFIX in parts[1]:
-                prior_paths.append(parts[1])
-            elif len(parts) >= 2 and parts[0] in ("D", "M") and PREFIX in parts[1]:
-                prior_paths.append(parts[1])
+    current_relative = path.relative_to(ROOT).as_posix()
+    file_commit = git("log", "-1", "--format=%H", "--", current_relative)
+    file_changes = git("diff-tree", "--no-commit-id", "--name-status", "-r", file_commit).splitlines()
+    parent_result = subprocess.run(["git", "rev-parse", file_commit + "^"], cwd=ROOT, text=True, capture_output=True)
+    prior_paths = []
+    deleted_paths = []
+    added_current = False
+    modified_current = False
+    for line in file_changes:
+        parts = line.split("\t")
+        if parts[0].startswith("R") and len(parts) == 3 and parts[2] == current_relative:
+            prior_paths.append(parts[1])
+        elif len(parts) >= 2 and parts[0] == "M" and parts[1] == current_relative:
+            prior_paths.append(parts[1])
+            modified_current = True
+        elif len(parts) >= 2 and parts[0] == "A" and parts[1] == current_relative:
+            added_current = True
+        elif len(parts) >= 2 and parts[0] == "D" and PREFIX in parts[1]:
+            deleted_paths.append(parts[1])
+    if added_current and deleted_paths:
+        prior_paths.extend(deleted_paths)
+    if parent_result.returncode == 0:
+        parent = parent_result.stdout.strip()
+        previous = None
         for prior in prior_paths:
             raw = subprocess.run(["git", "show", parent + ":" + prior], cwd=ROOT, text=True, capture_output=True)
             match = VERSION_RE.search(raw.stdout) if raw.returncode == 0 else None
             if match:
                 previous = (match.group(1), int(match.group(2)))
-                current = (version.group(1), int(version.group(2)))
-                if current[0] == previous[0] and current[1] <= previous[1]:
-                    fail("Draft-changing Commit did not advance daily revision.")
-                if current[0] != previous[0] and current[0] <= previous[0]:
-                    fail("Draft-changing Commit did not advance date-based version.")
                 break
-    file_commit = git("log", "-1", "--format=%H", "--", path.relative_to(ROOT).as_posix())
-    blob_sha = git("rev-parse", "HEAD:" + path.relative_to(ROOT).as_posix())
+        if previous is not None:
+            current = (version.group(1), int(version.group(2)))
+            if current[0] == previous[0] and current[1] <= previous[1]:
+                fail("Draft-changing Commit did not advance daily revision.")
+            if current[0] != previous[0] and current[0] <= previous[0]:
+                fail("Draft-changing Commit did not advance date-based version.")
+        elif not (added_current and not deleted_paths):
+            fail("Could not verify the previous draft version for the latest file Commit.")
+        elif int(version.group(2)) != 1:
+            fail("The first draft version for a new dated path must start at DRAFT-001.")
+    elif int(version.group(2)) != 1:
+        fail("The first draft version must start at DRAFT-001.")
+    blob_sha = git("rev-parse", "HEAD:" + current_relative)
     print("Constitutional version identity: PASS")
     print("Path: " + path.relative_to(ROOT).as_posix())
     print("File timestamp (Asia/Damascus): " + modified_at.isoformat(timespec="seconds"))
