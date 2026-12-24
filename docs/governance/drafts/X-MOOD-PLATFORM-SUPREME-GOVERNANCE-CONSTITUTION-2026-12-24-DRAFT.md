@@ -3,7 +3,7 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-003  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-004  
 **تاريخ إنشاء الإصدار الحالي:** 2026-12-24  
 **تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
