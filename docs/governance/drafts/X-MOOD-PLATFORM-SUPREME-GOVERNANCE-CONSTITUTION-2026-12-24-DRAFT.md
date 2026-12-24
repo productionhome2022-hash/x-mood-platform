@@ -3,10 +3,10 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-054  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T13:26:17+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T13:26:17+03:00  
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T10:26:17Z  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-055  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T13:27:06+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T13:27:06+03:00  
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T10:27:06Z  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
@@ -2940,7 +2940,11 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 
 156.203. تكون باقات استحقاق الصوت والفيديو منفصلة؛ فلا تمنح باقة الصوت صلاحية الفيديو ولا العكس، ولا تمنح VIP وحدها أياً منهما. وتكون مدد صلاحية الباقات التي تقررها السياسة 24 ساعة أو 7 أيام أو 30 يوماً، مع بقاء الأسعار والتوافر وإعدادات الاستحقاق تحت سلطة Super Owner وحده. وتظل منتجات الصوت والفيديو منفصلة حتى لو عرضت في واجهة متجر واحدة.
 
+### أحكام تسعير المكالمات
+
 156.204. هذه القيم 120/400 و60/200 قيم تجريبية هندسية وليست أسعار إطلاق أو أسعاراً تجارية نهائية؛ فجميع أسعار المكالمات، بما فيها الدقيقة والباقات والاستحقاقات، تظل تجريبية في مرحلة البناء والتطوير، ويحدد Super Owner وحده القيم النهائية أو يعدل القيم التجريبية من لوحة التحكم السيادية. ولا يتحول سعر تاريخي أو مدرج في كتالوج إلى سعر نهائي بمجرد وروده.
+
+### أحكام الاطلاع الإداري على المحادثات الخاصة
 
 156.205. يقتصر حق مراجعة المحادثات الخاصة إدارياً على Super Owner الوحيد، وفق الضوابط القانونية وضوابط الخصوصية والحدود التقنية ومدة الاحتفاظ وحالة الحذف والحجز القانوني. ويجب أن تميز لوحة المراجعة بين المحتوى المتاح والمنتهي والمحذوف والمحفوظ بحجز قانوني وغير المتاح؛ ولا يجوز اختلاق محتوى محذوف أو استعادته بعد زواله.
 
@@ -2966,7 +2970,7 @@ Administration responds through the advertiser's X-MOOD PLATFORM account-bound p
 156.208.8. A separate announced-review action may display an explicit administrative notice/message to the affected participants. The owner chooses silent review or announced review for each review session; the UI must show the selected mode before opening the content.
 156.208.9. The silent mode suppresses per-event real-time notice only. It must not be described as invisible or undisclosed processing: the privacy information presented before entry and the user's acknowledgement must explain the capability in advance.
 
-### أحكام المكالمات الثنائية
+### أحكام الهوية التقنية والعملة والأسعار والمحافظ
 
 
 
