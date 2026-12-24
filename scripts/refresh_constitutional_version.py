@@ -74,10 +74,9 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
     )
     if result.returncode not in (0, 1):
         fail("Could not safely inventory active references to the previous path.")
-    allowed_targets = {new_relative, SCRIPT_RELATIVE}
+    allowed_targets = {old_relative, SCRIPT_RELATIVE}
+    pending: dict[str, str] = {}
     for name in result.stdout.splitlines():
-        if name == old_relative:
-            continue
         if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
             continue
         if name not in allowed_targets:
@@ -88,8 +87,9 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
         original = target.read_text(encoding="utf-8")
         updated = original.replace(old_relative, new_relative)
         if updated != original:
-            target.write_text(updated, encoding="utf-8")
-
+            pending[name] = updated
+    for name, updated in pending.items():
+        (ROOT / name).write_text(updated, encoding="utf-8")
 
 def check_active_references(current_relative: str) -> None:
     pattern = PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
@@ -122,11 +122,12 @@ def refresh() -> None:
     if new_path != old_path and new_path.exists():
         fail("Destination exists; refusing to overwrite.")
     relative = new_path.relative_to(ROOT).as_posix()
-    new_text = replace_block(old_text, block(now, revision, relative))
     old_relative = old_path.relative_to(ROOT).as_posix()
     if new_path != old_path:
-        old_path.rename(new_path)
         update_active_references(old_relative, relative)
+        old_text = old_path.read_text(encoding="utf-8")
+        old_path.rename(new_path)
+    new_text = replace_block(old_text, block(now, revision, relative))
     new_path.write_text(new_text, encoding="utf-8")
     print("Refreshed " + relative + " revision " + format(revision, "03d"))
     print("Substantive text outside the identity block was preserved.")
