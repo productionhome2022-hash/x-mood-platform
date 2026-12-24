@@ -94,18 +94,28 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
 def check_active_references(current_relative: str) -> None:
     pattern = PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
     result = subprocess.run(
-        ["git", "grep", "-l", "-E", pattern],
+        ["git", "grep", "-n", "-o", "-E", pattern],
         cwd=ROOT, text=True, capture_output=True
     )
     if result.returncode not in (0, 1):
         fail("Could not safely verify active references to dated draft paths.")
     allowed_targets = {current_relative, SCRIPT_RELATIVE}
-    for name in result.stdout.splitlines():
+    current_name = Path(current_relative).name
+    seen_files: set[str] = set()
+    for line in result.stdout.splitlines():
+        parts = line.split(":", 2)
+        if len(parts) != 3:
+            fail("Could not parse a dated-draft reference result safely.")
+        name, _, match = parts
         if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
             continue
         if name not in allowed_targets:
             fail("Active dated-draft reference is outside the authorized draft/script scope: " + name)
-
+        if match != current_name:
+            fail("Stale reference to a previous dated draft path remains in: " + name)
+        seen_files.add(name)
+    if current_relative not in seen_files or SCRIPT_RELATIVE not in seen_files:
+        fail("The current dated draft path must be declared in both the draft identity header and refresh script self-test.")
 
 def refresh() -> None:
     self_test()
