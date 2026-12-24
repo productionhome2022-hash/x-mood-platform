@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 DRAFT_DIR = ROOT / "docs/governance/drafts"
+SCRIPT_RELATIVE = Path(__file__).relative_to(ROOT).as_posix()
 PREFIX = "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-"
 START = "<!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->"
 END = "<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->"
@@ -68,11 +69,14 @@ def update_active_references(old_relative: str, new_relative: str) -> None:
     )
     if result.returncode not in (0, 1):
         fail("Could not safely inventory active references to the previous path.")
+    allowed_targets = {new_relative, SCRIPT_RELATIVE}
     for name in result.stdout.splitlines():
         if name == old_relative:
             continue
         if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
             continue
+        if name not in allowed_targets:
+            fail("Active reference is outside the authorized draft/script scope: " + name)
         target = ROOT / name
         if not target.is_file():
             fail("Reference target disappeared during path synchronization: " + name)
@@ -120,7 +124,7 @@ def check() -> None:
     if version.group(1) != created.group(1).replace("-", ""):
         fail("Version identifier date does not match header date.")
     if "## المادة 188: الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني" not in text:
-        fail("Permanent constitutional Article 157 is missing.")
+        fail("Permanent constitutional Article 188 is missing.")
     latest = git("log", "-1", "--format=%cI", "--", path.relative_to(ROOT).as_posix())
     commit_day = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Damascus")).date().isoformat()
     if commit_day != modified.group(1):
@@ -155,8 +159,8 @@ def check() -> None:
 def self_test() -> None:
     sample = block("2026-12-24", 1, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
     assert VERSION_RE.search(sample)
-    assert CREATED_RE.search(sample).group(1) == "2026-12-23"
-    assert MODIFIED_RE.search(sample).group(1) == "2026-12-23"
+    assert CREATED_RE.search(sample).group(1) == "2026-12-24"
+    assert MODIFIED_RE.search(sample).group(1) == "2026-12-24"
     updated = replace_block(sample + "BODY", block("2026-12-24", 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md"))
     assert "DRAFT-002" in updated and updated.endswith("BODY")
     assert updated.count(START) == 1
