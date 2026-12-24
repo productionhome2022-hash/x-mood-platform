@@ -3,10 +3,10 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-038  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T13:10:51+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T13:10:51+03:00  
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T10:10:51Z  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261224-DRAFT-039  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-24T13:11:46+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-24T13:11:46+03:00  
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-24T10:11:46Z  
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
@@ -1324,7 +1324,7 @@
 68.50. يجب أن يطبق الخادم تصنيف الغرض الصحيح لكل أصل عند ربطه برسالته أو استخدامه، وأن يفصل بين وسائط chat/room والملف الشخصي ومعرض الصور والغلاف والقصص والملصقات والسجلات المالية والتدقيقية، بحيث لا تنتقل وسائط غرض إلى دورة حذف غرض آخر.
 68.51. لا يجوز اعتبار وجود واجهة رفع أو عنصر اختيار ملف أو كود جزئي دليلاً على اكتمال رفع الوسيط أو فحصه أو معالجته أو إتاحته؛ ويجب التحقق من النوع والحجم والتوقيع والمدة والخصائص والجيل والملكية والفحص والمشتق الآمن والتفويض الخادمي قبل التسليم.
 
-68.52. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has owner-configurable packages with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by Super Owner. Default seeding must never overwrite catalog values edited or approved by Super Owner.
+68.52. Voice and video are separate premium entitlements. Neither is included automatically in the other, VIP, or unrelated purchases. Each has packages configurable by Super Owner, with validity periods of 24 hours, 7 days, and 30 days. Seeded prices are experimental defaults only; all commercial prices, availability and entitlement settings are controlled by Super Owner. Default seeding must never overwrite catalog values edited or approved by Super Owner.
 
 ### Included allowance and quota
 68.52.1. An active voice entitlement allows the holder to initiate up to **5 standard voice-call sessions per rolling 24 hours**.
@@ -1351,7 +1351,7 @@
 68.52.18. If both participants have exhausted their matching included quotas, the combined experimental rate is split equally: **60 BetaCoins/minute from each participant for voice**, and **200 BetaCoins/minute from each participant for video**.
 68.52.19. If the initiator has exhausted their quota but the recipient still has included calls remaining, **the initiator alone pays the entire combined experimental rate**: 120 BetaCoins/minute for voice or 400 BetaCoins/minute for video. The recipient pays nothing and their remaining included calls are not consumed.
 68.52.20. The server independently derives both participants' quota states and calculates the allocation atomically at session creation and at every billing interval. The client must never choose who pays or submit trusted quota state.
-68.52.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever owner-configured prices or material billing terms change.
+68.52.21. Before package purchase, the store explains package validity, included quota and metered continuation. Before every open call, show the exact allocation for that pair and require explicit confirmation from each chargeable participant. Repeat disclosures whenever prices configured by Super Owner or material billing terms change.
 68.52.22. The member sees the available balance and rate before connection, accrued connected time/cost during the call, a warning before funds become insufficient, and a final duration/debit summary and linked wallet-ledger entries after the call.
 68.52.23. Metering is based only on connected call time. Billing granularity and rounding must be explicitly decided, disclosed in all supported languages and tested before activation; never silently round partial minutes upward.
 68.52.24. If any chargeable participant cannot cover the next billable unit, the server safely terminates the call. No debt, overdraft or negative balance is permitted. The recipient in the asymmetric case is not charged and does not need a BetaCoins balance for that metered interval.
