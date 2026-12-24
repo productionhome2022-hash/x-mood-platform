@@ -217,6 +217,8 @@ def self_test() -> None:
     assert CREATED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
     assert MODIFIED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
     assert UTC_EDIT_RE.search(sample).group(1) == "2026-12-24T00:02:00Z"
+    assert re.search(r"(\d{4}-\d{2}-\d{2})-DRAFT\.md$", "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
+    assert re.search(PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md", "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
     updated = replace_block(sample + "BODY", block(sample_time, 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md"))
     assert "DRAFT-002" in updated and updated.endswith("BODY")
     assert updated.count(START) == 1
