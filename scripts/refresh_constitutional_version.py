@@ -108,6 +108,7 @@ def check_active_references(current_relative: str) -> None:
 
 
 def refresh() -> None:
+    self_test()
     if git("branch", "--show-current") != "main":
         fail("Refresh is permitted only on main.")
     old_path = locate()
@@ -134,6 +135,7 @@ def refresh() -> None:
 
 
 def check() -> None:
+    self_test()
     path = locate()
     text = path.read_text(encoding="utf-8")
     version, created, modified, utc_edit, declared = (
