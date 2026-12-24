@@ -18,6 +18,7 @@ END = "<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->"
 VERSION_RE = re.compile(r"\*\*معرّف الإصدار:\*\*\s*X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-(\d{8})-DRAFT-(\d{3})")
 CREATED_RE = re.compile(r"\*\*تاريخ إنشاء الإصدار الحالي:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})")
 MODIFIED_RE = re.compile(r"\*\*تاريخ آخر تعديل لهذا الإصدار:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})")
+UTC_EDIT_RE = re.compile(r"\*\*وقت التحرير المقابل بتوقيت UTC:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)")
 PATH_RE = re.compile(r"\*\*المسار الرسمي لهذا الإصدار:\*\*\s*(.+)")
 
 
@@ -118,11 +119,15 @@ def refresh() -> None:
 def check() -> None:
     path = locate()
     text = path.read_text(encoding="utf-8")
-    version, created, modified, declared = VERSION_RE.search(text), CREATED_RE.search(text), MODIFIED_RE.search(text), PATH_RE.search(text)
-    if not all((version, created, modified, declared)):
+    version, created, modified, utc_edit, declared = (
+        VERSION_RE.search(text), CREATED_RE.search(text), MODIFIED_RE.search(text),
+        UTC_EDIT_RE.search(text), PATH_RE.search(text)
+    )
+    if not all((version, created, modified, utc_edit, declared)):
         fail("Identity header is incomplete.")
     created_at = datetime.fromisoformat(created.group(1))
     modified_at = datetime.fromisoformat(modified.group(1))
+    utc_edit_at = datetime.fromisoformat(utc_edit.group(1).replace("Z", "+00:00"))
     damascus = ZoneInfo("Asia/Damascus")
     if created_at.tzinfo is None or modified_at.tzinfo is None:
         fail("Creation and modification timestamps must include an explicit timezone offset.")
@@ -132,7 +137,11 @@ def check() -> None:
         fail("Modification timestamp is not expressed in Asia/Damascus.")
     if created_at.date() != modified_at.date():
         fail("Current-version creation and last-modified dates must match.")
-    path_date = re.search(r"(\\d{4}-\\d{2}-\\d{2})-DRAFT\\.md$", path.name)
+    if utc_edit_at.astimezone(timezone.utc).replace(microsecond=0) != modified_at.astimezone(timezone.utc).replace(microsecond=0):
+        fail("UTC edit timestamp does not match the Damascus edit timestamp.")
+    if "**منطقة التوقيت المرجعية:** Asia/Damascus" not in text:
+        fail("The declared timezone reference must be Asia/Damascus.")
+    path_date = re.search(r"(\d{4}-\d{2}-\d{2})-DRAFT\.md$", path.name)
     if not path_date or path_date.group(1) != created_at.date().isoformat() or created_at.date() != modified_at.date():
         fail("Filename, creation date and last-modified date do not match.")
     if version.group(1) != created_at.date().isoformat().replace("-", ""):
@@ -155,7 +164,7 @@ def check() -> None:
         parent = git("rev-parse", "HEAD^")
         prior_paths = []
         for line in changes:
-            parts = line.split("\\t")
+            parts = line.split("\t")
             if parts[0].startswith("R") and len(parts) == 3 and PREFIX in parts[1]:
                 prior_paths.append(parts[1])
             elif len(parts) >= 2 and parts[0] in ("D", "M") and PREFIX in parts[1]:
@@ -187,6 +196,7 @@ def self_test() -> None:
     assert VERSION_RE.search(sample)
     assert CREATED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
     assert MODIFIED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
+    assert UTC_EDIT_RE.search(sample).group(1) == "2026-12-24T00:02:00Z"
     updated = replace_block(sample + "BODY", block(sample_time, 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md"))
     assert "DRAFT-002" in updated and updated.endswith("BODY")
     assert updated.count(START) == 1
