@@ -3,16 +3,16 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-120  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-29T01:37:43+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-29T01:37:43+03:00
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-28T22:37:43Z
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-121  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-29T01:50:31+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-29T01:50:31+03:00
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-28T22:50:31Z
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
-**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md  
+**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md  
 **الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  
-**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA يسجلان بعد إنشاء Commit الإصدار في GitHub، ولا يُختلق أي معرّف قبل إنشائه.
+**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA ووقت Commit الفعلي يسجلون بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.
 
 ---
 

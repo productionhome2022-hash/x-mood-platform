@@ -1,29 +1,52 @@
 #!/usr/bin/env python3
-"""Refresh and validate the date-based identity of the X-MOOD PLATFORM Constitution draft."""
+"""Refresh, validate and resolve the authoritative constitutional document on main."""
 from __future__ import annotations
+
 import argparse
+import json
 import re
 import subprocess
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-DRAFT_DIR = ROOT / "docs/governance/drafts"
+REPO = "productionhome2022-hash/x-mood-platform"
+DRAFT_DIR = "docs/governance/drafts"
 SCRIPT_RELATIVE = Path(__file__).relative_to(ROOT).as_posix()
 PREFIX = "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-"
+DAMASCUS = ZoneInfo("Asia/Damascus")
 START = "<!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->"
 END = "<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->"
-VERSION_RE = re.compile(r"\*\*معرّف الإصدار:\*\*\s*X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-(\d{8})-DRAFT-(\d{3})")
-CREATED_RE = re.compile(r"\*\*تاريخ إنشاء الإصدار الحالي:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})")
-MODIFIED_RE = re.compile(r"\*\*تاريخ آخر تعديل لهذا الإصدار:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})")
-UTC_EDIT_RE = re.compile(r"\*\*وقت التحرير المقابل بتوقيت UTC:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)")
-PATH_RE = re.compile(r"\*\*المسار الرسمي لهذا الإصدار:\*\*\s*(.+)")
+DRAFT_NAME = re.compile(re.escape(PREFIX) + r"(\d{4}-\d{2}-\d{2})-DRAFT\.md\Z")
+VERSION_RE = re.compile(r"^\*\*معرّف الإصدار:\*\*\s*" + re.escape(PREFIX) + r"(\d{8})-DRAFT-(\d{3})\s*$", re.M)
+CREATED_RE = re.compile(r"^\*\*تاريخ إنشاء الإصدار الحالي:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*$", re.M)
+MODIFIED_RE = re.compile(r"^\*\*تاريخ آخر تعديل لهذا الإصدار:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\s*$", re.M)
+UTC_EDIT_RE = re.compile(r"^\*\*وقت التحرير المقابل بتوقيت UTC:\*\*\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\s*$", re.M)
+PATH_RE = re.compile(r"^\*\*المسار الرسمي لهذا الإصدار:\*\*\s*([^\n]+)$", re.M)
+STATUS = "**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner."
+ARTICLE_TITLE = "الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني"
+ARTICLE_RE = re.compile(r"^## المادة ([1-9]\d*(?:\.[1-9]\d*)*):\s*" + re.escape(ARTICLE_TITLE) + r"[ \t]*$", re.M)
+APPROVED_RE = re.compile(r"^\*\*معرّف الإصدار المعتمد:\*\*\s*(X-MOOD-PLATFORM-SUPREME-CONSTITUTION-\d{8}-APPROVED-\d+)\s*$", re.M)
+OP_PATH_RE = re.compile(r"^\*\*المسار الدستوري الحاكم:\*\*\s*([^\n]+)$", re.M)
+AGENTS_PATH_RE = re.compile(r"^\*\*Supreme Constitution:\*\*\s*([^\n]+)$", re.M)
+# POSIX ERE for git grep; no dated sample path is stored in this source.
+REFERENCE_PATTERN = PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
+ARCHIVE_PREFIXES = ("docs/governance/history/", "docs/governance/archive/")
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
 
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def git_bytes(*args: str) -> bytes:
+    return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
 def fail(message: str) -> None:
@@ -31,231 +54,346 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def locate() -> Path:
-    matches = sorted(DRAFT_DIR.glob(PREFIX + "????-??-??-DRAFT.md"))
-    if len(matches) != 1:
-        fail("Expected exactly one current draft; found " + str(len(matches)))
+def require_main() -> str:
+    require(git("branch", "--show-current") == "main", "Use the main branch only.")
+    head = git("rev-parse", "HEAD")
+    require(head == git("rev-parse", "refs/heads/main"), "HEAD is not the local main ref.")
+    return head
+
+
+def require_live_main(head: str) -> None:
+    """The resolver must never label a stale local checkout as the latest source."""
+    remote = git("remote", "get-url", "origin")
+    allowed = {"https://github.com/" + REPO, "git@github.com:" + REPO,
+               "ssh://git@github.com/" + REPO}
+    require(remote.removesuffix(".git") in allowed, "Origin is not the primary repository.")
+    result = subprocess.run(["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"],
+                            cwd=ROOT, text=True, capture_output=True, timeout=30)
+    require(result.returncode == 0, "Cannot verify live origin/main; fetch and retry.")
+    require(result.stdout.split() == [head, "refs/heads/main"],
+            "Local main is stale or remote main changed; fetch and retry.")
+
+
+def draft_path(day: str) -> str:
+    # ISO date parsing also rejects impossible calendar dates.
+    require(datetime.fromisoformat(day).date().isoformat() == day, "Invalid draft date.")
+    return f"{DRAFT_DIR}/{PREFIX}{day}-DRAFT.md"
+
+
+def draft_candidates(paths: list[str]) -> list[str]:
+    return sorted(path for path in paths if
+                  str(PurePosixPath(path).parent) == DRAFT_DIR and
+                  DRAFT_NAME.fullmatch(PurePosixPath(path).name))
+
+
+def single_draft(paths: list[str], allow_absent: bool = False) -> str | None:
+    matches = draft_candidates(paths)
+    if allow_absent and not matches:
+        return None
+    require(len(matches) == 1, "Expected exactly one current draft; found " + str(len(matches)))
     return matches[0]
 
 
+def locate() -> Path:
+    directory = ROOT / DRAFT_DIR
+    files = [p.relative_to(ROOT).as_posix() for p in directory.iterdir() if p.is_file()]
+    path = ROOT / single_draft(files)
+    require(not path.is_symlink(), "The draft must be a regular file, not a symlink.")
+    return path
+
+
+def tracked_draft(ref: str, allow_absent: bool = False) -> str | None:
+    paths = git("ls-tree", "-r", "--name-only", ref, "--", DRAFT_DIR).splitlines()
+    return single_draft(paths, allow_absent)
+
+
+def one_match(pattern: re.Pattern, text: str, message: str) -> re.Match:
+    matches = list(pattern.finditer(text))
+    require(len(matches) == 1, message)
+    return matches[0]
+
+
+def split_identity(text: str) -> tuple[str, str]:
+    require(text.startswith(START) and text.count(START) == 1 and text.count(END) == 1,
+            "Missing, misplaced or duplicate identity block.")
+    stop = text.index(END) + len(END)
+    return text[:stop], text[stop:]
+
+
+def article_number(body: str) -> str:
+    # Discover the article from its unique subject/title, not a frozen numeric ID.
+    return one_match(ARTICLE_RE, body, "Identity lifecycle article is missing or ambiguous.").group(1)
+
+
+def revision_of(header: str) -> tuple[str, int]:
+    match = one_match(VERSION_RE, header, "Missing or ambiguous draft version identifier.")
+    day, revision = match.group(1), int(match.group(2))
+    datetime.strptime(day, "%Y%m%d")
+    require(1 <= revision <= 999, "Invalid draft revision.")
+    return day, revision
+
+
+def next_revision(previous: tuple[str, int] | None, day: str) -> int:
+    datetime.strptime(day, "%Y%m%d")
+    if previous is None:
+        return 1
+    require(day >= previous[0], "Refusing to backdate a draft version.")
+    revision = previous[1] + 1 if day == previous[0] else 1
+    require(revision <= 999, "Daily revision counter exceeded 999.")
+    return revision
+
+
 def block(now: datetime, revision: int, relative_path: str) -> str:
-    local = now.astimezone(ZoneInfo("Asia/Damascus"))
+    require(1 <= revision <= 999, "Invalid revision for new header.")
+    local = now.astimezone(DAMASCUS)
     day = local.date().isoformat()
     stamp = local.isoformat(timespec="seconds")
     utc_stamp = local.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    compact = day.replace("-", "")
+    require(relative_path == draft_path(day), "New header path must match its Damascus date.")
     return (
         START + "\n# هوية إصدار مسودة دستور X-MOOD PLATFORM\n\n"
         + "**الاسم الرسمي:** X-MOOD PLATFORM  \n"
         + "**اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  \n"
-        + "**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-" + compact + "-DRAFT-" + format(revision, "03d") + "  \n"
+        + "**معرّف الإصدار:** " + PREFIX + day.replace("-", "") + "-DRAFT-" + format(revision, "03d") + "  \n"
         + "**تاريخ إنشاء الإصدار الحالي:** " + stamp + "  \n"
-        + "**تاريخ آخر تعديل لهذا الإصدار:** " + stamp + "  \n"
-        + "**وقت التحرير المقابل بتوقيت UTC:** " + utc_stamp + "  \n"
+        + "**تاريخ آخر تعديل لهذا الإصدار:** " + stamp + "\n"
+        + "**وقت التحرير المقابل بتوقيت UTC:** " + utc_stamp + "\n"
         + "**منطقة التوقيت المرجعية:** Asia/Damascus  \n"
-        + "**المستودع الأساسي:** productionhome2022-hash/x-mood-platform  \n"
+        + "**المستودع الأساسي:** " + REPO + "  \n"
         + "**الفرع:** main  \n"
         + "**المسار الرسمي لهذا الإصدار:** " + relative_path + "  \n"
-        + "**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  \n"
+        + STATUS + "  \n"
         + "**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA ووقت Commit الفعلي يسجلون بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.\n\n---\n\n"
-        + END + "\n\n"
+        + END
     )
+
 
 def replace_block(text: str, new_block: str) -> str:
-    if START in text and END in text:
-        return re.sub(re.escape(START) + r"[\s\S]*?" + re.escape(END) + r"\s*", new_block, text, count=1)
-    return new_block + text
+    _, body = split_identity(text)
+    result = new_block + body
+    require(split_identity(result)[1] == body, "Substantive text changed during refresh.")
+    return result
 
 
-def update_active_references(old_relative: str, new_relative: str) -> None:
-    result = subprocess.run(
-        ["git", "grep", "-l", "-F", old_relative],
-        cwd=ROOT, text=True, capture_output=True
-    )
-    if result.returncode not in (0, 1):
-        fail("Could not safely inventory active references to the previous path.")
-    allowed_targets = {old_relative, SCRIPT_RELATIVE}
-    pending: dict[str, str] = {}
-    for name in result.stdout.splitlines():
-        if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
-            continue
-        if name not in allowed_targets:
-            fail("Active reference is outside the authorized draft/script scope: " + name)
-        target = ROOT / name
-        if not target.is_file():
-            fail("Reference target disappeared during path synchronization: " + name)
-        original = target.read_text(encoding="utf-8")
-        updated = original.replace(old_relative, new_relative)
-        if updated != original:
-            pending[name] = updated
-    for name, updated in pending.items():
-        (ROOT / name).write_text(updated, encoding="utf-8")
-
-def check_active_references(current_relative: str) -> None:
-    pattern = PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md"
-    result = subprocess.run(
-        ["git", "grep", "-n", "-o", "-E", pattern],
-        cwd=ROOT, text=True, capture_output=True
-    )
-    if result.returncode not in (0, 1):
-        fail("Could not safely verify active references to dated draft paths.")
-    allowed_targets = {current_relative, SCRIPT_RELATIVE}
-    current_name = Path(current_relative).name
-    seen_files: set[str] = set()
+def active_references(ref: str | None = None) -> list[tuple[str, str]]:
+    args = ["git", "grep", "-n", "-o", "-E", REFERENCE_PATTERN]
+    if ref:
+        args.append(ref)
+    args.append("--")
+    result = subprocess.run(args, cwd=ROOT, text=True, capture_output=True)
+    require(result.returncode in (0, 1), "Cannot safely inventory dated draft references.")
+    references = []
     for line in result.stdout.splitlines():
-        parts = line.split(":", 2)
-        if len(parts) != 3:
-            fail("Could not parse a dated-draft reference result safely.")
+        if ref:
+            require(line.startswith(ref + ":"), "Cannot parse Git tree reference.")
+            line = line[len(ref) + 1:]
+        parts = line.rsplit(":", 2)
+        require(len(parts) == 3, "Cannot safely parse a dated reference.")
         name, _, match = parts
-        if name.startswith(("docs/governance/history/", "docs/governance/archive/")):
-            continue
-        if name not in allowed_targets:
-            fail("Active dated-draft reference is outside the authorized draft/script scope: " + name)
-        if match != current_name:
-            fail("Stale reference to a previous dated draft path remains in: " + name)
-        seen_files.add(name)
-    if current_relative not in seen_files or SCRIPT_RELATIVE not in seen_files:
-        fail("The current dated draft path must be declared in both the draft identity header and refresh script self-test.")
+        if not name.startswith(ARCHIVE_PREFIXES):
+            references.append((name, match))
+    return references
+
+
+def check_active_references(current_relative: str, ref: str) -> None:
+    current_name = PurePosixPath(current_relative).name
+    seen = False
+    for name, match in active_references(ref):
+        require(name == current_relative,
+                "Active dated-draft reference outside the current document (path must be dynamic): " + name)
+        require(match == current_name, "Stale dated-draft reference remains in: " + name)
+        if name == current_relative:
+            seen = True
+    require(seen, "The current draft path is not declared in the tracked document.")
+
 
 def refresh() -> None:
     self_test()
-    if git("branch", "--show-current") != "main":
-        fail("Refresh is permitted only on main.")
+    head = require_main()
     old_path = locate()
-    old_text = old_path.read_text(encoding="utf-8")
-    now = datetime.now(ZoneInfo("Asia/Damascus"))
-    now_day = now.date().isoformat()
-    old_version = VERSION_RE.search(old_text)
-    revision = int(old_version.group(2)) + 1 if old_version and old_version.group(1) == now_day.replace("-", "") else 1
-    if revision > 999:
-        fail("Daily revision counter exceeded 999.")
-    new_path = DRAFT_DIR / (PREFIX + now_day + "-DRAFT.md")
-    if new_path != old_path and new_path.exists():
-        fail("Destination exists; refusing to overwrite.")
-    relative = new_path.relative_to(ROOT).as_posix()
     old_relative = old_path.relative_to(ROOT).as_posix()
+    old_text = old_path.read_bytes().decode("utf-8")
+    _, body = split_identity(old_text)
+    article_number(body)
+    # Use the committed version, not an earlier uncommitted refresh, to advance exactly once.
+    committed = tracked_draft(head)
+    previous_header, _ = split_identity(git_bytes("show", f"{head}:{committed}").decode("utf-8"))
+    previous = revision_of(previous_header)
+    now = datetime.now(DAMASCUS)
+    day = now.date().isoformat()
+    revision = next_revision(previous, day.replace("-", ""))
+    new_relative = draft_path(day)
+    new_path = ROOT / new_relative
+    require(old_relative in {committed, new_relative}, "Working draft path differs from both committed and current dated paths.")
+    require(new_path == old_path or not new_path.exists(), "Destination exists; refusing to overwrite.")
+    # Only the version header may change; a dated body reference needs separately authorized editing.
+    require(not re.search(REFERENCE_PATTERN, body),
+            "A dated draft reference exists in substantive text; review before refreshing.")
+    for name, _ in active_references():
+        require(name in {old_relative, committed, SCRIPT_RELATIVE},
+                "Active reference outside authorized draft/script scope: " + name)
+        require(name != SCRIPT_RELATIVE, "Script must construct current paths dynamically, not embed dated literals.")
+    new_text = replace_block(old_text, block(now, revision, new_relative))
     if new_path != old_path:
-        update_active_references(old_relative, relative)
-        old_text = old_path.read_text(encoding="utf-8")
         old_path.rename(new_path)
-    new_text = replace_block(old_text, block(now, revision, relative))
-    new_path.write_text(new_text, encoding="utf-8")
-    print("Refreshed " + relative + " revision " + format(revision, "03d"))
-    print("Substantive text outside the identity block was preserved.")
+    new_path.write_bytes(new_text.encode("utf-8"))
+    print("Refreshed " + new_relative + " revision " + format(revision, "03d"))
+    print("Substantive text outside the identity block was preserved byte-for-byte.")
 
 
-def check() -> None:
-    self_test()
-    if git("branch", "--show-current") != "main":
-        fail("Check is permitted only on main.")
-    path = locate()
-    text = path.read_text(encoding="utf-8")
-    version, created, modified, utc_edit, declared = (
-        VERSION_RE.search(text), CREATED_RE.search(text), MODIFIED_RE.search(text),
-        UTC_EDIT_RE.search(text), PATH_RE.search(text)
-    )
-    if not all((version, created, modified, utc_edit, declared)):
-        fail("Identity header is incomplete.")
+def validate_header(text: str, relative: str) -> dict:
+    header, body = split_identity(text)
+    day, revision = revision_of(header)
+    created = one_match(CREATED_RE, header, "Missing or ambiguous creation timestamp.")
+    modified = one_match(MODIFIED_RE, header, "Missing or ambiguous modification timestamp.")
+    utc_edit = one_match(UTC_EDIT_RE, header, "Missing or ambiguous UTC timestamp.")
+    declared = one_match(PATH_RE, header, "Missing or ambiguous declared path.")
     created_at = datetime.fromisoformat(created.group(1))
     modified_at = datetime.fromisoformat(modified.group(1))
     utc_edit_at = datetime.fromisoformat(utc_edit.group(1).replace("Z", "+00:00"))
-    damascus = ZoneInfo("Asia/Damascus")
-    if created_at.tzinfo is None or modified_at.tzinfo is None:
-        fail("Creation and modification timestamps must include an explicit timezone offset.")
-    if created_at.astimezone(damascus).replace(microsecond=0).isoformat() != created_at.replace(microsecond=0).isoformat():
-        fail("Creation timestamp is not expressed in Asia/Damascus.")
-    if modified_at.astimezone(damascus).replace(microsecond=0).isoformat() != modified_at.replace(microsecond=0).isoformat():
-        fail("Modification timestamp is not expressed in Asia/Damascus.")
-    if created_at.date() != modified_at.date():
-        fail("Current-version creation and last-modified dates must match.")
-    if created_at.astimezone(timezone.utc) > modified_at.astimezone(timezone.utc):
-        fail("Creation timestamp cannot be later than the last-modified timestamp.")
-    if utc_edit_at.astimezone(timezone.utc).replace(microsecond=0) != modified_at.astimezone(timezone.utc).replace(microsecond=0):
-        fail("UTC edit timestamp does not match the Damascus edit timestamp.")
-    if "**منطقة التوقيت المرجعية:** Asia/Damascus" not in text:
-        fail("The declared timezone reference must be Asia/Damascus.")
-    path_date = re.search(r"(\d{4}-\d{2}-\d{2})-DRAFT\.md$", path.name)
-    if not path_date or path_date.group(1) != created_at.date().isoformat() or created_at.date() != modified_at.date():
-        fail("Filename, creation date and last-modified date do not match.")
-    if version.group(1) != created_at.date().isoformat().replace("-", ""):
-        fail("Version identifier date does not match header date.")
-    if declared.group(1).strip() != path.relative_to(ROOT).as_posix():
-        fail("Declared path does not match actual path.")
-    check_active_references(path.relative_to(ROOT).as_posix())
-    if "## المادة 188: الهوية المتجددة للإصدارات الدستورية وتاريخ إنشائها وسجلها التقني" not in text:
-        fail("Permanent constitutional Article 188 is missing.")
-    latest_iso = git("log", "-1", "--format=%cI", "--", path.relative_to(ROOT).as_posix())
-    commit_at = datetime.fromisoformat(latest_iso.replace("Z", "+00:00"))
-    commit_damascus = commit_at.astimezone(damascus)
-    commit_day = commit_damascus.date().isoformat()
-    if commit_day != modified_at.date().isoformat():
-        fail("Header date does not match latest file Commit date in Asia/Damascus.")
-    if modified_at.astimezone(timezone.utc) > commit_at.astimezone(timezone.utc):
-        fail("Recorded file-edit timestamp is later than the actual Git Commit time.")
-    current_relative = path.relative_to(ROOT).as_posix()
-    file_commit = git("log", "-1", "--format=%H", "--", current_relative)
-    file_changes = git("diff-tree", "--no-commit-id", "--name-status", "-r", file_commit).splitlines()
-    parent_result = subprocess.run(["git", "rev-parse", file_commit + "^"], cwd=ROOT, text=True, capture_output=True)
-    prior_paths = []
-    deleted_paths = []
-    added_current = False
-    modified_current = False
-    for line in file_changes:
-        parts = line.split("\t")
-        if parts[0].startswith("R") and len(parts) == 3 and parts[2] == current_relative:
-            prior_paths.append(parts[1])
-        elif len(parts) >= 2 and parts[0] == "M" and parts[1] == current_relative:
-            prior_paths.append(parts[1])
-            modified_current = True
-        elif len(parts) >= 2 and parts[0] == "A" and parts[1] == current_relative:
-            added_current = True
-        elif len(parts) >= 2 and parts[0] == "D" and PREFIX in parts[1]:
-            deleted_paths.append(parts[1])
-    if added_current and deleted_paths:
-        prior_paths.extend(deleted_paths)
-    if parent_result.returncode == 0:
-        parent = parent_result.stdout.strip()
-        previous = None
-        for prior in prior_paths:
-            raw = subprocess.run(["git", "show", parent + ":" + prior], cwd=ROOT, text=True, capture_output=True)
-            match = VERSION_RE.search(raw.stdout) if raw.returncode == 0 else None
-            if match:
-                previous = (match.group(1), int(match.group(2)))
-                break
-        if previous is not None:
-            current = (version.group(1), int(version.group(2)))
-            if current[0] == previous[0] and current[1] <= previous[1]:
-                fail("Draft-changing Commit did not advance daily revision.")
-            if current[0] != previous[0] and current[0] <= previous[0]:
-                fail("Draft-changing Commit did not advance date-based version.")
-        elif not (added_current and not deleted_paths):
-            fail("Could not verify the previous draft version for the latest file Commit.")
-        elif int(version.group(2)) != 1:
-            fail("The first draft version for a new dated path must start at DRAFT-001.")
-    elif int(version.group(2)) != 1:
-        fail("The first draft version must start at DRAFT-001.")
-    blob_sha = git("rev-parse", "HEAD:" + current_relative)
-    print("Constitutional version identity: PASS")
-    print("Path: " + path.relative_to(ROOT).as_posix())
-    print("File timestamp (Asia/Damascus): " + modified_at.isoformat(timespec="seconds"))
-    print("Commit time (UTC): " + commit_at.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))
-    print("Commit time (Asia/Damascus): " + commit_damascus.isoformat(timespec="seconds"))
-    print("Commit SHA: " + file_commit)
-    print("Git Blob SHA: " + blob_sha)
+    for stamp in (created_at, modified_at):
+        require(stamp.astimezone(DAMASCUS).isoformat() == stamp.isoformat(),
+                "Timestamp is not expressed in Asia/Damascus.")
+    require(created_at == modified_at, "Creation and modification timestamps for this revision differ.")
+    require(utc_edit_at == modified_at, "UTC edit timestamp does not match the Damascus edit timestamp.")
+    require(day == modified_at.date().isoformat().replace("-", ""), "Version identifier date differs from header.")
+    require(relative == draft_path(modified_at.date().isoformat()) and declared.group(1).strip() == relative,
+            "Filename, declared path and header date do not match.")
+    for expected in ("**منطقة التوقيت المرجعية:** Asia/Damascus", "**المستودع الأساسي:** " + REPO,
+                     "**الفرع:** main", STATUS):
+        require(expected in header, "Identity header lacks required scope/status: " + expected)
+    return {"day": day, "revision": revision, "modified_at": modified_at, "article": article_number(body)}
 
-def self_test() -> None:
+
+def file_record(head: str, relative: str) -> dict:
+    file_commit = git("log", "-1", "--format=%H", head, "--", relative)
+    require(bool(file_commit), "No Git history for current document.")
+    shallow_path = Path(git("rev-parse", "--git-path", "shallow"))
+    if not shallow_path.is_absolute():
+        shallow_path = ROOT / shallow_path
+    require(not shallow_path.exists() or file_commit not in shallow_path.read_text(encoding="utf-8").splitlines(),
+            "Current document commit is at a shallow-history boundary; fetch deeper history before resolving.")
+    commit_at = datetime.fromisoformat(git("show", "-s", "--format=%cI", file_commit).replace("Z", "+00:00"))
+    return {"path": relative, "main_sha": head, "document_commit_sha": file_commit,
+            "blob_sha": git("rev-parse", f"{head}:{relative}"),
+            "commit_time_utc": commit_at.astimezone(timezone.utc).isoformat(timespec="seconds"),
+            "commit_time_damascus": commit_at.astimezone(DAMASCUS).isoformat(timespec="seconds")}
+
+
+def previous_version(file_commit: str) -> tuple[str, int] | None:
+    # The preceding tracked draft is discovered in the parent tree, including across renames.
+    parents = git("show", "-s", "--format=%P", file_commit).split()
+    require(len(parents) <= 1, "Draft history is ambiguous (merge commit).")
+    if not parents:
+        # A shallow boundary is not proof of initial creation.
+        require(git("rev-parse", "--is-shallow-repository") == "false", "Full Git history is required for initial-version verification.")
+        return None
+    parent = parents[0]
+    prior = tracked_draft(parent, allow_absent=True)
+    if prior is None:
+        return None
+    header, _ = split_identity(git_bytes("show", f"{parent}:{prior}").decode("utf-8"))
+    return revision_of(header)
+
+
+def check(quiet: bool = False) -> dict:
+    self_test(quiet=quiet)
+    head = require_main()
+    relative = tracked_draft(head)
+    require(locate().relative_to(ROOT).as_posix() == relative, "Working and committed draft paths differ.")
+    raw = git_bytes("show", f"{head}:{relative}")
+    require((ROOT / relative).read_bytes() == raw, "Working draft differs from committed content.")
+    require((ROOT / SCRIPT_RELATIVE).read_bytes() == git_bytes("show", f"{head}:{SCRIPT_RELATIVE}"),
+            "Running validator differs from the committed validator.")
+    identity = validate_header(raw.decode("utf-8"), relative)
+    check_active_references(relative, head)
+    record = file_record(head, relative)
+    edit = identity["modified_at"]
+    commit_time = datetime.fromisoformat(record["commit_time_utc"])
+    require(edit.date() == commit_time.astimezone(DAMASCUS).date(), "Header date differs from actual Git commit date.")
+    require(edit <= commit_time, "File-edit timestamp is later than actual Git commit time.")
+    previous = previous_version(record["document_commit_sha"])
+    require(identity["revision"] == next_revision(previous, identity["day"]),
+            "Draft-changing commit did not advance to the exact next daily revision.")
+    record.update({"status": "draft-not-operative", "version": PREFIX + identity["day"] + "-DRAFT-" + format(identity["revision"], "03d"),
+                   "edit_time_damascus": edit.isoformat(timespec="seconds"), "identity_article": identity["article"]})
+    if not quiet:
+        print("Constitutional version identity: PASS")
+        print("Identity article: " + record["identity_article"])
+        print("Version: " + record["version"])
+        print("Path: " + relative)
+        print("File timestamp (Asia/Damascus): " + record["edit_time_damascus"])
+        print("Commit time (UTC): " + record["commit_time_utc"])
+        print("Commit time (Asia/Damascus): " + record["commit_time_damascus"])
+        print("Commit SHA: " + record["document_commit_sha"])
+        print("Git Blob SHA: " + record["blob_sha"])
+    return record
+
+
+def resolve_operative(head: str) -> dict:
+    # Follow the explicit authority pointer, never choose an approved-looking historical filename.
+    agents = git_bytes("show", f"{head}:AGENTS.md").decode("utf-8")
+    relative = one_match(AGENTS_PATH_RE, agents, "Missing or ambiguous operative Constitution pointer in AGENTS.md.").group(1).strip()
+    path = PurePosixPath(relative)
+    require(not path.is_absolute() and ".." not in path.parts and path.parent == PurePosixPath("docs/governance") and path.suffix == ".md",
+            "Unsafe or non-operative Constitution path.")
+    raw = git_bytes("show", f"{head}:{relative}")
+    require(raw == git_bytes("show", f"{head}:README.md"), "Operative Constitution and README are not identical.")
+    text = raw.decode("utf-8")
+    version = one_match(APPROVED_RE, text, "Missing or ambiguous approved version identifier.").group(1)
+    require(one_match(OP_PATH_RE, text, "Missing or ambiguous governing path.").group(1).strip() == relative,
+            "Operative header does not match the authority pointer.")
+    require("مسودة غير نافذة" not in text.split("---", 1)[0], "A draft cannot be resolved as operative.")
+    record = file_record(head, relative)
+    record.update({"status": "approved-operative-pointer", "version": version,
+                   "verification": "authority pointer and exact README parity; separate operative governance gate remains required"})
+    return record
+
+
+def resolve(kind: str) -> None:
+    head = require_main()
+    require_live_main(head)
+    record = check(quiet=True) if kind == "draft" else resolve_operative(head)
+    require(require_main() == head, "Local main changed during resolution.")
+    require_live_main(head)
+    print(json.dumps(record, ensure_ascii=False, indent=2))
+
+
+def expect_failure(function, *args) -> None:
+    try:
+        function(*args)
+    except (ValueError, TypeError):
+        return
+    raise AssertionError("Expected failure: " + function.__name__)
+
+
+def self_test(quiet: bool = False) -> None:
     sample_time = datetime.fromisoformat("2026-12-24T03:02:00+03:00")
-    sample = block(sample_time, 1, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
-    assert VERSION_RE.search(sample)
-    assert CREATED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
-    assert MODIFIED_RE.search(sample).group(1) == "2026-12-24T03:02:00+03:00"
-    assert UTC_EDIT_RE.search(sample).group(1) == "2026-12-24T00:02:00Z"
-    assert re.search(r"(\d{4}-\d{2}-\d{2})-DRAFT\.md$", "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
-    assert re.search(PREFIX + r"[0-9]{4}-[0-9]{2}-[0-9]{2}-DRAFT[.]md", "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md")
-    updated = replace_block(sample + "BODY", block(sample_time, 2, "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-24-DRAFT.md"))
-    assert "DRAFT-002" in updated and updated.endswith("BODY")
-    assert updated.count(START) == 1
-    print("Constitutional version identity self-tests: PASS")
+    relative = draft_path(sample_time.date().isoformat())
+    header = block(sample_time, 1, relative)
+    body = "\n\n## المادة 18.2: " + ARTICLE_TITLE + "\n\n18.2.1. BODY\n\n"
+    sample = header + body
+    require(validate_header(sample, relative)["article"] == "18.2", "Article discovery failed.")
+    require(validate_header(sample.replace("18.2", "22.7"), relative)["article"] == "22.7", "Renumbering broke discovery.")
+    require(split_identity(replace_block(sample, block(sample_time, 2, relative)))[1] == body, "Refresh changed body bytes.")
+    require(revision_of(header) == ("20261224", 1), "Version parsing failed.")
+    require(one_match(UTC_EDIT_RE, header, "UTC missing").group(1) == "2026-12-24T00:02:00Z", "Timezone conversion failed.")
+    require(next_revision(("20261224", 7), "20261224") == 8, "Same-day revision failed.")
+    require(next_revision(("20261224", 7), "20261225") == 1, "Date turnover failed.")
+    expect_failure(next_revision, ("20261224", 7), "20261223")
+    expect_failure(next_revision, ("20261224", 999), "20261224")
+    expect_failure(validate_header, sample, draft_path("2026-12-25"))
+    expect_failure(validate_header, sample.replace("2026-12-24T00:02:00Z", "2026-12-24T00:03:00Z"), relative)
+    expect_failure(article_number, body.replace(ARTICLE_TITLE, "Different title"))
+    expect_failure(article_number, body + body.replace("18.2", "18.3"))
+    expect_failure(split_identity, sample + END)
+    expect_failure(single_draft, [])
+    expect_failure(single_draft, [relative, draft_path("2026-12-25")])
+    require(single_draft([relative, "docs/governance/archive/" + PurePosixPath(relative).name]) == relative,
+            "Historical archive selected as current draft.")
+    if not quiet:
+        print("Constitutional version identity self-tests: PASS")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -263,13 +401,19 @@ def main() -> None:
     group.add_argument("--refresh", action="store_true")
     group.add_argument("--check", action="store_true")
     group.add_argument("--self-test", action="store_true")
+    group.add_argument("--resolve", choices=("draft", "operative"), help="Resolve the live main document without guessing a dated filename.")
     args = parser.parse_args()
-    if args.refresh:
-        refresh()
-    elif args.check:
-        check()
-    else:
-        self_test()
+    try:
+        if args.refresh:
+            refresh()
+        elif args.check:
+            check()
+        elif args.resolve:
+            resolve(args.resolve)
+        else:
+            self_test()
+    except (ValueError, OSError, subprocess.SubprocessError) as error:
+        fail(str(error))
 
 
 if __name__ == "__main__":
