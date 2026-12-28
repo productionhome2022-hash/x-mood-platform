@@ -210,6 +210,7 @@ def check_active_references(current_relative: str, ref: str) -> None:
 def refresh() -> None:
     self_test()
     head = require_main()
+    require_live_main(head)
     old_path = locate()
     old_relative = old_path.relative_to(ROOT).as_posix()
     old_text = old_path.read_bytes().decode("utf-8")
@@ -234,6 +235,9 @@ def refresh() -> None:
                 "Active reference outside authorized draft/script scope: " + name)
         require(name != SCRIPT_RELATIVE, "Script must construct current paths dynamically, not embed dated literals.")
     new_text = replace_block(old_text, block(now, revision, new_relative))
+    require(require_main() == head, "Local main changed during refresh.")
+    require_live_main(head)
+    require(datetime.now(DAMASCUS).date().isoformat() == day, "Damascus date changed during refresh; retry.")
     if new_path != old_path:
         old_path.rename(new_path)
     new_path.write_bytes(new_text.encode("utf-8"))
@@ -330,6 +334,13 @@ def check(quiet: bool = False) -> dict:
     return record
 
 
+def operative_path_matches(declared: str, authoritative: str) -> bool:
+    # The current approved heading ends its sentence with a period after .md.
+    # Accept only that exact punctuation; never trim arbitrary characters or paths.
+    value = declared.strip()
+    return value in (authoritative, authoritative + ".")
+
+
 def resolve_operative(head: str) -> dict:
     # Follow the explicit authority pointer, never choose an approved-looking historical filename.
     agents = git_bytes("show", f"{head}:AGENTS.md").decode("utf-8")
@@ -341,7 +352,8 @@ def resolve_operative(head: str) -> dict:
     require(raw == git_bytes("show", f"{head}:README.md"), "Operative Constitution and README are not identical.")
     text = raw.decode("utf-8")
     version = one_match(APPROVED_RE, text, "Missing or ambiguous approved version identifier.").group(1)
-    require(one_match(OP_PATH_RE, text, "Missing or ambiguous governing path.").group(1).strip() == relative,
+    declared = one_match(OP_PATH_RE, text, "Missing or ambiguous governing path.").group(1)
+    require(operative_path_matches(declared, relative),
             "Operative header does not match the authority pointer.")
     require("مسودة غير نافذة" not in text.split("---", 1)[0], "A draft cannot be resolved as operative.")
     record = file_record(head, relative)
@@ -352,6 +364,8 @@ def resolve_operative(head: str) -> dict:
 
 def resolve(kind: str) -> None:
     head = require_main()
+    require((ROOT / SCRIPT_RELATIVE).read_bytes() == git_bytes("show", f"{head}:{SCRIPT_RELATIVE}"),
+            "Running resolver differs from the committed resolver.")
     require_live_main(head)
     record = check(quiet=True) if kind == "draft" else resolve_operative(head)
     require(require_main() == head, "Local main changed during resolution.")
@@ -391,6 +405,12 @@ def self_test(quiet: bool = False) -> None:
     expect_failure(single_draft, [relative, draft_path("2026-12-25")])
     require(single_draft([relative, "docs/governance/archive/" + PurePosixPath(relative).name]) == relative,
             "Historical archive selected as current draft.")
+    approved_path = "docs/governance/approved-example.md"
+    require(operative_path_matches(approved_path, approved_path) and
+            operative_path_matches(approved_path + ".  ", approved_path), "Approved pointer punctuation failed.")
+    require(not operative_path_matches(approved_path + "..", approved_path) and
+            not operative_path_matches(approved_path.replace("example", "different"), approved_path),
+            "Mismatching approved path was accepted.")
     if not quiet:
         print("Constitutional version identity self-tests: PASS")
 
