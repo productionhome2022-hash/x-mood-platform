@@ -1,0 +1,36 @@
+{
+  "schema": "xmood-landing-provider-state-v1",
+  "scopeDecisionEvidenceSha256": "344669b6c2dc99e0319cf98ef80d78bd4e96cc510bdf6aa375046cef01f4e843",
+  "rulesCorrectionDecisionEvidenceSha256": "c6a41e0729774142d170b9f80df46121c4388a064962ea271a4c43e3ddb6d571",
+  "projectId": "mawda-app-2026",
+  "projectNumber": "697303475139",
+  "siteId": "x-mood-platform",
+  "firestoreRulesState": "LIVE_READBACK_VERIFIED",
+  "billingState": "SPARK_NO_BILLING_VERIFIED",
+  "functionsState": "ABSENT_OR_DISABLED_VERIFIED",
+  "newSiteState": "RESERVED_NO_RELEASE_VERIFIED",
+  "legacyAndOldClients": "EXCLUDED_NOT_ASSERTED_DISABLED",
+  "authProviderState": "NOT_ASSERTED_DISABLED_NO_ARTIFACT_CONSUMER",
+  "protectedServicesScope": "NO_NEW_ACCESS_NO_PROVIDER_MUTATION",
+  "rulesSourceSha": "ecd767668def49c65536d2ee5a7ee7c4e364bcf2",
+  "rulesBlob": "baecf9f87f3c6328e3540ce692015bc2e10e4b8b",
+  "rulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
+  "liveRulesReadbackSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
+  "liveRulesRevisionLabel": "Today • 11:39 PM",
+  "liveRulesReadbackMethod": "DASHBOARD_RELOAD_EXACT_TEXT",
+  "independentReadbackRef": "Production Firebase console Firestore (default) published starred revision; editor exact 34 lines before publish, exact independent page reload and no unpublished changes. Prior permissive rules replaced only after explicit scope approval. Rules-only run/job/archive and tracked manifests independently checked. No raw provider ruleset ID visible. Separate read-only RTDB, Functions, Storage, Hosting and Spark console checks confirmed. No native application, legacy Hosting target, user data, credentials, billing or provider resource other than the separately authorized Firestore rules changed.",
+  "observedAtUtc": "2026-12-29T22:41:56Z",
+  "rulesLaneRunId": "52627997763",
+  "rulesLaneRunAttempt": "1",
+  "rulesLaneArtifactId": "18190072531",
+  "rulesLaneArtifactSha256": "8db0d6d0dde72a4d20c8bb833498e5450da15ccf8c5df7450426f7c83a5d2545",
+  "rtdbInstanceId": "mawda-app-2026-default-rtdb",
+  "rtdbState": "LOCKED_READ_WRITE_FALSE_VERIFIED",
+  "rtdbRules": {
+    "rules": {
+      ".read": false,
+      ".write": false
+    }
+  },
+  "storageState": "SPARK_BILLING_REQUIRED_NO_BUCKET_ACCESS_VERIFIED"
+}

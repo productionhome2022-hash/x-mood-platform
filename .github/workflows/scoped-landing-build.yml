@@ -1,0 +1,136 @@
+name: Scoped landing-only exact-SHA build and evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA for public landing and PWA install only
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+
+concurrency:
+  group: x-mood-landing-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build scoped landing artifact
+    runs-on: ubuntu-24.04
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+      OUT: ${{ runner.temp }}/scoped-landing-candidate
+    steps:
+      - name: Reject unauthorized or stale dispatch instead of a skipped success
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Require exact current main and executed constitutional preflight
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/constitution-governance.yml/runs?head_sha=$SHA&event=push&per_page=100")"
+          row="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha==$sha and .head_branch=="main" and .event=="push")]|sort_by(.run_number)|last' <<< "$runs")"
+          jq -e '.status=="completed" and .conclusion=="success"' <<< "$row" >/dev/null
+          id="$(jq -r .id <<< "$row")"; attempt="$(jq -r .run_attempt <<< "$row")"
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt/jobs?per_page=100")"
+          jq -e --arg sha "$SHA" '.total_count==3 and ([.jobs[]|select(.head_sha==$sha and .status=="completed" and .conclusion=="success")]|length)==3 and ([.jobs[]|select(.name=="Verify supreme constitution and lifecycle alignment")]|length)==1' <<< "$jobs" >/dev/null
+          python3 scripts/verify_constitution_governance.py --self-test
+          python3 scripts/verify_constitution_governance.py
+      - name: Build immutable exact-source static landing artifact; no SDK or backend
+        run: |
+          set -euo pipefail
+          node scripts/landing-only/build.cjs --out "$OUT"
+          node scripts/landing-only/verify.cjs "$OUT"
+          (cd "$OUT" && sha256sum -c artifact.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-candidate-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    name: Independent scoped landing verification
+    needs: build
+    runs-on: ubuntu-24.04
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+      OUT: ${{ runner.temp }}/scoped-landing-candidate
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: scoped-landing-candidate-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.OUT }}
+      - name: Independent artifact integrity and applicable static security and functional tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          node --test tool/landing_only.test.cjs
+          python3 -m unittest discover -s tool -p test_verify_scoped_landing_release.py
+          node scripts/landing-only/verify.cjs "$OUT"
+          (cd "$OUT" && sha256sum -c artifact.sha256)
+      - name: Independently corroborate the actual isolated Firestore rules lane on exact rule bytes
+        run: |
+          set -euo pipefail
+          record=scripts/landing-only/verified-provider-state.json
+          id="$(jq -er .rulesLaneRunId "$record")"; attempt="$(jq -er .rulesLaneRunAttempt "$record")"; artifact="$(jq -er .rulesLaneArtifactId "$record")"
+          [[ "$id" =~ ^[1-9][0-9]*$ && "$attempt" =~ ^[1-9][0-9]*$ && "$artifact" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt" > "$RUNNER_TEMP/rules-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt/jobs?per_page=100" > "$RUNNER_TEMP/rules-jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact" > "$RUNNER_TEMP/rules-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/rules-artifact.zip"
+          python3 scripts/verify_scoped_landing_release.py rules-lane "$SHA" "$RUNNER_TEMP/rules-artifact.zip" "$RUNNER_TEMP/rules-run.json" "$RUNNER_TEMP/rules-jobs.json" "$RUNNER_TEMP/rules-artifact.json"
+      - name: Independent final constitutional and provider-state review; no release authority
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          python3 scripts/verify_scoped_landing_release.py receipt "$SHA" "$OUT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/scoped-landing-attestation.json"
+          python3 - "$RUNNER_TEMP/scoped-landing-attestation.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          print("Exact scoped candidate digest:",r["manifestSha256"])
+          print("Scope only; full application acceptance BLOCKED; owner artifact-specific dispatch required.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-attestation-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scoped-landing-attestation.json
+          if-no-files-found: error
+          retention-days: 7

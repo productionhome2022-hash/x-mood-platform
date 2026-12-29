@@ -1,0 +1,171 @@
+name: Scoped landing-only accepted artifact Hosting release
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA of accepted public landing-only candidate
+        required: true
+        type: string
+      build_run_id:
+        description: Actual successful independent scoped build run ID
+        required: true
+        type: string
+      build_attempt:
+        description: Actual successful build run attempt
+        required: true
+        type: string
+      artifact_manifest_sha256:
+        description: Owner accepted exact artifact manifest SHA-256 after reviewing the evidence
+        required: true
+        type: string
+      scope_acceptance:
+        description: Explicitly accept exact artifact only; protected services remain unavailable
+        required: true
+        type: choice
+        options:
+          - ACCEPT_EXACT_LANDING_ONLY
+      artifact_acceptance_evidence_sha256:
+        description: SHA-256 of actual owner-reviewed exact artifact visual/PWA readiness acceptance evidence, not a bare PASS
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+
+# Same exact-SHA interlock as the existing full Hosting workflow; do not
+# disable that workflow, mark any global test passing, or deploy other targets.
+concurrency:
+  group: x-mood-production-hosting-release-${{ inputs.source_sha }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify accepted landing artifact, deploy branded Hosting only, verify live bytes
+    runs-on: ubuntu-24.04
+    env:
+      SHA: ${{ inputs.source_sha }}
+      BUILD_RUN: ${{ inputs.build_run_id }}
+      BUILD_ATTEMPT: ${{ inputs.build_attempt }}
+      EXPECTED_DIGEST: ${{ inputs.artifact_manifest_sha256 }}
+      OWNER_ACCEPTANCE_EVIDENCE_SHA256: ${{ inputs.artifact_acceptance_evidence_sha256 }}
+      SCOPE_ACCEPTANCE: ${{ inputs.scope_acceptance }}
+      GH_TOKEN: ${{ github.token }}
+      OUT: ${{ runner.temp }}/scoped-landing-candidate
+    steps:
+      - name: Reject unauthorized or stale dispatch instead of a skipped success
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+          test "$SCOPE_ACCEPTANCE" = ACCEPT_EXACT_LANDING_ONLY
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Require actual exact-run independent evidence and explicit owner acceptance
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_DIGEST" =~ ^[a-f0-9]{64}$ && "$BUILD_RUN" =~ ^[1-9][0-9]*$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          # Evidence reference is an independently reviewed device/use receipt,
+          # not a textual PASS or boolean. Owner dispatch explicitly binds digest.
+          [[ "$OWNER_ACCEPTANCE_EVIDENCE_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT" > "$RUNNER_TEMP/actual-build-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/actual-build-jobs.json"
+          python3 scripts/verify_scoped_landing_release.py run "$RUNNER_TEMP/actual-build-run.json" "$RUNNER_TEMP/actual-build-jobs.json" "$SHA" "$BUILD_RUN" "$BUILD_ATTEMPT"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/actual-artifacts.json"
+          for role in candidate attestation; do
+            name="scoped-landing-$role-$SHA-$BUILD_RUN-$BUILD_ATTEMPT"
+            row="$(jq -ce --arg name "$name" --arg sha "$SHA" --arg run "$BUILD_RUN" '[.[]|.artifacts[]|select(.name==$name and .expired==false and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run)]|if length==1 then .[0] else error("missing or duplicate exact artifact") end' "$RUNNER_TEMP/actual-artifacts.json")"
+            id="$(jq -r .id <<< "$row")"; digest="$(jq -r .digest <<< "$row")"
+            [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$role.zip"
+            if [[ "$role" == candidate ]]; then target="$OUT"; else target="$RUNNER_TEMP/scoped-landing-attestation"; fi
+            python3 scripts/verify_scoped_landing_release.py unpack "$RUNNER_TEMP/$role.zip" "$target" "${digest#sha256:}"
+          done
+          python3 scripts/verify_scoped_landing_release.py verify "$SHA" "$OUT" "$BUILD_RUN" "$BUILD_ATTEMPT" "$EXPECTED_DIGEST" "$RUNNER_TEMP/scoped-landing-attestation/scoped-landing-attestation.json"
+          python3 scripts/verify_constitution_governance.py
+      - name: Install same pinned Firebase CLI used by existing approved Hosting workflow
+        run: npm install --global firebase-tools@15.37.0
+      - name: Verify actual branded site and deploy ONLY exact accepted static Hosting artifact
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: existing Firebase credential unavailable"; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_scoped_landing_release.py verify "$SHA" "$OUT" "$BUILD_RUN" "$BUILD_ATTEMPT" "$EXPECTED_DIGEST" "$RUNNER_TEMP/scoped-landing-attestation/scoped-landing-attestation.json"
+          firebase hosting:sites:list --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-sites.json"
+          jq -e '[..|objects|.name? // empty|select(.=="projects/mawda-app-2026/sites/x-mood-platform" or .=="projects/697303475139/sites/x-mood-platform")]|length==1' "$RUNNER_TEMP/scoped-sites.json" >/dev/null
+          # Provider readback of live channel (pinned CLI list command is GET-only
+          # on the already established Hosting resource). No preview channel.
+          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-before.json"
+          jq -e '(.result.channels|length)==1 and (.result.channels[0].name|endswith("/channels/live"))' "$RUNNER_TEMP/scoped-channels-before.json" > /dev/null
+          jq -e '.result.channels[0].release == null' "$RUNNER_TEMP/scoped-channels-before.json" > /dev/null
+          # First public release only: if prior branded content exists, stop
+          # rather than overwrite or attempt an unauthorized rollback.
+          pre_status="$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' 'https://x-mood-platform.web.app/')"
+          test "$pre_status" = "404" || { echo "BLOCKED: branded site is not empty"; exit 1; }
+          deploy_dir="$RUNNER_TEMP/scoped-landing-deploy"
+          mkdir "$deploy_dir"
+          cp -a "$OUT/site" "$OUT/hosting.json" "$OUT/scope.json" "$OUT/artifact.sha256" "$deploy_dir/"
+          git show "$SHA:.firebaserc" > "$deploy_dir/.firebaserc"
+          cmp .firebaserc "$deploy_dir/.firebaserc"
+          (cd "$deploy_dir" && sha256sum -c artifact.sha256)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          # No full firebase.json, no Firestore/Functions/Storage, no legacy
+          # site, no SDK config, no credentials in artifact, no --force.
+          (cd "$deploy_dir" && firebase deploy --config hosting.json --only hosting:branded --project mawda-app-2026 --non-interactive)
+          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-after.json"
+          jq -e '(.result.channels|length)==1 and (.result.channels[0].name|endswith("/channels/live")) and (.result.channels[0].release.name|type=="string") and (.result.channels[0].release.version.name|type=="string")' "$RUNNER_TEMP/scoped-channels-after.json" >/dev/null
+          jq '{channel:.result.channels[0].name,release:.result.channels[0].release.name,version:.result.channels[0].release.version.name}' "$RUNNER_TEMP/scoped-channels-after.json" > "$RUNNER_TEMP/scoped-hosting-release-identity.json"
+      - name: Verify exact live bytes and deny protected paths; final device acceptance is separate
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/scoped-live-check"
+          live="$RUNNER_TEMP/scoped-live-check"
+          base="https://x-mood-platform.web.app"
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "$base/" -o "$live/index.html"
+          cmp "$OUT/site/index.html" "$live/index.html"
+          while IFS= read -r -d '' file; do
+            rel="${file#"$OUT/site/"}"
+            curl --fail --silent --show-error --retry 3 --max-time 20 -H 'Cache-Control: no-cache' "$base/$rel" -o "$live/asset"
+            cmp "$file" "$live/asset"
+          done < <(find "$OUT/site" -type f -print0)
+          for route in /login /register /account /members /rooms /wallet /ads /media /support /api /functions /main.dart.js /flutter_bootstrap.js /firebase-web-config.js /firebase-messaging-sw.js /flutter_service_worker.js /app /arbitrary-protected-route; do
+            status="$(curl --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "$base$route" -o "$live/denied" -w '%{http_code}')"
+            test "$status" = "404" && cmp "$OUT/site/404.html" "$live/denied" || { echo "BLOCKED_LIVE_SCOPE: $route not exact denied response"; exit 1; }
+          done
+          curl --silent --show-error --head "$base/" > "$live/headers"
+          grep -qi '^content-security-policy:.*default-src' "$live/headers"
+          grep -qi '^cache-control:.*no-store' "$live/headers"
+          # Record only live static artifact verification. Provider-reserved
+          # /__/ endpoints, existing old clients/legacy site and direct
+          # backend Auth are not asserted disabled; full release still blocked.
+          echo 'LIVE_SCOPED_LANDING_BYTES_AND_PUBLIC_ROUTE_DENIAL_VERIFIED; REAL_DEVICE_FINAL_ACCEPTANCE_PENDING; FULL_APPLICATION_BLOCKED'
+          python3 - "$live/evidence.json" <<'PY'
+          import json,sys,os
+          identity=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"scoped-hosting-release-identity.json")))
+          json.dump({"hostingReleaseIdentity":identity,"sourceSha":os.environ["SHA"],"manifestSha256":os.environ["EXPECTED_DIGEST"],"scopeDecisionEvidenceSha256":"344669b6c2dc99e0319cf98ef80d78bd4e96cc510bdf6aa375046cef01f4e843","artifactAcceptanceEvidenceSha256":os.environ["OWNER_ACCEPTANCE_EVIDENCE_SHA256"],"scope":"PUBLIC_LANDING_PWA_INSTALL_ONLY","actualLiveScopedBytes":"PASS","actualPublicRouteDenial":"PASS","actualDeviceFinalAcceptance":"PENDING","fullReleaseGateSatisfied":False,"globalBackendDenial":"NOT_ASSERTED"},open(sys.argv[1],"w"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-live-evidence-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scoped-live-check/evidence.json
+          if-no-files-found: error
+          retention-days: 7

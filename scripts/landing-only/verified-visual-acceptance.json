@@ -1,0 +1,52 @@
+{
+  "schema": "xmood-landing-visual-acceptance-v1",
+  "scope": "PUBLIC_LANDING_PWA_INSTALL_ONLY",
+  "status": "OWNER_APPROVED_TEMPORARY_NATIVE_RESOLUTION_ONLY",
+  "temporaryOmissionAuthorized": false,
+  "ownerApprovalMessageId": "Sentinel_c4a59ce3fc088191922735b7c5ea14cf",
+  "ownerApprovalDecisionUtc": "2026-12-29T23:00:09Z",
+  "ownerApprovalEvidenceSha256": "21df86f1a7879e3e2ef0a45c83918e3bed7250eb8b241b9c21b394f6a8858b7d",
+  "finalFullHd4kRequirementRemains": true,
+  "assets": [
+    {
+      "slot": "desktop-light",
+      "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-desktop-day-1672x941.png",
+      "sitePath": "scenes/desktop-light.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "56b6ccc55e84d9882cf71a1b22901d97054a6ecd631b71d4af1a115b054fe4ac",
+      "originalIndependent": true,
+      "notUpscaled": true
+    },
+    {
+      "slot": "desktop-dark",
+      "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-desktop-night-1672x941.png",
+      "sitePath": "scenes/desktop-dark.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "3f9c91702fb13d4a4f2265f2bd70beda5500462085428a9c3181872dcee21383",
+      "originalIndependent": true,
+      "notUpscaled": true
+    },
+    {
+      "slot": "mobile-light",
+      "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-mobile-day-941x1672.png",
+      "sitePath": "scenes/mobile-light.png",
+      "width": 941,
+      "height": 1672,
+      "sha256": "a1b969c9219d6b1d6c2117a384c16f34457d10c186e1ac527e31af3c1ed83a15",
+      "originalIndependent": true,
+      "notUpscaled": true
+    },
+    {
+      "slot": "mobile-dark",
+      "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-mobile-night-941x1672.png",
+      "sitePath": "scenes/mobile-dark.png",
+      "width": 941,
+      "height": 1672,
+      "sha256": "fa2f4fe89e2f7c9eb93fe87702e4628cccbff33eac8ba2034d15c16f7878469f",
+      "originalIndependent": true,
+      "notUpscaled": true
+    }
+  ]
+}
