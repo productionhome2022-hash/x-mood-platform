@@ -330,6 +330,7 @@ record_digest "$stage/firestore.jar" runtime/firestore.jar
 for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do record_digest "$stage/source/$relative" "work/$relative"; done
 record_digest "$stage/source/functions/node_modules/firebase-tools/package.json" work/functions/node_modules/firebase-tools/package.json
 record_digest "$stage/source/functions/node_modules/@google-cloud/firestore/package.json" work/functions/node_modules/@google-cloud/firestore/package.json
+record_digest "$stage/source/functions/node_modules/@google-cloud/firestore-api/package.json" work/functions/node_modules/@google-cloud/firestore-api/package.json
 record_digest "$stage/source/functions/node_modules/google-gax/package.json" work/functions/node_modules/google-gax/package.json
 record_digest "$stage/source/functions/node_modules/google-gax/node_modules/google-auth-library/package.json" work/functions/node_modules/google-gax/node_modules/google-auth-library/package.json
 record_digest "$stage/source/functions/node_modules/firebase-admin/node_modules/google-auth-library/package.json" work/functions/node_modules/firebase-admin/node_modules/google-auth-library/package.json

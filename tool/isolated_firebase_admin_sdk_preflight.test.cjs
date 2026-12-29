@@ -42,6 +42,16 @@ test("official wrapper is used only after preflight; token sentinels throw, neve
  assert.match(p,/initializeApp\(\{projectId:route.projectId,credential\}\)/);
  assert.match(p,/db=getFirestore\(app\)/);
  assert.match(p,/credentialAttempts,0/);
- assert.match(p,/credentialAttempts\+=1;throw new Error/);
+ assert.match(p,/credentialAttempts\+=1;[\s\S]*throw new Error/);
  assert.doesNotMatch(p,/privateKey:|clientEmail:|access_token:|cert\(/);
+});
+
+test("explicit standard universe metadata retains exact loopback and is configured before SDK operations",()=>{
+ const p=fs.readFileSync(path.join(root,"functions/test/rules/firebase-admin-sdk-firestore.test.js"),"utf8");
+ assert.match(p,/db.settings\(\{projectId:route.projectId,databaseId:"\(default\)",host:"127.0.0.1:8080",ssl:false,preferRest:false,universeDomain:"googleapis.com"\}\)/);
+ assert.ok(p.indexOf("db.settings(")>p.indexOf("db=getFirestore(app)")&&p.indexOf("db.settings(")<p.indexOf("await ref.create("));
+ assert.match(p,/attemptedMethods.push\(label\)/);
+ assert.match(p,/FORBIDDEN_CREDENTIAL_METHODS/);
+ assert.match(p,/credentialAttempts,0/);
+ assert.doesNotMatch(p,/getUniverseDomain\s*=|defineProperty\([^,]+,["']getUniverseDomain["']/);
 });
