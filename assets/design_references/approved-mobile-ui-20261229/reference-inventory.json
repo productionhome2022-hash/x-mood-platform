@@ -1,0 +1,44 @@
+{
+  "schema": "xmood-visual-reference-inventory-v1",
+  "approval_scope": "Exactly four user-approved mobile UI design-composition/style references only; not production-ready or implemented screens. Remaining mobile UI follows their visual palette, gradients, glow, effects and icon style; Constitution governs layout, content, roles and functions. No additional screen reference approved.",
+  "status": "REFERENCE_ONLY",
+  "production_requirement": "These UI screen compositions are reference-only, not production runtime assets. Independent original Full HD and 4K wide and portrait day/night cinematic scene assets remain required under the Constitution; no artificial upscaling. Native phase freezes and actual acceptance gates remain.",
+  "files": [
+    {
+      "relative": "mobile/00-landing-day.png",
+      "path": "assets/design_references/approved-mobile-ui-20261229/mobile/00-landing-day.png",
+      "size": 508385,
+      "sha256": "881e60af0116bc9a84b726199cb9092611f8ec2ab3c59de3dde6902882811547",
+      "git_blob": "e7a445514199d14cde2cf5c8a70ad13f2c972ad4",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/00-landing-night.png",
+      "path": "assets/design_references/approved-mobile-ui-20261229/mobile/00-landing-night.png",
+      "size": 543755,
+      "sha256": "dc985c5ff8d633feb3fff9021f7d8e9ccb77590c9941bb5f80dbd246f3d0d501",
+      "git_blob": "29703cdc99d5e9249d40ef8c26102283dc4ca0f6",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/01-home-day.png",
+      "path": "assets/design_references/approved-mobile-ui-20261229/mobile/01-home-day.png",
+      "size": 2379837,
+      "sha256": "046f2924769012b757d256e9e22d57cb65496bef28ae18678253382228f5234b",
+      "git_blob": "d1d313592df4e5355deeed21007ad10e6c1f2507",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/02-home-night.png",
+      "path": "assets/design_references/approved-mobile-ui-20261229/mobile/02-home-night.png",
+      "size": 2340362,
+      "sha256": "2c59605b5f5e1a7bd6490981ca9276a2e29bfafc6d356c51195842d24fe2e9f8",
+      "git_blob": "e7e08f1824b6e32792e72092c7fb888670bd5208",
+      "width": 1080,
+      "height": 2436
+    }
+  ]
+}
