@@ -14,6 +14,7 @@ trap 'fail "unexpected failure at line $LINENO"' ERR
 readonly SELF="$(/usr/bin/realpath -e -- "$0")"
 readonly REL="scripts/run-isolated-firestore-rules.sh"
 readonly WORKFLOW=".github/workflows/isolated-firestore-rules.yml"
+readonly SYMLINK_VERIFIER="scripts/verify-firestore-runtime-symlinks.py"
 
 if [[ "${1:-}" == "--inside" ]]; then
   [[ $# -eq 7 ]] || fail "invalid-inside-arguments"
@@ -246,15 +247,15 @@ evidence_initialized=1
 finalize() {
   rc=$?
   if [[ "$rc" != 0 ]]; then printf 'exit_code=%s\n' "$rc" >> "$out/status.txt"; fi
-  (cd "$out" && for file in status.txt source-sha256.txt runner.txt runtime.txt runtime-manifest.sha256 dependency-cache.log java-version.txt negative-proof.txt negative-proof.stderr proof.txt proof.stderr; do [[ ! -f "$file" ]] || sha256sum "$file"; done) > "$out/evidence.sha256"
+  (cd "$out" && for file in status.txt source-sha256.txt runner.txt runtime.txt runtime-manifest.sha256 dependency-cache.log java-version.txt runtime-symlink-diagnostics.json negative-proof.txt negative-proof.stderr proof.txt proof.stderr; do [[ ! -f "$file" ]] || sha256sum "$file"; done) > "$out/evidence.sha256"
 }
 trap finalize EXIT
 repo="$(git -C "$(dirname "$SELF")" rev-parse --show-toplevel)" || fail "source-not-a-git-checkout"
 [[ "$SELF" == "$repo/$REL" && "$(git -C "$repo" rev-parse HEAD)" == "$expected_sha" && "${GITHUB_SHA:-}" == "$expected_sha" && "${GITHUB_REF:-}" == refs/heads/main ]] || fail "not-exact-main-workflow-checkout"
-for relative in "$REL" "$WORKFLOW"; do
+for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER"; do
   git -C "$repo" show "$expected_sha:$relative" | cmp -s - "$repo/$relative" || fail "proof-input-not-commit-exact:$relative"
 done
-sha256sum "$SELF" "$repo/$WORKFLOW" > "$out/source-sha256.txt"
+sha256sum "$SELF" "$repo/$WORKFLOW" "$repo/$SYMLINK_VERIFIER" > "$out/source-sha256.txt"
 source_digest="$(sha256sum "$SELF" | cut -d ' ' -f1)"
 uid="$(id -u)"; gid="$(id -g)"
 outer_net="$(stat -Lc %i /proc/self/ns/net)"
@@ -271,7 +272,7 @@ global_npmrc="$stage/public-home/global.npmrc"
 /usr/bin/install -m 0600 /dev/null "$user_npmrc"
 /usr/bin/install -m 0600 /dev/null "$global_npmrc"
 [[ -f "$user_npmrc" && ! -L "$user_npmrc" && ! -s "$user_npmrc" && -f "$global_npmrc" && ! -L "$global_npmrc" && ! -s "$global_npmrc" && "$(stat -c '%d:%i' "$user_npmrc")" != "$(stat -c '%d:%i' "$global_npmrc")" ]] || fail "public-npm-config-not-distinct-and-empty"
-for relative in "$REL" "$WORKFLOW" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore.rules.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-rules-preflight.cjs functions/test/verified-firestore-rules-preflight.test.js; do
+for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore.rules.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-rules-preflight.cjs functions/test/verified-firestore-rules-preflight.test.js; do
   git -C "$repo" show "$expected_sha:$relative" | cmp -s - "$repo/$relative" || fail "runtime-input-not-commit-exact:$relative"
 done
 for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore.rules.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-rules-preflight.cjs; do
@@ -281,6 +282,26 @@ host_node="$(realpath -e -- "$(command -v node)")"
 host_npm="$(realpath -e -- "$(command -v npm)")"
 [[ -x "$host_node" && -f "$host_npm" ]] || fail "pinned-node-runtime-unavailable"
 "$host_node" -e 'if(process.versions.node.split(".")[0]!=="22")process.exit(78)' || fail "node-major-mismatch"
+java_home="$(realpath -e -- "${JAVA_HOME:-}")"
+[[ "$java_home" == /opt/hostedtoolcache/* || "$java_home" == /usr/lib/jvm/* ]] || fail "verified-hosted-Java-runtime-path-required"
+[[ -x "$java_home/bin/java" && -f "$java_home/release" ]] || fail "verified-hosted-Java-runtime-missing"
+[[ "$(grep -c '^JAVA_VERSION=' "$java_home/release")" == 1 ]] || fail "Java-release-version-not-unique"
+grep -Eq '^JAVA_VERSION="21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"$' "$java_home/release" || fail "Java-major-mismatch"
+cp -- "$host_node" "$stage/node"
+cp -a -- "$java_home/." "$stage/java/"
+# Check the fresh vendor Java tree before npm/artifact caching. The verifier
+# walks staged metadata only and never resolves/follows outside symlink targets.
+# The report contains a bounded relative link name/classification, not raw
+# absolute destinations or any external file contents.
+mkdir -p "$stage/empty-npm"
+if ! /usr/bin/python3 "$repo/$SYMLINK_VERIFIER" "$stage/empty-npm" "$stage/java" > "$out/runtime-symlink-diagnostics.json"; then
+  /usr/bin/cat "$out/runtime-symlink-diagnostics.json"
+  fail "runtime-symlink-escapes-stage"
+fi
+# Verify the actual staged Java runtime, not just the release metadata. This
+# is a local version query only; no emulator or provider operation is invoked.
+/usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME="$stage/public-home" LC_ALL=C "$stage/java/bin/java" -version > "$out/java-version.txt" 2>&1 || fail "staged-Java-version-query-failed"
+grep -Eq '^(openjdk|java) version "21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"([[:space:]]|$)' "$out/java-version.txt" || fail "staged-Java-major-mismatch"
 # Only public npm tarballs with lockfile integrity; no Git/file/alternate registries.
 "$host_node" -e 'const l=JSON.parse(require("fs").readFileSync(process.argv[1]));if(l.packages["node_modules/firebase-tools"]?.version!=="15.37.0")process.exit(78);for(const [p,m] of Object.entries(l.packages)){if(p&&(!m.integrity||!m.resolved?.startsWith("https://registry.npmjs.org/")))process.exit(78)}' "$stage/source/functions/package-lock.json" || fail "non-public-or-unpinned-dependency"
 (
@@ -290,26 +311,11 @@ host_npm="$(realpath -e -- "$(command -v npm)")"
 "$host_node" -e 'const fs=require("fs"),r=process.argv[1],p=JSON.parse(fs.readFileSync(r+"/node_modules/firebase-tools/package.json")),j=JSON.parse(fs.readFileSync(r+"/node_modules/firebase-tools/lib/emulator/downloadableEmulatorInfo.json")).firestore;if(p.version!=="15.37.0"||j.version!=="1.22.0"||j.expectedSize!==136707194||j.expectedChecksumSHA256!=="9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c"||j.remoteUrl!=="https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar")process.exit(78)' "$stage/source/functions" || fail "official-pinned-emulator-manifest-mismatch"
 /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME="$stage/public-home" LC_ALL=C /usr/bin/curl --proto '=https' --tlsv1.2 --fail --silent --show-error --max-time 180 --output "$stage/firestore.jar" 'https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar' || fail "public-pinned-jar-cache-failed"
 [[ "$(stat -c %s "$stage/firestore.jar")" == 136707194 && "$(sha256sum "$stage/firestore.jar"|cut -d ' ' -f1)" == 9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c ]] || fail "public-jar-integrity"
-java_home="$(realpath -e -- "${JAVA_HOME:-}")"
-[[ "$java_home" == /opt/hostedtoolcache/* || "$java_home" == /usr/lib/jvm/* ]] || fail "verified-hosted-Java-runtime-path-required"
-[[ -x "$java_home/bin/java" && -f "$java_home/release" ]] || fail "verified-hosted-Java-runtime-missing"
-[[ "$(grep -c '^JAVA_VERSION=' "$java_home/release")" == 1 ]] || fail "Java-release-version-not-unique"
-grep -Eq '^JAVA_VERSION="21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"$' "$java_home/release" || fail "Java-major-mismatch"
-cp -- "$host_node" "$stage/node"
-cp -a -- "$java_home/." "$stage/java/"
-# Do not expose symlinks escaping the selected runtime stage; only the
-# explicitly staged source and binaries are mounted inside.
-for tree in "$stage/source/functions/node_modules" "$stage/java"; do
-  find "$tree" -type l -print0 > "$stage/symlinks.list" || fail "runtime-symlink-inventory-failed"
-  while IFS= read -r -d '' link; do
-    target="$(realpath -e -- "$link")" || fail "runtime-symlink-unresolved"
-    [[ "$target" == "$tree/"* ]] || fail "runtime-symlink-escapes-stage"
-  done < "$stage/symlinks.list"
-done
-# Verify the actual staged Java runtime, not just the release metadata. This
-# is a local version query only; no emulator or provider operation is invoked.
-/usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME="$stage/public-home" LC_ALL=C "$stage/java/bin/java" -version > "$out/java-version.txt" 2>&1 || fail "staged-Java-version-query-failed"
-grep -Eq '^(openjdk|java) version "21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"([[:space:]]|$)' "$out/java-version.txt" || fail "staged-Java-major-mismatch"
+# Recheck the completed dependency tree and Java tree before restricted mounts.
+if ! /usr/bin/python3 "$repo/$SYMLINK_VERIFIER" "$stage/source/functions/node_modules" "$stage/java" > "$out/runtime-symlink-diagnostics.json"; then
+  /usr/bin/cat "$out/runtime-symlink-diagnostics.json"
+  fail "runtime-symlink-escapes-stage"
+fi
 # Stage exact source/runtime digest manifest in destination-path format.
 : > "$stage/runtime-manifest.sha256"
 record_digest() { printf '%s  /%s\n' "$(sha256sum "$1" | cut -d ' ' -f1)" "$2" >> "$stage/runtime-manifest.sha256"; }

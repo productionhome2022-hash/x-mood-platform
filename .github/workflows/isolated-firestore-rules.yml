@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/isolated-firestore-rules.yml"
       - "scripts/run-isolated-firestore-rules.sh"
+      - "scripts/verify-firestore-runtime-symlinks.py"
       - "tool/isolated_firestore_procedural_preflight.test.cjs"
       - "firestore.rules"
       - "firebase.json"
@@ -73,11 +74,15 @@ jobs:
           printf 'status=%s\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\nexit_code=%s\n' "$status" "$GITHUB_SHA" "$rc" > "$dir/status.txt"
           (cd "$dir" && sha256sum status.txt tests.tap > evidence.sha256)
           exit "$rc"
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - name: Set up fresh vendor Java 21 (not runner shared truststore)
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
       - name: Execute only Firestore Rules in proven same-process offline namespace
         id: firestore_runtime
         run: bash scripts/run-isolated-firestore-rules.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-isolated-firestore-$GITHUB_RUN_ATTEMPT"

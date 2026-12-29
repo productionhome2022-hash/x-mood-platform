@@ -101,8 +101,16 @@ test("mount checks allow executable read-only runtime only, reject missing isola
   for(const flags of ["rw,nosuid,nodev","ro,nodev","ro,nosuid","ro,nosuid,nodev,noexec"]) assert.equal(allowed(runtime,flags),false,flags);
   assert.ok(allowed(data,"ro,nosuid,nodev,noexec"));
   assert.equal(allowed(data,"ro,nosuid,nodev"),false);
-  assert.match(launcher,/find "\$tree" -type l -print0 > "\$stage\/symlinks\.list" \|\| fail/);
-  assert.ok(launcher.indexOf("runtime-symlink-inventory-failed") < launcher.indexOf("staged-Java-version-query-failed"));
+  assert.match(launcher,/SYMLINK_VERIFIER="scripts\/verify-firestore-runtime-symlinks\.py"/);
+  const early=launcher.indexOf('"$stage/empty-npm" "$stage/java"');
+  const full=launcher.indexOf('"$stage/source/functions/node_modules" "$stage/java"');
+  assert.ok(early>=0 && early<launcher.indexOf("staged-Java-version-query-failed"));
+  assert.ok(full>launcher.indexOf("public-locked-dependency-cache-failed"));
+  const flow=source(".github/workflows/isolated-firestore-rules.yml");
+  assert.match(flow,/uses: actions\/setup-java@v6/);
+  assert.match(flow,/force-download: true/);
+  assert.match(flow,/verify-signature: true/);
+  assert.match(flow,/cache-jdk: false/);
 });
 
 test("actual host namespace cannot pass launcher negative control; no runtime starts", () => {
@@ -118,4 +126,29 @@ test("actual host namespace cannot pass launcher negative control; no runtime st
   assert.equal(r.status,78,r.stderr);
   assert.match(r.stderr,/namespace-not-fresh/);
   assert.doesNotMatch(r.stdout,/SAME_NAMESPACE_PRESTART_PROOF_PASS|FIRESTORE_RULES_SAME_NAMESPACE_PASS_ONLY/);
+});
+
+test("runtime link verifier accepts internal relative links and blocks host truststore, escaping chains and cycles without reading external targets", () => {
+  withTemp(temp => {
+    const npm=path.join(temp,"npm"),java=path.join(temp,"java");
+    fs.mkdirSync(npm);fs.mkdirSync(path.join(java,"lib","security"),{recursive:true});
+    fs.writeFileSync(path.join(npm,"file.js"),"fixture");
+    fs.symlinkSync("file.js",path.join(npm,"relative-link"));
+    fs.writeFileSync(path.join(java,"lib","runtime-data"),"fixture");
+    fs.symlinkSync("../runtime-data",path.join(java,"lib","security","relative-link"));
+    const helper=path.join(root,"scripts/verify-firestore-runtime-symlinks.py");
+    const scan=()=>run("/usr/bin/python3",[helper,npm,java]);
+    let result=scan();assert.equal(result.status,0,result.stderr);
+    assert.equal(JSON.parse(result.stdout).status,"CONFINED_SYMLINKS_ONLY");
+    fs.symlinkSync("/etc/ssl/certs/adoptium/cacerts",path.join(java,"lib","security","cacerts"));
+    fs.symlinkSync("../outside",path.join(npm,"escape"));
+    fs.symlinkSync("cycle",path.join(npm,"cycle"));
+    result=scan();assert.equal(result.status,78,result.stderr);
+    const report=JSON.parse(result.stdout);
+    assert.equal(report.status,"BLOCKED");
+    assert.match(result.stdout,/runner-shared-adoptium-truststore/);
+    assert.match(result.stdout,/relative-target-escapes-tree/);
+    assert.match(result.stdout,/symlink-cycle-or-depth-limit/);
+    assert.doesNotMatch(result.stdout,/\/etc\/ssl\/certs|\/outside|\/tmp\//);
+  });
 });
