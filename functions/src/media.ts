@@ -2,6 +2,7 @@ import { enforceCallableGuard } from "./shared/p02SecurityGuards";
 import { requireAuthenticatedUid, requireOwnerOrAdmin, requirePositiveFiniteAmount, validateAudioInputPolicy, executeWithIdempotency } from "./shared/p02SecurityGuards";
 import { randomUUID, createHash } from "node:crypto";
 import { pipeline } from "node:stream/promises";
+import { getApp } from "firebase-admin/app";
 import { getAppCheck } from "firebase-admin/app-check";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
@@ -34,19 +35,28 @@ import {
   MEDIA_SIGNED_URL_TTL_MS,
 } from "./media-security";
 import { MEDIA_UPLOAD_CLEANUP_GRACE_MS, uploadIntentIsEligibleForCleanup } from "./media-cleanup";
+import { requireVerifiedMediaBucketName } from "./production-resource-admission";
 
 // Resolve Admin SDK services lazily. This module is re-exported by index.ts,
 // whose static imports execute before initializeApp(); eager resolution here
 // would make the Functions entry point fail during module loading.
 const mediaDb = () => getFirestore();
 export const mediaBucket = () => {
-  const configuredName = mediaBucketName.value().trim();
-  return configuredName ? getStorage().bucket(configuredName) : getStorage().bucket();
+  let verifiedName: string;
+  try {
+    verifiedName = requireVerifiedMediaBucketName(
+      mediaBucketName.value(), mediaBucketVerifiedBinding.value(), process.env, getApp().options.projectId,
+    );
+  } catch {
+    throw new HttpsError("failed-precondition", "خدمة تخزين الوسائط غير متاحة حالياً؛ لم يثبت مورد التخزين الإنتاجي المعتمد.");
+  }
+  return getStorage().bucket(verifiedName);
 };
 
 const mediaScannerHmacSecret = defineSecret("x_mood_MEDIA_SCANNER_HMAC_SECRET");
 const mediaScannerApiToken = defineSecret("x_mood_MEDIA_SCANNER_API_TOKEN");
 const mediaBucketName = defineString("x_mood_MEDIA_BUCKET_NAME", { default: "" });
+const mediaBucketVerifiedBinding = defineString("x_mood_MEDIA_BUCKET_VERIFIED_BINDING", { default: "" });
 const mediaScannerUrl = defineString("x_mood_MEDIA_SCANNER_URL", { default: "" });
 const mediaScannerCallbackUrl = defineString("x_mood_MEDIA_SCANNER_CALLBACK_URL", { default: "" });
 const mediaScannerProvider = defineString("x_mood_MEDIA_SCANNER_PROVIDER", { default: "clamav-x-mood-platform-gateway" });

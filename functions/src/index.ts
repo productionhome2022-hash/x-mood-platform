@@ -44,6 +44,7 @@ import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFe
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
+import { featuredAdEmulatorSessionAvailable } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
@@ -13512,6 +13513,7 @@ export const getFeaturedAdShowcase = onCall(async (request) => {
     mode: selection.mode,
     rotationIntervalMs: selection.rotationIntervalMs,
     rewardEligible: false,
+    viewingAvailable: featuredAdEmulatorSessionAvailable(process.env),
     campaigns: selection.campaignIds.flatMap((campaignId) => {
       const doc = byId.get(campaignId);
       if (!doc) return [];
@@ -14035,6 +14037,9 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
   const campaignId = typeof request.data?.campaignId === "string" ? request.data.campaignId.trim() : "";
   if (!campaignId) {
     throw new HttpsError("invalid-argument", "بيانات مشاهدة الإعلان غير صالحة.");
+  }
+  if (!featuredAdEmulatorSessionAvailable(process.env)) {
+    throw new HttpsError("failed-precondition", "مشغل الإعلانات المميزة غير متاح حالياً؛ لم يعتمد مزود المشاهدة الإنتاجي.");
   }
   const userSnapshot = await db.collection("users").doc(uid).get();
   if (!userSnapshot.exists || userSnapshot.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(userSnapshot.data())) {

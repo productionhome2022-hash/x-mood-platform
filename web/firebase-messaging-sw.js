@@ -59,6 +59,22 @@ self.addEventListener("fetch", (event) => {
  * public client configuration, generated after build; no server credential
  * or service-account key belongs in it. If messaging initialization is
  * unavailable, retain the PWA's offline/navigation support. */
+// Handle only notifications created by this worker, before importing FCM.
+self.addEventListener('notificationclick', (event) => {
+  if (event.notification.data?.xMoodGenericNotification !== true) return;
+  event.stopImmediatePropagation();
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = windows.find((client) => {
+      try { return new URL(client.url).origin === self.location.origin && typeof client.focus === 'function'; }
+      catch (_) { return false; }
+    });
+    if (existing) return existing.focus();
+    return self.clients.openWindow('/');
+  })());
+});
+
 try {
   importScripts('/__/firebase/10.13.0/firebase-app-compat.js');
   importScripts('/__/firebase/10.13.0/firebase-messaging-compat.js');
@@ -66,7 +82,7 @@ try {
   if (!self.XMOOD_FIREBASE_WEB_CONFIG) throw new Error('Production Web Firebase configuration missing');
   if (!firebase.apps.length) firebase.initializeApp(self.XMOOD_FIREBASE_WEB_CONFIG);
 } catch (error) {
-  console.warn('X-MOOD PLATFORM background messaging initialization is unavailable', error);
+  console.warn('X-MOOD PLATFORM background messaging initialization is unavailable');
 }
 
 if (typeof firebase !== 'undefined' && firebase.apps.length > 0 && firebase.messaging) {
@@ -74,26 +90,21 @@ if (typeof firebase !== 'undefined' && firebase.apps.length > 0 && firebase.mess
     if (!supported) return;
     const messaging = firebase.messaging();
     messaging.onBackgroundMessage((payload) => {
-      const title = payload.notification?.title || 'إشعار جديد من X-MOOD PLATFORM';
-      const options = {
-        body: payload.notification?.body || 'لديك تحديث جديد. افتح X-MOOD PLATFORM لمتابعته.',
+      // FCM already displays notification/data+notification messages in the
+      // background. Displaying them here as well duplicates user alerts.
+      if (payload?.notification) return;
+      // Data-only messages are displayed with a generic, content-free preview.
+      // No identifiers, arbitrary payload fields, or URLs enter notification
+      // metadata; authenticated app state resolves the relevant inbox on open.
+      return self.registration.showNotification('إشعار جديد من X-MOOD PLATFORM', {
+        body: 'لديك تحديث جديد. افتح X-MOOD PLATFORM لمتابعته.',
         icon: '/icons/x-mood-192.png',
-        data: payload.data || {},
-        tag: payload.data?.messageId || payload.data?.roomId || 'x-mood-platform-notification',
+        data: { xMoodGenericNotification: true },
+        tag: 'x-mood-platform-notification',
         renotify: false,
-      };
-      self.registration.showNotification(title, options);
+      });
     });
   }).catch((error) => {
-    console.warn('X-MOOD PLATFORM background messaging is unavailable', error);
+    console.warn('X-MOOD PLATFORM background messaging is unavailable');
   });
 }
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-    const existing = windows.find((client) => 'focus' in client);
-    if (existing) return existing.focus();
-    return clients.openWindow('/');
-  }));
-});

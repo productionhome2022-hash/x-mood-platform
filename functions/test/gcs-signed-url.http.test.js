@@ -6,9 +6,12 @@ const bucketName = process.env.x_mood_GCS_HTTP_TEST_BUCKET;
 const enabled = Boolean(bucketName);
 
 test("real Cloud Storage signed URLs enforce HTTP upload, generation precondition, read and expiry", {
-  skip: !enabled ? "Set x_mood_GCS_HTTP_TEST_BUCKET in an isolated non-production GCS project." : false,
+  skip: !enabled ? "Protected live probe not authorized; verified resource and separate approval required." : false,
   timeout: 30_000,
 }, async () => {
+  // A caller-supplied bucket environment variable is not production resource
+  // verification or permission to write real objects.
+  require("../scripts/local-emulator-routing.cjs").blockProtectedLiveProbe();
   const { initializeApp, getApps } = require("firebase-admin/app");
   const { getStorage } = require("firebase-admin/storage");
   if (getApps().length === 0) initializeApp({ storageBucket: bucketName });

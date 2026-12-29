@@ -1,6 +1,61 @@
 const test=require("node:test");const assert=require("node:assert/strict");const fs=require("node:fs");const path=require("node:path");const repoRoot=path.resolve(__dirname,"../..");
-const canonicalDocs=["docs/MAWADDA_PRODUCT_CONSTITUTION.md","docs/MAWADDA_COMPREHENSIVE_PRODUCT_VISION_2026.md","docs/MAWADDA_APPROVED_DECISIONS_AND_TRACEABILITY.md","docs/MAWADDA_BRAND_AND_PRODUCT_EXPERIENCE.md","docs/SEVEN_PHASE_EXECUTION_PLAN.md","docs/STRUCTURAL_GOVERNANCE_AND_BIOMETRIC_VERIFICATION_2026-11-19.md","docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md"];
-const legacyOwnerLabels=[/Super Admin Owner/i,/Super Admin/i,/السوبر أدمن/i,/سوبر أدمن/i,/السوبر اونر/i,/سوبر اونر/i];
-test("canonical governance documents use one owner and constitutional platform-role terminology",()=>{const contents=canonicalDocs.map(p=>{const abs=path.join(repoRoot,p);assert.ok(fs.existsSync(abs),"Missing canonical document: "+p);return [p,fs.readFileSync(abs,"utf8")];});for(const [p,c] of contents)for(const pattern of legacyOwnerLabels)assert.doesNotMatch(c,pattern,p+" contains a deprecated owner label");const t=contents.find(([p])=>p==="docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md")[1];assert.match(t,/`Super Owner`/);assert.match(t,/`Admin`/);assert.match(t,/`Media Admin`/);assert.match(t,/Only the three formal roles listed above are recognized/);assert.match(t,/historical label `Admin Media`/);assert.match(t,/legacy internal category `general production supervisor` is not a fourth formal platform role/);assert.doesNotMatch(t,/`Team Production Supervisor`/);assert.match(t,/Production Home Company/);assert.ok(!t.includes("Arabic **"));});
-test("README links the canonical administrative terminology source",()=>{const r=fs.readFileSync(path.join(repoRoot,"README.md"),"utf8");assert.ok(r.includes("docs/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY.md"));});
-test("historical reward helper is subordinate and current Constitution governs verification cycles",()=>{const r=fs.readFileSync(path.join(repoRoot,"README.md"),"utf8");const p="docs/governance/VERIFICATION_REWARD_POLICY_2026-12-08.md";assert.ok(!r.includes(p),"README must not promote the superseded helper as a current authority");const h=fs.readFileSync(path.join(repoRoot,p),"utf8");assert.match(h,/HISTORICAL\s*\/\s*SUPERSEDED/);assert.match(h,/three calendar months/);const c=fs.readFileSync(path.join(repoRoot,"docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md"),"utf8");assert.ok(r.includes(c),"README must embed the current Constitution byte-for-byte");assert.match(c,/90 يوماً كاملة/);assert.match(c,/500 BetaCoins/);assert.match(c,/72 ساعة/);assert.match(c,/1,500 BetaCoins/);assert.match(c,/30 يوماً/);assert.match(c,/Super Owner/);});
+// The authoritative pointer and scope are checked together; the README is never
+// a source of policy or a constitutional mirror.
+function operativeConstitution() {
+  const agents = fs.readFileSync(path.join(repoRoot,"AGENTS.md"),"utf8");
+  const scope = JSON.parse(fs.readFileSync(path.join(repoRoot,"scripts/approved_authority_scope.json"),"utf8"));
+  const pointer = agents.match(/^\*\*Supreme Constitution:\*\* (docs\/governance\/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-APPROVED(?:-\d{3,})?\.md)$/m);
+  const release = agents.match(/^\*\*Release:\*\* (X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{8}-APPROVED-\d{3,})$/m);
+  assert.ok(pointer && release, "one canonical Constitution pointer and release must exist");
+  assert.equal(agents.match(/^\*\*Supreme Constitution:\*\*/gm).length,1);
+  assert.equal(agents.match(/^\*\*Release:\*\*/gm).length,1);
+  assert.equal(release[1],scope.release,"authority scope must match AGENTS");
+  const bytes=fs.readFileSync(path.join(repoRoot,pointer[1]));
+  const hash=require("node:crypto").createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+  assert.equal(hash,scope.approved_blob,"operative source must match the approved Git blob");
+  const text=bytes.toString("utf8");
+  assert.ok(text.includes("**معرّف الإصدار:** "+release[1]));
+  assert.ok(text.includes("**المسار الرسمي لهذا الإصدار:** "+pointer[1]));
+  return {text,release:release[1],pointer:pointer[1]};
+}
+test("operative Constitution is the sole role terminology source, including scoped roles",()=>{
+  const {text}=operativeConstitution();
+  const roleClause=text.split("\n").find(line=>line.includes("تكون المسميات الرسمية للأدوار، بصيغتها الإنجليزية"));
+  assert.ok(roleClause, "official role registry is required");
+  const names=[...roleClause.split("وتعد هذه الصيغ")[0].matchAll(/\*\*([^*]+)\*\*/g)].map(m=>m[1]);
+  assert.deepEqual(names,["Super Owner","Admin","Media Admin","Digital Technology Admin","Moderator","Advertising Representative","General Production Supervisor","Team Production Supervisor","Production Quality Reviewer"]);
+  assert.match(roleClause,/\*\*Owner\*\*[^\n]*لا تنشئ دوراً إدارياً عاماً مستقلاً/);
+  assert.match(roleClause,/\*\*Legal Administrative Supervisor\*\*[^\n]*ليس دوراً رسمياً مستقلاً/);
+  assert.match(roleClause,/\*\*Product Room Owner\*\*[^\n]*ولا يعد دوراً إدارياً عاماً/);
+  assert.match(text,/\*\*Super Owner\*\* هو المسمى الرسمي الوحيد لصاحب السلطة السيادية العليا والمالك/);
+  for (const pattern of [/Super Admin Owner/i,/Super Admin/i,/السوبر أدمن/i,/سوبر أدمن/i,/السوبر اونر/i,/سوبر اونر/i]) assert.doesNotMatch(text,pattern);
+  assert.match(text,/Production Home Company/);
+  assert.match(text,/BetaCoins/);
+  // Preserve historical product evidence, without asserting its contents are current policy.
+  const former=fs.readFileSync(path.join(repoRoot,"docs/MAWADDA_PRODUCT_CONSTITUTION.md"),"utf8");
+  assert.match(former,/HISTORICAL PRODUCT RECORD.*NON-OPERATIVE/);
+});
+test("README remains an independent product overview rather than a governance source",()=>{
+  const readme=fs.readFileSync(path.join(repoRoot,"README.md"),"utf8");
+  const current=operativeConstitution();
+  assert.match(readme,/^# X-MOOD PLATFORM\s*$/m);
+  assert.match(readme,/الهوية والرؤية/);
+  assert.doesNotMatch(readme,/CONSTITUTIONAL_VERSION_IDENTITY_START|\*\*معرّف الإصدار(?: المعتمد)?:\*\*|docs\/governance\/|docs\/MAWADDA_CANONICAL_ADMIN_TERMINOLOGY\.md/);
+  assert.ok(!readme.includes(current.text), "README must not embed the Constitution");
+  assert.ok(!readme.includes(current.release) && !readme.includes(current.pointer), "README must not become an authority pointer");
+  assert.match(current.text,/يحظر بعد النفاذ نسخ الدستور أو مزامنة نصه أو هويته الإصدارية أو ختمه أو أحكامه التنفيذية مع README\.md/);
+});
+test("historical reward helper is subordinate and operative Constitution governs verification cycles",()=>{
+  const readme=fs.readFileSync(path.join(repoRoot,"README.md"),"utf8");
+  const p="docs/governance/VERIFICATION_REWARD_POLICY_2026-12-08.md";
+  assert.ok(!readme.includes(p),"README must not promote the superseded helper as a current authority");
+  const historical=fs.readFileSync(path.join(repoRoot,p),"utf8");
+  assert.match(historical,/HISTORICAL\s*\/\s*SUPERSEDED/);
+  assert.match(historical,/three calendar months/);
+  const {text}=operativeConstitution();
+  // Match controlling language, not volatile article numbers or old document filenames.
+  assert.match(text,/500 BetaCoins[^\n]*90 يوماً كاملة/);
+  assert.match(text,/72 ساعة[^\n]*Super Owner/);
+  assert.match(text,/مكافأة كل دورة بيومترية مقبولة هي 1,500 BetaCoins/);
+  assert.match(text,/30 يوماً كاملة[^\n]*دورة تجديد بيومترية/);
+});

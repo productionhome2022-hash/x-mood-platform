@@ -44,6 +44,7 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "test": "npm run build && node --check scripts/bootstrap-owner.cjs && node --check scripts/test-signed-urls-http.cjs && node --check scripts/test-retention-storage.cjs && node --check scripts/test-live-media-scanner-e2e.cjs && node --check scripts/scanner-callback-target.cjs && node scripts/verify-local-emulator-launch.cjs && node --test test/*.test.js",
+    "test:source-only": "npm run build && node scripts/run-source-only-tests.cjs",
     "bootstrap:owner": "node scripts/bootstrap-owner.cjs",
     "test:rules": "node scripts/verify-local-emulator-launch.cjs && npx --no-install firebase emulators:exec --config ../firebase.json --only firestore,storage --project mawda-app-2026 \"node --test test/rules/*.test.js\"",
     "test:media-integration": "node scripts/verify-local-emulator-launch.cjs && npm run build && npx --no-install firebase emulators:exec --config ../firebase.json --only firestore,storage --project mawda-app-2026 \"node --test test/integration/media-callables.integration.test.js\"",

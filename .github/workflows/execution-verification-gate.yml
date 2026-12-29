@@ -181,3 +181,99 @@ jobs:
 
       - name: Block downstream execution until local emulator identity and isolation are verified
         run: node functions/scripts/verify-local-emulator-launch.cjs
+
+  independent_source_validation:
+    name: Independent source and dependency checks (not emulator or release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Require exact current SHA for independent checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install locked Functions dependencies
+        working-directory: functions
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compile and run reviewed source-only tests without live integration
+        working-directory: functions
+        run: npm run test:source-only
+      - name: Run Web/PWA isolated notification tests
+        run: node scripts/test_firebase_messaging_worker.cjs
+      - name: Run explicit source-only procedural checks and classify blocked dependencies
+        run: |
+          set -euo pipefail
+          for script in bootstrap-owner test-signed-urls-http test-retention-storage test-live-media-scanner-e2e scanner-callback-target; do
+            node --check "functions/scripts/$script.cjs"
+          done
+          node --test functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs
+          node functions/scripts/emulator-dependency-plan.cjs > emulator-dependency-plan.json
+          echo "INDEPENDENT_SOURCE_CHECKS_PASS_ONLY; no emulator ran, no release authorization."
+      - name: Preserve dependency report (not a test receipt)
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-emulator-dependency-inventory-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: emulator-dependency-plan.json
+          if-no-files-found: error
+          retention-days: 7
+
+  independent_firestore_rules:
+    name: Isolated Firestore Rules only (not Storage, Admin, or release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated Rules validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
+      - name: Actual Firestore Rules-only execution in already approved same-process isolated launcher
+        id: isolated_rules
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/run-isolated-firestore-rules.sh "$SHA" "$RUNNER_TEMP/xmood-independent-firestore-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve exact-SHA isolated Firestore-only evidence, never a release receipt
+        if: always() && (steps.isolated_rules.outcome == 'success' || steps.isolated_rules.outcome == 'failure' || steps.isolated_rules.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-firestore-rules-execution-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-independent-firestore-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7

@@ -42,6 +42,7 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
   bool _loading = true;
   bool _starting = false;
   bool _rewardsEnabled = false;
+  bool? _viewingAvailable;
   int _rewardCoins = 0;
   String? _error;
   String? _notice;
@@ -76,7 +77,7 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
   Future<void> _load() async {
     if (!mounted) return;
     _rotationTimer?.cancel();
-    setState(() { _loading = true; _error = null; _notice = null; });
+    setState(() { _loading = true; _error = null; _notice = null; _viewingAvailable = null; });
     try {
       final response = await FirebaseFunctions.instance.httpsCallable('getFeaturedAdShowcase').call();
       final data = Map<String, dynamic>.from(response.data as Map);
@@ -92,6 +93,7 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
             .clamp(250, 60 * 1000).toInt();
         _showcaseIndex = 0;
         _rewardsEnabled = data['rewardEligible'] == true;
+        _viewingAvailable = data['viewingAvailable'] is bool ? data['viewingAvailable'] as bool : null;
         _rewardCoins = (data['rewardCoinsPerView'] as num?)?.toInt() ?? 0;
       });
       if (_showcaseController.hasClients) _showcaseController.jumpToPage(0);
@@ -114,7 +116,7 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
   }
 
   Future<void> _start(Map<String, dynamic> campaign) async {
-    if (_starting) return;
+    if (_starting || _viewingAvailable != true) return;
     setState(() { _starting = true; _error = null; _notice = null; });
     String? sessionId;
     try {
@@ -221,6 +223,11 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
                     ),
+                  if (_viewingAvailable == false)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10),
+                      child: Text('مشغل الإعلانات المميزة غير متاح حالياً.'),
+                    ),
                   if (_notice != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -271,11 +278,11 @@ class _FeaturedAdsScreenState extends State<FeaturedAdsScreen> {
                                   SizedBox(
                                     width: double.infinity,
                                     child: FilledButton(
-                                      onPressed: _starting ? null : () => _start(campaign),
+                                      onPressed: _starting || _viewingAvailable != true ? null : () => _start(campaign),
                                       child: _starting
                                           ? const SizedBox(width: 18, height: 18,
                                               child: CircularProgressIndicator(strokeWidth: 2))
-                                          : const Text('ابدأ المشاهدة'),
+                                          : Text(_viewingAvailable == false ? 'غير متاح حالياً' : _viewingAvailable == true ? 'ابدأ المشاهدة' : 'تعذر التحقق من الإتاحة'),
                                     ),
                                   ),
                                 ],
