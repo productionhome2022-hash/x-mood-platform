@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — قفل الحوكمة التشغيلي الحالي
 
-**معرّف الإصدار الدستوري:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-006  
-**المرجعية الدستورية:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-006.md  
+**معرّف الإصدار الدستوري:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-007  
+**المرجعية الدستورية:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-007.md  
 **الحالة:** ملخص تشغيلي تابع للإصدار النافذ بعد تحقق النشر وبدء النفاذ وفق سجل الاعتماد والنفاذ في الدستور؛ لا ينشئ سلطة أو استثناءً مستقلاً.  
 **المستودع:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main فقط.  

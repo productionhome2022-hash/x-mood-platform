@@ -1,0 +1,14 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-007",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-162",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_commit": "9f77a92a3a9eb0fe5e6035b0d0637fafad79c69f",
+  "source_blob": "b5e5331ccb8f1ea1a5a78c7fb474cb7dabde8831",
+  "approval_utc": "2026-12-29T17:37:12Z",
+  "scope_confirmation_utc": "2026-12-29T17:37:12Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "a5ac633cd240f2c4ffdd4ec31d282f14ea3792a5",
+  "description": "Verified explicit final Super Owner decision on 2026-12-29T20:37:12+03:00 (2026-12-29T17:37:12Z): accept APPROVED-007, effective upon actual publication on main, from the exact presented hidden candidate Commit and Blob and exact published predecessor. Scope: consenting, authenticated users’ actual controlled functional trials and subsequent accepted operation under the ordinary constitutional gates, using approved supplemental Supabase Storage, Tigris Object Storage, Backblaze B2, LiveKit Cloud Build and Metered Open Relay, and verified free Cloudflare Workers integrated with the incumbent Firebase/Firestore/Google Cloud/Cloudflare resources. No release-gate bypass, unrelated data transfer, fraudulent ad impressions, quota circumvention, provider-owned authoritative control, payment, card, or native phase authorization is inferred. The candidate is preserved only in immutable Git history, not an active draft. Governance and Issue #102 synchronize to the approved Constitution. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Actual publication evidence is recorded only after publication."
+}
