@@ -24,7 +24,7 @@ def fixture(lane):
     prefix,child,test,job,excluded=v.LANES[lane]; script=f"scripts/run-isolated-{lane}.sh"; workflow=f".github/workflows/isolated-{lane}.yml"
     source=[script,workflow,"scripts/verify-firestore-runtime-symlinks.py"]
     if lane=="firestore-notification-business":source.append("functions/src/index.ts")
-    if lane=="firestore-chat-text-retention":source.append("functions/src/retention.ts")
+    if lane in ("firestore-chat-text-retention","firestore-temporary-chat-retention"):source.append("functions/src/retention.ts")
     runtime={"/input/proof.sh":v.digest(v.git(REPO,SOURCE,script))}
     paths=re.findall(r"^for relative in (.+); do record_digest ",v.git(REPO,SOURCE,script).decode(),re.M)[0].split()
     for path in paths:
@@ -89,5 +89,7 @@ class Tests(unittest.TestCase):
         self.assertIn("COMMITTED_RUNTIME_INPUT_MISMATCH",self.evaluate("firestore-storage-quota",modify)["reason"])
     def test_text_sweep_evidence_cannot_claim_physical_media_cleanup(self):
         self.assertEqual(self.evaluate("firestore-chat-text-retention",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"physical_media_deletion=NOT_RUN",b"physical_media_deletion=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
+    def test_temporary_metadata_scope_cannot_claim_unbounded_or_physical_storage(self):
+        self.assertEqual(self.evaluate("firestore-temporary-chat-retention",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"unbounded_conversations=BLOCKED",b"unbounded_conversations=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
 if __name__=="__main__":unittest.main()
 

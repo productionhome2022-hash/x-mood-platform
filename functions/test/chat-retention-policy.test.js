@@ -87,16 +87,16 @@ test("stored later expiry never extends canonical deadline; earlier access revoc
 });
 test("source contracts: canonical send and URL cap, authoritative sweep queries and no shared catalogue delete",()=>{
  const fs=require("node:fs"),path=require("node:path");const read=p=>fs.readFileSync(path.join(__dirname,"../..",p),"utf8");
- const media=read("functions/src/media.ts"),retention=read("functions/src/retention.ts");
+ const media=read("functions/src/media.ts"),retention=read("functions/src/retention.ts"),temporary=read("functions/src/temporary-chat-retention-sweep.ts");
  assert.match(media,/mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis\(mediaExpiryMs\)/);
  assert.match(media,/chatMediaDeliveryExpiryAtMs\(canonicalExpiryMs/);
  assert.match(media,/if \(mediaExpiryMs <= deliveryNow\) throw/);
  assert.match(media,/Math.min\(deliveryNow \+ 2 \* 60 \* 1000, mediaExpiryMs\)/);
  assert.match(retention,/where\("mediaSentAt", "<=", Timestamp.fromMillis\(dueAt.toMillis\(\) - CHAT_MEDIA_RETENTION_MS\)\)/);
- assert.match(retention,/where\("temporaryRetentionStartedAt", "<=", Timestamp.fromMillis\(now - TEMPORARY_CHAT_RETENTION_MS\)\)/);
+ assert.match(temporary,/where\("temporaryRetentionStartedAt","<=",Timestamp.fromMillis\(now-TEMPORARY_CHAT_RETENTION_MS\)\)/);
  assert.match(retention,/freshCanonicalExpiry = await canonicalLinkedChatExpiryMs\(db, fresh, transaction\)/);
- assert.match(retention,/fresh.mediaPurpose !== "chat" \|\| fresh.linkedScope !== "direct" \|\| fresh.linkedConversationId !== chatRef.id/);
- assert.match(retention,/retentionExpiresAt: Timestamp.fromMillis\(Math.min\(originalDeadlineMs, freshCap\)\)/);
+ assert.match(temporary,/asset.mediaPurpose==="chat" && asset.linkedScope==="direct" && asset.linkedConversationId===chatRef.id/);
+ assert.match(temporary,/retentionExpiresAt:Timestamp.fromMillis\(cap\)/);
  const late=retention.slice(retention.indexOf("async function handleLateExpiredChatMediaDerivative"),retention.indexOf("// Storage trigger registration"));assert.doesNotMatch(late,/asset.createdAt.toMillis\(\) \+ CHAT_MEDIA_RETENTION_MS/);
  const indexes=JSON.parse(read("firestore.indexes.json")).indexes;
  for(const [group,fields] of [["mediaAssets",["mediaPurpose","status","mediaSentAt"]],["directChats",["retentionMode","temporaryRetentionStartedAt"]]]) assert.ok(indexes.some(i=>i.collectionGroup===group&&i.queryScope==="COLLECTION"&&JSON.stringify(i.fields.map(f=>f.fieldPath))===JSON.stringify(fields)&&i.fields.every(f=>f.order==="ASCENDING")));

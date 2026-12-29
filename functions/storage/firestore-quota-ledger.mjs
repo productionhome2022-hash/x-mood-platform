@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { RESOURCES, planQuotaReservation } from './private-storage.mjs';
+import { RESOURCES, planQuotaReservation, verifyFinancialEvidence, storageFinancialEvidenceFields, storageAdditionalUsageFields } from './private-storage.mjs';
 
 // Private server-side adapter for quota RECEIPTS only. Firestore is injected;
 // no SDK initialization, credentials, provider calls, or public endpoint.
@@ -29,8 +29,8 @@ const evidencePrefix='privateStorageQuotaEvidenceV1';
 const acctKey=(p,a)=>hash([p,a]);
 const caps=r=>({storageBytes:r.storageCap,uncachedBytes:r.egressCap,classA:r.classACap,classB:r.classBCap});
 const maximums=r=>({storageBytes:RESOURCES[r.provider].storageLimit,uncachedBytes:RESOURCES[r.provider].uncachedLimit,classA:RESOURCES[r.provider].classALimit,classB:RESOURCES[r.provider].classBLimit});
-function verifyResource(r,now) {
-  const b=RESOURCES[r?.provider],u=r?.usage,q=r?.noChargeProof;
+function verifyResource(r,now,operation) {
+  const b=RESOURCES[r?.provider],u=r?.usage;
   if(!b||!same(r,b,['account','project','bucket','endpoint','region'])||
     !positive(r.checkedAt)||r.checkedAt>now||!positive(r.expiresAt)||r.expiresAt<=now||
     r.expiresAt-r.checkedAt>AGE||r.hardNoCharge!==true||r.cardRequired!==false||
@@ -38,10 +38,8 @@ function verifyResource(r,now) {
     !u||!same(u,r,['account','provider'])||!id(u.cycleRef)||!id(u.evidenceRef)||
     !positive(u.cycleStart)||!positive(u.cycleEnd)||u.cycleStart>now||u.cycleEnd<=now||
     u.cycleEnd-u.cycleStart>MAX_CYCLE||!positive(u.checkedAt)||u.checkedAt<u.cycleStart||
-    u.checkedAt>now||now-u.checkedAt>AGE||u.accountWide!==true||!validVector(r.provider,u)||
-    !q||!same(q,r,['account','provider'])||q.type!=='provider-enforced-hard-stop'||
-    q.noOverage!==true||q.noDebt!==true||!id(q.evidenceRef)||!positive(q.checkedAt)||
-    q.checkedAt>now||now-q.checkedAt>AGE)fail();
+    u.checkedAt>now||now-u.checkedAt>AGE||u.accountWide!==true||!validVector(r.provider,u))fail();
+  try { verifyFinancialEvidence(r,now,operation==='cleanup'); } catch { fail(); }
   const c=caps(r),m=maximums(r);
   if(fields(r.provider).some(k=>!positive(c[k])||c[k]>m[k]))fail();
 }
@@ -50,8 +48,8 @@ function verifyEvidence(e,r) {
   // verified provider-readback control plane. Never initialized by this adapter.
   if(!e||e.schema!==1||e.verified!==true||e.source!=='verified-provider-control-plane'||
     !same(e,r,['account','provider','verificationRef'])||
-    !same(e.usage,r.usage,['account','provider','cycleRef','cycleStart','cycleEnd','evidenceRef','checkedAt','accountWide',...fields(r.provider)])||
-    !same(e.noChargeProof,r.noChargeProof,['account','provider','type','noOverage','noDebt','evidenceRef','checkedAt'])||
+    !same(e.usage,r.usage,['account','provider','cycleRef','cycleStart','cycleEnd','evidenceRef','checkedAt','accountWide',...fields(r.provider),...storageAdditionalUsageFields(r.provider)])||
+    !same(e.noChargeProof,r.noChargeProof,storageFinancialEvidenceFields(r.provider))||
     !exactVector(r.provider,e.caps,caps(r)))fail();
 }
 function verifyAccount(a,r) {
@@ -105,7 +103,7 @@ export function createFirestoreQuotaLedger({firestore,now=Date.now}) {
   async function transact(resource,req,operation) {
     const checkedAt=now();
     if(!positive(checkedAt))fail();
-    verifyResource(resource,checkedAt);input(resource,req,operation);
+    verifyResource(resource,checkedAt,operation);input(resource,req,operation);
     const p=resource.provider,key=acctKey(p,resource.account),base=prefix+'/'+key;
     const refs={account:firestore.doc(base),evidence:firestore.doc(evidencePrefix+'/'+key),
       operation:firestore.doc(base+'/operations/'+hash([operation,req.operationId])),
@@ -118,7 +116,7 @@ export function createFirestoreQuotaLedger({firestore,now=Date.now}) {
       const priorOp=stored(await tx.get(refs.operation));
       const allocation=stored(await tx.get(refs.allocation));
       const timestamp=now();
-      verifyResource(resource,timestamp);verifyEvidence(es,resource);verifyAccount(as,resource);
+      verifyResource(resource,timestamp,operation);verifyEvidence(es,resource);verifyAccount(as,resource);
       if(priorOp)fail();
       const a=roll(as,resource),prior={...a.reserved},revision=randomUUID();
       let receipt,outAllocation;

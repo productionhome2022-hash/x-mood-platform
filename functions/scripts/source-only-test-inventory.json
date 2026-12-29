@@ -101,6 +101,7 @@
   "store-catalog.test.js",
   "store-gifting.test.js",
   "store-purchase.test.js",
+  "temporary-chat-retention-sweep.test.js",
   "test-account-personas.test.js",
   "validate-firebase-config.test.js",
   "verification-calendar.test.js",

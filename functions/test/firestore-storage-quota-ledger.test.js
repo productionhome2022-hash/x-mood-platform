@@ -32,8 +32,13 @@ async function harness(provider='tigris') {
  const {createFirestoreQuotaLedger,quotaLedgerPaths}=await import('../storage/firestore-quota-ledger.mjs');
  const {RESOURCES}=await import('../storage/private-storage.mjs');
  const f=fixture(),clock={now:Date.now()},r={...RESOURCES[provider],provider,hardNoCharge:true,cardRequired:false,paidAddons:false,debtAllowed:false,checkedAt:clock.now,expiresAt:clock.now+300000,verificationRef:'unit-readback',storageCap:100000,classACap:100,classBCap:100,egressCap:100000};
- r.usage={provider,account:r.account,cycleRef:'unit-cycle',cycleStart:clock.now-10000,cycleEnd:clock.now+10000,checkedAt:clock.now,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
+ r.usage={provider,account:r.account,cycleRef:'unit-cycle',cycleStart:clock.now-10000,cycleEnd:clock.now+10000,checkedAt:clock.now,reportedAt:clock.now,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
  r.noChargeProof={provider,account:r.account,type:'provider-enforced-hard-stop',noOverage:true,noDebt:true,evidenceRef:'unit-nocharge',checkedAt:clock.now};
+  if(provider==='supabase'){
+    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
+    Object.assign(r.usage,{reportedAt:clock.now,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:'unit-inventory',gapEvidenceRef:'unit-gap',providerUsageReadbackRef:'unit-provider-usage'});
+  }
+
  const paths=quotaLedgerPaths(provider,r.account),vec=provider==='tigris'?{storageBytes:0,classA:0,classB:0}:{storageBytes:0,uncachedBytes:0};
  const evidence=()=>({schema:1,verified:true,source:'verified-provider-control-plane',provider,account:r.account,verificationRef:r.verificationRef,usage:r.usage,noChargeProof:r.noChargeProof,caps:{storageBytes:r.storageCap,classA:r.classACap,classB:r.classBCap,uncachedBytes:r.egressCap}});
  const seedEvidence=()=>f.seed(paths.evidence,evidence());
@@ -44,7 +49,7 @@ async function harness(provider='tigris') {
  const upload=async(req=request())=>({req,receipt:await ledger.reserveUpload(r,req)});
  const cleanup=(u,op='unit-cleanup')=>ledger.consumeCleanup(r,{...u.req,operationId:op,originReservationRef:u.receipt.reservationRef});
  const read=(u,op='unit-read')=>ledger.reserveRead(r,{...u.req,operationId:op,originReservationRef:u.receipt.reservationRef});
- const advance=()=>{clock.now=r.usage.cycleEnd+1;r.checkedAt=clock.now;r.expiresAt=clock.now+300000;r.noChargeProof.checkedAt=clock.now;r.usage={...r.usage,cycleRef:'next-unit-cycle',cycleStart:r.usage.cycleEnd,cycleEnd:clock.now+10000,checkedAt:clock.now,evidenceRef:'next-unit-usage'};seedEvidence();};
+ const advance=()=>{clock.now=r.usage.cycleEnd+1;r.checkedAt=clock.now;r.expiresAt=clock.now+300000;r.noChargeProof.checkedAt=clock.now;r.usage={...r.usage,cycleRef:'next-unit-cycle',cycleStart:r.usage.cycleEnd,cycleEnd:clock.now+10000,checkedAt:clock.now,reportedAt:clock.now,evidenceRef:'next-unit-usage'};seedEvidence();};
  return {f,clock,r,paths,request,ledger,upload,cleanup,read,advance,seedEvidence};
 }
 for(const provider of ['tigris','supabase'])test(provider+' atomic quota receipt and prepaid cleanup consume without second charge',async()=>{
@@ -174,4 +179,40 @@ test('staged quota receipts fit the exact published private storage gateway cont
  await api.destroy({provider:'tigris',objectId:req.objectId,operationId:'quota-gateway-cleanup',systemAuthenticated:true});
  assert.equal(deleted,true);
  assert.equal(h.f.read(h.paths.account).pendingCleanup.classA,0);
+});
+test('Supabase independently verified financial and lag fields must match the stored authoritative evidence exactly',async()=>{
+ for(const mut of [
+  r=>r.noChargeProof.spendCapEnabled=false,
+  r=>r.noChargeProof.internalHardStopVerified=false,
+  r=>r.noChargeProof.billingReadbackMethod='dashboard-screenshot',
+  r=>r.noChargeProof.billingReadbackRef='foreign',
+  r=>r.usage.gapEvidenceRef='foreign',
+  r=>r.usage.liveStorageUpperBoundBytes=1,
+  r=>r.usage.unobservedUncachedUpperBoundBytes=1,
+  r=>r.usage.reportedAt-=3600001,
+ ]){
+   const h=await harness('supabase');mut(h.r);
+   await assert.rejects(h.upload(),/UNAVAILABLE/);
+   assert.equal(h.f.read(h.paths.account).reserved.storageBytes,0);
+ }
+ const h=await harness('supabase');
+ h.r.usage.liveStorageUpperBoundBytes=99999;h.r.usage.storageBytes=99999;h.seedEvidence();
+ await assert.rejects(h.upload(),/UNAVAILABLE/);
+ assert.equal(h.f.read(h.paths.account).reserved.storageBytes,0);
+});
+test('Supabase verified evidence still denies unbounded egress lag and permits only conservative below-cap reservations',async()=>{
+ const h=await harness('supabase');
+ Object.assign(h.r.usage,{reportedUncachedBytes:50000,unobservedUncachedUpperBoundBytes:40000,uncachedBytes:90000});h.seedEvidence();
+ const good=await h.upload();assert.equal(good.receipt.total.uncachedBytes,4000);
+ h.r.usage.unobservedUncachedUpperBoundBytes=50000;h.seedEvidence();
+ await assert.rejects(h.upload(h.request('next')),/UNAVAILABLE/);
+});
+test('Supabase cached allowance remains separate and exhausted admission still preserves held cleanup capacity',async()=>{
+ const h=await harness('supabase'),u=await h.upload();
+ Object.assign(h.r.usage,{reportedCachedBytes:4_999_999_000,unobservedCachedUpperBoundBytes:1000,cachedBytesUpperBound:5_000_000_000});
+ h.seedEvidence();
+ await assert.rejects(h.upload(h.request('new')),/UNAVAILABLE/);
+ await assert.rejects(h.read(u),/UNAVAILABLE/);
+ const c=await h.cleanup(u);
+ assert.equal(c.cleanupReserveConsumed,true);
 });

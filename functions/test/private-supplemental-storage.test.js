@@ -12,6 +12,11 @@ async function harness(provider='supabase', override={}) {
   // Synthetic only: these values deliberately do not attest a live provider.
   r.noChargeProof={account:r.account,provider,type:'provider-enforced-hard-stop',noOverage:true,noDebt:true,evidenceRef:'unit-financial',checkedAt:clock};
   r.usage={account:r.account,provider,cycleRef:'unit-cycle',cycleStart:clock-10000,cycleEnd:clock+86400000,checkedAt:clock,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
+  if(provider==='supabase'){
+    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
+    Object.assign(r.usage,{reportedAt:clock,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:'unit-inventory',gapEvidenceRef:'unit-gap',providerUsageReadbackRef:'unit-provider-usage'});
+  }
+
   r.objectPolicy={id:'2b42d123-54e3-458c-8f5b-c850e5b133f4',account:r.account,bucket:r.bucket,prefix:'xmood/private/v1/*',actions:['s3:DeleteObject','s3:GetObject','s3:PutObject'],bound:true,noAdditionalGrants:true,principalRef:'unit-object-principal',evidenceRef:'unit-object-policy',checkedAt:clock};
   r.absencePolicy={account:r.account,bucket:r.bucket,prefix:'xmood/private/v1/*',action:'s3:ListBucket',bound:true,prefixRestricted:true,noAdditionalGrants:true,principalRef:'unit-list-principal',evidenceRef:'unit-absence-policy',checkedAt:clock};
   const calls=[],state={t:null,proof:null,cleaned:false,object:null,clock};
@@ -315,4 +320,43 @@ test('pure retention boundary: inclusive four-hour server send, temporary first 
  assert.equal(messageDeadline(t,temporary,early-1,true),early);
  assert.throws(()=>messageDeadline(t,{...temporary,checkedAt:early},early,true),/UNAVAILABLE/);
  assert.equal(messageDeadline({...t,deleteBy:early-1},{...temporary,checkedAt:early-2},early-2,true),early-1);
+});
+test('Supabase Free financial proof is specific, independently bounded, and not a provider hard physical stop',async()=>{
+ const h=await harness('supabase');await h.upload();
+ for(const mut of [
+  r=>r.noChargeProof.type='provider-enforced-hard-stop',
+  r=>r.noChargeProof.plan='Pro',
+  r=>r.noChargeProof.spendCapEnabled=false,
+  r=>r.noChargeProof.noPaymentMethod=false,
+  r=>r.noChargeProof.noPendingInvoices=false,
+  r=>r.noChargeProof.noPaidAddons=false,
+  r=>r.noChargeProof.automaticUpgradeDisabled=false,
+  r=>r.noChargeProof.providerPolicyNoBilledOverage=false,
+  r=>r.noChargeProof.billingReadbackVerified=false,
+  r=>r.noChargeProof.billingReadbackMethod='dashboard-screenshot',
+  r=>r.noChargeProof.internalHardStopVerified=false,
+  r=>delete r.noChargeProof.internalHardStopRef,
+  r=>r.usage.reportedAt=clock-3600001,
+  r=>r.usage.maximumReportingLagMs=3600001,
+  r=>r.usage.gapCoverageVerified=false,
+  r=>r.usage.reportedStorageAverageBytes=1,
+  r=>r.usage.liveStorageUpperBoundBytes=1,
+  r=>r.usage.reportedUncachedBytes=1,
+  r=>r.usage.unobservedUncachedUpperBoundBytes=1,
+  r=>r.usage.unobservedCachedUpperBoundBytes=1,
+  r=>r.usage.reportedCachedBytes=1,
+  r=>r.usage.cachedBytesUpperBound=5_000_000_000,
+  r=>delete r.usage.liveInventoryEvidenceRef,
+  r=>delete r.usage.providerUsageReadbackRef
+ ]){
+   const x=await harness('supabase');mut(x.r);
+   await assert.rejects(x.api.reserve({},x.request),/UNAVAILABLE/);
+   assert.equal(x.calls.length,0);
+ }
+});
+test('Supabase-specific financial evidence cannot bypass Tigris hard-stop requirement',async()=>{
+ const h=await harness('tigris'),s=await harness('supabase');
+ h.r.noChargeProof={...s.r.noChargeProof,provider:'tigris',account:h.r.account};
+ await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
+ assert.equal(h.calls.length,0);
 });

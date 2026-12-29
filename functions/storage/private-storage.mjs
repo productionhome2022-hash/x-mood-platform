@@ -33,13 +33,56 @@ export function planQuotaReservation(resource, previousReserved, budget) {
   }
   return Object.freeze(total);
 }
-function verifyFinancialEvidence(r, now) {
+const COMMON_FINANCIAL_FIELDS=['account','provider','type','noOverage','noDebt','evidenceRef','checkedAt'];
+const SUPABASE_FINANCIAL_FIELDS=['plan','spendCapEnabled','noPaymentMethod','noPendingInvoices','noPaidAddons',
+  'automaticUpgradeDisabled','providerPolicyNoBilledOverage','billingReadbackVerified','billingReadbackRef',
+  'billingReadbackMethod','providerPolicyUrl','internalHardStopVerified','internalHardStopRef'];
+const SUPABASE_USAGE_FIELDS=['reportedAt','reportedStorageAverageBytes','liveStorageUpperBoundBytes',
+  'reportedUncachedBytes','reportedCachedBytes','unobservedUncachedUpperBoundBytes','unobservedCachedUpperBoundBytes','cachedBytesUpperBound','maximumReportingLagMs',
+  'gapCoverageVerified','liveInventoryEvidenceRef','gapEvidenceRef','providerUsageReadbackRef'];
+export function storageFinancialEvidenceFields(provider) {
+  return provider==='supabase'?[...COMMON_FINANCIAL_FIELDS,...SUPABASE_FINANCIAL_FIELDS]:[...COMMON_FINANCIAL_FIELDS];
+}
+export function storageAdditionalUsageFields(provider) {
+  return provider==='supabase'?[...SUPABASE_USAGE_FIELDS]:[];
+}
+export function verifyFinancialEvidence(r, now, cleanup=false) {
   const p=r.noChargeProof;
-  // A dashboard plan label, zero current spend or no payment instrument is
-  // not hard enforcement. Provider evidence must establish no overage/debt.
+  // Free labels, zero spend, screenshots and no card do not establish hard
+  // financial protection. Tigris still requires actual provider enforcement.
   if(!p||p.account!==r.account||p.provider!==r.provider||
-     p.type!=='provider-enforced-hard-stop'||p.noOverage!==true||p.noDebt!==true||
+     p.noOverage!==true||p.noDebt!==true||
      !id(p.evidenceRef)||!int(p.checkedAt)||p.checkedAt>now||now-p.checkedAt>15*MIN)fail();
+  if(r.provider==='tigris') {
+    if(p.type!=='provider-enforced-hard-stop')fail();
+    return;
+  }
+  if(r.provider!=='supabase'||p.type!=='supabase-free-no-billed-overage'||
+    p.plan!=='Free'||p.spendCapEnabled!==true||p.noPaymentMethod!==true||
+    p.noPendingInvoices!==true||p.noPaidAddons!==true||p.automaticUpgradeDisabled!==true||
+    p.providerPolicyNoBilledOverage!==true||p.billingReadbackVerified!==true||
+    p.billingReadbackMethod!=='authenticated-provider-account-readback'||
+    p.providerPolicyUrl!=='https://supabase.com/docs/guides/platform/cost-control'||
+    p.internalHardStopVerified!==true||!id(p.internalHardStopRef)||!id(p.billingReadbackRef))fail();
+  // Supabase documents financial no-charge while Free, not instantaneous
+  // physical limits. Storage usage is a billing-period average; egress is
+  // account-wide and may lag. Require independently verified conservative
+  // upper bounds, including the reporting gap, before using durable caps.
+  const u=r.usage;
+  if(!u||!int(u.reportedAt)||u.reportedAt>now||u.reportedAt<u.cycleStart||
+    !int(u.maximumReportingLagMs)||u.maximumReportingLagMs>60*MIN||
+    now-u.reportedAt>u.maximumReportingLagMs||u.reportedAt>u.checkedAt||
+    !['reportedStorageAverageBytes','liveStorageUpperBoundBytes','reportedUncachedBytes',
+      'reportedCachedBytes','unobservedUncachedUpperBoundBytes','unobservedCachedUpperBoundBytes','cachedBytesUpperBound'].every(k=>nonnegative(u[k]))||
+    !nonnegative(u.storageBytes)||!nonnegative(u.uncachedBytes)||
+    u.storageBytes<Math.max(u.reportedStorageAverageBytes,u.liveStorageUpperBoundBytes)||
+    !nonnegative(u.reportedUncachedBytes+u.unobservedUncachedUpperBoundBytes)||
+    u.uncachedBytes<u.reportedUncachedBytes+u.unobservedUncachedUpperBoundBytes||
+    !nonnegative(u.reportedCachedBytes+u.unobservedCachedUpperBoundBytes)||
+    u.cachedBytesUpperBound<u.reportedCachedBytes+u.unobservedCachedUpperBoundBytes||
+    (!cleanup&&u.cachedBytesUpperBound>=5_000_000_000)||
+    u.gapCoverageVerified!==true||!id(u.liveInventoryEvidenceRef)||
+    !id(u.gapEvidenceRef)||!id(u.providerUsageReadbackRef))fail();
 }
 function verifyTigrisPolicy(r,now) {
   const p=r.objectPolicy, v=r.absencePolicy;
@@ -155,7 +198,7 @@ function verifyResource(provider, r, now, cleanup=false) {
   if (provider === 'tigris' && (!int(r.classACap) || r.classACap > b.classALimit ||
       !int(r.classBCap) || r.classBCap > b.classBLimit)) fail();
   const verified=Object.freeze({...r,provider});
-  verifyFinancialEvidence(verified,now); verifyQuotaReadback(verified,now);
+  verifyFinancialEvidence(verified,now,cleanup); verifyQuotaReadback(verified,now);
   if(provider==='tigris')verifyTigrisPolicy(verified,now);
   return verified;
 }

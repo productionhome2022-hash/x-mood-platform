@@ -1,9 +1,9 @@
 # X-MOOD PLATFORM — supplemental storage quota transaction component
 
-Scope: APPROVED-009, exact parent 9d4312f6502c04aee527c07a586373cc7ab1b80f.
+Scope: APPROVED-009. Initial adapter parent 9d4312f6502c04aee527c07a586373cc7ab1b80f; the provider-specific financial proof is refined from parent 286b29e58e93fd642d8144459c79cd3d3651474c.
 This is a **private quota receipt adapter**, not a complete object/access ledger,
 production signer, provider readback authority, scanner, scheduler or deployable
-endpoint. No Firebase SDK initialized and no provider or Firestore network used.
+endpoint. The component never initializes Firebase SDK or contacts a provider; a verified isolated Firestore server client has been used in prior scoped tests, not as live admission.
 
 ## Production prerequisites (not satisfied)
 - The repository's current firestore.rules (blob baecf9f87f3c6328e3540ce692015bc2e10e4b8b)
@@ -18,9 +18,20 @@ endpoint. No Firebase SDK initialized and no provider or Firestore network used.
   mawda-app-2026, database (default), with scoped credentials (never source or
   browser). This module never discovers default credentials.
 - Trusted provider verification must supply fresh actual account-wide usage,
-  provider-defined billing-cycle boundaries, real no-charge/hard-stop and
-  no-overage/no-debt evidence. Neither Tigris $0 usage nor a Free plan label is
-  evidence of this; current provider prerequisite remains BLOCKED.
+  provider-defined billing-cycle boundaries and independently verified no-charge/no-debt evidence.
+  Tigris still requires a provider-enforced hard stop. Supabase Free has a
+  provider-specific financial proof only: authenticated account readback,
+  Free plan, enabled financial cap, no card/invoices/add-ons/automatic
+  upgrade, official no-billed-overage policy, and independently verified
+  internal durable quota hard stop. Free-account dashboard observations
+  confirm financial protection but are not an operational evidence writer.
+  Supabase must also prove a live-storage upper bound, reported cached and
+  uncached metrics plus bounded unobserved gaps across every project, and the
+  current cycle/readback freshness. Storage average alone is insufficient.
+  New admission stops when the separate cached quota is exhausted; prepaid
+  cleanup still requires all other applicable proofs. Neither a dashboard
+  $0/Free label nor a source-only test is sufficient. Live admission remains
+  BLOCKED pending all of these verified operational prerequisites.
 - Under quotaLedgerPaths, the account and evidence documents must already
   exist, deliberately and explicitly initialized by authorized operations
   after audited reconciliation of all previous reservations and storage.

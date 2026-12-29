@@ -43,8 +43,13 @@ async function isolatedFixture(provider,run,options={}){
  // fixture records. Actual provider identity constants are pinned, not used
  // to contact the provider. No live entitlement is created or asserted.
  const r={...RESOURCES[provider],provider,hardNoCharge:true,cardRequired:false,paidAddons:false,debtAllowed:false,checkedAt:clock.now,expiresAt:clock.now+300000,verificationRef:fixtureId+"-verify",storageCap:100000,classACap:100,classBCap:100,egressCap:100000,...options.caps};
- r.usage={provider,account:r.account,cycleRef:fixtureId+"-cycle",cycleStart:clock.now-10000,cycleEnd:clock.now+10000,checkedAt:clock.now,evidenceRef:fixtureId+"-usage",accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
+ r.usage={provider,account:r.account,cycleRef:fixtureId+"-cycle",cycleStart:clock.now-10000,cycleEnd:clock.now+10000,checkedAt:clock.now,reportedAt:clock.now,evidenceRef:fixtureId+"-usage",accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
  r.noChargeProof={provider,account:r.account,type:"provider-enforced-hard-stop",noOverage:true,noDebt:true,evidenceRef:fixtureId+"-nocharge",checkedAt:clock.now};
+  if(provider==='supabase'){
+    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
+    Object.assign(r.usage,{reportedAt:clock.now,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:'unit-inventory',gapEvidenceRef:'unit-gap',providerUsageReadbackRef:'unit-provider-usage'});
+  }
+
  assert.equal(r.account,provider==="tigris"?"to_058e37935f25c36c58ab8b048b746d2e":"egrtunjiqjleliskeulp");
  assert.equal(r.bucket,"x-mood-platform-media");
  assert.equal(r.project,provider==="tigris"?"to_058e37935f25c36c58ab8b048b746d2e":"wlhgbskmmrqlhcksomwm");
@@ -83,7 +88,7 @@ async function isolatedFixture(provider,run,options={}){
   if(options.seedEvidence!==false){track(evidence);await evidence.create(evidenceRecord());}
   const advance=async()=>{
    clock.now=r.usage.cycleEnd+1;r.checkedAt=clock.now;r.expiresAt=clock.now+300000;r.noChargeProof.checkedAt=clock.now;
-   r.usage={...r.usage,cycleRef:fixtureId+"-next-cycle",cycleStart:r.usage.cycleEnd,cycleEnd:clock.now+10000,checkedAt:clock.now,evidenceRef:fixtureId+"-next-usage"};
+   r.usage={...r.usage,cycleRef:fixtureId+"-next-cycle",cycleStart:r.usage.cycleEnd,cycleEnd:clock.now+10000,checkedAt:clock.now,reportedAt:clock.now,evidenceRef:fixtureId+"-next-usage"};
    await seedEvidence();
   };
   await run({r,clock,request,upload,cleanup,reserveRead,accountData,operationCount,seedEvidence,advance});

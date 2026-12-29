@@ -46,5 +46,7 @@ test("production wrapper invokes the exact injected module; no Storage or defaul
  assert.match(q,/runChatTextRetentionSweepWithFirestore/);assert.match(q,/db.runTransaction/);
  assert.doesNotMatch(q,/initializeApp\(|getFirestore\(|mediaBucket\(|firebase-admin\/storage|fetch\(/);
  assert.match(wrapper,/return runChatTextRetentionSweepWithFirestore\(getFirestore\(\), logger\);/);
- assert.match(wrapper,/await backfillLegacyTemporaryChatClocks\(getFirestore\(\)\)/);
+ const temporary=fs.readFileSync(path.join(root,"functions/src/temporary-chat-retention-sweep.ts"),"utf8");
+ assert.match(wrapper,/await runTemporaryChatRetentionSweepWithFirestore\(getFirestore\(\), logger\);/);
+ assert.match(temporary,/await backfillLegacyTemporaryChatClocks\(db\)/);
 });

@@ -516,7 +516,7 @@ test("temporary direct chat is fully deleted four hours after its first message 
   const legacyChatRef = db.collection("directChats").doc(legacyChatId);
   const legacyMessageRef = legacyChatRef.collection("messages").doc("legacy-first");
   const legacyFirstMessageAt = Timestamp.fromMillis(Date.now() - 5 * 60 * 60 * 1000);
-  const migrationControlRef = db.collection("chatRetentionControl").doc("temporary-first-message-clock-v1");
+  const migrationControlRef = db.collection("chatRetentionControl").doc("temporary-first-message-clock-v2-immutable");
   await Promise.all([
     chatRef.set({
       participantUids: [alice, bob],
