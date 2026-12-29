@@ -88,7 +88,9 @@ async function harness(options,run){
   intentInTransaction:async(tx,a,p)=>({...p,project:"mawda-app-2026",projectNumber:"697303475139",serverIntentVerified:true,currentPolicyVerified:true,
    supabaseRouteAllowed:true,policyRef:"local-fixture-retention",evidenceRef:"local-fixture-intent",checkedAt:state.now,policyDeleteBy:state.now+86400000,
    ...(messageKind?{canonicalAssetId,messageId,linkedScope,stagingDeleteBy:state.now+7200000}:{})}),
-  scannerReleaseInTransaction:async(tx,p,t)=>({...t,currentPermissionVerified:state.scannerAllowed,policyCurrent:true,policyRef:p.policyRef,evidenceRef:"local-fixture-scanner-current",checkedAt:state.now}),
+  scannerReleaseInTransaction:async(tx,p,t)=>({...t,currentPermissionVerified:state.scannerAllowed,policyCurrent:true,policyRef:p.policyRef,evidenceRef:"local-fixture-scanner-current",checkedAt:state.now,safeBytesVerified:state.scannerAllowed}),
+  canonicalSendInTransaction:async(tx,caller,plan,t)=>({...t,currentPermissionVerified:state.permission,deviceBound:true,consented:true,revoked:false,evidenceRef:"local-fixture-send-authority",checkedAt:state.now}),
+  canonicalTombstoneInTransaction:async(tx,asset,t)=>({...t,cleanupAuthorized:true,noActiveLegalHold:state.cleanupAllowed,evidenceRef:"local-fixture-delete-authority",checkedAt:state.now}),
   cleanupEligibilityInTransaction:async(tx,t,p)=>({...t,currentRecordVerified:true,noActiveLegalHold:state.cleanupAllowed,cleanupAuthorized:true,evidenceRef:"local-fixture-cleanup-authority",checkedAt:state.now})
  };
  const verifyScanner=async p=>p;
@@ -124,7 +126,7 @@ async function harness(options,run){
  const api=createSupabasePrivateMediaService(deps),req={provider:"supabase",kind,target,operationId:fixtureId+"-upload",bytes:body.length,mime:"image/png"};
  const reserve=async()=>{const q=await api.reserve({},req);req.objectId=q.objectId;track(tickets.doc(q.objectId));return q};
  const upload=async()=>{if(!req.objectId)await reserve();return api.upload({},req,body)};
- const release=async()=>api.release({provider:"supabase",objectId:req.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"local-fixture-scan",policyRef:"local-fixture-retention"});
+ const release=async()=>api.release({provider:"supabase",objectId:req.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"local-fixture-scan",policyRef:"local-fixture-retention",safeBytesVerified:true,safeBytesSha256:sha,safeContentType:"image/png"});
  const ticket=async()=> (await tickets.doc(req.objectId).get()).data();
  const accountData=async()=> (await accountRef.get()).data();
  const attention=[];
@@ -148,7 +150,22 @@ async function harness(options,run){
    if(options.temporary)await seed(chatRef,{retentionMode:"temporary",firstMessageId:"local-fixture-first",lastMessageId:"local-fixture-first",
       temporaryRetentionStartedAt:Timestamp.fromMillis(clock-4*3600000+45000),temporaryRetentionExpiresAt:Timestamp.fromMillis(clock+45000)});
   }
-  await run({db,clock,state,api,deps,req,reserve,upload,release,ticket,accountData,ops,allocs,tickets,worker,attention,sent,assetRef,chatRef});
+  const atomicSent=async(abort=false)=>{
+   const t=await ticket();
+   const p={mediaId:canonicalAssetId,objectId:t.objectId,ownerUid:t.uid,scope:linkedScope,target,messageId,
+    sentAtMs:state.now,deleteByMs:state.now+4*3600000,retentionMode:options.temporary?"temporary":"normal",
+    ...(options.temporary?{firstMessageAtMs:clock-4*3600000+45000}:{})};
+   if(!(await chatRef.get()).exists)await seed(chatRef,{retentionMode:"normal",lastMessageId:messageId});
+   track(messageRef);
+   return db.runTransaction(async tx=>{
+    const deadline=await api.bindCanonicalSendInTransaction(tx,{uid:t.uid},p);
+    if(abort)throw Error("local canonical transaction deliberately aborted");
+    tx.create(messageRef,{mediaId:canonicalAssetId,senderUid:t.uid,attachmentStatus:"ready",createdAt:Timestamp.fromMillis(state.now)});
+    tx.update(assetRef,{linkedMessageId:messageId,linkedConversationId:target,linkedScope,mediaSentAt:Timestamp.fromMillis(state.now),retentionExpiresAt:Timestamp.fromMillis(deadline),status:"security_approved",deliveryState:"ready"});
+    return deadline;
+   });
+  };
+  await run({db,clock,state,api,deps,req,reserve,upload,release,ticket,accountData,ops,allocs,tickets,worker,attention,sent,atomicSent,assetRef,chatRef,messageRef});
  }finally{
   try{
    if(freshFixture){
@@ -222,3 +239,19 @@ test("real Firestore canonical media hold or missing independent evidence blocks
   assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
  });
 });
+
+// The production-style send hook now writes the supplemental ticket and the
+// canonical message/asset within the same REAL isolated Firestore transaction.
+test("real Firestore atomic supplemental send rolls back without a linked ticket and commits the earliest canonical clock together",async()=>harness({kind:"private-media",temporary:true},async h=>{
+ await h.upload();await h.release();
+ await assert.rejects(h.atomicSent(true),/deliberately aborted/);
+ assert.equal((await h.ticket()).sentAt,undefined);
+ assert.equal((await h.messageRef.get()).exists,false);
+ assert.equal((await h.assetRef.get()).data().linkedMessageId,undefined);
+ const expiry=await h.atomicSent();assert.equal(expiry,h.clock+45000);
+ assert.equal((await h.ticket()).sentAt,h.clock);assert.equal((await h.ticket()).deleteBy,expiry);
+ assert.equal((await h.messageRef.get()).exists,true);
+ assert.equal((await h.assetRef.get()).data().retentionExpiresAt.toMillis(),expiry);
+ assert.deepEqual((await h.api.read({}, {...h.req,operationId:"local-atomic-read"})).body,body);
+ h.state.now=expiry;await assert.rejects(h.api.read({}, {...h.req,operationId:"local-atomic-expired"}),/UNAVAILABLE/);
+}));

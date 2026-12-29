@@ -203,6 +203,7 @@ export async function runChatMediaRetentionSweep(
       if (tombstones.empty) break;
       tombstoneCursor = tombstones.docs[tombstones.docs.length - 1];
       for (const tombstoneDoc of tombstones.docs) {
+      if (tombstoneDoc.data().storageBackend === "supplemental-supabase") continue;
       const ownerUid = tombstoneDoc.data().ownerUid;
       const mediaId = tombstoneDoc.id;
       if (typeof ownerUid !== "string" || !/^[0-9a-f-]{36}$/i.test(mediaId)) continue;
@@ -287,6 +288,9 @@ export async function runChatMediaRetentionSweep(
 
       for (const assetDoc of candidates.values()) {
         const asset = assetDoc.data();
+        // Supplemental tickets are tombstoned and physically reconciled only
+        // by their provider-specific verified worker. Never use GCS paths.
+        if (asset.storageBackend === "supplemental-supabase") continue;
         // A documented owner legal hold suspends deletion only for this exact asset.
         // The original retention deadline is preserved and resumes on release/expiry.
         const ownerUid = typeof asset.ownerUid === "string" ? asset.ownerUid : "";
@@ -440,6 +444,7 @@ export async function runChatMediaRetentionSweep(
           const freshSnapshot = await transaction.get(assetDoc.ref);
           if (!freshSnapshot.exists) return false;
           const fresh = freshSnapshot.data() ?? {};
+          if (fresh.storageBackend === "supplemental-supabase") return false;
           if (shouldSuspendMediaDeletion(fresh)) return false;
           if (!ACTIVE_MEDIA_STATES.includes(String(fresh.status))) return false;
           const manual = fresh.status === "manual_deletion_pending";
@@ -691,6 +696,7 @@ async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onO
   const assetSnapshot = await assetRef.get();
   if (!assetSnapshot.exists) return;
   const asset = assetSnapshot.data() ?? {};
+  if (asset.storageBackend === "supplemental-supabase") return;
   if (asset.ownerUid !== ownerUid ||
       !["chat", "room", "profile_album", "story", "avatar_cover", "sticker"].includes(String(asset.mediaPurpose)) ||
       asset.legalHoldStatus === "active" ||

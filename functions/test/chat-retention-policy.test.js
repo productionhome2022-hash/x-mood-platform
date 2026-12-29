@@ -88,7 +88,10 @@ test("stored later expiry never extends canonical deadline; earlier access revoc
 test("source contracts: canonical send and URL cap, authoritative sweep queries and no shared catalogue delete",()=>{
  const fs=require("node:fs"),path=require("node:path");const read=p=>fs.readFileSync(path.join(__dirname,"../..",p),"utf8");
  const media=read("functions/src/media.ts"),retention=read("functions/src/retention.ts"),temporary=read("functions/src/temporary-chat-retention-sweep.ts");
- assert.match(media,/mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis\(mediaExpiryMs\)/);
+ assert.equal((media.match(/mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis\(effectiveMediaExpiryMs\)/g)||[]).length,2);
+ assert.equal((media.match(/let effectiveMediaExpiryMs=mediaExpiryMs/g)||[]).length,2);
+ assert.equal((media.match(/deleteByMs:mediaExpiryMs/g)||[]).length,2);
+ assert.equal((media.match(/route\.bindSend\(tx/g)||[]).length,2);
  assert.match(media,/chatMediaDeliveryExpiryAtMs\(canonicalExpiryMs/);
  assert.match(media,/if \(mediaExpiryMs <= deliveryNow\) throw/);
  assert.match(media,/Math.min\(deliveryNow \+ 2 \* 60 \* 1000, mediaExpiryMs\)/);

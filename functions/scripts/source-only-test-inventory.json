@@ -108,6 +108,7 @@
   "store-purchase.test.js",
   "supabase-private-service.test.js",
   "supabase-rest-transport.test.js",
+  "supplemental-media-route.test.js",
   "temporary-chat-retention-sweep.test.js",
   "test-account-personas.test.js",
   "validate-firebase-config.test.js",

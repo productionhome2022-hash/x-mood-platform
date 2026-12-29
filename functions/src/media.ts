@@ -36,6 +36,26 @@ import {
 } from "./media-security";
 import { MEDIA_UPLOAD_CLEANUP_GRACE_MS, uploadIntentIsEligibleForCleanup } from "./media-cleanup";
 import { requireVerifiedMediaBucketName } from "./production-resource-admission";
+import { isSupplementalAsset, supplementalProtocol, supplementalRoute,
+  supplementalAssetBinding, verifiedSupplementalCaller } from "./supplemental-media-route";
+import type { SupplementalCaller, SupplementalAsset } from "./supplemental-media-route";
+
+function supplementalUnavailable(): never {
+  throw new HttpsError("failed-precondition", "مسار التخزين التكميلي غير متاح حاليًا أو لم يجتز التحقق التشغيلي.");
+}
+async function supplementalCall<T>(fn: () => Promise<T>): Promise<T> {
+  try { return await fn(); } catch { supplementalUnavailable(); }
+}
+function supplementalRequested(data: Record<string, unknown>): boolean {
+  try {return supplementalProtocol(data);} catch {supplementalUnavailable();}
+}
+function supplementalCaller(request: Parameters<typeof verifiedSupplementalCaller>[0]): SupplementalCaller {
+  try {return verifiedSupplementalCaller(request);} catch {supplementalUnavailable();}
+}
+function supplementalBinding(asset:Record<string,unknown>,mediaId:string,scope:"direct"|"room",target:string,messageId:string):SupplementalAsset {
+  try{return supplementalAssetBinding(asset,mediaId,scope,target,messageId);}catch{supplementalUnavailable();}
+}
+
 
 // Resolve Admin SDK services lazily. This module is re-exported by index.ts,
 // whose static imports execute before initializeApp(); eager resolution here
@@ -102,6 +122,12 @@ export async function deleteMediaAssetForMessage(
         updatedAt: FieldValue.serverTimestamp(),
       });
       return;
+    }
+    if (isSupplementalAsset(data)) {
+      if (typeof data.supplementalObjectId !== "string") supplementalUnavailable();
+      await supplementalCall(() => supplementalRoute().tombstone(transaction, {
+        mediaId, objectId: data.supplementalObjectId as string, ownerUid: expectedOwnerUid, purpose: expectedPurpose,
+      }));
     }
     transaction.update(assetRef, {
       status: "manual_deletion_pending",
@@ -240,6 +266,10 @@ export function createMediaScanVerdictHandler(
     return;
   }
   const asset = snapshot.data()!;
+  if (isSupplementalAsset(asset)) {
+    response.status(409).send("Supplemental media requires its independently verified scanner path");
+    return;
+  }
   if (asset.mediaPurpose !== verdict.purpose) {
     response.status(409).send("Scanner media purpose mismatch");
     return;
@@ -537,6 +567,9 @@ export const enqueueMediaSecurityScan = onDocumentUpdated(
     const after = event.data?.after.data();
     if (!before || !after || before.status === "pending_security_scan" ||
         after.status !== "pending_security_scan") return;
+    // Supplemental scanner is part of the independently accepted private
+    // service. Never queue a Google Storage job for an alternate object.
+    if (isSupplementalAsset(after)) return;
     requireVerifiedMediaResource();
     const mediaId = String(event.params.mediaId);
     const jobRef = mediaDb().collection("mediaScanJobs").doc(mediaId);
@@ -593,7 +626,8 @@ export const dispatchMediaSecurityScan = onDocumentCreated(
     }
     const assetRef = mediaDb().collection("mediaAssets").doc(String(job.mediaId));
     const assetSnapshot = await assetRef.get();
-    if (!assetSnapshot.exists || assetSnapshot.data()?.status !== "pending_security_scan" ||
+    if (!assetSnapshot.exists || isSupplementalAsset(assetSnapshot.data() ?? {}) ||
+        assetSnapshot.data()?.status !== "pending_security_scan" ||
         String(assetSnapshot.data()?.storageGeneration) !== String(job.objectGeneration)) {
       await eventSnapshot.ref.update({ state: "cancelled", updatedAt: FieldValue.serverTimestamp() });
       return;
@@ -673,12 +707,28 @@ export const getMyMediaUploadStatus = onCall(async (request) => {
   if (!/^[0-9a-f-]{36}$/i.test(mediaId)) {
     throw new HttpsError("invalid-argument", "معرف الملف غير صالح.");
   }
+  const protocolRequested = supplementalRequested(request.data ?? {});
+  if (protocolRequested) {
+    supplementalCaller(request);
+    await supplementalCall(() => supplementalRoute().readyForSend());
+  }
   const snapshot = await mediaDb().collection("mediaAssets").doc(mediaId).get();
   if (!snapshot.exists) throw new HttpsError("not-found", "طلب رفع الملف غير موجود.");
   const asset = snapshot.data() ?? {};
   if (asset.ownerUid !== uid) {
     throw new HttpsError("permission-denied", "لا يمكنك الاطلاع على حالة ملف لا تملكه.");
   }
+  if (isSupplementalAsset(asset)) {
+    if (!protocolRequested) supplementalUnavailable();
+    return {
+      mediaId, purpose: asset.mediaPurpose, status: asset.status, processingStatus: asset.processingStatus ?? null,
+      mediaCategory: asset.mediaCategory ?? null, safePreviewReady: false, safeDerivativeReady: false,
+      safeBytesReady: asset.status === "security_approved" && asset.processingStatus === "supplemental_safe_bytes_verified" &&
+        typeof asset.supplementalSafeGeneration === "string" && typeof asset.supplementalSafeSha256 === "string",
+      rejectionCode: asset.status === "rejected" ? asset.rejectionCode ?? "MEDIA_REJECTED" : null,
+    };
+  }
+  if (protocolRequested) supplementalUnavailable();
   return {
     mediaId,
     purpose: asset.mediaPurpose,
@@ -934,15 +984,36 @@ export const sendChatImageAttachment = onCall(async (request) => {
       !/^[A-Za-z0-9_-]{8,80}$/.test(clientMessageId) || caption.length > 1000) {
     throw new HttpsError("invalid-argument", "بيانات إرسال المرفق غير صالحة.");
   }
-  requireVerifiedMediaResource();
+  const protocolRequested = supplementalRequested(data);
+  const route = supplementalRoute();
+  let supplementalContext: SupplementalCaller | undefined;
+  if (protocolRequested) {
+    supplementalContext = supplementalCaller(request);
+    await supplementalCall(() => route.readyForSend());
+  } else requireVerifiedMediaResource();
   const assetRef = mediaDb().collection("mediaAssets").doc(mediaId);
   const assetSnapshot = await assetRef.get();
   if (!assetSnapshot.exists) throw new HttpsError("not-found", "المرفق غير موجود.");
   const asset = assetSnapshot.data() ?? {};
+  const supplemental = isSupplementalAsset(asset);
+  if (supplemental !== protocolRequested) supplementalUnavailable();
+  if (!supplemental) requireVerifiedMediaResource();
   const expectedPurpose = scope === "direct" ? "chat" : "room";
   const ownerSession = request.auth?.token.platformOwner === true &&
     hasPlatformOwnerSession((request.auth?.token ?? {}) as Record<string, unknown>, undefined, senderUid);
-  const artifact = resolveChatMediaDeliveryArtifact(asset as never, ownerSession);
+  const messageId = createHash("sha256").update(senderUid + ":" + clientMessageId).digest("hex");
+  let supplementalAsset: SupplementalAsset | undefined;
+  if (supplemental) {
+    if (!supplementalContext) supplementalUnavailable();
+    const target = scope === "direct"
+      ? (typeof data.recipientUid === "string" && data.recipientUid.trim() && data.recipientUid.trim() !== senderUid
+        ? createDirectChatId(senderUid, data.recipientUid.trim()) : supplementalUnavailable())
+      : (typeof data.roomId === "string" ? data.roomId.trim() : supplementalUnavailable());
+    supplementalAsset = supplementalBinding(asset,mediaId,scope,target,messageId);
+  }
+  const artifact = supplemental && supplementalContext && supplementalAsset
+    ? await supplementalCall(() => route.inspect(supplementalContext!,supplementalAsset!))
+    : resolveChatMediaDeliveryArtifact(asset as never, ownerSession);
   const uploaderType = mediaUploaderTypeFromToken((request.auth?.token ?? {}) as Record<string, unknown>);
   if (uploaderType === "guest" && (scope !== "room" || artifact?.category !== "audio")) {
     throw new HttpsError("permission-denied", "الزائر يستطيع إرسال ملفات صوتية فقط داخل الغرف العامة.");
@@ -956,7 +1027,6 @@ export const sendChatImageAttachment = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "لا يمكن إرسال هذا الملف قبل اكتمال معالجته الآمنة والتحقق من صلاحية المرسل.");
   }
 
-  const messageId = createHash("sha256").update(senderUid + ":" + clientMessageId).digest("hex");
   const now = FieldValue.serverTimestamp();
   if (scope === "direct") {
     const recipientUid = typeof data.recipientUid === "string" ? data.recipientUid.trim() : "";
@@ -1025,6 +1095,14 @@ export const sendChatImageAttachment = onCall(async (request) => {
       if (mediaExpiryMs === null || mediaExpiryMs <= sentAt.toMillis()) {
         throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للمرفق.");
       }
+      let effectiveMediaExpiryMs=mediaExpiryMs;
+      if (supplemental && supplementalContext && supplementalAsset) {
+        const freshBinding=supplementalBinding(freshAsset.data() ?? {},mediaId,"direct",chatId,messageId);
+        effectiveMediaExpiryMs=await supplementalCall(() => route.bindSend(tx,supplementalContext!, {
+          ...freshBinding,sentAtMs:sentAt.toMillis(),deleteByMs:mediaExpiryMs,retentionMode,
+          firstMessageAtMs:firstMessageAt?.toMillis(),
+        }));
+      } else if (isSupplementalAsset(freshAsset.data() ?? {})) supplementalUnavailable();
       tx.set(chatRef, {
         participantUids: [senderUid, recipientUid].sort(),
         createdAt: chat.exists ? chatData.createdAt ?? sentAt : sentAt,
@@ -1053,7 +1131,7 @@ export const sendChatImageAttachment = onCall(async (request) => {
       tx.update(assetRef, {
         linkedMessageId: messageId, linkedConversationId: chatId,
         linkedScope: "direct", linkedRecipientUid: recipientUid,
-        mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(mediaExpiryMs),
+        mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(effectiveMediaExpiryMs),
         retentionPolicyStatus: "four_hour_self_destruct",
         deliveryState: "ready", linkedAt: now, updatedAt: now,
       });
@@ -1103,6 +1181,13 @@ export const sendChatImageAttachment = onCall(async (request) => {
     const sentAt = Timestamp.now();
     const mediaExpiryMs = chatMediaExpiryAtMs({ scope: "room", mediaSentAtMs: sentAt.toMillis() });
     if (mediaExpiryMs === null) throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للمرفق.");
+    let effectiveMediaExpiryMs=mediaExpiryMs;
+    if (supplemental && supplementalContext && supplementalAsset) {
+      const freshBinding=supplementalBinding(freshAsset.data() ?? {},mediaId,"room",roomId,messageId);
+      effectiveMediaExpiryMs=await supplementalCall(() => route.bindSend(tx,supplementalContext!, {
+        ...freshBinding,sentAtMs:sentAt.toMillis(),deleteByMs:mediaExpiryMs,
+      }));
+    } else if (isSupplementalAsset(freshAsset.data() ?? {})) supplementalUnavailable();
     tx.create(messageRef, {
       messageId, senderUid, senderAccountType: uploaderType,
       senderDisplayName: isGuest ? (guestProfile.data()?.username ?? "زائر") : (user.data()?.displayName ?? ""),
@@ -1112,7 +1197,7 @@ export const sendChatImageAttachment = onCall(async (request) => {
     });
     tx.update(assetRef, {
       linkedMessageId: messageId, linkedConversationId: roomId,
-      linkedScope: "room", mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(mediaExpiryMs),
+      linkedScope: "room", mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(effectiveMediaExpiryMs),
       retentionPolicyStatus: "four_hour_self_destruct",
       deliveryState: "ready", linkedAt: now, updatedAt: now,
     });
@@ -1141,7 +1226,15 @@ async function issueChatMediaDeliveryUrl(
   authToken: Record<string, unknown>,
   viewerUid: string,
   mediaSaver: boolean,
+  callerRequest?: Parameters<typeof verifiedSupplementalCaller>[0],
 ): Promise<Record<string, unknown>> {
+  const protocolRequested = supplementalRequested(data);
+  const route = supplementalRoute();
+  const context = protocolRequested && callerRequest ? supplementalCaller(callerRequest) : undefined;
+  if (protocolRequested) {
+    if (!context) supplementalUnavailable();
+    await supplementalCall(() => route.readyForSend());
+  }
   if (mediaSaver) {
     const entitlementIds = ["media_saver_24h", "media_saver_7d", "media_saver_30d"];
     const entitlements = await Promise.all(entitlementIds.map((itemId) =>
@@ -1264,7 +1357,13 @@ async function issueChatMediaDeliveryUrl(
       throw new HttpsError("permission-denied", "لم يعد هذا المرفق متاحاً بسبب الحظر أو حالة العضوية.");
     }
   }
-  const artifact = resolveChatMediaDeliveryArtifact(
+  const supplemental = isSupplementalAsset(asset);
+  if (supplemental !== protocolRequested) supplementalUnavailable();
+  const binding = supplemental ? supplementalBinding(asset,mediaId,scope,conversationId,messageId) : undefined;
+  if (supplemental && (!context || !binding)) supplementalUnavailable();
+  const supplementalArtifact = context && binding
+    ? await supplementalCall(() => route.inspect(context,binding)) : undefined;
+  const artifact = supplementalArtifact ?? resolveChatMediaDeliveryArtifact(
     asset as never, asset.uploaderRole === "platform_owner",
   );
   if (mediaSaver && !["image", "gif", "video", "audio"].includes(String(artifact?.category))) {
@@ -1295,6 +1394,10 @@ async function issueChatMediaDeliveryUrl(
       asset.legalHoldStatus === "released") {
     throw new HttpsError("failed-precondition", "انتهت صلاحية المرفق أو لم يجتز المعالجة الآمنة.");
   }
+  if (supplemental && context && binding && supplementalArtifact) {
+    return supplementalCall(() => route.read(context,binding,data.operationId,supplementalArtifact,mediaExpiryMs,mediaSaver));
+  }
+  if (!("objectPath" in artifact)) supplementalUnavailable();
   const file = mediaBucket().file(artifact.objectPath, { generation: Number(artifact.generation) });
   const [metadata] = await file.getMetadata();
   const customMetadata = metadata.metadata as Record<string, unknown> | undefined;
@@ -1333,6 +1436,7 @@ export const getChatImageAttachmentUrl = onCall(async (request) => {
     (request.auth?.token ?? {}) as Record<string, unknown>,
     viewerUid,
     false,
+    request,
   );
 });
 
@@ -1349,6 +1453,7 @@ export const getMediaSaverAttachmentUrl = onCall(async (request) => {
     (request.auth?.token ?? {}) as Record<string, unknown>,
     viewerUid,
     true,
+    request,
   );
   await auditMediaAccess({
     actorUid: viewerUid,
@@ -1396,6 +1501,23 @@ export const createMediaUploadIntent = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "حجم الملف يتجاوز الحد المسموح لهذا النوع.");
   }
 
+  const rawData=(request.data ?? {}) as Record<string,unknown>;
+  if (supplementalRequested(rawData)) {
+    const caller=supplementalCaller(request);
+    if (uploaderType === "guest" || (input.purpose !== "chat" && input.purpose !== "room")) supplementalUnavailable();
+    const scope=input.purpose==="chat"?"direct":"room";
+    const clientMessageId=typeof rawData.clientMessageId==="string"?rawData.clientMessageId.trim():"";
+    const recipient=typeof rawData.recipientUid==="string"?rawData.recipientUid.trim():"";
+    const target=scope==="direct"&&recipient&&recipient!==uid&&recipient.length<=128
+      ? createDirectChatId(uid,recipient)
+      : scope==="room"&&typeof rawData.roomId==="string"?rawData.roomId.trim():"";
+    if(!/^[A-Za-z0-9_-]{8,80}$/.test(clientMessageId)||!target||typeof rawData.operationId!=="string") supplementalUnavailable();
+    const messageId=createHash("sha256").update(uid+":"+clientMessageId).digest("hex");
+    return supplementalCall(() => supplementalRoute().intent(caller,{
+      scope,target,messageId,purpose:input.purpose as "chat"|"room",contentType:input.contentType,
+      bytes:input.declaredSizeBytes,operationId:rawData.operationId as string,
+    }));
+  }
   const mediaId = randomUUID();
   const objectPath = `quarantine/${uid}/${mediaId}`;
   const file = mediaBucket().file(objectPath);
@@ -1514,12 +1636,28 @@ export const finalizeMediaUpload = onCall(async (request) => {
   if (!/^[0-9a-f-]{36}$/i.test(mediaId)) {
     throw new HttpsError("invalid-argument", "معرف الملف غير صالح.");
   }
+  const rawData=(request.data ?? {}) as Record<string,unknown>;
+  const protocolRequested=supplementalRequested(rawData);
+  if(protocolRequested){
+    supplementalCaller(request);
+    await supplementalCall(() => supplementalRoute().readyForSend());
+  }
   const assetRef = mediaDb().collection("mediaAssets").doc(mediaId);
   const snapshot = await assetRef.get();
   if (!snapshot.exists) throw new HttpsError("not-found", "طلب رفع الملف غير موجود.");
   const asset = snapshot.data()!;
   if (asset.ownerUid !== uid || asset.status !== "upload_authorized") {
     throw new HttpsError("permission-denied", "لا تملك صلاحية إكمال رفع هذا الملف.");
+  }
+  const supplemental=isSupplementalAsset(asset);
+  if(supplemental!==protocolRequested) supplementalUnavailable();
+  if(supplemental){
+    const caller=supplementalCaller(request);
+    const scope=asset.supplementalScope;
+    if((scope!=="direct"&&scope!=="room")||typeof asset.supplementalTarget!=="string"||
+       typeof asset.supplementalMessageId!=="string") supplementalUnavailable();
+    const binding=supplementalBinding(asset,mediaId,scope,asset.supplementalTarget,asset.supplementalMessageId);
+    return supplementalCall(() => supplementalRoute().finalize(caller,binding,rawData.operationId,rawData.contentBase64));
   }
   if (asset.mediaPurpose === "biometric") {
     const biometricRequest = await mediaDb().collection("biometricVerificationRequests").doc(String(asset.biometricRequestId ?? "")).get();

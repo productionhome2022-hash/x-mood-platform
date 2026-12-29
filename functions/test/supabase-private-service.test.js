@@ -61,7 +61,7 @@ async function harness(options={}){
  const canonicalAssetId=randomUUID(),messageId="b".repeat(64),target="unit-target";
  const kind=options.kind??"profile-image",linkedScope=kind==="room-media"?"room":"direct",messageKind=kind==="private-media"||kind==="room-media";
  if(messageKind&&!options.noCanonicalAsset){
-  f.seed("mediaAssets/"+canonicalAssetId,{ownerUid:"unit-member",storageBackend:"supplemental-supabase",mediaPurpose:linkedScope==="direct"?"chat":"room",status:"intent"});
+  f.seed("mediaAssets/"+canonicalAssetId,{ownerUid:"unit-member",storageBackend:"supplemental-supabase",mediaPurpose:linkedScope==="direct"?"chat":"room",status:"upload_authorized"});
   if(linkedScope==="room")f.seed("rooms/"+target,{status:"active"});
   else if(options.temporary)f.seed("directChats/"+target,{retentionMode:"temporary",firstMessageId:"unit-first",lastMessageId:"unit-first",
     temporaryRetentionStartedAt:ts(clock-3*3600000),temporaryRetentionExpiresAt:ts(clock+3600000)});
@@ -74,7 +74,9 @@ async function harness(options={}){
   intentInTransaction:async(tx,a,p)=>({...p,project:"mawda-app-2026",projectNumber:"697303475139",serverIntentVerified:true,currentPolicyVerified:true,
    supabaseRouteAllowed:true,policyRef:"unit-retention",evidenceRef:"unit-intent",checkedAt:state.now,policyDeleteBy:state.now+86400000,
    ...(messageKind?{canonicalAssetId,messageId,linkedScope,stagingDeleteBy:state.now+7200000}:{})}),
-  scannerReleaseInTransaction:async(tx,p,t)=>({...t,currentPermissionVerified:state.scannerAllowed,policyCurrent:true,policyRef:p.policyRef,evidenceRef:"unit-scanner-current",checkedAt:state.now}),
+  scannerReleaseInTransaction:async(tx,p,t)=>({...t,currentPermissionVerified:state.scannerAllowed,policyCurrent:true,safeBytesVerified:true,policyRef:p.policyRef,evidenceRef:"unit-scanner-current",checkedAt:state.now}),
+  canonicalSendInTransaction:async(tx,caller,plan,t)=>({...t,currentPermissionVerified:state.permission,deviceBound:true,consented:true,revoked:false,evidenceRef:"unit-send-authority",checkedAt:state.now}),
+  canonicalTombstoneInTransaction:async(tx,asset,t)=>({...t,cleanupAuthorized:true,noActiveLegalHold:state.cleanupAllowed,evidenceRef:"unit-delete-authority",checkedAt:state.now}),
   cleanupEligibilityInTransaction:async(tx,t,p)=>({...t,currentRecordVerified:true,noActiveLegalHold:state.cleanupAllowed,cleanupAuthorized:true,evidenceRef:"unit-cleanup-authority",checkedAt:state.now})
  };
  const verifyScanner=async p=>p;
@@ -98,7 +100,7 @@ async function harness(options={}){
  const ticketPath=()=>SUPPLEMENTAL_MEDIA_COLLECTION+"/"+req.objectId;
  const reserve=async()=>{const q=await api.reserve({},req);req.objectId=q.objectId;return q};
  const upload=async()=>{if(!req.objectId)await reserve();return api.upload({},req,body)};
- const release=async()=>api.release({provider:"supabase",objectId:req.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"unit-scan",policyRef:"unit-retention"});
+ const release=async()=>api.release({provider:"supabase",objectId:req.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"unit-scan",policyRef:"unit-retention",safeBytesVerified:true,safeBytesSha256:sha,safeContentType:"image/png"});
  const lease=()=>{const t=f.get(ticketPath());f.seed(ticketPath(),{...t,cleanupLease:{leaseId:"unit-lease",operationId:"unit-cleanup",workerId:"unit-worker",expiresAt:state.now+10000,attemptStartedAt:state.now}});return {provider:"supabase",objectId:req.objectId,operationId:"unit-cleanup",leaseId:"unit-lease",workerId:"unit-worker",leaseExpiresAt:state.now+10000,systemAuthenticated:true};};
  const sent=()=>{const t=f.get(ticketPath()),asset=f.get("mediaAssets/"+canonicalAssetId),chatPath=(linkedScope==="direct"?"directChats/":"rooms/")+target;
   if(linkedScope==="direct"&&!f.get(chatPath))f.seed(chatPath,{retentionMode:"normal",lastMessageId:messageId});
@@ -191,4 +193,78 @@ test("retention worker executes the composed private storage, consumes quota onc
  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
  assert.deepEqual(await worker.processObject(h.req.objectId),{status:"deleted-confirmed"});
  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);assert.deepEqual(attention,[]);
+});
+
+test("canonical supplemental successful send atomically writes earliest ticket and canonical message in one transaction",async()=>{
+ const h=await harness({kind:"private-media",temporary:true});await h.upload();await h.release();
+ const before=h.f.get(h.ticketPath());
+ const plan={mediaId:h.canonicalAssetId,objectId:before.objectId,ownerUid:before.uid,scope:before.linkedScope,target:before.target,messageId:before.messageId,
+  sentAtMs:clock,deleteByMs:clock+4*3600000,retentionMode:"temporary",firstMessageAtMs:clock-3*3600000};
+ await h.f.db.runTransaction(async tx=>{
+  const assetRef=h.f.db.doc("mediaAssets/"+h.canonicalAssetId),chatRef=h.f.db.doc("directChats/"+before.target),messageRef=chatRef.collection("messages").doc(before.messageId);
+  const old=(await tx.get(assetRef)).data();
+  const deadline=await h.api.bindCanonicalSendInTransaction(tx,{uid:before.uid},plan);
+  assert.equal(deadline,clock+3600000);
+  tx.update(assetRef,{linkedMessageId:before.messageId,linkedConversationId:before.target,linkedScope:"direct",mediaSentAt:ts(clock),retentionExpiresAt:ts(deadline),status:"security_approved",deliveryState:"ready"});
+  tx.create(messageRef,{mediaId:h.canonicalAssetId,senderUid:before.uid,attachmentStatus:"ready",createdAt:ts(clock)});
+ });
+ const after=h.f.get(h.ticketPath());assert.equal(after.sentAt,clock);assert.equal(after.deleteBy,clock+3600000);
+ assert.deepEqual((await h.api.read({}, {...h.req,operationId:"unit-atomic-read"})).body,body);
+});
+test("failed Canonical send or rollback cannot leave a linked supplemental ticket or start its clock",async()=>{
+ const h=await harness({kind:"private-media"});await h.upload();await h.release();
+ const t=h.f.get(h.ticketPath()),plan={mediaId:h.canonicalAssetId,objectId:t.objectId,ownerUid:t.uid,scope:t.linkedScope,target:t.target,messageId:t.messageId,
+  sentAtMs:clock,deleteByMs:clock+4*3600000,retentionMode:"normal"};
+ await assert.rejects(h.f.db.runTransaction(async tx=>{await h.api.bindCanonicalSendInTransaction(tx,{uid:t.uid},plan);throw Error("canonical-write-aborted")}),/canonical-write-aborted/);
+ assert.equal(h.f.get(h.ticketPath()).sentAt,undefined);
+ await assert.rejects(h.f.db.runTransaction(tx=>h.api.bindCanonicalSendInTransaction(tx,{uid:t.uid},{...plan,messageId:"f".repeat(64)})),/UNAVAILABLE/);
+ assert.equal(h.f.get(h.ticketPath()).sentAt,undefined);
+});
+
+test("actual canonical adapter prepares server intent and member quota, composes real storage modules, and releases only after quarantine",async()=>{
+ const {createCanonicalSupabaseServerAdapter,readCanonicalSupplementalIntentInTransaction}=await import("../storage/supabase-canonical-adapter.mjs");
+ const {reserveMediaQuota,releaseMediaQuota}=require("../lib/media-quota");
+ const h=await harness({kind:"private-media",noCanonicalAsset:true});
+ const authority=h.deps.authority;
+ authority.intentInTransaction=(tx,a,p)=>readCanonicalSupplementalIntentInTransaction(h.f.db,tx,a,p,()=>h.state.now);
+ authority.prepareCanonicalIntentInTransaction=async(tx,caller,intent)=>({...intent,provider:"supabase",project:"mawda-app-2026",projectNumber:"697303475139",
+  uid:caller.uid,deviceId:"unit-device",revision:"unit-admission",policyRef:"unit-retention",evidenceRef:"unit-intent-authority",checkedAt:h.state.now,
+  currentMemberVerified:true,deviceBound:true,nonceVerified:true,consented:true,permitted:true,serverIntentVerified:true,currentPolicyVerified:true,
+  supabaseRouteAllowed:true,revoked:false,policyDeleteBy:clock+86400000,stagingDeleteBy:clock+7200000});
+ let saveAllowance=0;
+ authority.inspectCanonicalInTransaction=async(tx,caller,b,t)=>({...t,currentPermissionVerified:true,deviceBound:true,consented:true,revoked:false,evidenceRef:"unit-inspect-authority",checkedAt:h.state.now,
+  mediaSaverEntitlementVerified:b.mediaSaver===true&&saveAllowance-->0});
+ const adapter=createCanonicalSupabaseServerAdapter({firestore:h.f.db,service:h.api,authority,verifyRuntimeBinding:async()=>null,
+  reserveMemberMediaQuota:(q,b)=>reserveMediaQuota(q,b,clock),releaseMemberMediaQuota:releaseMediaQuota,timestampFromMillis:ts,now:()=>h.state.now});
+ const caller={uid:"unit-member"},intent={scope:"direct",target:"unit-target",messageId:"c".repeat(64),purpose:"chat",contentType:"image/png",bytes:body.length,operationId:"unit-canonical-op"};
+ const created=await adapter.createIntent(caller,intent);
+ assert.equal(h.f.get("mediaUploadQuotas/unit-member").activeUploads,1);
+ const a=h.f.get("mediaAssets/"+created.mediaId);assert.equal(a.storageBackend,"supplemental-supabase");
+ assert.equal(a.supplementalObjectId,created.objectId);assert.equal(a.objectPath,undefined);
+ const binding={mediaId:created.mediaId,objectId:created.objectId,ownerUid:"unit-member",scope:"direct",target:intent.target,messageId:intent.messageId};
+ await assert.rejects(adapter.finalizeBytes(caller,binding,"foreign",body),/UNAVAILABLE/);
+ const finalized=await adapter.finalizeBytes(caller,binding,intent.operationId,body);
+ assert.equal(finalized.status,"pending_security_scan");assert.equal(h.f.get("mediaUploadQuotas/unit-member").activeUploads,0);
+ assert.equal(h.f.get("mediaUploadQuotas/unit-member").dailyUploads,1);
+ await assert.rejects(adapter.inspectSendable(caller,binding),/UNAVAILABLE/);
+ await h.api.release({provider:"supabase",objectId:created.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"unit-scan",policyRef:"unit-retention",safeBytesVerified:true,safeBytesSha256:sha,safeContentType:"image/png"});
+ const safe=await adapter.inspectSendable(caller,binding);assert.equal(safe.sha256,sha);
+ await h.f.db.runTransaction(async tx=>{
+  const ref=h.f.db.doc("mediaAssets/"+created.mediaId),chat=h.f.db.doc("directChats/"+intent.target),message=chat.collection("messages").doc(intent.messageId);
+  await tx.get(ref);
+  const deadline=await adapter.bindSuccessfulSendInTransaction(tx,caller,{...binding,sentAtMs:clock,deleteByMs:clock+4*3600000,retentionMode:"normal"});
+  tx.set(chat,{retentionMode:"normal",lastMessageId:intent.messageId});
+  tx.create(message,{mediaId:created.mediaId,senderUid:caller.uid,attachmentStatus:"ready",createdAt:ts(clock)});
+  tx.update(ref,{linkedMessageId:intent.messageId,linkedConversationId:intent.target,linkedScope:"direct",mediaSentAt:ts(clock),retentionExpiresAt:ts(deadline),deliveryState:"ready"});
+ });
+ const received=await adapter.readAttachment(caller,binding,"unit-canonical-read",clock+4*3600000,false);
+ assert.deepEqual(received.body,body);assert.equal(received.sha256,sha);
+ const callsBefore=h.state.calls.length;
+ await assert.rejects(adapter.readAttachment(caller,binding,"unit-save-denied",clock+4*3600000,true),/UNAVAILABLE/);
+ assert.equal(h.state.calls.length,callsBefore);
+ saveAllowance=1; // Permission revoked after the provider read: never expose bytes.
+ await assert.rejects(adapter.readAttachment(caller,binding,"unit-save-revoked",clock+4*3600000,true),/UNAVAILABLE/);
+ saveAllowance=2;
+ const saved=await adapter.readAttachment(caller,binding,"unit-save-valid",clock+4*3600000,true);
+ assert.deepEqual(saved.body,body);
 });

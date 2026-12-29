@@ -159,7 +159,7 @@ export function createSupabasePrivateMediaService({
     // Canonical source must explicitly create an authorized supplemental
     // asset intent; never reinterpret an incumbent GCS asset as Supabase.
     if(!asset||asset.ownerUid!==proposed.uid||asset.storageBackend!=='supplemental-supabase'||
-      asset.mediaPurpose!==(p.linkedScope==='direct'?'chat':'room')||
+      asset.mediaPurpose!==(p.linkedScope==='direct'?'chat':'room')||asset.status!=='upload_authorized'||
       asset.supplementalObjectId!=null||asset.objectPath!=null||asset.linkedMessageId!=null)fail();
     const chatRef=canonicalChatRef(firestore,p);
     const [chatSnap,messageSnap]=await Promise.all([tx.get(chatRef),tx.get(chatRef.collection('messages').doc(p.messageId))]);
@@ -183,7 +183,8 @@ export function createSupabasePrivateMediaService({
     policyRef:p.policyRef,intentEvidenceRef:p.evidenceRef,retentionRevision:p.revision,
     ...(isMessage?{messageId:p.messageId,linkedScope:p.linkedScope,canonicalAssetId:p.canonicalAssetId,stagingDeleteBy}:{})};
    tx.create(ref,t);
-   if(assetRef)tx.update(assetRef,{supplementalObjectId:proposed.objectId});
+   if(assetRef)tx.update(assetRef,{supplementalObjectId:proposed.objectId,supplementalScope:p.linkedScope,
+    supplementalTarget:proposed.target,supplementalMessageId:p.messageId});
    return t;
   });
  }
@@ -202,7 +203,17 @@ export function createSupabasePrivateMediaService({
    if(!same(t,claimed,ownerFields)||t.state!=='uploading'||t.sha256!==claimed.sha256||
       !proof||proof.sha256!==t.sha256||proof.bytes!==t.bytes||proof.mime!==t.mime||
       !GEN.test(proof.generation)||t.deleteBy<=now())fail();
+   let canonicalRef;
+   if(messages.has(t.kind)){
+    canonicalRef=canonicalAssetRef(firestore,t);
+    const asset=data(await tx.get(canonicalRef));
+    verifyCanonicalAsset(asset,t,{pending:true});
+    if(asset.status!=='upload_authorized')fail();
+   }
    tx.set(ref,{...t,state:'quarantined',generation:proof.generation,quarantinedAt:now()});
+   if(canonicalRef)tx.update(canonicalRef,{status:'pending_security_scan',
+    supplementalGeneration:proof.generation,supplementalSha256:proof.sha256,detectedContentType:proof.mime,
+    supplementalQuarantinedAtMs:now()});
   });
  }
  async function cleanupRequired(claimed,proof){
@@ -223,8 +234,82 @@ export function createSupabasePrivateMediaService({
       decision.currentPermissionVerified!==true||decision.policyCurrent!==true||
       decision.policyRef!==p.policyRef||!id(decision.evidenceRef)||!int(decision.checkedAt)||
       decision.checkedAt>now()||now()-decision.checkedAt>30_000)fail();
+   let canonicalRef;
+   if(messages.has(t.kind)){
+    canonicalRef=canonicalAssetRef(firestore,t);
+    const asset=data(await tx.get(canonicalRef));
+    verifyCanonicalAsset(asset,t,{pending:true});
+    // Native GCS scan callbacks cannot certify supplemental bytes. Require
+    // independent safe-content/decoder verification of this EXACT immutable
+    // object; clean AV alone is not sufficient. No implicit derivative claim.
+    if(asset.status!=='pending_security_scan'||asset.supplementalGeneration!==t.generation||
+      asset.supplementalSha256!==t.sha256||p.safeBytesVerified!==true||
+      p.safeBytesSha256!==t.sha256||p.safeContentType!==t.mime||
+      decision.safeBytesVerified!==true)fail();
+   }
    tx.set(ref,{...t,state:'released',scannerEvidenceRef:p.scannerEvidenceRef,scannerPolicyRef:p.policyRef,releasedAt:now()});
+   if(canonicalRef)tx.update(canonicalRef,{status:'security_approved',scannerVerdict:'clean',
+    processingStatus:'supplemental_safe_bytes_verified',supplementalSafeGeneration:t.generation,
+    supplementalSafeSha256:t.sha256,supplementalSafeContentType:t.mime,
+    supplementalScannerEvidenceRef:p.scannerEvidenceRef,supplementalReleasedAtMs:now()});
   });
+ }
+ // Native successful-send transaction hook. All reads and current
+ // authorization checks occur before its ticket write; canonical caller
+ // writes the message and canonical asset in the SAME outer transaction.
+ // No network, provider call or independently committed side effect.
+ async function bindCanonicalSendInTransaction(tx,caller,plan){
+  if(typeof authority.canonicalSendInTransaction!=='function'||!caller||!plan||
+    !uuid(plan.objectId)||!uuid(plan.mediaId)||!id(plan.ownerUid)||!id(plan.target)||
+    !SHA.test(plan.messageId)||!int(plan.sentAtMs)||!int(plan.deleteByMs)||
+    plan.deleteByMs<=plan.sentAtMs||plan.deleteByMs-plan.sentAtMs>FOUR_HOURS)fail();
+  const at=now(),ref=ticketRef(firestore,plan.objectId),t=checkTicket(data(await tx.get(ref)),plan.objectId);
+  if(!messages.has(t.kind)||t.state!=='released'||t.sentAt!=null||
+    t.canonicalAssetId!==plan.mediaId||t.uid!==plan.ownerUid||t.target!==plan.target||
+    t.linkedScope!==plan.scope||t.messageId!==plan.messageId||t.stagingDeleteBy<=at||
+    plan.sentAtMs<t.createdAt||plan.sentAtMs>at||at-plan.sentAtMs>30_000||
+    !SHA.test(t.sha256)||!GEN.test(t.generation)||!id(t.scannerEvidenceRef))fail();
+  const chatRef=canonicalChatRef(firestore,t);
+  const [assetSnap,chatSnap,messageSnap]=await Promise.all([
+    tx.get(canonicalAssetRef(firestore,t)),tx.get(chatRef),tx.get(chatRef.collection('messages').doc(t.messageId))
+  ]);
+  const asset=data(assetSnap),chat=data(chatSnap);
+  verifyCanonicalAsset(asset,t,{pending:true});
+  if(data(messageSnap)||asset.status!=='security_approved'||
+    asset.legalHoldStatus==='active'||chat?.legalHoldStatus==='active')fail();
+  const auth=await authority.canonicalSendInTransaction(tx,caller,Object.freeze({...plan}),Object.freeze({...t}));
+  if(!auth||!same(auth,t,['provider','objectId','uid','target','kind','generation','sha256'])||
+    auth.currentPermissionVerified!==true||auth.deviceBound!==true||auth.consented!==true||
+    auth.revoked!==false||!id(auth.evidenceRef)||!int(auth.checkedAt)||auth.checkedAt>at||at-auth.checkedAt>30_000)fail();
+  let deadline=Math.min(plan.deleteByMs,t.policyDeleteBy,plan.sentAtMs+FOUR_HOURS);
+  if(t.linkedScope==='direct'){
+    if(!['normal','important','temporary'].includes(plan.retentionMode)||
+      (chat?.retentionMode!=null&&chat.retentionMode!==plan.retentionMode)||
+      ['deletion_pending','legal_hold_blocked'].includes(String(chat?.retentionDeletionStatus)))fail();
+    if(plan.retentionMode==='temporary'){
+      const prior=Boolean(chat?.firstMessageId||chat?.lastMessageId||chat?.temporaryRetentionStartedAt);
+      const first=prior?timestamp(chat.temporaryRetentionStartedAt):plan.sentAtMs;
+      if(plan.firstMessageAtMs!==first||first>plan.sentAtMs)fail();
+      const whole=prior?timestamp(chat.temporaryRetentionExpiresAt):first+FOUR_HOURS;
+      if(whole<first)fail();
+      deadline=Math.min(deadline,first+FOUR_HOURS,whole);
+    }
+  }else if(!chat||chat.status!=='active')fail();
+  if(!int(deadline)||deadline<=plan.sentAtMs||deadline<=at)fail();
+  tx.set(ref,{...t,sentAt:plan.sentAtMs,deleteBy:deadline});
+  return deadline;
+ }
+ async function tombstoneCanonicalInTransaction(tx,asset){
+  if(typeof authority.canonicalTombstoneInTransaction!=='function'||!asset||!uuid(asset.objectId)||!uuid(asset.mediaId))fail();
+  const ref=ticketRef(firestore,asset.objectId),t=checkTicket(data(await tx.get(ref)),asset.objectId);
+  if(t.canonicalAssetId!==asset.mediaId||t.uid!==asset.ownerUid||
+    (t.linkedScope==='direct'?'chat':'room')!==asset.purpose||
+    !['quarantined','released'].includes(t.state)||!SHA.test(t.sha256))fail();
+  const proof=await authority.canonicalTombstoneInTransaction(tx,Object.freeze({...asset}),Object.freeze({...t}));
+  if(!proof||!same(proof,t,['provider','objectId','uid','target','sha256'])||proof.cleanupAuthorized!==true||
+    proof.noActiveLegalHold!==true||!id(proof.evidenceRef)||!int(proof.checkedAt)||
+    proof.checkedAt>now()||now()-proof.checkedAt>30_000)fail();
+  tx.set(ref,{...t,state:'cleanup-pending',cleanupRequiredAt:now(),accessRevokedAt:now()});
  }
  // Existing successful-send source must invoke this exact private reconciliation
  // before staging expires. Until then, no extension from upload creation.
@@ -322,6 +407,13 @@ export function createSupabasePrivateMediaService({
      fresh.sha256!==t.sha256||!GEN.test(t.generation)||
      (fresh.generation!=null&&fresh.generation!==t.generation)||!id(fresh.cleanupLease?.leaseId))fail();
    absenceEvidence(proof,t,at);
+   let canonicalRef,canonicalAsset;
+   if(messages.has(fresh.kind)){
+    canonicalRef=canonicalAssetRef(firestore,fresh);
+    canonicalAsset=data(await tx.get(canonicalRef));
+    verifyCanonicalAsset(canonicalAsset,fresh);
+    if(canonicalAsset.legalHoldStatus==='active')fail();
+   }
    const deletionReceipt={provider:PROVIDER,objectId:t.objectId,generation:t.generation,sha256:t.sha256,
      authorizedListing:true,objectAbsent:true,derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,
      evidenceRef:proof.evidenceRef,checkedAt:proof.checkedAt,cleanupOperationId:fresh.cleanupReceipt.operationId,
@@ -330,6 +422,15 @@ export function createSupabasePrivateMediaService({
    // Replay protection remains in the separate authorized quota ledger.
    tx.set(ref,{provider:PROVIDER,objectId:t.objectId,state:'deleted',deleteBy:fresh.deleteBy,
      sha256:t.sha256,generation:t.generation,deletionReceipt,cleanupLease:fresh.cleanupLease,cleanupReceipt:fresh.cleanupReceipt,deletedAt:at});
+   if(canonicalRef){
+    // Canonical temporary conversation deletion must see actual provider
+    // absence, not merely a queue/state or the incumbent GCS sweep.
+    tx.set(canonicalRef,{mediaId:fresh.canonicalAssetId,ownerUid:fresh.uid,mediaPurpose:canonicalAsset.mediaPurpose,
+      storageBackend:'supplemental-supabase',supplementalObjectId:fresh.objectId,
+      status:canonicalAsset.status==='manual_deletion_pending'?'manually_deleted':'self_destructed',
+      retentionPolicyStatus:'supplemental_provider_absence_verified',retentionDeletedAtMs:at,
+      supplementalDeletionReceipt:deletionReceipt});
+   }
   });
  }
  const gateway=privateStorage({now,
@@ -337,5 +438,5 @@ export function createSupabasePrivateMediaService({
   admit:(ctx,req)=>authority.admit(ctx,req),providerRequest,reserveUpload,claimUpload,quarantined,cleanupRequired,
   verifyScanner,releaseScanned,reserveRead,confirmRead,verifyCleanup,claimCleanup,verifyAbsent,confirmDeleted,
   authorizeUserDelete,retentionReadback});
- return Object.freeze({...gateway,confirmCanonicalSent});
+ return Object.freeze({...gateway,confirmCanonicalSent,bindCanonicalSendInTransaction,tombstoneCanonicalInTransaction});
 }

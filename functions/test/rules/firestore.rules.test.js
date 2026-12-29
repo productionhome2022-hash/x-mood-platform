@@ -202,6 +202,7 @@ test("featured-ad viewing, reward-policy, campaign-version, financial-ledger and
 test("supplemental storage, retention and call provider records deny direct client access", async () => {
   const paths = [
     "supplementalPrivateMediaV1/probe-object",
+    "canonicalSupplementalIntentsV1/probe-intent",
     "callProviderBindings/probe-call",
     "callProviderResourceEvidence/probe-provider",
     "callProviderQuotaLedgers/probe-provider",
