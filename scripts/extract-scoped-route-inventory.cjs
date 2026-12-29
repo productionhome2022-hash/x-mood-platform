@@ -3,6 +3,7 @@
 // candidates for Dart; this cannot prove semantic reachability or closure.
 // All inventory entries remain BLOCKED_UNMAPPED until separately reviewed.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),{execFileSync}=require("node:child_process");
+const {callableTargets,buildCallableResolver,getUniqueNamedImport,directCallableFactoryProof}=require("./scoped-callable-static.cjs");
 const repo=path.resolve(process.argv[2]||".");
 const sha=process.argv[3]||"HEAD";
 const git=(...args)=>execFileSync("git",args,{cwd:repo,encoding:"utf8",maxBuffer:32*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:"1"}});
@@ -47,8 +48,16 @@ for(const file of selected){
     ["DART_PROVIDER_SITE",/\b(?:FirebaseAuth|FirebaseFirestore|FirebaseDatabase|FirebaseStorage|FirebaseFunctions|HttpClient|WebSocket)\b/g]
    ]) for(const m of line.matchAll(r)){
     const after=line.slice(m.index+m[0].length);
-    const lit=/^\s*['"]([A-Za-z][A-Za-z0-9_-]{0,119})['"]/.exec(after)?.[1];
-    add(file,i+1,kind,lit||m[0].replace(/\s*\($/,"").trim(),line,{literalTarget:!!lit});
+    if(kind==="DART_CALLABLE_SITE"){
+     const name=m[0].replace(/\s*\($/,"").trim();
+     // Only a named callable can be statically mapped to a Functions export.
+     // Keep URL-based call sites and arbitrary expressions unresolved.
+     const targets=name==="httpsCallable"?callableTargets([after,...lines.slice(i+1,i+5)].join("\n")):[];
+     add(file,i+1,kind,targets.length===1?targets[0]:name,line,{literalTarget:targets.length===1,staticTargets:targets});
+    }else{
+     const lit=/^\s*['"]([A-Za-z][A-Za-z0-9_-]{0,119})['"]/.exec(after)?.[1];
+     add(file,i+1,kind,lit||m[0].replace(/\s*\($/,"").trim(),line,{literalTarget:!!lit});
+    }
    }
   }
   continue;
@@ -72,12 +81,14 @@ for(const file of selected){
     if(!ts.isIdentifier(d.name))add(file,line(d),"EXPORTED_BINDING","<destructured>",d.getText(source));
     else{
      const init=d.initializer,trigger=init&&ts.isCallExpression(init)?callName(init.expression):null;
-     add(file,line(d),triggerKinds.has(trigger)?"BACKEND_TRIGGER":"EXPORTED_BINDING",d.name.text,d.getText(source),{trigger:triggerKinds.has(trigger)?trigger:null});
+     const factoryImport=init&&ts.isCallExpression(init)&&!init.questionDotToken&&ts.isIdentifier(init.expression)
+      ?getUniqueNamedImport(ts,source,init.expression.text):null;
+     add(file,line(d),triggerKinds.has(trigger)?"BACKEND_TRIGGER":"EXPORTED_BINDING",d.name.text,d.getText(source),{trigger:triggerKinds.has(trigger)?trigger:null,aliasTarget:init&&ts.isIdentifier(init)?init.text:null,factoryImport});
     }
    }
-  }else if(ts.isFunctionDeclaration(n)&&exported(n))add(file,line(n),"EXPORTED_FUNCTION",n.name?.text||"<anonymous>",n.getText(source));
+  }else if(ts.isFunctionDeclaration(n)&&exported(n))add(file,line(n),"EXPORTED_FUNCTION",n.name?.text||"<anonymous>",n.getText(source),{directCallableFactory:directCallableFactoryProof(ts,source,n)});
   else if(ts.isExportDeclaration(n)){
-   if(n.exportClause&&ts.isNamedExports(n.exportClause))for(const e of n.exportClause.elements)add(file,line(e),"REEXPORT",e.name.text,e.getText(source));
+   if(n.exportClause&&ts.isNamedExports(n.exportClause))for(const e of n.exportClause.elements)add(file,line(e),"REEXPORT",e.name.text,e.getText(source),{sourceSymbol:e.propertyName?.text||e.name.text,moduleSpecifier:n.moduleSpecifier&&ts.isStringLiteralLike(n.moduleSpecifier)?n.moduleSpecifier.text:null});
    else add(file,line(n),"REEXPORT_WILDCARD","<wildcard>",n.getText(source));
   }
   if(ts.isCallExpression(n)){
@@ -97,18 +108,19 @@ for(const file of selected){
 const p=JSON.parse(git("show",exact+":functions/package.json"));
 const npmTests=Object.keys(p.scripts||{}).filter(n=>n==="test"||n.startsWith("test:")).sort().map(name=>({name,status:"BLOCKED_UNMAPPED",dependencyHints:hints(p.scripts[name]),emulator:/\bemulators:(?:exec|start)\b/.test(p.scripts[name])}));
 const counts={};for(const r of rows)counts[r.kind]=(counts[r.kind]||0)+1;
-// Match literal client candidates to exported backend symbols, never infer
-// authorization or actual reachability. Multiple/unknown/dynamic stay blocked.
-const backendSymbols=new Map();
-for(const r of rows.filter(r=>r.file.startsWith("functions/src/")&&["BACKEND_TRIGGER","EXPORTED_BINDING","REEXPORT"].includes(r.kind))){
- if(!backendSymbols.has(r.symbol))backendSymbols.set(r.symbol,[]);
- backendSymbols.get(r.symbol).push({file:r.file,line:r.line,kind:r.kind,trigger:r.trigger||null});
-}
-const clientCandidates=rows.filter(r=>r.kind==="DART_CALLABLE_SITE").map(r=>({
- file:r.file,line:r.line,target:r.literalTarget?r.symbol:null,
- matches:r.literalTarget?(backendSymbols.get(r.symbol)||[]):[],
- status:"BLOCKED_UNMAPPED"
-}));
+// Follow only the canonical deployed entrypoint's explicit local definitions,
+// reexports and aliases. The finite lexical cases remain candidates, not proof.
+const resolveCallable=buildCallableResolver(rows);
+const clientCandidates=rows.filter(r=>r.kind==="DART_CALLABLE_SITE").map(r=>{
+ const targets=r.staticTargets||[];
+ const targetMatches=targets.map(resolveCallable);
+ const matches=targetMatches.flatMap(t=>t.matches);
+ const staticResolution=targets.length===0?"UNRESOLVED_EXPRESSION":
+  targetMatches.every(t=>t.staticResolution==="STATIC_ENTRYPOINT_CALLABLE")
+   ? targets.length===1?"STATIC_ENTRYPOINT_CALLABLE":"FINITE_STATIC_ENTRYPOINT_CALLABLES"
+   : "NOT_ALL_ENTRYPOINT_CALLABLES_PROVEN";
+ return {file:r.file,line:r.line,target:targets.length===1?targets[0]:null,targets,matches,targetMatches,staticResolution,status:"BLOCKED_UNMAPPED"};
+});
 const configInputs=allPaths.filter(f=>/^(?:firebase\.json|\.firebaserc|[^/]+\.rules|firestore\.indexes\.json|functions\/package(?:-lock)?\.json|pubspec(?:\.lock|\.yaml)|\.github\/workflows\/[^/]+\.ya?ml|functions\/test\/rules\/rtdb-(?:locked\.rules|runtime-binding)\.json|functions\/scripts\/source-only-test-inventory\.json|functions\/(?:storage|cloudflare)\/package(?:-lock)?\.json|scripts\/scope\/[^/]+\.json)$/.test(f)).map(file=>({file,blob:git("rev-parse",exact+":"+file).trim(),semanticStatus:"NOT_REVIEWED"}));
 const out={schema:"xmood-machine-extracted-route-inventory-v1",sourceSha:exact,parser:{typescript:ts.version,dart:"lexical-conservative"},inventoryComplete:false,semanticCoverage:"NOT_PROVEN",releaseAuthorized:false,actualNetworkAccess:false,files,rows,npmTests,clientCandidates,configInputs,errors,counts};
 console.log(JSON.stringify(out,null,2));
