@@ -28,6 +28,7 @@ import 'chat_room_screen.dart';
 import 'advertising_intake_screen.dart';
 import 'my_contracts_screen.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/member_totp_status_card.dart';
 import '../widgets/theme_switcher_button.dart';
 
 String _mainText({required String ar, required String en, required String es, required String fr}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
@@ -283,15 +284,17 @@ class _MainUserScreenState extends State<MainUserScreen> {
 
   Future<bool> _hasCompletedProfile() async {
     final uid = widget.userId.trim();
-    if (uid.isEmpty) return false;
-    try {
-      final snapshot =
-          await FirebaseFirestore.instance.collection('users').doc(uid).get();
-      if (!snapshot.exists) return false;
-      return snapshot.data()?['profileCompleted'] == true;
-    } catch (_) {
-      return false;
+    if (uid.isEmpty || FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('MEMBER_SESSION_CHANGED');
     }
+    // Transport/permission errors are not evidence of a missing membership.
+    // Let the existing retry/error screen handle them, never registration.
+    final snapshot = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('MEMBER_SESSION_CHANGED');
+    }
+    if (!snapshot.exists) return false;
+    return snapshot.data()?['profileCompleted'] == true;
   }
 
   void _refreshProfile() {
@@ -498,6 +501,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
   String? _gender;
   String? _maritalStatus;
   bool _busy = false;
+  final bool _registrationAdmissionAvailable = false;
   String? _error;
 
   @override
@@ -527,6 +531,9 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
       .toList();
 
   Future<void> _submit() async {
+    // The verified registration authority is not available in this release.
+    // The disabled control cannot submit personal profile fields.
+    if (!_registrationAdmissionAvailable) return;
     if (!_formKey.currentState!.validate()) return;
     if (_gender == null || _maritalStatus == null) {
       setState(() => _error = _mainText(ar: 'يرجى اختيار الجنس والحالة الاجتماعية.', en: 'Select your gender and marital status.', es: 'Selecciona tu género y estado civil.', fr: 'Sélectionnez votre genre et votre état civil.'));
@@ -625,6 +632,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                 Text(_mainText(ar: 'أكمل بيانات عضويتك للانتقال إلى المنصة. اسم المستخدم فريد ولا يمكن مشاركته مع عضو آخر.', en: 'Complete your membership details to continue. Your username is unique and cannot be shared with another member.', es: 'Completa tus datos de membresía para continuar. Tu nombre de usuario es único y no se puede compartir con otro miembro.', fr: 'Complétez vos informations d’adhésion pour continuer. Votre nom d’utilisateur est unique et ne peut pas être partagé avec un autre membre.'),
                   textAlign: TextAlign.center),
                 const SizedBox(height: 20),
+                const MemberTotpStatusCard(registration: true),
                 _field(_mainText(ar: 'الاسم الكامل', en: 'Full name', es: 'Nombre completo', fr: 'Nom complet'), _fullName),
                 _field(_mainText(ar: 'اسم المستخدم (إنجليزي وأرقام و _)', en: 'Username (English letters, numbers and _)', es: 'Nombre de usuario (letras inglesas, números y _)', fr: 'Nom d’utilisateur (lettres anglaises, chiffres et _)'), _username,
                   validator: (value) {
@@ -736,7 +744,7 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
                 ],
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: _busy ? null : _submit,
+                  onPressed: _busy || !_registrationAdmissionAvailable ? null : _submit,
                   child: _busy
                       ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                       : Text(_mainText(ar: 'إكمال العضوية', en: 'Complete membership', es: 'Completar membresía', fr: 'Terminer l’adhésion')),

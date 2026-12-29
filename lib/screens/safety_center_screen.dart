@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/member_totp_status_card.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 
@@ -214,6 +215,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
               padding: const EdgeInsets.all(16),
               children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
+                const MemberTotpStatusCard(),
                 Text('تقديم بلاغ', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 TextField(

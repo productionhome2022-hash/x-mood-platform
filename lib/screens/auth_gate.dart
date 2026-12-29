@@ -233,9 +233,9 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
 }
 
 
-/// The owner cannot enter the member/owner app until at least one MFA factor
-/// is enrolled. Enrollment ends the current first-factor session; the next
-/// sign-in must resolve the second factor before server owner callables work.
+/// Claim-bearing accounts cannot enter the app as owner before canonical
+/// server admission. A factor being enrolled is not proof of an MFA sign-in.
+/// The absent canonical adapter is an interlock, not a way to bypass MFA.
 class _OwnerMfaGate extends StatefulWidget {
   const _OwnerMfaGate({required this.child});
   final Widget child;
@@ -245,29 +245,28 @@ class _OwnerMfaGate extends StatefulWidget {
 }
 
 class _OwnerMfaGateState extends State<_OwnerMfaGate> {
-  late Future<bool> _requireEnrollment;
+  late Future<bool> _ownerAccessBlocked;
 
   @override
   void initState() {
     super.initState();
-    _requireEnrollment = _needsOwnerMfaEnrollment();
+    _ownerAccessBlocked = _isOwnerAccessBlocked();
   }
 
-  Future<bool> _needsOwnerMfaEnrollment() async {
+  Future<bool> _isOwnerAccessBlocked() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return false;
+    if (user == null) return true;
     final token = await user.getIdTokenResult(true);
-    if (token.claims?['platformOwner'] != true ||
-        token.claims?['platformOwnerUid'] != user.uid) {
-      return false;
-    }
-    final factors = await user.multiFactor.getEnrolledFactors();
-    return factors.isEmpty;
+    if (FirebaseAuth.instance.currentUser?.uid != user.uid) return true;
+    // Even an inconsistent legacy owner claim must fail closed, not fall
+    // through as ordinary membership. Existing ordinary accounts are unchanged.
+    return token.claims?['platformOwner'] == true ||
+        token.claims?.containsKey('platformOwnerUid') == true;
   }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
-        future: _requireEnrollment,
+        future: _ownerAccessBlocked,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
@@ -289,7 +288,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                       const SizedBox(height: 12),
                       FilledButton(
                         onPressed: () => setState(
-                          () => _requireEnrollment = _needsOwnerMfaEnrollment(),
+                          () => _ownerAccessBlocked = _isOwnerAccessBlocked(),
                         ),
                         child: Text(_authText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                       ),
@@ -303,7 +302,7 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
               ),
             );
           }
-          if (snapshot.data == true) {
+          if (snapshot.data != false) {
             return const OwnerMfaEnrollmentScreen();
           }
           return widget.child;

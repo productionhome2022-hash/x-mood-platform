@@ -29,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   bool _obscure = true;
   bool _rememberMe = true;
+  int _mfaAttemptGeneration = 0;
   String? _message;
   final ScrollController _landingScrollController = ScrollController();
   final GlobalKey _loginCardKey = GlobalKey();
@@ -39,6 +40,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _mfaAttemptGeneration++;
+    _password.clear();
     _email.dispose();
     _password.dispose();
     _landingScrollController.dispose();
@@ -108,10 +111,19 @@ class _LoginScreenState extends State<LoginScreen> {
     required String instruction,
   }) async {
     final controller = TextEditingController();
-    final code = await showDialog<String>(
+    Timer? expiry;
+    try {
+      return await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) {
+        expiry ??= Timer(const Duration(minutes: 2), () {
+          controller.clear();
+          if (dialogContext.mounted && ModalRoute.of(dialogContext)?.isCurrent == true) {
+            Navigator.pop(dialogContext);
+          }
+        });
+        return AlertDialog(
         title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -122,6 +134,9 @@ class _LoginScreenState extends State<LoginScreen> {
             TextField(
               controller: controller,
               autofocus: true,
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
               keyboardType: TextInputType.number,
               maxLength: 6,
               decoration: InputDecoration(
@@ -139,24 +154,37 @@ class _LoginScreenState extends State<LoginScreen> {
           FilledButton(
             onPressed: () {
               final value = controller.text.trim();
-              if (value.length == 6 && int.tryParse(value) != null) {
+              if (RegExp(r'^\d{6}$').hasMatch(value)) {
                 Navigator.pop(dialogContext, value);
               }
             },
             child: Text(_tr(ar: 'تأكيد الدخول', en: 'Confirm sign-in', es: 'Confirmar inicio de sesión', fr: 'Confirmer la connexion')), 
           ),
         ],
-      ),
+        );
+      },
     );
-    controller.dispose();
-    return code;
+    } finally {
+      expiry?.cancel();
+      controller.clear();
+      controller.dispose();
+    }
   }
 
   Future<void> _resolveMultiFactorSignIn(
     FirebaseAuthMultiFactorException exception,
   ) async {
     final resolver = exception.resolver;
+    final generation = ++_mfaAttemptGeneration;
+    final expectedEmail = _email.text.trim();
+    final elapsed = Stopwatch()..start();
+    bool stillCurrent() => mounted &&
+        generation == _mfaAttemptGeneration &&
+        _auth.currentUser == null &&
+        _email.text.trim() == expectedEmail &&
+        elapsed.elapsed < const Duration(minutes: 2);
     try {
+      if (!stillCurrent()) return;
       // Prefer TOTP over SMS when both are enrolled.
       final totpHints = resolver.hints.whereType<TotpMultiFactorInfo>();
       final totpHint = totpHints.isEmpty ? null : totpHints.first;
@@ -165,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
           title: _tr(ar: 'التحقق بخطوتين', en: 'Two-step verification', es: 'Verificación en dos pasos', fr: 'Vérification en deux étapes'),
           instruction: _tr(ar: 'افتح تطبيق المصادقة الذي ربطته بحسابك وأدخل الرمز الحالي.', en: 'Open your linked authenticator app and enter the current code.', es: 'Abre la aplicación de autenticación vinculada e introduce el código actual.', fr: 'Ouvrez l’application d’authentification associée et saisissez le code actuel.'),
         );
-        if (code == null || !mounted) {
+        if (code == null || !stillCurrent()) {
           if (mounted) setState(() => _message = _tr(ar: 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.', en: 'Verification was cancelled; sign-in was not completed.', es: 'Se canceló la verificación; no se completó el inicio de sesión.', fr: 'La vérification a été annulée ; la connexion n’a pas été terminée.'));
           return;
         }
@@ -173,51 +201,16 @@ class _LoginScreenState extends State<LoginScreen> {
           totpHint.uid,
           code,
         );
+        if (!stillCurrent()) return;
         await resolver.resolveSignIn(assertion);
         return;
       }
 
-      final phoneHints = resolver.hints.whereType<PhoneMultiFactorInfo>();
-      final phoneHint = phoneHints.isEmpty ? null : phoneHints.first;
-      if (phoneHint != null) {
-        final verificationId = Completer<String>();
-        await FirebaseAuth.instance.verifyPhoneNumber(
-          multiFactorSession: resolver.session,
-          multiFactorInfo: phoneHint,
-          verificationCompleted: (_) {
-            // Keep explicit code confirmation in the UI.
-          },
-          verificationFailed: (error) {
-            if (!verificationId.isCompleted) verificationId.completeError(error);
-          },
-          codeSent: (id, _) {
-            if (!verificationId.isCompleted) verificationId.complete(id);
-          },
-          codeAutoRetrievalTimeout: (id) {
-            if (!verificationId.isCompleted) verificationId.complete(id);
-          },
-        );
-        final id = await verificationId.future.timeout(const Duration(minutes: 2));
-        if (!mounted) return;
-        final phone = phoneHint.phoneNumber;
-        final maskedPhone = phone.length > 4
-            ? '••••${phone.substring(phone.length - 4)}'
-            : 'رقم الهاتف المسجل';
-        final code = await _requestSecondFactorCode(
-          title: _tr(ar: 'تأكيد رقم الهاتف', en: 'Confirm phone number', es: 'Confirmar número de teléfono', fr: 'Confirmer le numéro de téléphone'),
-          instruction: _tr(ar: 'أدخل رمز الرسالة المرسلة إلى $maskedPhone.', en: 'Enter the SMS code sent to $maskedPhone.', es: 'Introduce el código SMS enviado a $maskedPhone.', fr: 'Saisissez le code SMS envoyé à $maskedPhone.'),
-        );
-        if (code == null || !mounted) {
-          if (mounted) setState(() => _message = _tr(ar: 'أُلغيت خطوة التحقق؛ لم يكتمل تسجيل الدخول.', en: 'Verification was cancelled; sign-in was not completed.', es: 'Se canceló la verificación; no se completó el inicio de sesión.', fr: 'La vérification a été annulée ; la connexion n’a pas été terminée.'));
-          return;
-        }
-        final credential = PhoneAuthProvider.credential(
-          verificationId: id,
-          smsCode: code,
-        );
-        await resolver.resolveSignIn(
-          PhoneMultiFactorGenerator.getAssertion(credential),
-        );
+      // SMS sending requires a verified provider capability and explicit cost
+      // approval. Neither is active in this release. Do not send an SMS or
+      // silently downgrade an already MFA-protected account to first factor.
+      if (resolver.hints.whereType<PhoneMultiFactorInfo>().isNotEmpty) {
+        if (mounted) setState(() => _message = _tr(ar: 'التحقق عبر الرسائل النصية غير متاح حالياً. لا يمكن تجاوز العامل الثاني.', en: 'SMS verification is currently unavailable. The second factor cannot be bypassed.', es: 'La verificación por SMS no está disponible actualmente. No se puede omitir el segundo factor.', fr: 'La vérification par SMS est actuellement indisponible. Le second facteur ne peut pas être contourné.'));
         return;
       }
 
@@ -225,16 +218,16 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _message =
             _tr(ar: 'حسابك يتطلب عاملاً ثانياً غير مدعوم في هذه النسخة. لا يمكن تجاوز التحقق؛ تواصل مع مالك المنصة لاستعادة وسيلة MFA المعتمدة.', en: 'Your account requires a second factor that this version does not support. Verification cannot be bypassed; contact the platform owner to restore an approved MFA method.', es: 'Tu cuenta requiere un segundo factor no compatible con esta versión. No se puede omitir la verificación; contacta con el propietario de la plataforma para restablecer un método MFA aprobado.', fr: 'Votre compte exige un second facteur non pris en charge par cette version. La vérification ne peut pas être contournée ; contactez le propriétaire de la plateforme pour rétablir une méthode MFA approuvée.'));
       }
-    } on FirebaseAuthException catch (error) {
-      if (mounted) setState(() => _message = _friendlyError(error));
-    } on TimeoutException {
-      if (mounted) setState(() => _message = _tr(ar: 'انتهت مهلة إرسال رمز الهاتف. حاول مجدداً.', en: 'The phone verification code timed out. Try again.', es: 'Se agotó el tiempo para enviar el código telefónico. Inténtalo de nuevo.', fr: 'Le délai d’envoi du code téléphonique a expiré. Réessayez.'));
     } catch (_) {
       if (mounted) setState(() => _message = _tr(ar: 'تعذر إكمال التحقق بخطوتين. لم يتم تجاوز حماية الحساب.', en: 'Two-step verification could not be completed. Account protection was not bypassed.', es: 'No se pudo completar la verificación en dos pasos. No se eludió la protección de la cuenta.', fr: 'La vérification en deux étapes n’a pas pu être terminée. La protection du compte n’a pas été contournée.'));
+    } finally {
+      elapsed.stop();
+      if (generation == _mfaAttemptGeneration) _mfaAttemptGeneration++;
     }
   }
 
   Future<void> _submit() async {
+    if (Theme.of(context).platform == TargetPlatform.android || Theme.of(context).platform == TargetPlatform.iOS) return;
     final form = _formKey.currentState;
     if (_busy || form == null || !form.validate()) return;
     if (_register) {
@@ -299,7 +292,10 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (_) {
       if (mounted) setState(() => _message = _tr(ar: 'تعذر إكمال العملية. تحقق من الاتصال وحاول مجدداً.', en: 'The operation could not be completed. Check your connection and try again.', es: 'No se pudo completar la operación. Comprueba tu conexión e inténtalo de nuevo.', fr: 'L’opération n’a pas pu être terminée. Vérifiez votre connexion et réessayez.'));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        _password.clear();
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -342,6 +338,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _resetPassword() async {
+    if (Theme.of(context).platform == TargetPlatform.android || Theme.of(context).platform == TargetPlatform.iOS) return;
     final email = _email.text.trim();
     if (!email.contains('@')) {
       setState(() => _message = _tr(ar: 'اكتب بريدك الإلكتروني أولاً.', en: 'Enter your email address first.', es: 'Introduce primero tu correo electrónico.', fr: 'Saisissez d’abord votre adresse e-mail.'));
@@ -761,7 +758,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLoginCard({required bool isLight}) {
+  Widget _buildLoginCard({required bool isLight, required bool handheldPlatform}) {
     final foreground = isLight ? const Color(0xFF172E46) : const Color(0xFFF4F8FF);
     final muted = isLight ? const Color(0xFF526B82) : const Color(0xFFB7C7DA);
     final fieldFill = isLight ? const Color(0xFFF8FCFF) : const Color(0xFF172A42);
@@ -803,6 +800,38 @@ class _LoginScreenState extends State<LoginScreen> {
       prefixIcon: Icon(icon, color: const Color(0xFF168BEE)), suffixIcon: suffix,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
     );
+    // Mobile routes must not fall through to the desktop password form. The
+    // real Google/Email Secure Link ceremonies are not accepted yet; show
+    // their status, not a fake success or an unauthorized primary method.
+    if (handheldPlatform) {
+      return ConstrainedBox(
+        key: _loginCardKey, constraints: const BoxConstraints(maxWidth: 390),
+        child: Card(
+          color: panel,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(_tr(ar: 'تسجيل الدخول أو إنشاء الحساب', en: 'Sign in or create an account', es: 'Iniciar sesión o crear una cuenta', fr: 'Se connecter ou créer un compte'), textAlign: TextAlign.center, style: TextStyle(color: foreground, fontSize: 19, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              gradientAction(label: 'Google Sign-In', icon: Icons.login, onTap: null),
+              const SizedBox(height: 8),
+              gradientAction(label: 'Email Secure Link', icon: Icons.mail_outline, onTap: null),
+              const SizedBox(height: 8),
+              Text(_tr(ar: 'وسيلتا الدخول غير متاحتين حتى اكتمال التحقق من الربط الخادمي. لا يتم إنشاء حساب أو جلسة عضو.', en: 'These sign-in methods are unavailable until server integration is verified. No member account or session is created.', es: 'Estos métodos no están disponibles hasta verificar la integración del servidor. No se crea ninguna cuenta ni sesión de miembro.', fr: 'Ces modes sont indisponibles jusqu’à la vérification de l’intégration serveur. Aucun compte ni session de membre n’est créé.'), textAlign: TextAlign.center, style: TextStyle(color: foreground)),
+              const SizedBox(height: 12),
+              gradientAction(label: _tr(ar: 'الدخول كضيف', en: 'Continue as Guest', es: 'Ingresar como invitado', fr: 'Continuer en tant qu’invité'), icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _continueAsGuest),
+              const SizedBox(height: 10),
+              MawddaAppDownloads(isLight: isLight),
+              Wrap(alignment: WrapAlignment.center, children: [
+                TextButton(onPressed: _showPrivacyNotice, child: Text(_tr(ar: 'الخصوصية', en: 'Privacy Policy', es: 'Privacidad', fr: 'Confidentialité'))),
+                TextButton(onPressed: null, child: Text(_tr(ar: 'الشروط — بانتظار الاعتماد', en: 'Terms — pending approval', es: 'Términos — pendientes de aprobación', fr: 'Conditions — en attente d’approbation'))),
+                TextButton(onPressed: null, child: Text(_tr(ar: 'الدعم — بانتظار التفعيل', en: 'Support — pending activation', es: 'Soporte — pendiente de activación', fr: 'Assistance — activation en attente'))),
+              ]),
+            ]),
+          ),
+        ),
+      );
+    }
     return ConstrainedBox(
       key: _loginCardKey, constraints: const BoxConstraints(maxWidth: 390),
       child: ClipRRect(
@@ -1028,7 +1057,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             isLight: isLight,
                             handheldPlatform: handheldPlatform,
                           );
-                          final loginCard = _buildLoginCard(isLight: isLight);
+                          final loginCard = _buildLoginCard(isLight: isLight, handheldPlatform: handheldPlatform);
                           return SingleChildScrollView(
                             controller: _landingScrollController,
                             padding: EdgeInsets.symmetric(

@@ -68,5 +68,6 @@ The screen rows above capture direct screen-level callable references. This inve
 | `lib/services/coin_system_service.dart` | `gift_coins_screen.dart`, `profile_screen.dart` | getTransferQuote, transferCoins |
 | `lib/services/push_notification_service.dart` | `main_user_screen.dart`, `super_admin_screen.dart` | registerPushToken, unregisterPushToken |
 | `lib/widgets/member_activity_meter.dart` | `auth_gate.dart` | recordMemberActivity |
+| `lib/widgets/member_totp_status_card.dart` | `main_user_screen.dart`, `safety_center_screen.dart` | getMemberTotpStatus |
 
-**Source inventory summary:** `TOTAL_LIB_CALLABLES=185`; `MISSING_IN_MATRIX=0`; `MISSING_IN_INDEX=0`.
+**Source inventory summary:** `TOTAL_LIB_CALLABLES=186`; `MISSING_IN_MATRIX=0`; `MISSING_IN_INDEX=0`.

@@ -51,6 +51,7 @@ import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCal
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
 import { hasPlatformOwnerSession } from "./owner-access";
+import { makeMemberTotpStatusCallable, assertNewMembershipAdmissionReady } from "./member-totp-admission";
 import { makeOwnerAdmissionStatusCallable } from "./owner-admission-status";
 import { calculateOwnerAuditHash, verifyOwnerAuditChain } from "./owner-audit-chain";
 import { OWNER_AUDIT_ARCHIVE_BATCH_SIZE, OWNER_AUDIT_ARCHIVE_MIN_AGE_MS, OWNER_AUDIT_ARCHIVE_RETENTION_SECONDS, ADDITIONAL_AUDIT_COLLECTIONS, isOwnerAuditArchiveEligible, validateLockedAuditArchiveBucket, verifyOwnerAuditArchiveChunk, ownerAuditArchiveObjectName, serializeOwnerAuditArchive, auditCollectionArchiveObjectName, serializeAuditCollectionArchive } from "./audit-archive";
@@ -870,6 +871,13 @@ export const getPrivacyAcknowledgementStatus = onCall(async (request) => {
 });
 
 
+/** Protected diagnostic only; not a provider enrollment or admission grant. */
+export const getMemberTotpStatus = makeMemberTotpStatusCallable({
+  readAccount: async uid => getAuth().getUser(uid),
+  readMember: async uid => (await db.collection("users").doc(uid).get()).data(),
+  readPrivacy: async uid => (await db.collection("privacyAcknowledgements").doc(`${uid}_${PRIVACY_POLICY_VERSION}`).get()).data(),
+});
+
 /**
  * Completes a verified member's X-MOOD PLATFORM profile.
  * Profile creation, first email-verification reward and the initial 90-day
@@ -977,6 +985,10 @@ export const completeMemberProfile = onCall(async (request) => {
         "يوجد سجل عضو سابق يحتاج إلى مراجعة آمنة قبل استكماله.",
       );
     }
+    // Existing completed profiles return above. New membership/rewards cannot
+    // be created until the shared owner-first allocator and trusted-device
+    // registration authority are implemented and verified.
+    assertNewMembershipAdmissionReady(userSnapshot.exists);
     if (usernameSnapshot.exists) {
       throw new HttpsError("already-exists", "اسم المستخدم محجوز بالفعل. اختر اسماً آخر.");
     }
