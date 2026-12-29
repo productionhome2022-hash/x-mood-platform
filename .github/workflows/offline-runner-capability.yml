@@ -1,0 +1,39 @@
+name: Offline Runner Capability Proof (No Emulator)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/prove-offline-runner-capability.sh"
+      - ".github/workflows/offline-runner-capability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-runner-capability-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  capability-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact requested main SHA without credentials
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Prove namespace capability only
+        run: bash scripts/prove-offline-runner-capability.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-offline-capability-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve exact-SHA capability evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-runner-capability-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-offline-capability-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
