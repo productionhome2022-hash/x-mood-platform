@@ -265,6 +265,48 @@ function transport(provider, request, resource, now) {
     }
   };
 }
+// Chat/room attachments have a server-recorded send clock, not a caller or
+// upload-creation clock. Other route purposes retain their own policies.
+const messageKinds=new Set(['private-media','room-media','recorded-voice','recorded-video']);
+const FOUR_HOURS=4*60*MIN;
+export function messageDeadline(t,p,now,requireSent=false) {
+  if(!p||!matches(p,t,['provider','kind','target','objectId','uid'])||
+    p.serverRecordVerified!==true||!id(p.evidenceRef)||!id(p.recordRevision)||
+    !id(t.messageId)||p.messageId!==t.messageId||p.scope!==t.linkedScope||!int(p.checkedAt)||p.checkedAt>now||now-p.checkedAt>30_000||
+    !int(p.policyDeleteBy)||!int(t.deleteBy)||!int(t.createdAt)||
+    p.createdAt!==t.createdAt||t.createdAt>now||!['direct','room'].includes(p.scope))fail();
+  if((t.kind==='private-media'&&p.scope!=='direct')||
+     (t.kind==='room-media'&&p.scope!=='room'))fail();
+  let deadline=Math.min(t.deleteBy,p.policyDeleteBy);
+  // A temporary conversation's earlier deadline governs every linked object.
+  if(p.scope==='direct') {
+    if(p.mode==='temporary'){
+      if(!id(p.firstMessageId)||!int(p.firstSuccessfulMessageAt)||p.firstSuccessfulMessageAt>now||
+        !int(p.temporaryExpiresAt)||p.temporaryExpiresAt<p.firstSuccessfulMessageAt)fail();
+      const whole=p.firstSuccessfulMessageAt+FOUR_HOURS;
+      if(!int(whole))fail();
+      deadline=Math.min(deadline,whole,p.temporaryExpiresAt);
+    } else if(!['normal','important','unestablished'].includes(p.mode))fail();
+  } else if(p.mode!=='room')fail();
+  if(p.state==='pending') {
+    // Pre-send quarantine is not the successful-send retention clock. It
+    // has an independent bounded expiry, and cannot be returned to users.
+    if(requireSent||p.mediaSentAt!==null||p.linkedMessageId!==null||
+      !int(p.stagingDeleteBy)||p.stagingDeleteBy<=t.createdAt||
+      p.stagingDeleteBy>t.createdAt+FOUR_HOURS)fail();
+    deadline=Math.min(deadline,p.stagingDeleteBy);
+  } else if(p.state==='sent') {
+    if(!requireSent||p.mode==='unestablished'||p.successfullySent!==true||
+      p.linkedMessageId!==p.messageId||!int(p.mediaSentAt)||p.mediaSentAt<t.createdAt||
+      p.mediaSentAt>now||p.messageCreatedAt!==p.mediaSentAt||
+      (p.mode==='temporary'&&p.mediaSentAt<p.firstSuccessfulMessageAt))fail();
+    const media=p.mediaSentAt+FOUR_HOURS;
+    if(!int(media))fail();
+    deadline=Math.min(deadline,media);
+  } else fail();
+  if(deadline<=now)fail();
+  return deadline;
+}
 const routeFields=['provider','kind','target','objectId','uid','revision','operationId'];
 // Private trusted-server composition only. No exported browser/HTTP endpoint.
 // Every dependency is explicit and production state starts unavailable.
@@ -291,9 +333,16 @@ export function privateStorage(deps) {
   function ticket(t,expected,extra=[]) {
     if (!t || !objectId(t.objectId) || !matches(t,expected,[...routeFields,...extra]) ||
         !int(t.bytes) || t.bytes>MAX || !kinds[t.kind]?.includes(t.mime) ||
-        !int(t.deleteBy) || !int(t.createdAt) || t.deleteBy<=t.createdAt ||
-        (['recorded-voice','recorded-video'].includes(t.kind) && t.deleteBy-t.createdAt>4*60*MIN)) fail();
+        !int(t.deleteBy) || !int(t.createdAt) || t.deleteBy<=t.createdAt) fail();
     return t;
+  }
+  async function retentionDeadline(t, requireSent=false) {
+    if(!messageKinds.has(t.kind))return t.deleteBy;
+    if(typeof deps.retentionReadback!=='function')fail();
+    // Independently read authoritative exact attachment/message/conversation,
+    // never accept client timestamps or an unverified upload-created fallback.
+    const proof=await deps.retentionReadback({provider:t.provider,objectId:t.objectId,kind:t.kind,target:t.target});
+    return messageDeadline(t,proof,now(),requireSent);
   }
   async function reserve(ctx,req) {
     const {r,a}=await auth(ctx,req,'write');
@@ -306,6 +355,7 @@ export function privateStorage(deps) {
     const t=ticket(await deps.reserveUpload(proposed,r,a,budget),proposed,['bytes','mime','deviceId']);
     if(t.state!=='reserved'||t.createdAt>now()||t.deleteBy<=now()) fail();
     requireReceipt(r,t,t.uploadReceipt,budget,'upload',req.operationId,now());
+    await retentionDeadline(t);
     return {objectId:t.objectId,state:'reserved'}; // no provider paths, tokens, or URLs.
   }
   async function upload(ctx,req,body) {
@@ -320,7 +370,7 @@ export function privateStorage(deps) {
       if(t.state!=='uploading'||t.bytes!==bytes.length||t.sha256!==digest(bytes)||!sniff(bytes,t.mime)||
          t.deleteBy<=now()||!int(t.uploadUntil)||t.uploadUntil<=now()) fail();
       requireReceipt(r,t,t.uploadReceipt,uploadBudget(t.bytes),'upload',req.operationId,now());
-      const deadline=Math.min(t.deleteBy,t.uploadUntil,a.expiresAt);
+      const deadline=Math.min(await retentionDeadline(t),t.uploadUntil,a.expiresAt);
       proof=await transport(r.provider,deps.providerRequest,r,now).put({...t,deadline},bytes);
       if(now()>=deadline) fail();
       await deps.quarantined(t,proof); // CAS state, exact generation/hash; never release.
@@ -346,10 +396,11 @@ export function privateStorage(deps) {
        !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!t.generation||
        !int(t.deleteBy)||t.deleteBy<=now()||!kinds[t.kind]?.includes(t.mime)) fail();
     requireReceipt(r,t,t.readReceipt,readBudget(t.bytes),'read',req.operationId,now());
-    const deadline=Math.min(t.deleteBy,a.expiresAt);
+    const deadline=Math.min(await retentionDeadline(t,true),a.expiresAt);
     const result=await transport(r.provider,deps.providerRequest,r,now).get({...t,deadline});
     if(now()>=deadline) fail();
     if(await deps.confirmRead(expected,t,r,a,now())!==true || now()>=deadline) fail();
+    if(messageKinds.has(t.kind)&&now()>=Math.min(deadline,await retentionDeadline(t,true)))fail();
     return {body:result.bytes,mime:t.mime,headers:{'cache-control':'private, no-store, max-age=0','x-content-type-options':'nosniff','content-disposition':'attachment'}};
   }
   async function requestDelete(ctx,req) {

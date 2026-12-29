@@ -254,3 +254,65 @@ test('actual provider usage can still deny cleanup if hard financial limit would
   await assert.rejects(h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true}),/UNAVAILABLE/);
   assert.equal(h.calls.length,2);
 });
+
+async function messageHarness(kind='private-media',scope='direct',mode='normal'){
+  const h=await harness('tigris');
+  h.request.kind=kind;
+  const base=h.deps.reserveUpload;h.deps.reserveUpload=async(...args)=>{const t=await base(...args);t.messageId='unit-message';t.linkedScope=scope;return t;};
+  if(kind==='recorded-video')h.request.mime='video/mp4';
+  const proof=()=>({provider:h.request.provider,objectId:h.state.t.objectId,kind:h.request.kind,target:h.request.target,uid:h.state.t.uid,serverRecordVerified:true,evidenceRef:'unit-message-record',recordRevision:'unit-revision',messageId:'unit-message',checkedAt:h.state.clock,policyDeleteBy:h.state.t.deleteBy,createdAt:h.state.t.createdAt,scope,mode,state:'pending',mediaSentAt:null,linkedMessageId:null,stagingDeleteBy:clock+600000,...(mode==='temporary'?{firstMessageId:'unit-first',firstSuccessfulMessageAt:clock-3600000,temporaryExpiresAt:clock+10800000}:{})});
+  let mutate=x=>x;
+  h.deps.retentionReadback=async()=>mutate(proof());
+  return {...h,change:f=>{mutate=f},sent:()=>{mutate=p=>({...p,state:'sent',successfullySent:true,linkedMessageId:p.messageId,mediaSentAt:clock,messageCreatedAt:clock});}};
+}
+test('message media upload denied without authoritative server association',async()=>{
+  const h=await messageHarness();delete h.deps.retentionReadback;
+  await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
+  assert.equal(h.calls.length,0);
+});
+test('all direct image media stays inaccessible before successful send, then expires at server send plus four hours',async()=>{
+  const h=await messageHarness();await h.upload();await h.release();
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+  h.sent();h.state.t.deleteBy=clock+5*3600000;
+  assert.deepEqual((await h.api.read({},h.request)).body,bytes);
+  h.state.clock=clock+4*3600000;
+  // Refresh only synthetic authentication/resource clocks to isolate expiry.
+  h.r.checkedAt=h.state.clock;h.r.expiresAt=h.state.clock+500000;
+  h.r.noChargeProof.checkedAt=h.state.clock;h.r.usage.checkedAt=h.state.clock;
+  h.r.objectPolicy.checkedAt=h.state.clock;h.r.absencePolicy.checkedAt=h.state.clock;
+  h.admission.expiresAt=h.state.clock+20000;
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+});
+test('temporary chat earliest first successful message clock blocks linked media even before media four hours',async()=>{
+  const h=await messageHarness('private-media','direct','temporary');await h.upload();await h.release();
+  h.state.t.deleteBy=clock+4*3600000;
+  h.change(p=>({...p,state:'sent',successfullySent:true,linkedMessageId:p.messageId,mediaSentAt:clock,messageCreatedAt:clock,firstSuccessfulMessageAt:clock-4*3600000,temporaryExpiresAt:clock+4*3600000}));
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+});
+test('message retention rejects foreign link, fabricated future send, missing first clock, mismatch server message time',async()=>{
+  for(const mut of [p=>({...p,linkedMessageId:'foreign'}),p=>({...p,messageId:'foreign',linkedMessageId:'foreign'}),p=>({...p,mediaSentAt:clock+1}),p=>({...p,messageCreatedAt:clock-1}),p=>({...p,serverRecordVerified:false}),p=>({...p,scope:'room'}),p=>({...p,mode:'temporary',firstSuccessfulMessageAt:null}),p=>({...p,target:'foreign'})]){
+    const h=await messageHarness();await h.upload();await h.release();
+    h.change(p=>mut({...p,state:'sent',successfullySent:true,linkedMessageId:p.messageId,mediaSentAt:clock,messageCreatedAt:clock}));
+    await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+  }
+});
+test('room media uses server send clock; unverified scope and pre-send deadline cannot be bypassed',async()=>{
+  const h=await messageHarness('room-media','room','room');await h.upload();await h.release();h.sent();
+  assert.deepEqual((await h.api.read({},h.request)).body,bytes);
+  const x=await messageHarness('room-media','direct','normal');
+  await assert.rejects(x.api.reserve({},x.request),/UNAVAILABLE/);
+});
+
+test('pure retention boundary: inclusive four-hour server send, temporary first message and tighter stored policy',async()=>{
+ const {messageDeadline}=await import('../storage/private-storage.mjs');
+ const start=clock,mediaSentAt=start+1000,limit=mediaSentAt+4*3600000;
+ const t={provider:'tigris',kind:'private-media',target:'unit-target',objectId:'unit-object',uid:'unit-member',messageId:'unit-message',linkedScope:'direct',createdAt:start,deleteBy:limit+3600000};
+ const proof={...t,serverRecordVerified:true,evidenceRef:'unit-record',recordRevision:'unit-revision',messageId:'unit-message',linkedMessageId:'unit-message',checkedAt:limit-1,policyDeleteBy:limit+3600000,scope:'direct',mode:'important',state:'sent',successfullySent:true,mediaSentAt,messageCreatedAt:mediaSentAt};
+ assert.equal(messageDeadline(t,proof,limit-1,true),limit);
+ assert.throws(()=>messageDeadline(t,{...proof,checkedAt:limit},limit,true),/UNAVAILABLE/);
+ const early=start+4*3600000;
+ const temporary={...proof,checkedAt:early-1,mode:'temporary',firstMessageId:'unit-first',firstSuccessfulMessageAt:start,temporaryExpiresAt:limit+3600000};
+ assert.equal(messageDeadline(t,temporary,early-1,true),early);
+ assert.throws(()=>messageDeadline(t,{...temporary,checkedAt:early},early,true),/UNAVAILABLE/);
+ assert.equal(messageDeadline({...t,deleteBy:early-1},{...temporary,checkedAt:early-2},early-2,true),early-1);
+});

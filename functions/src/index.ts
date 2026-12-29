@@ -5,7 +5,7 @@ import { isStoreGiftReplayCompatible, isEligibleStoreGiftMemberRecord, isEligibl
 import { validateGroupCallEntitlementPolicy, isGroupCallBillingCollectionEnabled, projectStoreGiftHistoryEntry, projectGroupCallTestPricingSnapshot, evaluateCallParticipantEntitlements } from "./call-entitlements";
 import { assertPlatformRoleCapacity, platformRoleCapacity, PLATFORM_ROLE_CAPACITY, type NumberedPlatformRole } from "./platform-role-identities";
 import { getApp, getApps, initializeApp } from "firebase-admin/app";
-import { validateCallRequest, validateCallSignal, canTransitionCall, canStartCallWithTransport, isCallMemberBusyInSession, CALL_RING_TIMEOUT_MS, CALL_SIGNAL_MAX_AGE_MS, CALL_SIGNAL_MAX_PER_CALLER } from "./call-signaling";
+import { validateCallRequest, validateCallSignal, canTransitionCall, canStartCallWithTransport, isCallMemberBusyInSession, isValidCallSignalCursor, CALL_RING_TIMEOUT_MS, CALL_SIGNAL_MAX_AGE_MS, CALL_SIGNAL_MAX_PER_CALLER } from "./call-signaling";
 import { validatex_moodTurnUrls } from "./x_mood_media_plane";
 import { getAuth, type UserRecord } from "firebase-admin/auth";
 import { getMessaging } from "firebase-admin/messaging";
@@ -28,7 +28,7 @@ import { canViewMemberProfile, projectPublicMemberProfile, projectCoinVisibility
 import { validateMemberProfileUpdate } from "./member-profile-update";
 import { canChangeMemberSocialLinkVisibility, projectMemberSocialLinks, validateMemberSocialLinks } from "./member-social-links";
 import { validateDirectMessageInput } from "./direct-message";
-import { CHAT_MEDIA_RETENTION_MS, isChatRetentionMode, resolveChatRetentionMode } from "./chat-retention-policy";
+import { isChatRetentionMode, resolveChatRetentionMode, temporaryChatExpiryAtMs, chatTextRetentionMs, chatMediaExpiryAtMs, chatMediaDeliveryExpiryAtMs } from "./chat-retention-policy";
 import { validateSafetyReportInput, validateSafetyAppealInput } from "./safety-cases";
 import { createDirectChatId } from "./direct-chat-id";
 import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "./member-message-pagination";
@@ -48,7 +48,7 @@ import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PRO
 import { featuredAdEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
-import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
+import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit, hasExactRoomCallRentalBinding, associatedRoomCallParticipants, areRoomCallProfilesEligible } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
 import { hasPlatformOwnerSession } from "./owner-access";
@@ -156,19 +156,40 @@ function requireAuthenticatedUid(uid?: string | null): string {
   return requireAuthenticatedAuth(typeof uid === "string" ? { uid, token: {} } : null);
 }
 
+/** Earliest server-owned temporary conversation access deadline. A stale later
+ * stored expiry cannot extend the first successful message clock. */
+function directTemporaryAccessDeadlineMs(chatData: Record<string, unknown>, nowMs = Date.now()): number | null {
+  if (chatData.retentionMode !== "temporary" || !(chatData.temporaryRetentionStartedAt instanceof Timestamp)) return null;
+  const firstMs = chatData.temporaryRetentionStartedAt.toMillis();
+  if (!Number.isSafeInteger(firstMs) || firstMs < 0 || firstMs > nowMs ||
+      (firstMs === nowMs && chatData.temporaryRetentionStartedAt.nanoseconds % 1000000 !== 0)) return null;
+  const canonical = temporaryChatExpiryAtMs(firstMs);
+  return chatMediaDeliveryExpiryAtMs(canonical,
+    chatData.temporaryRetentionExpiresAt instanceof Timestamp ? chatData.temporaryRetentionExpiresAt.toMillis() : undefined);
+}
+function directChatAccessExpired(chatData: Record<string, unknown>, nowMs = Date.now()): boolean {
+  if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus))) return true;
+  if (chatData.retentionMode !== undefined && chatData.retentionMode !== null && !isChatRetentionMode(chatData.retentionMode)) return true;
+  if (chatData.retentionMode !== "temporary") return false;
+  const deadlineMs = directTemporaryAccessDeadlineMs(chatData, nowMs);
+  return deadlineMs === null || deadlineMs <= nowMs;
+}
+function directTextReadable(chatData: Record<string, unknown>, createdAt: unknown, nowMs = Date.now()): boolean {
+  if (directChatAccessExpired(chatData, nowMs) || !(createdAt instanceof Timestamp)) return false;
+  const createdMs = createdAt.toMillis();
+  if (!Number.isSafeInteger(createdMs) || createdMs < 0 || createdMs > nowMs) return false;
+  const mode = resolveChatRetentionMode(chatData.retentionMode);
+  const lifetimeMs = chatTextRetentionMs(mode);
+  return lifetimeMs === null || createdMs + lifetimeMs > nowMs;
+}
+
 function assertDirectChatRetentionReadyForSystemMessage(chatData: Record<string, unknown>): void {
-  if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus))) {
+  if (directChatAccessExpired(chatData)) {
     throw new HttpsError("failed-precondition", "المحادثة محجوبة بسبب دورة الاحتفاظ أو الحجز القانوني.");
   }
   const mode = chatData.retentionMode;
   if (mode !== undefined && mode !== null && !isChatRetentionMode(mode)) {
     throw new HttpsError("failed-precondition", "وضع الاحتفاظ المسجل للمحادثة غير صالح.");
-  }
-  if (mode === "temporary") {
-    const expiry = chatData.temporaryRetentionExpiresAt;
-    if (!(expiry instanceof Timestamp) || expiry.toMillis() <= Date.now()) {
-      throw new HttpsError("failed-precondition", "انتهت مدة المحادثة المؤقتة.");
-    }
   }
   if (!isChatRetentionMode(mode) && typeof chatData.lastMessageId !== "string") {
     throw new HttpsError("failed-precondition", "يجب أن يرسل أحد طرفي المحادثة رسالته الأولى ويحدد وضع الاحتفاظ قبل الرسائل الإدارية.");
@@ -2912,10 +2933,7 @@ export const sendDirectMessage = onCall(async (request) => {
       const sender = senderSnapshot.data() ?? {};
       const recipient = recipientSnapshot.data() ?? {};
       const currentChatData = existingChat.data() ?? {};
-      if (["deletion_pending", "legal_hold_blocked"].includes(String(currentChatData.retentionDeletionStatus)) ||
-          (currentChatData.retentionMode === "temporary" &&
-           currentChatData.temporaryRetentionExpiresAt instanceof Timestamp &&
-           currentChatData.temporaryRetentionExpiresAt.toMillis() <= Date.now())) {
+      if (directChatAccessExpired(currentChatData)) {
         throw new HttpsError("failed-precondition", "انتهت مدة المحادثة المؤقتة ولا يمكن إرسال رسائل جديدة.");
       }
       const ownerSession = hasPlatformOwnerSession((request.auth?.token ?? {}) as Record<string, unknown>, undefined, senderUid);
@@ -2956,7 +2974,8 @@ export const sendDirectMessage = onCall(async (request) => {
       }
 
       const existingChatData = existingChat.data() ?? {};
-      const hasPriorMessage = typeof existingChatData.lastMessageId === "string";
+      const hasPriorMessage = typeof existingChatData.firstMessageId === "string" ||
+        typeof existingChatData.lastMessageId === "string" || existingChatData.temporaryRetentionStartedAt instanceof Timestamp;
       let retentionMode;
       try {
         if (!existingChatData.retentionMode && !hasPriorMessage && !isChatRetentionMode(requestedRetentionMode)) {
@@ -2973,16 +2992,19 @@ export const sendDirectMessage = onCall(async (request) => {
       const isFirstMessage = !hasPriorMessage;
       const firstMessageAt = existingChatData.temporaryRetentionStartedAt instanceof Timestamp
         ? existingChatData.temporaryRetentionStartedAt
-        : createdAt;
+        : hasPriorMessage ? null : createdAt;
+      if (retentionMode === "temporary" && (!firstMessageAt || temporaryChatExpiryAtMs(firstMessageAt.toMillis()) <= createdAt.toMillis())) {
+        throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للمحادثة.");
+      }
       transaction.set(chatRef, {
         participantUids: [firstUid, secondUid],
         createdAt: existingChat.exists ? existingChatData.createdAt ?? createdAt : createdAt,
         retentionMode,
         ...(isFirstMessage ? { firstMessageId: messageId } : {}),
         ...(retentionMode === "temporary" && isFirstMessage ? {
-          temporaryRetentionStartedAt: firstMessageAt,
+          temporaryRetentionStartedAt: firstMessageAt!,
           temporaryRetentionClockVersion: 1,
-          temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + 4 * 60 * 60 * 1000),
+          temporaryRetentionExpiresAt: Timestamp.fromMillis(temporaryChatExpiryAtMs(firstMessageAt!.toMillis())),
         } : {}),
         lastMessageAt: createdAt,
         lastMessageId: messageId,
@@ -3042,12 +3064,31 @@ async function assertMediaExpiryNotReachedForManualDelete(
       .includes(String(asset.status))) {
       throw new HttpsError("failed-precondition", "لم تعد نسخة الوسيط متاحة للحذف اليدوي.");
     }
-    const expiry = asset.retentionExpiresAt instanceof Timestamp
-      ? asset.retentionExpiresAt
-      : asset.mediaSentAt instanceof Timestamp
-        ? Timestamp.fromMillis(asset.mediaSentAt.toMillis() + CHAT_MEDIA_RETENTION_MS)
+    let expiryMs = asset.retentionExpiresAt instanceof Timestamp ? asset.retentionExpiresAt.toMillis() : null;
+    if (asset.mediaPurpose === "chat" || asset.mediaPurpose === "room") {
+      const expectedScope = asset.mediaPurpose === "chat" ? "direct" : "room";
+      if (asset.linkedScope !== expectedScope || !(asset.mediaSentAt instanceof Timestamp) ||
+          asset.mediaSentAt.toMillis() > Date.now() ||
+          typeof asset.linkedConversationId !== "string" || !asset.linkedConversationId || asset.linkedConversationId.includes("/")) {
+        throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للوسيط.");
+      }
+      const chat = expectedScope === "direct"
+        ? await transaction.get(db.collection("directChats").doc(asset.linkedConversationId))
         : null;
-    if (expiry instanceof Timestamp && expiry.toMillis() <= Date.now()) {
+      if (expectedScope === "direct" && (!chat?.exists || directChatAccessExpired(chat.data() ?? {}))) {
+        throw new HttpsError("failed-precondition", "انتهت مدة المحادثة أو تعذر إثباتها.");
+      }
+      const cd = chat?.data() ?? {};
+      const canonical = chatMediaExpiryAtMs({
+        scope: expectedScope, mediaSentAtMs: asset.mediaSentAt.toMillis(),
+        retentionMode: cd.retentionMode,
+        temporaryFirstMessageAtMs: cd.temporaryRetentionStartedAt instanceof Timestamp ? cd.temporaryRetentionStartedAt.toMillis() : undefined,
+      });
+      expiryMs = chatMediaDeliveryExpiryAtMs(canonical, expiryMs,
+        cd.retentionMode === "temporary" ? directTemporaryAccessDeadlineMs(cd) : undefined);
+      if (expiryMs === null) throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للوسيط.");
+    }
+    if (expiryMs !== null && expiryMs <= Date.now()) {
       throw new HttpsError("failed-precondition", "انتهت مدة الوسيط واختفى خيار الحذف اليدوي.");
     }
   }
@@ -3057,6 +3098,7 @@ async function collectUnavailableConversationMediaIds(
   messageDocs: FirebaseFirestore.QueryDocumentSnapshot[],
   conversationId: string,
   scope: "direct" | "room",
+  directChatData?: Record<string, unknown>,
 ): Promise<Set<string>> {
   const expectedMessageByMediaId = new Map<string, string>();
   for (const messageDoc of messageDocs) {
@@ -3089,15 +3131,18 @@ async function collectUnavailableConversationMediaIds(
     for (const snapshot of snapshots) {
       const mediaId = snapshot.id;
       const asset = snapshot.data() ?? {};
-      const expiry = asset.retentionExpiresAt instanceof Timestamp
-        ? asset.retentionExpiresAt
-        : asset.mediaSentAt instanceof Timestamp
-          ? Timestamp.fromMillis(asset.mediaSentAt.toMillis() + CHAT_MEDIA_RETENTION_MS)
-          : null;
+      const canonical = chatMediaExpiryAtMs({ scope,
+        mediaSentAtMs: asset.mediaSentAt instanceof Timestamp ? asset.mediaSentAt.toMillis() : undefined,
+        retentionMode: directChatData?.retentionMode,
+        temporaryFirstMessageAtMs: directChatData?.temporaryRetentionStartedAt instanceof Timestamp
+          ? directChatData.temporaryRetentionStartedAt.toMillis() : undefined });
+      const expiry = chatMediaDeliveryExpiryAtMs(canonical,
+        asset.retentionExpiresAt instanceof Timestamp ? asset.retentionExpiresAt.toMillis() : undefined,
+        directChatData?.retentionMode === "temporary" ? directTemporaryAccessDeadlineMs(directChatData) : undefined);
       if (!snapshot.exists || asset.status !== "security_approved" ||
           asset.deliveryState !== "ready" ||
           asset.mediaPurpose !== (scope === "direct" ? "chat" : "room") ||
-          !(expiry instanceof Timestamp) || expiry.toMillis() <= Date.now() ||
+          expiry === null || expiry <= Date.now() ||
           asset.linkedMessageId !== expectedMessageByMediaId.get(mediaId) ||
           asset.linkedConversationId !== conversationId ||
           asset.linkedScope !== scope) {
@@ -3146,10 +3191,7 @@ export const getDirectMessages = onCall(async (request) => {
     throw new HttpsError("not-found", "المحادثة غير موجودة.");
   }
   const chatDataForRetention = chat.data() ?? {};
-  if (["deletion_pending", "legal_hold_blocked"].includes(String(chatDataForRetention.retentionDeletionStatus)) ||
-      (chatDataForRetention.retentionMode === "temporary" &&
-       chatDataForRetention.temporaryRetentionExpiresAt instanceof Timestamp &&
-       chatDataForRetention.temporaryRetentionExpiresAt.toMillis() <= Date.now())) {
+  if (directChatAccessExpired(chatDataForRetention)) {
     throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
   }
   const participants = chatDataForRetention.participantUids;
@@ -3171,7 +3213,10 @@ export const getDirectMessages = onCall(async (request) => {
       currentBlocks.includes(peer) || peerBlocks.includes(uid)) {
     throw new HttpsError("permission-denied", "لم تعد هذه المحادثة متاحة بسبب حالة العضوية أو إعدادات الحظر.");
   }
-  let messagesQuery = chatRef.collection("messages")
+  const textLifetimeMs = chatTextRetentionMs(resolveChatRetentionMode(chatDataForRetention.retentionMode));
+  const visibleMessages = textLifetimeMs === null ? chatRef.collection("messages")
+    : chatRef.collection("messages").where("createdAt", ">", Timestamp.fromMillis(Date.now() - textLifetimeMs));
+  let messagesQuery = visibleMessages
     .orderBy("createdAt", pageRequest.direction === "after" ? "asc" : "desc")
     .orderBy(FieldPath.documentId(), pageRequest.direction === "after" ? "asc" : "desc");
   if (pageRequest.cursor) {
@@ -3194,7 +3239,7 @@ export const getDirectMessages = onCall(async (request) => {
     ? pageDocs[pageDocs.length - 1] ?? null
     : pageDocs[0] ?? null;
   const unavailableMediaIds = await collectUnavailableConversationMediaIds(
-    orderedMessageDocs, chatId, "direct",
+    orderedMessageDocs, chatId, "direct", chatDataForRetention,
   );
   const chatData = chat.data() ?? {};
   const fallbackLastMessageAt = chatData.lastMessageAt;
@@ -3203,7 +3248,7 @@ export const getDirectMessages = onCall(async (request) => {
       latestMessageDoc.data().createdAt.toMillis(),
       latestMessageDoc.id,
     )
-    : fallbackLastMessageAt instanceof Timestamp && typeof chatData.lastMessageId === "string"
+    : fallbackLastMessageAt instanceof Timestamp && directTextReadable(chatData, fallbackLastMessageAt) && typeof chatData.lastMessageId === "string"
       ? encodeMemberMessagePageToken(fallbackLastMessageAt.toMillis(), chatData.lastMessageId)
       : null;
   const rawDeletionRevision = chatData.messageDeletionRevision;
@@ -3216,12 +3261,13 @@ export const getDirectMessages = onCall(async (request) => {
   const receiptSnapshots = await db.getAll(...receiptRefs);
   const peerReceipt = receiptSnapshots[participants.indexOf(peer)].data() ?? {};
   const peerLastReadAt = peerReceipt.lastReadMessageCreatedAt?.toMillis?.() ?? null;
+  if (directChatAccessExpired(chatData)) throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
   return {
     chatId,
     peerUid: peer,
     peerLastReadAt,
     retentionMode: chatData.retentionMode ?? null,
-    temporaryRetentionExpiresAt: chatData.temporaryRetentionExpiresAt instanceof Timestamp ? chatData.temporaryRetentionExpiresAt.toMillis() : null,
+    temporaryRetentionExpiresAt: directTemporaryAccessDeadlineMs(chatData),
     messageDeletionRevision,
     latestMessagePageToken,
     pageDirection: pageRequest.direction,
@@ -3229,6 +3275,7 @@ export const getDirectMessages = onCall(async (request) => {
     nextPageToken,
     messages: orderedMessageDocs.map((doc) => {
       const data = doc.data();
+      if (!directTextReadable(chatData, data.createdAt)) return null;
       const createdAt = data.createdAt?.toMillis?.() ?? null;
       const allMediaIds = new Set<string>();
       if (typeof data.mediaId === "string") allMediaIds.add(data.mediaId);
@@ -3306,9 +3353,7 @@ export const getMyDirectChats = onCall(async (request) => {
     .get();
   const validChats = chatsSnapshot.docs.map((document) => {
     const data = document.data();
-    if (["deletion_pending", "legal_hold_blocked"].includes(String(data.retentionDeletionStatus)) ||
-        (data.retentionMode === "temporary" && data.temporaryRetentionExpiresAt instanceof Timestamp &&
-         data.temporaryRetentionExpiresAt.toMillis() <= Date.now())) return null;
+    if (directChatAccessExpired(data)) return null;
     const participants = data.participantUids;
     if (!Array.isArray(participants) || participants.length !== 2 ||
         participants.some((value: unknown) => typeof value !== "string") ||
@@ -3344,13 +3389,14 @@ export const getMyDirectChats = onCall(async (request) => {
     }
 
     const receipt = receiptSnapshots[index].data() ?? {};
-    const lastMessageAt = chat.data.lastMessageAt instanceof Timestamp
+    if (directChatAccessExpired(chat.data)) return [];
+    const lastMessageAt = chat.data.lastMessageAt instanceof Timestamp && directTextReadable(chat.data, chat.data.lastMessageAt)
       ? chat.data.lastMessageAt.toMillis()
       : null;
     const lastReadAt = receipt.lastReadMessageCreatedAt instanceof Timestamp
       ? receipt.lastReadMessageCreatedAt.toMillis()
       : 0;
-    const senderUid = typeof chat.data.lastMessageSenderUid === "string"
+    const senderUid = lastMessageAt !== null && typeof chat.data.lastMessageSenderUid === "string"
       ? chat.data.lastMessageSenderUid
       : "";
     const peerName = [
@@ -3362,7 +3408,7 @@ export const getMyDirectChats = onCall(async (request) => {
       chatId: chat.document.id,
       peerUid: chat.peerUid,
       peerName: peerName.toString().trim().slice(0, 80),
-      lastMessagePreview: typeof chat.data.lastMessagePreview === "string"
+      lastMessagePreview: lastMessageAt !== null && typeof chat.data.lastMessagePreview === "string"
         ? chat.data.lastMessagePreview.slice(0, 120)
         : "",
       lastMessageAt,
@@ -3664,9 +3710,7 @@ export const markDirectChatRead = onCall(async (request) => {
   const chat = await chatRef.get();
   if (!chat.exists) throw new HttpsError("not-found", "المحادثة غير موجودة.");
   const readChatData = chat.data() ?? {};
-  if (["deletion_pending", "legal_hold_blocked"].includes(String(readChatData.retentionDeletionStatus)) ||
-      (readChatData.retentionMode === "temporary" && readChatData.temporaryRetentionExpiresAt instanceof Timestamp &&
-       readChatData.temporaryRetentionExpiresAt.toMillis() <= Date.now())) {
+  if (directChatAccessExpired(readChatData)) {
     throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
   }
   const participants = readChatData.participantUids;
@@ -3697,6 +3741,7 @@ export const markDirectChatRead = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "توقيت أحدث رسالة غير صالح.");
   }
 
+  if (!directTextReadable(readChatData, latestCreatedAt)) return { marked: false };
   const receiptRef = chatRef.collection("readReceipts").doc(uid);
   await db.runTransaction(async (transaction) => {
     const [freshChat, existingReceipt] = await Promise.all([
@@ -3709,6 +3754,9 @@ export const markDirectChatRead = onCall(async (request) => {
         freshParticipants.some((value) => typeof value !== "string") ||
         freshParticipants[0] === freshParticipants[1]) {
       throw new HttpsError("permission-denied", "لم تعد عضواً في هذه المحادثة.");
+    }
+    if (!directTextReadable(freshChat.data() ?? {}, latestCreatedAt)) {
+      throw new HttpsError("not-found", "انتهت مدة الرسالة أو المحادثة.");
     }
     const previousValue = existingReceipt.data()?.lastReadMessageCreatedAt;
     const previousMs = previousValue instanceof Timestamp ? previousValue.toMillis() : null;
@@ -4124,7 +4172,7 @@ export const getOwnerMemberDirectChats = onCall(async (request) => {
     action: "owner_member_direct_chat_list_result",
     parentAuditLogId: auditLogId,
     targetUid,
-    returnedCount: pageDocs.length,
+    returnedCount: pageDocs.filter(doc => !directChatAccessExpired(doc.data())).length,
     hasMore,
     outcome: "success",
   });
@@ -4132,17 +4180,18 @@ export const getOwnerMemberDirectChats = onCall(async (request) => {
   return {
     memberUid: targetUid,
     auditLogId,
-    conversations: pageDocs.map((doc) => {
+    conversations: pageDocs.flatMap((doc) => {
       const data = doc.data();
+      if (directChatAccessExpired(data)) return [];
       const participants = Array.isArray(data.participantUids)
         ? data.participantUids.filter((uid: unknown) => typeof uid === "string")
         : [];
-      return {
+      return [{
         chatId: doc.id,
         participantUids: participants,
         createdAt: data.createdAt?.toMillis?.() ?? null,
-        lastMessageAt: data.lastMessageAt?.toMillis?.() ?? null,
-      };
+        lastMessageAt: directTextReadable(data, data.lastMessageAt) ? data.lastMessageAt.toMillis() : null,
+      }];
     }),
     nextPageToken,
     hasMore,
@@ -4184,7 +4233,9 @@ export const getOwnerDirectChatMessages = onCall(async (request) => {
   if (!chat.exists) {
     throw new HttpsError("not-found", "المحادثة غير موجودة.");
   }
-  const participants = chat.data()?.participantUids;
+  const chatDataForRetention = chat.data() ?? {};
+  if (directChatAccessExpired(chatDataForRetention)) throw new HttpsError("not-found", "انتهت مدة المحادثة وفق سياسة الاحتفاظ.");
+  const participants = chatDataForRetention.participantUids;
   if (
     !Array.isArray(participants) ||
     participants.length !== 2 ||
@@ -4206,7 +4257,9 @@ export const getOwnerDirectChatMessages = onCall(async (request) => {
 
   // Cursor values are carried by the token itself. Do not fetch a message
   // document before writing the audit event for this privileged read.
-  let messagesQuery = messagesRef.orderBy("createdAt", "desc")
+  const textLifetimeMs = chatTextRetentionMs(resolveChatRetentionMode(chatDataForRetention.retentionMode));
+  const readableMessages = textLifetimeMs === null ? messagesRef : messagesRef.where("createdAt", ">", Timestamp.fromMillis(Date.now() - textLifetimeMs));
+  let messagesQuery = readableMessages.orderBy("createdAt", "desc")
     .orderBy(FieldPath.documentId());
   if (cursor) {
     messagesQuery = messagesQuery.startAfter(
@@ -4238,7 +4291,7 @@ export const getOwnerDirectChatMessages = onCall(async (request) => {
   if (review.mode === "announced") {
     const announcement = await messagesRef.doc(review.announcementMessageId!).get();
     const announcementData = announcement.data() ?? {};
-    if (!announcement.exists || announcementData.senderUid !== actorUid ||
+    if (!announcement.exists || !directTextReadable(chatDataForRetention, announcementData.createdAt) || announcementData.senderUid !== actorUid ||
         announcementData.isOwnerReviewNotice !== true ||
         announcementData.ownerReviewMode !== "announced" ||
         announcementData.chatId !== review.chatId) {
@@ -4278,15 +4331,17 @@ export const getOwnerDirectChatMessages = onCall(async (request) => {
     reviewScope: "direct_chat_messages",
     reviewMode: review.mode,
     announcementMessageId: review.announcementMessageId,
-    returnedCount: pageDocs.length,
+    returnedCount: pageDocs.filter(doc => directTextReadable(chatDataForRetention, doc.data().createdAt)).length,
     hasMore,
     outcome: "success",
   });
 
-  const messages = pageDocs.reverse().map((doc) => {
+  if (directChatAccessExpired(chatDataForRetention)) throw new HttpsError("not-found", "انتهت مدة المحادثة وفق سياسة الاحتفاظ.");
+  const messages = pageDocs.reverse().flatMap((doc) => {
     const data = doc.data();
+    if (!directTextReadable(chatDataForRetention, data.createdAt)) return [];
     const deleted = data.isDeleted === true;
-    return {
+    return [{
       messageId: data.messageId ?? doc.id,
       senderUid: data.senderUid ?? "",
       recipientUid: data.recipientUid ?? "",
@@ -4300,7 +4355,7 @@ export const getOwnerDirectChatMessages = onCall(async (request) => {
       liveStream: data.liveStream ?? null,
       ownerParticipationMode: data.ownerParticipationMode ?? null,
       createdAt: data.createdAt?.toMillis?.() ?? null,
-    };
+    }];
   });
 
   return {
@@ -5909,7 +5964,9 @@ export const getRoomMessages = onCall(async (request) => {
       throw new HttpsError("permission-denied", "انتهت صلاحية جلسة الزائر أو لا تسمح سياسة الغرفة بالوصول.");
     }
   }
+  const roomTextLifetimeMs = chatTextRetentionMs("normal")!;
   let messagesQuery = roomRef.collection("messages")
+    .where("createdAt", ">", Timestamp.fromMillis(Date.now() - roomTextLifetimeMs))
     .orderBy("createdAt", pageRequest.direction === "after" ? "asc" : "desc")
     .orderBy(FieldPath.documentId(), pageRequest.direction === "after" ? "asc" : "desc");
   if (pageRequest.cursor) {
@@ -5937,6 +5994,7 @@ export const getRoomMessages = onCall(async (request) => {
     nextPageToken,
     messages: orderedMessageDocs.map((doc) => {
       const data = doc.data();
+      if (!directTextReadable({ retentionMode: "normal" }, data.createdAt)) return null;
       const allMediaIds = new Set<string>();
       if (typeof data.mediaId === "string") allMediaIds.add(data.mediaId);
       if (Array.isArray(data.mediaIds)) {
@@ -11954,7 +12012,7 @@ export const startCall = onCall(async (request) => {
     roomRefForCall = roomRef;
     roomRentalRef = db.collection("roomRentals").doc(roomData.rentalId);
     const rental = await roomRentalRef.get();
-    if (!isActiveRentedPrivateRoom(roomData, rental.data(), Date.now())) {
+    if (!hasExactRoomCallRentalBinding(roomRef.id, roomRentalRef.id, roomData, rental.data(), Date.now())) {
       throw new HttpsError("failed-precondition", "استئجار الغرفة غير نشط أو انتهت مدته؛ تعذر بدء المكالمة.");
     }
     const participantLimit = roomCallParticipantLimit(input.mode);
@@ -11992,6 +12050,8 @@ export const startCall = onCall(async (request) => {
   const roomMemberRefsForCall = roomRefForCall
     ? participantUids.map((memberUid) => roomRefForCall!.collection("members").doc(memberUid))
     : [];
+  const roomProfileRefsForCall = roomRefForCall
+    ? participantUids.map((memberUid) => db.collection("users").doc(memberUid)) : [];
   const callEntitlementRefs = participantUids.flatMap((memberUid) => {
     const itemIds = input.mode === "audio"
       ? ["voice_call_24h", "voice_call_7d", "voice_call_30d"]
@@ -12003,7 +12063,7 @@ export const startCall = onCall(async (request) => {
   const expiresAt = Timestamp.fromMillis(now + CALL_RING_TIMEOUT_MS);
   const quotaRef = CALL_QUOTA_WINDOWS.doc(callerUid);
   const result = await db.runTransaction(async (transaction) => {
-    const [existing, caller, quotaSnapshot, groupCallPricingSnapshot, callUsagePolicySnapshot, callEntitlementSnapshots, roomSnapshot, rentalSnapshot, roomMemberSnapshots, directChatSnapshot, directPeerSnapshot] = await Promise.all([
+    const [existing, caller, quotaSnapshot, groupCallPricingSnapshot, callUsagePolicySnapshot, callEntitlementSnapshots, roomSnapshot, rentalSnapshot, roomMemberSnapshots, roomProfileSnapshots, directChatSnapshot, directPeerSnapshot] = await Promise.all([
       transaction.get(callRef),
       transaction.get(callerRef),
       transaction.get(quotaRef),
@@ -12013,6 +12073,7 @@ export const startCall = onCall(async (request) => {
       roomRefForCall ? transaction.get(roomRefForCall) : Promise.resolve(null),
       roomRentalRef ? transaction.get(roomRentalRef) : Promise.resolve(null),
       Promise.all(roomMemberRefsForCall.map((memberRef) => transaction.get(memberRef))),
+      Promise.all(roomProfileRefsForCall.map((profileRef) => transaction.get(profileRef))),
       directChatRefForCall ? transaction.get(directChatRefForCall) : Promise.resolve(null),
       directPeerRefForCall ? transaction.get(directPeerRefForCall) : Promise.resolve(null),
     ]);
@@ -12031,7 +12092,7 @@ export const startCall = onCall(async (request) => {
     }
     if (input.scope === "room" &&
         (!roomSnapshot?.exists || !rentalSnapshot?.exists ||
-          !isActiveRentedPrivateRoom(roomSnapshot.data(), rentalSnapshot.data(), now))) {
+          !hasExactRoomCallRentalBinding(roomRefForCall?.id, roomRentalRef?.id, roomSnapshot.data(), rentalSnapshot.data(), Date.now()))) {
       throw new HttpsError("failed-precondition", "الغرفة أو استئجارها لم يعد نشطاً؛ تم رفض بدء المكالمة.");
     }
     if (input.scope === "room") {
@@ -12042,6 +12103,10 @@ export const startCall = onCall(async (request) => {
     }
     if (input.scope === "room" && !areRoomCallParticipantsMembers(roomMemberSnapshots)) {
       throw new HttpsError("permission-denied", "تغيرت عضوية أحد المشاركين قبل إنشاء المكالمة؛ أعد المحاولة.");
+    }
+    if (input.scope === "room" && !areRoomCallProfilesEligible(callerUid, participantUids,
+      roomProfileSnapshots.map(profile => ({uid: profile.id, exists: profile.exists, data: profile.data()})), Date.now())) {
+      throw new HttpsError("permission-denied", "تغيرت أهلية أحد المشاركين قبل إنشاء المكالمة.");
     }
     const entitlementsByUid = new Map<string, Array<{ itemId: string; data: unknown }>>();
     for (const snapshot of callEntitlementSnapshots) {
@@ -12079,7 +12144,7 @@ export const startCall = onCall(async (request) => {
       const prior = existing.data() ?? {};
       if (prior.callerUid === callerUid && prior.targetId === input.targetId &&
           prior.scope === input.scope && prior.mode === input.mode &&
-          prior.status === "ringing" && prior.expiresAt instanceof Timestamp &&
+          (input.scope !== "room" || prior.rentalId === roomRentalRef?.id) && prior.status === "ringing" && prior.expiresAt instanceof Timestamp &&
           prior.expiresAt.toMillis() > now) {
         return { callId: input.callId, status: prior.status, participantUids: prior.participantUids ?? participantUids, idempotentReplay: true };
       }
@@ -12183,6 +12248,7 @@ export const startCall = onCall(async (request) => {
     );
     transaction.create(callRef, {
       callId: input.callId, scope: input.scope, targetId: input.targetId, mode: input.mode,
+      ...(input.scope === "room" && roomRentalRef ? { rentalId: roomRentalRef.id } : {}),
       lockCollectionVersion: 2,
       callerUid, participantUids, acceptedUids: [], rejectedUids: [], leftUids: [],
       groupCallPricingSnapshot: immutableGroupCallPricingSnapshot,
@@ -12221,7 +12287,7 @@ export const respondToCall = onCall(async (request) => {
   }
   const ref = CALL_SESSIONS.doc(callId);
   await expireCallIfDurationElapsed(ref);
-  return db.runTransaction(async (transaction) => {
+  const result = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw new HttpsError("not-found", "المكالمة غير موجودة.");
     const call = snapshot.data()!;
@@ -12233,13 +12299,57 @@ export const respondToCall = onCall(async (request) => {
         (Array.isArray(call.rejectedUids) && call.rejectedUids.includes(uid))) {
       throw new HttpsError("permission-denied", "لا تملك صلاحية الرد على هذه المكالمة.");
     }
+    let activeRoomUids: string[] | null = null;
+    if (response === "accept" && call.scope === "room") {
+      activeRoomUids = associatedRoomCallParticipants(call.callerUid, call.participantUids, call.rejectedUids, call.leftUids, call.mode);
+      if (!activeRoomUids || !activeRoomUids.includes(uid) || typeof call.targetId !== "string" ||
+          !call.targetId || call.targetId.includes("/") || typeof call.rentalId !== "string" ||
+          !call.rentalId || call.rentalId.includes("/")) {
+        throw new HttpsError("failed-precondition", "ربط الغرفة والاستئجار أو المشاركون في المكالمة غير صالحين.");
+      }
+      const roomRef = db.collection("rooms").doc(call.targetId);
+      const rentalRef = db.collection("roomRentals").doc(call.rentalId);
+      const [room, rental, members, profiles, groupLocks] = await Promise.all([
+        transaction.get(roomRef), transaction.get(rentalRef),
+        Promise.all(activeRoomUids.map(memberUid => transaction.get(roomRef.collection("members").doc(memberUid)))),
+        Promise.all(activeRoomUids.map(memberUid => transaction.get(db.collection("users").doc(memberUid)))),
+        Promise.all(activeRoomUids.map(memberUid => transaction.get(activeCallMemberLockRef("room", memberUid, call.lockCollectionVersion)))),
+      ]);
+      if (!room.exists || !rental.exists || !hasExactRoomCallRentalBinding(roomRef.id, rentalRef.id, room.data(), rental.data(), Date.now())) {
+        throw new HttpsError("failed-precondition", "لم تعد الغرفة الخاصة واستئجارها المطابق نشطين.");
+      }
+      if (!areRoomCallParticipantsMembers(members) || !areRoomCallProfilesEligible(call.callerUid, activeRoomUids,
+          profiles.map(profile => ({uid: profile.id, exists: profile.exists, data: profile.data()})), Date.now())) {
+        throw new HttpsError("permission-denied", "تغيرت عضوية أو أهلية أحد المشاركين في المكالمة الجماعية.");
+      }
+      if (groupLocks.some(lock => !lock.exists || lock.data()?.callId !== callId)) {
+        throw new HttpsError("resource-exhausted", "قفل أحد المشاركين في المكالمة الجماعية غير متاح.");
+      }
+      // Do not accept a missing or overwritten group invitation lock.
+      if (!lockSnapshot.exists || lockSnapshot.data()?.callId !== callId) {
+        throw new HttpsError("resource-exhausted", "قفل الدعوة للمكالمة الجماعية غير متاح أو يعود إلى مكالمة أخرى.");
+      }
+      // A legacy invitation and a v2 group lock cannot reserve the same member
+      // independently. Ignore a legacy direct-call lock, as required by §12.6.14.
+      const otherRef = call.lockCollectionVersion === 2
+        ? ACTIVE_CALL_MEMBER_LOCKS.doc(uid) : ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS.doc(uid);
+      const otherLock = await transaction.get(otherRef);
+      const otherCallId = otherLock.data()?.callId;
+      if (otherLock.exists && typeof otherCallId === "string" && otherCallId !== callId) {
+        const otherCall = await transaction.get(CALL_SESSIONS.doc(otherCallId));
+        if (otherCall.exists && otherCall.data()?.scope === "room" &&
+            isCallMemberBusyInSession(uid, otherCall.data() ?? {})) {
+          throw new HttpsError("resource-exhausted", "العضو مشارك أو مضاف إلى مكالمة جماعية أخرى.");
+        }
+      }
+    }
     if (response === "accept" && Array.isArray(call.participantUids) &&
         (call.mode === "audio" || call.mode === "video") &&
         typeof call.callerUid === "string") {
       const acceptedUids = Array.isArray(call.acceptedUids)
         ? call.acceptedUids.filter((memberUid): memberUid is string => typeof memberUid === "string")
         : [];
-      const requiredUids = [...new Set([call.callerUid, ...acceptedUids, uid])];
+      const requiredUids = activeRoomUids ?? [...new Set([call.callerUid, ...acceptedUids, uid])];
       const entitlementItemIds = call.mode === "audio"
         ? ["voice_call_24h", "voice_call_7d", "voice_call_30d"]
         : ["video_call_24h", "video_call_7d", "video_call_30d"];
@@ -12302,8 +12412,18 @@ export const respondToCall = onCall(async (request) => {
       transaction.delete(lockRef);
     }
     return { callId, status: response === "accept" ? "accepted" : (allRejected ? "rejected" : call.status),
-      idempotentReplay: prior.includes(uid) };
+      idempotentReplay: prior.includes(uid), groupScope: call.scope === "room" };
   });
+  if (result.groupScope && result.status === "rejected") {
+    try { await clearCallMemberLocks(ref); }
+    catch (error) {
+      logger.error("Group call member lock cleanup deferred after rejection", {
+        callId, error: String(error),
+      });
+    }
+  }
+  const { groupScope, ...publicResult } = result;
+  return publicResult;
 });
 
 /**
@@ -12500,8 +12620,7 @@ export const getCallSignals = onCall(async (request) => {
   const afterSignalId = request.data?.afterSignalId;
   if (typeof callId !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(callId) ||
       !Number.isSafeInteger(afterSequence) || afterSequence < -1 ||
-      (afterSignalId !== undefined && (typeof afterSignalId !== "string" ||
-        !/^[a-f0-9]{64}_\\d+$/.test(afterSignalId)))) {
+      (afterSignalId !== undefined && !isValidCallSignalCursor(afterSignalId))) {
     throw new HttpsError("invalid-argument", "طلب قراءة إشارات المكالمة غير صالح.");
   }
   const ref = CALL_SESSIONS.doc(callId);
@@ -12549,9 +12668,10 @@ export const getCallSignals = onCall(async (request) => {
     .limit(100);
   if (typeof afterSignalId === "string") {
     const cursor = await signalCollection.doc(afterSignalId).get();
-    if (cursor.exists && cursor.data()?.recipientUid === uid) {
-      signalsQuery = signalsQuery.startAfter(cursor);
+    if (!cursor.exists || cursor.data()?.recipientUid !== uid) {
+      throw new HttpsError("invalid-argument", "مؤشر إشارات المكالمة غير صالح.");
     }
+    signalsQuery = signalsQuery.startAfter(cursor);
   }
   const snapshot = await signalsQuery.get();
   const signals = snapshot.docs
@@ -14645,8 +14765,12 @@ export const requestRoomCallJoin = onCall(async (request) => {
       if (prior.status === "approved") throw new HttpsError("already-exists", "أنت مشارك بالفعل في المكالمة.");
       throw new HttpsError("failed-precondition", "سبق رفض طلب الانضمام لهذه المكالمة.");
     }
+    if (typeof call.targetId !== "string" || !call.targetId || call.targetId.includes("/") ||
+        typeof call.rentalId !== "string" || !call.rentalId || call.rentalId.includes("/")) {
+      throw new HttpsError("failed-precondition", "ربط الغرفة والاستئجار بالمكالمة غير صالح.");
+    }
     const roomRef = db.collection("rooms").doc(call.targetId);
-    const rentalRef = db.collection("roomRentals").doc(String(call.rentalId ?? ""));
+    const rentalRef = db.collection("roomRentals").doc(call.rentalId);
     const memberRef = roomRef.collection("members").doc(uid);
     const userRef = db.collection("users").doc(uid);
     const creatorRef = db.collection("users").doc(String(call.callerUid ?? ""));
@@ -14658,7 +14782,7 @@ export const requestRoomCallJoin = onCall(async (request) => {
       transaction.get(legacyLockRef),
     ]);
     if (!room.exists || !rental.exists ||
-        !isActiveRentedPrivateRoom(room.data(), rental.data(), Date.now()) ||
+        !hasExactRoomCallRentalBinding(roomRef.id, rentalRef.id, room.data(), rental.data(), Date.now()) ||
         !member.exists || !user.exists || !creator.exists ||
         user.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(user.data()) ||
         !Number.isSafeInteger(user.data()?.age) || !Number.isSafeInteger(creator.data()?.age) ||
@@ -14788,8 +14912,12 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
         (call.maxDurationEndsAt instanceof Timestamp && call.maxDurationEndsAt.toMillis() <= Date.now())) {
       throw new HttpsError("permission-denied", "قرار طلبات الانضمام مخصص لمنشئ مكالمة نشطة فقط.");
     }
-    const roomRef = db.collection("rooms").doc(String(call.targetId ?? ""));
-    const rentalRef = db.collection("roomRentals").doc(String(call.rentalId ?? ""));
+    if (typeof call.targetId !== "string" || !call.targetId || call.targetId.includes("/") ||
+        typeof call.rentalId !== "string" || !call.rentalId || call.rentalId.includes("/")) {
+      throw new HttpsError("failed-precondition", "ربط الغرفة والاستئجار بالمكالمة غير صالح.");
+    }
+    const roomRef = db.collection("rooms").doc(call.targetId);
+    const rentalRef = db.collection("roomRentals").doc(call.rentalId);
     const memberRef = roomRef.collection("members").doc(requesterUid);
     const userRef = db.collection("users").doc(requesterUid);
     const creatorRef = db.collection("users").doc(creatorUid);
@@ -14842,8 +14970,33 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
       });
       return { approved: false, rejected: true, idempotentReplay: false };
     }
+    // The prospective roster still contains every active invitation. Recheck
+    // all its member/account snapshots and existing group locks before approval.
+    const prospectiveUids = Array.isArray(call.participantUids)
+      ? [...call.participantUids, requesterUid] : null;
+    const associatedUids = associatedRoomCallParticipants(creatorUid, prospectiveUids,
+      call.rejectedUids, call.leftUids, call.mode);
+    if (!associatedUids || !associatedUids.includes(requesterUid)) {
+      throw new HttpsError("failed-precondition", "قائمة المشاركين أو الحد الثابت للمكالمة الجماعية غير صالحين.");
+    }
+    const existingUids = associatedUids.filter(memberUid => memberUid !== requesterUid);
+    const additionalUids = existingUids.filter(memberUid => memberUid !== creatorUid);
+    const [allMembers, allProfiles, allExistingLocks, additionalEntitlements] = await Promise.all([
+      Promise.all(associatedUids.map(memberUid => transaction.get(roomRef.collection("members").doc(memberUid)))),
+      Promise.all(associatedUids.map(memberUid => transaction.get(db.collection("users").doc(memberUid)))),
+      Promise.all(existingUids.map(memberUid => transaction.get(activeCallMemberLockRef("room", memberUid, call.lockCollectionVersion)))),
+      Promise.all(additionalUids.flatMap(memberUid => callEntitlementItemIds.map(itemId =>
+        transaction.get(db.collection("users").doc(memberUid).collection("entitlements").doc(itemId))))),
+    ]);
+    if (!areRoomCallParticipantsMembers(allMembers) || !areRoomCallProfilesEligible(creatorUid, associatedUids,
+        allProfiles.map(profile => ({uid: profile.id, exists: profile.exists, data: profile.data()})), Date.now())) {
+      throw new HttpsError("permission-denied", "تغيرت عضوية أو أهلية أحد المشاركين في المكالمة الجماعية.");
+    }
+    if (allExistingLocks.some(groupLock => !groupLock.exists || groupLock.data()?.callId !== callId)) {
+      throw new HttpsError("resource-exhausted", "قفل أحد المشاركين في المكالمة الجماعية غير متاح.");
+    }
     const entitlementsByUid = new Map<string, Array<{ itemId: string; data: unknown }>>();
-    for (const entitlement of callEntitlementSnapshots) {
+    for (const entitlement of [...callEntitlementSnapshots, ...additionalEntitlements]) {
       const memberUid = entitlement.ref.parent.parent?.id;
       if (!memberUid || !entitlement.exists) continue;
       const entries = entitlementsByUid.get(memberUid) ?? [];
@@ -14851,7 +15004,7 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
       entitlementsByUid.set(memberUid, entries);
     }
     const entitlementCheck = evaluateCallParticipantEntitlements(
-      [creatorUid, requesterUid], call.mode, entitlementsByUid, Date.now(),
+      associatedUids, call.mode, entitlementsByUid, Date.now(),
     );
     if (!entitlementCheck.allowed) {
       throw new HttpsError(
@@ -14865,7 +15018,7 @@ export const respondToRoomCallJoinRequest = onCall(async (request) => {
       : [];
     const participantLimit = roomCallParticipantLimit(call.mode);
     if (!room.exists || !rental.exists ||
-        !isActiveRentedPrivateRoom(roomData, rental.data(), Date.now()) ||
+        !hasExactRoomCallRentalBinding(roomRef.id, rentalRef.id, roomData, rental.data(), Date.now()) ||
         participantLimit === null || participantUids.length >= participantLimit ||
         !member.exists || !user.exists || !creator.exists ||
         user.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(user.data()) ||

@@ -16,12 +16,12 @@ const {
   isKnownDeletedMediaObjectPath,
 } = require("../lib/retention");
 
-test("chat media retention is exactly four hours from validated upload finalization", () => {
-  const createdAt = 1_800_000_000_000;
-  const deadline = retentionDeadline(createdAt, CHAT_MEDIA_RETENTION_MS);
-  assert.equal(deadline, createdAt + 4 * 60 * 60 * 1000);
-  assert.equal(isRetentionDue(createdAt, CHAT_MEDIA_RETENTION_MS, deadline - 1), false);
-  assert.equal(isRetentionDue(createdAt, CHAT_MEDIA_RETENTION_MS, deadline), true);
+test("chat media retention is exactly four hours from authoritative message send", () => {
+  const mediaSentAt = 1_800_000_000_000;
+  const deadline = retentionDeadline(mediaSentAt, CHAT_MEDIA_RETENTION_MS);
+  assert.equal(deadline, mediaSentAt + 4 * 60 * 60 * 1000);
+  assert.equal(isRetentionDue(mediaSentAt, CHAT_MEDIA_RETENTION_MS, deadline - 1), false);
+  assert.equal(isRetentionDue(mediaSentAt, CHAT_MEDIA_RETENTION_MS, deadline), true);
 });
 
 test("retention purpose sets are isolated by lifecycle", () => {

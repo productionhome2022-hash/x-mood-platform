@@ -119,6 +119,34 @@ test("direct call lifecycle enforces membership, callee acceptance, sequenced si
     assert.equal(received.status, "accepted");
     assert.deepEqual(received.signals.map((item) => item.kind), ["answer", "ice"]);
     assert.deepEqual(received.signals.map((item) => item.sequence), [0, 1]);
+    const next = await getCallSignals.run(call(callerUid, { callId, afterSignalId: received.nextCursor }));
+    assert.deepEqual(next.signals, []);
+    assert.equal(next.nextCursor, received.nextCursor);
+    const foreignCursor = (await getCallSignals.run(call(calleeUid, { callId }))).nextCursor;
+    await assert.rejects(() => getCallSignals.run(call(callerUid, { callId, afterSignalId: foreignCursor })),
+      (error) => error && error.code === "invalid-argument");
+    await assert.rejects(() => getCallSignals.run(call(callerUid, { callId, afterSignalId: "a".repeat(64) + "_256" })),
+      (error) => error && error.code === "invalid-argument");
+    // Synthetic isolated Firestore fixture: 101 ordered received signals, so the
+    // real callable must return two bounded pages without replaying the cursor.
+    const streamId = received.nextCursor.split("_")[0];
+    const batch = db.batch();
+    const now = Timestamp.now();
+    for (let sequence = 2; sequence <= 100; sequence++) {
+      batch.create(callRef.collection("signals").doc(`${streamId}_${sequence}`), {
+        senderUid: calleeUid, recipientUid: callerUid, kind: "ice", payload: JSON.stringify({candidate:"candidate:"+sequence}),
+        sequence, createdAt: now, expiresAt: Timestamp.fromMillis(now.toMillis()+120000),
+      });
+    }
+    await batch.commit();
+    const pageOne = await getCallSignals.run(call(callerUid, {callId}));
+    assert.equal(pageOne.signals.length,100);
+    assert.equal(pageOne.hasMore,true);
+    const pageTwo = await getCallSignals.run(call(callerUid, {callId,afterSignalId:pageOne.nextCursor}));
+    assert.equal(pageTwo.signals.length,1);
+    assert.equal(pageTwo.hasMore,false);
+    assert.equal(new Set([...pageOne.signals,...pageTwo.signals].map(x=>x.signalId)).size,101);
+
 
     await assert.rejects(
       () => sendCallSignal.run(call(calleeUid, {
@@ -181,6 +209,30 @@ test("room group calls reject client P2P signaling and preserve room member life
       callId, scope: "room", targetId: roomId, mode: "video",
     }));
     assert.equal(started.participantUids.length, 3);
+    assert.equal((await callRef.get()).data().rentalId, rentalId, "group call persists only the exact verified rental identity");
+    const acceptFirst = () => respondToCall.run(call(firstUid, {callId,response:"accept"}));
+    const pendingMemberRef = roomRef.collection("members").doc(secondUid);
+    const pendingUserRef = db.collection("users").doc(secondUid);
+    await pendingMemberRef.delete();
+    await assert.rejects(acceptFirst, error => error?.code === "permission-denied", "pending invitee membership must be rechecked");
+    await pendingMemberRef.set({uid:secondUid,role:"member"});
+    await pendingUserRef.update({accountStatus:"suspended"});
+    await assert.rejects(acceptFirst, error => error?.code === "permission-denied", "pending invitee account must remain active");
+    await pendingUserRef.update({accountStatus:"active"});
+    await pendingUserRef.update({blockedUids:[callerUid]});
+    await assert.rejects(acceptFirst, error => error?.code === "permission-denied", "updated block before acceptance must deny");
+    await pendingUserRef.update({blockedUids:[]});
+    await rentalRef.update({status:"closed"});
+    await assert.rejects(acceptFirst, error => error?.code === "failed-precondition", "inactive exact rental must deny");
+    await rentalRef.update({status:"active"});
+    await roomRef.update({kind:"public"});
+    await assert.rejects(acceptFirst, error => error?.code === "failed-precondition", "public room must deny acceptance");
+    await roomRef.update({kind:"private"});
+    await callRef.update({rentalId:"different_"+rentalId});
+    await assert.rejects(acceptFirst, error => error?.code === "failed-precondition", "missing or nonmatching persisted rental must deny");
+    await callRef.update({rentalId});
+    assert.equal((await callRef.get()).data().status,"ringing");
+    assert.deepEqual((await callRef.get()).data().acceptedUids,[]);
 
     await assert.rejects(
       () => sendCallSignal.run(call(callerUid, {
@@ -304,8 +356,14 @@ test("fixed group-call maxima ignore room capacity and group locks do not block 
     }));
     assert.equal(started.participantUids.length, 5,
       "audio group call supports five participants even when room.capacity is two");
-    await respondToCall.run(call(groupUids[0], { callId, response: "accept" }));
+    await assert.rejects(() => startCall.run(call(groupUids[0], {
+      callId: secondGroupCallId, scope: "room", targetId: roomIdTwo, mode: "audio",
+    })), (error) => error && error.code === "resource-exhausted", "pending invitation reserves the group slot before acceptance");
     await respondToCall.run(call(groupUids[1], { callId, response: "accept" }));
+    await assert.rejects(() => startCall.run(call(groupUids[0], {
+      callId: secondGroupCallId, scope: "room", targetId: roomIdTwo, mode: "audio",
+    })), (error) => error && error.code === "resource-exhausted", "another participant's acceptance does not release pending invitation");
+    await respondToCall.run(call(groupUids[0], { callId, response: "accept" }));
 
     await assert.rejects(
       () => startCall.run(call(groupUids[0], {
@@ -733,6 +791,7 @@ test("room-call join admission requires creator approval and version-bound conse
     }),
     rentalRef.set({ rentalId, roomId, ownerUid: creatorUid, status: "active", expiresAt }),
     roomRef.collection("members").doc(requesterUid).set({ uid: requesterUid, role: "member" }),
+    roomRef.collection("members").doc(creatorUid).set({ uid: creatorUid, role: "owner" }),
     callRef.set({
       callId, scope: "room", lockCollectionVersion: 2, targetId: roomId, rentalId, mode: "audio",
       callerUid: creatorUid, status: "accepted",
@@ -774,6 +833,11 @@ test("room-call join admission requires creator approval and version-bound conse
     assert.equal((await requesterLock.get()).exists, false);
 
     await grantCallEntitlements([creatorUid, requesterUid]);
+    const creatorMember = roomRef.collection("members").doc(creatorUid);
+    await creatorMember.delete();
+    await assert.rejects(() => respondToRoomCallJoinRequest.run(call(creatorUid, {callId, requesterUid, decision:"approve"})),
+      error => error?.code === "permission-denied", "late join approval must revalidate existing creator membership");
+    await creatorMember.set({uid:creatorUid,role:"owner"});
     const approved = await respondToRoomCallJoinRequest.run(call(creatorUid, {
       callId, requesterUid, decision: "approve",
     }));

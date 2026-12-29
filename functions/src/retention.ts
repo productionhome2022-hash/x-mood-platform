@@ -6,7 +6,7 @@ import { isExplicitNonProductionTarget } from "./nonproduction-target";
 import { logger } from "firebase-functions";
 import { mediaBucket } from "./media";
 import { verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket } from "./production-resource-admission";
-import { CHAT_MEDIA_RETENTION_MS, TEMPORARY_CHAT_RETENTION_MS, resolveChatRetentionMode, isTemporaryChatDeletionDue, isChatTextDeletionDue, chatTextRetentionMs, type ChatRetentionMode } from "./chat-retention-policy";
+import { CHAT_MEDIA_RETENTION_MS, TEMPORARY_CHAT_RETENTION_MS, resolveChatRetentionMode, isTemporaryChatDeletionDue, isChatTextDeletionDue, chatTextRetentionMs, chatMediaExpiryAtMs, temporaryChatExpiryAtMs, type ChatRetentionMode } from "./chat-retention-policy";
 export { CHAT_MEDIA_RETENTION_MS } from "./chat-retention-policy";
 
 export const STICKER_MEDIA_RETENTION_MS = 60 * 60 * 1000;
@@ -146,6 +146,29 @@ function mediaDerivativeRecheckDelayMs(purpose: MediaRetentionPurpose): number {
     : 60 * 60 * 1000;
 }
 
+/** Resolve only the linked instance's authoritative server clock. Shared
+ * catalogue/story/profile/sticker assets must never enter this helper. */
+async function canonicalLinkedChatExpiryMs(
+  db: FirebaseFirestore.Firestore, asset: Record<string, unknown>,
+  transaction?: FirebaseFirestore.Transaction,
+): Promise<number | null> {
+  const scope = asset.linkedScope;
+  if ((scope !== "direct" && scope !== "room") ||
+      asset.mediaPurpose !== (scope === "direct" ? "chat" : "room") ||
+      typeof asset.linkedMessageId !== "string" || !asset.linkedMessageId ||
+      typeof asset.linkedConversationId !== "string" || !asset.linkedConversationId ||
+      asset.linkedConversationId.includes("/") || !(asset.mediaSentAt instanceof Timestamp)) return null;
+  const sentAtMs = asset.mediaSentAt.toMillis();
+  if (scope === "room") return chatMediaExpiryAtMs({ scope, mediaSentAtMs: sentAtMs });
+  const ref = db.collection("directChats").doc(asset.linkedConversationId);
+  const snapshot = transaction ? await transaction.get(ref) : await ref.get();
+  if (!snapshot.exists) return null;
+  const chat = snapshot.data() ?? {};
+  return chatMediaExpiryAtMs({ scope, mediaSentAtMs: sentAtMs, retentionMode: chat.retentionMode,
+    temporaryFirstMessageAtMs: chat.temporaryRetentionStartedAt instanceof Timestamp
+      ? chat.temporaryRetentionStartedAt.toMillis() : undefined });
+}
+
 export async function runChatMediaRetentionSweep(
   purposes: readonly MediaRetentionPurpose[] = CHAT_MEDIA_RETENTION_PURPOSES,
 ): Promise<{ assets: number; objects: number; failures: number }> {
@@ -209,6 +232,7 @@ export async function runChatMediaRetentionSweep(
 
     let dueCursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
     let legacyCursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
+    let sentCursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
     let manualCursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
     while (true) {
       const dueAt = Timestamp.fromMillis(Date.now());
@@ -249,8 +273,19 @@ export async function runChatMediaRetentionSweep(
       const legacy = lifetimeMs === null || cutoff === null ? null : await legacyQuery.get();
       if (legacy && !legacy.empty) legacyCursor = legacy.docs[legacy.docs.length - 1];
       const legacyDocs = legacy?.docs ?? [];
+      // A stale later retentionExpiresAt must not keep an actually due sent
+      // attachment out of the sweep. The send clock is independent of upload.
+      let sentQuery = db.collection("mediaAssets")
+        .where("mediaPurpose", "==", purpose)
+        .where("status", "in", ACTIVE_MEDIA_STATES)
+        .where("mediaSentAt", "<=", Timestamp.fromMillis(dueAt.toMillis() - CHAT_MEDIA_RETENTION_MS))
+        .orderBy("mediaSentAt", "asc")
+        .limit(RETENTION_BATCH_SIZE);
+      if (sentCursor) sentQuery = sentQuery.startAfter(sentCursor);
+      const sentDue = purpose === "chat" || purpose === "room" ? await sentQuery.get() : null;
+      if (sentDue && !sentDue.empty) sentCursor = sentDue.docs[sentDue.docs.length - 1];
       const candidates = new Map<string, (typeof due.docs)[number]>();
-      for (const doc of [...due.docs, ...legacyDocs, ...(manualPending?.docs ?? [])]) candidates.set(doc.id, doc);
+      for (const doc of [...due.docs, ...legacyDocs, ...(sentDue?.docs ?? []), ...(manualPending?.docs ?? [])]) candidates.set(doc.id, doc);
       if (candidates.size === 0) break;
 
       for (const assetDoc of candidates.values()) {
@@ -265,12 +300,18 @@ export async function runChatMediaRetentionSweep(
           // Unsent upload intents are governed by upload-intent cleanup, not the sent-media four-hour clock.
           continue;
         }
-        if ((purpose === "chat" || purpose === "room") &&
-            asset.mediaSentAt instanceof Timestamp &&
-            asset.mediaSentAt.toMillis() + CHAT_MEDIA_RETENTION_MS > Date.now() &&
-            !["manual_deletion_pending", "rejected", "expired_cleanup_in_progress", "expired"].includes(String(asset.status))) {
-          // Legacy records without retentionExpiresAt must still expire from send time, not upload creation.
-          continue;
+        const chatMediaPurpose = purpose === "chat" || purpose === "room";
+        const explicitCleanup = ["manual_deletion_pending", "rejected", "expired_cleanup_in_progress", "expired"].includes(String(asset.status));
+        let canonicalExpiryMs: number | null = null;
+        if (chatMediaPurpose && !explicitCleanup) {
+          canonicalExpiryMs = await canonicalLinkedChatExpiryMs(db, asset);
+          if (canonicalExpiryMs === null) {
+            // No upload-clock substitution and no deletion from unverified links.
+            failures += 1;
+            logger.warn("Linked media authoritative retention clock unavailable; access remains closed pending repair.", { mediaId, purpose });
+            continue;
+          }
+          if (canonicalExpiryMs > Date.now()) continue;
         }
         if (shouldSuspendMediaDeletion(asset)) {
           // Legal preservation does not extend the member-facing custom-image
@@ -405,7 +446,12 @@ export async function runChatMediaRetentionSweep(
           if (shouldSuspendMediaDeletion(fresh)) return false;
           if (!ACTIVE_MEDIA_STATES.includes(String(fresh.status))) return false;
           const manual = fresh.status === "manual_deletion_pending";
-          if (!manual && fresh.retentionExpiresAt instanceof Timestamp &&
+          const freshExplicitCleanup = ["manual_deletion_pending", "rejected", "expired_cleanup_in_progress", "expired"].includes(String(fresh.status));
+          let freshCanonicalExpiry: number | null = null;
+          if (chatMediaPurpose && !freshExplicitCleanup) {
+            freshCanonicalExpiry = await canonicalLinkedChatExpiryMs(db, fresh, transaction);
+            if (freshCanonicalExpiry === null || freshCanonicalExpiry > Date.now()) return false;
+          } else if (!manual && fresh.retentionExpiresAt instanceof Timestamp &&
               fresh.retentionExpiresAt.toMillis() > Date.now()) return false;
           const linkedScope = fresh.linkedScope;
           const linkedConversationId = fresh.linkedConversationId;
@@ -430,11 +476,12 @@ export async function runChatMediaRetentionSweep(
           }
           transaction.update(assetDoc.ref, {
             status: manual ? "manual_deletion_pending" : "expired_cleanup_in_progress",
+            ...(freshCanonicalExpiry !== null ? { retentionExpiresAt: Timestamp.fromMillis(freshCanonicalExpiry) } : {}),
             accessRevokedAt: fresh.accessRevokedAt ?? FieldValue.serverTimestamp(),
             retentionDeletionStartedAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
           });
-          return true;
+          return { canonicalExpiryMs: freshCanonicalExpiry };
         });
         if (!deletionPrepared) continue;
 
@@ -476,8 +523,11 @@ export async function runChatMediaRetentionSweep(
           tombstone.status = manualDeleteRetry ? "manually_deleted" : "self_destructed";
           tombstone.retentionPolicyStatus = manualDeleteRetry
             ? "manual_delete_for_everyone_completed" : deletedPolicyStatus;
-          tombstone.retentionExpiresAt = asset.retentionExpiresAt ??
-            (createdAt && lifetimeMs !== null ? Timestamp.fromMillis(createdAt.toMillis() + lifetimeMs) : Timestamp.fromMillis(Date.now()));
+          tombstone.retentionExpiresAt = chatMediaPurpose
+            ? deletionPrepared.canonicalExpiryMs !== null ? Timestamp.fromMillis(deletionPrepared.canonicalExpiryMs)
+              : asset.retentionExpiresAt ?? Timestamp.fromMillis(Date.now())
+            : asset.retentionExpiresAt ??
+              (createdAt && lifetimeMs !== null ? Timestamp.fromMillis(createdAt.toMillis() + lifetimeMs) : Timestamp.fromMillis(Date.now()));
           tombstone.retentionDeletedAt = FieldValue.serverTimestamp();
           tombstone.retentionReconcileAt = Timestamp.fromMillis(Date.now() + mediaDerivativeRecheckDelayMs(purpose));
           tombstone.updatedAt = FieldValue.serverTimestamp();
@@ -759,6 +809,7 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
   let notifications = 0;
   let mediaAssets = 0;
   let cursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
+  let firstClockCursor: FirebaseFirestore.QueryDocumentSnapshot | undefined;
 
   while (true) {
     let query = db.collection("directChats")
@@ -768,10 +819,20 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
       .limit(RETENTION_BATCH_SIZE);
     if (cursor) query = query.startAfter(cursor);
     const page = await query.get();
-    if (page.empty) break;
-    cursor = page.docs[page.docs.length - 1];
+    if (!page.empty) cursor = page.docs[page.docs.length - 1];
+    let firstClockQuery = db.collection("directChats")
+      .where("retentionMode", "==", "temporary")
+      .where("temporaryRetentionStartedAt", "<=", Timestamp.fromMillis(now - TEMPORARY_CHAT_RETENTION_MS))
+      .orderBy("temporaryRetentionStartedAt", "asc")
+      .limit(RETENTION_BATCH_SIZE);
+    if (firstClockCursor) firstClockQuery = firstClockQuery.startAfter(firstClockCursor);
+    const firstClockPage = await firstClockQuery.get();
+    if (!firstClockPage.empty) firstClockCursor = firstClockPage.docs[firstClockPage.docs.length - 1];
+    const candidates = new Map<string, (typeof page.docs)[number]>();
+    for (const doc of [...page.docs, ...firstClockPage.docs]) candidates.set(doc.id, doc);
+    if (candidates.size === 0) break;
 
-    for (const chatDoc of page.docs) {
+    for (const chatDoc of candidates.values()) {
       const chatRef = chatDoc.ref;
       try {
         const prepared = await db.runTransaction(async (transaction) => {
@@ -780,8 +841,7 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
           const data = fresh.data() ?? {};
           if (data.retentionMode !== "temporary") return { ready: false as const, reason: "mode_changed" as const };
           if (data.retentionDeletionStatus === "completed") return { ready: false as const, reason: "completed" as const };
-          if (!(data.temporaryRetentionStartedAt instanceof Timestamp) ||
-              !(data.temporaryRetentionExpiresAt instanceof Timestamp)) {
+          if (!(data.temporaryRetentionStartedAt instanceof Timestamp)) {
             throw new Error("TEMPORARY_CHAT_FIRST_MESSAGE_CLOCK_MISSING");
           }
           if (!isTemporaryChatDeletionDue(
@@ -863,7 +923,9 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
         const assetRefs = [...mediaIds].map((id) => db.collection("mediaAssets").doc(id));
         for (let offset = 0; offset < assetRefs.length; offset += 100) {
           const snapshots = await db.getAll(...assetRefs.slice(offset, offset + 100));
-          if (snapshots.some((asset) => asset.exists && asset.data()?.legalHoldStatus === "active")) {
+          if (snapshots.some((asset) => asset.exists && asset.data()?.mediaPurpose === "chat" &&
+              asset.data()?.linkedScope === "direct" && asset.data()?.linkedConversationId === chatRef.id &&
+              asset.data()?.legalHoldStatus === "active")) {
             heldContentFound = true;
             break;
           }
@@ -882,16 +944,30 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
           for (const assetSnapshot of assetSnapshots) {
           if (!assetSnapshot.exists) continue;
           const asset = assetSnapshot.data() ?? {};
-          if (!["chat", "room"].includes(String(asset.mediaPurpose))) continue;
-          await assetSnapshot.ref.update({
-            status: "manual_deletion_pending",
-            retentionExpiresAt: Timestamp.fromMillis(now),
-            manualDeletionRequestedAt: FieldValue.serverTimestamp(),
-            deletionReason: "temporary_chat_full_expiry",
-            updatedAt: FieldValue.serverTimestamp(),
+          // Shared sticker/catalogue and other-chat/room assets must not be deleted
+          // just because a message references them in this temporary conversation.
+          if (asset.mediaPurpose !== "chat" || asset.linkedScope !== "direct" || asset.linkedConversationId !== chatRef.id) continue;
+          const firstClockMs = temporaryChatExpiryAtMs(prepared.firstMessageAt.toMillis());
+          const storedCap = asset.retentionExpiresAt instanceof Timestamp ? asset.retentionExpiresAt.toMillis() : firstClockMs;
+          const originalDeadlineMs = Math.min(firstClockMs, storedCap);
+          const queued = await db.runTransaction(async transaction => {
+            const freshSnapshot = await transaction.get(assetSnapshot.ref);
+            if (!freshSnapshot.exists) return false;
+            const fresh = freshSnapshot.data() ?? {};
+            if (fresh.mediaPurpose !== "chat" || fresh.linkedScope !== "direct" || fresh.linkedConversationId !== chatRef.id) return false;
+            if (fresh.legalHoldStatus === "active") throw new Error("TEMPORARY_CHAT_MEDIA_LEGAL_HOLD");
+            if (fresh.status === "self_destructed" || fresh.status === "manually_deleted") return false;
+            const freshCap = fresh.retentionExpiresAt instanceof Timestamp ? fresh.retentionExpiresAt.toMillis() : firstClockMs;
+            transaction.update(assetSnapshot.ref, {
+              status: "manual_deletion_pending",
+              retentionExpiresAt: Timestamp.fromMillis(Math.min(originalDeadlineMs, freshCap)),
+              manualDeletionRequestedAt: FieldValue.serverTimestamp(),
+              deletionReason: "temporary_chat_full_expiry",
+              updatedAt: FieldValue.serverTimestamp(),
+            });
+            return true;
           });
-          mediaAssets += 1;
-          queuedMediaCount += 1;
+          if (queued) { mediaAssets += 1; queuedMediaCount += 1; }
           }
         }
 
@@ -952,7 +1028,7 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
         });
       }
     }
-    if (page.size < RETENTION_BATCH_SIZE) break;
+    if (page.size < RETENTION_BATCH_SIZE && firstClockPage.size < RETENTION_BATCH_SIZE) break;
   }
 
   if (mediaAssets > 0) {
@@ -1042,18 +1118,15 @@ async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onO
 
   const manualDeletionState = ["manual_deletion_pending", "manually_deleted", "rejected"].includes(String(asset.status));
   const purpose = String(asset.mediaPurpose);
-  const expiry = asset.retentionExpiresAt instanceof Timestamp
-    ? asset.retentionExpiresAt
-    : purpose === "sticker" && asset.finalizedAt instanceof Timestamp
-      ? Timestamp.fromMillis(asset.finalizedAt.toMillis() + STICKER_MEDIA_RETENTION_MS)
-      : purpose === "chat" || purpose === "room"
-        ? typeof asset.linkedMessageId !== "string"
-          ? null
-          : asset.mediaSentAt instanceof Timestamp
-            ? Timestamp.fromMillis(asset.mediaSentAt.toMillis() + CHAT_MEDIA_RETENTION_MS)
-            : asset.createdAt instanceof Timestamp
-              ? Timestamp.fromMillis(asset.createdAt.toMillis() + CHAT_MEDIA_RETENTION_MS)
-              : null
+  const chatMediaPurpose = purpose === "chat" || purpose === "room";
+  const canonicalExpiryMs = chatMediaPurpose && !manualDeletionState && asset.status !== "self_destructed"
+    ? await canonicalLinkedChatExpiryMs(db, asset) : null;
+  const expiry = chatMediaPurpose
+    ? canonicalExpiryMs === null ? null : Timestamp.fromMillis(canonicalExpiryMs)
+    : asset.retentionExpiresAt instanceof Timestamp
+      ? asset.retentionExpiresAt
+      : purpose === "sticker" && asset.finalizedAt instanceof Timestamp
+        ? Timestamp.fromMillis(asset.finalizedAt.toMillis() + STICKER_MEDIA_RETENTION_MS)
         : purpose === "profile_album"
           ? asset.createdAt instanceof Timestamp
             ? Timestamp.fromMillis(asset.createdAt.toMillis() + 7 * 24 * 60 * 60 * 1000)

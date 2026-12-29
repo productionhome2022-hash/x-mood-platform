@@ -219,3 +219,15 @@ test("announced review requires a valid owner notice message identifier", () => 
     /INVALID_REVIEW_MODE/,
   );
 });
+
+test("owner review observes exact retention deadlines without extending a member's content", () => {
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../src/index.ts"), "utf8");
+  const list = src.slice(src.indexOf("export const getOwnerMemberDirectChats"), src.indexOf("export const getOwnerDirectChatMessages"));
+  const body = src.slice(src.indexOf("export const getOwnerDirectChatMessages"), src.indexOf("\n});", src.indexOf("export const getOwnerDirectChatMessages")));
+  assert.match(list, /if \(directChatAccessExpired\(data\)\) return \[\]/);
+  assert.match(list, /directTextReadable\(data, data.lastMessageAt\)/);
+  assert.match(body, /directChatAccessExpired\(chatDataForRetention\)/);
+  assert.match(body, /messagesRef.where\("createdAt", ">", Timestamp.fromMillis\(Date.now\(\) - textLifetimeMs\)\)/);
+  assert.match(body, /if \(!directTextReadable\(chatDataForRetention, data.createdAt\)\) return \[\]/);
+  assert.ok(body.indexOf('action: "owner_direct_chat_review"') < body.indexOf("messagesQuery.limit"));
+});

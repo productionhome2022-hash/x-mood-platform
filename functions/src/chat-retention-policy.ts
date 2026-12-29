@@ -68,3 +68,51 @@ export function isChatTextDeletionDue(
   const expiry = chatTextExpiryAtMs(createdAtMs, mode);
   return expiry !== null && expiry <= nowMs;
 }
+
+/** Exact server-clock expiry for a linked chat/room media instance.
+ * Upload creation, client times, and persisted later expiry are never authority.
+ * A malformed/missing authoritative clock denies access and requires repair.
+ */
+export function chatMediaExpiryAtMs(input: {
+  scope: "direct" | "room";
+  mediaSentAtMs: unknown;
+  retentionMode?: unknown;
+  temporaryFirstMessageAtMs?: unknown;
+}): number | null {
+  const valid = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER - CHAT_MEDIA_RETENTION_MS;
+  if (!valid(input.mediaSentAtMs)) return null;
+  if (input.scope !== "direct" && input.scope !== "room") return null;
+  const mediaDeadline = input.mediaSentAtMs + CHAT_MEDIA_RETENTION_MS;
+  if (input.scope === "room") return mediaDeadline;
+  if (input.retentionMode !== undefined && input.retentionMode !== null && !isChatRetentionMode(input.retentionMode)) return null;
+  if (input.retentionMode !== "temporary") return mediaDeadline;
+  if (!valid(input.temporaryFirstMessageAtMs) || input.temporaryFirstMessageAtMs > input.mediaSentAtMs) return null;
+  return Math.min(mediaDeadline, temporaryChatExpiryAtMs(input.temporaryFirstMessageAtMs));
+}
+
+/** An earlier stored access cap may never be reopened; a later cap cannot extend the canonical clock. */
+export function chatMediaDeliveryExpiryAtMs(canonical: number | null, ...storedCaps: unknown[]): number | null {
+  if (canonical === null || !Number.isSafeInteger(canonical) || canonical < 0) return null;
+  return Math.min(canonical, ...storedCaps.filter((value): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0));
+}
+
+/** Server timestamps must agree to nanosecond precision and not be in the future. */
+export function authoritativeSendClockMatches(
+  sent: { seconds: number; nanoseconds: number } | null | undefined,
+  message: { seconds: number; nanoseconds: number } | null | undefined,
+  nowMs: number,
+): boolean {
+  if (!sent || !message || !Number.isSafeInteger(nowMs) || nowMs < 0 ||
+      !Number.isSafeInteger(sent.seconds) || sent.seconds < 0 ||
+      !Number.isInteger(sent.nanoseconds) || sent.nanoseconds < 0 || sent.nanoseconds >= 1e9) return false;
+  return sent.seconds === message.seconds && sent.nanoseconds === message.nanoseconds &&
+    (sent.seconds < Math.floor(nowMs / 1000) ||
+     (sent.seconds === Math.floor(nowMs / 1000) && sent.nanoseconds <= (nowMs % 1000) * 1e6));
+}
+
+/** A temporary clock is authoritative only if it exists and is not future-dated. */
+export function temporaryChatAccessDeadlineAtMs(firstMs: number, nowMs: number, storedCap?: unknown): number | null {
+  if (!Number.isSafeInteger(firstMs) || firstMs < 0 || !Number.isSafeInteger(nowMs) ||
+      nowMs < 0 || firstMs > nowMs || firstMs > Number.MAX_SAFE_INTEGER - TEMPORARY_CHAT_RETENTION_MS) return null;
+  return chatMediaDeliveryExpiryAtMs(temporaryChatExpiryAtMs(firstMs), storedCap);
+}

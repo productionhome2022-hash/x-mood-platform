@@ -42,6 +42,7 @@
   "featured-ad-provider.test.js",
   "featured-ad-rewards.test.js",
   "featured-advertising.test.js",
+  "firestore-storage-quota-ledger.test.js",
   "group-call-economy.test.js",
   "group-call-settlement.test.js",
   "guest-sessions.test.js",

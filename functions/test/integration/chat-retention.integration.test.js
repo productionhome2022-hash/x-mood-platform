@@ -127,11 +127,18 @@ test("five-minute chat-room media scope never touches independent media purposes
   }));
   const expired = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
   const sentBeyondRetention = Timestamp.fromMillis(Date.now() - 5 * 60 * 60 * 1000);
+  const staleLaterExpiry = Timestamp.fromMillis(Date.now() + 60 * 60 * 1000);
+  const chatRef = db.collection("directChats").doc("retention-scope-chat-" + suffix);
+  const roomRef = db.collection("rooms").doc("retention-scope-room-" + suffix);
+  await Promise.all([chatRef.set({retentionMode:"normal"}), roomRef.set({status:"active"})]);
   await Promise.all(refs.map(({ purpose, mediaId, ref }) => ref.set({
     mediaId, ownerUid, uploaderType: "member", mediaPurpose: purpose,
     status: "security_approved", retentionExpiresAt: expired, createdAt: expired,
     ...(purpose === "chat" || purpose === "room"
-      ? { linkedMessageId: "retention-message-" + purpose, mediaSentAt: sentBeyondRetention }
+      ? { linkedMessageId: "retention-message-" + purpose, mediaSentAt: sentBeyondRetention,
+          linkedScope: purpose === "chat" ? "direct" : "room",
+          linkedConversationId: purpose === "chat" ? chatRef.id : roomRef.id,
+          retentionExpiresAt: staleLaterExpiry }
       : {}),
   })));
   try {
@@ -146,7 +153,8 @@ test("five-minute chat-room media scope never touches independent media purposes
       }
     }
   } finally {
-    await Promise.all(refs.map(({ ref }) => ref.delete().catch(() => undefined)));
+    await Promise.all([...refs.map(({ ref }) => ref.delete().catch(() => undefined)),
+      chatRef.delete().catch(() => undefined), roomRef.delete().catch(() => undefined)]);
   }
 });
 
@@ -162,17 +170,19 @@ test("legacy chat media without an expiry uses server send time rather than old 
   const assetRef = db.collection("mediaAssets").doc(mediaId);
   const oldUpload = Timestamp.fromMillis(Date.now() - 8 * 60 * 60 * 1000);
   const recentSend = Timestamp.fromMillis(Date.now() - 60 * 60 * 1000);
+  const chatRef = db.collection("directChats").doc("legacy-chat-" + mediaId);
+  await chatRef.set({retentionMode:"normal"});
   await assetRef.set({
     mediaId, ownerUid, mediaPurpose: "chat", status: "security_approved",
     createdAt: oldUpload, mediaSentAt: recentSend, retentionExpiresAt: null,
-    linkedMessageId: "a".repeat(64), linkedConversationId: "legacy-chat",
+    linkedMessageId: "a".repeat(64), linkedConversationId: chatRef.id, linkedScope: "direct",
   });
   try {
     const result = await runChatMediaRetentionSweep(["chat", "room"]);
     assert.equal(result.failures, 0);
     assert.equal((await assetRef.get()).data().status, "security_approved");
   } finally {
-    await assetRef.delete().catch(() => undefined);
+    await Promise.all([assetRef.delete().catch(() => undefined), chatRef.delete().catch(() => undefined)]);
   }
 });
 
@@ -499,6 +509,8 @@ test("temporary direct chat is fully deleted four hours after its first message 
   const mediaObjectPath = `quarantine/${alice}/${mediaId}`;
   const mediaPreviewPath = `processed/${alice}/${mediaId}/preview.webp`;
   const mediaAssetRef = db.collection("mediaAssets").doc(mediaId);
+  const stickerId = "81000000-0000-4000-8000-" + suffix.padStart(12, "0").slice(-12);
+  const sharedStickerRef = db.collection("mediaAssets").doc(stickerId);
   const mediaBucket = getStorage().bucket();
   const mediaSentAt = Timestamp.fromMillis(firstMessageAt.toMillis() + 3 * 60 * 60 * 1000);
   const legacyChatRef = db.collection("directChats").doc(legacyChatId);
@@ -511,13 +523,13 @@ test("temporary direct chat is fully deleted four hours after its first message 
       retentionMode: "temporary",
       firstMessageId: "first",
       temporaryRetentionStartedAt: firstMessageAt,
-      temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + 4 * 60 * 60 * 1000),
+      temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + 8 * 60 * 60 * 1000),
       lastMessageAt: Timestamp.now(),
       lastMessageId: "later",
       lastMessagePreview: "this later activity must not extend expiry",
     }),
     firstMessageRef.set({ messageId: "first", text: "first secret", type: "text", createdAt: firstMessageAt }),
-    laterMessageRef.set({ messageId: "later", text: "later secret", type: "attachment", mediaId, createdAt: Timestamp.now() }),
+    laterMessageRef.set({ messageId: "later", text: "later secret", type: "attachment", mediaId, mediaIds: [stickerId], createdAt: mediaSentAt }),
     receiptRef.set({ uid: alice, lastReadMessageId: "later" }),
     aliceNotification.set({ chatId, messageId: "first", body: "first notification" }),
     bobNotification.set({ chatId, messageId: "later", body: "later notification" }),
@@ -525,6 +537,7 @@ test("temporary direct chat is fully deleted four hours after its first message 
     legacyMessageRef.set({ messageId: "legacy-first", text: "legacy first-message timestamp", type: "text", createdAt: legacyFirstMessageAt }),
     mediaBucket.file(mediaObjectPath).save(Buffer.from("temporary chat media"), { resumable: false }),
     mediaBucket.file(mediaPreviewPath).save(Buffer.from("temporary chat preview"), { resumable: false }),
+    sharedStickerRef.set({mediaPurpose:"sticker",status:"security_approved",retentionExpiresAt:Timestamp.fromMillis(Date.now()+3600000)}),
     mediaAssetRef.set({
       mediaId, ownerUid: alice, uploaderType: "member", mediaPurpose: "chat",
       objectPath: mediaObjectPath, safePreviewPath: mediaPreviewPath,
@@ -540,7 +553,10 @@ test("temporary direct chat is fully deleted four hours after its first message 
     assert.equal(result.messages, 3);
     assert.equal(result.notifications, 2);
     assert.equal(result.mediaAssets, 1);
-    assert.equal((await mediaAssetRef.get()).data().status, "manually_deleted");
+    const destroyedMedia = (await mediaAssetRef.get()).data();
+    assert.equal(destroyedMedia.status, "manually_deleted");
+    assert.equal(destroyedMedia.retentionExpiresAt.toMillis(), firstMessageAt.toMillis() + 4 * 60 * 60 * 1000);
+    assert.equal((await sharedStickerRef.get()).data().status,"security_approved");
     assert.equal((await mediaBucket.file(mediaObjectPath).exists())[0], false);
     assert.equal((await mediaBucket.file(mediaPreviewPath).exists())[0], false);
     assert.equal((await chatRef.get()).exists, false);
@@ -565,6 +581,7 @@ test("temporary direct chat is fully deleted four hours after its first message 
       db.recursiveDelete(legacyChatRef).catch(() => undefined),
       migrationControlRef.delete().catch(() => undefined),
       mediaAssetRef.delete().catch(() => undefined),
+      sharedStickerRef.delete().catch(() => undefined),
       mediaBucket.file(mediaObjectPath).delete({ ignoreNotFound: true }).catch(() => undefined),
       mediaBucket.file(mediaPreviewPath).delete({ ignoreNotFound: true }).catch(() => undefined),
       db.collection("chatRetentionDeletionAudit").doc(`${legacyChatId}_${legacyFirstMessageAt.toMillis()}`).delete().catch(() => undefined),

@@ -95,14 +95,24 @@ export const CALL_SIGNAL_MAX_AGE_MS = 2 * 60_000;
 export const CALL_SIGNAL_MAX_PER_CALLER = 256;
 
 
-/**
- * A caller occupies a call slot while ringing. Room invitees occupy a slot
- * only after acceptance. Rejected/departed members and terminal calls do not.
- */
+/** Cursor IDs are the exact server-generated stream hash and sequence.
+ * Undefined means the initial page; reject alternate numeric spellings and
+ * sequences outside the persisted 256-signal stream. */
+export function isValidCallSignalCursor(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const match = /^[a-f0-9]{64}_(0|[1-9]\d{0,2})$/.exec(value);
+  return match !== null && Number(match[1]) < CALL_SIGNAL_MAX_PER_CALLER;
+}
+
+/** A room invitation reserves its member from creation until rejection,
+ * departure, or terminal state (APPROVED-009 §§12.6.10–12.6.14).
+ * Direct calls retain the existing independent caller/accepted-peer behavior. */
 export function isCallMemberBusyInSession(
   memberUid: string,
   session: {
     callerUid?: unknown;
+    scope?: unknown;
+    participantUids?: unknown;
     status?: unknown;
     acceptedUids?: unknown;
     rejectedUids?: unknown;
@@ -117,6 +127,9 @@ export function isCallMemberBusyInSession(
   const left = Array.isArray(session.leftUids) ? session.leftUids : [];
   if (rejected.includes(memberUid) || left.includes(memberUid)) return false;
   if (session.callerUid === memberUid) return true;
+  if (session.scope === "room") {
+    return Array.isArray(session.participantUids) && session.participantUids.includes(memberUid);
+  }
   if (status !== "accepted") return false;
   const accepted = Array.isArray(session.acceptedUids) ? session.acceptedUids : [];
   return accepted.includes(memberUid);

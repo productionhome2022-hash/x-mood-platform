@@ -1,3 +1,5 @@
+import { isMemberAccountInGoodStanding } from "./member-access";
+
 type TimestampLike = { toMillis?: unknown };
 
 function timestampMillis(value: unknown): number | null {
@@ -102,4 +104,60 @@ export function areDirectCallParticipantsEligible(
 export function roomCallParticipantLimit(mode: unknown): number | null {
   if (mode !== "audio" && mode !== "video") return null;
   return mode === "video" ? 4 : 5;
+}
+
+/** The stored session must bind to the exact room and rental document read by
+ * the transaction. Matching fields from another document cannot establish it. */
+export function hasExactRoomCallRentalBinding(
+  roomId: unknown, rentalId: unknown, roomInput: unknown, rentalInput: unknown, nowMs: number,
+): boolean {
+  if (typeof roomId !== "string" || !roomId || roomId.includes("/") ||
+      typeof rentalId !== "string" || !rentalId || rentalId.includes("/") ||
+      !isActiveRentedPrivateRoom(roomInput, rentalInput, nowMs)) return false;
+  const room = roomInput as Record<string, unknown>;
+  const rental = rentalInput as Record<string, unknown>;
+  return room.roomId === roomId && room.rentalId === rentalId && rental.rentalId === rentalId;
+}
+
+/** Retain invited and accepted members; ignore only those who rejected/left.
+ * The original participant list still obeys the fixed group maximum. */
+export function associatedRoomCallParticipants(
+  callerUid: unknown, participantUids: unknown, rejectedUids: unknown, leftUids: unknown, mode: unknown,
+): string[] | null {
+  const limit = roomCallParticipantLimit(mode);
+  const validUid = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 128 && !value.includes("/");
+  if (limit === null || !validUid(callerUid) || !Array.isArray(participantUids) ||
+      participantUids.length < 2 || participantUids.length > limit ||
+      !participantUids.every(validUid) || new Set(participantUids).size !== participantUids.length ||
+      !participantUids.includes(callerUid)) return null;
+  const rejected = rejectedUids === undefined ? [] : rejectedUids;
+  const left = leftUids === undefined ? [] : leftUids;
+  if (!Array.isArray(rejected) || !Array.isArray(left) ||
+      ![...rejected, ...left].every(uid => validUid(uid) && participantUids.includes(uid)) ||
+      rejected.includes(callerUid) || left.includes(callerUid)) return null;
+  const active = participantUids.filter(uid => !rejected.includes(uid) && !left.includes(uid));
+  return active.length >= 2 ? active : null;
+}
+
+/** Preserve the existing creator/peer age-class and mutual blocking policy,
+ * and recheck all currently associated accounts from transaction snapshots. */
+export function areRoomCallProfilesEligible(
+  callerUid: string, associatedUids: readonly string[], profileRows: readonly {uid: string; exists: boolean; data: unknown}[], nowMs: number,
+): boolean {
+  if (!Array.isArray(associatedUids) || associatedUids.length < 2 ||
+      !associatedUids.includes(callerUid) || new Set(associatedUids).size !== associatedUids.length ||
+      profileRows.length !== associatedUids.length || !Number.isSafeInteger(nowMs) || nowMs < 0) return false;
+  const rows = new Map(profileRows.map(row => [row.uid, row]));
+  if (rows.size !== associatedUids.length) return false;
+  const caller = rows.get(callerUid)?.data as Record<string, unknown> | undefined;
+  if (!caller || !Number.isSafeInteger(caller.age)) return false;
+  return associatedUids.every(uid => {
+    const row = rows.get(uid);
+    if (!row?.exists || !row.data || typeof row.data !== "object" || Array.isArray(row.data)) return false;
+    const peer = row.data as Record<string, unknown>;
+    return peer.profileCompleted === true && isMemberAccountInGoodStanding(peer, nowMs) &&
+      Number.isSafeInteger(peer.age) && ((peer.age as number) < 18) === ((caller.age as number) < 18) &&
+      (uid === callerUid || (!(Array.isArray(caller.blockedUids) && caller.blockedUids.includes(uid)) &&
+        !(Array.isArray(peer.blockedUids) && peer.blockedUids.includes(callerUid))));
+  });
 }

@@ -22,7 +22,7 @@ import { isGuestSessionActive } from "./guest-sessions";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { createDirectChatId } from "./direct-chat-id";
 import { resolveChatMediaDeliveryArtifact } from "./chat-media-policy";
-import { CHAT_MEDIA_RETENTION_MS, isChatRetentionMode, resolveChatRetentionMode } from "./chat-retention-policy";
+import { isChatRetentionMode, resolveChatRetentionMode, chatMediaExpiryAtMs, chatMediaDeliveryExpiryAtMs, temporaryChatExpiryAtMs, authoritativeSendClockMatches, temporaryChatAccessDeadlineAtMs } from "./chat-retention-policy";
 import { isStoreEntitlementActive } from "./store-purchase";
 import { reserveMediaQuota, releaseMediaQuota } from "./media-quota";
 import {
@@ -958,7 +958,6 @@ export const sendChatImageAttachment = onCall(async (request) => {
 
   const messageId = createHash("sha256").update(senderUid + ":" + clientMessageId).digest("hex");
   const now = FieldValue.serverTimestamp();
-  const mediaSentExpiry = Timestamp.fromMillis(Date.now() + CHAT_MEDIA_RETENTION_MS);
   if (scope === "direct") {
     const recipientUid = typeof data.recipientUid === "string" ? data.recipientUid.trim() : "";
     if (!recipientUid || recipientUid.length > 128 || recipientUid === senderUid) {
@@ -1001,12 +1000,11 @@ export const sendChatImageAttachment = onCall(async (request) => {
       }
       if (message.exists) throw new HttpsError("already-exists", "معرف الرسالة مستخدم.");
       const chatData = chat.data() ?? {};
-      if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus)) ||
-          (chatData.retentionMode === "temporary" && chatData.temporaryRetentionExpiresAt instanceof Timestamp &&
-           chatData.temporaryRetentionExpiresAt.toMillis() <= Date.now())) {
+      if (temporaryConversationAccessBlocked(chatData)) {
         throw new HttpsError("failed-precondition", "انتهت مدة المحادثة المؤقتة ولا يمكن إرسال مرفقات جديدة.");
       }
-      const hasPriorMessage = typeof chatData.lastMessageId === "string";
+      const hasPriorMessage = typeof chatData.firstMessageId === "string" ||
+        typeof chatData.lastMessageId === "string" || chatData.temporaryRetentionStartedAt instanceof Timestamp;
       let retentionMode;
       try {
         if (!chatData.retentionMode && !hasPriorMessage && !isChatRetentionMode(requestedRetentionMode)) {
@@ -1019,16 +1017,23 @@ export const sendChatImageAttachment = onCall(async (request) => {
       const sentAt = Timestamp.now();
       const firstMessageAt = chatData.temporaryRetentionStartedAt instanceof Timestamp
         ? chatData.temporaryRetentionStartedAt
-        : sentAt;
+        : hasPriorMessage ? null : sentAt;
+      const mediaExpiryMs = chatMediaDeliveryExpiryAtMs(chatMediaExpiryAtMs({ scope: "direct", mediaSentAtMs: sentAt.toMillis(), retentionMode,
+        temporaryFirstMessageAtMs: firstMessageAt?.toMillis() }),
+        retentionMode === "temporary" && chatData.temporaryRetentionExpiresAt instanceof Timestamp
+          ? chatData.temporaryRetentionExpiresAt.toMillis() : undefined);
+      if (mediaExpiryMs === null || mediaExpiryMs <= sentAt.toMillis()) {
+        throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للمرفق.");
+      }
       tx.set(chatRef, {
         participantUids: [senderUid, recipientUid].sort(),
         createdAt: chat.exists ? chatData.createdAt ?? sentAt : sentAt,
         retentionMode,
         ...( !hasPriorMessage ? { firstMessageId: messageId } : {}),
         ...(retentionMode === "temporary" && !hasPriorMessage ? {
-          temporaryRetentionStartedAt: firstMessageAt,
+          temporaryRetentionStartedAt: firstMessageAt!,
           temporaryRetentionClockVersion: 1,
-          temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + 4 * 60 * 60 * 1000),
+          temporaryRetentionExpiresAt: Timestamp.fromMillis(temporaryChatExpiryAtMs(firstMessageAt!.toMillis())),
         } : {}),
         lastMessageAt: sentAt,
         lastMessageId: messageId,
@@ -1048,7 +1053,7 @@ export const sendChatImageAttachment = onCall(async (request) => {
       tx.update(assetRef, {
         linkedMessageId: messageId, linkedConversationId: chatId,
         linkedScope: "direct", linkedRecipientUid: recipientUid,
-        mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(sentAt.toMillis() + CHAT_MEDIA_RETENTION_MS),
+        mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(mediaExpiryMs),
         retentionPolicyStatus: "four_hour_self_destruct",
         deliveryState: "ready", linkedAt: now, updatedAt: now,
       });
@@ -1095,16 +1100,19 @@ export const sendChatImageAttachment = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "المرفق سبق ربطه أو لم يعد معتمداً.");
     }
     if (message.exists) throw new HttpsError("already-exists", "معرف الرسالة مستخدم.");
+    const sentAt = Timestamp.now();
+    const mediaExpiryMs = chatMediaExpiryAtMs({ scope: "room", mediaSentAtMs: sentAt.toMillis() });
+    if (mediaExpiryMs === null) throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للمرفق.");
     tx.create(messageRef, {
       messageId, senderUid, senderAccountType: uploaderType,
       senderDisplayName: isGuest ? (guestProfile.data()?.username ?? "زائر") : (user.data()?.displayName ?? ""),
       content: caption, type: "attachment",
       mediaId, mediaCategory: artifact.category, contentType: artifact.contentType,
-      attachmentStatus: "ready", isDeleted: false, createdAt: now,
+      attachmentStatus: "ready", isDeleted: false, createdAt: sentAt,
     });
     tx.update(assetRef, {
       linkedMessageId: messageId, linkedConversationId: roomId,
-      linkedScope: "room", mediaSentAt: now, retentionExpiresAt: mediaSentExpiry,
+      linkedScope: "room", mediaSentAt: sentAt, retentionExpiresAt: Timestamp.fromMillis(mediaExpiryMs),
       retentionPolicyStatus: "four_hour_self_destruct",
       deliveryState: "ready", linkedAt: now, updatedAt: now,
     });
@@ -1117,6 +1125,17 @@ export const sendChatImageAttachment = onCall(async (request) => {
 });
 
 /** Issues a two-minute generation-pinned URL only to a linked conversation participant. */
+function temporaryConversationAccessBlocked(chatData: Record<string, unknown>, nowMs = Date.now()): boolean {
+  if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus))) return true;
+  if (chatData.retentionMode !== undefined && chatData.retentionMode !== null && !isChatRetentionMode(chatData.retentionMode)) return true;
+  if (chatData.retentionMode !== "temporary") return false;
+  const first = chatData.temporaryRetentionStartedAt;
+  if (!(first instanceof Timestamp) || !authoritativeSendClockMatches(first, first, nowMs)) return true;
+  const deadline = temporaryChatAccessDeadlineAtMs(first.toMillis(), nowMs,
+    chatData.temporaryRetentionExpiresAt instanceof Timestamp ? chatData.temporaryRetentionExpiresAt.toMillis() : undefined);
+  return deadline === null || deadline <= nowMs;
+}
+
 async function issueChatMediaDeliveryUrl(
   data: Record<string, unknown>,
   authToken: Record<string, unknown>,
@@ -1144,6 +1163,9 @@ async function issueChatMediaDeliveryUrl(
   let message: Record<string, unknown> | undefined;
   let conversationId = "";
   let directPeerUid = "";
+  let directRetentionMode: unknown;
+  let temporaryFirstMessageAtMs: number | undefined;
+  let temporaryStoredExpiryMs: number | undefined;
   if (scope === "direct") {
     const chatId = typeof data.chatId === "string" ? data.chatId.trim() : "";
     conversationId = chatId;
@@ -1153,9 +1175,12 @@ async function issueChatMediaDeliveryUrl(
       chatRef.get(), chatRef.collection("messages").doc(messageId).get(),
     ]);
     const chatData = chat.data() ?? {};
-    if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus)) ||
-        (chatData.retentionMode === "temporary" && chatData.temporaryRetentionExpiresAt instanceof Timestamp &&
-         chatData.temporaryRetentionExpiresAt.toMillis() <= Date.now())) {
+    directRetentionMode = chatData.retentionMode;
+    temporaryFirstMessageAtMs = chatData.temporaryRetentionStartedAt instanceof Timestamp
+      ? chatData.temporaryRetentionStartedAt.toMillis() : undefined;
+    temporaryStoredExpiryMs = chatData.temporaryRetentionExpiresAt instanceof Timestamp
+      ? chatData.temporaryRetentionExpiresAt.toMillis() : undefined;
+    if (temporaryConversationAccessBlocked(chatData)) {
       throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
     }
     const participants = chatData.participantUids;
@@ -1252,15 +1277,21 @@ async function issueChatMediaDeliveryUrl(
   const maxBytes = artifact?.category === "video" ? 15 * 1024 * 1024 :
     artifact?.category === "audio" ? 5 * 1024 * 1024 :
       artifact?.category === "document" ? 20 * 1024 * 1024 : 3 * 1024 * 1024;
-  const mediaExpiryAt = asset.retentionExpiresAt instanceof Timestamp
-    ? asset.retentionExpiresAt
-    : asset.mediaSentAt instanceof Timestamp
-      ? Timestamp.fromMillis(asset.mediaSentAt.toMillis() + CHAT_MEDIA_RETENTION_MS)
-      : null;
+  if (!(asset.mediaSentAt instanceof Timestamp) || !(message.createdAt instanceof Timestamp) ||
+      !authoritativeSendClockMatches(asset.mediaSentAt, message.createdAt, Date.now()) ||
+      asset.mediaPurpose !== (scope === "direct" ? "chat" : "room")) {
+    throw new HttpsError("failed-precondition", "تعذر إثبات ساعة إرسال المرفق الخادمية.");
+  }
+  const canonicalExpiryMs = chatMediaExpiryAtMs({ scope,
+    mediaSentAtMs: asset.mediaSentAt instanceof Timestamp ? asset.mediaSentAt.toMillis() : undefined,
+    retentionMode: directRetentionMode, temporaryFirstMessageAtMs });
+  const mediaExpiryMs = chatMediaDeliveryExpiryAtMs(canonicalExpiryMs,
+    asset.retentionExpiresAt instanceof Timestamp ? asset.retentionExpiresAt.toMillis() : undefined,
+    directRetentionMode === "temporary" ? temporaryStoredExpiryMs : undefined);
   if (!artifact || asset.status !== "security_approved" ||
       asset.deliveryState !== "ready" || asset.linkedMessageId !== messageId ||
       asset.linkedScope !== scope || asset.linkedConversationId !== conversationId ||
-      !(mediaExpiryAt instanceof Timestamp) || mediaExpiryAt.toMillis() <= Date.now() ||
+      mediaExpiryMs === null || mediaExpiryMs <= Date.now() ||
       asset.legalHoldStatus === "released") {
     throw new HttpsError("failed-precondition", "انتهت صلاحية المرفق أو لم يجتز المعالجة الآمنة.");
   }
@@ -1278,13 +1309,16 @@ async function issueChatMediaDeliveryUrl(
       customMetadata?.processing !== String(asset.processingPipelineVersion)) {
     throw new HttpsError("failed-precondition", "تعذر التحقق من النسخة الآمنة للمرفق.");
   }
-  const expiresAt = Math.min(Date.now() + 2 * 60 * 1000, mediaExpiryAt.toMillis());
+  const deliveryNow = Date.now();
+  if (mediaExpiryMs <= deliveryNow) throw new HttpsError("failed-precondition", "انتهت صلاحية المرفق.");
+  const expiresAt = Math.min(deliveryNow + 2 * 60 * 1000, mediaExpiryMs);
   const disposition = artifact.category === "document"
     ? "attachment; filename=X-Mood-Platform-document.pdf" : "inline";
   const [url] = await file.getSignedUrl({
     version: "v4", action: "read", expires: expiresAt,
     responseType: artifact.contentType, responseDisposition: disposition,
   });
+  if (expiresAt <= Date.now()) throw new HttpsError("failed-precondition", "انتهت صلاحية المرفق.");
   await auditMediaAccess({
     actorUid: viewerUid, mediaId, action: "chat_media_delivery_url_issued",
     outcome: "success", scope, messageId, category: artifact.category,
@@ -2474,13 +2508,11 @@ export const sendStickerMessage = onCall(async (request) => {
         throw new HttpsError("already-exists", "معرف الرسالة مستخدم.");
       }
       const chatData = chat.data() ?? {};
-      if (["deletion_pending", "legal_hold_blocked"].includes(String(chatData.retentionDeletionStatus)) ||
-          (chatData.retentionMode === "temporary" &&
-           (!(chatData.temporaryRetentionExpiresAt instanceof Timestamp) ||
-            chatData.temporaryRetentionExpiresAt.toMillis() <= Date.now()))) {
+      if (temporaryConversationAccessBlocked(chatData)) {
         throw new HttpsError("failed-precondition", "انتهت مدة المحادثة المؤقتة ولا يمكن إرسال ملصق جديد.");
       }
-      const hasPriorMessage = typeof chatData.lastMessageId === "string";
+      const hasPriorMessage = typeof chatData.firstMessageId === "string" ||
+        typeof chatData.lastMessageId === "string" || chatData.temporaryRetentionStartedAt instanceof Timestamp;
       let retentionMode;
       try {
         if (!chatData.retentionMode && !hasPriorMessage && !isChatRetentionMode(input.retentionMode)) {
@@ -2492,16 +2524,22 @@ export const sendStickerMessage = onCall(async (request) => {
       }
       const sentAt = Timestamp.now();
       const firstMessageAt = chatData.temporaryRetentionStartedAt instanceof Timestamp
-        ? chatData.temporaryRetentionStartedAt : sentAt;
+        ? chatData.temporaryRetentionStartedAt : hasPriorMessage ? null : sentAt;
+      if (retentionMode === "temporary" && (!firstMessageAt ||
+          !authoritativeSendClockMatches(firstMessageAt, firstMessageAt, sentAt.toMillis()) ||
+          (temporaryChatAccessDeadlineAtMs(firstMessageAt.toMillis(), sentAt.toMillis(),
+            chatData.temporaryRetentionExpiresAt instanceof Timestamp ? chatData.temporaryRetentionExpiresAt.toMillis() : undefined) ?? 0) <= sentAt.toMillis())) {
+        throw new HttpsError("failed-precondition", "تعذر إثبات موعد الاحتفاظ الخادمي للملصق.");
+      }
       tx.set(chatRef, {
         participantUids: [senderUid, recipientUid].sort(),
         createdAt: chat.exists ? chatData.createdAt ?? sentAt : sentAt,
         retentionMode,
         ...(!hasPriorMessage ? { firstMessageId: messageId } : {}),
         ...(retentionMode === "temporary" && !hasPriorMessage ? {
-          temporaryRetentionStartedAt: firstMessageAt,
+          temporaryRetentionStartedAt: firstMessageAt!,
           temporaryRetentionClockVersion: 1,
-          temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + 4 * 60 * 60 * 1000),
+          temporaryRetentionExpiresAt: Timestamp.fromMillis(temporaryChatExpiryAtMs(firstMessageAt!.toMillis())),
         } : {}),
         lastMessageAt: sentAt, lastMessageId: messageId,
         lastMessageSenderUid: senderUid, lastMessagePreview: "ملصق",
