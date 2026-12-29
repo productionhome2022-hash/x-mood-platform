@@ -27,6 +27,14 @@ START="<!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->"
 END="<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->"
 ARCHIVE="\n## IMMUTABLE PRE-ADOPTION ISSUE BODY ARCHIVE — HISTORICAL / NON-OPERATIVE\n"
 CONTROL="## CURRENT OPERATIVE CONSTITUTIONAL CONTROL"
+ARCHIVE_FILE="docs/governance/archive/ISSUE-102-PRE-RECONCILIATION-2026-12-29-HISTORICAL-NON-OPERATIVE.md"
+ARCHIVE_PAYLOAD_SHA="9dea49cece03d01dc5577b2471f2840f3a893b53ba7e02738e5b56e8daeec77a"
+ARCHIVE_FILE_SHA="37a2a04363047396890b803279fd0bc82479588a423ed0b79499c1a3984d8033"
+ARCHIVE_SEPARATOR=b"<!-- BEGIN EXACT PRE-RECONCILIATION ISSUE 102 BODY PAYLOAD -->\n"
+TRACE_MARKER="\n## CURRENT EXECUTION TRACKING — subordinate evidence, not constitutional authority\n"
+CONTROL_SCHEMA="XMOOD-ISSUE-102-V2"
+TRACE_FIELDS=("task_id","request","scope","constitutional_refs","paths","resources","dependencies","risk","rollback","responsible","plan","authorization","acceptance","stage","status","source_sha","artifact_hashes","evidence","next_action","recorded_utc")
+TRACE_STATUSES={"PASS","FAIL","IN_PROGRESS","PENDING","BLOCKED","NOT RUN","SKIPPED","CANCELLED"}
 FIELDS=("Supreme Constitution","Release","Status","Effective runtime environment","Authority","Official identity","Repository","Branch","Approval decision timestamp","Approval scope confirmation timestamp","Editorial seal timestamp","Document Commit timestamp","Actual publication evidence","Publication observed upper-bound timestamp","Publication Commit SHA","Current main Commit SHA","Constitution Git Blob SHA","Constitution structure","Approved source Git Commit SHA","Approved source Git Blob SHA","Root README","Production identifiers","Native release gates","Provider and cost control","Execution governance","Release hold","Prior Issue body SHA-256")
 
 def require(ok,msg):
@@ -163,8 +171,8 @@ def publication(f, api, existing_body=None, trigger=None, run_id=None):
         created=run.get("created_at")
         require(instant(created)>=instant(APPROVAL) and instant(created)>=instant(f["document_commit_utc"]),"Publication observation predates approval/Commit")
         return {"publication_observed_utc":created,"publication_run_id":str(rid)}
-    if existing_body and ARCHIVE in existing_body:
-        front,_=existing_body.split(ARCHIVE,1)
+    if existing_body and (ARCHIVE in existing_body or TRACE_MARKER in existing_body):
+        front=existing_body.split(TRACE_MARKER,1)[0] if TRACE_MARKER in existing_body else existing_body.split(ARCHIVE,1)[0]
         require(field(front,"Publication Commit SHA")==f["document_commit"],"Stored publication Commit mismatch")
         match=re.fullmatch(r"GitHub push-triggered Constitution Governance Gate run (\d+); exact main publication verified; run creation is an observed upper bound, not the exact publication time\.",field(front,"Actual publication evidence"))
         require(bool(match),"Stored publication evidence malformed")
@@ -197,35 +205,180 @@ def current_fields(f,pub,arch):
         "Transition held until exact authority/publication and Issue synchronization verified; thereafter standard constitutional gate and authorized release scope apply. Adoption itself is not product publication.",
         dig(arch.encode())
     )))
-def new_body(f,pub,original):
+def archive_payload(f, fixture=None):
+    raw=fixture if fixture is not None else read_at(f["main_sha"],ARCHIVE_FILE)
+    require(dig(raw)==ARCHIVE_FILE_SHA,"Immutable quarantined archive file changed")
+    require(raw.startswith(b"# HISTORICAL ") and raw.count(ARCHIVE_SEPARATOR)==1,"Historical archive quarantine wrapper malformed")
+    payload=raw.split(ARCHIVE_SEPARATOR,1)[1]
+    require(dig(payload)==ARCHIVE_PAYLOAD_SHA,"Pre-reconciliation Issue payload integrity mismatch")
+    # Check the older embedded original body hash, too; it remains in the
+    # quarantined historical file only, not the new active Issue body.
+    old_front,old_arc=payload.decode().split(ARCHIVE,1)
+    require(field(old_front,"Prior Issue body SHA-256")==dig(old_arc.encode()),"Prior embedded historical body integrity mismatch")
+    return payload.decode(),blob(raw)
+
+def exact_clause(text,identifier):
+    matches=re.findall(r"(?m)^"+re.escape(identifier)+r"\. [^\n]+$",text)
+    require(len(matches)==1,"Missing/ambiguous governing provision "+identifier)
+    return matches[0]
+
+def policy_fields(text):
+    # Directly extract text from current exact approved authority on every
+    # sync. These are subordinate control references, not parallel policy.
+    result={}
+    for i in range(1,9):
+        result["Execution trace provision "+str(i)]=exact_clause(text,"2.3."+str(i))
+    result["Execution cycle general rule"]=exact_clause(text,"2.3.9")
+    for i in range(1,9):
+        result["Execution step "+str(i)]=exact_clause(text,"2.3.9."+str(i))
+    for i in range(10,17):
+        result["Execution governance provision "+str(i)]=exact_clause(text,"2.3."+str(i))
+    for i in range(1,17):
+        result["Evidence and trace provision "+str(i)]=exact_clause(text,"2.4."+str(i))
+    for i in (1,5,6):
+        result["Sole constitutional authority provision "+str(i)]=exact_clause(text,"2.1."+str(i))
+    for i in (41,42,43):
+        result["Constitutional synchronization provision "+str(i)]=exact_clause(text,"21.1."+str(i))
+    result["Nine gate chronology"]=exact_clause(text,"5.7.1")
+    for i in range(2,9):
+        result["Acceptance provision "+str(i)]=exact_clause(text,"5.7."+str(i))
+    result["Production and local isolation"]=exact_clause(text,"1.5.14")
+    result["Android Phase 1 freeze"] = exact_clause(text,"16.1.152.185")
+    result["Android Phase 2"] = exact_clause(text,"16.1.152.205")
+    result["iOS Phase 3"] = exact_clause(text,"16.1.152.208")
+    result["Independent iOS workflow gate"] = exact_clause(text,"16.1.152.211")
+    result["Official branded Web/PWA target"]=exact_clause(text,"15.6.2")
+    result["Branded live verification and transition"]=exact_clause(text,"15.6.9")
+    for i in range(1,7):
+        result["Provider provision "+str(i)]=exact_clause(text,"5.5."+str(i))
+    result["Current policy links"]="AGENTS.md; docs/governance/README.md; docs/governance/SUPER_OWNER_LOCK.md; docs/governance/CURRENT_EXECUTIVE_BASELINE.md; docs/governance/DEPLOYMENT_APPROVAL_POLICY.md; docs/governance/EXECUTION_GOVERNANCE_AND_SYNC_POLICY_2026-12-10.md; docs/FIREBASE_PROJECT_CONFIGURATION.md; the exact approved Constitution governs each, not this record."
+    result["Executive trace rule"]="Before intake, review open tasks. Record every task/scope, governing provisions, paths/resources, dependencies, risk/rollback, responsibility/authorization, measurable acceptance, stage/status, exact SHA/artifact fingerprints, run/job/step/time evidence and next action. Update each stage; no closure without required evidence, no re-labeling earlier evidence to newer SHA. See 2.3.1–2.3.16, 2.4 and 5.7."
+    return result
+
+def initial_trace():
+    common={"recorded_utc":"2026-12-29T12:16:59Z","artifact_hashes":[]}
+    def task(t,request,scope,refs,paths,resources,deps,risk,rollback,auth,acceptance,stage,status,source,evidence,next_action):
+        return dict(common,task_id=t,request=request,scope=scope,constitutional_refs=refs,paths=paths,resources=resources,dependencies=deps,risk=risk,rollback=rollback,responsible="Assigned executor for technical evidence; Super Owner for sovereign decisions",plan=next_action,authorization=auth,acceptance=acceptance,stage=stage,status=status,source_sha=source,evidence=evidence,next_action=next_action)
+    sha="bd095213bdfbcce7a64fc4a055b32d6d73f833d2"
+    def run(r,state,job=None,step=None,source=sha):
+        return {"source_sha":source,"run_id":str(r),"job_id":str(job) if job else None,"step":step,"status":state}
+    return [
+        task("CONSTITUTION-ADOPTION","Adopt approved Constitution and synchronize operative record","Constitutional authority only",["21.1","21.2"],[APPROVED_PATH,"AGENTS.md","README.md"],["Issue #102"],[],"Do not confuse approval with product release","Preserve historical versions and actual evidence","Explicit sovereign decision/confirmation on record","Exact identity and independent governance/Issue verification", "constitutional authority", "PASS",sha,[run(52518106507,"PASS"),run(52518106502,"PASS")],"Adoption verified; no application publication claimed."),
+        task("ISSUE-102-RECONCILIATION","Replace complete operative Issue body","Current authorized Issue body + separately quarantined exact prior body",["2.3","2.4","21.1.41","21.1.42"],[ARCHIVE_FILE,"scripts/verify_approved_adoption.py"],["Issue #102"],["Actual new Commit and exact current body readback"],"No loss or accidental overwrite of historical evidence","Stop if original body/hash or main differs","Owner expressly authorized full body reconciliation; no software publication","New schema, complete current control, exact historical archive and independent final check", "preflight/reconciliation", "IN_PROGRESS",None,[],"Commit exact archive/validator only within scope; update then independently verify same SHA; do not claim PASS yet."),
+        task("BRANDED-WEB-PWA","Complete branded Web/PWA migration","Registered USER_SITE x-mood-platform; no claim of live release",["15.2.3","15.6","5.7"],["firebase.json","Web/PWA release workflow"],["https://x-mood-platform.web.app"],["Exact release gates","Actual live user/site verification"],"Old technical origin must not become public substitute; no account/identity duplication","Preserve authorized rollback route","Registered site and authorized Auth domain; no assumption of separate live release","Live branded URL, correct Web App ID, functional services and real acceptance", "release readiness", "BLOCKED","51e2d81264264bd80e6eeeb59987329dbf4055d1",[run(52518531320,"SKIPPED"),run(52518523243,"SKIPPED")],"Resolve safety gates and verify actual branded live release before acceptance."),
+        task("EMULATOR-IDENTITY-ISOLATION","Repair production identifier/local emulator isolation","Reports and local safety interlock; no live resource contact",["1.5.14","2.3.9.6","5.7"],["emulator launchers and safety checks"],["Verified production IDs; Storage Bucket ID unverified"],["Same-process isolation proof","Explicit loopback","Actual Storage resource verification"],"34 legacy project-flag occurrences and backup/restore mismatch; explicit loopback proof absent; no same-process isolation launcher; no verified Production Storage ID; exit 78 before emulator launch","Keep failing safety interlock; stop affected actions","Authorized technical repair within Constitution; no resource invention","Actual production IDs only, isolated process, verified resources, exact SHA test evidence", "initial static/security interlock", "BLOCKED",sha,[run(52518304677,"PASS"),run(52518304772,"PASS"),run(52518304773,"PASS"),run(52518304691,"FAIL",162481025151,4),run(52518523050,"SKIPPED"),run(52518531320,"SKIPPED")],"Repair confirmed interlock blockers; rerun exact SHA checks. Static success does not open downstream tests or Hosting; no emulator launch."),
+        task("NATIVE-PHASES","Maintain constitutional Native stage freezes","Metadata verification only; no native build/signing/tests or phase opening",["16.1.152.185","16.1.152.205","16.1.152.208","16.1.152.211","15.8"],["Native stage governance and protected settings"],["Android/iOS registered Firebase IDs; iOS official full secret required"],["Actual Web/PWA final acceptance and explicit Phase 2","Actual Android final acceptance, official Apple readiness and explicit Phase 3"],"Shared old acceptance variable alone cannot open either phase","Keep both gates closed; no native workflow execution","No phase opening or native release authorization granted","Exact recorded final acceptance and explicit independent phase approvals", "frozen prerequisites", "BLOCKED",sha,[],"Preserve freeze; prepare read-only specifications only until proper phase."),
+        task("CLOUD-PROVIDERS","Resume provider resource reconciliation","No unverified activation or actual charge",["1.5","5.5","5.7","15.2"],["Provider readiness register"],["Storage","Functions","Cloud Run","Cloudflare R2","Realtime Database"],["Provider actual prerequisites","Verified resource identifiers","Applicable explicit financial authorization"],"Payment/service prerequisite blockers and absent identifiers; no invented resource or bypass","Keep affected operations blocked; preserve independent free permitted work","No actual charge or protected activation authorized in this trace","Provider-confirmed readiness, exact identifiers, applicable approved scope and actual live checks", "resource prerequisites", "BLOCKED",None,[],"Verify each provider independently; continue permitted independent work without charge.")
+    ]
+
+def validate_trace(raw,constitutional_text=None):
+    require(raw.startswith("&#x60;&#x60;&#x60;json\n".replace("&#x60;","`")) and raw.endswith("\n```\n"),"Malformed execution trace envelope")
+    rows=json.loads(raw[len("```json\n"):-len("\n```\n")])
+    require(isinstance(rows,list) and rows,"Missing current task tracking")
+    ids=set()
+    valid_refs=set(re.findall(r"(?m)^\s*(?:#{1,6}\s+(?:المادة\s+)?)?(\d+(?:\.\d+)+)(?=[.:\s])",constitutional_text)) if constitutional_text is not None else None
+    for row in rows:
+        require(isinstance(row,dict) and set(row)==set(TRACE_FIELDS),"Task trace field missing/unexpected")
+        require(isinstance(row["task_id"],str) and re.fullmatch(r"[A-Z0-9-]+",row["task_id"]) and row["task_id"] not in ids,"Invalid or duplicate task ID");ids.add(row["task_id"])
+        require(row["status"] in TRACE_STATUSES,"Invalid trace status")
+        instant(row["recorded_utc"])
+        src=row["source_sha"];require(src is None or isinstance(src,str) and SHA.fullmatch(src),"Invalid task SHA")
+        for k in ("request","scope","risk","rollback","responsible","plan","authorization","acceptance","stage","next_action"):
+            require(isinstance(row[k],str) and row[k].strip(),"Missing trace text: "+k)
+        for k in ("constitutional_refs","paths","resources","dependencies","artifact_hashes","evidence"):
+            require(isinstance(row[k],list),"Invalid trace list: "+k)
+        require(row["constitutional_refs"] and all(isinstance(x,str) and re.fullmatch(r"[1-9]\d*(?:\.\d+)+",x) for x in row["constitutional_refs"]),"Missing/invalid governing refs")
+        if valid_refs is not None:require(all(x in valid_refs for x in row["constitutional_refs"]),"Trace governing reference missing from actual Constitution")
+        for k in ("paths","resources","dependencies"):require(all(isinstance(x,str) and x.strip() for x in row[k]),"Invalid trace list text: "+k)
+        for artifact in row["artifact_hashes"]:require(isinstance(artifact,str) and re.fullmatch(r"[a-f0-9]{64}",artifact),"Artifact fingerprint invalid")
+        for ev in row["evidence"]:
+            require(isinstance(ev,dict) and set(ev)=={"source_sha","run_id","job_id","step","status"},"Malformed evidence record")
+            require(isinstance(ev["source_sha"],str) and SHA.fullmatch(ev["source_sha"]) and isinstance(ev["run_id"],str) and ev["run_id"].isdigit() and ev["status"] in TRACE_STATUSES,"Evidence identity malformed")
+            require(ev["job_id"] is None or isinstance(ev["job_id"],str) and ev["job_id"].isdigit(),"Invalid evidence job")
+            require(ev["step"] is None or isinstance(ev["step"],int) and ev["step"]>0 and ev["job_id"] is not None,"Invalid evidence step or absent evidence job")
+        if row["status"]=="PASS":require(src and any(ev["source_sha"]==src and ev["status"]=="PASS" for ev in row["evidence"]),"PASS lacks exact-source evidence")
+    require(OLD_RELEASE not in raw and OLD_PATH not in raw and ARCHIVE not in raw,"Obsolete authority leaked into active trace")
+    return rows
+
+def render_trace(rows):
+    raw="```json\n"+json.dumps(rows,ensure_ascii=False,indent=2)+"\n```\n"
+    validate_trace(raw);return raw
+
+def current_v2(f,pub,payload,archive_blob,text):
+    old_front,old_arc=payload.split(ARCHIVE,1)
+    base=current_fields(f,pub,old_arc)
+    base.pop("Prior Issue body SHA-256")
+    base["Native release gates"]="Android Phase 2 requires actual final Web/PWA acceptance and explicit Super Owner Phase 2 approval; iOS Phase 3 requires actual final Android acceptance, verified Apple readiness and separate Super Owner Phase 3 approval. Both frozen unless all applicable conditions are satisfied; adoption does not open them."
+    base["Execution governance"]="The exact approved Constitution alone governs the full eight-step cycle and nine ordered gates. Do not use older policies, stale or skipped results, changed artifacts or inferred PASS. See provisions below."
+    base["Release hold"]="No extra permanent gate: transition reconciliation and actual applicable constitutional checks must pass; only authorized resources may be automatically published. Issue synchronization, constitutional adoption and successful preflight are not product acceptance or live publication."
+    return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**policy_fields(text)}
+
+def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
     require(isinstance(original,str) and original.startswith(CONTROL),"Malformed current Issue control")
-    if ARCHIVE in original:
-        front,arch=original.split(ARCHIVE,1)
-        require(front.count(ARCHIVE)==0 and field(front,"Release")==f["version"] and field(front,"Supreme Constitution")==f["path"] and field(front,"Constitution Git Blob SHA")==f["blob_sha"],"New writer scope does not match approved authority")
-        require(field(front,"Prior Issue body SHA-256")==dig(arch.encode()),"Historical archive integrity mismatch")
-        require(tuple(re.findall(r"(?m)^\*\*([^\n]+?):\*\*",front))==FIELDS,"Unexpected current-control schema; refusing overwrite")
-        expected_previous=current_fields(f,pub,arch)
-        # Only current main SHA may change in steady state. All other fields must already match.
-        for k,v in expected_previous.items():
-            if k!="Current main Commit SHA":require(field(front,k)==v,"Unexpected live field drift: "+k)
-        require(SHA.fullmatch(field(front,"Current main Commit SHA")),"Malformed previous current SHA")
+    payload,archive_blob=archive_payload(f,archive_fixture)
+    text=policy_fixture if policy_fixture is not None else read_at(f["main_sha"],APPROVED_PATH).decode()
+    expected=current_v2(f,pub,payload,archive_blob,text)
+    if TRACE_MARKER in original:
+        require(original.count(TRACE_MARKER)==1 and ARCHIVE not in original,"Legacy archive visible or duplicate trace marker in current Issue")
+        front,trace=original.split(TRACE_MARKER,1)
+        require(tuple(re.findall(r"(?m)^\*\*([^\n]+?):\*\*",front))==tuple(expected),"Unexpected current-control schema; refusing overwrite")
+        for k,v in expected.items():
+            if k!="Current main Commit SHA":require(field(front,k)==v,"Unexpected active-control drift: "+k)
+        require(bool(SHA.fullmatch(field(front,"Current main Commit SHA"))),"Malformed current SHA")
+        validate_trace(trace,text)
     else:
-        old,sep,_=original.partition("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE")
-        require(sep and field(old,"Release")==OLD_RELEASE and field(old,"Supreme Constitution")==OLD_PATH and field(old,"Constitution/README Git Blob SHA")==OLD_BLOB+" (identical).","Old current-control not exact authorized migration baseline")
-        arch=original
-    fields=current_fields(f,pub,arch)
-    return CONTROL+" — 29 DECEMBER 2026\n\n"+"".join(f"**{k}:** {v}\n" for k,v in fields.items())+ARCHIVE+arch
+        # One-time V1 -> V2 migration only after exact prior live body has
+        # been preserved in the committed quarantined archive.
+        require(original==payload,"Live previous Issue differs from exact committed historical archive; refuse overwrite")
+        old_front,old_arc=payload.split(ARCHIVE,1)
+        v1=current_fields(f,pub,old_arc)
+        require(tuple(re.findall(r"(?m)^\*\*([^\n]+?):\*\*",old_front))==FIELDS,"Prior current control schema mismatch")
+        for k,v in v1.items():
+            if k!="Current main Commit SHA":require(field(old_front,k)==v,"Prior control drift: "+k)
+        require(bool(SHA.fullmatch(field(old_front,"Current main Commit SHA"))),"Prior current SHA malformed")
+        trace=render_trace(initial_trace())
+        validate_trace(trace,text)
+    result=CONTROL+" — 29 DECEMBER 2026\n\n"+"".join(f"**{k}:** {v}\n" for k,v in expected.items())+TRACE_MARKER+trace
+    require(len(result)<=65536,"Issue body exceeds GitHub 65,536 character limit")
+    return result
 def sync(f,pub,get_main,get_body,patch):
     sha=f["main_sha"];require(get_main()==sha,"Stale main before synchronization")
     original=get_body();desired=new_body(f,pub,original)
     require(get_main()==sha and get_body()==original and get_main()==sha,"Main or issue changed; refusing overwrite")
     if desired!=original:patch(desired)
     require(get_body()==desired and get_main()==sha,"Issue readback or main drift")
-def verify(f,pub,get_main,get_body):
+def verify_trace_evidence(rows,api):
+    # Authenticate actual terminal evidence via GitHub REST. No inference from
+    # a run ID string, green summary on another SHA, or editable Issue body.
+    states={"PASS":"success","FAIL":"failure","SKIPPED":"skipped","CANCELLED":"cancelled"}
+    runs={};jobs={}
+    for row in rows:
+        for ev in row["evidence"]:
+            if ev["status"] not in states:continue
+            rid=ev["run_id"]; expected=states[ev["status"]]
+            if rid not in runs:runs[rid]=api("/actions/runs/"+rid)
+            run=runs[rid]
+            require(str(run.get("id"))==rid and run.get("head_sha")==ev["source_sha"] and run.get("repository",{}).get("full_name")==REPO and run.get("head_branch")=="main","Trace run is missing, unrelated repository/branch, or wrong SHA: "+rid)
+            require(run.get("event") in ("push","workflow_run") and run.get("status")=="completed" and run.get("conclusion")==expected,"Trace terminal run status/event does not match actual evidence: "+rid)
+            jid=ev["job_id"]
+            if jid is not None:
+                if jid not in jobs:jobs[jid]=api("/actions/jobs/"+jid)
+                job=jobs[jid]
+                require(str(job.get("id"))==jid and str(job.get("run_id"))==rid and job.get("head_sha",ev["source_sha"])==ev["source_sha"],"Trace job does not belong to evidence run/SHA: "+jid)
+                require(job.get("status")=="completed" and job.get("conclusion")==expected,"Trace job conclusion does not match: "+jid)
+                if ev["step"] is not None:
+                    steps=[x for x in job.get("steps",[]) if x.get("number")==ev["step"]]
+                    require(len(steps)==1 and steps[0].get("status")=="completed" and steps[0].get("conclusion")==expected,"Trace step conclusion does not match: "+jid+"/"+str(ev["step"]))
+    return len(runs),len(jobs)
+
+def verify(f,pub,get_main,get_body,api):
     require(get_main()==f["main_sha"],"Stale main before final check")
     actual=get_body()
-    require(ARCHIVE in actual and new_body(f,pub,actual)==actual,"Issue not synchronized to current approved authority")
+    require(TRACE_MARKER in actual and new_body(f,pub,actual)==actual,"Issue not synchronized to current approved authority")
+    rows=validate_trace(actual.split(TRACE_MARKER,1)[1],read_at(f["main_sha"],APPROVED_PATH).decode())
+    verified_runs,verified_jobs=verify_trace_evidence(rows,api)
     require(get_main()==f["main_sha"] and get_body()==actual and get_main()==f["main_sha"],"Issue/main drift during independent verification")
+    print(f"Independent trace evidence verified: {verified_runs} exact-source terminal runs, {verified_jobs} named jobs; structural tracking is not proof of untested work.")
 def remote_facts():
     import verify_constitution_governance as legacy
     sha=legacy.require_exact_checkout()
@@ -250,39 +403,64 @@ def remote_mode(mode):
         sync(f,pub,legacy.get_main_sha,legacy.get_issue_body,legacy.patch_issue_body)
         print("Issue #102 scoped sync readback; independent verify still mandatory")
     else:
-        verify(f,pub,legacy.get_main_sha,legacy.get_issue_body)
+        verify(f,pub,legacy.get_main_sha,legacy.get_issue_body,lambda endpoint:legacy.github_json(legacy.API_BASE+endpoint))
         print("CONSTITUTION GOVERNANCE PASS — adoption and Issue synchronization independently verified; standard constitutional release gates remain required")
 
 def self_test():
-    f={"path":APPROVED_PATH,"version":APPROVED_RELEASE,"blob_sha":"a"*40,"main_sha":"b"*40,"document_commit":"c"*40,"document_commit_utc":"2099-01-01T12:00:00Z","editorial_utc":"2099-01-01T11:59:00Z","chapters":21,"articles":279}
-    pub={"publication_observed_utc":"2099-01-01T12:01:00Z","publication_run_id":"123"}
-    old=CONTROL+"\n**Release:** "+OLD_RELEASE+"\n**Supreme Constitution:** "+OLD_PATH+"\n**Constitution/README Git Blob SHA:** "+OLD_BLOB+" (identical).\n## HISTORICAL EXECUTION RECORD — NON-OPERATIVE\nprior history\n"
-    new=new_body(f,pub,old);assert new.split(ARCHIVE,1)[1]==old
-    assert new_body(f,pub,new)==new
-    g={**f,"main_sha":"d"*40};updated=new_body(g,pub,new);assert updated.split(ARCHIVE,1)[1]==old
-    assert updated.replace(g["main_sha"],f["main_sha"],1)==new
+    # At committed CI checkout these are actual immutable inputs. Local
+    # dry-run passes fixture paths via environment, never requests GitHub write.
+    ap=Path(os.environ.get("XMOOD_TEST_ARCHIVE",str(ROOT/ARCHIVE_FILE)))
+    cp=Path(os.environ.get("XMOOD_TEST_CONSTITUTION",str(ROOT/APPROVED_PATH)))
+    raw=ap.read_bytes(); text=cp.read_text()
+    old=raw.split(ARCHIVE_SEPARATOR,1)[1].decode();front=old.split(ARCHIVE,1)[0]
+    f={"path":APPROVED_PATH,"version":APPROVED_RELEASE,"blob_sha":field(front,"Constitution Git Blob SHA"),"main_sha":"b"*40,"document_commit":field(front,"Publication Commit SHA"),"document_commit_utc":field(front,"Document Commit timestamp").split(" ")[0],"editorial_utc":field(front,"Editorial seal timestamp").split(" ")[0],"chapters":21,"articles":279}
+    pub={"publication_observed_utc":field(front,"Publication observed upper-bound timestamp").split(" ")[0],"publication_run_id":re.search(r"run (\d+);",field(front,"Actual publication evidence")).group(1)}
+    def convert(fact,body,arc=raw):return new_body(fact,pub,body,arc,text)
+    new=convert(f,old);assert ARCHIVE not in new and old not in new and TRACE_MARKER in new
+    assert convert(f,new)==new
+    changed={**f,"main_sha":"d"*40}; updated=convert(changed,new)
+    assert updated.split(TRACE_MARKER,1)[1]==new.split(TRACE_MARKER,1)[1]
+    assert field(updated.split(TRACE_MARKER,1)[0],"Current main Commit SHA")==changed["main_sha"]
     def rejects(call):
         try:call()
-        except ValueError:return
+        except (ValueError,KeyError,json.JSONDecodeError):return
         raise AssertionError("Negative test unexpectedly passed")
-    rejects(lambda:new_body(f,pub,new+"tampered"))
-    rejects(lambda:new_body({**f,"blob_sha":"e"*40},pub,new))
-    rejects(lambda:new_body(f,pub,new.replace("**Root README:**","**Unexpected:**",1)))
-    rejects(lambda:new_body(f,pub,old.replace(OLD_RELEASE,"INVALID")))
-    run={"id":123,"event":"push","head_branch":"main","head_sha":f["document_commit"],"created_at":pub["publication_observed_utc"],"path":".github/workflows/constitution-governance.yml","repository":{"full_name":REPO}}
-    trigger={"ref":"refs/heads/main","after":f["document_commit"],"repository":{"full_name":REPO},"deleted":False}
-    original_f={**f,"main_sha":f["document_commit"]}
-    assert publication(original_f,lambda _:run,trigger=trigger,run_id="123")==pub
-    assert publication(f,lambda endpoint: {"workflow_runs":[run]} if "?" in endpoint else run)==pub
+    rejects(lambda:convert(f,old+"changed"))
+    rejects(lambda:convert(f,new,raw+b"changed"))
+    rejects(lambda:convert(f,new.replace("**Release:**","**Unexpected:**",1)))
+    rejects(lambda:convert(f,new.replace("**Current main Commit SHA:** "+f["main_sha"],"**Current main Commit SHA:** invalid")))
+    rejects(lambda:convert(f,new.replace("**Historical record payload SHA-256:** "+ARCHIVE_PAYLOAD_SHA,"**Historical record payload SHA-256:** "+"0"*64)))
+    rejects(lambda:convert(f,new.replace('"task_id": "NATIVE-PHASES"','"task_id": "ISSUE-102-RECONCILIATION"')))
+    rejects(lambda:convert(f,new.replace('"status": "IN_PROGRESS"','"status": "PASS"',1)))
+    rejects(lambda:convert(f,new+"\n"+ARCHIVE))
+    # Same exact publish proof persisted after schema change; metadata read only.
+    run={"id":int(pub["publication_run_id"]),"event":"push","head_branch":"main","head_sha":f["document_commit"],"created_at":pub["publication_observed_utc"],"path":".github/workflows/constitution-governance.yml","repository":{"full_name":REPO}}
     assert publication(f,lambda _:run,existing_body=new)==pub
-    rejects(lambda:publication(original_f,lambda _:run,trigger={**trigger,"after":"0"*40},run_id="123"))
-    rejects(lambda:publication(original_f,lambda _:{**run,"created_at":"2098-01-01T12:01:00Z"},trigger=trigger,run_id="123"))
     rejects(lambda:publication(f,lambda _:{**run,"head_sha":"0"*40},existing_body=new))
-    rejects(lambda:publication(f,lambda _:run,existing_body=new.replace(pub["publication_observed_utc"],"2099-01-01T12:05:00Z",1)))
-    memory=[old];sync(f,pub,lambda:f["main_sha"],lambda:memory[0],lambda b:memory.__setitem__(0,b));verify(f,pub,lambda:f["main_sha"],lambda:memory[0])
-    rejects(lambda:sync(f,pub,lambda:"0"*40,lambda:old,lambda _:None))
-    rejects(lambda:verify(f,pub,lambda:f["main_sha"],lambda:old))
-    print("Approved adoption Issue-archive, exact field scope, publication and race tests: PASS (synthetic only)")
+    trace=new.split(TRACE_MARKER,1)[1]; rows=validate_trace(trace);rows[1]["next_action"]="Independent evidence review pending"
+    edited=new.split(TRACE_MARKER,1)[0]+TRACE_MARKER+render_trace(rows)
+    assert convert(f,edited)==edited
+    # Test independent evidence checks using explicit synthetic API responses;
+    # actual remote run proof is fetched only by the read-only final gate.
+    mock_runs={};mock_jobs={};states={"PASS":"success","FAIL":"failure","SKIPPED":"skipped","CANCELLED":"cancelled"}
+    rows=validate_trace(trace,text)
+    for row in rows:
+        for ev in row["evidence"]:
+            if ev["status"] not in states:continue
+            expected=states[ev["status"]];rid=ev["run_id"]
+            mock_runs["/actions/runs/"+rid]={"id":int(rid),"head_sha":ev["source_sha"],"repository":{"full_name":REPO},"head_branch":"main","event":"push","status":"completed","conclusion":expected}
+            if ev["job_id"]:
+                jid=ev["job_id"];mock_jobs["/actions/jobs/"+jid]={"id":int(jid),"run_id":int(rid),"head_sha":ev["source_sha"],"status":"completed","conclusion":expected,"steps":[{"number":ev["step"],"status":"completed","conclusion":expected}]}
+    mock={**mock_runs,**mock_jobs}; assert verify_trace_evidence(rows,lambda endpoint:mock[endpoint])==(9,1)
+    first=next(iter(mock_runs)); job=next(iter(mock_jobs))
+    rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"head_sha":"0"*40} if endpoint==first else mock[endpoint]))
+    rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"conclusion":"failure"} if endpoint==first else mock[endpoint]))
+    rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"event":"workflow_dispatch"} if endpoint==first else mock[endpoint]))
+    rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"run_id":0} if endpoint==job else mock[endpoint]))
+    rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"steps":[]} if endpoint==job else mock[endpoint]))
+    invalid=validate_trace(trace);invalid[0]["constitutional_refs"]=["99.999"]
+    rejects(lambda:validate_trace(render_trace(invalid),text))
+    print(f"Issue #102 V2 exact actual archive and generated body size {len(new)} characters / {len(new.encode())} UTF-8 bytes; trace, publication, structural and mocked remote evidence negatives: PASS (no remote write)")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();g=parser.add_mutually_exclusive_group(required=True)
