@@ -15,7 +15,6 @@ import 'discovery_screen.dart';
 import 'shop_screen.dart';
 import 'wallet_screen.dart';
 import 'rooms_screen.dart';
-import 'super_admin_screen.dart';
 import 'safety_center_screen.dart';
 import 'notification_center_screen.dart';
 import 'conversations_screen.dart';
@@ -267,19 +266,6 @@ class _MainUserScreenState extends State<MainUserScreen> {
                   leading: const Icon(Icons.shield_outlined),
                   title: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité')),
                   onTap: () => _openDrawerPage(const SafetyCenterScreen()),
-                ),
-                FutureBuilder<IdTokenResult>(
-                  future: user.getIdTokenResult(),
-                  builder: (context, tokenSnapshot) {
-                    if (tokenSnapshot.data?.claims?['platformOwner'] != true) {
-                      return const SizedBox.shrink();
-                    }
-                    return ListTile(
-                      leading: const Icon(Icons.admin_panel_settings_outlined),
-                      title: Text(_mainText(ar: 'لوحة Super Owner', en: 'Super Owner dashboard', es: 'Panel de Super Owner', fr: 'Tableau de bord Super Owner')),
-                      onTap: () => _openDrawerPage(const SuperAdminScreen()),
-                    );
-                  },
                 ),
               ],
             );
@@ -942,21 +928,6 @@ class _HomeDashboardPanel extends StatelessWidget {
                           builder: (_) => RoomsScreen(userId: userId),
                         ),
                       ),
-                    ),
-                    FutureBuilder<IdTokenResult>(
-                      future: user.getIdTokenResult(),
-                      builder: (context, tokenSnapshot) {
-                        if (tokenSnapshot.data?.claims?['platformOwner'] != true) {
-                          return const SizedBox.shrink();
-                        }
-                        return OutlinedButton.icon(
-                          icon: const Icon(Icons.admin_panel_settings_outlined),
-                          label: Text(_mainText(ar: 'لوحة Super Owner', en: 'Super Owner dashboard', es: 'Panel de Super Owner', fr: 'Tableau de bord Super Owner')),
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const SuperAdminScreen()),
-                          ),
-                        );
-                      },
                     ),
 
                     OutlinedButton.icon(

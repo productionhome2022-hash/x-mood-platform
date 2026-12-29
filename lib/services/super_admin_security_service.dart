@@ -5,6 +5,16 @@ import 'package:cloud_functions/cloud_functions.dart';
 class SuperAdminSecurityService {
   final FirebaseFunctions _functions = FirebaseFunctions.instance;
 
+  /// Status is only a navigation hint. Every protected operation is separately
+  /// authorized by the server; a cached result never grants an operation.
+  Future<bool> hasCanonicalOwnerAdmission() async {
+    final result = await _functions.httpsCallable('getOwnerAdmissionStatus').call();
+    final data = result.data;
+    return data is Map && data['admitted'] == true &&
+        data['status'] == 'CANONICAL_OWNER_ADMISSION_ACTIVE';
+  }
+
+
   Future<Map<String, dynamic>> listOwnerMediaAssets({
     String status = 'pending_security_scan',
     String uploaderType = 'all',

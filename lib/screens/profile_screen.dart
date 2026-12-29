@@ -13,6 +13,8 @@ import 'direct_chat_screen.dart';
 import 'stories_screen.dart';
 import 'profile_gallery_screen.dart';
 import 'safety_center_screen.dart';
+import 'super_admin_screen.dart';
+import '../services/super_admin_security_service.dart';
 import '../widgets/premium_profile_effects.dart';
 
 String _profileText({required String ar, required String en, required String es, required String fr}) =>
@@ -45,14 +47,59 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _pendingTransferKey;
   String? _pendingTransferRequestId;
   late Future<Map<String, dynamic>> _profileFuture;
+  late Future<bool> _sovereignAdmission;
+  final SuperAdminSecurityService _ownerSecurity = SuperAdminSecurityService();
 
   @override
   void initState() {
     super.initState();
     _profileFuture = _loadProfile();
+    _sovereignAdmission = _checkOwnSovereignAdmission();
     if (widget.profileUserId != widget.currentUserId) {
       _loadTargetBlockState();
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentUserId != widget.currentUserId ||
+        oldWidget.profileUserId != widget.profileUserId) {
+      _profileFuture = _loadProfile();
+      _sovereignAdmission = _checkOwnSovereignAdmission();
+    }
+  }
+
+  /// The personal profile is the only sovereign entry location. Token metadata
+  /// avoids an unnecessary probe for ordinary members; it never grants access.
+  Future<bool> _checkOwnSovereignAdmission() async {
+    final uid = widget.currentUserId;
+    if (widget.profileUserId != uid) return false;
+    final account = FirebaseAuth.instance.currentUser;
+    if (account == null || account.uid != uid) return false;
+    try {
+      final token = await account.getIdTokenResult();
+      if (token.claims?['platformOwner'] != true ||
+          token.claims?['platformOwnerUid'] != uid) return false;
+      final admitted = await _ownerSecurity.hasCanonicalOwnerAdmission();
+      return admitted && mounted && widget.currentUserId == uid &&
+          widget.profileUserId == uid && FirebaseAuth.instance.currentUser?.uid == uid;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _openSovereignControl() async {
+    // Recheck on selection; the destination checks again and every operation
+    // remains server-authorized independently of this navigation hint.
+    if (!await _checkOwnSovereignAdmission() || !mounted) {
+      if (mounted) setState(() => _sovereignAdmission = Future.value(false));
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const SuperAdminScreen()),
+    );
+    if (mounted) setState(() => _sovereignAdmission = _checkOwnSovereignAdmission());
   }
 
   Future<void> _loadTargetBlockState() async {
@@ -1635,6 +1682,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
+                ),
+              if (isMyProfile)
+                FutureBuilder<bool>(
+                  future: _sovereignAdmission,
+                  builder: (context, admission) {
+                    if (admission.data != true) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.admin_panel_settings_outlined),
+                        label: Text(_profileText(ar: 'لوحة القيادة والتحكم والسيطرة', en: 'Sovereign command and control', es: 'Mando y control soberano', fr: 'Commandement et contrôle souverains')),
+                        onPressed: _openSovereignControl,
+                      ),
+                    );
+                  },
                 ),
               if (isMyProfile)
                 Padding(

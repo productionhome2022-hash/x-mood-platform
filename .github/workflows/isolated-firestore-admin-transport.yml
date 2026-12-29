@@ -1,0 +1,103 @@
+name: Isolated Firestore Server Transport Only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/isolated-firestore-admin-transport.yml"
+      - "scripts/run-isolated-firestore-admin-transport.sh"
+      - "scripts/verify-firestore-runtime-symlinks.py"
+      - "tool/isolated_firestore_admin_transport_preflight.test.cjs"
+      - "firestore.rules"
+      - "firebase.json"
+      - "functions/package.json"
+      - "functions/package-lock.json"
+      - "functions/scripts/local-emulator-routing.cjs"
+      - "functions/scripts/verified-firestore-admin-preflight.cjs"
+      - "functions/test/rules/firestore-admin-transport.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-firestore-admin-transport-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firestore-server-transport-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Initialize exact requested SHA evidence (not yet run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-firestore-admin-preflight-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$dir"
+          printf 'status=NOT_RUN\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\n' "$GITHUB_SHA" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt > evidence.sha256)
+      - name: Checkout exact main SHA without persisted credentials
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Exact-source procedural and server-transport routing preflight (no emulator)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-firestore-admin-preflight-$GITHUB_RUN_ATTEMPT"
+          set +e
+          node --test --test-reporter=tap tool/isolated_firestore_admin_transport_preflight.test.cjs > "$dir/tests.tap" 2>&1
+          rc=$?
+          set -e
+          cat "$dir/tests.tap"
+          if [[ "$rc" == 0 ]]; then
+            tests="$(sed -n 's/^# tests //p' "$dir/tests.tap")"
+            passed="$(sed -n 's/^# pass //p' "$dir/tests.tap")"
+            if ! [[ "$tests" =~ ^[1-9][0-9]*$ && "$passed" == "$tests" ]] ||
+               ! grep -Fxq '# fail 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# skipped 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# cancelled 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# todo 0' "$dir/tests.tap"; then
+              rc=78
+            fi
+          fi
+          if [[ "$rc" == 0 ]]; then status=PURE_PREFLIGHT_PASS_ONLY; else status=FAIL; fi
+          printf 'status=%s\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\nexit_code=%s\n' "$status" "$GITHUB_SHA" "$rc" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt tests.tap > evidence.sha256)
+          exit "$rc"
+      - name: Set up fresh vendor Java 21 (not runner shared truststore)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
+      - name: Execute only Firestore server transport in proven same-process offline namespace
+        id: firestore_runtime
+        run: bash scripts/run-isolated-firestore-admin-transport.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-isolated-firestore-admin-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve preflight-only evidence even if early validation fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firestore-admin-procedural-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-firestore-admin-preflight-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve exact-SHA isolation and actual server transport evidence when attempted
+        if: always() && (steps.firestore_runtime.outcome == 'success' || steps.firestore_runtime.outcome == 'failure' || steps.firestore_runtime.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-firestore-admin-transport-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-isolated-firestore-admin-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7

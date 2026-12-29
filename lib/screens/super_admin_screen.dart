@@ -68,12 +68,24 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
   String? _previewingMediaId;
   int _minimumAge = 16;
   String? _error;
+  late Future<bool> _ownerEntry;
 
   @override
   void initState() {
     super.initState();
-    _loadOverview();
-    _loadCatalog();
+    _ownerEntry = _verifyOwnerEntry();
+  }
+
+  Future<bool> _verifyOwnerEntry() async {
+    try {
+      final admitted = await _service.hasCanonicalOwnerAdmission();
+      if (!mounted || !admitted) return false;
+      _loadOverview();
+      _loadCatalog();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -1365,7 +1377,20 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _ownerEntry,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      if (snapshot.data != true) {
+        return const Scaffold(body: Center(child: Text('الوصول غير متاح حتى اكتمال التحقق الخادمي.')));
+      }
+      return _buildAdmittedDashboard(context);
+    },
+  );
+
+  Widget _buildAdmittedDashboard(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('غرفة عمليات مالك X-MOOD PLATFORM'),
       actions: [

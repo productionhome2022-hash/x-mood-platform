@@ -51,6 +51,7 @@ import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCal
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
 import { hasPlatformOwnerSession } from "./owner-access";
+import { makeOwnerAdmissionStatusCallable } from "./owner-admission-status";
 import { calculateOwnerAuditHash, verifyOwnerAuditChain } from "./owner-audit-chain";
 import { OWNER_AUDIT_ARCHIVE_BATCH_SIZE, OWNER_AUDIT_ARCHIVE_MIN_AGE_MS, OWNER_AUDIT_ARCHIVE_RETENTION_SECONDS, ADDITIONAL_AUDIT_COLLECTIONS, isOwnerAuditArchiveEligible, validateLockedAuditArchiveBucket, verifyOwnerAuditArchiveChunk, ownerAuditArchiveObjectName, serializeOwnerAuditArchive, auditCollectionArchiveObjectName, serializeAuditCollectionArchive } from "./audit-archive";
 import { validateOwnerAuditExportRequest, projectOwnerAuditExportValue } from "./owner-audit-export";
@@ -316,7 +317,7 @@ function requireOwner(request: { auth?: { uid: string; token: Record<string, unk
   if (!hasPlatformOwnerSession(token, undefined, uid)) {
     throw new HttpsError(
       "permission-denied",
-      "تتطلب العمليات السيادية جلسة مالك موثقة بالمصادقة متعددة العوامل (MFA).",
+      "يتطلب الوصول السيادي تحقق الهوية المعتمدة والجلسة والجهاز والمصادقة متعددة العوامل، ولم يثبت اكتمالها.",
     );
   }
   return uid;
@@ -6808,6 +6809,13 @@ export const listRoomMembers = onCall(async (request) => {
   };
 });
 
+
+/** Read-only protected status, never an owner session or authorization grant. */
+export const getOwnerAdmissionStatus = makeOwnerAdmissionStatusCallable({
+  readRegistry: async () => (await db.doc("platformSettings/platformOwner").get()).data(),
+  readProfile: async (uid) => (await db.collection("users").doc(uid).get()).data(),
+  readAccount: async (uid) => getAuth().getUser(uid),
+});
 
 /** Owner operations overview: aggregate counts only, never member secrets. */
 export const getOwnerOperationsOverview = onCall(async (request) => {
