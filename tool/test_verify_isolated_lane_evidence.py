@@ -56,7 +56,7 @@ class Tests(unittest.TestCase):
             self.assertFalse(result["externalRecordsAuthenticatedByThisTool"])
             self.assertFalse(result["globalReleaseGateSatisfied"])
             return result
-    def test_synthetic_schema_all_six(self):
+    def test_synthetic_schema_all_supported_lanes(self):
         for lane in v.LANES:
             with self.subTest(lane=lane):self.assertEqual(self.evaluate(lane)["status"],"CONSISTENT_LANE_EVIDENCE_ONLY")
     def test_wrong_sha(self):self.assertEqual(self.evaluate("firestore-rules",lambda d,r,j,a:r.update(head_sha="1"*40))["status"],"BLOCKED")
@@ -80,5 +80,11 @@ class Tests(unittest.TestCase):
     def test_namespace_reused(self):self.assertEqual(self.evaluate("firebase-auth",lambda d,r,j,a:d.update({"proof.txt":d["proof.txt"].replace(b"inner_net=11",b"inner_net=10")}))["reason"],"NAMESPACE_NOT_FRESH:net")
     def test_tap_skip(self):
         self.assertEqual(self.evaluate("firebase-auth",lambda d,r,j,a:d.update({"proof.txt":d["proof.txt"].replace(b"# skipped 0",b"# skipped 1")}))["status"],"BLOCKED")
+    def test_quota_evidence_cannot_claim_live_provider(self):
+        self.assertEqual(self.evaluate("firestore-storage-quota",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"provider_access=NOT_RUN",b"provider_access=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
+    def test_quota_requires_exact_ledger_source(self):
+        def modify(d,r,j,a):
+            d["runtime-manifest.sha256"]=b"".join(row for row in d["runtime-manifest.sha256"].splitlines(keepends=True) if b"/work/functions/storage/firestore-quota-ledger.mjs" not in row)
+        self.assertIn("COMMITTED_RUNTIME_INPUT_MISMATCH",self.evaluate("firestore-storage-quota",modify)["reason"])
 if __name__=="__main__":unittest.main()
 

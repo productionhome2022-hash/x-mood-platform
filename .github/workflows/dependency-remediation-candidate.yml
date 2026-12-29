@@ -91,7 +91,7 @@ jobs:
           pkg.overrides = {
             ...(pkg.overrides ?? {}),
             "@grpc/grpc-js": "1.14.7",
-            "tar": "8.0.2",
+            "tar": "8.2.3",
             "@google-cloud/pubsub": "6.4.1",
             "@opentelemetry/core": "2.12.1",
             "archiver": "8.0.0",
@@ -150,7 +150,7 @@ jobs:
           }
           const expectedOverrides = {
             "@grpc/grpc-js": "1.14.7",
-            "tar": "8.0.2",
+            "tar": "8.2.3",
             "@google-cloud/pubsub": "6.4.1",
             "@opentelemetry/core": "2.12.1",
             "archiver": "8.0.0",
@@ -309,7 +309,7 @@ jobs:
       - name: Enforce zero candidate dependency advisories
         if: ${{ always() && steps.audit_candidate.outcome == 'success' }}
         run: |
-          node -e 'const r=require("./npm-audit-candidate-summary.json"); console.log(JSON.stringify(r)); if(r.total>0 || r.npmAuditExit!==0 || r.grpcJsRootVersion!=="1.14.7" || r.tarRootVersion!=="8.0.2") process.exit(1);'
+          node -e 'const r=require("./npm-audit-candidate-summary.json"); console.log(JSON.stringify(r)); if(r.total>0 || r.npmAuditExit!==0 || r.grpcJsRootVersion!=="1.14.7" || r.tarRootVersion!=="8.2.3") process.exit(1);'
 
       - name: Upload candidate manifest, lockfile, audit and summary
         if: always()

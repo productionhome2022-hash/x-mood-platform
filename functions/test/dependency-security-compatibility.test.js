@@ -70,7 +70,7 @@ test("dependency remediation preview audits the installed candidate lockfile", (
 
 test("Firebase SDK security baseline and transitive overrides remain pinned", () => {
   const expectedOverrides = {
-    tar: "8.0.2",
+    tar: "8.2.3",
     "@grpc/grpc-js": "1.14.7",
     "@google-cloud/pubsub": "6.4.1",
     "@opentelemetry/core": "2.12.1",
@@ -95,7 +95,7 @@ test("Firebase SDK security baseline and transitive overrides remain pinned", ()
     "firebase-admin": "14.5.1",
     "firebase-functions": "7.4.0",
     "firebase-tools": "15.37.0",
-    tar: "8.0.2",
+    tar: "8.2.3",
     "@google-cloud/pubsub": "6.4.1",
     "@opentelemetry/core": "2.12.1",
     archiver: "8.0.0",
