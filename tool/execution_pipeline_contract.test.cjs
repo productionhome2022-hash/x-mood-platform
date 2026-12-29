@@ -112,9 +112,16 @@ test("static verification follows constitutional preflight and tests follow the 
 
 test("production deployment is sequenced after the required build and resource plan", () => {
   const source = workflow("firebase-hosting-merge.yml");
-  assert.match(source, /deploy_firestore:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web\]/);
-  assert.match(source, /deploy_production:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, build_web, deploy_firestore\]/);
-  assert.match(source, /needs\.build_web\.result == 'success'/);
+  assert.match(source, /deploy_firestore:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan\]/);
+  assert.match(source, /deploy_production:\s+name:[\s\S]*?needs:\s*\[verify_all_gates, resource_plan, deploy_firestore\]/);
+  assert.doesNotMatch(source, /flutter build web --release/);
+  assert.match(source, /Verify the exact attested candidate before any production mutation/);
+  assert.match(source, /EXPECTED_MANIFEST_SHA256/);
+  assert.match(source, /steps\.attested\.outputs\.build_run_id/);
+  const buildGate = workflow('execution-verification-gate.yml');
+  assert.match(buildGate, /build_web:[\s\S]*?needs: verify[\s\S]*?flutter build web --release[\s\S]*?execution_safety:[\s\S]*?needs: build_web/);
+  const testGate = workflow('test-verification-gate.yml');
+  assert.match(testGate, /final_governance:[\s\S]*?needs: verify[\s\S]*?verify_constitution_governance\.py[\s\S]*?verify_web_candidate\.py final/);
   assert.match(source, /needs\.deploy_firestore\.result == 'success'/);
 });
 
@@ -125,9 +132,9 @@ test("execution policy defines ordered review, verification, testing, build, dep
     "Source and change review",
     "Preflight verification",
     "Static and policy verification",
-    "Test stage",
     "Build stage",
-    "Release readiness and authorization",
+    "Test stage",
+    "Final governance, release readiness and authorization",
     "Production deployment",
     "Post-deployment verification and closure",
   ];
@@ -148,9 +155,9 @@ test("eight-step execution cycle and eight governing controls are present in all
     "تحليل الأثر وخطة التنفيذ",
     "اعتماد النطاق وفتح البوابات",
     "التنفيذ على المصدر الوحيد",
-    "التحقق الساكن والحوكمي والأمني",
-    "الاختبارات والقبول",
-    "البناء وجاهزية الإصدار والنشر المصرح",
+    "التحقق الساكن والحوكمي الأولي والأمني قبل البناء",
+    "البناء والاختبارات",
+    "التدقيق الحوكمي النهائي وجاهزية الإصدار والقبول والنشر الآلي المصرح",
     "التحقق اللاحق والتوثيق والإغلاق",
   ];
   const expectedControls = [

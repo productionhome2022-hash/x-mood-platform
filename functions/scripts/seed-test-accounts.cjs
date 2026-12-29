@@ -7,7 +7,9 @@ require("./verify-local-emulator-launch.cjs").assertSafe();
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const { initializeApp, getApps } = require("firebase-admin/app");
+const localRouting = require("./local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["auth", "firestore"]);
+const { getApps } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const catalogue = require("../test/fixtures/test-account-personas.json");
@@ -17,27 +19,13 @@ function fail(message) {
   process.exit(1);
 }
 
-function resolveProjectId() {
-  if (process.env.GCLOUD_PROJECT) return process.env.GCLOUD_PROJECT;
-  if (process.env.GOOGLE_CLOUD_PROJECT) return process.env.GOOGLE_CLOUD_PROJECT;
-  if (process.env.FIREBASE_CONFIG) {
-    try {
-      const config = JSON.parse(process.env.FIREBASE_CONFIG);
-      return config.projectId || config.project_id || "";
-    } catch {
-      fail("FIREBASE_CONFIG is not valid JSON.");
-    }
-  }
-  return "";
-}
-
-const projectId = resolveProjectId();
+const projectId = localRouting.PROJECT_ID;
 const requiredEmulators = catalogue.environmentPolicy.requiredEmulators;
 for (const variable of requiredEmulators) {
   if (!process.env[variable]) fail(`${variable} is required.`);
 }
-if (!projectId.startsWith(catalogue.environmentPolicy.allowedProjectIdPrefix)) {
-  fail(`project id must start with ${catalogue.environmentPolicy.allowedProjectIdPrefix}; received ${projectId || "(empty)"}.`);
+if (projectId !== catalogue.environmentPolicy.allowedProjectId) {
+  fail("verified production project identity mismatch.");
 }
 if (process.env.FUNCTIONS_EMULATOR !== "true" && process.env.x_mood_ALLOW_TEST_SEED !== "1") {
   // firebase emulators:exec sets emulator hosts but not always FUNCTIONS_EMULATOR.
@@ -45,7 +33,8 @@ if (process.env.FUNCTIONS_EMULATOR !== "true" && process.env.x_mood_ALLOW_TEST_S
   fail("set x_mood_ALLOW_TEST_SEED=1 explicitly when running against the required emulators.");
 }
 
-const app = getApps()[0] || initializeApp({ projectId });
+const app = getApps()[0];
+if (!app) fail("credential-free emulator-local Admin injection unavailable.");
 const auth = getAuth(app);
 const db = getFirestore(app);
 const testEmailDomain = "test.x-mood-platform.invalid";

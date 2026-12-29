@@ -18,13 +18,18 @@ class AuthService {
 
   Future<UserCredential> signInAsGuest() => _firebaseAuth.signInAnonymously();
 
-  Future<UserCredential> linkGuestWithEmail({required String email, required String password}) async {
-    final user = _firebaseAuth.currentUser;
-    if (user == null || !user.isAnonymous) {
-      throw FirebaseAuthException(code: 'not-a-guest', message: 'لا توجد جلسة ضيف قابلة للترقية.');
+  /// End the guest session first, then return to the external landing screen.
+  /// Membership registration is independent and must not link this UID.
+  Future<void> leaveGuestForMembership() async {
+    final guest = _firebaseAuth.currentUser;
+    if (guest == null || !guest.isAnonymous) {
+      throw FirebaseAuthException(code: 'not-a-guest', message: 'لا توجد جلسة ضيف نشطة.');
     }
-    final credential = EmailAuthProvider.credential(email: email.trim(), password: password);
-    return user.linkWithCredential(credential);
+    await endGuestSession();
+    if (_firebaseAuth.currentUser?.uid != guest.uid) {
+      throw FirebaseAuthException(code: 'guest-session-changed', message: 'تغيرت جلسة الضيف. أعد المحاولة.');
+    }
+    await signOut();
   }
 
   Future<void> sendEmailVerification() async {

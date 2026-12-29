@@ -5,8 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const projectId = "demo-x-mood-platform-backup-restore";
-const bucket = `${projectId}.appspot.com`;
+const projectId = "mawda-app-2026";
+const bucket = require("./local-emulator-routing.cjs").requireVerifiedStorageBucket();
 const marker = `x-mood-platform-restore-${Date.now()}`;
 const documentId = `restore_${Date.now()}`;
 const objectName = `restore-smoke/${documentId}.txt`;

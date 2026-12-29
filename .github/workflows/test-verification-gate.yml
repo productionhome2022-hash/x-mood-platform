@@ -10,6 +10,7 @@ on:
 permissions:
   actions: read
   contents: read
+  issues: read
 
 concurrency:
   group: x-mood-test-verification-${{ github.event.workflow_run.head_sha }}
@@ -20,14 +21,16 @@ jobs:
     name: Wait for all exact-SHA test suites
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_sha == github.sha
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 210
     steps:
       - name: Require every test suite to finish successfully on the same current SHA
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.event.workflow_run.head_sha }}
-          EXECUTION_GATE_STARTED_AT: ${{ github.event.workflow_run.created_at }}
+          EXECUTION_GATE_STARTED_AT: ${{ github.event.workflow_run.updated_at }}
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
           required_tests=(
@@ -37,16 +40,17 @@ jobs:
             "X-MOOD Platform economy regression"
             "X-MOOD media scanner regression"
           )
-          for attempt in $(seq 1 240); do
+          for attempt in $(seq 1 780); do
             current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
             if [[ "$current_main" != "$SHA" ]]; then
-              echo "SUPERSEDED: main advanced to $current_main while tests were running. No build or deployment is authorized for $SHA."
-              exit 0
+              echo "SUPERSEDED: main advanced to $current_main while tests were running. No final governance or deployment is authorized for $SHA."
+              exit 1
             fi
             pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
             runs="$(jq 'add' <<< "$pages")"
             waiting=()
             failed=()
+            attest_runs='{}'
             for required_name in "${required_tests[@]}"; do
               matching="$(jq -c --arg sha "$SHA" --arg name "$required_name" '[.workflow_runs[] | select(.head_sha == $sha and .event == "workflow_run" and .name == $name and .created_at >= env.EXECUTION_GATE_STARTED_AT)] | sort_by(.run_number) | reverse' <<< "$runs")"
               if [[ "$(jq 'length' <<< "$matching")" -eq 0 ]]; then
@@ -65,6 +69,8 @@ jobs:
                 continue
               fi
               run_id="$(jq -r '.id' <<< "$latest")"
+              attempt_id="$(jq -r '.run_attempt' <<< "$latest")"
+              attest_runs="$(jq -c --arg name "$required_name" --arg id "$run_id" --arg attempt "$attempt_id" '. + {($name): {id:$id,attempt:$attempt}}' <<< "$attest_runs")"
               job_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$run_id/jobs?per_page=100")"
               jobs="$(jq 'add' <<< "$job_pages")"
               if [[ "$(jq '.jobs | length' <<< "$jobs")" -eq 0 ]]; then
@@ -85,13 +91,89 @@ jobs:
               current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
               if [[ "$current_main" != "$SHA" ]]; then
                 echo "SUPERSEDED: all tests passed on $SHA, but main advanced to $current_main. No deployment is authorized."
-                exit 0
+                exit 1
               fi
+              printf '%s\n' "$attest_runs" > test-runs.json
               echo "TEST_VERIFICATION_GATE_PASS: all five test suites have executed successfully on exact current SHA $SHA."
               exit 0
             fi
-            echo "Waiting for exact-SHA test suites (attempt $attempt/240): ${waiting[*]}"
+            echo "Waiting for exact-SHA test suites (attempt $attempt/780): ${waiting[*]}"
             sleep 15
           done
-          echo "BLOCKED: test suites did not all complete within the 60-minute gate window."
+          echo "BLOCKED: test suites did not all complete within the 195-minute gate window."
           exit 1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-test-runs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-runs.json
+          if-no-files-found: error
+          retention-days: 7
+
+  final_governance:
+    name: Independent final constitutional governance and tested artifact readiness
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: x-mood-test-runs-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Recheck final constitutional governance and current main (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA" || { echo BLOCKED_STALE_SHA; exit 1; }
+          python3 scripts/verify_constitution_governance.py --self-test
+          python3 scripts/verify_constitution_governance.py
+      - name: Download exact immutable candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: build/web
+      - name: Verify candidate bytes and exact tested source
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_web_candidate.py verify build/web
+      - name: Fetch every actual test receipt from the exact successful workflow run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          while IFS=$'\t' read -r id attempt; do
+            [[ "$id" =~ ^[1-9][0-9]*$ && "$attempt" =~ ^[1-9][0-9]*$ ]]
+            gh run download "$id" --repo "$REPOSITORY" --name "x-mood-test-receipt-$id-$attempt" --dir "receipts/$id"
+          done < <(jq -r '.[] | [.id,.attempt] | @tsv' test-runs.json)
+      - name: Verify identical candidate bytes across all five successful test-run receipts and issue readiness attestation
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA" || { echo BLOCKED_STALE_SHA; exit 1; }
+          python3 scripts/verify_web_candidate.py final build/web test-runs.json receipts attestation.json
+      - name: Upload exact tested artifact readiness attestation (not live acceptance)
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-final-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: attestation.json
+          if-no-files-found: error
+          retention-days: 7

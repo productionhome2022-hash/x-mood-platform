@@ -61,3 +61,26 @@ export function isEmailVerificationAccessBlocked(
   if (!Number.isSafeInteger(expiresAtMs) || expiresAtMs < 0) return true;
   return serverNowMs >= emailVerificationGraceEndsAtMs(expiresAtMs);
 }
+
+/** User-facing renewal guidance. Existing notices are rendered with the current
+ * policy text without altering their historical record or read state. */
+export const EMAIL_VERIFICATION_WARNING_BODY = {
+  ar: "تبدأ مهلة 72 ساعة من انتهاء دورة البريد. أكمل التحقق قبل انقضائها؛ إذا عُلّقت صلاحيات العضوية بعدها، يلزم اعتراض معتمد صراحة من Super Owner قبل إتاحة التجديد واستعادة الصلاحيات.",
+  en: "The 72 hours of grace run from the email cycle expiry. Complete verification before the deadline. If member access is suspended afterward, an appeal explicitly approved by the Super Owner is required before renewal and restoration are permitted.",
+  es: "El plazo de gracia de 72 horas comienza al vencer el ciclo del correo. Completa la verificación antes de que termine. Si después se suspende el acceso de miembro, se requiere una apelación aprobada expresamente por el Super Owner antes de permitir la renovación y la recuperación del acceso.",
+  fr: "Le délai de grâce de 72 heures commence à l’expiration du cycle de l’e-mail. Terminez la vérification avant son échéance. Si l’accès membre est ensuite suspendu, un recours expressément approuvé par le Super Owner est requis avant d’autoriser le renouvellement et le rétablissement de l’accès.",
+} as const;
+
+export const EMAIL_VERIFICATION_BLOCKED_BODY = {
+  ar: "انتهت مهلة 72 ساعة وعُلّقت صلاحيات العضوية. تواصل مع الدعم لتقديم اعتراض؛ لا يُتاح تجديد البريد واستعادة الصلاحيات إلا بعد اعتماد الاعتراض صراحة من Super Owner، ثم نجاح التوثيق وتنفيذ القرار. لا تُستعاد الصلاحيات تلقائياً بمجرد التحقق.",
+  en: "The 72-hour grace period has ended and member access has been suspended. Contact support to submit an appeal. Email renewal and access restoration require the Super Owner's explicit approval of the appeal, followed by successful verification and implementation of the decision. Verification alone does not restore access.",
+  es: "Ha terminado el plazo de gracia de 72 horas y se ha suspendido el acceso de miembro. Contacta con soporte para presentar una apelación. La renovación del correo y la recuperación del acceso requieren la aprobación expresa de la apelación por el Super Owner, seguida de la verificación correcta y la ejecución de la decisión. La verificación por sí sola no restablece el acceso.",
+  fr: "Le délai de grâce de 72 heures a expiré et l’accès membre est suspendu. Contactez le support pour déposer un recours. Le renouvellement de l’e-mail et le rétablissement de l’accès nécessitent l’approbation expresse du recours par le Super Owner, suivie d’une vérification réussie et de l’exécution de la décision. La vérification seule ne rétablit pas l’accès.",
+} as const;
+
+export function emailVerificationNoticeBody(type: unknown, locale: string): string | undefined {
+  const body = type === "email_verification_renewal_required" ? EMAIL_VERIFICATION_WARNING_BODY
+    : type === "email_verification_access_blocked" ? EMAIL_VERIFICATION_BLOCKED_BODY : undefined;
+  const language = locale === "ar" || locale === "en" || locale === "es" || locale === "fr" ? locale : "ar";
+  return body?.[language];
+}

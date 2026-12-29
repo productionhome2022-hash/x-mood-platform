@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: mawdda-domain-regression-${{ github.event_name }}-${{ github.ref_name }}
@@ -93,3 +94,41 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Run Flutter widget and unit tests
         run: flutter test --no-pub
+
+  candidate_receipt:
+    name: Bind successful source regressions to the exact candidate and SHA
+    needs: [backend-domain-regression, flutter-domain-regression]
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Download exact immutable candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: build/web
+      - name: Verify candidate bytes and exact tested source
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_web_candidate.py verify build/web
+      - name: Record exact source and candidate fingerprint after tests
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 scripts/verify_web_candidate.py receipt build/web receipt.json
+      - name: Upload tested-candidate receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-test-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 7

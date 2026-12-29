@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: x-mood-web-pwa-ci-${{ github.ref }}
@@ -25,6 +26,24 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - if: github.event_name == 'workflow_run'
+        name: Download exact immutable candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: build/web
+      - if: github.event_name == 'workflow_run'
+        name: Verify candidate bytes and exact tested source
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_web_candidate.py verify build/web
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
@@ -36,6 +55,9 @@ jobs:
         run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs tool/execution_pipeline_contract.test.cjs
       - run: flutter analyze --no-fatal-infos
       - run: flutter test --no-pub
+      - name: Test the actual candidate output contracts (no rebuild)
+        if: github.event_name == 'workflow_run'
+        run: node --test tool/pwa_build_output_contract.test.cjs tool/branded_pwa_build_contract.test.cjs
       - name: Validate Production Web client configuration without exposing values
         env:
           WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
@@ -47,3 +69,19 @@ jobs:
           test -n "$WEB_APP_CHECK_SITE_KEY"
           [[ "$WEB_FCM_VAPID_KEY" =~ ^[A-Za-z0-9_-]{87}$ ]]
           case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
+
+      - if: github.event_name == 'workflow_run'
+        name: Record exact source and candidate fingerprint after tests
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_RUN_ID: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 scripts/verify_web_candidate.py receipt build/web receipt.json
+      - if: github.event_name == 'workflow_run'
+        name: Upload tested-candidate receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-test-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 7

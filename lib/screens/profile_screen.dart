@@ -166,15 +166,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_profileText(ar: 'أرسلنا رابط تحقق جديد إلى بريدك. افتحه ثم ارجع إلى هنا لإكمال التحقق واستلام مكافأة 500 BetaCoins المستحقة.', en: 'We sent a new verification link to your email. Open it, then return here to complete verification and receive the 500 BetaCoins reward if eligible.', es: 'Hemos enviado un nuevo enlace de verificación a tu correo. Ábrelo y vuelve aquí para completar la verificación y recibir la recompensa de 500 BetaCoins si cumples los requisitos.', fr: 'Nous avons envoyé un nouveau lien de vérification à votre adresse e-mail. Ouvrez-le, puis revenez ici pour terminer la vérification et recevoir la récompense de 500 BetaCoins si vous y avez droit.')),
+            content: Text(_profileText(ar: 'أرسلنا رابط تحقق جديد إلى بريدك. افتحه وأكمل التحقق قبل انتهاء المهلة لاستلام مكافأة 500 BetaCoins إذا استحققتها. إذا عُلّقت العضوية، يلزم اعتراض معتمد من Super Owner قبل إتاحة التجديد.', en: 'We sent a new verification link to your email. Open it and complete verification before the grace deadline to receive 500 BetaCoins if eligible. If member access is suspended, renewal requires an appeal approved by the Super Owner.', es: 'Hemos enviado un nuevo enlace de verificación a tu correo. Ábrelo y completa la verificación antes de que termine el plazo para recibir 500 BetaCoins si cumples los requisitos. Si se suspende el acceso, la renovación requiere una apelación aprobada por el Super Owner.', fr: 'Nous avons envoyé un nouveau lien de vérification à votre adresse e-mail. Ouvrez-le et terminez la vérification avant l’échéance pour recevoir 500 BetaCoins si vous y avez droit. Si l’accès est suspendu, le renouvellement nécessite un recours approuvé par le Super Owner.')),
             duration: Duration(seconds: 8),
           ),
         );
       }
-    } on FirebaseFunctionsException catch (_) {
+    } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
+      final details = error.details;
+      final appealRequired = error.code == 'permission-denied' &&
+          details is Map && details['reason'] == 'EMAIL_RENEWAL_REQUIRES_APPROVED_APPEAL';
+      final message = appealRequired
+          ? _profileText(ar: 'انتهت مهلة البريد وعُلّقت صلاحيات العضوية. تواصل مع الدعم لتقديم اعتراض؛ يلزم اعتماد Super Owner الصريح قبل إتاحة التجديد، ولا تعود الصلاحيات تلقائياً بمجرد التحقق.', en: 'The email grace period ended and member access is suspended. Contact support to submit an appeal. The Super Owner must explicitly approve it before renewal is permitted; verification alone does not restore access.', es: 'El plazo de gracia del correo terminó y el acceso de miembro está suspendido. Contacta con soporte para presentar una apelación. El Super Owner debe aprobarla expresamente antes de permitir la renovación; la verificación por sí sola no restablece el acceso.', fr: 'Le délai de grâce de l’e-mail a expiré et l’accès membre est suspendu. Contactez le support pour déposer un recours. Le Super Owner doit l’approuver expressément avant d’autoriser le renouvellement ; la vérification seule ne rétablit pas l’accès.')
+          : _profileText(ar: 'تعذر بدء أو إكمال دورة التحقق من البريد.', en: 'Could not start or complete the email verification cycle.', es: 'No se pudo iniciar ni completar el ciclo de verificación del correo.', fr: 'Impossible de démarrer ou de terminer le cycle de vérification de l’e-mail.');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_profileText(ar: 'تعذر بدء أو إكمال دورة التحقق من البريد.', en: 'Could not start or complete the email verification cycle.', es: 'No se pudo iniciar ni completar el ciclo de verificación del correo.', fr: 'Impossible de démarrer ou de terminer le cycle de vérification de l’e-mail.'))),
+        SnackBar(content: Text(message)),
       );
     } on FirebaseAuthException catch (_) {
       if (!mounted) return;

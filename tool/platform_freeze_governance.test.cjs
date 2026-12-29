@@ -20,7 +20,9 @@ test("Web/PWA CI is independent of Android and iOS native build toolchains", () 
   assert.match(source, /Web and PWA validation only/);
   assert.doesNotMatch(source, /flutter build web --release/);
   const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
-  assert.match(hosting, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
+  const gate = fs.readFileSync(path.join(wd, "execution-verification-gate.yml"), "utf8");
+  assert.match(gate, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
+  assert.doesNotMatch(hosting, /flutter build web --release/);
   assert.doesNotMatch(source, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios|GoogleService-Info\.plist|google-services\.json/i);
 });
 

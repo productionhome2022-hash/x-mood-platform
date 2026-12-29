@@ -1,3 +1,6 @@
+import localRouting from "../scripts/local-emulator-routing.cjs";
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -6,8 +9,6 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-p02-int";
-process.env.FIREBASE_PROJECT = process.env.FIREBASE_PROJECT || "mawda-app-2026-platform-p02-int";
 
 describe("P02 Cross-Feature Policy, Media Limits, Retention & Exported Handlers Integration", () => {
   it("loads compiled functions/lib/index.js and verifies high-risk domains are exported", () => {

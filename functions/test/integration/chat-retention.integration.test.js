@@ -1,20 +1,16 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore","storage"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const projectId = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-retention";
-const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
-process.env.STORAGE_EMULATOR_HOST = `http://${rawStorageEmulatorHost.replace("https://", "").replace("http://", "")}`;
-process.env.GCLOUD_PROJECT = projectId;
-process.env.FIREBASE_CONFIG = JSON.stringify({
-  projectId, storageBucket: `${projectId}.appspot.com`,
-});
+const projectId = localRouting.PROJECT_ID;
+const storageBucket = localRouting.requireVerifiedStorageBucket();
 
-const { initializeApp, deleteApp } = require("firebase-admin/app");
+const { getApps, deleteApp } = require("firebase-admin/app");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
-const app = initializeApp({
-  projectId,
-  storageBucket: `${projectId}.appspot.com`,
-});
+const app = getApps()[0];
+if (!app) throw new Error("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
 const db = getFirestore();
 const { runChatTextRetentionSweep, runChatMediaRetentionSweep, runIndependentMediaRetentionSweep, runStickerMediaRetentionSweep, runTemporaryChatRetentionSweep } = require("../../lib/retention");
 

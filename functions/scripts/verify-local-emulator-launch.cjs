@@ -23,6 +23,10 @@ function inspect() {
     typeof cmd === "string" && /\bfirebase\s+emulators:(?:exec|start)\b/.test(cmd));
   if (targets.length === 0) reasons.push("EMULATOR_SCRIPT_INVENTORY_MISSING");
   for (const [name, cmd] of targets) {
+    if (!cmd.startsWith("node scripts/verify-local-emulator-launch.cjs && ") ||
+        scripts["pre" + name] !== "node scripts/verify-local-emulator-launch.cjs") {
+      reasons.push("EMULATOR_LIFECYCLE_INTERLOCK_MISSING:" + name);
+    }
     const ids = [...cmd.matchAll(/--project(?:=|\s+)(?:"([^"]+)"|'([^']+)'|([^\s"']+))/g)]
       .map(match => match[1] || match[2] || match[3]);
     if (ids.length !== 1 || ids[0] !== PRODUCTION_PROJECT_ID) {
@@ -51,6 +55,7 @@ function inspect() {
   // No test is skipped and reported successful; this is an actual BLOCKED exit.
   reasons.push("SAME_PROCESS_OFFLINE_ISOLATION_LAUNCHER_NOT_IMPLEMENTED_AND_VERIFIED");
   reasons.push("PRODUCTION_STORAGE_RESOURCE_ID_UNVERIFIED");
+  reasons.push("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
   return { emulatorScripts: targets.length, reasons };
 }
 

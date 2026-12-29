@@ -1,3 +1,6 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+const local = localRouting.requireLocalRouting(["firestore"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
@@ -19,8 +22,10 @@ let env;
 
 test.before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "mawda-app-2026-platform-rules",
+    projectId: local.projectId,
     firestore: {
+      host: local.endpoints.firestore.host,
+      port: local.endpoints.firestore.port,
       rules: readFileSync(resolve(__dirname, "../../../firestore.rules"), "utf8"),
     },
   });

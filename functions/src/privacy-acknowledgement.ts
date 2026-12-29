@@ -41,3 +41,16 @@ export function validatePrivacyAcknowledgement(
     appVersion: appVersion.trim(),
   };
 }
+
+/** Validate a server-owned acknowledgement for this exact UID, actor and revision. */
+export function hasCurrentPrivacyAcknowledgement(
+  value: unknown,
+  uid: string,
+  actorType: PrivacyAcknowledgement["actorType"],
+): boolean {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return record.uid === uid && record.actorType === actorType &&
+    record.policyVersion === PRIVACY_POLICY_VERSION &&
+    record.policyHash === PRIVACY_POLICY_HASH;
+}

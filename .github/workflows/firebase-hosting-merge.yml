@@ -25,6 +25,9 @@ jobs:
       release_sha: ${{ steps.verify.outputs.release_sha }}
       release_ready: ${{ steps.verify.outputs.release_ready }}
       baseline_sha: ${{ steps.verify.outputs.baseline_sha }}
+      build_run_id: ${{ steps.attested.outputs.build_run_id }}
+      build_attempt: ${{ steps.attested.outputs.build_attempt }}
+      manifest_sha256: ${{ steps.attested.outputs.manifest_sha256 }}
     steps:
       - name: Require all exact-SHA workflows to be completed successfully
         id: verify
@@ -41,7 +44,7 @@ jobs:
           if [[ "$current_main" != "$SHA" ]]; then
             echo "BLOCKED_STALE_SHA: main advanced to $current_main; refusing to deploy stale $SHA."
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            exit 1
           fi
 
           # Only named, required push checks participate in release readiness.
@@ -52,10 +55,10 @@ jobs:
           test_gate_jobs_pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$TEST_GATE_RUN_ID/jobs?per_page=100")"
           test_gate_jobs="$(jq 'add' <<< "$test_gate_jobs_pages")"
           test_gate_job_count="$(jq '.jobs | length' <<< "$test_gate_jobs")"
-          if [[ "$test_gate_job_count" -eq 0 ]]; then
+          if [[ "$test_gate_job_count" -lt 2 ]] || ! jq -e '[.jobs[] | select(.name == "Independent final constitutional governance and tested artifact readiness" and .conclusion == "success")] | length == 1' <<< "$test_gate_jobs" >/dev/null; then
             echo "BLOCKED: triggering Test Verification Gate has no executed jobs."
             echo "release_ready=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            exit 1
           fi
           test_gate_job_failures="$(jq -r '[.jobs[] | select(.status != "completed" or .conclusion != "success") | (.name + "=" + .status + ":" + (.conclusion // "pending"))] | join(", ")' <<< "$test_gate_jobs")"
           if [[ -n "$test_gate_job_failures" ]]; then
@@ -132,6 +135,36 @@ jobs:
           echo "baseline_sha=$baseline_sha" >> "$GITHUB_OUTPUT"
           echo "release_ready=true" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Download final-gate candidate attestation from exact triggering run
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-final-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: final-attestation
+      - name: Validate final-gate attestation
+        id: attested
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          TEST_GATE_RUN_ID: ${{ github.event.workflow_run.id }}
+          TEST_GATE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 scripts/verify_web_candidate.py release final-attestation/attestation.json
+      - name: Verify the exact attested candidate before any production mutation
+        uses: actions/download-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.event.workflow_run.head_sha }}-${{ steps.attested.outputs.build_run_id }}-${{ steps.attested.outputs.build_attempt }}
+          run-id: ${{ steps.attested.outputs.build_run_id }}
+          github-token: ${{ github.token }}
+          path: build/web
+      - name: Check full tested candidate fingerprint
+        env:
+          EXPECTED_MANIFEST_SHA256: ${{ steps.attested.outputs.manifest_sha256 }}
+        run: python3 scripts/verify_web_candidate.py verify build/web
+
   resource_plan:
     name: Classify all changed production resources
     needs: verify_all_gates
@@ -160,7 +193,7 @@ jobs:
           firestore_changed=false
           blocked_dependency=false
 
-          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$|\.firebaserc$|scripts/write_production_web_config\.cjs$|\.github/workflows/firebase-hosting-merge\.yml$)' <<< "$changed" && hosting_changed=true || true
+          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$|\.firebaserc$|scripts/write_production_web_config\.cjs$|scripts/verify_web_candidate\.py$|\.github/workflows/firebase-hosting-merge\.yml$|\.github/workflows/execution-verification-gate\.yml$)' <<< "$changed" && hosting_changed=true || true
           grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
 
           if grep -q '^functions/' <<< "$changed"; then
@@ -201,62 +234,10 @@ jobs:
           echo "firestore_changed=$firestore_changed" >> "$GITHUB_OUTPUT"
           echo "firestore_safe=$firestore_safe" >> "$GITHUB_OUTPUT"
 
-  build_web:
-    name: Build and verify the production Web/PWA artifact
-    needs: [verify_all_gates, resource_plan]
-    if: needs.resource_plan.outputs.hosting_changed == 'true' && needs.resource_plan.outputs.hosting_safe == 'true'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.verify_all_gates.outputs.release_sha }}
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.47.9"
-          channel: stable
-          cache: true
-      - run: flutter pub get --enforce-lockfile
-      - name: Run constitutional UI, PWA, and governance contracts
-        run: python3 scripts/verify_constitution_governance.py --self-test && node --test tool/pwa_install_contract.test.cjs tool/web_dom_css_class_contract.test.cjs tool/brand_lockup_contract.test.cjs tool/flutter_ci_governance.test.cjs tool/platform_freeze_governance.test.cjs tool/app_quality_release_contract.test.cjs tool/execution_pipeline_contract.test.cjs
-      - name: Validate production Web configuration without exposing values
-        env:
-          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
-          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
-          WEB_FCM_VAPID_KEY: ${{ vars.MAWDA_PRODUCTION_FCM_VAPID_KEY }}
-        run: |
-          set -euo pipefail
-          test -n "$WEB_FIREBASE_API_KEY"
-          test -n "$WEB_APP_CHECK_SITE_KEY"
-          [[ "$WEB_FCM_VAPID_KEY" =~ ^[A-Za-z0-9_-]{87}$ ]]
-          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
-      - name: Build X-MOOD PLATFORM Web/PWA
-        env:
-          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
-          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
-          WEB_FCM_VAPID_KEY: ${{ vars.MAWDA_PRODUCTION_FCM_VAPID_KEY }}
-        run: |
-          set -euo pipefail
-          flutter build web --release --pwa-strategy=none --no-wasm-dry-run \
-            --dart-define=x_mood_FIREBASE_ENV=production \
-            --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" \
-            --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY" \
-            --dart-define=x_mood_FCM_VAPID_KEY="$WEB_FCM_VAPID_KEY" \
-            --dart-define=x_mood_WEB_APP_URL=https://x-mood-platform.web.app/
-          test -s build/web/index.html
-          node scripts/write_production_web_config.cjs
-          node --test tool/pwa_build_output_contract.test.cjs tool/branded_pwa_build_contract.test.cjs
-          (cd build/web && find . -type f ! -name release_integrity.sha256 -print0 | sort -z | xargs -0 sha256sum > release_integrity.sha256)
-      - uses: actions/upload-artifact@v4
-        with:
-          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
-          path: build/web/
-          if-no-files-found: error
-          retention-days: 1
-
   deploy_firestore:
     name: Deploy eligible changed Firestore rules and indexes
-    needs: [verify_all_gates, resource_plan, build_web]
-    if: ${{ !cancelled() && needs.verify_all_gates.outputs.release_ready == 'true' && (needs.resource_plan.outputs.hosting_changed != 'true' || needs.build_web.result == 'success') }}
+    needs: [verify_all_gates, resource_plan]
+    if: ${{ !cancelled() && needs.verify_all_gates.outputs.release_ready == 'true' && needs.resource_plan.outputs.firestore_safe == 'true' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -290,8 +271,8 @@ jobs:
 
   deploy_production:
     name: Deploy verified Web/PWA to the existing Firebase Hosting site
-    needs: [verify_all_gates, resource_plan, build_web, deploy_firestore]
-    if: needs.verify_all_gates.outputs.release_ready == 'true' && needs.resource_plan.outputs.hosting_changed == 'true' && needs.resource_plan.outputs.hosting_safe == 'true' && needs.build_web.result == 'success' && needs.deploy_firestore.result == 'success'
+    needs: [verify_all_gates, resource_plan, deploy_firestore]
+    if: needs.verify_all_gates.outputs.release_ready == 'true' && needs.resource_plan.outputs.hosting_changed == 'true' && needs.resource_plan.outputs.hosting_safe == 'true' && needs.deploy_firestore.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -299,15 +280,18 @@ jobs:
           ref: ${{ needs.verify_all_gates.outputs.release_sha }}
       - uses: actions/download-artifact@v4
         with:
-          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
+          name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}-${{ needs.verify_all_gates.outputs.build_run_id }}-${{ needs.verify_all_gates.outputs.build_attempt }}
+          run-id: ${{ needs.verify_all_gates.outputs.build_run_id }}
+          github-token: ${{ github.token }}
           path: build/web
       - name: Verify artifact and deployment credential availability
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          EXPECTED_MANIFEST_SHA256: ${{ needs.verify_all_gates.outputs.manifest_sha256 }}
         run: |
           set -euo pipefail
           test -s build/web/index.html
-          (cd build/web && sha256sum -c --quiet release_integrity.sha256)
+          python3 scripts/verify_web_candidate.py verify build/web
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.37.0

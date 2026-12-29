@@ -34,7 +34,7 @@ import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "
 import { isMessageReadByPeer, shouldAdvanceReadReceipt } from "./direct-message-receipts";
 import { hasActiveBiometricVerification } from "./biometric-verification";
 import { createEmailVerificationCycle, emailVerificationRewardLedgerId, EMAIL_VERIFICATION_REWARD_COINS, EMAIL_VERIFICATION_CYCLE_MS, canRewardEmailVerificationCycle, isEmailVerificationCycleDue } from "./email-verification-cycle";
-import { resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
+import { EMAIL_VERIFICATION_BLOCKED_BODY, EMAIL_VERIFICATION_WARNING_BODY, emailVerificationNoticeBody, isEmailVerificationAccessBlocked, resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
 import { canEditMemberSocialLinks, canExposeMemberSocialLinks } from "./member-social-links-access";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
@@ -54,7 +54,7 @@ import { calculateOwnerAuditHash, verifyOwnerAuditChain } from "./owner-audit-ch
 import { OWNER_AUDIT_ARCHIVE_BATCH_SIZE, OWNER_AUDIT_ARCHIVE_MIN_AGE_MS, OWNER_AUDIT_ARCHIVE_RETENTION_SECONDS, ADDITIONAL_AUDIT_COLLECTIONS, isOwnerAuditArchiveEligible, validateLockedAuditArchiveBucket, verifyOwnerAuditArchiveChunk, ownerAuditArchiveObjectName, serializeOwnerAuditArchive, auditCollectionArchiveObjectName, serializeAuditCollectionArchive } from "./audit-archive";
 import { validateOwnerAuditExportRequest, projectOwnerAuditExportValue } from "./owner-audit-export";
 import { validateOwnerChatReviewRequest, validateOwnerConversationPageRequest, encodeOwnerMessagePageToken, decodeOwnerMessagePageToken, validateOwnerReviewAnnouncementRequest, validateOwnerChatParticipationRequest } from "./owner-chat-review";
-import { PRIVACY_POLICY_HASH, PRIVACY_POLICY_VERSION, validatePrivacyAcknowledgement } from "./privacy-acknowledgement";
+import { PRIVACY_POLICY_HASH, PRIVACY_POLICY_VERSION, hasCurrentPrivacyAcknowledgement, validatePrivacyAcknowledgement } from "./privacy-acknowledgement";
 import { isStoreItemPurchasable, projectStoreCatalogItem, validateStoreCatalogItemInput } from "./store-catalog";
 import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchasePriceCurrent, isStorePurchaseReplayCompatible, projectStoreEntitlementFeatures } from "./store-purchase";
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
@@ -797,7 +797,7 @@ export const recordPrivacyAcknowledgement = onCall(async (request) => {
       throw new HttpsError("permission-denied", "إقرار الضيف يتطلب جلسة ضيف موثقة.");
     }
     if (actorType === "member" && provider === "anonymous") {
-      throw new HttpsError("permission-denied", "يجب ترقية جلسة الضيف قبل إقرار العضوية.");
+      throw new HttpsError("permission-denied", "يجب إنهاء جلسة الضيف وإنشاء حساب عضو مستقل قبل إقرار العضوية.");
     }
     acknowledgement = validatePrivacyAcknowledgement({
       ...(request.data ?? {}),
@@ -820,7 +820,7 @@ export const recordPrivacyAcknowledgement = onCall(async (request) => {
     const existing = await transaction.get(acknowledgementRef);
     if (existing.exists) {
       const data = existing.data() ?? {};
-      if (data.policyHash !== acknowledgement.policyHash || data.uid !== uid) {
+      if (!hasCurrentPrivacyAcknowledgement(data, uid, acknowledgement.actorType)) {
         throw new HttpsError("failed-precondition", "يتعارض سجل إقرار الخصوصية مع الإصدار الحالي.");
       }
       return {
@@ -903,15 +903,19 @@ export const completeMemberProfile = onCall(async (request) => {
     // Read the registration gate in the same transaction as member creation.
     // If the owner changes the policy concurrently, Firestore retries this
     // transaction and the new policy is enforced before any profile/reward write.
-    const [userSnapshot, registrationSettings, privacyAcknowledgement, initialEmailLedgerSnapshot] = await Promise.all([
+    const [userSnapshot, registrationSettings, privacyAcknowledgement, initialEmailLedgerSnapshot, priorGuestProfile, priorGuestSession] = await Promise.all([
       transaction.get(userRef),
       transaction.get(registrationSettingsRef),
       transaction.get(privacyAcknowledgementRef),
       transaction.get(initialEmailLedgerRef),
+      transaction.get(db.collection("guestProfiles").doc(uid)),
+      transaction.get(db.collection("guestSessions").doc(uid)),
     ]);
+    if (!userSnapshot.exists && (priorGuestProfile.exists || priorGuestSession.exists)) {
+      throw new HttpsError("failed-precondition", "يجب تسجيل الخروج من جلسة الضيف وإنشاء حساب عضو مستقل.");
+    }
     const privacyData = privacyAcknowledgement.data() ?? {};
-    if (!privacyAcknowledgement.exists || privacyData.uid !== uid ||
-        privacyData.actorType !== "member" || privacyData.policyHash !== PRIVACY_POLICY_HASH) {
+    if (!privacyAcknowledgement.exists || !hasCurrentPrivacyAcknowledgement(privacyData, uid, "member")) {
       throw new HttpsError(
         "failed-precondition",
         "يجب الاطلاع على إشعار الخصوصية الحالي والإقرار به قبل إكمال العضوية.",
@@ -2310,19 +2314,14 @@ export const enforceEmailVerificationRenewal = onSchedule("every 15 minutes", as
         notificationId: warningRef.id,
         type: "email_verification_renewal_required",
         title: "انتهت دورة التحقق من البريد الإلكتروني",
-        body: "لديك مهلة 72 ساعة لإتمام التحقق من بريدك الإلكتروني. بعد انتهاء المهلة ستُعلّق صلاحيات العضوية حتى نجاح التجديد.",
+        body: EMAIL_VERIFICATION_WARNING_BODY.ar,
         titleTranslations: {
           ar: "انتهت دورة التحقق من البريد الإلكتروني",
           en: "Email verification cycle has expired",
           es: "El ciclo de verificación del correo ha caducado",
           fr: "Le cycle de vérification de l’e-mail a expiré",
         },
-        bodyTranslations: {
-          ar: "لديك مهلة 72 ساعة لإتمام التحقق من بريدك الإلكتروني. بعد انتهاء المهلة ستُعلّق صلاحيات العضوية حتى نجاح التجديد.",
-          en: "You have 72 hours to verify your email. After the grace period, member access will be suspended until verification succeeds.",
-          es: "Tienes 72 horas para verificar tu correo. Después del periodo de gracia, se suspenderá el acceso de miembro hasta completar la verificación.",
-          fr: "Vous disposez de 72 heures pour vérifier votre adresse e-mail. Après ce délai, l’accès membre sera suspendu jusqu’à la réussite de la vérification.",
-        },
+        bodyTranslations: EMAIL_VERIFICATION_WARNING_BODY,
         isRead: false,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -2330,19 +2329,14 @@ export const enforceEmailVerificationRenewal = onSchedule("every 15 minutes", as
         notificationId: blockedRef.id,
         type: "email_verification_access_blocked",
         title: "تم تعليق صلاحيات العضوية",
-        body: "انتهت مهلة التحقق من البريد الإلكتروني. أتمم التحقق بنجاح لاستعادة صلاحيات العضوية.",
+        body: EMAIL_VERIFICATION_BLOCKED_BODY.ar,
         titleTranslations: {
           ar: "تم تعليق صلاحيات العضوية",
           en: "Member access has been suspended",
           es: "Se ha suspendido el acceso de miembro",
           fr: "L’accès membre a été suspendu",
         },
-        bodyTranslations: {
-          ar: "انتهت مهلة التحقق من البريد الإلكتروني. أتمم التحقق بنجاح لاستعادة صلاحيات العضوية.",
-          en: "The email verification grace period has ended. Complete verification successfully to restore member access.",
-          es: "Ha terminado el periodo de gracia para verificar el correo. Completa la verificación para recuperar el acceso de miembro.",
-          fr: "Le délai de grâce pour vérifier l’e-mail est terminé. Terminez la vérification pour rétablir l’accès membre.",
-        },
+        bodyTranslations: EMAIL_VERIFICATION_BLOCKED_BODY,
         isRead: false,
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -2403,6 +2397,12 @@ export const startEmailVerificationRenewal = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "يجب إكمال الملف الشخصي أولاً.");
     }
     const userData = userSnapshot.data()!;
+    // Actual suspension (including the server-measured deadline) cannot be
+    // lifted through self-service. The sovereign appeal workflow is required;
+    // until that workflow is implemented, fail closed rather than bypass it.
+    if (isEmailVerificationAccessBlocked(userData, nowMs)) {
+      throw new HttpsError("permission-denied", "الحساب معلق بسبب انتهاء مهلة البريد. يلزم اعتراض معتمد من Super Owner قبل إتاحة التجديد.", { reason: "EMAIL_RENEWAL_REQUIRES_APPROVED_APPEAL" });
+    }
     const pendingId = userData.emailVerificationRenewalPendingCycleId;
     if (typeof pendingId === "string" && pendingId.length > 0) {
       const pendingRef = db.collection("emailVerificationCycles").doc(uid + "_" + pendingId);
@@ -2531,6 +2531,12 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "ملف العضوية غير مكتمل.");
     }
     const userData = userSnapshot.data()!;
+    // Actual suspension (including the server-measured deadline) cannot be
+    // lifted through self-service. The sovereign appeal workflow is required;
+    // until that workflow is implemented, fail closed rather than bypass it.
+    if (isEmailVerificationAccessBlocked(userData, nowMs)) {
+      throw new HttpsError("permission-denied", "الحساب معلق بسبب انتهاء مهلة البريد. يلزم اعتراض معتمد من Super Owner قبل إتاحة التجديد.", { reason: "EMAIL_RENEWAL_REQUIRES_APPROVED_APPEAL" });
+    }
     const cycleId = userData.emailVerificationRenewalPendingCycleId;
     if (typeof cycleId !== "string" || cycleId.length !== 64) {
       throw new HttpsError("failed-precondition", "لا توجد دورة تحقق بريد معلقة.");
@@ -5449,7 +5455,8 @@ export const getMyNotifications = onCall(async (request) => {
         chatId: data.chatId ?? "",
         messageId: data.messageId ?? "",
         title: typeof titleTranslations[locale] === "string" ? titleTranslations[locale] : data.title ?? "",
-        body: typeof bodyTranslations[locale] === "string" ? bodyTranslations[locale] : data.body ?? "",
+        body: emailVerificationNoticeBody(data.type, locale) ??
+          (typeof bodyTranslations[locale] === "string" ? bodyTranslations[locale] : data.body ?? ""),
         isRead: data.isRead === true,
         createdAt: data.createdAt?.toMillis?.() ?? null,
       };

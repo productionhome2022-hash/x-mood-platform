@@ -1,3 +1,6 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore","auth"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { getFirestore } = require("firebase-admin/firestore");

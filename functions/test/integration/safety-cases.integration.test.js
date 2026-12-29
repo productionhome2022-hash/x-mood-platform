@@ -1,3 +1,6 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");

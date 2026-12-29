@@ -1,3 +1,6 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
@@ -7,8 +10,10 @@ const {
   startGuestSession, getGuestSessionStatus, endGuestSession, listGuestPublicRooms, cleanupExpiredGuestSessions,
   joinRoom, sendRoomMessage, getRoomMessages, setRoomAudience, setRoomModerator, sendChatMediaAttachment,
   sendDirectMessage, purchaseStoreItem, setMemberBlock, createMediaUploadIntent,
-  transferCoins, listRoomEvents, createRoomEvent, listSafetyAppeals,
+  transferCoins, listRoomEvents, createRoomEvent, listSafetyAppeals, recordPrivacyAcknowledgement,
 } = require("../../lib/index");
+
+const { PRIVACY_POLICY_VERSION, PRIVACY_POLICY_HASH } = require("../../lib/privacy-acknowledgement");
 
 const db = getFirestore();
 const suffix = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -16,6 +21,14 @@ const guestRequest = (uid, data = {}) => ({
   data,
   auth: { uid, token: { firebase: { sign_in_provider: "anonymous" } } },
 });
+const guestPrivacyRef = (uid) => db.collection("privacyAcknowledgements").doc(`${uid}_${PRIVACY_POLICY_VERSION}`);
+const acknowledgeGuest = async (uid) => {
+  const result = await recordPrivacyAcknowledgement.run(guestRequest(uid, {
+    policyVersion: PRIVACY_POLICY_VERSION, policyHash: PRIVACY_POLICY_HASH,
+    actorType: "guest", locale: "ar", appVersion: "1.0.0+1",
+  }));
+  assert.equal(result.acknowledged, true);
+};
 
 test("guest onboarding stores no age and grants only active all-ages public-room text access", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
@@ -157,6 +170,18 @@ test("guest onboarding stores no age and grants only active all-ages public-room
       }),
       (error) => error && error.code === "permission-denied",
     );
+    // The guest service itself must reject a missing privacy acknowledgement,
+    // not merely rely on the Flutter gate.
+    const unacknowledged = guestRequest(uid, {
+      username: "guest-test-user", country: "CH", gender: "female",
+    });
+    await assert.rejects(
+      () => startGuestSession.run(unacknowledged),
+      (error) => error && error.code === "failed-precondition",
+    );
+    assert.equal((await guestProfileRef.get()).exists, false);
+    assert.equal((await guestSessionRef.get()).exists, false);
+    await acknowledgeGuest(uid);
     const started = await startGuestSession.run(guestRequest(uid, {
       username: "guest-test-user", country: "CH", gender: "female", age: 18, dateOfBirth: "2008-01-01",
     }));
@@ -368,6 +393,7 @@ test("guest onboarding stores no age and grants only active all-ages public-room
     await Promise.all([
       guestProfileRef.delete().catch(() => undefined),
       guestSessionRef.delete().catch(() => undefined),
+      guestPrivacyRef(uid).delete().catch(() => undefined),
       userRef.delete().catch(() => undefined),
       db.collection("mediaAssets").doc(audioMediaId).delete().catch(() => undefined),
       db.collection("mediaAssets").doc(imageMediaId).delete().catch(() => undefined),
@@ -496,6 +522,7 @@ test("TEST_ONLY guest session enforces the exact 60-minute expiry and rolling 24
   const nextEligibleAtMs = now + 5 * 60 * 1000;
 
   try {
+    await acknowledgeGuest(uid);
     await Promise.all([
       profileRef.set({ uid, username: "test-guest-expiry", country: "CH", gender: "female" }),
       sessionRef.set({
@@ -536,7 +563,7 @@ test("TEST_ONLY guest session enforces the exact 60-minute expiry and rolling 24
     assert.equal(active.expiresAt.toMillis() - active.startedAt.toMillis(), 60 * 60 * 1000);
     assert.equal(active.nextEligibleAt.toMillis() - active.startedAt.toMillis(), 24 * 60 * 60 * 1000);
   } finally {
-    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined)]);
+    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined), guestPrivacyRef(uid).delete().catch(() => undefined)]);
   }
 });
 
@@ -550,6 +577,7 @@ test("TEST_ONLY concurrent duplicate starts share one server-timed guest session
   });
 
   try {
+    await acknowledgeGuest(uid);
     const results = await Promise.all([
       startGuestSession.run(request),
       startGuestSession.run(request),
@@ -564,6 +592,6 @@ test("TEST_ONLY concurrent duplicate starts share one server-timed guest session
     assert.equal(session.data().durationMs, 60 * 60 * 1000);
     assert.equal(session.data().rollingWindowMs, 24 * 60 * 60 * 1000);
   } finally {
-    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined)]);
+    await Promise.all([profileRef.delete().catch(() => undefined), sessionRef.delete().catch(() => undefined), guestPrivacyRef(uid).delete().catch(() => undefined)]);
   }
 });

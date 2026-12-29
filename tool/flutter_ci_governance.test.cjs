@@ -9,11 +9,15 @@ const android = fs.readFileSync(path.join(wd, "android-signed-release.yml"), "ut
 const metadata = fs.readFileSync(path.join(wd, "android-release-metadata-tests.yml"), "utf8");
 const ios = fs.readFileSync(path.join(wd, "ios-native-build.yml"), "utf8");
 const hosting = fs.readFileSync(path.join(wd, "firebase-hosting-merge.yml"), "utf8");
+const executionGate = fs.readFileSync(path.join(wd, "execution-verification-gate.yml"), "utf8");
 
-test("Web/PWA CI validates the web surface without building before the release build stage", () => {
+test("Web/PWA CI tests the immutable pre-test candidate without rebuilding", () => {
   assert.match(web, /Web and PWA validation only/);
   assert.doesNotMatch(web, /flutter build web --release/);
-  assert.match(hosting, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
+  assert.match(executionGate, /name: Build X-MOOD PLATFORM Web\/PWA[\s\S]*?flutter build web --release/);
+  assert.doesNotMatch(hosting, /flutter build web --release/);
+  assert.match(web, /Download exact immutable candidate/);
+  assert.match(web, /node --test tool\/pwa_build_output_contract.test.cjs tool\/branded_pwa_build_contract.test.cjs/);
   assert.match(web, /flutter analyze --no-fatal-infos/);
   assert.match(web, /flutter test --no-pub/);
   assert.doesNotMatch(web, /flutter build apk|flutter build appbundle|gradle|aapt|apksigner|xcodebuild|flutter build ios/i);

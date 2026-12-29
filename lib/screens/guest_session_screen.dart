@@ -18,8 +18,6 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
   final _functions = FirebaseFunctions.instance;
   final _auth = AuthService();
   final _username = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
   final _country = TextEditingController(text: GuestLocalization.text('defaultCountry'));
 
   String _copy(String key, {Object? first, Object? second}) =>
@@ -53,7 +51,7 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
   @override
   void dispose() {
     _sessionTicker?.cancel();
-    _username.dispose(); _country.dispose(); _email.dispose(); _password.dispose(); super.dispose();
+    _username.dispose(); _country.dispose(); super.dispose();
   }
 
   Future<void> _loadStatus() async {
@@ -146,33 +144,24 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
 
   Future<void> _upgrade() async {
     if (_busy) return;
-    final active = _status['active'] == true;
-    final hasProfile = _status['hasProfile'] == true;
-    if (!active && !hasProfile) {
-      setState(() => _message = _copy('upgradeInactive'));
-      return;
-    }
-    final email = _email.text.trim();
-    final password = _password.text;
-    final validEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email);
-    if (!validEmail || password.length < 8) {
-      setState(() => _message = _copy('invalidCredentials'));
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(_copy('membershipTitle')),
+        content: Text(_copy('membershipExitConfirmation')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_copy('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_copy('continueMembership'))),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || _busy) return;
+    setState(() { _busy = true; _message = null; });
     try {
-      final result = await _auth.linkGuestWithEmail(email: email, password: password);
-      if (result.user == null) {
-        throw FirebaseAuthException(code: 'link-failed', message: _copy('guestLinkFailed'));
-      }
-      _sessionTicker?.cancel();
-      await _auth.sendEmailVerification();
-      if (mounted) {
-        setState(() => _message = _copy('guestLinked'));
-      }
+      await _auth.leaveGuestForMembership();
+      // AuthGate observes sign-out and displays the external landing.
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) setState(() => _message = e.message ?? _copy('upgradeError'));
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _message = e.message ?? _copy('upgradeError'));
     } catch (_) {
@@ -233,12 +222,6 @@ class _GuestSessionScreenState extends State<GuestSessionScreen> {
       const SizedBox(height: 8),
       Text(_copy('membershipDescription')),
       const SizedBox(height: 12),
-      TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-        decoration: InputDecoration(labelText: _copy('email'), border: OutlineInputBorder())),
-      const SizedBox(height: 8),
-      TextField(controller: _password, obscureText: true,
-        decoration: InputDecoration(labelText: _copy('password'), border: OutlineInputBorder())),
-      const SizedBox(height: 8),
       OutlinedButton(onPressed: _busy ? null : _upgrade, child: Text(_copy('continueMembership'))),
     ]),
   ));

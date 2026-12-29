@@ -35,16 +35,16 @@ class AuthGate extends StatelessWidget {
       final user = snapshot.data;
       if (user == null) return const LoginScreen();
       if (user.isAnonymous) {
-        return _PrivacyAcknowledgementGate(userId: user.uid, actorType: 'guest');
+        return _PrivacyAcknowledgementGate(key: ValueKey('guest:${user.uid}'), userId: user.uid, actorType: 'guest');
       }
       if (!user.emailVerified) return const _EmailVerificationScreen();
-      return _PrivacyAcknowledgementGate(userId: user.uid, actorType: 'member');
+      return _PrivacyAcknowledgementGate(key: ValueKey('member:${user.uid}'), userId: user.uid, actorType: 'member');
     },
   );
 }
 
 class _PrivacyAcknowledgementGate extends StatefulWidget {
-  const _PrivacyAcknowledgementGate({required this.userId, required this.actorType});
+  const _PrivacyAcknowledgementGate({super.key, required this.userId, required this.actorType});
   final String userId;
   final String actorType;
 

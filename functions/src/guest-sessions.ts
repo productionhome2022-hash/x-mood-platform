@@ -5,6 +5,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 import { isMemberAccountInGoodStanding } from "./member-access";
+import { PRIVACY_POLICY_VERSION, hasCurrentPrivacyAcknowledgement } from "./privacy-acknowledgement";
 
 const db = () => getFirestore();
 const GUEST_DURATION_MS = 60 * 60 * 1000;
@@ -153,9 +154,14 @@ export const startGuestSession = onCall(async (request) => { enforceCallableGuar
   const nextEligibleAt = Timestamp.fromMillis(nowMs + GUEST_COOLDOWN_MS);
 
   return db().runTransaction(async (transaction) => {
-    const [profileSnapshot, sessionSnapshot] = await Promise.all([
-      transaction.get(profileRef), transaction.get(sessionRef),
+    const privacyRef = db().collection("privacyAcknowledgements").doc(`${uid}_${PRIVACY_POLICY_VERSION}`);
+    const [profileSnapshot, sessionSnapshot, acknowledgementSnapshot] = await Promise.all([
+      transaction.get(profileRef), transaction.get(sessionRef), transaction.get(privacyRef),
     ]);
+    const acknowledgement = acknowledgementSnapshot.data();
+    if (!acknowledgementSnapshot.exists || !hasCurrentPrivacyAcknowledgement(acknowledgement, uid, "guest")) {
+      throw new HttpsError("failed-precondition", "يجب الإقرار بإشعار خصوصية الضيف الحالي قبل بدء الجلسة.");
+    }
     const existing = sessionSnapshot.data() ?? {};
     if (isGuestSessionActive(existing, nowMs)) {
       if (!profileSnapshot.exists) {

@@ -99,15 +99,14 @@ test("every persona has a complete, age-safe isolated profile fixture", () => {
 
 
 test("emulator project IDs and seeded test identities use valid X-MOOD identifiers", () => {
-  const prefix = personas.environmentPolicy.allowedProjectIdPrefix;
-  assert.equal(prefix, ["demo", "x", "mood", "platform", ""].join("-"));
-  assert.match(prefix, /^demo-[a-z0-9-]+-$/);
+  assert.equal(personas.environmentPolicy.allowedProjectId, "mawda-app-2026");
+  assert.equal(personas.environmentPolicy.neverSeedLiveProduction, true);
 
   for (const [scriptName, command] of Object.entries(packageManifest.scripts || {})) {
     for (const [, projectId] of command.matchAll(/--project\s+([^\s]+)/g)) {
-      assert.match(projectId, /^demo-x-mood-platform-[a-z0-9-]+$/, scriptName + " must use a valid isolated Firebase demo project ID");
+      assert.equal(projectId, "mawda-app-2026", scriptName + " must use the exact production project ID in an isolated emulator route");
     }
-    assert.doesNotMatch(command, /demo-[A-Z][A-Za-z0-9 -]*-/, scriptName + " contains a non-canonical Firebase Emulator project ID");
+    assert.doesNotMatch(command, /--project\s+[^\s]+-platform-/, scriptName + " contains an alternate Firebase Emulator project ID");
   }
 
   const seedSource = fs.readFileSync(path.join(__dirname, "../scripts/seed-test-accounts.cjs"), "utf8");

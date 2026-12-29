@@ -1,13 +1,13 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore","storage"]);
+
 const test = require("node:test");
-const { after } = require("node:test");
 const assert = require("node:assert/strict");
 
 // Configure the Admin Storage SDK before importing any module that loads it.
 // The emulator listens on plain HTTP even when the CLI host variable carries a scheme.
-const rawStorageEmulatorHost = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? "127.0.0.1:9199";
-const storageEmulatorHost = rawStorageEmulatorHost.replace("https://", "").replace("http://", "");
-process.env.STORAGE_EMULATOR_HOST = `http://${storageEmulatorHost}`;
-const MEDIA_TEST_PROJECT_ID = "demo-x-mood-platform-media";
+const storageBucket = localRouting.requireVerifiedStorageBucket();
+const MEDIA_TEST_PROJECT_ID = localRouting.PROJECT_ID;
 const testScannerSecret = "scanner-callback-test-secret-".padEnd(48, "x");
 const testScannerProvider = "clamav-x-mood-platform-gateway";
 // defineString defaults are deployment configuration; explicitly seed the
@@ -19,10 +19,6 @@ if (process.env.x_mood_MEDIA_SCANNER_HMAC_SECRET !== testScannerSecret ||
   throw new Error("SCANNER_CALLBACK_TEST_CONFIGURATION_MISSING");
 }
 const { EventEmitter } = require("node:events");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
-const { generateKeyPairSync } = require("node:crypto");
 
 // Import the callable module before initializeApp(). This intentionally guards
 // against eager Admin SDK access during the Functions entry-point import phase.
@@ -46,28 +42,14 @@ const {
 } = require("../../lib/media");
 
 const { createMemberStory, listMemberStories, placeMediaLegalHold, getRoomMessages, getDirectMessages, deleteDirectMessageForEveryone } = require("../../lib/index");
-const { initializeApp, getApps } = require("firebase-admin/app");
+const { getApps } = require("firebase-admin/app");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { randomUUID, createHash, createHmac } = require("node:crypto");
 
-// Signed URL generation needs a signer even when the target is the Storage Emulator.
-// Generate an ephemeral, test-only service account key; never use production credentials.
-const testKey = generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey
-  .export({ type: "pkcs8", format: "pem" });
-const testCredentialsPath = path.join(os.tmpdir(), `X-Mood-Platform-media-test-${process.pid}.json`);
-fs.writeFileSync(testCredentialsPath, JSON.stringify({
-  type: "service_account", project_id: MEDIA_TEST_PROJECT_ID, private_key_id: "test-only",
-  private_key: testKey,
-  client_email: `firebase-adminsdk@${MEDIA_TEST_PROJECT_ID}.iam.gserviceaccount.com`,
-  client_id: "6973036751396973036751391", token_uri: "https://oauth2.googleapis.com/token",
-}), { mode: 0o600 });
-process.env.GOOGLE_APPLICATION_CREDENTIALS = testCredentialsPath;
-after(() => { try { fs.unlinkSync(testCredentialsPath); } catch {} });
+// Signed URL checks remain blocked until an authorized, credential-free local adapter exists.
 
-if (getApps().length === 0) {
-  initializeApp({ projectId: MEDIA_TEST_PROJECT_ID, storageBucket: `${MEDIA_TEST_PROJECT_ID}.appspot.com` });
-}
+if (getApps().length === 0) throw new Error("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
 const db = getFirestore();
 const { runChatMediaRetentionSweep } = require("../../lib/retention");
 

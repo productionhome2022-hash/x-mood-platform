@@ -1,12 +1,13 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { initializeApp, getApps } = require("firebase-admin/app");
+const { getApps } = require("firebase-admin/app");
 const { getFirestore, Timestamp } = require("firebase-admin/firestore");
 
 // The emulator provides GCLOUD_PROJECT; initialize Admin explicitly before getFirestore.
-if (getApps().length === 0) {
-  initializeApp({ projectId: process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-wallet-store" });
-}
+if (getApps().length === 0) throw new Error("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
 const {
   transferCoins, getOwnerWalletReconciliation, purchaseStoreItem, getOwnerStoreCatalog, setStoreCatalogItem, getAvailableCoinPackages, getOwnerEconomyPricing,
   setOwnerEconomyPricing, createCoinPurchaseRequest, getMyCoinPurchaseRequests,

@@ -1,3 +1,7 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+const storageBucket = localRouting.requireVerifiedStorageBucket();
+const local = localRouting.requireLocalRouting(["storage"]);
+
 const test = require("node:test");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
@@ -11,8 +15,10 @@ let env;
 
 test.before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "mawda-app-2026-platform-rules",
+    projectId: local.projectId,
     storage: {
+      host: local.endpoints.storage.host,
+      port: local.endpoints.storage.port,
       rules: readFileSync(resolve(__dirname, "../../../storage.rules"), "utf8"),
     },
   });
@@ -24,8 +30,8 @@ test.after(async () => {
 
 test("Storage denies uploads and downloads for signed-in and anonymous clients", async () => {
   const payload = new Uint8Array([77, 65, 87, 68, 65]);
-  const signedInStorage = env.authenticatedContext("alice").storage();
-  const anonymousStorage = env.unauthenticatedContext().storage();
+  const signedInStorage = env.authenticatedContext("alice").storage(`gs://${storageBucket}`);
+  const anonymousStorage = env.unauthenticatedContext().storage(`gs://${storageBucket}`);
 
   await assertFails(
     uploadBytes(ref(signedInStorage, "avatars/alice/avatar.png"), payload),

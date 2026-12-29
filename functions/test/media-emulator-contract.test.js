@@ -18,16 +18,18 @@ const mediaPlaneTest = fs.readFileSync(
   "utf8",
 );
 
-test("media integration uses the same valid demo project as the locked local Firebase CLI", () => {
+test("media integration targets the exact production project and is blocked until safe local injection", () => {
   const command = packageJson.scripts["test:media-integration"];
   const project = command.match(/--project\s+(\S+)/)?.[1];
-  assert.equal(project, "demo-x-mood-platform-media");
+  assert.equal(project, "mawda-app-2026");
   assert.match(command, /npx --no-install firebase emulators:exec/);
   assert.match(command, /--only firestore,storage/);
-  assert.match(integration, /const MEDIA_TEST_PROJECT_ID = "demo-x-mood-platform-media"/);
-  assert.match(integration, /project_id:\s*MEDIA_TEST_PROJECT_ID/);
-  assert.match(integration, /initializeApp\(\{ projectId: MEDIA_TEST_PROJECT_ID/);
-  assert.doesNotMatch(integration, /demo-[A-Za-z0-9_-]*[ \t]+[A-Za-z0-9_-]+/);
+  assert.match(integration, /const MEDIA_TEST_PROJECT_ID = localRouting\.PROJECT_ID/);
+  assert.match(integration, /requireInjectedAdminClient/);
+  assert.match(integration, /requireVerifiedStorageBucket/);
+  assert.doesNotMatch(integration, /GOOGLE_APPLICATION_CREDENTIALS|generateKeyPairSync/);
+  assert.equal(firebase.emulators.firestore.host, "127.0.0.1");
+  assert.equal(firebase.emulators.storage.host, "127.0.0.1");
   assert.ok(firebase.emulators?.firestore?.port);
   assert.ok(firebase.emulators?.storage?.port);
 });
@@ -58,18 +60,16 @@ test("scanner callback uses one valid HTTP header token across gateway, backend 
   }
 });
 
-test("all Firebase Emulator package scripts use isolated valid demo project IDs and supported CLI options", () => {
+test("all Firebase Emulator package scripts use exact production project IDs and guarded local CLI options", () => {
   const scripts = Object.entries(packageJson.scripts)
     .filter(([, command]) => /firebase emulators:(?:exec|start)/.test(command));
   assert.ok(scripts.length > 0, "at least one isolated emulator script must exist");
   for (const [name, command] of scripts) {
     const projects = [...command.matchAll(/--project\s+([^\s"']+)/g)].map((match) => match[1]);
     assert.equal(projects.length, 1, name + " must specify exactly one emulator project");
-    assert.match(
-      projects[0],
-      /^demo-x-mood-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      name + " must use a lowercase isolated demo project ID",
-    );
+    assert.equal(projects[0], "mawda-app-2026", name + " must use the exact production project ID");
+    assert.equal(packageJson.scripts["pre" + name], "node scripts/verify-local-emulator-launch.cjs");
+    assert.ok(command.startsWith("node scripts/verify-local-emulator-launch.cjs && "), name + " must refuse direct npm --ignore-scripts launches");
     assert.doesNotMatch(
       command,
       /(?:^|\s)--(?:cwd|dir)(?:\s|=|$)/,
@@ -93,7 +93,7 @@ test("Functions entrypoint and media regression use the canonical normalized med
 });
 
 
-test("storage-backed emulator integrations configure the Storage Emulator before Admin/media imports", () => {
+test("storage-backed emulator integrations enforce the storage/credential-free preflight before Admin/media imports", () => {
   const integrationPaths = [
     "chat-retention.integration.test.js",
     "member-profile-media.integration.test.js",
@@ -107,7 +107,7 @@ test("storage-backed emulator integrations configure the Storage Emulator before
       path.join(root, "functions/test/integration", filename),
       "utf8",
     );
-    const emulatorHost = source.indexOf("process.env.STORAGE_EMULATOR_HOST");
+    const emulatorHost = source.indexOf("localRouting.requireInjectedAdminClient");
     const imports = [
       source.indexOf('require("firebase-admin/app")'),
       source.indexOf('require("firebase-admin/firestore")'),
@@ -115,23 +115,25 @@ test("storage-backed emulator integrations configure the Storage Emulator before
       source.indexOf('require("../../lib/index")'),
       source.indexOf('require("../../lib/media")'),
     ].filter((index) => index >= 0);
-    assert.ok(emulatorHost >= 0, filename + " must configure STORAGE_EMULATOR_HOST");
+    assert.ok(emulatorHost >= 0, filename + " must enforce the pre-import local routing interlock");
+    assert.ok(source.includes("requireVerifiedStorageBucket"), filename + " must reject an unverified storage bucket");
     assert.ok(imports.length > 0, filename + " must import its Firebase Admin/media dependencies");
     assert.ok(emulatorHost < Math.min(...imports),
-      filename + " must configure the Storage Emulator before Admin/media imports");
+      filename + " must guard local routing before Admin/media imports");
     assert.doesNotMatch(source, /demo-[A-Z][A-Za-z0-9 -]*-/,
       filename + " must not use a malformed Firebase demo project ID");
   }
 });
 
-test("emulator backup/restore smoke script uses a valid isolated demo project", () => {
+test("emulator backup/restore smoke script uses the exact production ID and refuses unverified Storage", () => {
   const source = fs.readFileSync(
     path.join(root, "functions/scripts/test-emulator-backup-restore.cjs"),
     "utf8",
   );
   const projectId = source.match(/const projectId = ["']([^"']+)["'];/)?.[1];
   assert.ok(projectId, "backup/restore script must declare its emulator project ID");
-  assert.match(projectId, /^demo-x-mood-platform-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.equal(projectId, "mawda-app-2026");
+  assert.match(source, /requireVerifiedStorageBucket/);
   assert.match(source, /"emulators:start"/);
   assert.match(source, /"firestore,storage"/);
   assert.match(source, /"--config", "\.\.\/firebase\.json"/);
@@ -146,47 +148,26 @@ function listSourceFiles(directory) {
   });
 }
 
-test("all Functions test and script demo project IDs are lowercase, valid isolated identifiers", () => {
-  const projectPrefix = ["demo", "x", "mood", "platform"].join("-") + "-";
-  const demoProjectPattern = new RegExp(
-    "^" + projectPrefix + "[a-z0-9]+(?:-[a-z0-9]+)*$",
-  );
-  for (const directory of ["functions/test", "functions/scripts"]) {
-    for (const file of listSourceFiles(path.join(root, directory))) {
-      const source = fs.readFileSync(file, "utf8");
-      for (const match of source.matchAll(/["'](demo-[^"']+)["']/g)) {
-        const candidate = match[1];
-        // Ignore regex examples and prefixes; validate only concrete project ID literals.
-        if (/[\[\]()*+?|^$]/.test(candidate) || candidate.endsWith("-")) continue;
-        assert.match(
-          candidate,
-          demoProjectPattern,
-          "Invalid Firebase Emulator project ID in " + file + ": " + candidate,
-        );
-      }
-    }
+test("actual integration routing source has no alternate environment project literals", () => {
+  for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
+    const source = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /["']demo-x-mood-platform-[^"']+["']/);
+    assert.doesNotMatch(source, /(?:projectId|GCLOUD_PROJECT)[^\n]*mawda-app-2026-platform-/);
+    assert.match(source, /requireInjectedAdminClient/);
   }
 });
 
-test("Storage-backed integration suites configure Emulator targets before Firebase Admin imports", () => {
-  const paths = [
-    "functions/test/integration/media-legal-hold.integration.test.js",
-    "functions/test/integration/chat-retention.integration.test.js",
-    "functions/test/integration/direct-message-deletion.integration.test.js",
-    "functions/test/integration/member-profile-media.integration.test.js",
-  ];
-  for (const relative of paths) {
-    const source = fs.readFileSync(path.join(root, relative), "utf8");
-    const storageTarget = source.indexOf("process.env.STORAGE_EMULATOR_HOST");
-    const firebaseConfig = source.indexOf("process.env.FIREBASE_CONFIG");
+test("Storage-backed suites establish the same pre-import guard and reject unverified buckets", () => {
+  const paths = ["media-legal-hold", "chat-retention", "direct-message-deletion", "member-profile-media"];
+  for (const name of paths) {
+    const source = fs.readFileSync(path.join(root, "functions/test/integration", name + ".integration.test.js"), "utf8");
+    const preflight = source.indexOf("requireInjectedAdminClient");
     const adminImport = source.search(/require\(["']firebase-admin\//);
-    assert.ok(storageTarget >= 0 && firebaseConfig >= 0 && adminImport >= 0,
-      relative + " must explicitly configure its emulator before importing Firebase Admin");
-    assert.ok(storageTarget < adminImport && firebaseConfig < adminImport,
-      relative + " initializes Firebase Admin before selecting the emulator");
+    assert.ok(preflight >= 0 && adminImport >= 0 && preflight < adminImport);
+    assert.match(source, /requireVerifiedStorageBucket/);
+    assert.doesNotMatch(source, /\.appspot\.com|GOOGLE_APPLICATION_CREDENTIALS/);
   }
 });
-
 
 test("emulator backup/restore smoke test invokes the repository-pinned Firebase CLI", () => {
   const source = fs.readFileSync(

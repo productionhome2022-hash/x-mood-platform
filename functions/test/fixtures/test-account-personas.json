@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "environmentPolicy": {
-    "allowedProjectIdPrefix": "demo-x-mood-platform-",
+    "allowedProjectId": "mawda-app-2026",
     "requiredEmulators": [
       "FIREBASE_AUTH_EMULATOR_HOST",
       "FIRESTORE_EMULATOR_HOST"
     ],
-    "neverSeedProduction": true
+    "neverSeedLiveProduction": true
   },
   "personas": [
     {

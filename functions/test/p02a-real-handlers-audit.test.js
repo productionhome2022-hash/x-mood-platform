@@ -1,3 +1,6 @@
+import localRouting from "../scripts/local-emulator-routing.cjs";
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,10 +10,6 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const libIndexPath = path.resolve(process.cwd(), "lib/index.js");
 
-process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || "mawda-app-2026-platform-p02a-isolated";
-process.env.FIREBASE_PROJECT = process.env.FIREBASE_PROJECT || "mawda-app-2026-platform-p02a-isolated";
-process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
-process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || "127.0.0.1:9099";
 
 describe("P02-A Compiled Functions Exports & Callable/Guard Verification (Regression)", () => {
   it("loads compiled functions/lib/index.js and verifies exported handler entries", () => {

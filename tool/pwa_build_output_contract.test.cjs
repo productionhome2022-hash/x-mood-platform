@@ -4,6 +4,7 @@ const path = require("node:path");
 const test = require("node:test");
 const repoRoot = path.resolve(__dirname, "..");
 const flutterCiWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/flutter-ci.yml"), "utf8");
+const buildWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/execution-verification-gate.yml"), "utf8");
 const hostingWorkflow = fs.readFileSync(path.join(repoRoot, ".github/workflows/firebase-hosting-merge.yml"), "utf8");
 
 
@@ -45,8 +46,9 @@ test("built install prompt and Firebase background messaging worker are included
 });
 
 test("all Web/PWA release builds disable the legacy Flutter service worker", () => {
-  assert.ok(flutterCiWorkflow.includes("flutter build web --release --pwa-strategy=none"));
-  assert.ok(hostingWorkflow.includes("flutter build web --release --pwa-strategy=none"));
+  assert.ok(buildWorkflow.includes("flutter build web --release --pwa-strategy=none"));
+  assert.ok(!flutterCiWorkflow.includes("flutter build web --release"));
+  assert.ok(!hostingWorkflow.includes("flutter build web --release"));
 });
 
 test("built output uses the persistent combined PWA/Firebase worker, not Flutter's unregistering worker", () => {

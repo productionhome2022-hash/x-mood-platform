@@ -39,7 +39,7 @@ jobs:
           current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
           if [[ "$current_main" != "$SHA" ]]; then
             echo "SUPERSEDED: constitutional preflight completed for $SHA after main advanced to $current_main. No static verification, tests, build or release will run for this stale SHA."
-            exit 0
+            exit 1
           fi
 
           required_checks=(
@@ -51,7 +51,7 @@ jobs:
             current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
             if [[ "$current_main" != "$SHA" ]]; then
               echo "SUPERSEDED: main advanced to $current_main while static verification was pending. Downstream jobs will reject this stale SHA."
-              exit 0
+              exit 1
             fi
             pages="$(gh api --paginate --slurp "repos/$REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
             runs="$(jq 'add' <<< "$pages")"
@@ -96,7 +96,7 @@ jobs:
               current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
               if [[ "$current_main" != "$SHA" ]]; then
                 echo "SUPERSEDED: static verification passed for $SHA, but main advanced to $current_main. No downstream test or release is authorized for this stale SHA."
-                exit 0
+                exit 1
               fi
               echo "STATIC_VERIFICATION_GATE_PASS: constitutional preflight and all three exact-SHA static checks succeeded."
               exit 0
@@ -107,6 +107,72 @@ jobs:
           echo "BLOCKED: static verification did not complete within the 60-minute gate window."
           exit 1
 
+  build_web:
+    name: Build and verify the production Web/PWA artifact
+    needs: verify
+    if: needs.verify.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Verify exact current SHA before candidate build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA" || { echo BLOCKED_STALE_SHA; exit 1; }
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Self-test candidate fingerprint and attestation verifier
+        run: python3 scripts/test_verify_web_candidate.py
+      - name: Validate production Web configuration without exposing values
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+          WEB_FCM_VAPID_KEY: ${{ vars.MAWDA_PRODUCTION_FCM_VAPID_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$WEB_FIREBASE_API_KEY"
+          test -n "$WEB_APP_CHECK_SITE_KEY"
+          [[ "$WEB_FCM_VAPID_KEY" =~ ^[A-Za-z0-9_-]{87}$ ]]
+          case "$WEB_FIREBASE_API_KEY" in AIza*) ;; *) exit 1;; esac
+      - name: Build X-MOOD PLATFORM Web/PWA
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+          WEB_FCM_VAPID_KEY: ${{ vars.MAWDA_PRODUCTION_FCM_VAPID_KEY }}
+        run: |
+          set -euo pipefail
+          flutter build web --release --pwa-strategy=none --no-wasm-dry-run \
+            --dart-define=x_mood_FIREBASE_ENV=production \
+            --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" \
+            --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY" \
+            --dart-define=x_mood_FCM_VAPID_KEY="$WEB_FCM_VAPID_KEY" \
+            --dart-define=x_mood_WEB_APP_URL=https://x-mood-platform.web.app/
+          test -s build/web/index.html
+          node scripts/write_production_web_config.cjs
+          python3 scripts/verify_web_candidate.py create build/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-platform-web-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/web/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  execution_safety:
+    name: Fail closed before test fan-out until emulator isolation is verified
+    needs: build_web
+    runs-on: ubuntu-24.04
+    steps:
       - name: Checkout exact SHA for emulator execution safety interlock
         uses: actions/checkout@v5
         with:

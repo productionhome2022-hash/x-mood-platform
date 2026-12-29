@@ -2,16 +2,51 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-test('brand lockup always pairs the approved complete logo with the exact official name', () => {
+test('brand lockup pairs the exact approved transparent artwork and source-derived horizontal wordmark', () => {
   const widget = read('lib/widgets/platform_brand_lockup.dart');
-  assert.match(widget, /assets\/Xmodule platform logo web\.webp/);
-  assert.match(widget, /X-MOOD PLATFORM/);
-  assert.doesNotMatch(widget, /X-MOOD Platform/);
-  assert.doesNotMatch(widget, /Icons\.all_inclusive/);
+  assert.match(widget, /assets\/X-MOOD-PLATFORM-official-transparent\.png/);
+  assert.match(widget, /assets\/X-MOOD-PLATFORM-official-horizontal-wordmark\.png/);
+  assert.match(widget, /officialName = 'X-MOOD PLATFORM'/);
+  assert.match(widget, /label: officialName/);
+  assert.match(widget, /excludeSemantics:\s*true/);
+  assert.match(widget, /textDirection:\s*TextDirection\.ltr/);
+  assert.match(widget, /FittedBox\(/);
+  assert.match(widget, /fit:\s*BoxFit\.scaleDown/);
+  assert.match(widget, /Image\.asset\(\s*logoAsset,/);
+  assert.match(widget, /Image\.asset\(\s*wordmarkAsset,/);
+  assert.ok(widget.indexOf('key: logoKey') < widget.indexOf('key: wordmarkKey'));
+  assert.doesNotMatch(widget, /TextOverflow\.ellipsis|X-MOOD Platform|Icons\.all_inclusive/);
+});
+
+test('the extracted RGBA logo and composed wordmark are pinned, and both original source assets are unchanged', () => {
+  const pinned = {
+    'assets/Xmodule platform logo web.webp': '54176c08d60df9ca7904221fce104e574562e2a3e04e27f51332bcc235b035be',
+    'assets/file_00000000ce148210963fc5e72de98e9d.png': 'f21eb40d22ac815a83e12d797ae96164aca402c5c5cc17ab2d781e0da628307c',
+    'assets/X-MOOD-PLATFORM-official-transparent.png': '88208f8cc8c8390efca2a3b1069a430d010c438b0fd0bbfacc057dfa85623458',
+    'assets/X-MOOD-PLATFORM-official-horizontal-wordmark.png': '7b90ac8fc2c44c51f8ccdfd7625caf50783420e44895bd387af3a16a2e560a2f',
+  };
+  for (const [relative, hash] of Object.entries(pinned)) {
+    const bytes = fs.readFileSync(path.join(root, relative));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), hash, relative);
+  }
+  // IHDR checks protect the approved source-derived RGBA canvas dimensions.
+  for (const [relative, width, height] of [
+    ['assets/X-MOOD-PLATFORM-official-transparent.png', 1536, 1024],
+    ['assets/X-MOOD-PLATFORM-official-horizontal-wordmark.png', 2057, 227],
+  ]) {
+    const bytes = fs.readFileSync(path.join(root, relative));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(bytes.subarray(12, 16).toString('ascii'), 'IHDR');
+    assert.equal(bytes.readUInt32BE(16), width);
+    assert.equal(bytes.readUInt32BE(20), height);
+    assert.equal(bytes[24], 8, 'expected 8-bit PNG channels');
+    assert.equal(bytes[25], 6, 'expected RGBA color type');
+  }
 });
 
 test('entry, member, guest, verification and contract surfaces render the canonical lockup', () => {

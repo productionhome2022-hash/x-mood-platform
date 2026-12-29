@@ -140,15 +140,22 @@
   },
   "emulators": {
     "firestore": {
+      "host": "127.0.0.1",
       "port": 8080
     },
     "storage": {
+      "host": "127.0.0.1",
       "port": 9199
     },
     "ui": {
       "enabled": false
     },
+    "functions": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
     "auth": {
+      "host": "127.0.0.1",
       "port": 9099
     }
   }

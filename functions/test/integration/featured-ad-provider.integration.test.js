@@ -1,8 +1,11 @@
+const localRouting = require("../../scripts/local-emulator-routing.cjs");
+localRouting.requireInjectedAdminClient(["firestore"]);
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createHash, createHmac, randomUUID } = require("node:crypto");
-const { getApps, initializeApp } = require("firebase-admin/app");
-if (getApps().length === 0) initializeApp();
+const { getApps } = require("firebase-admin/app");
+if (getApps().length === 0) throw new Error("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
 const { getFirestore } = require("firebase-admin/firestore");
 const { completeFeaturedAdViewingSession, receiveFeaturedAdProviderEvent } = require("../../lib/index");
 const { featuredAdCampaignMemberCounterId } = require("../../lib/featured-ad-rewards");
