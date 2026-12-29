@@ -117,6 +117,17 @@ class Tests(unittest.TestCase):
     row["finalFullHd4kRequirementRemains"]=True
     row["assets"][0]["notUpscaled"]=False
     with self.assertRaises(ValueError):v.visual_state(ROOT,SOURCE,tmp)
+ def test_workflow_runner_context_is_step_scoped(self):
+  for name in ('scoped-landing-build.yml','scoped-landing-hosting.yml'):
+   data=(ROOT/'.github/workflows'/name).read_text()
+   # GitHub does not expose runner context in jobs.<job_id>.env.
+   job_env=False
+   for line in data.splitlines():
+    if line=='    env:':job_env=True;continue
+    if job_env and line.strip() and len(line)-len(line.lstrip())<=4:job_env=False
+    if job_env:self.assertNotIn('runner.',line)
+   self.assertIn('OUT=$RUNNER_TEMP/scoped-landing-candidate',data)
+   self.assertIn('>> "$GITHUB_ENV"',data)
  def test_receipt_never_authorizes_release(self):
   with patch.object(v,"exact_artifact",return_value="f"*64),patch.object(v,"provider_state",return_value="e"*64),patch.object(v,"visual_state",return_value="d"*64):
    r=v.receipt(ROOT,SOURCE,ROOT,"10","2")

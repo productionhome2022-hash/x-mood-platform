@@ -24,8 +24,9 @@ jobs:
     env:
       SHA: ${{ inputs.source_sha }}
       GH_TOKEN: ${{ github.token }}
-      OUT: ${{ runner.temp }}/scoped-landing-candidate
     steps:
+      - name: Initialize isolated artifact directory after runner allocation
+        run: echo "OUT=$RUNNER_TEMP/scoped-landing-candidate" >> "$GITHUB_ENV"
       - name: Reject unauthorized or stale dispatch instead of a skipped success
         run: |
           set -euo pipefail
@@ -80,8 +81,9 @@ jobs:
     env:
       SHA: ${{ inputs.source_sha }}
       GH_TOKEN: ${{ github.token }}
-      OUT: ${{ runner.temp }}/scoped-landing-candidate
     steps:
+      - name: Initialize isolated artifact directory after runner allocation
+        run: echo "OUT=$RUNNER_TEMP/scoped-landing-candidate" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source_sha }}

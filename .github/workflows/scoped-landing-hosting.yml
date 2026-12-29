@@ -53,8 +53,9 @@ jobs:
       OWNER_ACCEPTANCE_EVIDENCE_SHA256: ${{ inputs.artifact_acceptance_evidence_sha256 }}
       SCOPE_ACCEPTANCE: ${{ inputs.scope_acceptance }}
       GH_TOKEN: ${{ github.token }}
-      OUT: ${{ runner.temp }}/scoped-landing-candidate
     steps:
+      - name: Initialize isolated artifact directory after runner allocation
+        run: echo "OUT=$RUNNER_TEMP/scoped-landing-candidate" >> "$GITHUB_ENV"
       - name: Reject unauthorized or stale dispatch instead of a skipped success
         run: |
           set -euo pipefail
