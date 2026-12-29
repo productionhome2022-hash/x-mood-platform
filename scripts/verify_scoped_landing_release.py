@@ -149,27 +149,29 @@ def visual_state(repo,source,out):
     temporary=row["status"]=="OWNER_APPROVED_TEMPORARY_NATIVE_RESOLUTION_ONLY"
     slots=TEMPORARY_VISUAL_SLOTS if temporary else VISUAL_SLOTS
     if temporary:
-      require(row.get("ownerApprovalEvidenceSha256")==TEMPORARY_VISUAL_DECISION and row.get("ownerApprovalMessageId")==TEMPORARY_VISUAL_MESSAGE and row.get("ownerApprovalDecisionUtc")==TEMPORARY_VISUAL_DECISION_UTC and row.get("finalFullHd4kRequirementRemains") is True,"TEMPORARY_NATIVE_EXCEPTION_NOT_EXACT_OWNER_DECISION")
+      require(row.get("ownerApprovalEvidenceSha256")==TEMPORARY_VISUAL_DECISION and row.get("ownerApprovalMessageId")==TEMPORARY_VISUAL_MESSAGE and row.get("ownerApprovalDecisionUtc")==TEMPORARY_VISUAL_DECISION_UTC and row.get("finalFullHd4kRequirementRemains") is True and row.get("layoutCorrectionEvidenceMessageId")=="Sentinel_139b0b2b16d4819190922e67b2833959" and row.get("layoutCorrectionEvidenceSha256")=="91917fd35acf88b1ca1a325c7bdd943c949024dfd43da4f2f380f86d919c18ab" and row.get("mobileLandingCinematic")=="NONE_PER_APPROVED_REFERENCE" and row.get("desktopLayoutReferencePolicy")=="APPROVED_DESKTOP_LAYOUT_WITH_AUTHORIZATION_ONLY_FOR_CINEMATIC_REPLACEMENT","TEMPORARY_NATIVE_EXCEPTION_NOT_EXACT_OWNER_DECISION")
     assets=row.get("assets")
     require(isinstance(assets,list) and len(assets)==4 and {a.get("slot") for a in assets}==set(slots),"FOUR_ORIGINAL_LANDING_SCENES_REQUIRED")
     hashes=set();paths=set()
     for a in assets:
-      source_path=Path(a.get("sourcePath","")); site_path=Path(a.get("sitePath",""))
+      source_path=Path(a.get("sourcePath","")); mobile_home_only=temporary and a["slot"].startswith("mobile-"); site_path=None if mobile_home_only else Path(a.get("sitePath",""))
       require(source_path.parts[:1]==("assets",) and "design_references" not in source_path.parts and
         all(x not in ("..",".") for x in source_path.parts) and source_path.suffix.lower()==".png" and
-        not site_path.is_absolute() and all(x not in ("..",".") for x in site_path.parts) and site_path.suffix.lower()==".png",
+        (mobile_home_only and a.get("sitePath") is None and a.get("usage")=="MOBILE_HOME_ONLY_RETAINED_NOT_PACKAGED" or (not mobile_home_only and not site_path.is_absolute() and all(x not in ("..",".") for x in site_path.parts) and site_path.suffix.lower()==".png")),
         "REFERENCE_ONLY_OR_UNSAFE_VISUAL_PATH")
-      original=exact_file(repo,source,source_path); deployed=out/"site"/site_path
+      original=exact_file(repo,source,source_path); deployed=None if mobile_home_only else out/"site"/site_path
       width,height=native_png_dimensions(original,set(slots.values()))
       require((width,height)==slots[a["slot"]] and a.get("width")==width and a.get("height")==height,
         "VISUAL_NATIVE_SIZE_REQUIRED")
       h=digest_bytes(original)
       if temporary:
-        require(h==TEMPORARY_VISUAL_HASHES[a["slot"]] and str(site_path)=="scenes/"+a["slot"]+".png","TEMPORARY_EXCEPTION_ASSET_NOT_EXACT")
-      require(a.get("sha256")==h and h not in hashes and str(site_path) not in paths and
-        deployed.is_file() and not deployed.is_symlink() and deployed.read_bytes()==original and
+        require(h==TEMPORARY_VISUAL_HASHES[a["slot"]] and (mobile_home_only or (a.get("usage")=="DESKTOP_EXTERNAL_LANDING" and str(site_path)=="scenes/"+a["slot"]+".png")),"TEMPORARY_EXCEPTION_ASSET_NOT_EXACT")
+      require(a.get("sha256")==h and h not in hashes and (mobile_home_only or (str(site_path) not in paths and deployed.is_file() and not deployed.is_symlink() and deployed.read_bytes()==original)) and
         a.get("originalIndependent") is True and a.get("notUpscaled") is True,"VISUAL_ARTIFACT_OR_ORIGINALITY_EVIDENCE_MISMATCH")
-      hashes.add(h);paths.add(str(site_path))
+      hashes.add(h)
+      if not mobile_home_only: paths.add(str(site_path))
+    if temporary:
+      require(not any((out/"site"/"scenes"/f"{slot}.png").exists() for slot in ("mobile-light","mobile-dark")),"MOBILE_HOME_SCENES_FORBIDDEN_IN_PUBLIC_LANDING")
     return digest_bytes(raw)
 
 def exact_artifact(repo,source,out):
@@ -180,7 +182,7 @@ def exact_artifact(repo,source,out):
     require(scope.get("scope")==SCOPE and scope.get("sourceSha")==source and scope.get("actualProjectId")==PROJECT and
       scope.get("hostingTarget")=="branded" and scope.get("site")==URL and scope.get("releaseAuthorized") is False
       and scope.get("externalProviderAccess")=="NONE_IN_ARTIFACT" and scope.get("protectedAccountAndServiceRoutes")=="UNAVAILABLE"
-      and scope.get("approvedNativeCinematicAssetAcceptance")=="OWNER_APPROVED_TEMPORARY_NATIVE_RESOLUTION_ONLY" and scope.get("finalFullHd4kRequirementRemains") is True,"SCOPE_METADATA_OR_VISUAL_APPROVAL_MISMATCH")
+      and scope.get("approvedNativeCinematicAssetAcceptance")=="OWNER_APPROVED_TEMPORARY_NATIVE_RESOLUTION_ONLY" and scope.get("finalFullHd4kRequirementRemains") is True and scope.get("mobileLandingCinematic")=="NONE_PER_APPROVED_REFERENCE","SCOPE_METADATA_OR_VISUAL_APPROVAL_MISMATCH")
     config=read_json(out/"hosting.json")
     require(set(config)=={"hosting"} and config["hosting"].get("target")=="branded" and config["hosting"].get("public")=="site" and
       not config["hosting"].get("rewrites") and not config["hosting"].get("redirects") and not config["hosting"].get("predeploy") and not config["hosting"].get("postdeploy"),"NON_HOSTING_OR_REWRITE_CONFIG")

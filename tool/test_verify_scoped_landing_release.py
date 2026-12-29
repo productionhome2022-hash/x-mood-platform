@@ -105,10 +105,14 @@ class Tests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    tmp=pathlib.Path(d)
    for asset in row["assets"]:
-    dest=tmp/"site"/asset["sitePath"];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((ROOT/asset["sourcePath"]).read_bytes())
+    if asset["sitePath"] is not None:
+     dest=tmp/"site"/asset["sitePath"];dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes((ROOT/asset["sourcePath"]).read_bytes())
    def exact(_r,_s,p):return json.dumps(row).encode() if p==v.VISUAL_RECORD else (ROOT/p).read_bytes()
    with patch.object(v,"exact_file",side_effect=exact):
     self.assertEqual(v.visual_state(ROOT,SOURCE,tmp),v.digest_bytes(json.dumps(row).encode()))
+    forbidden=tmp/"site"/"scenes"/"mobile-dark.png";forbidden.write_bytes(b"not allowed")
+    with self.assertRaises(ValueError):v.visual_state(ROOT,SOURCE,tmp)
+    forbidden.unlink()
     row["ownerApprovalMessageId"]="fake"
     with self.assertRaises(ValueError):v.visual_state(ROOT,SOURCE,tmp)
     row["ownerApprovalMessageId"]=v.TEMPORARY_VISUAL_MESSAGE

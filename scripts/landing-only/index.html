@@ -1,10 +1,81 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="dark" data-mode="auto">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#071A2B"><meta name="referrer" content="no-referrer"><meta name="application-name" content="X-MOOD PLATFORM"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="X-MOOD PLATFORM">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0e20"><meta name="referrer" content="no-referrer"><meta name="application-name" content="X-MOOD PLATFORM"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="X-MOOD PLATFORM">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="canonical" href="https://x-mood-platform.web.app/"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icons/x-mood-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><link rel="stylesheet" href="/landing.css"><title>X-MOOD PLATFORM</title>
 <script src="/install-prompt.js" defer></script><script src="/landing.js" defer></script>
 </head>
-<body><header><div class="brand" aria-label="X-MOOD PLATFORM"><img src="/brand/logo.png" alt=""><img src="/brand/wordmark.png" alt="X-MOOD PLATFORM"></div><nav aria-label="Display settings"><label><span data-copy="language">اللغة</span><select id="language"><option value="auto">Auto</option><option value="ar" selected>العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label><label><span data-copy="theme">المظهر</span><select id="theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark" selected>Dark</option></select></label></nav></header>
-<main><section class="intro"><h1>X-MOOD PLATFORM</h1><p class="tagline" data-copy="tagline">عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية</p></section><section class="card" aria-labelledby="scope"><h2 id="scope" data-copy="scope">واجهة الهبوط والتثبيت فقط</h2><p data-copy="unavailable">الحسابات وتسجيل الدخول والعضوية وجميع الخدمات غير متاحة حالياً.</p><div class="account-actions"><button type="button" disabled data-copy="login">تسجيل الدخول</button><button type="button" disabled data-copy="register">إنشاء حساب</button></div><div class="apps" aria-label="Application options"><button type="button" id="pwa"><img src="/icons/x-mood-192.png" alt="">PWA</button><button type="button" id="android">Android</button><button type="button" id="ios">iOS</button></div><button type="button" id="install" class="primary" data-copy="install">تثبيت المنصة على جهازي</button><p id="status" role="status" aria-live="polite"></p><div class="legal"><button type="button" disabled data-copy="privacy">الخصوصية — بانتظار الاعتماد</button><button type="button" disabled data-copy="terms">الشروط — بانتظار الاعتماد</button><button type="button" disabled data-copy="support">الدعم — بانتظار التفعيل</button></div></section></main><footer data-copy="footer">X-MOOD PLATFORM — لا تتطلب واجهة الهبوط حساباً.</footer></body></html>
+<body>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M19.8 4.2 17.6 6.4M6.4 17.6l-2.2 2.2"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14.5A9.2 9.2 0 0 1 9.5 3.1a9.3 9.3 0 1 0 11.4 11.4Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 10v11h5v-6h4v6h5V10"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 20v-3a6 6 0 0 1 12 0v3M5 8a2.5 2.5 0 0 0 0 5m14-5a2.5 2.5 0 0 1 0 5M3 19v-2a3 3 0 0 1 2-3m16 5v-2a3 3 0 0 0-2-3"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="5" rx="7" ry="3"/><path d="M2 5v4c0 2 3 3 7 3s7-1 7-3V5M2 9v4c0 2 3 3 7 3m-7-3v4c0 2 3 3 7 3"/><ellipse cx="17" cy="14" rx="5" ry="3"/><path d="M12 14v4c0 2 2 3 5 3s5-1 5-3v-4"/></symbol>
+<symbol id="i-ads" viewBox="0 0 24 24"><path d="M3 9h6l10-5v16l-10-5H3zM6 15l2 6h4l-2-6m11-5 2-2m-2 6 2 2"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-9 9H4l2-4a9 9 0 1 1 15-5Z"/><path d="M7 11h.01M12 11h.01M17 11h.01" stroke-width="3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zm4 11h6"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m2-8h10m-4-4 4 4-4 4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20M4.5 6.5h15m-15 11h15"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v7c0 5-9 9-9 9s-9-4-9-9V6zM7 12l3 3 7-7"/></symbol>
+<symbol id="i-support" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v7l-4 3h-5m-9-8h4v7H3zm14 0h4v7h-4z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 22v-3a7 7 0 0 1 14 0v3m4-16v8m-4-4h8"/></symbol>
+<symbol id="i-guest" viewBox="0 0 24 24"><path d="M3 9h18M6 9l2-6h8l2 6M3 15h18m-10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm8 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-8z"/></symbol>
+<symbol id="i-infinity" viewBox="0 0 24 24"><path d="M12 12 8 8a5 5 0 1 0 0 8l8-8a5 5 0 1 1 0 8z"/></symbol>
+<symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 8a6 6 0 0 1 12 0H6zm1 1h10v9h-2v4h-2v-4h-2v4H9v-4H7zm-3 1h2v7H4zm14 0h2v7h-2z"/><path d="m8 2 1 2m7-2-1 2"/><circle cx="9" cy="6" r=".5"/><circle cx="15" cy="6" r=".5"/></symbol>
+<symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16 3c1.8-1.6 1.7-3 1.7-3S15.9.2 14.5 1.6a5.5 5.5 0 0 0-1.6 3.6C14.3 5 15 4.1 16 3ZM20.5 17.8c-1.2 2.8-2.4 5-4.3 5-1.6 0-2.1-1-4-1s-2.5 1-4 1C6.5 22.8 3 18 3 13.2 3 8.7 5.6 6 8.8 6c1.8 0 2.8 1.1 3.9 1.1S15.5 6 17 6c1.1 0 3.2.5 4.5 2.4a6.1 6.1 0 0 0-1 9.4Z"/></symbol>
+<symbol id="i-google" viewBox="0 0 24 24"><path stroke="none" fill="#4285F4" d="M22.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h6a5.1 5.1 0 0 1-2.2 3.3v2.7h3.5c2-1.8 3.3-4.5 3.3-7.9Z"/><path stroke="none" fill="#34A853" d="M12 23c3 0 5.6-1 7.3-2.8l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.3-2-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23Z"/><path stroke="none" fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path stroke="none" fill="#EA4335" d="M12 5.4c1.7 0 3.1.6 4.3 1.7l3.2-3.2A10.7 10.7 0 0 0 12 1 11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.4 9.1 5.4 12 5.4Z"/></symbol>
+</defs></svg>
+<header class="top-header">
+  <div class="brand" aria-label="X-MOOD PLATFORM"><img src="/brand/logo.png" alt=""><img src="/brand/wordmark.png" alt="X-MOOD PLATFORM"></div>
+  <div class="desktop-nav" dir="ltr" aria-label="Navigation">
+    <label class="theme-desktop control"><svg class="icon gold" aria-hidden="true"><use href="#i-sun"/></svg><select id="theme" aria-label="Display mode"><option value="light">Light</option><option value="dark">Dark</option><option value="auto" selected>Auto</option></select></label>
+    <button class="nav-home" type="button" data-action="home"><svg class="icon"><use href="#i-home"/></svg><span data-copy="home">الرئيسية</span></button>
+    <button type="button" data-unavailable><svg class="icon gold"><use href="#i-grid"/></svg><span data-copy="features">المميزات</span></button>
+    <button type="button" data-unavailable><svg class="icon gold"><use href="#i-users"/></svg><span data-copy="community">المجتمع</span></button>
+    <button type="button" data-unavailable><svg class="icon gold"><use href="#i-coins"/></svg><span data-copy="economy">المتجر والاقتصاد</span></button>
+    <button type="button" data-unavailable><svg class="icon gold"><use href="#i-ads"/></svg><span data-copy="ads">الإعلانات</span></button>
+    <button class="nav-icon" type="button" data-unavailable data-label="profile"><svg class="icon violet"><use href="#i-person"/></svg></button>
+    <button class="nav-icon" type="button" data-unavailable data-label="chats"><svg class="icon cyan"><use href="#i-chat"/></svg></button>
+    <button class="nav-icon" type="button" data-unavailable data-label="notifications"><svg class="icon gold"><use href="#i-bell"/></svg></button>
+    <button class="nav-exit" type="button" disabled><svg class="icon"><use href="#i-exit"/></svg><span data-copy="logout">تسجيل الخروج</span></button>
+    <label class="language-desktop control"><svg class="icon gold"><use href="#i-globe"/></svg><select id="language" aria-label="Change language"><option value="ar" selected>العربية</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="auto">Auto</option></select></label>
+  </div>
+  <button type="button" class="mobile-mode" id="mobile-theme" aria-label="Display mode"><svg class="icon mode-light"><use href="#i-sun"/></svg><svg class="icon mode-dark"><use href="#i-moon"/></svg><span class="sr-only" id="mobile-mode-label">Auto</span></button>
+</header>
+<main class="landing-stage">
+  <section class="identity" aria-label="X-MOOD PLATFORM"><h1 class="sr-only">X-MOOD PLATFORM</h1><p class="tagline" data-copy="tagline">عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية</p></section>
+  <section class="landing-column" aria-label="Account and installation">
+    <section class="auth-panel framed" aria-labelledby="account-title">
+      <div class="panel-title"><div><h2 id="account-title" data-copy="account">تسجيل الدخول إلى حسابك</h2><p class="member-caption" data-copy="verifiedMembers">للأعضاء المسجلين والموثّقين</p></div><span class="identity-icon"><svg class="icon violet"><use href="#i-person"/></svg></span></div>
+      <div class="desktop-auth">
+        <label class="auth-field"><svg class="icon"><use href="#i-mail"/></svg><input type="email" disabled data-placeholder="email" aria-label="Email address" placeholder="البريد الإلكتروني"></label>
+        <label class="auth-field"><svg class="icon"><use href="#i-lock"/></svg><input type="password" disabled data-placeholder="password" aria-label="Password" placeholder="كلمة المرور"><svg class="icon eye"><use href="#i-eye"/></svg></label>
+        <div class="remember-row"><label><input disabled type="checkbox"><span data-copy="remember">تذكرني</span></label><button class="text-action" type="button" data-unavailable data-copy="forgot">نسيت كلمة المرور؟</button></div>
+        <button class="action-gradient" type="button" data-unavailable><svg class="icon"><use href="#i-shield"/></svg><span data-copy="login">الدخول الآمن</span></button>
+      </div>
+      <div class="mobile-auth">
+        <button class="google-action" type="button" data-unavailable><svg class="icon google"><use href="#i-google"/></svg><span data-copy="google">الدخول باستخدام Google</span></button>
+        <button class="action-gradient secure-email" type="button" data-unavailable><svg class="icon"><use href="#i-mail"/></svg><span><span data-copy="secureEmail">تسجيل الدخول بالبريد الإلكتروني</span><small data-copy="emailLink">رابط البريد الإلكتروني الآمن</small></span></button>
+      </div>
+      <div class="divider"><span data-copy="or">أو</span></div>
+      <button class="action-gradient register" type="button" data-unavailable><svg class="icon"><use href="#i-add"/></svg><span data-copy="register">إنشاء حساب جديد</span></button>
+      <button class="action-gradient guest" type="button" data-unavailable><svg class="icon"><use href="#i-guest"/></svg><span data-copy="guest">الدخول كضيف</span></button>
+      <p class="scope-note" id="scope-note" data-copy="unavailable">الدخول والعضوية غير متاحين حالياً.</p>
+    </section>
+    <section class="language-panel framed" aria-label="Change language"><h2><svg class="icon cyan"><use href="#i-globe"/></svg><span data-copy="language">تغيير اللغة</span></h2><div class="language-buttons" dir="rtl"><button type="button" data-lang="ar"><b>AR</b> العربية</button><button type="button" data-lang="en"><b>EN</b> English</button><button type="button" data-lang="es"><b>ES</b> Español</button><button type="button" data-lang="fr"><b>FR</b> Français</button></div></section>
+    <section class="apps-panel framed" aria-label="Platform applications"><h2><svg class="icon gold"><use href="#i-download"/></svg><span data-copy="applications">تطبيقات المنصة</span></h2><div class="apps" dir="ltr"><button type="button" id="android"><svg class="icon android"><use href="#i-android"/></svg><strong>Android</strong><small data-copy="nativeUnavailable">غير متاح حالياً</small></button><button type="button" id="ios"><svg class="icon apple"><use href="#i-apple"/></svg><strong>iOS</strong><small data-copy="nativeUnavailable">غير متاح حالياً</small></button><button type="button" id="pwa"><svg class="icon cyan"><use href="#i-globe"/></svg><strong>PWA</strong></button></div><button type="button" id="install" class="action-gradient install"><span data-copy="install">تثبيت المنصة على جهازي</span><svg class="icon"><use href="#i-download"/></svg></button></section>
+    <div class="legal"><button class="framed" type="button" data-unavailable><svg class="icon teal"><use href="#i-shield"/></svg><span data-copy="privacy">الخصوصية والشروط والأحكام</span></button><button class="framed" type="button" data-unavailable><svg class="icon cyan"><use href="#i-support"/></svg><span data-copy="support">مركز الإبلاغ عن الشكاوى والدعم التقني</span></button></div>
+  </section>
+  <p id="status" role="status" aria-live="polite" hidden></p>
+</main>
+<footer class="desktop-values" dir="ltr"><span><svg class="icon gold"><use href="#i-shield"/></svg><span data-copy="valuePrivacy">أمان وخصوصية عالية</span></span><span><svg class="icon gold"><use href="#i-bolt"/></svg><span data-copy="valueConnection">تواصل فوري وآمن</span></span><span><svg class="icon gold"><use href="#i-users"/></svg><span data-copy="valueCommunity">مجتمع عالمي متنوع</span></span><span><svg class="icon gold"><use href="#i-coins"/></svg><span data-copy="valueEconomy">اقتصاد رقمي متكامل</span></span><span><svg class="icon gold"><use href="#i-infinity"/></svg><span data-copy="valueFeatures">ميزات وتجربة استثنائية</span></span></footer>
+</body></html>

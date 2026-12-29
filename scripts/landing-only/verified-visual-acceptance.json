@@ -16,7 +16,8 @@
       "height": 941,
       "sha256": "56b6ccc55e84d9882cf71a1b22901d97054a6ecd631b71d4af1a115b054fe4ac",
       "originalIndependent": true,
-      "notUpscaled": true
+      "notUpscaled": true,
+      "usage": "DESKTOP_EXTERNAL_LANDING"
     },
     {
       "slot": "desktop-dark",
@@ -26,27 +27,34 @@
       "height": 941,
       "sha256": "3f9c91702fb13d4a4f2265f2bd70beda5500462085428a9c3181872dcee21383",
       "originalIndependent": true,
-      "notUpscaled": true
+      "notUpscaled": true,
+      "usage": "DESKTOP_EXTERNAL_LANDING"
     },
     {
       "slot": "mobile-light",
       "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-mobile-day-941x1672.png",
-      "sitePath": "scenes/mobile-light.png",
+      "sitePath": null,
       "width": 941,
       "height": 1672,
       "sha256": "a1b969c9219d6b1d6c2117a384c16f34457d10c186e1ac527e31af3c1ed83a15",
       "originalIndependent": true,
-      "notUpscaled": true
+      "notUpscaled": true,
+      "usage": "MOBILE_HOME_ONLY_RETAINED_NOT_PACKAGED"
     },
     {
       "slot": "mobile-dark",
       "sourcePath": "assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-mobile-night-941x1672.png",
-      "sitePath": "scenes/mobile-dark.png",
+      "sitePath": null,
       "width": 941,
       "height": 1672,
       "sha256": "fa2f4fe89e2f7c9eb93fe87702e4628cccbff33eac8ba2034d15c16f7878469f",
       "originalIndependent": true,
-      "notUpscaled": true
+      "notUpscaled": true,
+      "usage": "MOBILE_HOME_ONLY_RETAINED_NOT_PACKAGED"
     }
-  ]
+  ],
+  "layoutCorrectionEvidenceMessageId": "Sentinel_139b0b2b16d4819190922e67b2833959",
+  "mobileLandingCinematic": "NONE_PER_APPROVED_REFERENCE",
+  "desktopLayoutReferencePolicy": "APPROVED_DESKTOP_LAYOUT_WITH_AUTHORIZATION_ONLY_FOR_CINEMATIC_REPLACEMENT",
+  "layoutCorrectionEvidenceSha256": "91917fd35acf88b1ca1a325c7bdd943c949024dfd43da4f2f380f86d919c18ab"
 }
