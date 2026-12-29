@@ -1,11 +1,11 @@
 import { FieldPath, FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { onObjectFinalized } from "firebase-functions/v2/storage";
 import { defineString } from "firebase-functions/params";
 import { isExplicitNonProductionTarget } from "./nonproduction-target";
 import { logger } from "firebase-functions";
 import { mediaBucket } from "./media";
+import { verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket } from "./production-resource-admission";
 import { CHAT_MEDIA_RETENTION_MS, TEMPORARY_CHAT_RETENTION_MS, resolveChatRetentionMode, isTemporaryChatDeletionDue, isChatTextDeletionDue, chatTextRetentionMs, type ChatRetentionMode } from "./chat-retention-policy";
 export { CHAT_MEDIA_RETENTION_MS } from "./chat-retention-policy";
 
@@ -992,17 +992,7 @@ async function deleteExpiredMediaOperationalAudit(): Promise<number> {
 }
 
 function configuredMediaBucketName(): string | null {
-  if (typeof process.env.x_mood_MEDIA_BUCKET_NAME === "string" && process.env.x_mood_MEDIA_BUCKET_NAME.trim()) {
-    return process.env.x_mood_MEDIA_BUCKET_NAME.trim();
-  }
-  try {
-    const config = JSON.parse(process.env.FIREBASE_CONFIG ?? "{}") as Record<string, unknown>;
-    return typeof config.storageBucket === "string" && config.storageBucket.trim()
-      ? config.storageBucket.trim()
-      : null;
-  } catch {
-    return null;
-  }
+  return verifiedMediaTriggerBucket(process.env);
 }
 
 export function isKnownDeletedMediaObjectPath(
@@ -1026,7 +1016,9 @@ export function isKnownDeletedMediaObjectPath(
 }
 
 async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onObjectFinalized>[1] extends (event: infer T) => unknown ? T : never): Promise<void> {
+  if (!jobsMayRun()) return;
   const object = event.data;
+  const verifiedBucketName = requireVerifiedMediaEventBucket(object.bucket, process.env);
   const objectPath = typeof object.name === "string" ? object.name : "";
   const parts = objectPath.split("/");
   const isOriginal = parts.length === 3 && parts[0] === "quarantine";
@@ -1072,7 +1064,9 @@ async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onO
   if (!manualDeletionState && asset.status !== "self_destructed" &&
       (!expiry || expiry.toMillis() > Date.now())) return;
 
-  await getStorage().bucket(object.bucket).file(objectPath, { generation }).delete({
+  const bucket = mediaBucket();
+  if (bucket.name !== verifiedBucketName) throw new Error("LATE_MEDIA_EVENT_BUCKET_UNVERIFIED");
+  await bucket.file(objectPath, { generation }).delete({
     ignoreNotFound: true,
     ifGenerationMatch: generation,
   });

@@ -1,0 +1,131 @@
+{
+  "schema": "xmood-scoped-resource-evidence-baseline-v1",
+  "registryPath": "docs/FIREBASE_PROJECT_CONFIGURATION.md",
+  "registryBlob": "10e88de551841b07def9124d69cab1a4337824c2",
+  "observedSource": "25bb95812443b03b7b728ac95582e6f0fac91422",
+  "status": "IDENTITY_EVIDENCE_ONLY",
+  "resources": {
+    "firebase-project": {
+      "kind": "identity",
+      "id": "mawda-app-2026",
+      "projectNumber": "697303475139",
+      "state": "VERIFIED_IDENTITY"
+    },
+    "firebase-web-app": {
+      "kind": "identity",
+      "id": "1:697303475139:web:8869603bda6f1a3c3ed376",
+      "state": "VERIFIED_IDENTITY"
+    },
+    "firebase-auth": {
+      "kind": "service",
+      "id": "mawda-app-2026",
+      "state": "CONFIGURED_ACCEPTANCE_UNPROVEN"
+    },
+    "firebase-firestore": {
+      "kind": "service",
+      "id": "projects/mawda-app-2026/databases/(default)",
+      "location": "nam5",
+      "state": "VERIFIED_RESOURCE"
+    },
+    "firebase-rtdb": {
+      "kind": "service",
+      "id": "mawda-app-2026-default-rtdb",
+      "endpoint": "https://mawda-app-2026-default-rtdb.europe-west1.firebasedatabase.app",
+      "state": "VERIFIED_RESOURCE_LOCKED"
+    },
+    "firebase-hosting": {
+      "kind": "service",
+      "id": "x-mood-platform",
+      "endpoint": "https://x-mood-platform.web.app",
+      "state": "RESERVED_NOT_LIVE"
+    },
+    "firebase-gcs": {
+      "kind": "storage",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "firebase-functions": {
+      "kind": "service",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "google-cloud-run": {
+      "kind": "service",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "cloudflare-account": {
+      "kind": "account",
+      "id": "69cb2c74e4f02e4b3addb134a5ad3a63",
+      "state": "REGISTERED_FREE"
+    },
+    "cloudflare-workers": {
+      "kind": "service",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "cloudflare-durable-objects": {
+      "kind": "service",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "cloudflare-r2": {
+      "kind": "storage",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "supabase-storage": {
+      "kind": "storage",
+      "id": "x-mood-platform-media",
+      "project": "wlhgbskmmrqlhcksomwm",
+      "organization": "egrtunjiqjleliskeulp",
+      "state": "REGISTERED_PRIVATE_NOT_INTEGRATED"
+    },
+    "tigris-storage": {
+      "kind": "storage",
+      "id": "x-mood-platform-media",
+      "organization": "to_058e37935f25c36c58ab8b048b746d2e",
+      "location": "ams",
+      "state": "REGISTERED_PRIVATE_NOT_INTEGRATED"
+    },
+    "livekit": {
+      "kind": "service",
+      "id": "p_61phcsqiuog",
+      "endpoint": "project-x-mood-platform-q4m1tlxx.livekit.cloud",
+      "state": "REGISTERED_NOT_INTEGRATED"
+    },
+    "videosdk-account": {
+      "kind": "account",
+      "id": "BKKHGTPP4DCV",
+      "state": "REGISTERED_NOT_INTEGRATED"
+    },
+    "imagekit-account": {
+      "kind": "account",
+      "id": "xmoodplatform",
+      "state": "REGISTERED_NOT_INTEGRATED"
+    },
+    "backblaze-account": {
+      "kind": "account",
+      "id": "c869de3db2b8",
+      "state": "ACCOUNT_ID_OBSERVED_NOT_AUTHENTICATED",
+      "evidenceBoundary": "Official onboarding/sign-in URL only; actual authenticated account and bucket not verified. Requires current committed registry literal and independent status review."
+    },
+    "backblaze-bucket": {
+      "kind": "storage",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "metered-relay": {
+      "kind": "service",
+      "id": null,
+      "state": "ABSENT_UNVERIFIED"
+    },
+    "cloudflare-kv-public-config": {
+      "kind": "storage",
+      "id": "d7f7521c70c544eda4eb38976c14db1a",
+      "location": "EU",
+      "state": "REGISTERED_EMPTY_NOT_BOUND",
+      "accountId": "69cb2c74e4f02e4b3addb134a5ad3a63"
+    }
+  }
+}

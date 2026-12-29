@@ -55,8 +55,8 @@ export function validateFeaturedAdRewardPolicy(value: unknown): FeaturedAdReward
       !integerInRange(input.maxRewardCoinsPerUtcDay, 0, 1_000_000) ||
       !integerInRange(input.maxRewardsPerCampaignRolling24h, 0, 1000) ||
       !integerInRange(input.sameCampaignWindowMs, 1, 31 * 24 * 60 * 60 * 1000) ||
-      !integerInRange(input.videoCompletionPercent, 1, 100) ||
-      !integerInRange(input.imageContinuousVisibleMs, 1_000, 60 * 60 * 1000) ||
+      !integerInRange(input.videoCompletionPercent, FEATURED_AD_REWARD_DEFAULTS.videoCompletionPercent, 100) ||
+      !integerInRange(input.imageContinuousVisibleMs, FEATURED_AD_REWARD_DEFAULTS.imageContinuousVisibleMs, 60 * 60 * 1000) ||
       (input.enabled && (input.rewardCoinsPerView < 1 ||
         input.maxRewardedViewsPerUtcDay < 1 ||
         input.maxRewardCoinsPerUtcDay < input.rewardCoinsPerView ||
@@ -100,6 +100,9 @@ export function featuredAdCampaignRewardPolicy(
     campaignRewardCoins <= policy.rewardCoinsPerView;
   return {
     ...policy,
+    // Invalid/missing campaign reward must be a valid disabled policy so
+    // settlement records a deterministic no-reward rather than throwing.
+    enabled: policy.enabled && configured,
     rewardCoinsPerView: configured ? campaignRewardCoins : 0,
   };
 }
@@ -188,4 +191,73 @@ export function decideFeaturedAdReward(
     return { eligible: false, amountCoins: 0, reason: "campaign_rolling_cap" };
   }
   return { eligible: true, amountCoins: policy.rewardCoinsPerView, reason: "qualified" };
+}
+
+/** Server-only, versioned snapshot. The hash detects mismatch, not a signature;
+ * Firestore access control and the signed provider nonce remain authoritative. */
+export interface FeaturedAdRewardSnapshot {
+  schema: 1;
+  policyVersion: number;
+  campaignId: string;
+  campaignVersion: number;
+  uid: string;
+  sessionId: string;
+  serverNonce: string;
+  creativeType: "image" | "video" | "text";
+  mediaId: string | null;
+  creativeGeneration: string | null;
+  creativeSha256: string | null;
+  budgetCoins: number;
+  startsAtMs: number;
+  expiresAtMs: number;
+  policy: FeaturedAdRewardPolicy;
+}
+export function createFeaturedAdRewardSnapshot(input: FeaturedAdRewardSnapshot): FeaturedAdRewardSnapshot {
+  if (input.schema !== 1 || !integerInRange(input.policyVersion, 0, Number.MAX_SAFE_INTEGER) ||
+      !integerInRange(input.campaignVersion, 1, Number.MAX_SAFE_INTEGER) ||
+      !integerInRange(input.budgetCoins, 0, Number.MAX_SAFE_INTEGER) ||
+      !integerInRange(input.startsAtMs, 1, Number.MAX_SAFE_INTEGER) ||
+      !integerInRange(input.expiresAtMs, input.startsAtMs + 1, Number.MAX_SAFE_INTEGER) ||
+      input.expiresAtMs - input.startsAtMs > 30 * 60 * 1000 ||
+      typeof input.uid !== "string" || input.uid.length < 1 || input.uid.length > 128 ||
+      typeof input.campaignId !== "string" || !/^[A-Za-z0-9_-]{8,80}$/.test(input.campaignId) ||
+      typeof input.sessionId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.sessionId) ||
+      typeof input.serverNonce !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.serverNonce) ||
+      !["image", "video", "text"].includes(input.creativeType)) {
+    throw new Error("FEATURED_AD_SNAPSHOT_INVALID");
+  }
+  const policy = validateFeaturedAdRewardPolicy(input.policy);
+  if ((policy.enabled && input.policyVersion < 1) ||
+      (input.creativeType === "text"
+        ? input.mediaId !== null || input.creativeGeneration !== null || input.creativeSha256 !== null || policy.enabled
+        : typeof input.mediaId !== "string" || !input.mediaId || input.mediaId.includes("/") ||
+          typeof input.creativeGeneration !== "string" || !/^[1-9][0-9]*$/.test(input.creativeGeneration) ||
+          typeof input.creativeSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(input.creativeSha256))) {
+    throw new Error("FEATURED_AD_SNAPSHOT_INVALID");
+  }
+  return {
+    schema: 1, policyVersion: input.policyVersion, campaignId: input.campaignId,
+    campaignVersion: input.campaignVersion, uid: input.uid, sessionId: input.sessionId,
+    serverNonce: input.serverNonce, creativeType: input.creativeType, mediaId: input.mediaId,
+    creativeGeneration: input.creativeGeneration, creativeSha256: input.creativeSha256,
+    budgetCoins: input.budgetCoins, startsAtMs: input.startsAtMs, expiresAtMs: input.expiresAtMs,
+    policy,
+  };
+}
+export function featuredAdRewardSnapshotHash(snapshot: FeaturedAdRewardSnapshot): string {
+  return createHash("sha256").update("X-MOOD PLATFORM-featured-ad-snapshot-v1:" +
+    JSON.stringify(createFeaturedAdRewardSnapshot(snapshot))).digest("hex");
+}
+export function readFeaturedAdRewardSnapshot(session: Record<string, unknown>, sessionId: string): FeaturedAdRewardSnapshot {
+  const raw = session.rewardPolicySnapshot;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("FEATURED_AD_SNAPSHOT_MISSING");
+  const snapshot = createFeaturedAdRewardSnapshot(raw as FeaturedAdRewardSnapshot);
+  if (featuredAdRewardSnapshotHash(snapshot) !== session.rewardPolicySnapshotHash ||
+      snapshot.sessionId !== sessionId || snapshot.uid !== session.uid ||
+      snapshot.campaignId !== session.campaignId || snapshot.campaignVersion !== session.campaignVersion ||
+      snapshot.creativeType !== session.creativeType || snapshot.serverNonce !== session.serverNonce ||
+      snapshot.startsAtMs !== session.startedAtMs || snapshot.expiresAtMs !== session.expiresAtMs) {
+    throw new Error("FEATURED_AD_SNAPSHOT_BINDING_INVALID");
+  }
+  return snapshot;
 }

@@ -8,7 +8,7 @@ const { getApps } = require("firebase-admin/app");
 if (getApps().length === 0) throw new Error("ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED");
 const { getFirestore } = require("firebase-admin/firestore");
 const { completeFeaturedAdViewingSession, receiveFeaturedAdProviderEvent } = require("../../lib/index");
-const { featuredAdCampaignMemberCounterId } = require("../../lib/featured-ad-rewards");
+const { featuredAdCampaignMemberCounterId, createFeaturedAdRewardSnapshot, featuredAdRewardSnapshotHash } = require("../../lib/featured-ad-rewards");
 const {
   FEATURED_AD_PROVIDER_ID,
   FEATURED_AD_PROVIDER_DEPLOYMENT_ID,
@@ -60,6 +60,12 @@ async function seedFixture(creativeType) {
     imageContinuousVisibleMs: 10000,
   };
 
+  const rewardPolicySnapshot = createFeaturedAdRewardSnapshot({
+    schema: 1, policyVersion: 1, campaignId, campaignVersion: 1, uid, sessionId,
+    serverNonce: nonce, creativeType, mediaId: "media_" + tag,
+    creativeGeneration: "1", creativeSha256: "a".repeat(64), budgetCoins: 100,
+    startsAtMs: now - 10000, expiresAtMs: now + 120000, policy,
+  });
   await Promise.all([
     userRef.set({ profileCompleted: true, accountStatus: "active", coins: 10 }),
     campaignRef.set({
@@ -88,7 +94,8 @@ async function seedFixture(creativeType) {
       lastHeartbeatAtMs: now,
       expiresAtMs: now + 120000,
       rewardClaimed: false,
-      serverNonce: nonce,
+      serverNonce: nonce, rewardPolicySnapshot,
+      rewardPolicySnapshotHash: featuredAdRewardSnapshotHash(rewardPolicySnapshot),
       providerId: FEATURED_AD_PROVIDER_ID,
       providerDeploymentId: FEATURED_AD_PROVIDER_DEPLOYMENT_ID,
       providerEnvironment: FEATURED_AD_PROVIDER_ENVIRONMENT,
@@ -436,4 +443,34 @@ test("legacy featured campaign counters are read during hash-key migration and c
     await legacyRef.delete().catch(() => undefined);
     await cleanupFixture(fixture);
   }
+});
+
+test("provider and settlement retain original policy after later owner edit, and bind ledger/claim to snapshot", async () => {
+  const fixture = await seedFixture("image");
+  try {
+    const original = (await fixture.sessionRef.get()).data();
+    const newPolicy = {...original.rewardPolicySnapshot.policy, rewardCoinsPerView: 1, imageContinuousVisibleMs: 20000};
+    await fixture.policyRef.set({version: 2, policy: newPolicy});
+    const event = makeEvent(fixture, fixture.now);
+    await applyFeaturedAdProviderEvent({event,payloadHash:payloadHash(event),nowMs:fixture.now});
+    const result = await completeFeaturedAdViewingSession.run(memberRequest(fixture.uid, fixture.sessionId));
+    assert.equal(result.amountCoins, 5);
+    const ledger = (await fixture.userRef.collection("walletLedger").doc("featured_ad_reward_" + fixture.sessionId).get()).data();
+    const claim = (await db.collection("featuredAdRewardClaims").doc(fixture.sessionId).get()).data();
+    assert.equal(ledger.policyVersion, 1);
+    assert.equal(ledger.rewardPolicySnapshotHash, original.rewardPolicySnapshotHash);
+    assert.equal(claim.rewardPolicySnapshotHash, original.rewardPolicySnapshotHash);
+  } finally { await cleanupFixture(fixture); }
+});
+test("legacy unbound session cannot receive provider evidence or new wallet credit", async () => {
+  const fixture = await seedFixture("image");
+  try {
+    const {FieldValue} = require("firebase-admin/firestore");
+    await fixture.sessionRef.update({rewardPolicySnapshot:FieldValue.delete(),rewardPolicySnapshotHash:FieldValue.delete()});
+    const event = makeEvent(fixture, fixture.now);
+    await assert.rejects(() => applyFeaturedAdProviderEvent({event,payloadHash:payloadHash(event),nowMs:fixture.now}), /provider_reward_snapshot_invalid/);
+    await assert.rejects(() => completeFeaturedAdViewingSession.run(memberRequest(fixture.uid,fixture.sessionId)), e=>e.code==="failed-precondition");
+    assert.equal((await fixture.userRef.get()).data().coins,10);
+    assert.equal((await db.collection("featuredAdRewardClaims").doc(fixture.sessionId).get()).exists,false);
+  } finally { await cleanupFixture(fixture); }
 });

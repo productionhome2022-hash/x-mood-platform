@@ -10,7 +10,7 @@ test.after(() => {
   if (previousFunctionsEmulator === undefined) delete process.env.FUNCTIONS_EMULATOR;
   else process.env.FUNCTIONS_EMULATOR = previousFunctionsEmulator;
 });
-const { featuredAdCampaignMemberCounterId } = require("../../lib/featured-ad-rewards");
+const { featuredAdCampaignMemberCounterId, createFeaturedAdRewardSnapshot, featuredAdRewardSnapshotHash } = require("../../lib/featured-ad-rewards");
 const {
   completeFeaturedAdViewingSession,
   startFeaturedAdViewingSession,
@@ -19,6 +19,17 @@ const {
 } = require("../../lib/index");
 
 const db = getFirestore();
+
+function snapshotFields({uid,campaignId,sessionId,policy,startsAtMs,expiresAtMs}) {
+  const rewardPolicySnapshot = createFeaturedAdRewardSnapshot({
+    schema:1,policyVersion:1,campaignId,campaignVersion:1,uid,sessionId,
+    serverNonce:"a".repeat(43),creativeType:"image",mediaId:"synthetic-media",
+    creativeGeneration:"1",creativeSha256:"b".repeat(64),budgetCoins:100,startsAtMs,expiresAtMs,policy,
+  });
+  return {serverNonce:rewardPolicySnapshot.serverNonce,rewardPolicySnapshot,
+    rewardPolicySnapshotHash:featuredAdRewardSnapshotHash(rewardPolicySnapshot)};
+}
+
 const memberRequest = (uid, data = {}) => ({
   data, auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
 });
@@ -48,6 +59,7 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
     campaignRef.set({
       campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
       paymentConfirmed: true, creativeApproved: true, version: 1,
+      creativeType: "image", mediaId: "synthetic-media",
       startsAtMs: now - 60000, endsAtMs: now + 3600000,
       rewardCoinsPerView: 5, rewardBudgetCoins: 100, spentRewardCoins: 0,
     }),
@@ -57,6 +69,8 @@ test("featured-ad reward completion atomically commits one claim, wallet ledger,
       serverValidatedPlayback: false, serverValidatedContinuousVisibleMs: 12000,
       serverValidatedProgressPercent: 100, startedAtMs: now - 15000,
       expiresAtMs: now + 15 * 60 * 1000,
+      ...snapshotFields({uid,campaignId,sessionId,policy,startsAtMs:now-15000,expiresAtMs:now+15*60*1000}),
+      serverValidatedRewardPolicySnapshotHash: snapshotFields({uid,campaignId,sessionId,policy,startsAtMs:now-15000,expiresAtMs:now+15*60*1000}).rewardPolicySnapshotHash,
     }),
     activeRef.set({ sessionId, campaignId, expiresAtMs: now + 15 * 60 * 1000 }),
     policyRef.set({ version: 1, policy }),
@@ -229,7 +243,7 @@ test("featured-ad sessions are serialized per member, recover expired locks, and
   }
 });
 
-test("featured-ad reward completion rejects a ledger without a matching claim receipt or completed session", async () => {
+test("featured-ad reward completion rejects a legacy ledger without a verified immutable snapshot", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   const tag = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const uid = `featured_reward_corrupt_member_${tag}`;
@@ -249,7 +263,7 @@ test("featured-ad reward completion rejects a ledger without a matching claim re
   try {
     await assert.rejects(
       () => completeFeaturedAdViewingSession.run(memberRequest(uid, { sessionId })),
-      (error) => error && error.code === "data-loss",
+      (error) => error && error.code === "failed-precondition",
     );
   } finally {
     await Promise.all([
@@ -286,6 +300,7 @@ test("client heartbeat cannot forge server-validated featured-ad evidence or unl
     campaignRef.set({
       campaignId, status: "published", ownerApproved: true, ownerWithdrawn: false,
       paymentConfirmed: true, creativeApproved: true, version: 1,
+      creativeType: "image", mediaId: "synthetic-media",
       startsAtMs: now - 60000, endsAtMs: now + 3600000,
       rewardCoinsPerView: 5, rewardBudgetCoins: 100, spentRewardCoins: 0,
     }),
@@ -293,6 +308,7 @@ test("client heartbeat cannot forge server-validated featured-ad evidence or unl
       uid, campaignId, campaignVersion: 1, creativeType: "image", status: "active", rewardClaimed: false,
       startedAtMs: now - 10000, lastHeartbeatAtMs: now - 10000,
       expiresAtMs: now + 15 * 60 * 1000,
+      ...snapshotFields({uid,campaignId,sessionId,policy,startsAtMs:now-10000,expiresAtMs:now+15*60*1000}),
       visibleMs: 0, continuousVisibleMs: 0, progressPercent: 0, foregroundVisible: false,
       serverValidatedVisibility: false, serverValidatedPlayback: false,
       serverValidatedContinuousVisibleMs: 0, serverValidatedProgressPercent: 0,

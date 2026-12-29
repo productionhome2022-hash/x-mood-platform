@@ -41,7 +41,7 @@ import { requireVerifiedMediaBucketName } from "./production-resource-admission"
 // whose static imports execute before initializeApp(); eager resolution here
 // would make the Functions entry point fail during module loading.
 const mediaDb = () => getFirestore();
-export const mediaBucket = () => {
+export const requireVerifiedMediaResource = (): string => {
   let verifiedName: string;
   try {
     verifiedName = requireVerifiedMediaBucketName(
@@ -50,6 +50,10 @@ export const mediaBucket = () => {
   } catch {
     throw new HttpsError("failed-precondition", "خدمة تخزين الوسائط غير متاحة حالياً؛ لم يثبت مورد التخزين الإنتاجي المعتمد.");
   }
+  return verifiedName;
+};
+export const mediaBucket = () => {
+  const verifiedName = requireVerifiedMediaResource();
   return getStorage().bucket(verifiedName);
 };
 
@@ -533,6 +537,7 @@ export const enqueueMediaSecurityScan = onDocumentUpdated(
     const after = event.data?.after.data();
     if (!before || !after || before.status === "pending_security_scan" ||
         after.status !== "pending_security_scan") return;
+    requireVerifiedMediaResource();
     const mediaId = String(event.params.mediaId);
     const jobRef = mediaDb().collection("mediaScanJobs").doc(mediaId);
     await mediaDb().runTransaction(async (transaction) => {
@@ -574,6 +579,7 @@ export const dispatchMediaSecurityScan = onDocumentCreated(
     if (!eventSnapshot) return;
     const job = eventSnapshot.data();
     if (!job) return;
+    requireVerifiedMediaResource();
     const scannerUrl = mediaScannerUrl.value();
     const callbackUrl = mediaScannerCallbackUrl.value();
     const apiToken = mediaScannerApiToken.value();
@@ -928,6 +934,7 @@ export const sendChatImageAttachment = onCall(async (request) => {
       !/^[A-Za-z0-9_-]{8,80}$/.test(clientMessageId) || caption.length > 1000) {
     throw new HttpsError("invalid-argument", "بيانات إرسال المرفق غير صالحة.");
   }
+  requireVerifiedMediaResource();
   const assetRef = mediaDb().collection("mediaAssets").doc(mediaId);
   const assetSnapshot = await assetRef.get();
   if (!assetSnapshot.exists) throw new HttpsError("not-found", "المرفق غير موجود.");
@@ -1886,6 +1893,11 @@ export const getOwnerMediaInspectionUrl = onCall(async () => {
 export const cleanupExpiredMediaUploadIntents = onSchedule(
   { schedule: "every 15 minutes", timeZone: "UTC" },
   async () => {
+    if (!mediaBucketName.value().trim() && !mediaBucketVerifiedBinding.value().trim()) {
+      logger.warn("MEDIA_UPLOAD_CLEANUP_BLOCKED_UNCONFIGURED; no DB or provider work performed");
+      return;
+    }
+    requireVerifiedMediaResource();
     const nowMs = Date.now();
     const cleanupAgeMs = MEDIA_SIGNED_URL_TTL_MS.upload + MEDIA_UPLOAD_CLEANUP_GRACE_MS;
     const cutoff = Timestamp.fromMillis(nowMs - cleanupAgeMs);
@@ -2278,6 +2290,7 @@ export const saveStickerPack = onCall(async (request) => { enforceCallableGuard(
   if (new Set(assetIds).size !== assetIds.length) {
     throw new HttpsError("invalid-argument", "لا يمكن تكرار أصل الملصق داخل الحزمة.");
   }
+  if (status === "published" || assetIds.length > 0) requireVerifiedMediaResource();
   const packRef = mediaDb().collection("stickerPacks").doc(manifest.packId);
   await mediaDb().runTransaction(async (transaction) => {
     const [packSnapshot, ...assetSnapshots] = await Promise.all([
@@ -2413,6 +2426,7 @@ export const sendStickerMessage = onCall(async (request) => {
   let input;
   try { input = validateStickerSendRequest(request.data ?? {}); }
   catch (error) { throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "بيانات الملصق غير صالحة."); }
+  requireVerifiedMediaResource();
   const packRef = mediaDb().collection("stickerPacks").doc(input.packId);
   const packSnapshot = await packRef.get();
   const pack = packSnapshot.exists ? projectPublishedStickerPack(packSnapshot.id, packSnapshot.data()) : null;

@@ -1,0 +1,15 @@
+{
+  "projectId": "mawda-app-2026",
+  "namespace": "mawda-app-2026-default-rtdb",
+  "productionDatabaseURL": "https://mawda-app-2026-default-rtdb.europe-west1.firebasedatabase.app",
+  "localDatabaseURL": "http://127.0.0.1:9000/?ns=mawda-app-2026-default-rtdb",
+  "emulator": {
+    "host": "127.0.0.1",
+    "port": 9000,
+    "onlyService": "database",
+    "version": "4.11.2",
+    "size": 34495935,
+    "sha256": "b70d99344caf17c98b6f910fa8f6edf32a7c016cb1035e8915f70d38901eb97f"
+  },
+  "rules": "functions/test/rules/rtdb-locked.rules.json"
+}

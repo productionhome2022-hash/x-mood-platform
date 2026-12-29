@@ -1,0 +1,256 @@
+import { createHash, randomUUID } from 'node:crypto';
+
+// Local candidate. No default provider network, credentials, or public endpoint.
+const BUCKET = 'x-mood-platform-media';
+export const RESOURCES = Object.freeze({
+  supabase: Object.freeze({ account: 'egrtunjiqjleliskeulp', project: 'wlhgbskmmrqlhcksomwm', endpoint: 'https://wlhgbskmmrqlhcksomwm.supabase.co/storage/v1', region: 'Europe', bucket: BUCKET, storageLimit: 1_000_000_000, uncachedLimit: 5_000_000_000 }),
+  tigris: Object.freeze({ account: 'to_058e37935f25c36c58ab8b048b746d2e', project: 'to_058e37935f25c36c58ab8b048b746d2e', endpoint: 'https://t3.storage.dev', region: 'ams', bucket: BUCKET, storageLimit: 5 * 1024 ** 3, classALimit: 10_000, classBLimit: 100_000 }),
+});
+const MAX = 6_000_000;
+const MIN = 60_000;
+const kinds = Object.freeze({
+  'profile-image': ['image/jpeg','image/png','image/webp'],
+  'room-media': ['image/jpeg','image/png','image/webp'],
+  'private-media': ['image/jpeg','image/png','image/webp'],
+  'story-media': ['image/jpeg','image/png','image/webp'],
+  'ad-creative': ['image/jpeg','image/png','image/webp'],
+  'recorded-voice': ['audio/webm','audio/ogg'],
+  'recorded-video': ['video/mp4','video/webm'],
+});
+const fail = () => { throw new Error('PRIVATE_STORAGE_UNAVAILABLE'); };
+const id = x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x);
+const objectId = x => typeof x === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(x);
+const int = x => Number.isSafeInteger(x) && x > 0;
+const digest = x => createHash('sha256').update(x).digest('hex');
+const isHash = x => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
+const keyFor = x => { if (!objectId(x)) fail(); return 'xmood/private/v1/' + x; };
+const matches = (a,b,fields) => fields.every(k => a?.[k] === b?.[k]);
+const attested = ['private','versioningOff','noSnapshots','noSoftDelete','noReplication','noDerivedCopies','noPublicAccess','noClientCredentials','noPublicLinks','exclusiveWriteAccess','noCache','encryptionVerified','hardNoCharge','retentionVerified','providerDeletionVerified','quotaReadbackVerified','scannerVerified','acceptedRoute'];
+function verifyResource(provider, r, now, cleanup=false) {
+  const b = RESOURCES[provider];
+  if (!b || !r || !matches(r,b,['account','project','endpoint','region','bucket']) ||
+      !attested.filter(k=>!cleanup||!['scannerVerified','acceptedRoute'].includes(k)).every(k => r[k] === true) || !id(r.approvalRef) || !id(r.verificationRef) ||
+      !int(r.checkedAt) || !int(r.expiresAt) || r.checkedAt > now ||
+      r.expiresAt <= now || r.expiresAt-r.checkedAt > 15*MIN ||
+      !int(r.maxBytes) || r.maxBytes > MAX || !int(r.storageCap) || r.storageCap > b.storageLimit ||
+      r.cardRequired !== false || r.paidAddons !== false || r.debtAllowed !== false) fail();
+  if (provider === 'supabase' && (!int(r.egressCap) || r.egressCap > b.uncachedLimit)) fail();
+  if (provider === 'tigris' && (!int(r.classACap) || r.classACap > b.classALimit ||
+      !int(r.classBCap) || r.classBCap > b.classBLimit)) fail();
+  return Object.freeze({...r,provider});
+}
+async function boundedBody(response, size) {
+  if (!response?.body || response.headers.get('content-length') !== String(size)) fail();
+  const reader = response.body.getReader(), chunks=[];
+  let total=0;
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > size) fail();
+      chunks.push(Buffer.from(value));
+    }
+    if (total !== size) fail();
+    return Buffer.concat(chunks,total);
+  } finally { await reader.cancel().catch(()=>{}); }
+}
+async function discard(response) { await response?.body?.cancel().catch(()=>{}); }
+function sniff(bytes, mime) {
+  const x = Buffer.from(bytes);
+  switch(mime) {
+    case 'image/jpeg': return x.length >= 4 && x[0]===255 && x[1]===216 && x[2]===255 && x.at(-2)===255 && x.at(-1)===217;
+    case 'image/png': return x.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'));
+    case 'image/webp': return x.toString('ascii',0,4)==='RIFF' && x.toString('ascii',8,12)==='WEBP';
+    case 'audio/webm': case 'video/webm': return x.subarray(0,4).equals(Buffer.from('1a45dfa3','hex'));
+    case 'audio/ogg': return x.toString('ascii',0,4)==='OggS';
+    case 'video/mp4': return x.toString('ascii',4,8)==='ftyp';
+    default: return false;
+  }
+}
+function etag(response) {
+  const e=response.headers.get('etag');
+  if (typeof e !== 'string' || !/^"[A-Za-z0-9_-]{1,128}"$/.test(e)) fail();
+  return e;
+}
+// Only a private dependency can authenticate provider requests. It must send the
+// exact passed Request, add credential/signature headers only, and use redirect:error.
+// No caller-controlled URLs, key paths, headers, query params or presigned URLs.
+function transport(provider, request, resource, now) {
+  const b=RESOURCES[provider];
+  const base = provider==='supabase' ? b.endpoint+'/object/' : b.endpoint+'/';
+  async function send(operation, t, body) {
+    const key=keyFor(t.objectId);
+    let path=base+b.bucket+'/'+key;
+    let method;
+    const headers={'cache-control':'private, no-store, max-age=0','accept-encoding':'identity'};
+    if (operation==='put') {
+      method=provider==='supabase'?'POST':'PUT';
+      headers['content-type']=t.mime;
+      headers['content-length']=String(t.bytes);
+      if (provider==='supabase') headers['x-upsert']='false';
+      else headers['if-none-match']='*';
+    } else if (operation==='get' || operation==='head') {
+      method=operation==='get'?'GET':'HEAD';
+      if (provider==='supabase') path=base+'authenticated/'+b.bucket+'/'+key;
+      if (t.generation) headers['if-match']=t.generation;
+    } else if (operation==='delete') {
+      method='DELETE';
+      if (provider==='supabase') {
+        // Supabase batch remove via Storage API; one exact key only.
+        path=base+b.bucket;
+        body=Buffer.from(JSON.stringify({prefixes:[key]}));
+        headers['content-type']='application/json';
+        headers['content-length']=String(body.length);
+      } else headers['if-match']=t.generation;
+    } else fail();
+    const timeout=Math.min(5000,resource.expiresAt-now(),operation==='delete'?5000:t.deadline-now());
+    if (timeout<=0) fail();
+    const signal=AbortSignal.timeout(timeout);
+    let response;
+    try { response=await request({provider,operation,method,url:path,headers,body,redirect:'error',signal,resource}); } catch { fail(); }
+    if (!(response instanceof Response) || response.redirected || (response.url && response.url!==path)) { await discard(response); fail(); }
+    return response;
+  }
+  async function getExact(t) {
+    const response=await send('get',t);
+    try {
+      if(response.status!==200 || response.headers.get('content-type')!==t.mime ||
+          response.headers.get('cache-control')?.includes('no-store')!==true) fail();
+      const generation=etag(response);
+      if(t.generation && t.generation!==generation) fail();
+      const bytes=await boundedBody(response,t.bytes);
+      if(digest(bytes)!==t.sha256) fail();
+      return {bytes,generation};
+    } finally { await discard(response); }
+  }
+  return {
+    async put(t,body) {
+      const response=await send('put',t,body);
+      try { if(![200,201].includes(response.status)) fail(); } finally { await discard(response); }
+      // Exact readback before quarantine evidence. Its egress is budgeted.
+      const result=await getExact(t);
+      return {generation:result.generation,sha256:t.sha256,bytes:t.bytes,mime:t.mime};
+    },
+    get: getExact,
+    async remove(t) {
+      // Obtain exact bytes/hash before deletion; never delete a caller-chosen key.
+      const result=await getExact({...t,deadline:resource.expiresAt});
+      const verified={...t,generation:result.generation,deadline:resource.expiresAt};
+      const response=await send('delete',verified);
+      try { if(![200,204].includes(response.status)) fail(); } finally { await discard(response); }
+      // HEAD/404 alone can mask denied permissions. Require independent authoritative
+      // provider listing/absence proof (and no derived/version/cache copies).
+      return verified;
+    }
+  };
+}
+const routeFields=['provider','kind','target','objectId','uid','revision','operationId'];
+// Private trusted-server composition only. No exported browser/HTTP endpoint.
+// Every dependency is explicit and production state starts unavailable.
+export function privateStorage(deps) {
+  const now=deps.now;
+  const requireDeps=['resourceReadback','admit','reserveUpload','claimUpload','quarantined','cleanupRequired','verifyScanner','releaseScanned','reserveRead','confirmRead','claimCleanup','verifyCleanup','verifyAbsent','confirmDeleted','providerRequest','authorizeUserDelete'];
+  if(typeof now!=='function' || requireDeps.some(k=>typeof deps[k]!=='function')) fail();
+  async function resource(provider, cleanup=false) {
+    if (!Object.hasOwn(RESOURCES,provider)) fail();
+    return verifyResource(provider,await deps.resourceReadback(provider),now(),cleanup);
+  }
+  async function auth(ctx,req,op) {
+    if(!ctx || !id(req.target) || !id(req.operationId) || !Object.hasOwn(kinds,req.kind)) fail();
+    const r=await resource(req.provider);
+    const a=await deps.admit(ctx,{provider:req.provider,kind:req.kind,target:req.target,operation:op});
+    if(!a || a.project!=='mawda-app-2026' || a.projectNumber!=='697303475139' ||
+       !id(a.uid) || !id(a.deviceId) || !id(a.revision) || !int(a.expiresAt) ||
+       a.expiresAt<=now() || a.expiresAt-now()>30_000 ||
+       !matches(a,{provider:req.provider,kind:req.kind,target:req.target,operation:op},['provider','kind','target','operation']) ||
+       !['firebaseVerified','appCheckVerified','deviceBound','nonceVerified','emailVerified','activeMember','consented','permitted'].every(k=>a[k]===true) ||
+       a.revoked!==false || a.anonymous!==false) fail();
+    return {r,a};
+  }
+  function ticket(t,expected,extra=[]) {
+    if (!t || !objectId(t.objectId) || !matches(t,expected,[...routeFields,...extra]) ||
+        !int(t.bytes) || t.bytes>MAX || !kinds[t.kind]?.includes(t.mime) ||
+        !int(t.deleteBy) || !int(t.createdAt) || t.deleteBy<=t.createdAt ||
+        (['recorded-voice','recorded-video'].includes(t.kind) && t.deleteBy-t.createdAt>4*60*MIN)) fail();
+    return t;
+  }
+  async function reserve(ctx,req) {
+    const {r,a}=await auth(ctx,req,'write');
+    if(!int(req.bytes)||req.bytes>r.maxBytes||!kinds[req.kind].includes(req.mime)) fail();
+    const proposed={provider:r.provider,kind:req.kind,target:req.target,uid:a.uid,deviceId:a.deviceId,revision:a.revision,
+      objectId:randomUUID(),operationId:req.operationId,bytes:req.bytes,mime:req.mime};
+    // Ledger chooses the approved per-service retention (not user input), reserves
+    // storage, scan/read/delete/absence probes, worst-case egress and cleanup headroom.
+    const budget=Object.freeze({storageBytes:req.bytes,uncachedBytes:req.bytes*4,classA:4,classB:6,scanBytes:req.bytes,cleanupReserved:true});
+    const t=ticket(await deps.reserveUpload(proposed,r,a,budget),proposed,['bytes','mime','deviceId']);
+    if(t.state!=='reserved'||t.createdAt>now()||t.deleteBy<=now()) fail();
+    return {objectId:t.objectId,state:'reserved'}; // no provider paths, tokens, or URLs.
+  }
+  async function upload(ctx,req,body) {
+    const {r,a}=await auth(ctx,req,'write');
+    if(!objectId(req.objectId)||!Buffer.isBuffer(body)||body.length>r.maxBytes||!body.length) fail();
+    // Clone untrusted input before checking/hash/transport to prevent mutation race.
+    const bytes=Buffer.from(body);
+    const expected={...req,uid:a.uid,deviceId:a.deviceId,revision:a.revision};
+    const t=ticket(await deps.claimUpload(expected,r,a,digest(bytes)),expected,['deviceId']);
+    let proof;
+    try {
+      if(t.state!=='uploading'||t.bytes!==bytes.length||t.sha256!==digest(bytes)||!sniff(bytes,t.mime)||
+         t.deleteBy<=now()||!int(t.uploadUntil)||t.uploadUntil<=now()) fail();
+      const deadline=Math.min(t.deleteBy,t.uploadUntil,a.expiresAt);
+      proof=await transport(r.provider,deps.providerRequest,r,now).put({...t,deadline},bytes);
+      if(now()>=deadline) fail();
+      await deps.quarantined(t,proof); // CAS state, exact generation/hash; never release.
+      return {objectId:t.objectId,state:'quarantined'};
+    } catch { await deps.cleanupRequired(t,proof??null); fail(); }
+  }
+  async function release(proof) {
+    const p=await deps.verifyScanner(proof);
+    if(!p||!objectId(p.objectId)||!isHash(p.sha256)||!p.generation||
+       !['clean','contentScanned','malwareScanned','policyPass','scannerAuthenticated'].every(k=>p[k]===true)) fail();
+    const r=await resource(p.provider);
+    // CAS current target/member/permission, exact generation+hash, scanner policy
+    // and expiry. No client endpoint, no physical move/copy/cache, no deadline extension.
+    await deps.releaseScanned(p,r,now());
+  }
+  async function read(ctx,req) {
+    const {r,a}=await auth(ctx,req,'read');
+    if(!objectId(req.objectId)) fail();
+    const expected={...req,uid:a.uid,deviceId:a.deviceId,revision:a.revision};
+    // Reader UID may differ from uploader; ledger verifies true current audience.
+    const t=await deps.reserveRead(expected,r,a,{classB:1,uncachedBytes:'exact-ticket-bytes'});
+    if(!t||!matches(t,expected,['provider','kind','target','objectId'])||t.state!=='released'||
+       !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!t.generation||
+       !int(t.deleteBy)||t.deleteBy<=now()||!kinds[t.kind]?.includes(t.mime)) fail();
+    const deadline=Math.min(t.deleteBy,a.expiresAt);
+    const result=await transport(r.provider,deps.providerRequest,r,now).get({...t,deadline});
+    if(now()>=deadline) fail();
+    if(await deps.confirmRead(expected,t,r,a,now())!==true || now()>=deadline) fail();
+    return {body:result.bytes,mime:t.mime,headers:{'cache-control':'private, no-store, max-age=0','x-content-type-options':'nosniff','content-disposition':'attachment'}};
+  }
+  async function requestDelete(ctx,req) {
+    const {r,a}=await auth(ctx,req,'delete');
+    if(!objectId(req.objectId)) fail();
+    // Atomic current authorization and tombstone before cleanup; no direct client erase.
+    await deps.authorizeUserDelete({...req,uid:a.uid,deviceId:a.deviceId,revision:a.revision},r,a);
+    return {objectId:req.objectId,state:'cleanup-pending'};
+  }
+  async function destroy(systemProof) {
+    const p=await deps.verifyCleanup(systemProof);
+    if(!p||!objectId(p.objectId)||!id(p.operationId)||p.systemAuthenticated!==true) fail();
+    const r=await resource(p.provider,true);
+    // Separate cleanup quota reserve; cleanup remains blocked if provider entitlement
+    // cannot guarantee no charge. Alarm/retry outside request and before deadline.
+    const t=await deps.claimCleanup(p,r,now());
+    if(!t||t.provider!==p.provider||t.objectId!==p.objectId||t.state!=='deleting'||
+       !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!kinds[t.kind]?.includes(t.mime)) fail();
+    const verified=await transport(r.provider,deps.providerRequest,r,now).remove(t);
+    const proof=await deps.verifyAbsent(verified,r);
+    if(!proof||!matches(proof,verified,['provider','objectId','generation','sha256'])||
+       proof.authorizedListing!==true||proof.objectAbsent!==true||proof.derivedAbsent!==true||
+       proof.versionsAbsent!==true||proof.cacheAbsent!==true) fail();
+    await deps.confirmDeleted(verified,proof);
+  }
+  return Object.freeze({reserve,upload,release,read,requestDelete,destroy});
+}

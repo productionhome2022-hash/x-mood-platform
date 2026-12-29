@@ -1,0 +1,103 @@
+name: Isolated Realtime Database Rules Validation Only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/isolated-rtdb-rules.yml"
+      - "scripts/run-isolated-rtdb-rules.sh"
+      - "scripts/verify-firestore-runtime-symlinks.py"
+      - "tool/isolated_rtdb_procedural_preflight.test.cjs"
+      - "functions/test/rules/rtdb-locked.rules.json"
+      - "functions/test/rules/rtdb-runtime-binding.json"
+      - "functions/package.json"
+      - "functions/package-lock.json"
+      - "functions/scripts/verified-rtdb-rules-preflight.cjs"
+      - "functions/test/verified-rtdb-rules-preflight.test.js"
+      - "functions/test/rules/rtdb-locked.rules.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-rtdb-rules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rtdb-rules-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Initialize exact requested SHA evidence (not yet run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-rtdb-preflight-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$dir"
+          printf 'status=NOT_RUN\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\n' "$GITHUB_SHA" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt > evidence.sha256)
+      - name: Checkout exact main SHA without persisted credentials
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Exact-source procedural and rules-routing preflight (no emulator)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-rtdb-preflight-$GITHUB_RUN_ATTEMPT"
+          set +e
+          node --test --test-reporter=tap tool/isolated_rtdb_procedural_preflight.test.cjs functions/test/verified-rtdb-rules-preflight.test.js > "$dir/tests.tap" 2>&1
+          rc=$?
+          set -e
+          cat "$dir/tests.tap"
+          if [[ "$rc" == 0 ]]; then
+            tests="$(sed -n 's/^# tests //p' "$dir/tests.tap")"
+            passed="$(sed -n 's/^# pass //p' "$dir/tests.tap")"
+            if ! [[ "$tests" =~ ^[1-9][0-9]*$ && "$passed" == "$tests" ]] ||
+               ! grep -Fxq '# fail 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# skipped 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# cancelled 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# todo 0' "$dir/tests.tap"; then
+              rc=78
+            fi
+          fi
+          if [[ "$rc" == 0 ]]; then status=PURE_PREFLIGHT_PASS_ONLY; else status=FAIL; fi
+          printf 'status=%s\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\nexit_code=%s\n' "$status" "$GITHUB_SHA" "$rc" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt tests.tap > evidence.sha256)
+          exit "$rc"
+      - name: Set up fresh vendor Java 21 (not runner shared truststore)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
+      - name: Execute only Realtime Database Rules in proven same-process offline namespace
+        id: rtdb_runtime
+        run: bash scripts/run-isolated-rtdb-rules.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-isolated-rtdb-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve preflight-only evidence even if early validation fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtdb-procedural-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-rtdb-preflight-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve exact-SHA isolation and actual Rules evidence when attempted
+        if: always() && (steps.rtdb_runtime.outcome == 'success' || steps.rtdb_runtime.outcome == 'failure' || steps.rtdb_runtime.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-rtdb-rules-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-isolated-rtdb-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7

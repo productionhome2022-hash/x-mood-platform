@@ -3,6 +3,7 @@
   "advertising-intake.test.js",
   "advertising-permissions.test.js",
   "app-check-contract.test.js",
+  "approved-call-provider-admission.test.js",
   "audit-archive.test.js",
   "auth-policy-boundaries.test.js",
   "biometric-evidence.test.js",
@@ -75,6 +76,7 @@
   "platform-role-identities.test.js",
   "platform-terminology-docs.test.js",
   "privacy-acknowledgement.test.js",
+  "private-supplemental-storage.test.js",
   "production-resource-admission.test.js",
   "registration-policy.test.js",
   "retention.test.js",
@@ -96,6 +98,7 @@
   "verification-calendar.test.js",
   "verification-reward-policy.test.js",
   "verified-firestore-rules-preflight.test.js",
+  "verified-rtdb-rules-preflight.test.js",
   "wallet-ledger.test.js",
   "wallet-reconciliation.test.js",
   "x_mood_media_plane.test.js"

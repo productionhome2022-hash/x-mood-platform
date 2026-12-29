@@ -222,6 +222,22 @@ jobs:
           node --test functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs
           node functions/scripts/emulator-dependency-plan.cjs > emulator-dependency-plan.json
           echo "INDEPENDENT_SOURCE_CHECKS_PASS_ONLY; no emulator ran, no release authorization."
+      - name: Extract exact-source provider and route dependency inventory (not release acceptance)
+        run: |
+          set -euo pipefail
+          node --test tool/scoped_release_design.test.cjs tool/dependency_candidate_applicability.test.cjs tool/media_route_admission_contract.test.cjs
+          node -e 'console.log(JSON.stringify(require("./scripts/verify-scoped-release-design.cjs").readExactCommittedRegistry()))'
+          node scripts/extract-scoped-route-inventory.cjs . HEAD > machine-route-inventory.json
+          node -e 'const r=require("./machine-route-inventory.json"); if(r.sourceSha!==process.env.CANDIDATE_SHA) process.exit(1); if(r.inventoryComplete!==false || r.releaseAuthorized!==false || r.actualNetworkAccess!==false) process.exit(1); console.log(JSON.stringify({status:"BLOCKED_UNMAPPED",sourceSha:r.sourceSha,files:r.files.length,rows:r.rows.length,errors:r.errors.length}))'
+        env:
+          CANDIDATE_SHA: ${{ github.event.workflow_run.head_sha }}
+      - name: Preserve exact-source route inventory (diagnostic only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: x-mood-machine-route-inventory-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: machine-route-inventory.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Preserve dependency report (not a test receipt)
         uses: actions/upload-artifact@v4
         with:

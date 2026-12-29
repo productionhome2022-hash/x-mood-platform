@@ -4,9 +4,9 @@ import { logger } from "firebase-functions";
 import { onRequest } from "firebase-functions/v2/https";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import {
-  defaultFeaturedAdRewardPolicy,
-  validateFeaturedAdRewardPolicy,
-  type FeaturedAdRewardPolicy,
+  readFeaturedAdRewardSnapshot,
+  featuredAdRewardSnapshotHash,
+  type FeaturedAdRewardSnapshot,
 } from "./featured-ad-rewards";
 
 export const FEATURED_AD_PROVIDER_ID = "x_mood_platform_featured_ad_v1";
@@ -170,31 +170,42 @@ export async function applyFeaturedAdProviderEvent(args: {
   const activeRef = firestore.collection("activeFeaturedAdViewingSessions").doc(args.event.memberId);
   const campaignRef = firestore.collection("featuredAdCampaigns").doc(args.event.campaignId);
   const userRef = firestore.collection("users").doc(args.event.memberId);
-  const policyRef = firestore.doc("platformSettings/featuredAdRewardPolicy");
-
   return firestore.runTransaction(async (transaction) => {
-    const [sessionSnapshot, activeSnapshot, campaignSnapshot, userSnapshot, policySnapshot, priorEvent] =
+    const [sessionSnapshot, activeSnapshot, campaignSnapshot, userSnapshot, priorEvent] =
       await Promise.all([
         transaction.get(sessionRef),
         transaction.get(activeRef),
         transaction.get(campaignRef),
         transaction.get(userRef),
-        transaction.get(policyRef),
         transaction.get(eventRef),
       ]);
 
+    if (!sessionSnapshot.exists) {
+      throw new FeaturedAdProviderEventError("provider_session_member_or_campaign_missing");
+    }
+    const session = sessionSnapshot.data() ?? {};
+    let rewardSnapshot: FeaturedAdRewardSnapshot;
+    try {
+      rewardSnapshot = readFeaturedAdRewardSnapshot(session, args.event.sessionId);
+    } catch {
+      throw new FeaturedAdProviderEventError("provider_reward_snapshot_invalid");
+    }
+    const snapshotHash = featuredAdRewardSnapshotHash(rewardSnapshot);
+    if (rewardSnapshot.uid !== args.event.memberId || rewardSnapshot.campaignId !== args.event.campaignId ||
+        rewardSnapshot.serverNonce !== args.event.nonce) {
+      throw new FeaturedAdProviderEventError("provider_reward_snapshot_binding_mismatch");
+    }
     if (priorEvent.exists) {
-      const priorHash = priorEvent.data()?.payloadHash;
-      if (priorHash === args.payloadHash) {
+      const prior = priorEvent.data() ?? {};
+      if (prior.payloadHash === args.payloadHash && prior.rewardPolicySnapshotHash === snapshotHash) {
         return { accepted: true, duplicate: true, sequence: args.event.sequence };
       }
       throw new FeaturedAdProviderEventError("provider_event_id_conflict");
     }
-    if (!sessionSnapshot.exists || !campaignSnapshot.exists || !userSnapshot.exists) {
+    if (!campaignSnapshot.exists || !userSnapshot.exists) {
       throw new FeaturedAdProviderEventError("provider_session_member_or_campaign_missing");
     }
 
-    const session = sessionSnapshot.data() ?? {};
     const campaign = campaignSnapshot.data() ?? {};
     const user = userSnapshot.data() ?? {};
     const startedAtMs = Number(session.startedAtMs);
@@ -221,6 +232,7 @@ export async function applyFeaturedAdProviderEvent(args: {
     const campaignEndsAtMs = Number(campaign.endsAtMs);
     if (!Number.isSafeInteger(session.campaignVersion) || (session.campaignVersion as number) < 1 ||
         !Number.isSafeInteger(campaign.version) || campaign.version !== session.campaignVersion ||
+        campaign.mediaId !== rewardSnapshot.mediaId || campaign.creativeType !== rewardSnapshot.creativeType ||
         campaign.status !== "published" || campaign.ownerWithdrawn === true ||
         campaign.ownerApproved !== true || campaign.paymentConfirmed !== true ||
         campaign.creativeApproved !== true ||
@@ -235,14 +247,7 @@ export async function applyFeaturedAdProviderEvent(args: {
       throw new FeaturedAdProviderEventError("provider_creative_not_rewardable");
     }
 
-    let policy: FeaturedAdRewardPolicy;
-    try {
-      policy = policySnapshot.exists
-        ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy)
-        : defaultFeaturedAdRewardPolicy();
-    } catch {
-      throw new FeaturedAdProviderEventError("provider_reward_policy_invalid");
-    }
+    const policy = rewardSnapshot.policy;
 
     const previousSequence = readNonNegativeInteger(
       session.lastProviderSequence, 0, "provider_session_sequence_corrupt",
@@ -312,11 +317,14 @@ export async function applyFeaturedAdProviderEvent(args: {
       visibleDurationMs: args.event.visibleDurationMs,
       progressPercent: args.event.progressPercent,
       payloadHash: args.payloadHash,
+      rewardPolicySnapshotHash: snapshotHash,
+      policyVersion: rewardSnapshot.policyVersion,
       receivedAt: FieldValue.serverTimestamp(),
     });
     transaction.update(sessionRef, {
       lastProviderSequence: args.event.sequence,
       lastProviderEventAtMs: args.event.issuedAtMs,
+      serverValidatedRewardPolicySnapshotHash: snapshotHash,
       serverValidatedVisibility,
       serverValidatedPlayback,
       serverValidatedContinuousVisibleMs: continuousVisibleMs,

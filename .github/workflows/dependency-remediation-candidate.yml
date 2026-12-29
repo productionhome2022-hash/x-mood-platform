@@ -8,6 +8,9 @@ on:
       - "functions/package.json"
       - "functions/package-lock.json"
       - "functions/test/dependency-security-compatibility.test.js"
+      - "functions/scripts/dependency-candidate-applicability.cjs"
+      - "tool/dependency_candidate_applicability.test.cjs"
+      - ".github/workflows/dependency-security-audit.yml"
       - ".github/workflows/dependency-remediation-candidate.yml"
   workflow_dispatch:
 
@@ -19,7 +22,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  applicability:
+    name: Classify exact dependency candidate applicability (not gate acceptance)
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.classify.outputs.status }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22.23.4"
+      - name: Test applicability rules
+        run: node --test tool/dependency_candidate_applicability.test.cjs
+      - name: Classify exact push or manual request
+        id: classify
+        env:
+          XMOOD_PUSH_BEFORE: ${{ github.event.before }}
+        run: node functions/scripts/dependency-candidate-applicability.cjs
+      - name: Preserve explicit applicability evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-candidate-applicability-${{ github.sha }}
+          path: dependency-candidate-applicability.json
+          if-no-files-found: error
+          retention-days: 14
+
   candidate:
+    needs: applicability
+    if: needs.applicability.outputs.status == 'APPLICABLE'
     name: Generate and verify isolated Firebase SDK security candidate
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -29,6 +63,9 @@ jobs:
     steps:
       - name: Checkout exact main revision
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
       - name: Snapshot committed dependency manifests
         run: |
@@ -184,7 +221,7 @@ jobs:
 
       - name: Install candidate lockfile
         id: install_candidate
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Audit candidate dependency tree
         id: audit_candidate
@@ -224,39 +261,55 @@ jobs:
           NODE
           exit 0
 
-      - name: Run Functions build and full unit suite
+      - name: Compile candidate Functions (no SDK execution)
+        id: build_candidate
         if: ${{ always() && steps.install_candidate.outcome == 'success' }}
-        run: npm test
+        run: npm run build
+
+      - name: Candidate source syntax checks and reviewed source-only backend regression
+        if: ${{ always() && steps.build_candidate.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          for script in bootstrap-owner test-signed-urls-http test-retention-storage test-live-media-scanner-e2e scanner-callback-target; do
+            node --check "scripts/$script.cjs"
+          done
+          node scripts/run-source-only-tests.cjs
 
       - name: Require production identity and verified offline emulator execution
         id: emulator_safety_interlock
         if: ${{ always() && steps.install_candidate.outcome == 'success' }}
         run: node scripts/verify-local-emulator-launch.cjs
 
+      - name: Run previously blocked Admin-dependent backend suites after verified emulator safety
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          node --test test/p02-cross-feature-integration.test.js test/p02-end-to-end-cross-feature.test.js test/p02-entrypoints-audit.test.js test/p02-full-platform-integration.test.js test/p02-handlers-and-workflows.test.js test/p02-real-callable-handlers.test.js test/p02a-real-handlers-audit.test.js
+
       - name: Run wallet/store emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:wallet-store-integration
 
       - name: Run call-signaling emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:call-signaling-integration
 
       - name: Run retention emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:retention-integration
 
       - name: Run featured-ad finance and reward-policy emulator regressions
-        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:featured-ad-finance-integration && npm run test:featured-ad-reward-policy-integration
 
       - name: Run store-gifting emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
+        if: ${{ always() && steps.build_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:store-gifting-integration
 
       - name: Enforce zero candidate dependency advisories
         if: ${{ always() && steps.audit_candidate.outcome == 'success' }}
         run: |
-          node -e 'const r=require("./npm-audit-candidate-summary.json"); console.log(JSON.stringify(r)); if(r.total>0 || r.grpcJsRootVersion!=="1.14.7" || r.tarRootVersion!=="8.0.2") process.exit(1);'
+          node -e 'const r=require("./npm-audit-candidate-summary.json"); console.log(JSON.stringify(r)); if(r.total>0 || r.npmAuditExit!==0 || r.grpcJsRootVersion!=="1.14.7" || r.tarRootVersion!=="8.0.2") process.exit(1);'
 
       - name: Upload candidate manifest, lockfile, audit and summary
         if: always()

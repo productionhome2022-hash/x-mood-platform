@@ -1,0 +1,186 @@
+{
+  "schema": "xmood-scoped-release-dependencies-v1",
+  "status": "UNAPPROVED_DESIGN_ONLY",
+  "defaultRouteAdmission": "DENY",
+  "inventoryComplete": false,
+  "routes": {
+    "auth-session": {
+      "depends": [
+        "firebase-project",
+        "firebase-web-app",
+        "firebase-auth"
+      ],
+      "tests": [
+        "device-auth-admission",
+        "session-continuity"
+      ]
+    },
+    "firestore-account": {
+      "depends": [
+        "auth-session",
+        "firebase-firestore"
+      ],
+      "tests": [
+        "firestore-rules",
+        "account-read-write"
+      ]
+    },
+    "rtdb-presence": {
+      "depends": [
+        "auth-session",
+        "firebase-rtdb"
+      ],
+      "tests": [
+        "rtdb-rules",
+        "presence-roundtrip"
+      ]
+    },
+    "public-hosting": {
+      "depends": [
+        "firebase-hosting",
+        "firebase-web-app"
+      ],
+      "tests": [
+        "candidate-artifact",
+        "manifest-service-worker",
+        "live-user-site"
+      ]
+    },
+    "profile-media": {
+      "depends": [
+        "firestore-account",
+        "firebase-functions",
+        "firebase-gcs"
+      ],
+      "tests": [
+        "profile-media",
+        "direct-api-denial"
+      ]
+    },
+    "createMediaUploadIntent": {
+      "depends": [
+        "firestore-account",
+        "firebase-functions",
+        "firebase-gcs"
+      ],
+      "tests": [
+        "upload-intent",
+        "direct-api-denial"
+      ]
+    },
+    "finalizeMediaUpload": {
+      "depends": [
+        "createMediaUploadIntent",
+        "firebase-gcs"
+      ],
+      "tests": [
+        "media-finalize",
+        "direct-api-denial"
+      ]
+    },
+    "sendChatImageAttachment": {
+      "depends": [
+        "firestore-account",
+        "firebase-functions",
+        "firebase-gcs"
+      ],
+      "tests": [
+        "chat-attachment",
+        "direct-api-denial"
+      ]
+    },
+    "media-retention": {
+      "depends": [
+        "firebase-functions",
+        "firebase-gcs"
+      ],
+      "tests": [
+        "retention-delete",
+        "background-job-denial"
+      ]
+    },
+    "supabase-private-media": {
+      "depends": [
+        "firestore-account",
+        "supabase-storage"
+      ],
+      "tests": [
+        "private-upload",
+        "signed-access",
+        "retention-delete"
+      ]
+    },
+    "tigris-private-media": {
+      "depends": [
+        "firestore-account",
+        "tigris-storage"
+      ],
+      "tests": [
+        "private-upload",
+        "signed-access",
+        "retention-delete"
+      ]
+    },
+    "call-signaling": {
+      "depends": [
+        "firestore-account",
+        "firebase-functions"
+      ],
+      "tests": [
+        "call-role-admission",
+        "call-signaling"
+      ]
+    },
+    "livekit-call": {
+      "depends": [
+        "call-signaling",
+        "livekit"
+      ],
+      "tests": [
+        "authenticated-room",
+        "consented-media",
+        "quota-stop"
+      ]
+    },
+    "cloudflare-control": {
+      "depends": [
+        "cloudflare-account",
+        "cloudflare-workers"
+      ],
+      "tests": [
+        "authenticated-control",
+        "quota-stop"
+      ]
+    },
+    "public-advisory-cache": {
+      "depends": [
+        "public-hosting",
+        "cloudflare-workers",
+        "cloudflare-kv-public-config"
+      ],
+      "tests": [
+        "public-advisory-only",
+        "kv-mock-binding-exact-identity",
+        "no-entitlement-or-private-data",
+        "quota-stop"
+      ]
+    }
+  },
+  "requiredGlobalEvidence": [
+    "constitution",
+    "security",
+    "dependency-audit",
+    "immutable-build",
+    "scope-approval",
+    "complete-route-inventory",
+    "independent-final-review"
+  ],
+  "disabledRouteNegativeCases": [
+    "client-ui",
+    "direct-api",
+    "old-client",
+    "background-job",
+    "fallback-retry",
+    "provider-no-mutation"
+  ]
+}

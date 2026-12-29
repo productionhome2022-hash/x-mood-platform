@@ -3,7 +3,7 @@ import { requireAuthenticatedUid as requireAuthenticatedAuth } from "./shared/p0
 import { isStoreGiftReplayCompatible, isEligibleStoreGiftMemberRecord, isEligibleStoreGiftAuthUser, calculateStoreGiftExpiryMs } from "./store-gifting";
 import { validateGroupCallEntitlementPolicy, isGroupCallBillingCollectionEnabled, projectStoreGiftHistoryEntry, projectGroupCallTestPricingSnapshot, evaluateCallParticipantEntitlements } from "./call-entitlements";
 import { assertPlatformRoleCapacity, platformRoleCapacity, PLATFORM_ROLE_CAPACITY, type NumberedPlatformRole } from "./platform-role-identities";
-import { getApps, initializeApp } from "firebase-admin/app";
+import { getApp, getApps, initializeApp } from "firebase-admin/app";
 import { validateCallRequest, validateCallSignal, canTransitionCall, canStartCallWithTransport, isCallMemberBusyInSession, CALL_RING_TIMEOUT_MS, CALL_SIGNAL_MAX_AGE_MS, CALL_SIGNAL_MAX_PER_CALLER } from "./call-signaling";
 import { validatex_moodTurnUrls } from "./x_mood_media_plane";
 import { getAuth, type UserRecord } from "firebase-admin/auth";
@@ -40,11 +40,11 @@ import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
 import { CAPACITY_MEDIA_DEFAULTS, projectCapacityMediaPolicy, projectCapacityMediaMeasurement, validateCapacityMediaQuotaInput, type CapacityMediaPolicy } from "./capacity-media-management";
 import { validateFeaturedAdFinancialEvent, applyFeaturedAdFinancialEvent, featuredAdFinancialIdempotencyId, defaultFeaturedAdFinancialSnapshot } from "./featured-ad-finance";
-import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, featuredAdCampaignMemberCounterId, type FeaturedAdRewardPolicy } from "./featured-ad-rewards";
+import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFeaturedAdReward, featuredAdCampaignRewardPolicy, featuredAdRewardBudgetAvailable, featuredAdCampaignMemberCounterId, createFeaturedAdRewardSnapshot, featuredAdRewardSnapshotHash, readFeaturedAdRewardSnapshot, type FeaturedAdRewardSnapshot } from "./featured-ad-rewards";
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
-import { featuredAdEmulatorSessionAvailable } from "./production-resource-admission";
+import { featuredAdEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit } from "./room-call-policy";
@@ -59,7 +59,7 @@ import { PRIVACY_POLICY_HASH, PRIVACY_POLICY_VERSION, hasCurrentPrivacyAcknowled
 import { isStoreItemPurchasable, projectStoreCatalogItem, validateStoreCatalogItemInput } from "./store-catalog";
 import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchasePriceCurrent, isStorePurchaseReplayCompatible, projectStoreEntitlementFeatures } from "./store-purchase";
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
-import { deleteMediaAssetForMessage, mediaBucket } from "./media";
+import { deleteMediaAssetForMessage, mediaBucket, requireVerifiedMediaResource } from "./media";
 import { DEFAULT_ROOM_RENTAL_PLANS, validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, isSupportedRoomRentalCapacity, type RoomRentalPlan } from "./room-rental";
 import { normalizeRoomEventInput, nextRoomEventStatus } from "./room-events";
 import { DEFAULT_STORE_CATALOG } from "./default-store-catalog";
@@ -181,6 +181,7 @@ const legalHoldExpiryEnabled = defineString("x_mood_LEGAL_HOLD_EXPIRY_ENABLED", 
 const x_moodLegalPortalAppIds = defineString("x_mood_LEGAL_PORTAL_APP_IDS", { default: "" });
 const ownerAuditArchiveEnabled = defineString("x_mood_AUDIT_ARCHIVE_ENABLED", { default: "false" });
 const ownerAuditArchiveBucketName = defineString("x_mood_AUDIT_ARCHIVE_BUCKET", { default: "" });
+const ownerAuditArchiveVerifiedBinding = defineString("x_mood_AUDIT_ARCHIVE_BUCKET_VERIFIED_BINDING", { default: "" });
 const x_moodTurnUrls = defineString("x_mood_TURN_URLS", { default: "" });
 const x_moodTurnSharedSecret = defineSecret("x_mood_TURN_SHARED_SECRET");
 
@@ -1499,6 +1500,7 @@ export const setMemberProfileMedia = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "بيانات الصورة الشخصية أو الغلاف غير صالحة.");
   }
 
+  requireVerifiedMediaResource();
   const userRef = db.collection("users").doc(uid);
   const assetRef = db.collection("mediaAssets").doc(mediaId);
   const nowMs = Date.now();
@@ -1654,6 +1656,7 @@ export const createMemberStory = onCall(async (request) => {
   if (!/^[0-9a-f-]{36}$/i.test(mediaId)) {
     throw new HttpsError("invalid-argument", "معرف وسائط القصة غير صالح.");
   }
+  requireVerifiedMediaResource();
   const assetRef = db.collection("mediaAssets").doc(mediaId);
   const memberRef = db.collection("users").doc(uid);
   // The media ID is the idempotency key: a retry cannot publish duplicates.
@@ -5026,13 +5029,12 @@ export const archiveOwnerReviewAuditLogs = onSchedule(
       logger.info("Owner audit archive is disabled; no archive writes performed.");
       return;
     }
-    const bucketName = ownerAuditArchiveBucketName.value().trim();
-    if (!bucketName) {
-      throw new Error("x_mood_AUDIT_ARCHIVE_BUCKET_REQUIRED");
-    }
-
+    const bucketName = requireVerifiedAuditArchiveBucketName(
+      ownerAuditArchiveBucketName.value(), ownerAuditArchiveVerifiedBinding.value(), process.env, getApp().options.projectId,
+    );
     const bucket = getStorage().bucket(bucketName);
     const [bucketMetadata] = await bucket.getMetadata();
+    requireExactAuditArchiveBucketMetadata(bucketMetadata, bucketName);
     const bucketPolicy = validateLockedAuditArchiveBucket(bucketMetadata);
     if (bucketPolicy.retentionPeriodSeconds < OWNER_AUDIT_ARCHIVE_RETENTION_SECONDS) {
       throw new Error("AUDIT_ARCHIVE_RETENTION_BELOW_REQUIRED_MINIMUM");
@@ -5264,10 +5266,12 @@ export const archiveAdditionalAuditCollections = onSchedule(
   { schedule: "every 15 minutes", timeZone: "UTC", timeoutSeconds: 540 },
   async () => {
     if (ownerAuditArchiveEnabled.value().trim().toLowerCase() !== "true") return;
-    const bucketName = ownerAuditArchiveBucketName.value().trim();
-    if (!bucketName) throw new Error("x_mood_AUDIT_ARCHIVE_BUCKET_REQUIRED");
+    const bucketName = requireVerifiedAuditArchiveBucketName(
+      ownerAuditArchiveBucketName.value(), ownerAuditArchiveVerifiedBinding.value(), process.env, getApp().options.projectId,
+    );
     const bucket = getStorage().bucket(bucketName);
     const [bucketMetadata] = await bucket.getMetadata();
+    requireExactAuditArchiveBucketMetadata(bucketMetadata, bucketName);
     validateLockedAuditArchiveBucket(bucketMetadata);
     const nowMs = Date.now();
     const cutoff = Timestamp.fromMillis(nowMs - OWNER_AUDIT_ARCHIVE_MIN_AGE_MS);
@@ -14055,15 +14059,7 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
       campaign.startsAtMs > now || campaign.endsAtMs <= now) {
     throw new HttpsError("failed-precondition", "الحملة غير مؤهلة للمشاهدة حالياً.");
   }
-  let rewardPolicy: FeaturedAdRewardPolicy;
-  try {
-    const policySnapshot = await FEATURED_AD_REWARD_POLICY.get();
-    rewardPolicy = policySnapshot.exists
-      ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy)
-      : defaultFeaturedAdRewardPolicy();
-  } catch {
-    throw new HttpsError("failed-precondition", "تعذر قراءة شروط مكافآت الإعلان بأمان.");
-  }
+  // Reward configuration is read inside the authoritative session transaction.
   if (!Number.isSafeInteger(campaign.version) || campaign.version < 1) {
     throw new HttpsError("failed-precondition", "نسخة الحملة غير صالحة لبدء جلسة مشاهدة.");
   }
@@ -14094,6 +14090,8 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
     serverNonce: createFeaturedAdProviderNonce(),
     createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
   };
+  let creativeGeneration: string | null = null;
+  let creativeSha256: string | null = null;
   let media: { url: string | null; creativeType: string; contentType: string | null; expiresAt: number | null } =
     { url: null, creativeType, contentType: null, expiresAt: null };
   if (campaign.mediaId) {
@@ -14129,6 +14127,8 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
     }
     const expiresAt = Date.now() + 2 * 60 * 1000;
     const [url] = await file.getSignedUrl({ version: "v4", action: "read", expires: expiresAt, responseType: expectedType, responseDisposition: "inline" });
+    creativeGeneration = generation;
+    creativeSha256 = hash;
     media = { url, creativeType: isVideo ? "video" : isGif ? "gif" : "image", contentType: expectedType, expiresAt };
   }
   // Re-read the campaign and bind one active session per member atomically
@@ -14140,10 +14140,16 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
   sessionData.lastHeartbeatAtMs = sessionNow;
   sessionData.lastProviderEventAtMs = sessionNow;
   const presentation = await db.runTransaction(async (transaction) => {
-    const [latestCampaign, activeSnapshot] = await Promise.all([
+    const [latestCampaign, activeSnapshot, policySnapshot, latestUser] = await Promise.all([
       transaction.get(featuredAdCampaignRef(campaignId)),
       transaction.get(activeRef),
+      transaction.get(FEATURED_AD_REWARD_POLICY),
+      transaction.get(db.collection("users").doc(uid)),
     ]);
+    if (!latestUser.exists || latestUser.data()?.profileCompleted !== true ||
+        !isMemberAccountInGoodStanding(latestUser.data(), sessionNow)) {
+      throw new HttpsError("permission-denied", "العضو غير مؤهل لبدء جلسة مشاهدة.");
+    }
     const latest = latestCampaign.data() ?? {};
     if (activeSnapshot.exists) {
       const activeSessionId = activeSnapshot.data()?.sessionId;
@@ -14178,7 +14184,29 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "انتهت صلاحية الحملة قبل بدء جلسة العرض.");
     }
     sessionData.expiresAtMs = expiresAtMs;
-    transaction.create(sessionRef, sessionData);
+    let rewardSnapshot: FeaturedAdRewardSnapshot;
+    try {
+      const currentPolicy = policySnapshot.exists
+        ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy)
+        : defaultFeaturedAdRewardPolicy();
+      const resolved = featuredAdCampaignRewardPolicy(currentPolicy, latest.rewardCoinsPerView);
+      const effective = creativeType === "text" ? { ...resolved, enabled: false, rewardCoinsPerView: 0 } : resolved;
+      rewardSnapshot = createFeaturedAdRewardSnapshot({
+        schema: 1, policyVersion: policySnapshot.exists ? policySnapshot.data()?.version : 0,
+        campaignId, campaignVersion: latest.version, uid, sessionId,
+        serverNonce: sessionData.serverNonce, creativeType,
+        mediaId: creativeType === "text" ? null : latest.mediaId,
+        creativeGeneration, creativeSha256,
+        budgetCoins: latest.rewardBudgetCoins ?? (effective.enabled ? undefined : 0),
+        startsAtMs: sessionNow, expiresAtMs, policy: effective,
+      });
+    } catch {
+      throw new HttpsError("failed-precondition", "تعذر تثبيت شروط مكافأة المشاهدة بأمان.");
+    }
+    transaction.create(sessionRef, {
+      ...sessionData, rewardPolicySnapshot: rewardSnapshot,
+      rewardPolicySnapshotHash: featuredAdRewardSnapshotHash(rewardSnapshot),
+    });
     transaction.set(activeRef, {
       sessionId, campaignId, expiresAtMs, updatedAt: FieldValue.serverTimestamp(),
     });
@@ -14186,17 +14214,17 @@ export const startFeaturedAdViewingSession = onCall(async (request) => {
       title: typeof latest.title === "string" ? latest.title : "",
       sponsorLabel: typeof latest.sponsorLabel === "string" ? latest.sponsorLabel : "",
       body: typeof latest.body === "string" ? latest.body : "",
+      rewardRequirements: {
+        enabled: false,
+        configuredByOwner: rewardSnapshot.policy.enabled,
+        evidenceReady: false,
+        videoCompletionPercent: rewardSnapshot.policy.videoCompletionPercent,
+        imageContinuousVisibleMs: rewardSnapshot.policy.imageContinuousVisibleMs,
+      },
     };
   });
   return {
     sessionId, campaignId, serverNonce: sessionData.serverNonce, ...media, creativeType, ...presentation,
-    rewardRequirements: {
-      enabled: false,
-      configuredByOwner: rewardPolicy.enabled,
-      evidenceReady: false,
-      videoCompletionPercent: rewardPolicy.videoCompletionPercent,
-      imageContinuousVisibleMs: rewardPolicy.imageContinuousVisibleMs,
-    },
   };
 });
 
@@ -14307,6 +14335,14 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     const sessionSnapshot = await transaction.get(sessionRef);
     if (!sessionSnapshot.exists || sessionSnapshot.data()?.uid !== uid) throw new HttpsError("permission-denied", "جلسة المشاهدة غير موجودة.");
     const session = sessionSnapshot.data()!;
+    let rewardSnapshot: FeaturedAdRewardSnapshot;
+    try {
+      rewardSnapshot = readFeaturedAdRewardSnapshot(session, sessionId);
+    } catch {
+      // No legacy migration or new credit without immutable, verifiable terms.
+      throw new HttpsError("failed-precondition", "لا توجد نسخة موثقة لشروط المكافأة في جلسة المشاهدة.");
+    }
+    const snapshotHash = featuredAdRewardSnapshotHash(rewardSnapshot);
     const campaignRef = featuredAdCampaignRef(String(session.campaignId));
     const userRef = db.collection("users").doc(uid);
     const ledgerId = "featured_ad_reward_" + sessionId;
@@ -14324,26 +14360,18 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
         ? Number.isSafeInteger(ledger.balanceAfter) && ledger.balanceAfter >= amount
         : Number.isSafeInteger(ledger.balanceBefore) && ledger.balanceBefore >= 0 &&
           ledger.balanceAfter === ledger.balanceBefore + amount;
-      const legacyClaimReplay = session.rewardClaimed === true && !existingClaim.exists;
-      const claimValid = legacyClaimReplay || (
-        existingClaim.exists && claim.uid === uid && claim.sessionId === sessionId &&
+      const claimValid = existingClaim.exists && claim.uid === uid && claim.sessionId === sessionId &&
         claim.campaignId === session.campaignId && claim.amountCoins === amount &&
-        claim.ledgerId === ledgerId && claim.policyVersion === policyVersion
-      );
+        claim.ledgerId === ledgerId && claim.policyVersion === policyVersion &&
+        claim.rewardPolicySnapshotHash === snapshotHash;
       const valid = existingLedger.exists &&
         ledger.type === "featured_ad_reward" && ledger.source === "featured_ad" &&
         ledger.sessionId === sessionId && ledger.campaignId === session.campaignId &&
         Number.isSafeInteger(amount) && amount > 0 && balanceSnapshotValid &&
-        Number.isSafeInteger(policyVersion) && policyVersion >= 1 && claimValid;
+        policyVersion === rewardSnapshot.policyVersion && amount === rewardSnapshot.policy.rewardCoinsPerView &&
+        ledger.rewardPolicySnapshotHash === snapshotHash && rewardSnapshot.policy.enabled && claimValid;
       if (!valid) {
         throw new HttpsError("data-loss", "سجل مكافأة الإعلان لا يطابق قيد المحفظة؛ أوقفنا إعادة التحصيل.");
-      }
-      if (legacyClaimReplay) {
-        transaction.create(claimRef, {
-          uid, sessionId, campaignId: session.campaignId, amountCoins: amount,
-          ledgerId, policyVersion, migratedFromLegacyLedger: true,
-          createdAt: ledger.createdAt ?? FieldValue.serverTimestamp(),
-        });
       }
       if (session.rewardClaimed !== true) {
         transaction.update(sessionRef, {
@@ -14394,7 +14422,9 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
       transaction.delete(activeRef);
       return { rewarded: false, idempotentReplay: false, amountCoins: 0, reason: "member_ineligible" };
     }
-    const policy: FeaturedAdRewardPolicy = policySnapshot.exists ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy) : defaultFeaturedAdRewardPolicy();
+    // Current policy may revoke availability, never rewrite the terms of this session.
+    const currentPolicy = policySnapshot.exists ? validateFeaturedAdRewardPolicy(policySnapshot.data()?.policy) : defaultFeaturedAdRewardPolicy();
+    const policy = rewardSnapshot.policy;
     const daily = daySnapshot.data() ?? {};
     const member = campaignMemberSnapshot.data() ?? {};
     const legacyMember = legacyCampaignMemberSnapshot.data() ?? {};
@@ -14419,13 +14449,12 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     if (previousCampaignRewardedViews >= Number.MAX_SAFE_INTEGER) {
       throw new HttpsError("resource-exhausted", "بلغ عداد مكافآت الحملة الحد العددي الآمن.");
     }
-    const effectivePolicy = featuredAdCampaignRewardPolicy(policy, campaign.rewardCoinsPerView);
-    const campaignRewardCoins = effectivePolicy.rewardCoinsPerView;
+    const effectivePolicy = policy;
+    const campaignRewardCoins = policy.rewardCoinsPerView;
     const campaignRewardConfigured = campaignRewardCoins > 0;
-    // Retain at least the current UTC day even when the owner chooses a
-    // shorter rolling window, so the immutable ten-view daily ceiling cannot
-    // be bypassed by changing the rolling-window duration.
-    const timestampRetentionMs = Math.max(policy.sameCampaignWindowMs, 24 * 60 * 60 * 1000);
+    // Retain the maximum permitted window so a shorter new session cannot
+    // truncate history needed by another session's immutable longer policy.
+    const timestampRetentionMs = 31 * 24 * 60 * 60 * 1000;
     const retainedCampaignRewardTimestamps = [...new Set([
       ...readCampaignRewardTimestamps(member.rewardTimestampsMs, "memberRewardTimestamps"),
       ...readCampaignRewardTimestamps(legacyMember.rewardTimestampsMs, "legacyMemberRewardTimestamps"),
@@ -14444,25 +14473,25 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
       Boolean(process.env.FIRESTORE_EMULATOR_HOST);
     const decision = decideFeaturedAdReward(effectivePolicy, {
       nowMs: now, campaignEligible: (session.creativeType === "image" || session.creativeType === "video") &&
-        campaignRewardConfigured && campaign.status === "published" && campaign.ownerWithdrawn !== true &&
+        campaignRewardConfigured && currentPolicy.enabled &&
+        campaign.mediaId === rewardSnapshot.mediaId && campaign.creativeType === rewardSnapshot.creativeType &&
+        campaign.status === "published" && campaign.ownerWithdrawn !== true &&
         campaign.ownerApproved === true && campaign.paymentConfirmed === true && campaign.creativeApproved === true &&
-        now >= campaign.startsAtMs && now < campaign.endsAtMs &&
-        true,
+        Number.isSafeInteger(campaign.startsAtMs) && Number.isSafeInteger(campaign.endsAtMs) &&
+        campaign.startsAtMs < campaign.endsAtMs && now >= campaign.startsAtMs && now < campaign.endsAtMs,
       rewardBudgetAvailable: campaignRewardConfigured &&
-        featuredAdRewardBudgetAvailable(
-          campaign.rewardBudgetCoins,
-          campaign.spentRewardCoins ?? 0,
-          campaignRewardCoins,
-        ),
+        featuredAdRewardBudgetAvailable(campaign.rewardBudgetCoins, campaign.spentRewardCoins ?? 0, campaignRewardCoins) &&
+        featuredAdRewardBudgetAvailable(rewardSnapshot.budgetCoins, campaign.spentRewardCoins ?? 0, campaignRewardCoins),
       foregroundAndVisibilityValidated: emulatorEvidenceAvailable &&
+        session.serverValidatedRewardPolicySnapshotHash === snapshotHash &&
         session.serverValidatedVisibility === true &&
         (session.creativeType !== "video" || session.serverValidatedPlayback === true),
       creativeType: session.creativeType === "video" ? "video" : "image",
       // Never use client-reported heartbeat progress or visibility for wallet credit.
-      videoCompletionPercent: Number(session.serverValidatedProgressPercent) || 0,
-      continuousVisibleMs: Number(session.serverValidatedContinuousVisibleMs) || 0,
-      rewardedViewsToday: Number(daily.rewardedViews) || 0,
-      rewardCoinsToday: Number(daily.rewardCoins) || 0,
+      videoCompletionPercent: session.serverValidatedProgressPercent ?? 0,
+      continuousVisibleMs: session.serverValidatedContinuousVisibleMs ?? 0,
+      rewardedViewsToday: readCampaignRewardCount(daily.rewardedViews, "dailyRewardedViews"),
+      rewardCoinsToday: readCampaignRewardCount(daily.rewardCoins, "dailyRewardCoins"),
       sameCampaignRewardedViewsToday,
       sameCampaignRewardsInWindow: rewardTimestamps.length,
     });
@@ -14481,16 +14510,16 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
       coins: currentCoins + amount,
       walletUpdatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
-    const rewardPolicyVersion = policySnapshot.exists ? policySnapshot.data()?.version ?? 1 : 1;
+    const rewardPolicyVersion = rewardSnapshot.policyVersion;
     transaction.create(ledgerRef, {
       type: "featured_ad_reward", source: "featured_ad", amount, campaignId: session.campaignId,
-      sessionId, policyVersion: rewardPolicyVersion,
+      sessionId, policyVersion: rewardPolicyVersion, rewardPolicySnapshotHash: snapshotHash,
       balanceBefore: currentCoins, balanceAfter: currentCoins + amount,
       createdAt: FieldValue.serverTimestamp(),
     });
     transaction.create(claimRef, {
       uid, sessionId, campaignId: session.campaignId, amountCoins: amount,
-      ledgerId, policyVersion: rewardPolicyVersion, createdAt: FieldValue.serverTimestamp(),
+      ledgerId, policyVersion: rewardPolicyVersion, rewardPolicySnapshotHash: snapshotHash, createdAt: FieldValue.serverTimestamp(),
     });
     transaction.set(dayRef, { rewardedViews: (Number(daily.rewardedViews) || 0) + 1, rewardCoins: (Number(daily.rewardCoins) || 0) + amount, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     transaction.set(campaignMemberRef, {

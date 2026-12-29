@@ -8,6 +8,9 @@ const {
   featuredAdCampaignRewardPolicy,
   featuredAdRewardBudgetAvailable,
   featuredAdCampaignMemberCounterId,
+  createFeaturedAdRewardSnapshot,
+  readFeaturedAdRewardSnapshot,
+  featuredAdRewardSnapshotHash,
 } = require("../lib/featured-ad-rewards");
 
 const defaults = defaultFeaturedAdRewardPolicy();
@@ -166,4 +169,67 @@ test("featured-ad campaign/member counter IDs cannot collide across ambiguous le
   assert.match(second, /^[a-f0-9]{64}$/);
   assert.notEqual(first, second);
   assert.equal(first, featuredAdCampaignMemberCounterId("member_a_b", "campaign_c_123456"));
+});
+
+test("constitution 10.7.1: neither owner nor disabled-policy preconfiguration can lower proof floors", () => {
+  for (const enabled of [true, false]) {
+    for (const n of [1, 89]) assert.throws(() => validateFeaturedAdRewardPolicy({ ...policy, enabled, videoCompletionPercent: n }));
+    for (const n of [1000, 9999]) assert.throws(() => validateFeaturedAdRewardPolicy({ ...policy, enabled, imageContinuousVisibleMs: n }));
+  }
+  assert.equal(validateFeaturedAdRewardPolicy({ ...policy, videoCompletionPercent: 90, imageContinuousVisibleMs: 10000 }).enabled, true);
+  assert.equal(validateFeaturedAdRewardPolicy({ ...policy, videoCompletionPercent: 100, imageContinuousVisibleMs: 11000 }).enabled, true);
+});
+
+test("invalid campaign reward settings create a valid disabled policy and deterministic zero decision", () => {
+  for (const value of [undefined, null, 0, -1, 3, "2", Number.NaN]) {
+    const effective = featuredAdCampaignRewardPolicy(policy, value);
+    assert.deepEqual(validateFeaturedAdRewardPolicy(effective), effective);
+    assert.equal(effective.enabled, false);
+    assert.deepEqual(decideFeaturedAdReward(effective, base), { eligible:false, amountCoins:0, reason:"policy_disabled" });
+  }
+});
+
+test("corrupt settlement fields cannot reduce authoritative counters or coerce playback evidence", () => {
+  for (const field of ["rewardedViewsToday", "rewardCoinsToday"]) {
+    for (const value of ["0", null, Number.NaN, -1, 0.1]) {
+      assert.throws(() => decideFeaturedAdReward(policy, { ...base, [field]: value }), /FEATURED_AD_REWARD_EVIDENCE_INVALID/);
+    }
+  }
+  assert.equal(decideFeaturedAdReward(policy, { ...base, videoCompletionPercent: "95" }).reason, "completion_not_met");
+  assert.equal(decideFeaturedAdReward(policy, { ...base, creativeType: "image", continuousVisibleMs: "10000" }).reason, "completion_not_met");
+});
+
+test("snapshot freezes exact server policy, creative, budget, identity and time; rejects legacy or mismatched data", () => {
+  const snapshot = createFeaturedAdRewardSnapshot({
+    schema: 1, policyVersion: 4, campaignId: "campaign-1", campaignVersion: 2,
+    uid: "synthetic-member", sessionId: "00000000-0000-4000-8000-000000000001",
+    serverNonce: "a".repeat(43), creativeType: "image", mediaId: "media-1",
+    creativeGeneration: "123", creativeSha256: "a".repeat(64), budgetCoins: 20,
+    startsAtMs: base.nowMs - 1000, expiresAtMs: base.nowMs + 10000,
+    policy: { ...policy },
+  });
+  const sessionId = snapshot.sessionId;
+  const session = {
+    uid: snapshot.uid, campaignId: snapshot.campaignId, campaignVersion: snapshot.campaignVersion,
+    creativeType: snapshot.creativeType, serverNonce: snapshot.serverNonce,
+    startedAtMs: snapshot.startsAtMs, expiresAtMs: snapshot.expiresAtMs,
+    rewardPolicySnapshot: snapshot, rewardPolicySnapshotHash: featuredAdRewardSnapshotHash(snapshot),
+  };
+  assert.deepEqual(readFeaturedAdRewardSnapshot(session, sessionId), snapshot);
+  const updatedGlobalPolicy = { ...policy, rewardCoinsPerView: 1, videoCompletionPercent: 100 };
+  assert.equal(decideFeaturedAdReward(updatedGlobalPolicy, base).amountCoins, 0);
+  assert.equal(decideFeaturedAdReward(readFeaturedAdRewardSnapshot(session, sessionId).policy, base).amountCoins, 2);
+  assert.throws(() => readFeaturedAdRewardSnapshot({}, sessionId), /SNAPSHOT/);
+  for (const [field, value] of [["uid","other"],["campaignId","other-campaign"],
+    ["campaignVersion",3],["serverNonce","b".repeat(43)],["creativeType","video"],
+    ["startedAtMs",snapshot.startsAtMs + 1],["expiresAtMs",snapshot.expiresAtMs + 1]]) {
+    assert.throws(() => readFeaturedAdRewardSnapshot({ ...session, [field]:value }, sessionId), /SNAPSHOT/);
+  }
+  for (const patch of [{ policyVersion: 5 }, { budgetCoins: 21 }, { creativeGeneration: "124" },
+    { creativeSha256: "b".repeat(64) }, { policy: {...snapshot.policy,rewardCoinsPerView:1} }]) {
+    assert.throws(() => readFeaturedAdRewardSnapshot({ ...session, rewardPolicySnapshot: {...snapshot,...patch} }, sessionId), /SNAPSHOT/);
+  }
+  assert.throws(() => createFeaturedAdRewardSnapshot({...snapshot, policyVersion:0}), /SNAPSHOT/);
+  assert.throws(() => createFeaturedAdRewardSnapshot({...snapshot, creativeSha256:"bad"}), /SNAPSHOT/);
+  assert.throws(() => createFeaturedAdRewardSnapshot({...snapshot, creativeType:"text", mediaId:null,creativeGeneration:null,creativeSha256:null}), /SNAPSHOT/);
 });

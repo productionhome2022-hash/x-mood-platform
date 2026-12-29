@@ -7,9 +7,9 @@ type RuntimeEnv = Readonly<Record<string, string | undefined>>;
  * approved actual resource register. It is not SDK default-bucket metadata.
  * Provision only after actual resource ownership/identity verification and
  * explicit approval. Until then the parameter remains empty. */
-export function requireVerifiedMediaBucketName(
+function requireVerifiedBucketName(
   configuredName: string, verifiedBinding: string, env: RuntimeEnv,
-  sdkProjectId?: string,
+  sdkProjectId: string | undefined, provider: string, purpose?: string,
 ): string {
   const name = configuredName.trim();
   const runtimeProjects = [env.GCLOUD_PROJECT, env.GCP_PROJECT, env.GOOGLE_CLOUD_PROJECT, sdkProjectId]
@@ -36,7 +36,7 @@ export function requireVerifiedMediaBucketName(
   try { binding = JSON.parse(verifiedBinding); } catch { throw new Error("MEDIA_BUCKET_UNVERIFIED"); }
   if (!binding || typeof binding !== "object" || Array.isArray(binding)) throw new Error("MEDIA_BUCKET_UNVERIFIED");
   const record = binding as Record<string, unknown>;
-  if (record.provider !== "firebase_storage" || record.projectId !== PRODUCTION_PROJECT_ID ||
+  if (record.provider !== provider || (purpose !== undefined && record.purpose !== purpose) || record.projectId !== PRODUCTION_PROJECT_ID ||
       record.projectNumber !== PRODUCTION_PROJECT_NUMBER || record.bucketName !== name ||
       record.verified !== true || record.approved !== true ||
       typeof record.approvalRef !== "string" || !record.approvalRef.trim() ||
@@ -44,6 +44,46 @@ export function requireVerifiedMediaBucketName(
     throw new Error("MEDIA_BUCKET_UNVERIFIED");
   }
   return name;
+}
+
+/** Media and audit archive bindings are intentionally non-interchangeable. */
+export function requireVerifiedMediaBucketName(
+  configuredName: string, verifiedBinding: string, env: RuntimeEnv, sdkProjectId?: string,
+): string {
+  return requireVerifiedBucketName(configuredName, verifiedBinding, env, sdkProjectId, "firebase_storage");
+}
+
+export function requireVerifiedAuditArchiveBucketName(
+  configuredName: string, verifiedBinding: string, env: RuntimeEnv, sdkProjectId?: string,
+): string {
+  try {
+    return requireVerifiedBucketName(configuredName, verifiedBinding, env, sdkProjectId, "google_cloud_storage", "owner_audit_archive");
+  } catch {
+    throw new Error("AUDIT_ARCHIVE_BUCKET_UNVERIFIED");
+  }
+}
+
+/** Deployment discovery may omit a trigger, but may never infer its bucket
+ * from FIREBASE_CONFIG metadata. Runtime repeats the exact verification. */
+export function verifiedMediaTriggerBucket(env: RuntimeEnv): string | null {
+  try {
+    return requireVerifiedMediaBucketName(env.x_mood_MEDIA_BUCKET_NAME ?? "", env.x_mood_MEDIA_BUCKET_VERIFIED_BINDING ?? "", env);
+  } catch {
+    return null;
+  }
+}
+export function requireVerifiedMediaEventBucket(eventBucket: unknown, env: RuntimeEnv): string {
+  const name = verifiedMediaTriggerBucket(env);
+  if (!name || eventBucket !== name) throw new Error("LATE_MEDIA_EVENT_BUCKET_UNVERIFIED");
+  return name;
+}
+
+/** Readback must prove the archive bucket's actual owning project before any
+ * lease or object write. An account ID or name alone is not evidence. */
+export function requireExactAuditArchiveBucketMetadata(metadata: unknown, name: string): void {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) throw new Error("AUDIT_ARCHIVE_BUCKET_IDENTITY_UNVERIFIED");
+  const record=metadata as Record<string,unknown>;
+  if (record.name !== name || String(record.projectNumber ?? "") !== PRODUCTION_PROJECT_NUMBER) throw new Error("AUDIT_ARCHIVE_BUCKET_IDENTITY_UNVERIFIED");
 }
 
 /** Existing featured ads evidence provider is local emulator-only. */
