@@ -105,6 +105,19 @@ jobs:
           python3 -m unittest discover -s tool -p test_verify_scoped_landing_release.py
           node scripts/landing-only/verify.cjs "$OUT"
           (cd "$OUT" && sha256sum -c artifact.sha256)
+      - name: Render and exercise desktop and mobile in actual isolated Chromium
+        env:
+          SCOPED_LANDING_SCREENSHOTS: ${{ runner.temp }}/scoped-landing-screenshots
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/scoped-browser" --no-save --ignore-scripts playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/scoped-browser/node_modules" node tool/scoped_landing_browser.test.cjs "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-screenshots-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scoped-landing-screenshots/
+          if-no-files-found: error
+          retention-days: 7
       - name: Independently corroborate the actual isolated Firestore rules lane on exact rule bytes
         run: |
           set -euo pipefail
