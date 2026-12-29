@@ -1,24 +1,24 @@
-> **CURRENT CONSTITUTIONAL IDENTITY BAN — 21 December 2026:** The operative authority is `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05` in `docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUTION_2026-12-21.md`, especially Articles 72–77. The former identity, applications, interfaces, screens, logos, symbols and visual experience are prohibited for current use, handling, development, maintenance, testing, deployment and promotion. Active conflicting assets and references must be removed or replaced; unused legacy assets must be deleted where safe. Legal/audit records may only be retained as isolated HISTORICAL / NON-OPERATIVE evidence. Immutable signed contracts and verified technical identifiers must not be destructively altered. Repository inventory and native-path remediation status must be evidenced in Issue #102. Web/PWA remediation has priority; Android/iOS native files remain read-only until their constitutional gates open.
+> **CURRENT CONSTITUTIONAL IDENTITY AND REPOSITORY SCOPE:** The operative authority is `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001` in `docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED.md`, especially Chapters 1, 2, 4, 5, 15 and 21. Former incompatible identity, applications, interfaces, screens, logos, symbols and visual experience are prohibited in current use, development, testing, deployment and promotion (1.6, 2.6, 4.1–4.3). Active conflicting documents, assets and references require disposition under the adopted Constitution, without rewriting Git history or altering signed originals and protected technical identifiers. Repository inventory and native-path remediation must be evidenced in Issue #102. Web/PWA is first; Native remains frozen. No work or synchronization to another repository.
 
 
 # X-MOOD PLATFORM — Identity and Legacy-Document Reconciliation Register
 
 **Date:** 12 December 2026 — Asia/Damascus (+03:00)
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`
-**Governing Constitution:** `X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05` (current operative Constitution; Articles 1–77)
-**Status:** ACTIVE — current reconciliation register; repository-wide closeout remains OPEN. The lab is fully frozen for engineering and operations under Article 76; only the complete Constitution file and root README may be read/synchronized for byte-identical parity. Cross-repository status is DOCS_ONLY_STANDING_EXCEPTION.
+**Governing Constitution:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001` (current operative Constitution; 21 chapters, hierarchical articles)
+**Status:** ACTIVE — current reconciliation register; repository-wide closeout remains OPEN. No cross-repository documentation or engineering exception applies under 1.5.15 and 2.6.5. Historical records below are non-operative evidence, not current authorization.
 
 ## 1. Binding identity rules
 - Official product/platform name: **X-MOOD PLATFORM**, English spelling and order exactly; do not translate, transliterate, abbreviate or replace it in current platform-facing content.
-- Original complete logo: `assets/Xmodule platform logo web.webp`; it is the only platform logo and app-icon artwork under Article 81. No standalone symbol, generic infinity, letter X, alternate heart, or recreated mark may replace it.
-- Preserve the original approved daytime/nighttime cinematic assets and their content.
+- Original complete logo: `assets/Xmodule platform logo web.webp`; it is the source of the complete approved extracted transparent mark and app-icon artwork under 4.3 and 4.11; remove the original background from the extracted mark without altering its design. No standalone symbol, generic infinity, letter X, alternate heart, or recreated mark may replace it.
+- Preserve the original approved daytime/nighttime cinematic assets and their content within desktop/laptop and suitable large landscape tablet scope only, under 4.4–4.6; phone designs are separate.
 - Keep `Production Home Company` and its corporate logo separate from the product identity.
 - Preserve technical identifiers and cloud bindings, including `com.mawdda.platform.app`, Firebase/GCP/Cloudflare/Storage resource IDs and service configuration, where required by the Constitution. Such identifiers are not alternate brand names.
 
-## 2. First verified repository inventory
+## 2. Historical first verified repository inventory — 12 December 2026
 The GitHub recursive tree at the audited main head contained 3,727 files, including 3,171 files under `docs/`, 1,251 paths whose names contain contract/agreement/legal terms, and 59 README files. These are path counts, not a claim that every file's content has been reviewed. The tree was not truncated.
 
-## 3. Verified current-facing findings
+## 3. Historical source findings — 12 December 2026 (not current verification)
 - `web/index.html` and `web/manifest.json` identify the product as `X-MOOD PLATFORM` and reference the `x-mood-192.png`, `x-mood-512.png`, and maskable X-MOOD icons.
 - `android/app/src/main/AndroidManifest.xml` displays `X-MOOD PLATFORM`.
 - `ios/Runner/Info.plist` displays `X-MOOD PLATFORM` in the app name and permission descriptions.
@@ -31,7 +31,7 @@ The GitHub recursive tree at the audited main head contained 3,727 files, includ
 Do not change Firebase project/app IDs, Google Cloud, Cloudflare, Storage resource IDs, OAuth/provider identifiers, Android/iOS bundle IDs, signing configuration, or other protected integration values merely to remove an old-looking string. Do not edit executed contracts, signatures, hashes, delivery records, or immutable historical evidence. For an executed contract, any legal name/branding amendment must be a separate owner-approved amendment; never rewrite the signed original.
 
 ## 5. Document classification rules
-- CURRENT: presently operative policy or current operational reference; update conflicting identity/policy language to Article 81.
+- CURRENT: presently operative policy or current operational reference; reconcile conflicting identity/policy language under Chapters 1, 2, 4 and 21.
 - HISTORICAL / SUPERSEDED: retain the original evidence, mark clearly as non-operative, and link to the current governing rule; do not present legacy identity wording as current.
 - SIGNED_ORIGINAL_IMMUTABLE: preserve byte-for-byte; only a separate approved amendment may alter prospective legal effect.
 - TECHNICAL_IDENTIFIER_PROTECTED: preserve exact value and usage in configuration/integration contexts; prohibit presentation as the platform's brand.
@@ -41,13 +41,15 @@ Do not change Firebase project/app IDs, Google Cloud, Cloudflare, Storage resour
 1. Inspect and classify each of the 3,171 documentation files, including all policy, constitution, vision, contract, agreement, report and archived evidence records.
 2. Identify current-operative conflicts individually; preserve non-conflicting approved decisions as supplemental and preserve historical records without treating them as current policy.
 3. Search all application source, Android/iOS/PWA metadata, notifications, emails, generated screens and assets for actual user-visible legacy names and old-logo references; distinguish user-visible labels from internal symbols, technical IDs and historical data.
-4. Verify the complete original logo is used wherever Article 81 requires it, including native app icons and web/PWA icons; validate actual binary assets and all manifest/config references before replacing any image.
+4. Verify the complete original logo is used wherever 4.3 and 4.11 require it, including native app icons and web/PWA icons; validate actual binary assets and all manifest/config references before replacing any image.
 5. Reconcile contract templates separately from signed originals, and record legal review/owner approval gates.
-6. Update this register with per-file classification, exact paths, Git Blob SHAs, change disposition and evidence. Synchronize the complete approved documentation set, README, constitution and register to the documentation-only lab repository.
-7. Run all safe primary-repository tests and inspect every Workflow Run, Job and Step on the resulting Commit SHA. Do not run engineering tests or code changes in the lab.
+6. Update this register with per-file classification, exact paths, Git Blob SHAs, change disposition and evidence. Keep all current records in the sole primary repository; README.md remains independent product overview under 21.1.39–21.1.43.
+7. Run all safe primary-repository tests and inspect every Workflow Run, Job and Step on the resulting Commit SHA. Do not perform any work in an alternate repository. Respect the production-only identifiers and isolated emulator provisions of 1.5.14, Native freeze, and the exact-SHA build/test/final governance/live acceptance gates.
 
-## 7. First-batch change
+## 7. Historical first-batch change
 This register and the binding correction at the top of `docs/MAWADDA_BRAND_AND_PRODUCT_EXPERIENCE.md` establish the first current-document correction. They do not certify repository-wide identity conformity or phase completion.
+
+> **Historical / non-operative evidence:** Sections 8–12 below preserve the dated record and its former policy references; neither the old release, old provisions nor any former repository exception is operative. The present status is OPEN pending current evidence; apply sections 1–6 and the current Constitution.
 
 ## 8. تنفيذ متوازٍ موثق — 2026-12-12 02:23:14 Asia/Damascus (+03:00)
 

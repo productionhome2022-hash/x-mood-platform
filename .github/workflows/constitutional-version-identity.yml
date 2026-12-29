@@ -5,7 +5,14 @@ on:
     branches: [main]
     paths:
       - "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-DRAFT.md"
+      - "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-APPROVED.md"
+      - "AGENTS.md"
+      - "README.md"
       - "scripts/refresh_constitutional_version.py"
+      - "scripts/verify_approved_adoption.py"
+      - "scripts/approved_adoption_manifest.json"
+      - "scripts/constitutional-hierarchy.mjs"
+      - "tool/app_quality_release_contract.test.cjs"
       - ".github/workflows/constitutional-version-identity.yml"
 
 permissions:
@@ -28,7 +35,13 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
       - name: Test version identity tooling
         run: python3 scripts/refresh_constitutional_version.py --self-test
       - name: Enforce current version identity
         run: python3 scripts/refresh_constitutional_version.py --check
+      - name: Verify operative release contract and README scope
+        run: node --test tool/app_quality_release_contract.test.cjs

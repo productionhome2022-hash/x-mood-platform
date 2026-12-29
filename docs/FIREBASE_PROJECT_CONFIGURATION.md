@@ -1,6 +1,6 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**المرجعية:** X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05
+**المرجعية الدستورية الوحيدة:** [X-MOOD PLATFORM — الدستور الأعلى للحوكمة](governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED.md)، الإصدار `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001`، بعد نشره ونفاذه.
 **آخر مطابقة للمستودع:** 21 ديسمبر 2026
 **الغرض:** سجل المعرفات غير السرية وحالة مطابقتها. وجود معرف في ملف لا يثبت وحده نجاح الاتصال أو النشر.
 
@@ -15,11 +15,15 @@
 | Web Firebase App ID | 1:697303475139:web:8869603bda6f1a3c3ed376 |
 | Android applicationId | com.mawdda.platform.app |
 | iOS Bundle ID | com.mawdda.platform.app |
-| Hosting Site ID | mawda-app-2026 |
-| Hosting URL | https://mawda-app-2026.web.app |
+| Hosting Site ID — DEFAULT_SITE (technical identity retained) | mawda-app-2026 |
+| Hosting URL — DEFAULT_SITE (technical/transition only; not the official public product address) | https://mawda-app-2026.web.app |
+| Hosting Site ID — USER_SITE (official branded target within the same Production project) | x-mood-platform |
+| Official public address — USER_SITE | https://x-mood-platform.web.app |
 | Production Auth domain | mawda-app-2026.firebaseapp.com |
 
-## Configuration reconciliation
+**Hosting reconciliation — 29 December 2026:** the new USER_SITE was reserved inside the existing Production project; the `live` channel had no release (`release=null`) at verification time. The existing Web App ID was retained; there is no second app registration. Presence of the site and its authorized Authentication domain does not prove deployment or successful authentication. The DEFAULT_SITE remains a technical record and is not a parallel public product address. The 21 December reconciliation below is retained as a dated historical snapshot and must not be taken as a current configuration claim where it differs from the new approved Constitution.
+
+## Configuration reconciliation — historical snapshot (21 December 2026)
 
 - Android: android/app/google-services.json targets Production project mawda-app-2026, project number 697303475139, Android App ID 1:697303475139:android:0aad1a52d2276f273ed376 and package com.mawdda.platform.app.
 - Web: lib/firebase_options.dart contains the verified Production Web App ID, project ID and sender number.

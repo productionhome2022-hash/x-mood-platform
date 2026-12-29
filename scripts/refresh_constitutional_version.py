@@ -424,6 +424,18 @@ def main() -> None:
     group.add_argument("--resolve", choices=("draft", "operative"), help="Resolve the live main document without guessing a dated filename.")
     args = parser.parse_args()
     try:
+        from verify_approved_adoption import current_is_new, resolve as resolve_approved, self_test as adoption_self_test
+        if args.self_test:
+            adoption_self_test()
+        else:
+            head = git("rev-parse","HEAD")
+            if current_is_new(head):
+                if args.refresh:
+                    raise ValueError("Current approved edition is immutable; a new explicitly authorized constitutional revision and evidence record are required before refreshing its identity.")
+                if args.resolve == "draft":
+                    raise ValueError("Retained source draft is historical, not an active candidate.")
+                print(json.dumps(resolve_approved(head), ensure_ascii=False, indent=2))
+                return
         if args.refresh:
             refresh()
         elif args.check:

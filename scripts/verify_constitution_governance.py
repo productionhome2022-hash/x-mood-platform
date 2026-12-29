@@ -653,6 +653,22 @@ def issue_sync_self_test() -> None:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    from verify_approved_adoption import current_is_new, remote_mode, self_test as adoption_self_test
+    if args == ["--self-test"]:
+        adoption_self_test()
+    else:
+        try:
+            new_lifecycle = current_is_new(subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+        except (ValueError, subprocess.CalledProcessError) as error:
+            fail(str(error))
+        if new_lifecycle:
+            try:
+                selected = {"--preflight-local":"preflight", "--sync-issue":"sync"}.get(args[0], "") if args else "verify"
+                if not selected: fail("Unrecognized approved lifecycle operation.")
+                remote_mode(selected)
+            except (ValueError, OSError, subprocess.SubprocessError) as error:
+                fail(str(error))
+            sys.exit(0)
     if args == ["--self-test"]:
         self_test()
         issue_sync_self_test()

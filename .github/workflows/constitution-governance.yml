@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
+      issues: read
     outputs:
       issue_sync_authorized: ${{ steps.authorize.outputs.issue_sync_authorized }}
     steps:
@@ -31,19 +33,20 @@ jobs:
           python-version: "3.x"
       - name: Test governance seal and Issue synchronization validators
         run: python3 scripts/verify_constitution_governance.py --self-test
-      - name: Validate local constitution, parity, assets and dependencies without writing
+      - name: Validate operative lifecycle, publication evidence, assets and dependencies without writing
         id: authorize
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/verify_constitution_governance.py --preflight-local
 
   synchronize_issue_102:
-    name: Synchronize only current Issue #102 SHA
+    name: Synchronize only authorized Issue #102 current-control fields
     needs: preflight
     if: needs.preflight.outputs.issue_sync_authorized == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'productionhome2022-hash/x-mood-platform'
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       issues: write
     steps:
       - name: Checkout full history
@@ -55,24 +58,25 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.x"
-      - name: Synchronize the exact current-control field; preserve all other content
+      - name: Synchronize the exact authorized current-control fields; preserve all history
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/verify_constitution_governance.py --sync-issue
 
   verify:
-    name: Verify supreme constitution and repository parity
+    name: Verify supreme constitution and lifecycle alignment
     needs: [preflight, synchronize_issue_102]
     if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       issues: read
     steps:
       - name: Require authorized successful preflight and synchronization
         if: always() && (needs.preflight.result != 'success' || needs.preflight.outputs.issue_sync_authorized != 'true' || needs.synchronize_issue_102.result != 'success')
         run: |
-          echo "::error::Governance BLOCKED: the temporary operative-constitution authorization or synchronization did not pass."
+          echo "::error::Governance BLOCKED: the exact operative-constitution authorization or synchronization did not pass."
           exit 1
       - name: Checkout full history
         uses: actions/checkout@v5
