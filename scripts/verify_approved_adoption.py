@@ -102,12 +102,37 @@ def hierarchy(approved):
     data=json.loads(r.stdout)
     require(not data.get("errors"),"Hierarchical validation failed: "+str(data.get("errors")))
     return data
+# Historical source identity follows the actual pinned Commit/Blob even after
+# a separately authorized next draft advances at the canonical draft path.
+INITIAL_SOURCE_ARCHIVE="docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-156-HISTORICAL-NON-OPERATIVE.md"
+
+def verify_active_draft_after_adoption(sha,historical_source):
+    from refresh_constitutional_version import tracked_draft,validate_header,file_record,previous_version,next_revision,PREFIX
+    relative=tracked_draft(sha,allow_absent=True)
+    if relative==SOURCE and read_at(sha,relative)==historical_source:
+        return None
+    require(read_at(sha,INITIAL_SOURCE_ARCHIVE)==historical_source,"Original approved source draft is not retained in immutable historical archive")
+    if relative is None:return None
+    raw=read_at(sha,relative)
+    identity=validate_header(raw.decode(),relative)
+    record=file_record(sha,relative)
+    t=identity["modified_at"]
+    committed=datetime.fromisoformat(record["commit_time_utc"])
+    require(t<=committed and t.date()==committed.astimezone(DAMASCUS).date(),"Active non-operative draft edit/Commit chronology mismatch")
+    prior=previous_version(record["document_commit_sha"])
+    require(identity["revision"]==next_revision(prior,identity["day"]),"Active non-operative draft revision did not advance exactly")
+    require(record["document_commit_sha"]!=SOURCE_COMMIT,"Historical approved source cannot be treated as a new active draft")
+    subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",SOURCE_COMMIT,record["document_commit_sha"]],check=True)
+    h=hierarchy(raw)
+    record.update({"status":"draft-not-operative","version":PREFIX+identity["day"]+"-DRAFT-"+format(identity["revision"],"03d"),"chapters":h["chapters"],"articles":h["articles"],"definitions":h["definitions"],"references":h["references"]})
+    return record
+
 def resolve(sha):
     if sha=="HEAD":sha=gt("rev-parse","HEAD")
     require(bool(SHA.fullmatch(sha)),"Expected exact SHA")
     require(current_is_new(sha),"This resolver cannot replace old operative gate")
     m=manifest_at(sha);source=read_at(SOURCE_COMMIT,SOURCE);approved=read_at(sha,APPROVED_PATH)
-    require(read_at(sha,SOURCE)==source,"Source draft no longer retained byte-for-byte")
+    active_draft=verify_active_draft_after_adoption(sha,source)
     subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",SOURCE_COMMIT,sha],check=True)
     h,b=compare_source(source,approved,m)
     for n,v in (("الاسم الرسمي","X-MOOD PLATFORM"),("معرّف الإصدار",APPROVED_RELEASE),("المسار الرسمي لهذا الإصدار",APPROVED_PATH),("الإصدار المصدر","X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-156"),("مسار الإصدار المصدر",SOURCE),("بصمة Commit المصدر",SOURCE_COMMIT),("بصمة Blob المصدر",SOURCE_BLOB),("وقت الاعتماد بتوقيت UTC",APPROVAL)):
@@ -125,7 +150,7 @@ def resolve(sha):
     require(read_at(sha,OLD_PATH) and blob(read_at(sha,OLD_PATH))==OLD_BLOB,"Historical old Constitution not retained")
     structure=hierarchy(approved)
     require(structure["chapters"]>0 and structure["articles"]>0,"Empty hierarchy")
-    return {"status":"approved-operative-pointer","version":APPROVED_RELEASE,"path":APPROVED_PATH,"blob_sha":blob(approved),"main_sha":sha,"document_commit":authority_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":APPROVAL,"approval_damascus":field(h,"وقت الاعتماد بتوقيت دمشق"),"editorial_utc":field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":SOURCE_COMMIT,"source_blob":SOURCE_BLOB,"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"]}
+    return {"status":"approved-operative-pointer","version":APPROVED_RELEASE,"path":APPROVED_PATH,"blob_sha":blob(approved),"main_sha":sha,"document_commit":authority_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":APPROVAL,"approval_damascus":field(h,"وقت الاعتماد بتوقيت دمشق"),"editorial_utc":field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":SOURCE_COMMIT,"source_blob":SOURCE_BLOB,"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active_draft}
 
 def local_policy_check(f):
     # Current active policy links must align. Preserve historical records, never grep-ban all historical IDs.

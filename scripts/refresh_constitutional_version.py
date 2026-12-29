@@ -432,9 +432,11 @@ def main() -> None:
             if current_is_new(head):
                 if args.refresh:
                     raise ValueError("Current approved edition is immutable; a new explicitly authorized constitutional revision and evidence record are required before refreshing its identity.")
+                record=resolve_approved(head)
                 if args.resolve == "draft":
-                    raise ValueError("Retained source draft is historical, not an active candidate.")
-                print(json.dumps(resolve_approved(head), ensure_ascii=False, indent=2))
+                    require(record.get("active_draft"),"Retained source draft is historical, not an active candidate.")
+                    record=record["active_draft"]
+                print(json.dumps(record, ensure_ascii=False, indent=2))
                 return
         if args.refresh:
             refresh()
