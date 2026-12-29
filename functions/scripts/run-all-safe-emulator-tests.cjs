@@ -60,6 +60,8 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 
+require("./verify-local-emulator-launch.cjs").assertSafe();
+
 function runNpmTest(name) {
   console.log("\n=== RUN " + name + " ===");
   const result = spawnSync("npm", ["run", name], { stdio: "inherit", env: process.env });

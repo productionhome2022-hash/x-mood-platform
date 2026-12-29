@@ -46,5 +46,8 @@ jobs:
       - name: Install locked Functions dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Require production identity and verified offline emulator execution
+        run: node scripts/verify-local-emulator-launch.cjs
+
       - name: Run all safe emulator suites and continue after individual failures
         run: node scripts/run-all-safe-emulator-tests.cjs

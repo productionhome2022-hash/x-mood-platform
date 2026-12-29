@@ -106,3 +106,12 @@ jobs:
           done
           echo "BLOCKED: static verification did not complete within the 60-minute gate window."
           exit 1
+
+      - name: Checkout exact SHA for emulator execution safety interlock
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Block downstream execution until local emulator identity and isolation are verified
+        run: node functions/scripts/verify-local-emulator-launch.cjs

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 
+require("./verify-local-emulator-launch.cjs").assertSafe();
+
 // Emulator-only test identity provisioner. Never points at a live Firebase project.
 const crypto = require("node:crypto");
 const fs = require("node:fs");

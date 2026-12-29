@@ -40,6 +40,9 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Compile Functions before emulator tests
         run: npm run build
+      - name: Require production identity and verified offline emulator execution
+        run: node scripts/verify-local-emulator-launch.cjs
+
       - name: Run wallet and store atomicity regressions
         run: npm run test:wallet-store-integration
       - name: Run featured-ad financial governance regressions

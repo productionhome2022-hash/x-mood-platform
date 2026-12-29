@@ -228,24 +228,29 @@ jobs:
         if: ${{ always() && steps.install_candidate.outcome == 'success' }}
         run: npm test
 
-      - name: Run wallet/store emulator regression
+      - name: Require production identity and verified offline emulator execution
+        id: emulator_safety_interlock
         if: ${{ always() && steps.install_candidate.outcome == 'success' }}
+        run: node scripts/verify-local-emulator-launch.cjs
+
+      - name: Run wallet/store emulator regression
+        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:wallet-store-integration
 
       - name: Run call-signaling emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' }}
+        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:call-signaling-integration
 
       - name: Run retention emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' }}
+        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:retention-integration
 
       - name: Run featured-ad finance and reward-policy emulator regressions
-        if: ${{ always() && steps.install_candidate.outcome == 'success' }}
+        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:featured-ad-finance-integration && npm run test:featured-ad-reward-policy-integration
 
       - name: Run store-gifting emulator regression
-        if: ${{ always() && steps.install_candidate.outcome == 'success' }}
+        if: ${{ always() && steps.install_candidate.outcome == 'success' && steps.emulator_safety_interlock.outcome == 'success' }}
         run: npm run test:store-gifting-integration
 
       - name: Enforce zero candidate dependency advisories
