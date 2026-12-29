@@ -1,0 +1,109 @@
+{
+  "schema": "xmood-approved-successor-v1",
+  "repository": "productionhome2022-hash/x-mood-platform",
+  "branch": "main",
+  "approved": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-004",
+    "path": "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-004.md",
+    "blob": "00022ff895b663bce492fc70653a76ea090ca9f0"
+  },
+  "source": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-159",
+    "path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+    "commit": "6850d330867af0b3675e3962b55c056ee8527361",
+    "blob": "3db92dfde688b50d808e3fb7b99eaa40d73988aa",
+    "historical_archive": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-159-HISTORICAL-NON-OPERATIVE.md"
+  },
+  "previous": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-003",
+    "path": "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-003.md",
+    "blob": "16d40f0291ad336bcfb703cd46116b4c84a4439e",
+    "main_commit": "6850d330867af0b3675e3962b55c056ee8527361",
+    "document_commit": "46407603eeac042a4425df4ebfa6b65672364edc"
+  },
+  "decision": {
+    "authority": "Super Owner",
+    "scope": "FULL_CONSTITUTION_AMENDMENT",
+    "effect_condition": "actual-publication-on-main",
+    "conditions_status": "SATISFIED_OR_NONE",
+    "evidence_description": "Verified explicit Super Owner decision accepting APPROVED-004 from the exact previously presented DRAFT-159 source, effective on publication to main. At 2026-12-29T16:24:21+03:00 Super Owner explicitly authorized removal of the 37 unapproved UI screen reference PNGs while retaining the four approved cinematic scenes and logo. The four scenes are reference-only at unchanged paths/blobs; no native full-resolution production asset or product deployment is accepted by this decision. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Actual publication evidence is recorded only after publication.",
+    "evidence_sha256": "bccb14bc8cc4990545446ea352bef1efe805a2d4f5b11854f85bdbc2d76a45bd",
+    "approval_utc": "2026-12-29T13:30:25Z",
+    "scope_confirmation_utc": "2026-12-29T13:30:25Z"
+  },
+  "body_edit_spec": [
+    {
+      "old": "\n4.6.1.1. تكون الصور التصميمية الثماني التالية، المخصصة للكمبيوتر واللابتوب والأجهزة اللوحية العريضة المستوفية للشروط، المراجع الحاكمة المعتمدة لتخطيط الواجهات الجديدة في اللغات الأربع، ولكل لغة مرجع للهبوط النهاري قبل المصادقة ومرجع للرئيسية الليلية بعد المصادقة: `assets/design_references/approved-003/desktop/ar-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/ar-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/en-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/en-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/es-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/es-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/fr-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/fr-desktop-landing-day.png`.\n\n4.6.1.2. تكون الصور الثماني في الفقرة 4.6.1.1 مراجع تصميم مستقلة لتوزيع العناصر وحالات المصادقة واللغات والهوية والألوان والتنقل، بدقة 1920×1080 بكسل لكل صورة. وبعد نفاذ اعتمادها، تكون هذه الصور هي المرجع التصميمي الحاكم للتخطيط الجديد، ويُقرأ الإلزام بالمراجع في الفقرتين 4.6.1 و4.6.2 والإشارة إلى الصور الأربع في الفقرة 4.4.2 وفق هذا التحديد؛ وتبقى الصور الأربع السابقة محفوظة تاريخياً دون حجية تصميمية منافسة للتكوين الجديد. ولا تعد الصور الثماني صور تشغيل أو شاشات تطبيق مبنية أو دليلاً على نجاح الاختبار أو أهلية النشر، ولا تحل دقتها محل إنشاء الأصول السينمائية الأصلية المستقلة بدقتي Full HD و4K وفق الفقرتين 4.5.4 و4.5.5. ويظل الفصل بين تخطيط الأجهزة العريضة وتخطيط الهواتف وفق الفقرة 4.6.3، ويُنفذ كل تخطيط ضمن نطاقه المعتمد دون نقل أحدهما إلى الآخر.\n",
+      "new": ""
+    },
+    {
+      "old": "\n4.10.3.1. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الهبوط والمصادقة وإنشاء الحساب قبل المصادقة هي: `assets/design_references/approved-003/mobile/00-landing.png`؛ `assets/design_references/approved-003/mobile/00-landing-dark.png`؛ `assets/design_references/approved-003/mobile/00a-create-account.png`.\n\n4.10.3.2. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الرئيسية وحالات العرض وعمود الخدمات والمجموعات الدوارة هي: `assets/design_references/approved-003/mobile/01-home-light.png`؛ `assets/design_references/approved-003/mobile/02-home-dark.png`؛ `assets/design_references/approved-003/mobile/03-home-services-open.png`؛ `assets/design_references/approved-003/mobile/03a-home-services-open-light.png`؛ `assets/design_references/approved-003/mobile/16-home-services-scrolled-eligible-web-pwa.png`؛ `assets/design_references/approved-003/mobile/17-home-carousel-main-next.png`؛ `assets/design_references/approved-003/mobile/18-home-carousel-frequent-utilities.png`.\n\n4.10.3.3. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الملف الشخصي والأعضاء والغرف والإشعارات والمحادثات والقصص هي: `assets/design_references/approved-003/mobile/04-profile.png`؛ `assets/design_references/approved-003/mobile/05-members.png`؛ `assets/design_references/approved-003/mobile/06-public-rooms.png`؛ `assets/design_references/approved-003/mobile/07-rented-rooms.png`؛ `assets/design_references/approved-003/mobile/19-notifications.png`؛ `assets/design_references/approved-003/mobile/20-private-chats.png`؛ `assets/design_references/approved-003/mobile/21-stories.png`.\n\n4.10.3.4. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات المتاجر والإعلانات والوسائط والتطبيقات والألعاب والصوت والمحفظة والعقود هي: `assets/design_references/approved-003/mobile/08-stores.png`؛ `assets/design_references/approved-003/mobile/09-ads.png`؛ `assets/design_references/approved-003/mobile/10-media.png`؛ `assets/design_references/approved-003/mobile/11-apps.png`؛ `assets/design_references/approved-003/mobile/12-games.png`؛ `assets/design_references/approved-003/mobile/13-audio.png`؛ `assets/design_references/approved-003/mobile/22-wallet.png`؛ `assets/design_references/approved-003/mobile/23-contracts-eligible-web-pwa.png`.\n\n4.10.3.5. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الدعم الفني وخدمة العملاء ولوحات العضو والإدارة المخولة هي: `assets/design_references/approved-003/mobile/14-technical-support.png`؛ `assets/design_references/approved-003/mobile/15-customer-service.png`؛ `assets/design_references/approved-003/mobile/24-member-dashboard.png`؛ `assets/design_references/approved-003/mobile/25-super-owner-authorized.png`.\n\n4.10.3.6. تكون المراجع التسعة والعشرون في الفقرات 4.10.3.1 إلى 4.10.3.5 أصولاً مرجعية مستقلة لتخطيط الهاتف وتوزيع عناصره وحالات استخدامه، بدقة 1080×2436 بكسل لكل صورة، وتطبق مع أحكام المواد 4.17 إلى 4.23 دون استبدال الوظائف أو الصلاحيات أو شروط الإتاحة أو الخصوصية أو مرحلة التنفيذ المقررة. ولا تعد صور المراجع تنفيذاً للتطبيقات أو الشاشات ولا إثباتاً لإتاحة خدمة أو دور أو مورد أو قبول تصميم منفذ أو اختبار أو نشر إنتاجي؛ وتخضع الأصول النهائية والاستجابة على الأجهزة الفعلية والوظائف والقبول لبواباتها المقررة. ويُحافظ على استقلال مراجع الهاتف وعدم فرض أصول أو تخطيط الأجهزة العريضة عليه.\n",
+      "new": ""
+    }
+  ],
+  "previous_issue_archive": {
+    "path": "docs/governance/archive/ISSUE-102-PRE-APPROVED-004-2026-12-29-HISTORICAL-NON-OPERATIVE.md",
+    "file_sha256": "a3cc52aeefc9cdeb00a7ee3cbba20b1f316eaa96a0db3c3d885dc6199f27b792",
+    "payload_sha256": "a59227e8229548479c42e21d7f935d544f8e140a379476f894a209083d65f502"
+  },
+  "visual_reference_inventory": {
+    "path": "assets/design_references/approved-003/reference-inventory.json",
+    "sha256": "e9cf286978904695398f456935c51fce2fcc8afbb524944ad599db8e8ecff01a",
+    "git_blob": "0fde687381b7b4398f9a18f9bd45e31ad35131eb",
+    "count": 4
+  },
+  "visual_reference_retirement": {
+    "scope": "REMOVE_ONLY_UNAPPROVED_UI_REFERENCE_PNGS",
+    "previous_inventory": {
+      "path": "assets/design_references/approved-003/reference-inventory.json",
+      "sha256": "0c19185a9800874d0bb1eee7ef1f28e98e20e3adbca960987334bb559a9315ba",
+      "git_blob": "ac17d10cb56d1c826a44ec4b83d0afeb10967d38",
+      "count": 41
+    },
+    "removed_paths": [
+      "assets/design_references/approved-003/desktop/ar-desktop-home-night.png",
+      "assets/design_references/approved-003/desktop/ar-desktop-landing-day.png",
+      "assets/design_references/approved-003/desktop/en-desktop-home-night.png",
+      "assets/design_references/approved-003/desktop/en-desktop-landing-day.png",
+      "assets/design_references/approved-003/desktop/es-desktop-home-night.png",
+      "assets/design_references/approved-003/desktop/es-desktop-landing-day.png",
+      "assets/design_references/approved-003/desktop/fr-desktop-home-night.png",
+      "assets/design_references/approved-003/desktop/fr-desktop-landing-day.png",
+      "assets/design_references/approved-003/mobile/00-landing-dark.png",
+      "assets/design_references/approved-003/mobile/00-landing.png",
+      "assets/design_references/approved-003/mobile/00a-create-account.png",
+      "assets/design_references/approved-003/mobile/01-home-light.png",
+      "assets/design_references/approved-003/mobile/02-home-dark.png",
+      "assets/design_references/approved-003/mobile/03-home-services-open.png",
+      "assets/design_references/approved-003/mobile/03a-home-services-open-light.png",
+      "assets/design_references/approved-003/mobile/04-profile.png",
+      "assets/design_references/approved-003/mobile/05-members.png",
+      "assets/design_references/approved-003/mobile/06-public-rooms.png",
+      "assets/design_references/approved-003/mobile/07-rented-rooms.png",
+      "assets/design_references/approved-003/mobile/08-stores.png",
+      "assets/design_references/approved-003/mobile/09-ads.png",
+      "assets/design_references/approved-003/mobile/10-media.png",
+      "assets/design_references/approved-003/mobile/11-apps.png",
+      "assets/design_references/approved-003/mobile/12-games.png",
+      "assets/design_references/approved-003/mobile/13-audio.png",
+      "assets/design_references/approved-003/mobile/14-technical-support.png",
+      "assets/design_references/approved-003/mobile/15-customer-service.png",
+      "assets/design_references/approved-003/mobile/16-home-services-scrolled-eligible-web-pwa.png",
+      "assets/design_references/approved-003/mobile/17-home-carousel-main-next.png",
+      "assets/design_references/approved-003/mobile/18-home-carousel-frequent-utilities.png",
+      "assets/design_references/approved-003/mobile/19-notifications.png",
+      "assets/design_references/approved-003/mobile/20-private-chats.png",
+      "assets/design_references/approved-003/mobile/21-stories.png",
+      "assets/design_references/approved-003/mobile/22-wallet.png",
+      "assets/design_references/approved-003/mobile/23-contracts-eligible-web-pwa.png",
+      "assets/design_references/approved-003/mobile/24-member-dashboard.png",
+      "assets/design_references/approved-003/mobile/25-super-owner-authorized.png"
+    ],
+    "retained_paths": [
+      "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-desktop-day-laptop.png",
+      "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-desktop-night-laptop.png",
+      "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-mobile-day-laptop.png",
+      "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-mobile-night-laptop.png"
+    ]
+  }
+}

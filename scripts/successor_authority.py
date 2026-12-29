@@ -87,6 +87,37 @@ def validate_visual_inventory(v,sha,record,body_citations,origin_commit=None):
     require(actual==found|{record["path"]},"Missing or extra visual reference files in committed inventory directory")
     require(found=={p for p in body_citations if p.startswith(root+"/")},"Governing body visual citations and actual inventory are not identical")
     return found
+def retirement_shape(record,sha_regex):
+    require(isinstance(record,dict) and set(record)=={"scope","previous_inventory","removed_paths","retained_paths"},"Malformed explicit visual inventory retirement")
+    require(record["scope"]=="REMOVE_ONLY_UNAPPROVED_UI_REFERENCE_PNGS","Visual inventory replacement lacks explicit narrow removal scope")
+    root=check_inventory_record(record["previous_inventory"],sha_regex)
+    for key in ("removed_paths","retained_paths"):
+        paths=record[key]
+        require(isinstance(paths,list) and paths and len(paths)==len(set(paths)) and all(isinstance(p,str) and p.startswith(root+"/") and p.endswith(".png") and ".." not in p for p in paths),"Malformed inventory retirement path list: "+key)
+    require(not (set(record["removed_paths"])&set(record["retained_paths"])),"Retired and retained visual paths overlap")
+    require(all(p.startswith((root+"/desktop/",root+"/mobile/")) for p in record["removed_paths"]),"Retirement scope may remove only unapproved UI-screen reference PNGs")
+    require(all(p.startswith(root+"/scenes/") for p in record["retained_paths"]),"Retirement must preserve only the approved cinematic scene paths")
+    return root
+def validate_inventory_retirement(v,sha,doc_commit,approved_body,m,previous,old_record,new_record):
+    retirement=m.get("visual_reference_retirement")
+    root=retirement_shape(retirement,v.SHA)
+    require(retirement["previous_inventory"]==old_record and check_inventory_record(new_record,v.SHA)==root and new_record["path"]==old_record["path"],"Retirement must bind exact immutable predecessor inventory and same current path")
+    prior_sha=previous["main_sha"]
+    old_body=v.split_header(v.read_at(prior_sha,previous["path"]).decode())[1]
+    old_citations=set(VISUAL_CITATION_RE.findall(old_body))
+    old_paths=validate_visual_inventory(v,prior_sha,old_record,old_citations)
+    retained=set(retirement["retained_paths"]);removed=set(retirement["removed_paths"])
+    require(old_paths==retained|removed and old_record["count"]==len(old_paths) and new_record["count"]==len(retained),"Explicit retirement must partition exact predecessor inventory; no unlisted removals")
+    old_rows={row["path"]:row for row in json.loads(v.read_at(prior_sha,old_record["path"]))["files"]}
+    new_raw=v.read_at(sha,new_record["path"])
+    require(v.dig(new_raw)==new_record["sha256"] and v.blob(new_raw)==new_record["git_blob"],"Replacement inventory hash/blob mismatch")
+    new_rows={row["path"]:row for row in json.loads(new_raw)["files"]}
+    require(set(new_rows)==retained and all(new_rows[p]==old_rows[p] for p in retained),"Retained scene paths/bytes/dimensions must match predecessor exactly")
+    actual=validate_visual_inventory(v,sha,new_record,set(VISUAL_CITATION_RE.findall(approved_body)),doc_commit)
+    require(actual==retained and not actual&removed,"Only exact retained scene inventory may remain active")
+    # Previous resolved Git commit preserves all 37 removed images and the
+    # original inventory; the new current tree does not silently replace them.
+    return retirement
 def validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous):
     citations=set(VISUAL_CITATION_RE.findall(approved_body));roots={p.rsplit("/",2)[0] for p in citations}
     # Existing records may be reused by successors only when still cited.
@@ -94,10 +125,15 @@ def validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous):
     current=m.get("visual_reference_inventory")
     if current is not None:
         root=check_inventory_record(current,v.SHA)
-        require(root not in inherited,"New visual inventory must not override the previous immutable inventory")
+        if root in inherited:
+            require(m.get("visual_reference_retirement"),"New visual inventory must not override previous immutable inventory without explicit scoped retirement")
+            validate_inventory_retirement(v,sha,doc_commit,approved_body,m,previous,inherited[root],current)
+        else:
+            require(m.get("visual_reference_retirement") is None,"Retirement cannot authorize a different inventory root")
         require(root in roots,"Manifest visual inventory is not cited by approved body")
         inherited[root]=current
     require(roots<=set(inherited),"Constitution cites visual references without an approved manifest-bound inventory")
+    require(m.get("visual_reference_retirement") is None or current is not None,"Retirement missing exact replacement inventory")
     checked=[]
     for root in sorted(roots):
         rec=inherited[root]
@@ -122,6 +158,7 @@ def validate_manifest_shape(m,scope,pointer_path,pointer_release,digest,sha_rege
     require(archive["path"].startswith("docs/governance/archive/") and "HISTORICAL-NON-OPERATIVE" in archive["path"] and ".." not in archive["path"],"Unsafe previous Issue archive path")
     for k in ("file_sha256","payload_sha256"):require(re.fullmatch(r"[a-f0-9]{64}",archive[k]),"Invalid previous Issue archive hash")
     if m.get("visual_reference_inventory") is not None:check_inventory_record(m["visual_reference_inventory"],sha_regex)
+    if m.get("visual_reference_retirement") is not None:retirement_shape(m["visual_reference_retirement"],sha_regex)
     return m
 
 def resolve_successor(v,sha):
@@ -172,4 +209,4 @@ def resolve_successor(v,sha):
     visual_inventories=validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous)
     active=v.verify_active_draft_after_adoption(sha,source,src["path"],src["commit"],src["historical_archive"])
     arch=m["previous_issue_archive"];raw=v.read_at(sha,arch["path"]);require(v.dig(raw)==arch["file_sha256"],"Previous Issue archive file changed")
-    return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch,"visual_reference_inventories":visual_inventories}
+    return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch,"visual_reference_inventories":visual_inventories,"visual_reference_retirement":m.get("visual_reference_retirement")}

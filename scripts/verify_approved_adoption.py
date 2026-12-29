@@ -354,6 +354,9 @@ def current_v2(f,pub,payload,archive_blob,text):
     visual={}
     if f.get("visual_reference_inventories"):
         visual["Approved visual reference inventories"]="; ".join(f'{r["path"]} ({r["count"]} reference PNGs, SHA256 {r["sha256"]}, Git blob {r["git_blob"]})' for r in f["visual_reference_inventories"])+". Reference-only design scope; no production-quality/native-resolution or release acceptance claimed. Original independent wide and portrait Full HD/4K variants and actual verification remain required under the Constitution."
+    if f.get("visual_reference_retirement"):
+        retirement=f["visual_reference_retirement"]
+        visual["Retired unapproved visual UI references"]=f'{len(retirement["removed_paths"])} unapproved UI-screen PNGs excluded from active inventory/tree; {len(retirement["retained_paths"])} original approved scene paths/blobs retained unchanged. Entire prior Issue and inventory remain historical evidence; no UI screen design acceptance implied.'
     return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**prior,**visual,**policy_fields(text)}
 
 def successor_issue_payload(f):
@@ -414,6 +417,48 @@ def append_new_visual_trace(f,pub,trace,text):
     after=validate_trace(result,text);require(after[:-1]==rows and after[-1]==row,"Previous trace rows changed during visual tracking append")
     return result
 
+def retire_unapproved_visual_trace(f,pub,trace,text):
+    retirement=f.get("visual_reference_retirement")
+    if not retirement:return trace
+    # This is only the manifest-bound, owner-authorized UI screen retirement;
+    # its complete prior active Issue body is already committed in the
+    # immutable predecessor archive and checked by successor_issue_payload.
+    prior=f["previous_authority"]
+    previous_text=read_at(prior["main_commit"],prior["path"]).decode()
+    previous_header,_=split_header(previous_text)
+    previous_source=field(previous_header,"بصمة Commit المصدر")
+    rows=validate_trace(trace,previous_text)
+    previous_id="VISUAL-REFERENCE-"+previous_source[:12].upper()
+    matching=[r for r in rows if r["task_id"]==previous_id]
+    task_id="VISUAL-SCENES-"+f["source_commit"][:12].upper()
+    require(len(matching)==1 and not any(r["task_id"]==task_id for r in rows),"Expected exact predecessor visual-reference trace missing or duplicate")
+    target=matching[0]
+    revoked={"4.6.1.1","4.6.1.2",*(f"4.10.3.{i}" for i in range(1,7))}
+    require(target["source_sha"]==previous_source and target["status"]=="PENDING" and not target["evidence"] and revoked<=set(target["constitutional_refs"]),"Unexpected predecessor visual task state; preserve evidence and seek review instead of overwriting")
+    remaining=[r for r in rows if r["task_id"]!=previous_id]
+    require(all(not revoked.intersection(r["constitutional_refs"]) for r in remaining),"Other active tasks reference revoked design clauses; review individually")
+    # Remove just the exact serialized prior row from active control; all
+    # other rows remain byte-for-byte unchanged, and the original full
+    # predecessor body is already archived outside current Issue.
+    rendered="\n".join("  "+line for line in json.dumps(target,ensure_ascii=False,indent=2).splitlines())
+    require(trace.count(rendered)==1,"Predecessor visual row formatting differs; refuse to rewrite other rows")
+    start=trace.index(rendered);end=start+len(rendered)
+    if trace[start-2:start]==",\n":trace=trace[:start-2]+trace[end:]
+    elif trace[end:end+2]==",\n":trace=trace[:start]+trace[end+2:]
+    else:raise ValueError("Cannot safely remove exact retired trace row")
+    require(validate_trace(trace,text)==remaining,"Other trace rows changed during exact retirement")
+    refs=["4.3.1.1","4.5.3","4.5.3.1","4.5.4","4.5.5","4.20.7","4.20.7.1"]
+    inventory=f["visual_reference_inventories"]
+    require(len(inventory)==1 and inventory[0]["count"]==len(retirement["retained_paths"]) and len(retirement["retained_paths"])==4,"Expected exact four approved cinematic scene inventory")
+    rec=inventory[0]
+    row={"task_id":task_id,"request":"Implement and verify original-quality assets from the four approved cinematic scene composition references only","scope":"Retain exact existing four wide desktop/mobile day/night cinematic scene reference paths and original logo; all 37 newly proposed UI designs are unapproved and excluded. No UI acceptance or product release implied.","constitutional_refs":refs,"paths":[rec["path"]]+retirement["retained_paths"],"resources":[f'Four reference-only scene PNGs, same original paths/blobs; inventory SHA256 {rec["sha256"]}'],"dependencies":["Exact approved scene-only constitutional references and manifest inventory","Independent original Full HD and 4K wide/portrait day/night variants","Actual authorized production scope and applicable tests/release gates"],"risk":"No unapproved UI mockup, no artificial upscaling, no cartoon/graphic substitutes or fabricated production readiness","rollback":"Preserve exact approved scene references and prior runtime assets; historical unapproved UI files remain only in immutable prior Git history","responsible":"Assigned design/implementation executor; Super Owner for applicable approvals","plan":"Create original native-resolution wide and portrait scenes using only approved composition and exact logo; validate native dimensions and actual quality/acceptance before runtime use","authorization":"Super Owner approved only four cinematic scene references and original logo, explicitly revoked added UI reference files; no UI design implementation acceptance or native release granted","acceptance":"Actual independent original Full HD and 4K day/night wide/portrait cinematic scenes with natural sky, realistic laptop and exact original logo; no upscaling; verified original quality and applicable production checks","stage":"Pending native-resolution cinematic implementation and actual acceptance","status":"PENDING","source_sha":f["source_commit"],"artifact_hashes":[],"evidence":[],"next_action":"Keep four scenes as references only; await separately authorized UI references; produce and test required original-resolution scene assets before any production claim","recorded_utc":pub["publication_observed_utc"]}
+    close="\n]\n```\n";require(trace.endswith(close),"Unexpected trace formatting after exact retirement")
+    serialized="\n".join("  "+line for line in json.dumps(row,ensure_ascii=False,indent=2).splitlines())
+    result=trace[:-len(close)]+",\n"+serialized+close
+    after=validate_trace(result,text)
+    require(after[:-1]==remaining and after[-1]==row,"Retained prior trace rows changed or new scene task invalid")
+    return result
+
 def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
     require(isinstance(original,str) and original.startswith(CONTROL),"Malformed current Issue control")
     payload,archive_blob=archive_payload(f,archive_fixture)
@@ -424,6 +469,7 @@ def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
         front,trace=original.split(TRACE_MARKER,1)
         if field(front,"Release")!=f["version"]:
             require("previous_authority" in f and original==successor_issue_payload(f),"Previous operative Issue differs from exact archived predecessor")
+            trace=retire_unapproved_visual_trace(f,pub,trace,text)
             trace=append_new_design_trace(f,pub,trace,text)
             trace=append_new_visual_trace(f,pub,trace,text)
             result=CONTROL+" — "+f["editorial_damascus"][:10]+"\n\n"+"".join(f"**{k}:** {val}\n" for k,val in expected.items())+TRACE_MARKER+trace
