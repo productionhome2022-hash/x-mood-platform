@@ -146,7 +146,7 @@ async function harness(options,run){
   if(!options.missingEvidence)await seed(evidenceRef,{schema:1,verified:true,source:"verified-provider-control-plane",provider:"supabase",account,
    verificationRef:r.verificationRef,usage:r.usage,noChargeProof:r.noChargeProof,caps:{storageBytes:r.storageCap,uncachedBytes:r.egressCap}});
   if(messageKind){
-   await seed(assetRef,{ownerUid:uid,storageBackend:"supplemental-supabase",mediaPurpose:"chat",status:"intent"});
+   await seed(assetRef,{ownerUid:uid,storageBackend:"supplemental-supabase",mediaPurpose:"chat",status:"upload_authorized"});
    if(options.temporary)await seed(chatRef,{retentionMode:"temporary",firstMessageId:"local-fixture-first",lastMessageId:"local-fixture-first",
       temporaryRetentionStartedAt:Timestamp.fromMillis(clock-4*3600000+45000),temporaryRetentionExpiresAt:Timestamp.fromMillis(clock+45000)});
   }

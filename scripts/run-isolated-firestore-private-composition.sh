@@ -373,6 +373,13 @@ for line in sample.splitlines():
 if not shown:
     print("proof-diagnostic: unclassified failure; inspect hashed artifact")
 PY
+  # Distinguish an actual suite failure after isolation was established from
+  # failure to establish the isolated environment. Both remain fail-closed.
+  if grep -Fxq 'ISOLATED_FIRESTORE_PRIVATE_COMPOSITION_BLOCKED:firestore-private-composition-suite-failed' "$out/proof.stderr" &&
+     grep -Fxq 'SAME_NAMESPACE_PRESTART_PROOF_PASS' "$out/proof.txt" &&
+     grep -Fxq '# SAME_PROCESS_FIRESTORE_PRIVATE_COMPOSITION_PREFLIGHT_PASS' "$out/proof.txt"; then
+    fail "isolated-private-composition-suite-failed"
+  fi
   fail "runner-cannot-prove-offline-capability"
 fi
 [[ "$(grep -Ec '^FIRESTORE_PRIVATE_COMPOSITION_SAME_NAMESPACE_PASS_ONLY tests=[1-9][0-9]* release_authorized=false$' "$out/proof.txt")" == 1 ]] || fail "success-proof-marker-missing"
