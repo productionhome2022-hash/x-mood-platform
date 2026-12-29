@@ -199,7 +199,7 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
     assert structural_errors(removed_middle), "A removed article that leaves a numbering gap was accepted."
     print("Governance validator self-tests: PASS (structure, fail-closed cases and header/dynamically located approval-article seal parity)")
 
-def main() -> None:
+def validate_local() -> dict:
     if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != "main":
         fail("Must run on main")
     constitution = read(CONSTITUTION)
@@ -351,87 +351,316 @@ def main() -> None:
         if actual != expected:
             fail("Identity asset Git Blob SHA mismatch: " + path)
 
+    blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
+    return {
+        "identifier": identifier,
+        "operative_blob_sha": blob_sha,
+        "chapters": len(chapters),
+        "articles": len(articles),
+        "configuration_blockers": configuration_blockers,
+        "required_issue_phrases": (
+            identifier, "APPROVED AND OPERATIVE", "Production environment",
+            "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified",
+            f"**Approval/seal timestamp:** {header_stamp.group(1)} (UTC) = {header_stamp.group(2)} (Asia/Damascus).",
+            f"**Constitution/README Git Blob SHA:** {blob_sha} (identical).",
+            f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;",
+        ),
+    }
+
+
+FULL_SHA = r"[0-9a-f]{40}"
+HISTORICAL_MARKER = "## HISTORICAL EXECUTION RECORD — NON-OPERATIVE"
+CURRENT_SHA_LINE = re.compile(r"(?m)^\*\*Current main Commit SHA:\*\* (" + FULL_SHA + r")(?=\r?$)")
+API_BASE = "https://api.github.com/repos/" + REPO
+# Temporary owner-approved authorization for the CURRENT operative Constitution only.
+# It must be reconsidered after adoption; draft revisions do not authorize this writer.
+AUTHORIZED_ISSUE_SYNC_RELEASE = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05"
+AUTHORIZED_ISSUE_SYNC_BLOB = "c7798f35563847977526ac223e0fb0c27b5f5a6b"
+
+
+def temporary_issue_sync_authorized(facts: dict) -> bool:
+    return (
+        facts.get("identifier") == AUTHORIZED_ISSUE_SYNC_RELEASE
+        and facts.get("operative_blob_sha") == AUTHORIZED_ISSUE_SYNC_BLOB
+        and facts.get("authority_scope_verified") is True
+    )
+
+
+def resolve_authoritative_scope(run_sha: str, facts: dict) -> dict:
+    # The committed AGENTS authority pointer is the operative source, not a retained old file.
+    from refresh_constitutional_version import resolve_operative
+    try:
+        record = resolve_operative(run_sha)
+    except (ValueError, subprocess.CalledProcessError) as exc:
+        fail("Cannot establish current operative authority; temporary writer blocked: " + str(exc))
+    return {
+        **facts,
+        "authority_scope_verified": (
+            record.get("status") == "approved-operative-pointer"
+            and record.get("main_sha") == run_sha
+            and record.get("path") == CONSTITUTION
+            and record.get("version") == facts.get("identifier")
+            and record.get("blob_sha") == facts.get("operative_blob_sha")
+        ),
+    }
+
+
+def require_temporary_issue_sync_authorization(facts: dict) -> None:
+    if not temporary_issue_sync_authorized(facts):
+        fail("Issue #102 temporary synchronization authorization has expired or operative identity/blob changed; realign and obtain Super Owner approval.")
+
+
+def emit_preflight_authorization(facts: dict) -> None:
+    authorized = temporary_issue_sync_authorized(facts)
+    value = "true" if authorized else "false"
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with Path(output).open("a", encoding="utf-8") as stream:
+            stream.write("issue_sync_authorized=" + value + "\n")
+    print("Temporary Issue #102 synchronization authorization: " + value)
+
+
+def issue_control(body: str, expected: tuple[str, ...]) -> tuple[str, str, re.Match]:
+    if not isinstance(body, str) or body.count(HISTORICAL_MARKER) != 1:
+        raise ValueError("Issue #102 historical separator is missing or ambiguous")
+    control, history = body.split(HISTORICAL_MARKER, 1)
+    if not control.startswith("## CURRENT OPERATIVE CONSTITUTIONAL CONTROL"):
+        raise ValueError("Issue #102 current-control heading is missing")
+    for phrase in expected:
+        if phrase not in control:
+            raise ValueError("Issue #102 current-control block is not aligned: " + phrase)
+    lines = list(CURRENT_SHA_LINE.finditer(control))
+    if len(lines) != 1 or len(re.findall(r"(?m)^\*\*Current main Commit SHA:\*\*", control)) != 1:
+        raise ValueError("Issue #102 exact current SHA field is missing, malformed or ambiguous")
+    return control, history, lines[0]
+
+
+def prepare_control_patch(body: str, sha: str, expected: tuple[str, ...]) -> str:
+    if not re.fullmatch(FULL_SHA, sha):
+        raise ValueError("Invalid exact commit SHA")
+    control, history, line = issue_control(body, expected)
+    start, stop = line.span(1)
+    return control[:start] + sha + control[stop:] + HISTORICAL_MARKER + history
+
+
+def sync_exact_issue(sha, get_main, get_body, patch_body, expected):
+    if not re.fullmatch(FULL_SHA, sha):
+        raise ValueError("Invalid exact commit SHA")
+    if get_main() != sha:
+        raise RuntimeError("SUPERSEDED before Issue #102 synchronization; no write")
+    original = get_body()
+    desired = prepare_control_patch(original, sha, expected)
+    if get_main() != sha:
+        raise RuntimeError("SUPERSEDED before Issue #102 synchronization; no write")
+    if get_body() != original:
+        raise RuntimeError("Issue #102 changed during read; refusing overwrite")
+    if get_main() != sha:
+        raise RuntimeError("SUPERSEDED before Issue #102 synchronization; no write")
+    if desired == original:
+        return "ALREADY_ALIGNED"
+    patch_body(desired)
+    if get_body() != desired:
+        raise RuntimeError("Issue #102 readback does not exactly match the requested change")
+    if get_main() != sha:
+        raise RuntimeError("main advanced during Issue #102 synchronization; no release authorization")
+    return "SYNC_VERIFIED"
+
+
+def verify_exact_issue(sha, get_main, get_body, expected):
+    if get_main() != sha:
+        raise RuntimeError("SUPERSEDED before final governance validation; no governance PASS")
+    body = get_body()
+    _, _, field = issue_control(body, expected)
+    if field.group(1) != sha:
+        raise RuntimeError("Issue #102 current control SHA is not synchronized")
+    if get_main() != sha or get_body() != body or get_main() != sha:
+        raise RuntimeError("Issue #102 or main changed during final governance validation; no governance PASS")
+
+
+def github_json(url: str, *, method: str = "GET", body: dict | None = None) -> dict:
     token = os.environ.get("GH_TOKEN")
     if not token:
-        fail("GH_TOKEN is required; remote Issue #102 synchronization cannot be skipped.")
-
-    api_headers = {
+        fail("GH_TOKEN is required for remote Issue #102 synchronization or verification.")
+    headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": "Bearer " + token,
         "X-GitHub-Api-Version": "2022-11-28",
     }
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, headers=headers, data=data, method=method)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        return json.loads(response.read().decode("utf-8"))
 
-    def github_json(url: str) -> dict:
-        request = urllib.request.Request(url, headers=api_headers)
-        with urllib.request.urlopen(request, timeout=20) as response:
-            return json.loads(response.read().decode("utf-8"))
 
-    run_sha = os.environ.get("GITHUB_SHA", "")
-    if not run_sha:
-        fail("GITHUB_SHA is required for exact-commit governance verification.")
-    main_sha = github_json("https://api.github.com/repos/" + REPO + "/commits/main").get("sha", "")
-    if not main_sha:
-        fail("Could not resolve the current remote main commit SHA.")
+def get_main_sha() -> str:
+    sha = github_json(API_BASE + "/commits/main").get("sha", "")
+    if not re.fullmatch(FULL_SHA, sha):
+        fail("Could not resolve the exact remote main SHA.")
+    return sha
 
-    if run_sha != main_sha:
-        # A push starts several workflows immediately. Older queued/running jobs
-        # must not fail merely because Issue #102 has already advanced to a newer
-        # commit. They still execute all local structural checks above.
-        print("SUPERSEDED COMMIT: remote Issue #102 current-state check is not applicable; current main is " + main_sha)
-    else:
-        blob_sha = subprocess.check_output(["git", "hash-object", CONSTITUTION], text=True).strip()
-        expected_timestamp = f"**Approval/seal timestamp:** {header_stamp.group(1)} (UTC) = {header_stamp.group(2)} (Asia/Damascus)."
-        expected_blob = f"**Constitution/README Git Blob SHA:** {blob_sha} (identical)."
-        expected_structure = f"**Constitution structure:** {len(chapters)} chapters and {len(articles)} consecutively numbered current articles;"
-        expected_commit = f"**Current main Commit SHA:** {run_sha}"
-        control = ""
-        superseded_while_syncing = False
-        # Issue edits can propagate more slowly than a push-triggered workflow.
-        # Keep the check bounded, but allow ten minutes and re-resolve main on
-        # every poll so a run superseded during propagation cannot fail the new head.
-        for attempt in range(120):
-            latest_main_sha = github_json("https://api.github.com/repos/" + REPO + "/commits/main").get("sha", "")
-            if latest_main_sha != run_sha:
-                print("SUPERSEDED DURING ISSUE #102 SYNCHRONIZATION: main advanced to " + latest_main_sha)
-                superseded_while_syncing = True
-                break
-            issue = github_json("https://api.github.com/repos/" + REPO + "/issues/102")
-            issue_body = issue.get("body", "")
-            control = issue_body.split("## HISTORICAL EXECUTION RECORD — NON-OPERATIVE", 1)[0]
-            if expected_commit in control:
-                break
-            if attempt < 119:
-                print(f"Issue #102 SHA synchronization is still propagating (attempt {attempt + 1}/120); retrying in 5 seconds.")
-                time.sleep(5)
-        else:
-            fail("Latest-main Issue #102 SHA synchronization did not complete within the 10-minute propagation window.")
 
-        if not superseded_while_syncing:
-            for phrase in (identifier, "APPROVED AND OPERATIVE", "Production environment", "main only", "iOS GoogleService-Info.plist", "Storage Bucket ID is not verified"):
-                if phrase not in control:
-                    fail("Issue #102 current-control block is not aligned: " + phrase)
-            if expected_timestamp not in control:
-                fail("Issue #102 approval timestamp is not synchronized with the Constitution.")
-            if expected_blob not in control:
-                fail("Issue #102 Constitution/README blob SHA is stale.")
-            if expected_structure not in control:
-                fail("Issue #102 chapter/article counts are stale.")
+def get_issue_body() -> str:
+    issue = github_json(API_BASE + "/issues/102")
+    if issue.get("number") != 102 or not isinstance(issue.get("body"), str):
+        fail("Unexpected Issue #102 response.")
+    return issue["body"]
 
+
+def patch_issue_body(body: str) -> None:
+    result = github_json(API_BASE + "/issues/102", method="PATCH", body={"body": body})
+    if result.get("number") != 102 or result.get("body") != body:
+        fail("Issue #102 synchronization response did not confirm the exact body.")
+
+
+def require_exact_checkout() -> str:
+    sha = os.environ.get("GITHUB_SHA", "")
+    if not re.fullmatch(FULL_SHA, sha):
+        fail("GITHUB_SHA is required for exact-commit governance operations.")
+    actual = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if actual != sha:
+        fail("Local checkout is not the immutable triggering SHA.")
+    return sha
+
+
+def preflight_local() -> None:
+    run_sha = require_exact_checkout()
+    if get_main_sha() != run_sha:
+        fail("SUPERSEDED before preflight; no temporary writer authorization.")
+    facts = resolve_authoritative_scope(run_sha, validate_local())
+    if get_main_sha() != run_sha:
+        fail("SUPERSEDED during preflight; no temporary writer authorization.")
+    emit_preflight_authorization(facts)
+    print("Read-only local preflight complete; NOT evidence of remote governance PASS.")
+
+
+def sync_issue() -> None:
+    if (
+        os.environ.get("GITHUB_REPOSITORY") != REPO
+        or os.environ.get("GITHUB_EVENT_NAME") != "push"
+        or os.environ.get("GITHUB_REF_NAME") != "main"
+    ):
+        fail("Issue #102 writing is restricted to the main push workflow in the primary repository.")
+    run_sha = require_exact_checkout()
+    facts = resolve_authoritative_scope(run_sha, validate_local())
+    require_temporary_issue_sync_authorization(facts)
+    try:
+        outcome = sync_exact_issue(
+            run_sha, get_main_sha, get_issue_body, patch_issue_body, facts["required_issue_phrases"]
+        )
+    except (ValueError, RuntimeError) as exc:
+        fail(str(exc))
+    print("Issue #102 current SHA synchronization: " + outcome + "; independent governance verification still required.")
+
+
+def main() -> None:
+    run_sha = require_exact_checkout()
+    facts = resolve_authoritative_scope(run_sha, validate_local())
+    require_temporary_issue_sync_authorization(facts)
+    try:
+        verify_exact_issue(run_sha, get_main_sha, get_issue_body, facts["required_issue_phrases"])
+    except (ValueError, RuntimeError) as exc:
+        fail(str(exc))
     print("CONSTITUTION GOVERNANCE PASS")
     print("Repository: " + REPO)
     print("Branch: main")
-    print("Release: " + identifier)
-    print(f"Chapters: {len(chapters)}; Articles: {len(articles)} unique and sequential")
+    print("Release: " + facts["identifier"])
+    print(f"Chapters: {facts['chapters']}; Articles: {facts['articles']} unique and sequential")
     print("README byte-for-byte parity: PASS")
     print("Identity assets, internal references, UTC/Damascus seal, production IDs and subordinate governance alignment: PASS")
-    if configuration_blockers:
+    if facts["configuration_blockers"]:
         print("PRODUCTION CONFIGURATION BLOCKED:")
-        for blocker in configuration_blockers:
+        for blocker in facts["configuration_blockers"]:
             print("- " + blocker)
         print("Constitutional governance may pass; native Production release must remain blocked until these source configurations are corrected.")
 
+def issue_sync_self_test() -> None:
+    authorized_facts = {"identifier": AUTHORIZED_ISSUE_SYNC_RELEASE, "operative_blob_sha": AUTHORIZED_ISSUE_SYNC_BLOB, "authority_scope_verified": True}
+    assert temporary_issue_sync_authorized(authorized_facts)
+    assert not temporary_issue_sync_authorized({**authorized_facts, "operative_blob_sha": "0" * 40})
+    assert not temporary_issue_sync_authorized({**authorized_facts, "identifier": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-154"})
+    assert not temporary_issue_sync_authorized({**authorized_facts, "identifier": "ADOPTED-NEW-RELEASE", "operative_blob_sha": "1" * 40})
+    assert not temporary_issue_sync_authorized({**authorized_facts, "authority_scope_verified": False})
+    assert not temporary_issue_sync_authorized({})
+    old_sha, sha = "a" * 40, "b" * 40
+    facts = ("APPROVED AND OPERATIVE", "expected seal", "expected blob", "expected structure")
+    historical = "\nold SHA " + old_sha + "\nلا تغيير في السجل التاريخي.\n"
+    body = (
+        "## CURRENT OPERATIVE CONSTITUTIONAL CONTROL\n"
+        + "\n".join(facts) + "\n**Current main Commit SHA:** " + old_sha + "\n"
+        + HISTORICAL_MARKER + historical
+    )
+    expected = body.replace("**Current main Commit SHA:** " + old_sha, "**Current main Commit SHA:** " + sha)
+    assert prepare_control_patch(body, sha, facts) == expected
+    assert prepare_control_patch(expected, sha, facts) == expected
+
+    def rejects(call, exception):
+        try:
+            call()
+        except exception:
+            return
+        raise AssertionError("Unsafe Issue #102 fixture was accepted")
+
+    invalid_bodies = (
+        body.replace(HISTORICAL_MARKER, ""),
+        body + HISTORICAL_MARKER,
+        body.replace("**Current main Commit SHA:** " + old_sha, ""),
+        body.replace(HISTORICAL_MARKER, "**Current main Commit SHA:** " + old_sha + "\n" + HISTORICAL_MARKER),
+        body.replace(old_sha, "bad-sha", 1),
+        body.replace(facts[1], "stale seal"),
+        body.replace("## CURRENT OPERATIVE CONSTITUTIONAL CONTROL", "## Wrong heading"),
+    )
+    for invalid in invalid_bodies:
+        rejects(lambda: prepare_control_patch(invalid, sha, facts), ValueError)
+    rejects(lambda: prepare_control_patch(body, "bad-sha", facts), ValueError)
+
+    state = {"body": body}
+    writes = []
+
+    def write(value):
+        writes.append(value)
+        state["body"] = value
+
+    assert sync_exact_issue(sha, lambda: sha, lambda: state["body"], write, facts) == "SYNC_VERIFIED"
+    assert writes == [expected]
+    assert sync_exact_issue(sha, lambda: sha, lambda: state["body"], write, facts) == "ALREADY_ALIGNED"
+    assert writes == [expected]
+    verify_exact_issue(sha, lambda: sha, lambda: state["body"], facts)
+    rejects(lambda: verify_exact_issue(sha, lambda: sha, lambda: body, facts), RuntimeError)
+    writes.clear()
+    rejects(lambda: sync_exact_issue(sha, lambda: old_sha, lambda: body, writes.append, facts), RuntimeError)
+    assert not writes
+    main_snapshots = iter((sha, sha, old_sha))
+    rejects(lambda: sync_exact_issue(sha, lambda: next(main_snapshots), lambda: body, writes.append, facts), RuntimeError)
+    assert not writes
+    body_snapshots = iter((body, body + "external edit"))
+    rejects(lambda: sync_exact_issue(sha, lambda: sha, lambda: next(body_snapshots), writes.append, facts), RuntimeError)
+    assert not writes
+    rejects(lambda: sync_exact_issue(sha, lambda: sha, lambda: body, lambda value: None, facts), RuntimeError)
+    state["body"] = body
+    main_snapshots = iter((sha, sha, sha, old_sha))
+    rejects(lambda: sync_exact_issue(sha, lambda: next(main_snapshots), lambda: state["body"], write, facts), RuntimeError)
+    assert writes == [expected]
+    rejects(lambda: verify_exact_issue(sha, lambda: old_sha, lambda: expected, facts), RuntimeError)
+    body_snapshots = iter((expected, expected + "changed"))
+    rejects(lambda: verify_exact_issue(sha, lambda: sha, lambda: next(body_snapshots), facts), RuntimeError)
+    main_snapshots = iter((sha, old_sha))
+    rejects(lambda: verify_exact_issue(sha, lambda: next(main_snapshots), lambda: expected, facts), RuntimeError)
+    print("Issue #102 sync and independent verification self-tests: PASS")
+
+
 if __name__ == "__main__":
-    if "--self-test" in sys.argv:
+    args = sys.argv[1:]
+    if args == ["--self-test"]:
         self_test()
-    else:
+        issue_sync_self_test()
+    elif args == ["--preflight-local"]:
+        preflight_local()
+    elif args == ["--sync-issue"]:
+        sync_issue()
+    elif not args:
         main()
+    else:
+        fail("Unrecognized governance operation.")

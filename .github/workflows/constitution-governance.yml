@@ -6,33 +6,84 @@ on:
 
 permissions:
   contents: read
-  issues: read
 
 concurrency:
   group: constitution-governance-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Verify supreme constitution and repository parity
+  preflight:
+    name: Read-only constitutional preflight
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      issue_sync_authorized: ${{ steps.authorize.outputs.issue_sync_authorized }}
     steps:
       - name: Checkout full history
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.x"
-      - name: Test governance seal validator
+      - name: Test governance seal and Issue synchronization validators
         run: python3 scripts/verify_constitution_governance.py --self-test
-      - name: Enforce constitution governance
+      - name: Validate local constitution, parity, assets and dependencies without writing
+        id: authorize
         env:
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
-          GITHUB_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_constitution_governance.py --preflight-local
+
+  synchronize_issue_102:
+    name: Synchronize only current Issue #102 SHA
+    needs: preflight
+    if: needs.preflight.outputs.issue_sync_authorized == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'productionhome2022-hash/x-mood-platform'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Synchronize the exact current-control field; preserve all other content
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_constitution_governance.py --sync-issue
+
+  verify:
+    name: Verify supreme constitution and repository parity
+    needs: [preflight, synchronize_issue_102]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Require authorized successful preflight and synchronization
+        if: always() && (needs.preflight.result != 'success' || needs.preflight.outputs.issue_sync_authorized != 'true' || needs.synchronize_issue_102.result != 'success')
+        run: |
+          echo "::error::Governance BLOCKED: the temporary operative-constitution authorization or synchronization did not pass."
+          exit 1
+      - name: Checkout full history
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Enforce constitution governance independently after synchronization
+        env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/verify_constitution_governance.py
