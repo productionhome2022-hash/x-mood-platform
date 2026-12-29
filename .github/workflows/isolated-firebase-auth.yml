@@ -1,0 +1,94 @@
+name: Isolated Firebase Auth Transport Only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/isolated-firebase-auth.yml"
+      - "scripts/run-isolated-firebase-auth.sh"
+      - "scripts/verify-firestore-runtime-symlinks.py"
+      - "tool/isolated_firebase_auth_preflight.test.cjs"
+      - "firebase.json"
+      - "functions/package.json"
+      - "functions/package-lock.json"
+      - "functions/scripts/local-emulator-routing.cjs"
+      - "functions/scripts/verified-firebase-auth-preflight.cjs"
+      - "functions/scripts/isolated-auth-daemon.cjs"
+      - "functions/test/rules/firebase-auth.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-firebase-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firebase-auth-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Initialize exact requested SHA evidence (not yet run)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-firebase-auth-preflight-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$dir"
+          printf 'status=NOT_RUN\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\n' "$GITHUB_SHA" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt > evidence.sha256)
+      - name: Checkout exact main SHA without persisted credentials
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Exact-source procedural and Auth routing preflight (no emulator)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/xmood-firebase-auth-preflight-$GITHUB_RUN_ATTEMPT"
+          set +e
+          node --test --test-reporter=tap tool/isolated_firebase_auth_preflight.test.cjs > "$dir/tests.tap" 2>&1
+          rc=$?
+          set -e
+          cat "$dir/tests.tap"
+          if [[ "$rc" == 0 ]]; then
+            tests="$(sed -n 's/^# tests //p' "$dir/tests.tap")"
+            passed="$(sed -n 's/^# pass //p' "$dir/tests.tap")"
+            if ! [[ "$tests" =~ ^[1-9][0-9]*$ && "$passed" == "$tests" ]] ||
+               ! grep -Fxq '# fail 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# skipped 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# cancelled 0' "$dir/tests.tap" ||
+               ! grep -Fxq '# todo 0' "$dir/tests.tap"; then
+              rc=78
+            fi
+          fi
+          if [[ "$rc" == 0 ]]; then status=PURE_PREFLIGHT_PASS_ONLY; else status=FAIL; fi
+          printf 'status=%s\nsource_sha=%s\nactual_emulator=NOT_RUN\nrelease_authorized=false\nexit_code=%s\n' "$status" "$GITHUB_SHA" "$rc" > "$dir/status.txt"
+          (cd "$dir" && sha256sum status.txt tests.tap > evidence.sha256)
+          exit "$rc"
+      - name: Execute only Firebase Admin Auth Transport in proven same-process offline namespace
+        id: auth_runtime
+        run: bash scripts/run-isolated-firebase-auth.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-isolated-firebase-auth-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve preflight-only evidence even if early validation fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firebase-auth-procedural-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-firebase-auth-preflight-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve exact-SHA isolation and actual Admin Auth evidence when attempted
+        if: always() && (steps.auth_runtime.outcome == 'success' || steps.auth_runtime.outcome == 'failure' || steps.auth_runtime.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-firebase-auth-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-isolated-firebase-auth-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
