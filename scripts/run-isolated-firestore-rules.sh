@@ -247,6 +247,13 @@ outer_pid="$(stat -Lc %i /proc/self/ns/pid)"
 # No Firebase CLI, SDK, provider project API, secrets, or npm install scripts.
 stage="$(mktemp -d /tmp/xmood-firestore-stage.XXXXXXXX)"
 mkdir -p "$stage/source/functions/test/rules" "$stage/source/functions/scripts" "$stage/java" "$stage/public-cache" "$stage/public-home"
+# npm rejects loading the same config inode for the user and global layers.
+# Use separate empty, private regular files; never load runner npm settings.
+user_npmrc="$stage/public-home/user.npmrc"
+global_npmrc="$stage/public-home/global.npmrc"
+/usr/bin/install -m 0600 /dev/null "$user_npmrc"
+/usr/bin/install -m 0600 /dev/null "$global_npmrc"
+[[ -f "$user_npmrc" && ! -L "$user_npmrc" && ! -s "$user_npmrc" && -f "$global_npmrc" && ! -L "$global_npmrc" && ! -s "$global_npmrc" && "$(stat -c '%d:%i' "$user_npmrc")" != "$(stat -c '%d:%i' "$global_npmrc")" ]] || fail "public-npm-config-not-distinct-and-empty"
 for relative in "$REL" "$WORKFLOW" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore.rules.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-rules-preflight.cjs functions/test/verified-firestore-rules-preflight.test.js; do
   git -C "$repo" show "$expected_sha:$relative" | cmp -s - "$repo/$relative" || fail "runtime-input-not-commit-exact:$relative"
 done
@@ -261,7 +268,7 @@ host_npm="$(realpath -e -- "$(command -v npm)")"
 "$host_node" -e 'const l=JSON.parse(require("fs").readFileSync(process.argv[1]));if(l.packages["node_modules/firebase-tools"]?.version!=="15.37.0")process.exit(78);for(const [p,m] of Object.entries(l.packages)){if(p&&(!m.integrity||!m.resolved?.startsWith("https://registry.npmjs.org/")))process.exit(78)}' "$stage/source/functions/package-lock.json" || fail "non-public-or-unpinned-dependency"
 (
   cd "$stage/source/functions"
-  /usr/bin/env -i PATH="$(dirname "$host_node"):/usr/sbin:/usr/bin" HOME="$stage/public-home" LC_ALL=C NPM_CONFIG_USERCONFIG=/dev/null NPM_CONFIG_GLOBALCONFIG=/dev/null NPM_CONFIG_CACHE="$stage/public-cache" "$host_node" "$host_npm" ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
+  /usr/bin/env -i PATH="$(dirname "$host_node"):/usr/sbin:/usr/bin" HOME="$stage/public-home" LC_ALL=C NPM_CONFIG_USERCONFIG="$user_npmrc" NPM_CONFIG_GLOBALCONFIG="$global_npmrc" NPM_CONFIG_CACHE="$stage/public-cache" "$host_node" "$host_npm" ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
 ) > "$out/dependency-cache.log" 2>&1 || fail "public-locked-dependency-cache-failed"
 "$host_node" -e 'const fs=require("fs"),r=process.argv[1],p=JSON.parse(fs.readFileSync(r+"/node_modules/firebase-tools/package.json")),j=JSON.parse(fs.readFileSync(r+"/node_modules/firebase-tools/lib/emulator/downloadableEmulatorInfo.json")).firestore;if(p.version!=="15.37.0"||j.version!=="1.22.0"||j.expectedSize!==136707194||j.expectedChecksumSHA256!=="9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c"||j.remoteUrl!=="https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar")process.exit(78)' "$stage/source/functions" || fail "official-pinned-emulator-manifest-mismatch"
 /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME="$stage/public-home" LC_ALL=C /usr/bin/curl --proto '=https' --tlsv1.2 --fail --silent --show-error --max-time 180 --output "$stage/firestore.jar" 'https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.22.0.jar' || fail "public-pinned-jar-cache-failed"
