@@ -1,0 +1,16 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-008",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-163",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_commit": "8733f92125b2edb23b2a8fda5f5235e44c553272",
+  "source_blob": "a4742950a5e6f66939f8f9929e212a36da7f983c",
+  "approval_utc": "2026-12-29T18:22:17Z",
+  "scope_confirmation_utc": "2026-12-29T18:22:17Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "f80d08645336d5ff8a847ba4701095f244fdf79a",
+  "description": "Verified explicit Super Owner decision at 2026-12-29T21:19:51+03:00 (2026-12-29T18:19:51Z) approving the exact APPROVED-008 body SHA-256 f73e9125c769a59339f5a3bdddef5cee0de7033672419b6eb2b966a645a2a684; exact source and publication confirmation at 2026-12-29T21:22:17+03:00 (2026-12-29T18:22:17Z), after the immutable candidate had been created at 8733f92125b2edb23b2a8fda5f5235e44c553272 / a4742950a5e6f66939f8f9929e212a36da7f983c, effective only upon actual publication on main. The approved scope is three additive clauses 12.6.15.1, 16.1.94.1 and 16.1.152.108, admitting ImageKit (Forever Free) for approved media processing, optimization, delivery and scoped asset storage, and VideoSDK (Zero Runtime) for temporary RTC and streaming within verified free entitlement and one-time promotional credit, subject to all existing sovereign, privacy, access, retention, deletion, spending, provider registration and ordinary acceptance gates. No paid plan, card, top-up, paid addon, automatic recharge, AI agents, telephony, recordings, transcription, or analysis authority inferred; no private communications or limited-retention media transfer without the required separately verified prerequisites and authorization. The current predecessor is APPROVED-007 at f80d08645336d5ff8a847ba4701095f244fdf79a; source survives only in immutable Git history and no physical draft is published on main. Governance and Issue #102 synchronize to the approved constitution under established narrow authorization. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Publication evidence is recorded only after actual publication.",
+  "initial_body_approval_utc": "2026-12-29T18:19:51Z",
+  "approved_body_sha256": "f73e9125c769a59339f5a3bdddef5cee0de7033672419b6eb2b966a645a2a684"
+}
