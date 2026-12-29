@@ -16,6 +16,22 @@ const namespaces = ["net","mnt","pid"];
 function inode(pid, name) {
   return fs.readlinkSync("/proc/" + pid + "/ns/" + name).match(/^\w+:\[(\d+)\]$/)?.[1];
 }
+function validateDaemonEnvironment(raw) {
+  const expected = Object.freeze({ PATH: "/usr/sbin:/usr/bin", HOME: "/home/sandbox", LC_ALL: "C" });
+  const seen = new Set();
+  if (typeof raw !== "string" || !raw.endsWith("\0")) fail("DAEMON_ENV_MALFORMED");
+  for (const entry of raw.slice(0,-1).split("\0")) {
+    const separator = entry.indexOf("=");
+    if (separator <= 0) fail("DAEMON_ENV_MALFORMED");
+    const name = entry.slice(0, separator);
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(name)) fail("DAEMON_ENV_MALFORMED_NAME");
+    if (!Object.hasOwn(expected, name)) fail("DAEMON_ENV_NOT_MINIMAL:" + name);
+    if (seen.has(name)) fail("DAEMON_ENV_DUPLICATE:" + name);
+    if (entry.slice(separator + 1) !== expected[name]) fail("DAEMON_ENV_VALUE_MISMATCH:" + name);
+    seen.add(name);
+  }
+  for (const name of Object.keys(expected)) if (!seen.has(name)) fail("DAEMON_ENV_MISSING:" + name);
+}
 function requireVerifiedRulesRoute() {
   const route = planRulesRoute(process.env);
   if (process.env.XMOOD_FIRESTORE_RULES_MODE !== "same-process-local-only") fail("LAUNCHER_MODE_MISSING");
@@ -37,9 +53,7 @@ function requireVerifiedRulesRoute() {
   }
   const allowed = new Set(["PATH","HOME","LC_ALL","PWD","SHLVL","_","GCLOUD_PROJECT","FIREBASE_PROJECT_ID","FIRESTORE_EMULATOR_HOST","FIRESTORE_ENABLE_TRACING","XMOOD_FIRESTORE_RULES_MODE","XMOOD_FIRESTORE_JAVA_PID","XMOOD_PROOF_UID","XMOOD_PROOF_OUTER_NET","XMOOD_PROOF_OUTER_MNT","XMOOD_PROOF_OUTER_PID","XMOOD_PROOF_INNER_NET","XMOOD_PROOF_INNER_MNT","XMOOD_PROOF_INNER_PID","NODE_TEST_CONTEXT"]);
   for (const name of Object.keys(process.env)) if (!allowed.has(name)) fail("UNEXPECTED_ENV_NAME");
-  for (const entry of fs.readFileSync("/proc/" + emulatorPid + "/environ","utf8").split("\0").filter(Boolean)) {
-    if (!["PATH","HOME","LC_ALL","PWD","SHLVL","_"].includes(entry.split("=")[0])) fail("DAEMON_ENV_NOT_MINIMAL");
-  }
+  validateDaemonEnvironment(fs.readFileSync("/proc/" + emulatorPid + "/environ","utf8"));
   if (process.env.HOME !== "/home/sandbox") fail("HOME_NOT_ISOLATED");
   for (const forbidden of ["/workspace","/github","/home/runner","/var","/opt","/usr/local","/root/.config","/home/sandbox/.config","/etc/gcloud","/run/docker.sock"]) {
     if (fs.existsSync(forbidden)) fail("CREDENTIAL_PATH_NOT_ISOLATED");
@@ -64,4 +78,4 @@ function requireVerifiedRulesRoute() {
   console.log("SAME_PROCESS_FIRESTORE_RULES_PREFLIGHT_PASS");
   return route;
 }
-module.exports = { planRulesRoute, requireVerifiedRulesRoute };
+module.exports = { planRulesRoute, validateDaemonEnvironment, requireVerifiedRulesRoute };

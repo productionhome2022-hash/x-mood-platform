@@ -152,3 +152,21 @@ test("runtime link verifier accepts internal relative links and blocks host trus
     assert.doesNotMatch(result.stdout,/\/etc\/ssl\/certs|\/outside|\/tmp\//);
   });
 });
+
+test("actual daemon launch clears cd-inherited OLDPWD and preserves only explicit environment", () => {
+  const launchLine = launcher.split("\n").find(line=>line.includes(" -jar /runtime/firestore.jar"));
+  assert.match(launchLine,/^\s*\/usr\/bin\/env -i PATH=\/usr\/sbin:\/usr\/bin HOME=\/home\/sandbox LC_ALL=C \/runtime\/java\/bin\/java /);
+  withTemp(temp=>{
+    const probe=run("/usr/bin/bash",["-c",'cd "$HOME"; /usr/bin/env'],{
+      env:{PATH:"/usr/sbin:/usr/bin",HOME:temp,LC_ALL:"C"}
+    });
+    assert.equal(probe.status,0,probe.stderr);
+    assert.ok(probe.stdout.split("\n").some(line=>line.startsWith("OLDPWD=")));
+    const fixed=run("/usr/bin/bash",["-c",'cd "$HOME"; /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /usr/bin/env'],{
+      env:{PATH:"/usr/sbin:/usr/bin",HOME:temp,LC_ALL:"C"}
+    });
+    assert.equal(fixed.status,0,fixed.stderr);
+    const expected=["HOME=/home/sandbox","LC_ALL=C","PATH=/usr/sbin:/usr/bin"];
+    assert.deepEqual(fixed.stdout.trim().split("\n").sort(),expected);
+  });
+});

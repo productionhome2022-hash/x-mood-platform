@@ -129,7 +129,9 @@ if [[ "${1:-}" == "--inside" ]]; then
   # Direct Java invocation avoids Firebase CLI provider discovery, auth and
   # synthetic Storage defaults for the actual production project identifier.
   cd /home/sandbox
-  /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/firestore.jar --host 127.0.0.1 --port 8080 --project_id mawda-app-2026 --single_project_mode true --rules /work/firestore.rules >"$HOME/emulator.log" 2>&1 &
+  # A shell cd exports OLDPWD. Start the daemon with an exact empty-env
+  # boundary, rather than inheriting shell state or allowing extra names.
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/firestore.jar --host 127.0.0.1 --port 8080 --project_id mawda-app-2026 --single_project_mode true --rules /work/firestore.rules >"$HOME/emulator.log" 2>&1 &
   emulator_pid=$!
   stop_daemon() { rc=$?; kill "$emulator_pid" 2>/dev/null || true; wait "$emulator_pid" 2>/dev/null || true; if [[ "$rc" != 0 ]]; then printf 'EMULATOR_FAILURE_LOG_BOUNDED\n'; /usr/bin/tail -c 4096 "$HOME/emulator.log" || true; fi; }
   trap stop_daemon EXIT
