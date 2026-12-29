@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 // Local candidate. No default provider network, credentials, or public endpoint.
 const BUCKET = 'x-mood-platform-media';
 export const RESOURCES = Object.freeze({
-  supabase: Object.freeze({ account: 'egrtunjiqjleliskeulp', project: 'wlhgbskmmrqlhcksomwm', endpoint: 'https://wlhgbskmmrqlhcksomwm.supabase.co/storage/v1', region: 'Europe', bucket: BUCKET, storageLimit: 1_000_000_000, uncachedLimit: 5_000_000_000 }),
+  supabase: Object.freeze({ account: 'egrtunjiqjleliskeulp', project: 'wlhgbskmmrqlhcksomwm', endpoint: 'https://wlhgbskmmrqlhcksomwm.supabase.co/storage/v1', region: 'eu-west-1', bucket: BUCKET, storageLimit: 1_000_000_000, uncachedLimit: 5_000_000_000 }),
   tigris: Object.freeze({ account: 'to_058e37935f25c36c58ab8b048b746d2e', project: 'to_058e37935f25c36c58ab8b048b746d2e', endpoint: 'https://t3.storage.dev', region: 'ams', bucket: BUCKET, storageLimit: 5_000_000_000, classALimit: 10_000, classBLimit: 100_000 }),
 });
 const MAX = 6_000_000;

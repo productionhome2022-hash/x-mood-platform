@@ -28,7 +28,7 @@ function isExactBindingIdentity(value) {
   return keys.length === expected.length && expected.every(key =>
     Object.getOwnPropertyDescriptor(value,key)?.value === PUBLIC_KV_IDENTITY[key]);
 }
-function readSafeRecord(raw, now) {
+export function readPublicAdvisoryRecordExpiry(raw, now) {
   if (typeof raw !== 'string' || raw.length < 1 || raw.length > MAX_RECORD_BYTES || /[^\x20-\x7e]/.test(raw)) return null;
   let record;
   try { record = JSON.parse(raw); } catch { return null; }
@@ -88,7 +88,7 @@ export function createPublicKvAdvisoryLoader({
       try {
         const raw = await Promise.resolve().then(() => mockBinding.get(KV_PUBLIC_ADVISORY_KEY, 'text'));
         const received = time();
-        cachedExpiry = received !== null && received >= t ? (readSafeRecord(raw, received) ?? -Infinity) : -Infinity;
+        cachedExpiry = received !== null && received >= t ? (readPublicAdvisoryRecordExpiry(raw, received) ?? -Infinity) : -Infinity;
         return result(received);
       } catch {
         // Includes provider quota rejection; no retry or fallback namespace.
