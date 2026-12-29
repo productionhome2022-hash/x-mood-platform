@@ -351,7 +351,10 @@ def current_v2(f,pub,payload,archive_blob,text):
     if "previous_authority" in f:
         a=f["previous_issue_archive"]
         prior={"Previous operative control archive":a["path"]+" — HISTORICAL / NON-OPERATIVE; prior Issue control preserved separately.","Previous operative control payload SHA-256":a["payload_sha256"]}
-    return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**prior,**policy_fields(text)}
+    visual={}
+    if f.get("visual_reference_inventories"):
+        visual["Approved visual reference inventories"]="; ".join(f'{r["path"]} ({r["count"]} reference PNGs, SHA256 {r["sha256"]}, Git blob {r["git_blob"]})' for r in f["visual_reference_inventories"])+". Reference-only design scope; no production-quality/native-resolution or release acceptance claimed. Original independent wide and portrait Full HD/4K variants and actual verification remain required under the Constitution."
+    return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**prior,**visual,**policy_fields(text)}
 
 def successor_issue_payload(f):
     record=f["previous_issue_archive"]
@@ -392,6 +395,25 @@ def append_new_design_trace(f,pub,trace,text):
     require(after[:-1]==rows and after[-1]==row,"Prior trace rows changed during design task append")
     return result
 
+def append_new_visual_trace(f,pub,trace,text):
+    rows=validate_trace(trace,text)
+    inventories=f.get("visual_reference_inventories",[])
+    if not inventories:return trace
+    prior=f["previous_authority"]
+    previous_text=read_at(prior["main_commit"],prior["path"]).decode()
+    introduced=[r for r in inventories if r["path"].rsplit("/",1)[0]+"/" not in previous_text]
+    if not introduced:return trace
+    task_id="VISUAL-REFERENCE-"+f["source_commit"][:12].upper()
+    if any(row["task_id"]==task_id for row in rows):return trace
+    refs=["4.3.1.1","4.5.3","4.5.3.1","4.5.4","4.5.5","4.6.1.1","4.6.1.2","4.10.3.1","4.10.3.2","4.10.3.3","4.10.3.4","4.10.3.5","4.10.3.6","4.20.7","4.20.7.1"]
+    require(all(re.search(r"(?m)^"+re.escape(ref)+r"\. ",text) for ref in refs),"Visual design tracking references missing from actual Constitution")
+    row={"task_id":task_id,"request":"Implement and verify original-resolution cinematic assets from the approved design-reference inventory; actual production quality remains pending","scope":"Approved reference-only desktop/mobile screen compositions and natural-sky/laptop scenes, exact original logo; no production runtime asset acceptance or Native phase opening","constitutional_refs":refs,"paths":[r["path"] for r in introduced],"resources":[f'{r["count"]} reference-only PNGs at {r["path"]}; inventory SHA256 {r["sha256"]}' for r in introduced],"dependencies":["Exact approved body and actual manifest-bound visual inventory","Independent original Full HD and 4K day/night variants for wide and portrait mobile","Actual scope, build/test/visual acceptance and applicable release gates"],"risk":"Reference dimensions are not final production Full HD/4K scene assets; no fake upscaling, cartoon/graphic elements, substituted logo, hidden controls, or implied service availability","rollback":"Preserve prior runtime assets and historical references; do not substitute reference-only files for production until approved originals and gates pass","responsible":"Assigned design/implementation executor; Super Owner for required sovereign decisions","plan":"Produce independent original full-resolution wide and portrait day/night assets; validate actual resolution, composition, logo and supported UI design; then run applicable acceptance checks","authorization":"Constitutional design-reference scope and saving references approved; actual production asset creation, use and release remain under applicable authorized scope and gates; no native release opened","acceptance":"Exact real Full HD and 4K wide and portrait scenes, each day/night, no artificial enlargement; natural sky, realistic laptop with exact original logo, no artificial graphic elements; verify functional responsive design and actual live acceptance where required","stage":"Pending original production-quality asset implementation and actual design acceptance","status":"PENDING","source_sha":f["source_commit"],"artifact_hashes":[],"evidence":[],"next_action":"Keep references segregated from runtime; produce and verify actual original Full HD/4K assets and applicable UI evidence before any production claim","recorded_utc":pub["publication_observed_utc"]}
+    end="\n]\n```\n";require(trace.endswith(end),"Unexpected prior trace formatting; refusing rewrite")
+    new_row="\n".join("  "+line for line in json.dumps(row,ensure_ascii=False,indent=2).splitlines())
+    result=trace[:-len(end)]+",\n"+new_row+end
+    after=validate_trace(result,text);require(after[:-1]==rows and after[-1]==row,"Previous trace rows changed during visual tracking append")
+    return result
+
 def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
     require(isinstance(original,str) and original.startswith(CONTROL),"Malformed current Issue control")
     payload,archive_blob=archive_payload(f,archive_fixture)
@@ -403,6 +425,7 @@ def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
         if field(front,"Release")!=f["version"]:
             require("previous_authority" in f and original==successor_issue_payload(f),"Previous operative Issue differs from exact archived predecessor")
             trace=append_new_design_trace(f,pub,trace,text)
+            trace=append_new_visual_trace(f,pub,trace,text)
             result=CONTROL+" — "+f["editorial_damascus"][:10]+"\n\n"+"".join(f"**{k}:** {val}\n" for k,val in expected.items())+TRACE_MARKER+trace
             require(len(result)<=65536,"Issue body exceeds GitHub character limit")
             return result

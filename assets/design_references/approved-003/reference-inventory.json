@@ -1,0 +1,377 @@
+{
+  "schema": "xmood-visual-reference-inventory-v1",
+  "approval_scope": "Design-composition references authorized by user; not production-ready or native full-resolution scenes",
+  "status": "REFERENCE_ONLY",
+  "production_requirement": "Independent original Full HD and 4K day/night scenes for wide desktop/laptop and separately composed portrait mobile views, as required by the Constitution; no artificial upscaling. Native app freezes and exact release gates remain.",
+  "files": [
+    {
+      "relative": "desktop/ar-desktop-home-night.png",
+      "path": "assets/design_references/approved-003/desktop/ar-desktop-home-night.png",
+      "size": 2195895,
+      "sha256": "edeae2899e4abf123e3b352727adc0a8ea7083e3198fe98c166207642019df12",
+      "git_blob": "8a836a5b344381f98e3b2c872df0733e8d4f89e1",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/ar-desktop-landing-day.png",
+      "path": "assets/design_references/approved-003/desktop/ar-desktop-landing-day.png",
+      "size": 2167908,
+      "sha256": "352ac51aa559ba3a7d6c1a4a699022022aceb280a916e5fc719ae97397574b28",
+      "git_blob": "aba679e97060e53df76d9e0f49fd68cfb7eff38a",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/en-desktop-home-night.png",
+      "path": "assets/design_references/approved-003/desktop/en-desktop-home-night.png",
+      "size": 2214721,
+      "sha256": "17ac990cd6c1403548b3ad84b3411606a222c6ea0587da61b0209a910e0937a1",
+      "git_blob": "3e2b1f149d88a4a1df25ed0c60354c6b646de4d5",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/en-desktop-landing-day.png",
+      "path": "assets/design_references/approved-003/desktop/en-desktop-landing-day.png",
+      "size": 2199019,
+      "sha256": "5f4c1042c42996b5afcbbbffa8328033cb712508808259e9d7d827d3fea1e2f4",
+      "git_blob": "a44f43adef9b8bdc7f2b04c0bfa0ecdfc5fea7a5",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/es-desktop-home-night.png",
+      "path": "assets/design_references/approved-003/desktop/es-desktop-home-night.png",
+      "size": 2220414,
+      "sha256": "6929255787d7cab175ab05c9585cac4834d5782376db843ee11d13d480187173",
+      "git_blob": "4ceea3d1dbc15925da254f73ac13e3da6ce92d6e",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/es-desktop-landing-day.png",
+      "path": "assets/design_references/approved-003/desktop/es-desktop-landing-day.png",
+      "size": 2214666,
+      "sha256": "77e0a8ab02f80e8d464ef455d8cd1aa32be25261f566e30b02f8ff48b7f3cc3d",
+      "git_blob": "4dd600a137e43ea0effad9d8958bba2fd83e56e5",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/fr-desktop-home-night.png",
+      "path": "assets/design_references/approved-003/desktop/fr-desktop-home-night.png",
+      "size": 2220924,
+      "sha256": "491327d0451efc1138cb00e02f690c244d9cda9226ab9303194d2bfe55640eef",
+      "git_blob": "96241f3d17d152660ca3bd51783f32f620904bcc",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "desktop/fr-desktop-landing-day.png",
+      "path": "assets/design_references/approved-003/desktop/fr-desktop-landing-day.png",
+      "size": 2220690,
+      "sha256": "a2bd88958bf70612f0aa9627ac76365185a8efa945756df1875550bc2eb84c61",
+      "git_blob": "a0ca38b0a4fe80c44ae0b6e476ee629589b54448",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "relative": "mobile/00-landing-dark.png",
+      "path": "assets/design_references/approved-003/mobile/00-landing-dark.png",
+      "size": 247844,
+      "sha256": "a82e2cdb1df8cad3a348b7995787c5e2291b8f3fbd611e746d6cf101337545f2",
+      "git_blob": "8c6a2010d1777e77de8a1359febc096c851cbfae",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/00-landing.png",
+      "path": "assets/design_references/approved-003/mobile/00-landing.png",
+      "size": 248928,
+      "sha256": "d84a7f255852ceef62bdb90412b7889bc8aff7126de140ceb5d087f315934426",
+      "git_blob": "aee8ea6904c63c64aa12d5ca40dcdc620a5c09b8",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/00a-create-account.png",
+      "path": "assets/design_references/approved-003/mobile/00a-create-account.png",
+      "size": 241676,
+      "sha256": "e46e65428805da175dfd5287ae0126f2719c91c111c57ebceda0f2b8686fdddd",
+      "git_blob": "562a20cb50d15359d5221f0f4b36b5514b1bf354",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/01-home-light.png",
+      "path": "assets/design_references/approved-003/mobile/01-home-light.png",
+      "size": 2837634,
+      "sha256": "bdf3a7ed9ff173ea8dfa53cf344d8f0a245b9de5e24453dc0bd245b573bdb6cf",
+      "git_blob": "39269a5f6c2776e5095d0d4d5b2db82eaca14f9f",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/02-home-dark.png",
+      "path": "assets/design_references/approved-003/mobile/02-home-dark.png",
+      "size": 2691845,
+      "sha256": "7922a97904b5bed00c3820ba85dc92b4e8cc709448ed16bbde92f65afb6863be",
+      "git_blob": "f31399a2ca7fe5b0ec7c3a7adc203adc45896c80",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/03-home-services-open.png",
+      "path": "assets/design_references/approved-003/mobile/03-home-services-open.png",
+      "size": 2065073,
+      "sha256": "9f21711c09343c1f31eebf6937476105bf6965f81304204b23af9f8e61e1523c",
+      "git_blob": "e952ce1cfd54f766de0581d8da67952d6eff0d93",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/03a-home-services-open-light.png",
+      "path": "assets/design_references/approved-003/mobile/03a-home-services-open-light.png",
+      "size": 2172004,
+      "sha256": "daae09ad9f5f1340f88b2d66d8e8dd135c34b76734207d94716bcf5de91ab88e",
+      "git_blob": "77b64fcf4f05caad682289be7478a1529778e86b",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/04-profile.png",
+      "path": "assets/design_references/approved-003/mobile/04-profile.png",
+      "size": 187320,
+      "sha256": "69373d31eb46868786f2c7b8ca10220a5585b17b749c614365dc804e276b2390",
+      "git_blob": "a8e735023737cec1217cab3dc41894f54d723de9",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/05-members.png",
+      "path": "assets/design_references/approved-003/mobile/05-members.png",
+      "size": 175564,
+      "sha256": "10c38445f316d6098096e7889a7ae6332097264fbc8c54cb843ec50e376e84f8",
+      "git_blob": "d09361c7f55beed555b10c6f2a210cb1a0063617",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/06-public-rooms.png",
+      "path": "assets/design_references/approved-003/mobile/06-public-rooms.png",
+      "size": 174110,
+      "sha256": "1bcd83e9415a6ffdf0879546a21daa709f366188d209e8e92cda5e954c1604ed",
+      "git_blob": "234176e3336fc4fcde2f7965f48aded910f9e37d",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/07-rented-rooms.png",
+      "path": "assets/design_references/approved-003/mobile/07-rented-rooms.png",
+      "size": 184145,
+      "sha256": "e07e57c4e3a5d0a1e31521112b6372705b12c8841ad2ffc422c6124c7cdc3aab",
+      "git_blob": "d3f5c69d7f69cefbc31e523d0cf16f262202693c",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/08-stores.png",
+      "path": "assets/design_references/approved-003/mobile/08-stores.png",
+      "size": 165127,
+      "sha256": "ffdd6b71fdfc4338f78a5b3d385882df06a00d5c947f04d0bd111ca7a323a675",
+      "git_blob": "0da0e9527f984f4b55276e822baffee15c65f1d1",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/09-ads.png",
+      "path": "assets/design_references/approved-003/mobile/09-ads.png",
+      "size": 190609,
+      "sha256": "e4734c58076be7a6d116df262e09808bc457804cb30378003020d7fd6adb2018",
+      "git_blob": "753445beb2912052d305f00dd16b9e2543a93185",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/10-media.png",
+      "path": "assets/design_references/approved-003/mobile/10-media.png",
+      "size": 207190,
+      "sha256": "2f9aa7d76deb2d0ad4718fb476009144068262729d6f8d827f2ab8dc08d69f44",
+      "git_blob": "c33ba758aca539ce22b5f3c3ecd4779f00247cd4",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/11-apps.png",
+      "path": "assets/design_references/approved-003/mobile/11-apps.png",
+      "size": 210332,
+      "sha256": "fe021f058a7fd8d86dbd28aaae296defa923bf029f4b815258cb9b35f1ced247",
+      "git_blob": "c8cafe92def1a8856f3c8e8d75638f6ed1ca10ec",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/12-games.png",
+      "path": "assets/design_references/approved-003/mobile/12-games.png",
+      "size": 169094,
+      "sha256": "0ab6e05e86c4cddf82780ad115cd290757854d5469a3d376c312810a721c6a47",
+      "git_blob": "5adcec900b314a90812ab1476a9e13da292e5298",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/13-audio.png",
+      "path": "assets/design_references/approved-003/mobile/13-audio.png",
+      "size": 171974,
+      "sha256": "680b518096169af2f976cdfda058f8a4e1e118666d8418068de5f4f926703ec7",
+      "git_blob": "b0a1636e4fccf3c990ffa8ccca2c39e36e1356c1",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/14-technical-support.png",
+      "path": "assets/design_references/approved-003/mobile/14-technical-support.png",
+      "size": 173994,
+      "sha256": "9422686863247e20e90a4863596628a328690867028eba44263a3c6ffc0692b2",
+      "git_blob": "56e7530fc015e14ca1f677c3ede1cfbceff0bf85",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/15-customer-service.png",
+      "path": "assets/design_references/approved-003/mobile/15-customer-service.png",
+      "size": 175343,
+      "sha256": "9afb3ed1452c7eca20bca6b87f5559113d2f7b05da1d7371736424aaf41a5e21",
+      "git_blob": "f52e4982371ee5e46dcd3a3d6f0ad585c62c1440",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/16-home-services-scrolled-eligible-web-pwa.png",
+      "path": "assets/design_references/approved-003/mobile/16-home-services-scrolled-eligible-web-pwa.png",
+      "size": 2073750,
+      "sha256": "be1e31a81213d4bee3a376b6e1dc20bde9f84e095c3f314d2482a5520a606f56",
+      "git_blob": "9e2cc6cec96a7becd8076ebfd985004e3473c34d",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/17-home-carousel-main-next.png",
+      "path": "assets/design_references/approved-003/mobile/17-home-carousel-main-next.png",
+      "size": 2838945,
+      "sha256": "8304e30350a4895d37804a9af873199d077dcc91a146853aaf5ab7c6a729b690",
+      "git_blob": "d75c09086bac9ef485d39c813b923a3ebbc0a556",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/18-home-carousel-frequent-utilities.png",
+      "path": "assets/design_references/approved-003/mobile/18-home-carousel-frequent-utilities.png",
+      "size": 2693477,
+      "sha256": "8a6e789a1f56f1cab8989f9ba0ee411b9644cc74db6a01893609d28587827a55",
+      "git_blob": "61f8f3af646f18f89b4531a16f579b39886dfd40",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/19-notifications.png",
+      "path": "assets/design_references/approved-003/mobile/19-notifications.png",
+      "size": 171769,
+      "sha256": "b2bda6c23fb68a0f8bccc2d66b975e7e2e3944afb9f36e6bfb3b9294e89f75ea",
+      "git_blob": "797e709b92e1c25a657d7c35a74d131ae5e8e21a",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/20-private-chats.png",
+      "path": "assets/design_references/approved-003/mobile/20-private-chats.png",
+      "size": 155084,
+      "sha256": "fbc796ef41c8641811b61ca966d7db729036471dd84b5d8930487537eeea6a69",
+      "git_blob": "e233a464e43f564f22c303ea53ddfe33a85d9e9d",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/21-stories.png",
+      "path": "assets/design_references/approved-003/mobile/21-stories.png",
+      "size": 157633,
+      "sha256": "e27bb0fc769e4c50d1b8adf4a8978cbf41cee8adb3fbb21b04fe446242845d1b",
+      "git_blob": "2687daa957ff0e4c03566e483ae2f1a2489a940c",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/22-wallet.png",
+      "path": "assets/design_references/approved-003/mobile/22-wallet.png",
+      "size": 171046,
+      "sha256": "75bee74404d51ee920d05e196d188bb0d30eb79f4038d5f9802aa74d34269f22",
+      "git_blob": "7e52b005d4e7089cff510eb72373d3ae87c2adf1",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/23-contracts-eligible-web-pwa.png",
+      "path": "assets/design_references/approved-003/mobile/23-contracts-eligible-web-pwa.png",
+      "size": 173135,
+      "sha256": "c165568077ff083c89c1ebf953391398ecf532f11e1deff0c3167f1224cdf5ce",
+      "git_blob": "a65d930ac4c992a3601dbfb6b3113b8f2741c91d",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/24-member-dashboard.png",
+      "path": "assets/design_references/approved-003/mobile/24-member-dashboard.png",
+      "size": 177703,
+      "sha256": "0d901d6451914ba42498db2d7b09cf4b80dfecc316118982c89b67d15da91baf",
+      "git_blob": "8bd88365059992b92c372f172ceabe22da7cbbe3",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "mobile/25-super-owner-authorized.png",
+      "path": "assets/design_references/approved-003/mobile/25-super-owner-authorized.png",
+      "size": 199103,
+      "sha256": "6e83208f83731b8124a7d5958a606c481d08dd5dd2170b6ef3960c44eb4aae7c",
+      "git_blob": "0defca6c0a86fb9bbc32a231a5a55aa19ecc376c",
+      "width": 1080,
+      "height": 2436
+    },
+    {
+      "relative": "scenes/X-MOOD-PLATFORM-desktop-day-laptop.png",
+      "path": "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-desktop-day-laptop.png",
+      "size": 2488178,
+      "sha256": "28f8e9036dd27b65774d50b92fc3cb95a1612b186a8ef6fe3febe93fce9fdfd7",
+      "git_blob": "5b8d0649f9073ecf11bae01396f68e48c84e027b",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "relative": "scenes/X-MOOD-PLATFORM-desktop-night-laptop.png",
+      "path": "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-desktop-night-laptop.png",
+      "size": 2441181,
+      "sha256": "9895e7f5fc1af2b199020eed161c69f32456acab47478d1a5feab0e136229229",
+      "git_blob": "68643fe7e4fab0b64344f07c8588cdec777e3ff8",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "relative": "scenes/X-MOOD-PLATFORM-mobile-day-laptop.png",
+      "path": "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-mobile-day-laptop.png",
+      "size": 2488102,
+      "sha256": "29c9cbaf1808e59f305a438a1c7f0da49bf9e7f1e3403e9cf3792f52ebfd165e",
+      "git_blob": "75d6da3bfd7a170b24619ee2eeed2d6f96a6d98c",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "relative": "scenes/X-MOOD-PLATFORM-mobile-night-laptop.png",
+      "path": "assets/design_references/approved-003/scenes/X-MOOD-PLATFORM-mobile-night-laptop.png",
+      "size": 2357912,
+      "sha256": "7586a08a7df88842ec53e470e6298df08c2cddd862d9cee421e395f9b214b9b1",
+      "git_blob": "623654556c8aab2db504a0d3f5a69584f93df53f",
+      "width": 941,
+      "height": 1672
+    }
+  ]
+}

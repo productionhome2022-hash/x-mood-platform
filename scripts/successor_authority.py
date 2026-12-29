@@ -4,7 +4,7 @@ A trusted owner-confirmed manifest and an exact current scope record are require
 This verifies recorded evidence, not the authenticity of a human conversation.
 """
 from __future__ import annotations
-import json,re,subprocess
+import json,re,struct,subprocess
 from datetime import datetime,timezone
 from pathlib import Path
 from typing import Callable
@@ -43,6 +43,68 @@ def check_successor_sequence(prior,current):
     expected=int(p.group(2))+1 if p.group(1)==c.group(1) else 1
     require(int(c.group(2))==expected,"Successor revision did not advance exactly")
 
+# Approved visual reference inventories are optional for editions without
+# such paths, but mandatory for every new cited reference inventory. Exact
+# body citations and immutable manifest pins govern; draft preview never
+# requires an uncommitted planned asset directory.
+VISUAL_CITATION_RE=re.compile(r"assets/design_references/[A-Za-z0-9._/-]+\.png")
+INVENTORY_RE=re.compile(r"assets/design_references/(approved-[A-Za-z0-9-]+)/reference-inventory\.json\Z")
+def check_inventory_record(record,sha_regex):
+    require(isinstance(record,dict) and set(record)=={"path","sha256","git_blob","count"},"Malformed manifest-bound visual inventory")
+    require(isinstance(record["path"],str) and INVENTORY_RE.fullmatch(record["path"]) and ".." not in record["path"],"Unsafe visual inventory path")
+    require(isinstance(record["sha256"],str) and re.fullmatch(r"[a-f0-9]{64}",record["sha256"]) and isinstance(record["git_blob"],str) and sha_regex.fullmatch(record["git_blob"]),"Visual inventory fingerprint malformed")
+    require(type(record["count"]) is int and 0<record["count"]<=1000,"Visual inventory count invalid")
+    return record["path"].rsplit("/",1)[0]
+def png_dimensions(raw):
+    require(len(raw)>=33 and raw[:8]==b"\x89PNG\r\n\x1a\n" and raw[8:12]==b"\x00\x00\x00\x0d" and raw[12:16]==b"IHDR","Visual reference is not a valid PNG IHDR")
+    w,h=struct.unpack(">II",raw[16:24])
+    require(w>0 and h>0,"Invalid PNG dimensions")
+    return w,h
+def validate_visual_inventory(v,sha,record,body_citations,origin_commit=None):
+    root=check_inventory_record(record,v.SHA)
+    raw=v.read_at(sha,record["path"])
+    require(v.dig(raw)==record["sha256"] and v.blob(raw)==record["git_blob"],"Visual inventory actual Git blob/SHA256 mismatch")
+    if origin_commit is not None:require(v.read_at(origin_commit,record["path"])==raw,"Inventory changed after edition adoption")
+    data=json.loads(raw)
+    require(data.get("schema")=="xmood-visual-reference-inventory-v1" and data.get("status")=="REFERENCE_ONLY","Visual references cannot be treated as production-ready assets")
+    scope=data.get("approval_scope","");quality=data.get("production_requirement","")
+    require(isinstance(scope,str) and "not production-ready" in scope.lower() and isinstance(quality,str) and "Full HD" in quality and "4K" in quality and "no artificial upscaling" in quality.lower(),"Visual inventory reference-only/native quality condition missing")
+    rows=data.get("files")
+    require(isinstance(rows,list) and len(rows)==record["count"],"Visual inventory count differs from manifest")
+    found=set()
+    for row in rows:
+        require(isinstance(row,dict) and set(row)=={"relative","path","size","sha256","git_blob","width","height"},"Visual inventory row schema invalid")
+        rel=row["relative"];path=row["path"]
+        require(isinstance(rel,str) and re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9][A-Za-z0-9._-]*\.png",rel) and ".." not in rel and "contact-sheet" not in rel.lower(),"Unsafe/unapproved visual reference filename")
+        require(path==root+"/"+rel and path not in found,"Visual inventory path mismatch or duplicate")
+        require(type(row["size"]) is int and row["size"]>0 and type(row["width"]) is int and row["width"]>0 and type(row["height"]) is int and row["height"]>0,"Invalid inventory file dimensions/size")
+        require(isinstance(row["sha256"],str) and re.fullmatch(r"[a-f0-9]{64}",row["sha256"]) and isinstance(row["git_blob"],str) and v.SHA.fullmatch(row["git_blob"]),"Invalid visual reference fingerprints")
+        item=v.read_at(sha,path)
+        require(len(item)==row["size"] and v.dig(item)==row["sha256"] and v.blob(item)==row["git_blob"],"Actual visual reference bytes or fingerprint differ: "+path)
+        require(png_dimensions(item)==(row["width"],row["height"]),"PNG native IHDR dimensions differ: "+path)
+        found.add(path)
+    actual=set(v.git("ls-tree","-r","--name-only",sha,"--",root).decode().splitlines())
+    require(actual==found|{record["path"]},"Missing or extra visual reference files in committed inventory directory")
+    require(found=={p for p in body_citations if p.startswith(root+"/")},"Governing body visual citations and actual inventory are not identical")
+    return found
+def validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous):
+    citations=set(VISUAL_CITATION_RE.findall(approved_body));roots={p.rsplit("/",2)[0] for p in citations}
+    # Existing records may be reused by successors only when still cited.
+    inherited={check_inventory_record(rec,v.SHA):rec for rec in previous.get("visual_reference_inventories",[])}
+    current=m.get("visual_reference_inventory")
+    if current is not None:
+        root=check_inventory_record(current,v.SHA)
+        require(root not in inherited,"New visual inventory must not override the previous immutable inventory")
+        require(root in roots,"Manifest visual inventory is not cited by approved body")
+        inherited[root]=current
+    require(roots<=set(inherited),"Constitution cites visual references without an approved manifest-bound inventory")
+    checked=[]
+    for root in sorted(roots):
+        rec=inherited[root]
+        validate_visual_inventory(v,sha,rec,citations,doc_commit if current is rec else None)
+        checked.append(rec)
+    return checked
+
 def validate_manifest_shape(m,scope,pointer_path,pointer_release,digest,sha_regex):
     require(m.get("schema")=="xmood-approved-successor-v1" and m.get("repository")==REPO and m.get("branch")=="main","Invalid successor manifest scope")
     require(pointer_path==expect_path(pointer_release) and m["approved"]["path"]==pointer_path and m["approved"]["release"]==pointer_release,"Successor pointer/manifest mismatch")
@@ -59,6 +121,7 @@ def validate_manifest_shape(m,scope,pointer_path,pointer_release,digest,sha_rege
     archive=m["previous_issue_archive"]
     require(archive["path"].startswith("docs/governance/archive/") and "HISTORICAL-NON-OPERATIVE" in archive["path"] and ".." not in archive["path"],"Unsafe previous Issue archive path")
     for k in ("file_sha256","payload_sha256"):require(re.fullmatch(r"[a-f0-9]{64}",archive[k]),"Invalid previous Issue archive hash")
+    if m.get("visual_reference_inventory") is not None:check_inventory_record(m["visual_reference_inventory"],sha_regex)
     return m
 
 def resolve_successor(v,sha):
@@ -106,6 +169,7 @@ def resolve_successor(v,sha):
     readme=v.read_at(sha,"README.md")
     require(readme!=approved and b"X-MOOD PLATFORM" in readme and v.START.encode() not in readme and "## المادة ".encode() not in readme,"Root README must remain independent product overview")
     structure=v.hierarchy(approved)
+    visual_inventories=validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous)
     active=v.verify_active_draft_after_adoption(sha,source,src["path"],src["commit"],src["historical_archive"])
     arch=m["previous_issue_archive"];raw=v.read_at(sha,arch["path"]);require(v.dig(raw)==arch["file_sha256"],"Previous Issue archive file changed")
-    return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch}
+    return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch,"visual_reference_inventories":visual_inventories}
