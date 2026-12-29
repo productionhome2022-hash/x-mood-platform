@@ -18,21 +18,39 @@ if [[ "${1:-}" == "--inside" ]]; then
   shift
   readonly expected_sha="$1" expected_uid="$2" expected_gid="$3" outer_net="$4" outer_mnt="$5" outer_pid="$6"
   [[ "$expected_sha" =~ ^[0-9a-f]{40}$ && "$expected_uid" =~ ^[1-9][0-9]*$ && "$expected_gid" =~ ^[1-9][0-9]*$ ]] || fail "invalid-identity"
-  inner_net="$(stat -Lc %i /proc/self/ns/net)"
-  inner_mnt="$(stat -Lc %i /proc/self/ns/mnt)"
-  inner_pid="$(stat -Lc %i /proc/self/ns/pid)"
+  inner_net="$(/usr/bin/stat -Lc %i /proc/self/ns/net)"
+  inner_mnt="$(/usr/bin/stat -Lc %i /proc/self/ns/mnt)"
+  inner_pid="$(/usr/bin/stat -Lc %i /proc/self/ns/pid)"
   [[ "$inner_net" != "$outer_net" && "$inner_mnt" != "$outer_mnt" && "$inner_pid" != "$outer_pid" ]] || fail "namespace-not-fresh"
-  [[ "$(id -u)" == "$expected_uid" && "$(id -g)" == "$expected_gid" && "$(id -G)" == "$expected_gid" ]] || fail "privilege-drop-failed"
+  [[ "$(/usr/bin/id -u)" == "$expected_uid" && "$(/usr/bin/id -g)" == "$expected_gid" && "$(/usr/bin/id -G)" == "$expected_gid" ]] || fail "privilege-drop-failed"
+  # /etc is intentionally empty. Do not invoke /usr/bin/awk through an
+  # alternatives symlink; use only an actual executable inside the mounted
+  # system binary directory. No /etc or additional host paths are exposed.
+  for binary in /usr/bin/id /usr/bin/stat /usr/bin/grep /usr/bin/ls /usr/bin/readlink /usr/bin/env /usr/bin/realpath; do
+    [[ -x "$binary" && "$(/usr/bin/readlink -f -- "$binary")" == "$binary" ]] || fail "proof-tool-unavailable:${binary##*/}"
+  done
+  awk_bin=""
+  for candidate in /usr/bin/mawk /usr/bin/gawk; do
+    [[ -x "$candidate" ]] || continue
+    if [[ "$(/usr/bin/readlink -f -- "$candidate")" == "$candidate" ]]; then awk_bin="$candidate"; break; fi
+  done
+  [[ -n "$awk_bin" ]] || fail "direct-awk-unavailable"
+  ip_bin="$(/usr/bin/readlink -f -- /usr/sbin/ip)" || fail "proof-ip-unavailable"
+  [[ ( "$ip_bin" == /usr/sbin/ip || "$ip_bin" == /usr/bin/ip ) && -x "$ip_bin" ]] || fail "proof-ip-unavailable"
   for field in CapInh CapPrm CapEff CapBnd CapAmb; do
-    value="$(awk -v field="$field:" '$1==field {print $2}' "/proc/$$/status")"
+    value="$("$awk_bin" -v field="$field:" '$1==field {print $2}' "/proc/$$/status")"
     [[ "$value" =~ ^0+$ ]] || fail "capabilities-not-dropped:$field"
     printf '%s=%s\n' "$field" "$value"
   done
-  grep -Eq '^NoNewPrivs:[[:space:]]+1$' "/proc/$$/status" || fail "new-privileges-not-disabled"
+  /usr/bin/grep -Eq '^NoNewPrivs:[[:space:]]+1$' "/proc/$$/status" || fail "new-privileges-not-disabled"
   printf 'NoNewPrivs=1\n'
-  [[ "$HOME" == /home/sandbox && -d /home/sandbox && -z "$(ls -A /home/sandbox)" ]] || fail "HOME-not-isolated"
+  [[ "$HOME" == /home/sandbox && -d /home/sandbox ]] || fail "HOME-not-isolated"
+  home_entries="$(/usr/bin/ls -A /home/sandbox)" || fail "HOME-inventory-unavailable"
+  [[ -z "$home_entries" ]] || fail "HOME-not-isolated"
   for directory in /root /run /tmp /work /etc; do
-    [[ -d "$directory" && -z "$(ls -A "$directory")" ]] || fail "unexpected-files:$directory"
+    [[ -d "$directory" ]] || fail "required-directory-missing:$directory"
+    entries="$(/usr/bin/ls -A "$directory")" || fail "directory-inventory-unavailable:$directory"
+    [[ -z "$entries" ]] || fail "unexpected-files:$directory"
   done
   for forbidden in /workspace /github /home/runner /mnt /opt /usr/local /var /root/.config /etc/gcloud /run/docker.sock; do
     [[ ! -e "$forbidden" && ! -L "$forbidden" ]] || fail "host-path-exposed:$forbidden"
@@ -43,36 +61,42 @@ if [[ "${1:-}" == "--inside" ]]; then
     if [[ "$number" =~ ^[012]$ ]]; then continue; fi
     # Directory enumeration can expose a transient descriptor already closed.
     [[ -L "$fd" ]] || continue
-    [[ "$(readlink "$fd")" == /input/proof.sh ]] || fail "unexpected-inherited-descriptor:$number"
+    [[ "$(/usr/bin/readlink "$fd")" == /input/proof.sh ]] || fail "unexpected-inherited-descriptor:$number"
   done
   # No inherited credentials, proxy, cloud configuration or host socket.
+  environment_rows="$(/usr/bin/env)" || fail "environment-inventory-unavailable"
+  [[ -n "$environment_rows" ]] || fail "environment-inventory-empty"
   while IFS='=' read -r name _; do
     case "$name" in PATH|HOME|LC_ALL|PWD|SHLVL|_) ;; *) fail "unexpected-environment-name:$name";; esac
-  done < <(/usr/bin/env)
+  done <<< "$environment_rows"
   for target in / /tmp /run /home /root /work /input /etc /dev; do
-    awk -v target="$target" '$5==target && $0 ~ / - tmpfs / {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-isolated:$target"
+    "$awk_bin" -v target="$target" '$5==target && $0 ~ / - tmpfs / {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-isolated:$target"
   done
   for target in /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh; do
-    awk -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-readonly:$target"
+    "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-readonly:$target"
   done
   # Only the expected read-only system binaries and the source-bound proof
   # are host-backed. Host HOME, workspace, /var, sockets and credentials are absent.
+  mount_rows="$("$awk_bin" '{for(i=7;i<=NF;i++) if($i=="-"){print $5,$(i+1);break}}' /proc/self/mountinfo)" || fail "mount-inventory-unavailable"
+  [[ -n "$mount_rows" ]] || fail "mount-inventory-empty"
   while read -r target kind; do
     case "$target:$kind" in
       /:tmpfs|/tmp:tmpfs|/run:tmpfs|/home:tmpfs|/root:tmpfs|/work:tmpfs|/input:tmpfs|/etc:tmpfs|/dev:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/input/proof.sh:*) ;;
       *) fail "unexpected-mount:$target";;
     esac
-  done < <(awk '{for(i=7;i<=NF;i++) if($i=="-"){print $5,$(i+1);break}}' /proc/self/mountinfo)
-  mapfile -t links < <(/usr/sbin/ip -o link show)
+  done <<< "$mount_rows"
+  link_rows="$("$ip_bin" -o link show)" || fail "interface-inventory-unavailable"
+  [[ -n "$link_rows" ]] || fail "interface-inventory-empty"
+  mapfile -t links <<< "$link_rows"
   [[ "${#links[@]}" -eq 1 && "${links[0]}" =~ ^[0-9]+:\ lo:\ .*LOOPBACK.*UP ]] || fail "network-interface-not-loopback-only"
-  /usr/sbin/ip -o -4 addr show dev lo | grep -Fq '127.0.0.1/8' || fail "loopback-not-ready"
+  "$ip_bin" -o -4 addr show dev lo | /usr/bin/grep -Fq '127.0.0.1/8' || fail "loopback-not-ready"
   # Route lookups query local kernel state only; no traffic is transmitted.
-  if /usr/sbin/ip -4 route get 192.0.2.1 >"$HOME/route4" 2>&1; then fail "nonlocal-IPv4-route"; fi
-  grep -Eiq "network is unreachable|no route to host" "$HOME/route4" || fail "IPv4-route-proof-error"
-  if /usr/sbin/ip -6 route get 2001:db8::1 >"$HOME/route6" 2>&1; then fail "nonlocal-IPv6-route"; fi
-  grep -Eiq "network is unreachable|no route to host" "$HOME/route6" || fail "IPv6-route-proof-error"
+  if "$ip_bin" -4 route get 192.0.2.1 >"$HOME/route4" 2>&1; then fail "nonlocal-IPv4-route"; fi
+  /usr/bin/grep -Eiq "network is unreachable|no route to host" "$HOME/route4" || fail "IPv4-route-proof-error"
+  if "$ip_bin" -6 route get 2001:db8::1 >"$HOME/route6" 2>&1; then fail "nonlocal-IPv6-route"; fi
+  /usr/bin/grep -Eiq "network is unreachable|no route to host" "$HOME/route6" || fail "IPv6-route-proof-error"
   for family in -4 -6; do
-    routes="$(/usr/sbin/ip "$family" route show table all)"
+    routes="$( "$ip_bin" "$family" route show table all)"
     while IFS= read -r route; do
       [[ -z "$route" || "$route" == *" dev lo "* || "$route" == *" dev lo" ]] || fail "nonlocal-route-table"
       [[ "$route" != default* && "$route" != *" via "* ]] || fail "routed-egress"
@@ -161,6 +185,25 @@ fi
 printf 'runner=%s\nrun_id=%s\nrun_attempt=%s\nobserved_utc=%s\n' "${RUNNER_OS:-unknown}" "${GITHUB_RUN_ID:-unknown}" "${GITHUB_RUN_ATTEMPT:-unknown}" "$(date -u +%FT%TZ)" > "$out/runner.txt"
 [[ -x /usr/bin/sudo && -x /usr/bin/unshare && -x /usr/bin/setpriv ]] || fail "host-namespace-tools-unavailable"
 if ! /usr/bin/env -i PATH=/usr/sbin:/usr/bin LC_ALL=C /usr/bin/sudo -n -- /usr/bin/unshare --net --mount --pid --ipc --uts --fork --kill-child=SIGKILL -- /usr/bin/bash "$SELF" --setup "$expected_sha" "$source_digest" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$rootfs" </dev/null > "$out/proof.txt" 2>"$out/proof.stderr"; then
+  # Raw stderr remains in the hashed artifact. Print only bounded, classified
+  # diagnostics; never dump arbitrary root-setup stderr or environment values.
+  /usr/bin/python3 - "$out/proof.stderr" <<'PY'
+import re, sys
+with open(sys.argv[1], "rb") as f:
+    sample = f.read(4096).decode("ascii", errors="replace")
+shown = 0
+for line in sample.splitlines():
+    code = re.fullmatch(r"OFFLINE_CAPABILITY_BLOCKED:([A-Za-z0-9_-]{1,80})(?::[^\r\n]*)?", line)
+    missing = re.fullmatch(r"/input/proof\.sh: line (\d{1,4}): ([A-Za-z0-9_.-]{1,80}): (command not found|No such file or directory|Permission denied)", line)
+    if code:
+        print("proof-diagnostic: " + code.group(1)); shown += 1
+    elif missing:
+        print("proof-diagnostic: isolated line " + missing.group(1) + ": " + missing.group(2) + ": " + missing.group(3)); shown += 1
+    if shown >= 12:
+        break
+if not shown:
+    print("proof-diagnostic: unclassified failure; inspect hashed artifact")
+PY
   fail "runner-cannot-prove-offline-capability"
 fi
 [[ "$(grep -Fxc 'CAPABILITY_PROOF_PASS_ONLY_NO_EMULATOR_STARTED' "$out/proof.txt")" == 1 ]] || fail "success-proof-marker-missing"
