@@ -1,0 +1,14 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-006",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-161",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_commit": "fae96af3c36eb6c7766fe5addf1be28196b49836",
+  "source_blob": "2bc3060e513c55f5106782143e5ce78e332edc73",
+  "approval_utc": "2026-12-29T14:06:57Z",
+  "scope_confirmation_utc": "2026-12-29T14:06:57Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "0a0aae3cf9af31f8fe08f1f4b5a5d6dce5d543b1",
+  "description": "Verified explicit final Super Owner decision on 29 December 2026, 17:06:57 Asia/Damascus (14:06:57 UTC): accept APPROVED-006, effective upon actual publication on main, from the exact presented hidden candidate Commit and Blob, with exact published predecessor main. Scope is the approved amendment to authentication/device binding/install and temporarily unavailable services; the candidate is preserved only in immutable Git history, not an active draft. Governance and Issue #102 synchronization align to the approved Constitution; no additional software deployment, billing or native phase approval is inferred. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Actual publication evidence is recorded only after publication."
+}

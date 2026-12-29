@@ -1,11 +1,11 @@
-> **CURRENT CONSTITUTIONAL IDENTITY AND REPOSITORY SCOPE:** The operative authority is `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-005` in `docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-005.md`, especially Chapters 1, 2, 4, 5, 15 and 21. Former incompatible identity, applications, interfaces, screens, logos, symbols and visual experience are prohibited in current use, development, testing, deployment and promotion (1.6, 2.6, 4.1–4.3). Active conflicting documents, assets and references require disposition under the adopted Constitution, without rewriting Git history or altering signed originals and protected technical identifiers. Repository inventory and native-path remediation must be evidenced in Issue #102. Web/PWA is first; Native remains frozen. No work or synchronization to another repository.
+> **CURRENT CONSTITUTIONAL IDENTITY AND REPOSITORY SCOPE:** The operative authority is `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-006` in `docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-006.md`, especially Chapters 1, 2, 4, 5, 15 and 21. Former incompatible identity, applications, interfaces, screens, logos, symbols and visual experience are prohibited in current use, development, testing, deployment and promotion (1.6, 2.6, 4.1–4.3). Active conflicting documents, assets and references require disposition under the adopted Constitution, without rewriting Git history or altering signed originals and protected technical identifiers. Repository inventory and native-path remediation must be evidenced in Issue #102. Web/PWA is first; Native remains frozen. No work or synchronization to another repository.
 
 
 # X-MOOD PLATFORM — Identity and Legacy-Document Reconciliation Register
 
 **Date:** 12 December 2026 — Asia/Damascus (+03:00)
 **Repository:** `productionhome2022-hash/x-mood-platform` — `main`
-**Governing Constitution:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-005` (current operative Constitution; 21 chapters, hierarchical articles)
+**Governing Constitution:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-006` (current operative Constitution; 21 chapters, hierarchical articles)
 **Status:** ACTIVE — current reconciliation register; repository-wide closeout remains OPEN. No cross-repository documentation or engineering exception applies under 1.5.15 and 2.6.5. Historical records below are non-operative evidence, not current authorization.
 
 ## 1. Binding identity rules
