@@ -86,6 +86,7 @@
   "platform-economic-policy.test.js",
   "platform-role-identities.test.js",
   "platform-terminology-docs.test.js",
+  "privacy-acknowledgement-callables.test.js",
   "privacy-acknowledgement.test.js",
   "private-retention-worker.test.js",
   "private-supplemental-storage.test.js",

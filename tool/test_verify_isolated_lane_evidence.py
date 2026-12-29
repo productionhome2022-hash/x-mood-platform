@@ -35,7 +35,7 @@ def fixture(lane):
           "source-sha256.txt":manifest({"/home/runner/work/repo/"+p:v.digest(v.git(REPO,SOURCE,p)) for p in source}), "runtime-manifest.sha256":manifest(runtime),
           "runtime.txt":b"synthetic test fixture\n","negative-proof.txt":b"",
           "negative-proof.stderr":f"ISOLATED_{lane.upper().replace('-','_')}_BLOCKED:namespace-not-fresh\n".encode(),
-          "proof.stderr":b"", "proof.txt":("\n".join(["CapInh=0000000000000000","CapPrm=0000000000000000","CapEff=0000000000000000","CapBnd=0000000000000000","CapAmb=0000000000000000","NoNewPrivs=1","source_sha="+SOURCE,"outer_net=10","inner_net=11","outer_mnt=20","inner_mnt=21","outer_pid=30","inner_pid=31","uid=1001","gid=1001",*[r+": OK" for r in runtime],*(["# "+child+"_CREDENTIAL_ATTEMPTS_ZERO"] if excluded.get("credential_attempts")=="0" else []),"loopback_ready=true","nonlocal_route_present=false","credential_paths_exposed=false","SAME_NAMESPACE_PRESTART_PROOF_PASS",f"# SAME_PROCESS_{child}_PREFLIGHT_PASS",f"{prefix}_SAME_NAMESPACE_PASS_ONLY tests={count} release_authorized=false",f"# tests {count}",f"# pass {count}","# fail 0","# skipped 0","# cancelled 0","# todo 0"])+"\n").encode()}
+          "proof.stderr":b"", "proof.txt":("\n".join(["CapInh=0000000000000000","CapPrm=0000000000000000","CapEff=0000000000000000","CapBnd=0000000000000000","CapAmb=0000000000000000","NoNewPrivs=1","source_sha="+SOURCE,"outer_net=10","inner_net=11","outer_mnt=20","inner_mnt=21","outer_pid=30","inner_pid=31","uid=1001","gid=1001",*[r+": OK" for r in runtime],*(["# "+child+"_CREDENTIAL_ATTEMPTS_ZERO"] if excluded.get("credential_attempts")=="0" else []),*(["# "+child+"_PROVIDER_FIXTURE_ONLY"] if excluded.get("provider_fixture")=="EXPLICIT_SYNTHETIC_ONLY" else []),"loopback_ready=true","nonlocal_route_present=false","credential_paths_exposed=false","SAME_NAMESPACE_PRESTART_PROOF_PASS",f"# SAME_PROCESS_{child}_PREFLIGHT_PASS",f"{prefix}_SAME_NAMESPACE_PASS_ONLY tests={count} release_authorized=false",f"# tests {count}",f"# pass {count}","# fail 0","# skipped 0","# cancelled 0","# todo 0"])+"\n").encode()}
     run={"id":100,"run_attempt":2,"head_sha":SOURCE,"head_branch":"main","path":workflow,"repository":{"full_name":v.REPO},"head_repository":{"full_name":v.REPO},"event":"workflow_dispatch","status":"completed","conclusion":"success"}
     jobs={"total_count":1,"jobs":[{"name":job,"run_id":100,"run_attempt":2,"head_sha":SOURCE,"status":"completed","conclusion":"success"}]}
     artifact={"id":200,"name":f"isolated-{lane}-{SOURCE}-2","expired":False,"workflow_run":{"id":100,"head_sha":SOURCE,"head_branch":"main"}}
@@ -87,6 +87,14 @@ class Tests(unittest.TestCase):
         def modify(d,r,j,a):
             d["runtime-manifest.sha256"]=b"".join(row for row in d["runtime-manifest.sha256"].splitlines(keepends=True) if b"/work/functions/storage/firestore-quota-ledger.mjs" not in row)
         self.assertIn("COMMITTED_RUNTIME_INPUT_MISMATCH",self.evaluate("firestore-storage-quota",modify)["reason"])
+    def test_private_composition_cannot_claim_physical_provider_deletion(self):
+        self.assertEqual(self.evaluate("firestore-private-composition",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"physical_provider_deletion=NOT_RUN",b"physical_provider_deletion=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
+    def test_private_composition_requires_explicit_synthetic_provider_boundary(self):
+        self.assertEqual(self.evaluate("firestore-private-composition",lambda d,r,j,a:d.update({"proof.txt":d["proof.txt"].replace(b"# FIRESTORE_PRIVATE_COMPOSITION_PROVIDER_FIXTURE_ONLY\n",b"")}))["reason"],"PROVIDER_FIXTURE_BOUNDARY_NOT_PROVEN")
+    def test_private_composition_requires_exact_worker_source(self):
+        def modify(d,r,j,a):
+            d["runtime-manifest.sha256"]=b"".join(row for row in d["runtime-manifest.sha256"].splitlines(keepends=True) if b"/work/functions/storage/private-retention-worker.mjs" not in row)
+        self.assertIn("COMMITTED_RUNTIME_INPUT_MISMATCH",self.evaluate("firestore-private-composition",modify)["reason"])
     def test_text_sweep_evidence_cannot_claim_physical_media_cleanup(self):
         self.assertEqual(self.evaluate("firestore-chat-text-retention",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"physical_media_deletion=NOT_RUN",b"physical_media_deletion=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
     def test_temporary_metadata_scope_cannot_claim_unbounded_or_physical_storage(self):

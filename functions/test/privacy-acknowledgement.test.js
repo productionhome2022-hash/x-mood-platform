@@ -103,7 +103,7 @@ test("Flutter privacy notice version and body hash match the backend policy cons
 
 test("Firestore persistence, status response and Flutter gate use one policy hash field contract", () => {
   const backendEntry = fs.readFileSync(
-    path.join(__dirname, "../src/index.ts"),
+    path.join(__dirname, "../src/privacy-acknowledgement-callables.ts"),
     "utf8",
   );
   const flutterGate = fs.readFileSync(

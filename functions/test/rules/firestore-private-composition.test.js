@@ -1,0 +1,224 @@
+"use strict";
+// Reject before SDK import. Real Firestore SDK transactions only; provider
+// HTTP, credential, service authority, scanner and absence are explicitly
+// synthetic test fixtures. No actual provider requests or deletion proof.
+const {requireVerifiedPrivateCompositionRoute}=require("../../scripts/verified-firestore-private-composition-preflight.cjs");
+const route=requireVerifiedPrivateCompositionRoute();
+const fs=require("node:fs"),path=require("node:path"),test=require("node:test"),assert=require("node:assert/strict"),{randomUUID,createHash,generateKeyPairSync,sign}=require("node:crypto"),{createRequire}=require("node:module");
+const root=path.resolve(__dirname,"../..");
+const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),"utf8"));
+const lock=read("package-lock.json");
+const exactPackages=["node_modules/firebase-admin","node_modules/@google-cloud/firestore","node_modules/@google-cloud/firestore-api","node_modules/google-gax","node_modules/google-auth-library","node_modules/firebase-admin/node_modules/google-auth-library","node_modules/google-gax/node_modules/google-auth-library"];
+for(const pkg of exactPackages) assert.equal(read(pkg+"/package.json").version,lock.packages[pkg].version);
+assert.equal(route.projectId,"mawda-app-2026");
+assert.deepEqual(route.endpoints,{firestore:{host:"127.0.0.1",port:8080}});
+// Same locked throw-only credential-attempt family as the already verified
+// Firestore notification business lane. No fake credentials or auth tokens.
+let credentialAttempts=0;const attemptedMethods=[];
+function denyAttempt(label){return function(){credentialAttempts++;attemptedMethods.push(label);throw Error("FORBIDDEN_CREDENTIAL_DISCOVERY_OR_TOKEN_ATTEMPT");};}
+const seen=new Set();
+for(const mod of ["firebase-admin/app","firebase-admin/firestore","@google-cloud/firestore","@google-cloud/firestore-api","google-gax"]){
+ const req=createRequire(require.resolve(mod));const resolved=req.resolve("google-auth-library");
+ if(seen.has(resolved))continue;seen.add(resolved);
+ const {GoogleAuth}=req("google-auth-library");
+ for(const method of ["getApplicationDefault","getApplicationDefaultAsync","getClient","getAccessToken","getCredentials","getProjectId","getIdTokenClient","_getApplicationDefaultAsync"]){
+  if(typeof GoogleAuth.prototype[method]==="function")Object.defineProperty(GoogleAuth.prototype,method,{value:denyAttempt("GoogleAuth:"+mod+":"+method),writable:false,configurable:false});
+ }
+}
+assert.equal(seen.size,3,"All locked Firebase Admin/Firestore/GAX auth-library families must be guarded");
+test.after(()=>{
+ if(credentialAttempts!==0)console.log("FORBIDDEN_CREDENTIAL_METHODS "+JSON.stringify(attemptedMethods));
+ assert.equal(credentialAttempts,0,"Credential attempt invalidates entire isolated private composition test");
+ console.log("FIRESTORE_PRIVATE_COMPOSITION_CREDENTIAL_ATTEMPTS_ZERO");
+ assert.equal(realFetchAttempts,0,"Actual provider fetch is forbidden");
+ console.log("FIRESTORE_PRIVATE_COMPOSITION_PROVIDER_FIXTURE_ONLY");
+});
+const {Firestore,Timestamp}=require("@google-cloud/firestore");
+// Explicitly prohibit built-in fetch even in the isolated namespace. The
+// private transport receives only the in-memory fixture below.
+let realFetchAttempts=0;
+Object.defineProperty(globalThis,"fetch",{value:async()=>{realFetchAttempts++;throw Error("FORBIDDEN_REAL_PROVIDER_FETCH");},writable:false,configurable:false});
+const account="egrtunjiqjleliskeulp",project="wlhgbskmmrqlhcksomwm",bucket="x-mood-platform-media";
+const origin="https://"+project+".supabase.co",principalId=randomUUID();
+const {privateKey}=generateKeyPairSync("ec",{namedCurve:"P-256"});
+const body=Buffer.from("89504e470d0a1a0a00010203","hex"),sha=createHash("sha256").update(body).digest("hex"),generation='"local-fixture-etag"';
+function tokenValue(clock){
+ const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
+ const h=enc({alg:"ES256",kid:"local-fixture-only",typ:"JWT"});
+ const p=enc({iss:origin+"/auth/v1",aud:"authenticated",role:"authenticated",sub:principalId,is_anonymous:false,
+  iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+120});
+ return h+"."+p+"."+sign("sha256",Buffer.from(h+"."+p),{key:privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
+}
+async function harness(options,run){
+ const {createSupabasePrivateMediaService,SUPPLEMENTAL_MEDIA_COLLECTION}=await import("../../storage/supabase-private-service.mjs");
+ const {RESOURCES}=await import("../../storage/private-storage.mjs");
+ const {quotaLedgerPaths}=await import("../../storage/firestore-quota-ledger.mjs");
+ const {makePrivateRetentionWorker}=await import("../../storage/private-retention-worker.mjs");
+ const db=new Firestore({projectId:route.projectId,databaseId:"(default)",host:"127.0.0.1:8080",ssl:false,preferRest:false,universeDomain:"googleapis.com"});
+ const fixtureId="local-comp-"+randomUUID(),clock=Date.now();
+ const state={now:clock,objects:new Map(),calls:[],permission:true,cleanupAllowed:true,scannerAllowed:true,absenceAllowed:true,readback:true};
+ const r={...RESOURCES.supabase,provider:"supabase",
+  ...Object.fromEntries(["private","versioningOff","noSnapshots","noSoftDelete","noReplication","noDerivedCopies","noPublicAccess","noClientCredentials","noPublicLinks","exclusiveWriteAccess","noCache","encryptionVerified","hardNoCharge","retentionVerified","providerDeletionVerified","quotaReadbackVerified","scannerVerified","acceptedRoute"].map(k=>[k,true])),
+  approvalRef:"local-fixture-approval",verificationRef:"local-fixture-resource",checkedAt:clock-1000,expiresAt:clock+600000,maxBytes:6000000,
+  storageCap:100000,egressCap:100000,cardRequired:false,paidAddons:false,debtAllowed:false};
+ r.noChargeProof={account,provider:"supabase",type:"supabase-free-no-billed-overage",noOverage:true,noDebt:true,evidenceRef:"local-fixture-financial",checkedAt:clock,
+  plan:"Free",spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,
+  providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:"local-fixture-billing",
+  billingReadbackMethod:"authenticated-provider-account-readback",providerPolicyUrl:"https://supabase.com/docs/guides/platform/cost-control",
+  internalHardStopVerified:true,internalHardStopRef:"local-fixture-hard-stop"};
+ r.usage={account,provider:"supabase",cycleRef:fixtureId+"-cycle",cycleStart:clock-10000,cycleEnd:clock+86400000,checkedAt:clock,evidenceRef:"local-fixture-usage",
+  accountWide:true,storageBytes:0,uncachedBytes:0,reportedAt:clock,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,
+  reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,
+  maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:"local-fixture-inventory",gapEvidenceRef:"local-fixture-gap",providerUsageReadbackRef:"local-fixture-provider-usage"};
+ assert.equal(r.account,account);assert.equal(r.project,project);assert.equal(r.bucket,bucket);
+ const paths=quotaLedgerPaths("supabase",account),accountRef=db.doc(paths.account),evidenceRef=db.doc(paths.evidence);
+ const ops=accountRef.collection("operations"),allocs=accountRef.collection("allocations"),tickets=db.collection(SUPPLEMENTAL_MEDIA_COLLECTION);
+ const owned=new Map();let freshFixture=false;
+ const track=ref=>{owned.set(ref.path,ref);return ref;};
+ const seed=async(ref,data)=>{await ref.create(data);track(ref);return ref;};
+ const canonicalAssetId=randomUUID(),messageId=createHash("sha256").update(fixtureId).digest("hex"),target=fixtureId+"-target";
+ const kind=options.kind??"profile-image",linkedScope="direct",messageKind=kind==="private-media";
+ const assetRef=db.doc("mediaAssets/"+canonicalAssetId),chatRef=db.doc("directChats/"+target),messageRef=chatRef.collection("messages").doc(messageId);
+ const uid=fixtureId+"-member";
+ const authority={
+  admit:async(ctx,req)=>({...req,project:"mawda-app-2026",projectNumber:"697303475139",uid,deviceId:fixtureId+"-device",revision:fixtureId+"-admission",expiresAt:state.now+20000,
+   firebaseVerified:true,appCheckVerified:true,deviceBound:true,nonceVerified:true,emailVerified:true,activeMember:true,consented:true,permitted:true,revoked:false,anonymous:false}),
+  currentInTransaction:async(tx,a,b,t)=>({...a,objectId:b.objectId,currentRecordVerified:true,memberActive:true,deviceBound:true,consented:true,
+   permitted:state.permission,nonceVerified:true,revoked:false,evidenceRef:"local-fixture-current",checkedAt:state.now,expiresAt:a.expiresAt}),
+  intentInTransaction:async(tx,a,p)=>({...p,project:"mawda-app-2026",projectNumber:"697303475139",serverIntentVerified:true,currentPolicyVerified:true,
+   supabaseRouteAllowed:true,policyRef:"local-fixture-retention",evidenceRef:"local-fixture-intent",checkedAt:state.now,policyDeleteBy:state.now+86400000,
+   ...(messageKind?{canonicalAssetId,messageId,linkedScope,stagingDeleteBy:state.now+7200000}:{})}),
+  scannerReleaseInTransaction:async(tx,p,t)=>({...t,currentPermissionVerified:state.scannerAllowed,policyCurrent:true,policyRef:p.policyRef,evidenceRef:"local-fixture-scanner-current",checkedAt:state.now}),
+  cleanupEligibilityInTransaction:async(tx,t,p)=>({...t,currentRecordVerified:true,noActiveLegalHold:state.cleanupAllowed,cleanupAuthorized:true,evidenceRef:"local-fixture-cleanup-authority",checkedAt:state.now})
+ };
+ const verifyScanner=async p=>p;
+ const verifyCleanup=async p=>p;
+ const verifyAbsent=async t=>({...t,authorizedListing:true,objectAbsent:state.absenceAllowed&&!state.objects.has(t.objectId),derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,evidenceRef:"local-fixture-absence",checkedAt:state.now});
+ const resolveCredential=async q=>({apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(state.now),proof:{
+  ...q,credentialKind:"restricted-server-workload-jwt",serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,
+  noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"local-fixture-policy",credentialRef:"local-fixture-credential",evidenceRef:"local-fixture-credential-proof",
+  checkedAt:state.now,expiresAt:state.now+15000,principalId}});
+ // This is the ONLY provider HTTP implementation used; no fetch()/network.
+ // Require exact method, prefix, key, and synthetic auth headers before
+ // changing the memory fixture. The real REST adapter must pass its guards.
+ const fetchImpl=async(url,init)=>{
+  assert.ok(url.startsWith(origin+"/storage/v1/object/"));assert.equal(init.redirect,"error");
+  assert.ok(init.headers.get("apikey")?.startsWith("sb_publishable_synthetic_fixture_only"));
+  assert.ok(init.headers.get("authorization")?.startsWith("Bearer "));
+  let id,response;
+  if(init.method==="DELETE"){
+   assert.equal(url,origin+"/storage/v1/object/"+bucket);
+   const key=JSON.parse(Buffer.from(init.body).toString()).prefixes;
+   assert.equal(key.length,1);assert.match(key[0],/^xmood\/private\/v1\/[a-f0-9-]{36}$/);
+   id=key[0].split("/").at(-1);assert.ok(state.objects.has(id));state.objects.delete(id);response=new Response(null,{status:204});
+  }else if(init.method==="POST"){
+   id=url.split("/").at(-1);assert.ok(!state.objects.has(id));state.objects.set(id,Buffer.from(init.body));response=new Response(null,{status:200});
+  }else if(init.method==="GET"){
+   id=url.split("/").at(-1);const b=state.objects.get(id);assert.ok(b);
+   response=new Response(b,{status:200,headers:{"content-type":"image/png","content-length":String(b.length),etag:generation,"cache-control":"private, no-store"}});
+  }else assert.fail("unexpected synthetic provider method");
+  state.calls.push({method:init.method,objectId:id});
+  Object.defineProperty(response,"url",{value:url});return response;
+ };
+ const deps={firestore:db,authority,resourceReadback:async()=>state.readback?r:null,resolveCredential,fetchImpl,verifyScanner,verifyCleanup,verifyAbsent,now:()=>state.now};
+ const api=createSupabasePrivateMediaService(deps),req={provider:"supabase",kind,target,operationId:fixtureId+"-upload",bytes:body.length,mime:"image/png"};
+ const reserve=async()=>{const q=await api.reserve({},req);req.objectId=q.objectId;track(tickets.doc(q.objectId));return q};
+ const upload=async()=>{if(!req.objectId)await reserve();return api.upload({},req,body)};
+ const release=async()=>api.release({provider:"supabase",objectId:req.objectId,sha256:sha,generation,clean:true,contentScanned:true,malwareScanned:true,policyPass:true,scannerAuthenticated:true,scannerEvidenceRef:"local-fixture-scan",policyRef:"local-fixture-retention"});
+ const ticket=async()=> (await tickets.doc(req.objectId).get()).data();
+ const accountData=async()=> (await accountRef.get()).data();
+ const attention=[];
+ const worker=(overrides={})=>makePrivateRetentionWorker({firestore:db,storage:api,issueCleanupProof:async p=>({...p,leaseExpiresAt:p.expiresAt,systemAuthenticated:true}),
+  now:()=>state.now,workerId:"local-fixture-worker",onAttention:async x=>attention.push(x),...overrides});
+ const sent=async()=>{
+  const t=await ticket();
+  if(!(await chatRef.get()).exists)await seed(chatRef,{retentionMode:"normal",lastMessageId:messageId});
+  await assetRef.update({linkedMessageId:messageId,linkedConversationId:target,linkedScope,mediaSentAt:Timestamp.fromMillis(state.now),retentionExpiresAt:Timestamp.fromMillis(state.now+4*3600000),status:"security_approved",deliveryState:"ready"});
+  await seed(messageRef,{mediaId:canonicalAssetId,senderUid:t.uid,attachmentStatus:"ready",createdAt:Timestamp.fromMillis(state.now)});
+ };
+ try{
+  const [a,e,o,x,y]=await Promise.all([accountRef.get(),evidenceRef.get(),ops.limit(1).get(),allocs.limit(1).get(),tickets.limit(1).get()]);
+  assert.equal(a.exists,false);assert.equal(e.exists,false);assert.ok(o.empty&&x.empty&&y.empty);freshFixture=true;
+  await seed(accountRef,{schema:1,initialized:true,initializationRef:"local-fixture-init",revision:"local-fixture-revision",provider:"supabase",account,
+   cycleRef:r.usage.cycleRef,cycleStart:r.usage.cycleStart,cycleEnd:r.usage.cycleEnd,reserved:{storageBytes:0,uncachedBytes:0},pendingCleanup:{storageBytes:0,uncachedBytes:0}});
+  if(!options.missingEvidence)await seed(evidenceRef,{schema:1,verified:true,source:"verified-provider-control-plane",provider:"supabase",account,
+   verificationRef:r.verificationRef,usage:r.usage,noChargeProof:r.noChargeProof,caps:{storageBytes:r.storageCap,uncachedBytes:r.egressCap}});
+  if(messageKind){
+   await seed(assetRef,{ownerUid:uid,storageBackend:"supplemental-supabase",mediaPurpose:"chat",status:"intent"});
+   if(options.temporary)await seed(chatRef,{retentionMode:"temporary",firstMessageId:"local-fixture-first",lastMessageId:"local-fixture-first",
+      temporaryRetentionStartedAt:Timestamp.fromMillis(clock-4*3600000+45000),temporaryRetentionExpiresAt:Timestamp.fromMillis(clock+45000)});
+  }
+  await run({db,clock,state,api,deps,req,reserve,upload,release,ticket,accountData,ops,allocs,tickets,worker,attention,sent,assetRef,chatRef});
+ }finally{
+  try{
+   if(freshFixture){
+    // Exact fresh isolated account/collection precondition above: only
+    // generated fixture operation, allocation and ticket rows can exist.
+    for(const snap of [await ops.get(),await allocs.get(),await tickets.get()])for(const doc of snap.docs)track(doc.ref);
+    for(const ref of [...owned.values()].reverse())await ref.delete();
+   }
+  }finally{await db.terminate();}
+ }
+}
+test("real Firestore composed reserve/upload/scan/read/manual tombstone + worker consumes prepaid quota once and verifies synthetic absence",async()=>harness({},async h=>{
+ assert.equal((await h.upload()).state,"quarantined");
+ assert.deepEqual((await h.accountData()).reserved,{storageBytes:body.length,uncachedBytes:body.length*4});
+ assert.deepEqual((await h.accountData()).pendingCleanup,{storageBytes:0,uncachedBytes:body.length});
+ await assert.rejects(h.api.read({}, {...h.req,operationId:"local-read-before-scan"}),/UNAVAILABLE/);
+ await h.release();
+ assert.deepEqual((await h.api.read({}, {...h.req,operationId:"local-read"})).body,body);
+ await h.api.requestDelete({}, {...h.req,operationId:"local-delete"});
+ await assert.rejects(h.api.read({}, {...h.req,operationId:"local-read-after-delete"}),/UNAVAILABLE/);
+ h.state.now=h.clock+21000;
+ const a=h.worker(),b=h.worker({workerId:"local-fixture-worker-two"});
+ const results=await Promise.all([a.processObject(h.req.objectId),b.processObject(h.req.objectId)]);
+ assert.ok(results.some(x=>x.status==="deleted-confirmed"));
+ const tomb=await h.ticket();assert.equal(tomb.state,"deleted");assert.equal(tomb.deletionReceipt.objectAbsent,true);
+ assert.equal(tomb.cleanupReceipt.cleanupReserveConsumed,true);assert.equal(tomb.cleanupLease.leaseId,tomb.deletionReceipt.leaseId);
+ assert.equal(tomb.uid,undefined);assert.equal(tomb.target,undefined);assert.equal(h.state.objects.has(h.req.objectId),false);
+ assert.deepEqual((await h.accountData()).pendingCleanup,{storageBytes:0,uncachedBytes:0});
+ assert.deepEqual((await h.accountData()).reserved,{storageBytes:body.length,uncachedBytes:body.length*5});
+ assert.equal((await h.ops.get()).size,3);
+ assert.deepEqual(await a.processObject(h.req.objectId),{status:"deleted-confirmed"});
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+}));
+test("real Firestore absence-proof refusal preserves deleting/consumed receipt and denies automatic repeat",async()=>harness({},async h=>{
+ await h.upload();await h.release();await h.api.requestDelete({}, {...h.req,operationId:"local-delete"});
+ h.state.now=h.clock+21000;h.state.absenceAllowed=false;
+ const w=h.worker();assert.equal((await w.processObject(h.req.objectId)).reason,"reconciliation-required");
+ assert.equal((await h.ticket()).state,"deleting");assert.equal((await h.ticket()).deletionReceipt,undefined);
+ assert.equal((await h.ticket()).cleanupReceipt.cleanupReserveConsumed,true);
+ h.state.now+=46000;
+ assert.equal((await w.processObject(h.req.objectId)).reason,"reconciliation-required");
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);assert.equal((await h.ops.get()).size,2);
+ assert.ok(h.attention.length>=2);
+}));
+test("real Firestore canonical temporary first clock clamps staging and successful send, prevents read at deadline and permits due cleanup",async()=>harness({kind:"private-media",temporary:true},async h=>{
+ await h.upload();await h.release();
+ assert.equal((await h.ticket()).deleteBy,h.clock+45000);
+ await assert.rejects(h.api.read({}, {...h.req,operationId:"local-before-send"}),/UNAVAILABLE/);
+ await h.sent();await assert.rejects(h.api.read({}, {...h.req,operationId:"local-before-reconcile"}),/UNAVAILABLE/);
+ assert.equal((await h.api.confirmCanonicalSent(h.req.objectId)).deleteBy,h.clock+45000);
+ assert.deepEqual((await h.api.read({}, {...h.req,operationId:"local-after-send"})).body,body);
+ h.state.now=h.clock+45000;
+ await assert.rejects(h.api.read({}, {...h.req,operationId:"local-after-expiry"}),/UNAVAILABLE/);
+ const outcome=await h.worker().processObject(h.req.objectId);assert.deepEqual(outcome,{status:"deleted-confirmed"});
+ assert.equal((await h.ticket()).deletionReceipt.objectAbsent,true);assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+}));
+test("real Firestore canonical media hold or missing independent evidence blocks provider effect and quota mutation",async()=>{
+ await harness({missingEvidence:true},async h=>{
+  await assert.rejects(h.reserve(),/UNAVAILABLE/);assert.equal(h.state.calls.length,0);
+  assert.deepEqual((await h.accountData()).reserved,{storageBytes:0,uncachedBytes:0});
+  assert.equal((await h.ops.get()).size,0);assert.equal((await h.tickets.get()).size,0);
+ });
+ await harness({kind:"private-media"},async h=>{
+  await h.upload();await h.release();await h.sent();await h.api.confirmCanonicalSent(h.req.objectId);
+  await h.api.requestDelete({}, {...h.req,operationId:"local-hold-delete"});
+  h.state.now=h.clock+21000;
+  await h.assetRef.update({legalHoldStatus:"active"});
+  const w=h.worker();assert.equal((await w.processObject(h.req.objectId)).reason,"reconciliation-required");
+  assert.equal((await h.ticket()).state,"cleanup-pending");assert.equal((await h.ticket()).cleanupReceipt,undefined);
+  assert.deepEqual((await h.accountData()).pendingCleanup,{storageBytes:0,uncachedBytes:body.length});
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
+ });
+});

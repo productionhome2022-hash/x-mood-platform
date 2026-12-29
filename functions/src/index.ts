@@ -1,5 +1,6 @@
 import "./app-check-global";
 import { requireAuthenticatedUid as requireAuthenticatedAuth } from "./shared/p02SecurityGuards";
+import { makePrivacyAcknowledgementCallables } from "./privacy-acknowledgement-callables";
 import { makeMemberNotificationHandlers } from "./member-notification-handlers";
 import { isStoreGiftReplayCompatible, isEligibleStoreGiftMemberRecord, isEligibleStoreGiftAuthUser, calculateStoreGiftExpiryMs } from "./store-gifting";
 import { validateGroupCallEntitlementPolicy, isGroupCallBillingCollectionEnabled, projectStoreGiftHistoryEntry, projectGroupCallTestPricingSnapshot, evaluateCallParticipantEntitlements } from "./call-entitlements";
@@ -58,7 +59,7 @@ import { calculateOwnerAuditHash, verifyOwnerAuditChain } from "./owner-audit-ch
 import { OWNER_AUDIT_ARCHIVE_BATCH_SIZE, OWNER_AUDIT_ARCHIVE_MIN_AGE_MS, OWNER_AUDIT_ARCHIVE_RETENTION_SECONDS, ADDITIONAL_AUDIT_COLLECTIONS, isOwnerAuditArchiveEligible, validateLockedAuditArchiveBucket, verifyOwnerAuditArchiveChunk, ownerAuditArchiveObjectName, serializeOwnerAuditArchive, auditCollectionArchiveObjectName, serializeAuditCollectionArchive } from "./audit-archive";
 import { validateOwnerAuditExportRequest, projectOwnerAuditExportValue } from "./owner-audit-export";
 import { validateOwnerChatReviewRequest, validateOwnerConversationPageRequest, encodeOwnerMessagePageToken, decodeOwnerMessagePageToken, validateOwnerReviewAnnouncementRequest, validateOwnerChatParticipationRequest } from "./owner-chat-review";
-import { PRIVACY_POLICY_HASH, PRIVACY_POLICY_VERSION, hasCurrentPrivacyAcknowledgement, validatePrivacyAcknowledgement } from "./privacy-acknowledgement";
+import { PRIVACY_POLICY_HASH, PRIVACY_POLICY_VERSION, hasCurrentPrivacyAcknowledgement } from "./privacy-acknowledgement";
 import { isStoreItemPurchasable, projectStoreCatalogItem, validateStoreCatalogItemInput } from "./store-catalog";
 import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchasePriceCurrent, isStorePurchaseReplayCompatible, projectStoreEntitlementFeatures } from "./store-purchase";
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
@@ -805,93 +806,10 @@ export const setTransferCommission = onCall(async (request) => {
 });
 
 
-/**
- * Records explicit acknowledgement of the exact current privacy notice.
- * This record is separate from the member profile so it can be captured
- * immediately after Firebase Auth account creation and before profile access.
- */
-export const recordPrivacyAcknowledgement = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
-  let acknowledgement;
-  try {
-    const actorType = request.data?.actorType;
-    const provider = request.auth?.token.firebase &&
-      typeof request.auth.token.firebase === "object"
-      ? (request.auth.token.firebase as Record<string, unknown>).sign_in_provider
-      : null;
-    if (actorType === "guest" && provider !== "anonymous") {
-      throw new HttpsError("permission-denied", "إقرار الضيف يتطلب جلسة ضيف موثقة.");
-    }
-    if (actorType === "member" && provider === "anonymous") {
-      throw new HttpsError("permission-denied", "يجب إنهاء جلسة الضيف وإنشاء حساب عضو مستقل قبل إقرار العضوية.");
-    }
-    acknowledgement = validatePrivacyAcknowledgement({
-      ...(request.data ?? {}),
-      actorType,
-    } as Record<string, unknown>);
-  } catch (error) {
-    if (error instanceof HttpsError) throw error;
-    const code = error instanceof Error ? error.message : "PRIVACY_ACKNOWLEDGEMENT_INVALID";
-    throw new HttpsError(
-      "failed-precondition",
-      code === "PRIVACY_POLICY_VERSION_MISMATCH" || code === "PRIVACY_POLICY_HASH_MISMATCH"
-        ? "تغير إشعار الخصوصية. حدّث التطبيق وراجع الإصدار الحالي قبل المتابعة."
-        : "بيانات إقرار الخصوصية غير صالحة.",
-    );
-  }
-
-  const acknowledgementRef = db.collection("privacyAcknowledgements")
-    .doc(`${uid}_${acknowledgement.policyVersion}`);
-  return db.runTransaction(async (transaction) => {
-    const existing = await transaction.get(acknowledgementRef);
-    if (existing.exists) {
-      const data = existing.data() ?? {};
-      if (!hasCurrentPrivacyAcknowledgement(data, uid, acknowledgement.actorType)) {
-        throw new HttpsError("failed-precondition", "يتعارض سجل إقرار الخصوصية مع الإصدار الحالي.");
-      }
-      return {
-        acknowledged: true,
-        policyVersion: acknowledgement.policyVersion,
-        idempotentReplay: true,
-      };
-    }
-    transaction.create(acknowledgementRef, {
-      uid,
-      actorType: acknowledgement.actorType,
-      policyVersion: acknowledgement.policyVersion,
-      policyHash: acknowledgement.policyHash,
-      locale: acknowledgement.locale,
-      appVersion: acknowledgement.appVersion,
-      acknowledgedAt: FieldValue.serverTimestamp(),
-      createdAt: FieldValue.serverTimestamp(),
-    });
-    return {
-      acknowledged: true,
-      policyVersion: acknowledgement.policyVersion,
-      idempotentReplay: false,
-    };
-  });
-});
-
-/** Returns whether this authenticated account accepted the current policy revision. */
-export const getPrivacyAcknowledgementStatus = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
-  const ref = db.collection("privacyAcknowledgements")
-    .doc(`${uid}_${PRIVACY_POLICY_VERSION}`);
-  const snapshot = await ref.get();
-  const data = snapshot.data() ?? {};
-  return {
-    acknowledged: snapshot.exists && data.uid === uid &&
-      data.policyHash === PRIVACY_POLICY_HASH &&
-      data.actorType === (request.auth?.token.firebase &&
-        typeof request.auth.token.firebase === "object" &&
-        (request.auth.token.firebase as Record<string, unknown>).sign_in_provider === "anonymous"
-        ? "guest" : "member"),
-    policyVersion: PRIVACY_POLICY_VERSION,
-    policyHash: PRIVACY_POLICY_HASH,
-  };
-});
-
+/** Canonical privacy acknowledgement callables with explicitly injected Firestore. */
+const privacyAcknowledgementCallables = makePrivacyAcknowledgementCallables({ db, serverTimestamp: () => FieldValue.serverTimestamp() });
+export const recordPrivacyAcknowledgement = privacyAcknowledgementCallables.recordPrivacyAcknowledgement;
+export const getPrivacyAcknowledgementStatus = privacyAcknowledgementCallables.getPrivacyAcknowledgementStatus;
 
 /** Protected diagnostic only; not a provider enrollment or admission grant. */
 export const getMemberTotpStatus = makeMemberTotpStatusCallable({

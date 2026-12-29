@@ -18,6 +18,7 @@ LANES = {
  "firebase-auth": ("FIREBASE_AUTH","FIREBASE_AUTH","firebase-auth.test.js","firebase-auth-only", {"credential_attempts":"0","business_handler_injection":"NOT_RUN","client_login_token_verification":"NOT_RUN","google_email_mfa_owner_business":"NOT_RUN","storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-notification-business": ("FIRESTORE_NOTIFICATION_BUSINESS","FIRESTORE_NOTIFICATION_BUSINESS","firestore-notification-business.test.js","firestore-notification-business-only", {"business_handler_injection":"NOTIFICATION_HANDLERS_ONLY_PASS","credential_attempts":"0","auth_transport":"NOT_RUN","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-storage-quota": ("FIRESTORE_STORAGE_QUOTA","FIRESTORE_STORAGE_QUOTA","firestore-storage-quota.test.js","firestore-storage-quota-only", {"credential_attempts":"0","business_handler_injection":"STORAGE_QUOTA_LEDGER_ONLY_PASS","provider_access":"NOT_RUN","fixture_evidence":"LOCAL_SYNTHETIC_ONLY","auth_storage":"BLOCKED_OR_NOT_RUN"}),
+ "firestore-private-composition": ("FIRESTORE_PRIVATE_COMPOSITION","FIRESTORE_PRIVATE_COMPOSITION","firestore-private-composition.test.js","firestore-private-composition-only", {"credential_attempts":"0","business_handler_injection":"PRIVATE_COMPOSITION_FIRESTORE_AND_SYNTHETIC_PROVIDER_ONLY_PASS","provider_access":"NOT_RUN","physical_provider_deletion":"NOT_RUN","provider_fixture":"EXPLICIT_SYNTHETIC_ONLY","fixture_evidence":"LOCAL_SYNTHETIC_ONLY","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-chat-text-retention": ("FIRESTORE_CHAT_TEXT_RETENTION","FIRESTORE_CHAT_TEXT_RETENTION","firestore-chat-text-retention.test.js","firestore-chat-text-retention-only", {"business_handler_injection":"CHAT_TEXT_SWEEP_ONLY_PASS","physical_media_deletion":"NOT_RUN","temporary_full_conversation_sweep":"NOT_RUN","credential_attempts":"0","auth_transport":"NOT_RUN","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-temporary-chat-retention": ("FIRESTORE_TEMPORARY_CHAT_RETENTION","FIRESTORE_TEMPORARY_CHAT_RETENTION","firestore-temporary-chat-retention.test.js","firestore-temporary-chat-retention-only", {"business_handler_injection":"TEMPORARY_CHAT_METADATA_ONLY_PASS","physical_media_deletion":"NOT_RUN","unbounded_conversations":"BLOCKED","physical_storage":"NOT_RUN","credential_attempts":"0","auth_transport":"NOT_RUN","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "rtdb-rules": ("RTDB_RULES","RTDB_RULES","rtdb-locked.rules.test.js","rtdb-rules-only", {"auth_firestore_storage_functions":"BLOCKED_OR_NOT_RUN"}),
@@ -134,6 +135,8 @@ def evaluate(repo,source_sha,lane,zip_path,run,jobs,artifact):
         if excluded.get("credential_attempts")=="0":
             marker="# "+child+"_CREDENTIAL_ATTEMPTS_ZERO"
             need(proof.count(marker)==1 and not any("FORBIDDEN_CREDENTIAL_METHODS" in x for x in proof),"CREDENTIAL_ATTEMPTS_ZERO_NOT_PROVEN")
+        if excluded.get("provider_fixture")=="EXPLICIT_SYNTHETIC_ONLY":
+            need(proof.count("# "+child+"_PROVIDER_FIXTURE_ONLY")==1,"PROVIDER_FIXTURE_BOUNDARY_NOT_PROVEN")
         for rel in runtime:
             need(proof.count(rel+": OK")==1,"RUNTIME_FILE_VERIFICATION_MISSING:"+rel)
         negative_code=lane.upper().replace("-","_")
