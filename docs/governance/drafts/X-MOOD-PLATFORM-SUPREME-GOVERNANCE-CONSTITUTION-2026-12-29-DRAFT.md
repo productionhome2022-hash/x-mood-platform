@@ -3,10 +3,10 @@
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
 **اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-158  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-29T16:15:13+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-29T16:15:13+03:00
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-29T13:15:13Z
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-159  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-29T16:26:04+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-29T16:26:04+03:00
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-29T13:26:04Z
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
@@ -676,10 +676,6 @@
 ## المادة 4.6: المراجع التصميمية واللغوية الأربع لشاشات الكمبيوتر واللابتوب
 
 4.6.1. الصور التصميمية المرجعية الأربع الموجودة في مجلد assets، الخاصة باللغات العربية والإنجليزية والفرنسية والإسبانية، هي مراجع لتصميم شاشات الكمبيوتر واللابتوب، وتمتد إلى الأجهزة اللوحية الكبيرة بالوضع الأفقي متى ناسبتها أبعاد الصور وتكويناتها، وتشمل شكل العرض وتوزيع العناصر والأزرار والأيقونات والألوان والمسافات والتخطيط العام لشاشة الهبوط وتسجيل الدخول.
-
-4.6.1.1. تكون الصور التصميمية الثماني التالية، المخصصة للكمبيوتر واللابتوب والأجهزة اللوحية العريضة المستوفية للشروط، المراجع الحاكمة المعتمدة لتخطيط الواجهات الجديدة في اللغات الأربع، ولكل لغة مرجع للهبوط النهاري قبل المصادقة ومرجع للرئيسية الليلية بعد المصادقة: `assets/design_references/approved-003/desktop/ar-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/ar-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/en-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/en-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/es-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/es-desktop-landing-day.png`؛ `assets/design_references/approved-003/desktop/fr-desktop-home-night.png`؛ `assets/design_references/approved-003/desktop/fr-desktop-landing-day.png`.
-
-4.6.1.2. تكون الصور الثماني في الفقرة 4.6.1.1 مراجع تصميم مستقلة لتوزيع العناصر وحالات المصادقة واللغات والهوية والألوان والتنقل، بدقة 1920×1080 بكسل لكل صورة. وبعد نفاذ اعتمادها، تكون هذه الصور هي المرجع التصميمي الحاكم للتخطيط الجديد، ويُقرأ الإلزام بالمراجع في الفقرتين 4.6.1 و4.6.2 والإشارة إلى الصور الأربع في الفقرة 4.4.2 وفق هذا التحديد؛ وتبقى الصور الأربع السابقة محفوظة تاريخياً دون حجية تصميمية منافسة للتكوين الجديد. ولا تعد الصور الثماني صور تشغيل أو شاشات تطبيق مبنية أو دليلاً على نجاح الاختبار أو أهلية النشر، ولا تحل دقتها محل إنشاء الأصول السينمائية الأصلية المستقلة بدقتي Full HD و4K وفق الفقرتين 4.5.4 و4.5.5. ويظل الفصل بين تخطيط الأجهزة العريضة وتخطيط الهواتف وفق الفقرة 4.6.3، ويُنفذ كل تخطيط ضمن نطاقه المعتمد دون نقل أحدهما إلى الآخر.
 4.6.2. تلتزم واجهات الكمبيوتر واللابتوب بهذه المراجع مع التكييف الضروري لاتجاه RTL أو LTR وأطوال النصوص، دون تغيير هوية التصميم أو وظائفه أو تشويه المشهد المركزي.
 4.6.3. لا تُعد هذه الصور مراجع تصميمية لشاشات الهواتف أو تطبيقات Android وiOS أو PWA أو متصفحات الهواتف، ولا يجوز نسخ توزيع الأزرار أو أحجام العناصر أو تخطيط الشاشة منها إلى تلك الواجهات بصورة آلية.
 4.6.4. تظل متطلبات الاسم الرسمي والشعار المستخرج وتكوين Infinity وألوانه الواردة في المادتين 4.1 و4.3 ملزمة لجميع اللغات والأجهزة والتطبيقات، ولا يحد تخصيص الصور المرجعية الأربع للكمبيوتر واللابتوب من سريان تلك المتطلبات الشاملة.
@@ -742,18 +738,6 @@
 4.10.2. يجب أن تكون أصول الهواتف والأجهزة المحمولة قابلة للتطبيق على اختلاف أحجام الشاشات وكثافاتها ونسب أبعادها، وعلى أنظمة التشغيل والمتصفحات والتطبيقات المعتمدة، مع المحافظة على وضوح المحتوى وسهولة الاستخدام وعدم فقد أي وظيفة أو خدمة.
 
 4.10.3. تكون أحكام المواد 4.17 إلى 4.23 المرجع التصميمي المحدد لبنية وتجربة الهاتف، وتطبق مع الأصول البصرية المستقلة التي تُعد وتُعتمد لهذه الفئة، دون نقل أصول الكمبيوتر واللابتوب أو فرض تخطيطهما.
-
-4.10.3.1. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الهبوط والمصادقة وإنشاء الحساب قبل المصادقة هي: `assets/design_references/approved-003/mobile/00-landing.png`؛ `assets/design_references/approved-003/mobile/00-landing-dark.png`؛ `assets/design_references/approved-003/mobile/00a-create-account.png`.
-
-4.10.3.2. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الرئيسية وحالات العرض وعمود الخدمات والمجموعات الدوارة هي: `assets/design_references/approved-003/mobile/01-home-light.png`؛ `assets/design_references/approved-003/mobile/02-home-dark.png`؛ `assets/design_references/approved-003/mobile/03-home-services-open.png`؛ `assets/design_references/approved-003/mobile/03a-home-services-open-light.png`؛ `assets/design_references/approved-003/mobile/16-home-services-scrolled-eligible-web-pwa.png`؛ `assets/design_references/approved-003/mobile/17-home-carousel-main-next.png`؛ `assets/design_references/approved-003/mobile/18-home-carousel-frequent-utilities.png`.
-
-4.10.3.3. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الملف الشخصي والأعضاء والغرف والإشعارات والمحادثات والقصص هي: `assets/design_references/approved-003/mobile/04-profile.png`؛ `assets/design_references/approved-003/mobile/05-members.png`؛ `assets/design_references/approved-003/mobile/06-public-rooms.png`؛ `assets/design_references/approved-003/mobile/07-rented-rooms.png`؛ `assets/design_references/approved-003/mobile/19-notifications.png`؛ `assets/design_references/approved-003/mobile/20-private-chats.png`؛ `assets/design_references/approved-003/mobile/21-stories.png`.
-
-4.10.3.4. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات المتاجر والإعلانات والوسائط والتطبيقات والألعاب والصوت والمحفظة والعقود هي: `assets/design_references/approved-003/mobile/08-stores.png`؛ `assets/design_references/approved-003/mobile/09-ads.png`؛ `assets/design_references/approved-003/mobile/10-media.png`؛ `assets/design_references/approved-003/mobile/11-apps.png`؛ `assets/design_references/approved-003/mobile/12-games.png`؛ `assets/design_references/approved-003/mobile/13-audio.png`؛ `assets/design_references/approved-003/mobile/22-wallet.png`؛ `assets/design_references/approved-003/mobile/23-contracts-eligible-web-pwa.png`.
-
-4.10.3.5. تكون المراجع التصميمية المعتمدة لفئة الهاتف في شاشات الدعم الفني وخدمة العملاء ولوحات العضو والإدارة المخولة هي: `assets/design_references/approved-003/mobile/14-technical-support.png`؛ `assets/design_references/approved-003/mobile/15-customer-service.png`؛ `assets/design_references/approved-003/mobile/24-member-dashboard.png`؛ `assets/design_references/approved-003/mobile/25-super-owner-authorized.png`.
-
-4.10.3.6. تكون المراجع التسعة والعشرون في الفقرات 4.10.3.1 إلى 4.10.3.5 أصولاً مرجعية مستقلة لتخطيط الهاتف وتوزيع عناصره وحالات استخدامه، بدقة 1080×2436 بكسل لكل صورة، وتطبق مع أحكام المواد 4.17 إلى 4.23 دون استبدال الوظائف أو الصلاحيات أو شروط الإتاحة أو الخصوصية أو مرحلة التنفيذ المقررة. ولا تعد صور المراجع تنفيذاً للتطبيقات أو الشاشات ولا إثباتاً لإتاحة خدمة أو دور أو مورد أو قبول تصميم منفذ أو اختبار أو نشر إنتاجي؛ وتخضع الأصول النهائية والاستجابة على الأجهزة الفعلية والوظائف والقبول لبواباتها المقررة. ويُحافظ على استقلال مراجع الهاتف وعدم فرض أصول أو تخطيط الأجهزة العريضة عليه.
 
 ## المادة 4.11: الشعار الموحد لجميع الأجهزة والواجهات
 
