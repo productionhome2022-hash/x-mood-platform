@@ -77,6 +77,14 @@ if [[ "${1:-}" == "--inside" ]]; then
   for target in /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh /input/runtime-manifest.sha256 /runtime/node /runtime/java /runtime/firestore.jar /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/node_modules /work/functions/test/rules/firestore.rules.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-rules-preflight.cjs; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-readonly:$target"
   done
+  # Only selected runtime executables/native modules may execute; all are
+  # still read-only, nosuid and nodev. Other source and jar inputs are noexec.
+  for target in /runtime/node /runtime/java /work/functions/node_modules; do
+    "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ && $6 ~ /(^|,)nosuid(,|$)/ && $6 ~ /(^|,)nodev(,|$)/ && $6 !~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "runtime-mount-execution-flags:$target"
+  done
+  for target in /runtime/firestore.jar /input/runtime-manifest.sha256 /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/test/rules/firestore.rules.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-rules-preflight.cjs; do
+    "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "data-input-executable:$target"
+  done
   # Only the expected read-only system binaries and the source-bound proof
   # are host-backed. Host HOME, workspace, /var, sockets and credentials are absent.
   mount_rows="$("$awk_bin" '{for(i=7;i<=NF;i++) if($i=="-"){print $5,$(i+1);break}}' /proc/self/mountinfo)" || fail "mount-inventory-unavailable"
@@ -111,6 +119,11 @@ if [[ "${1:-}" == "--inside" ]]; then
   [[ "$(/usr/bin/stat -c %s /runtime/firestore.jar)" == 136707194 ]] || fail "jar-size-mismatch"
   [[ "$(/usr/bin/sha256sum /runtime/firestore.jar | /usr/bin/cut -d ' ' -f1)" == 9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c ]] || fail "jar-digest-mismatch"
   /runtime/node -e 'const fs=require("node:fs"), read=p=>JSON.parse(fs.readFileSync(p,"utf8"));const c=read("/work/firebase.json"), l=read("/work/functions/package-lock.json"), cli=read("/work/functions/node_modules/firebase-tools/package.json"), j=read("/work/functions/node_modules/firebase-tools/lib/emulator/downloadableEmulatorInfo.json").firestore;if(c.emulators?.firestore?.host!=="127.0.0.1"||c.emulators?.firestore?.port!==8080||l.packages["node_modules/firebase-tools"].version!=="15.37.0"||cli.version!=="15.37.0"||j.version!=="1.22.0"||j.expectedSize!==136707194||j.expectedChecksumSHA256!=="9b6498b7f62714d67f48f59b3818883cd682dbcd46b9f59511de81c97bb5166c") process.exit(78)' || fail "locked-CLI-jar-config-mismatch"
+  # Recheck the same staged runtime inside the isolated namespace before Java
+  # Firestore startup; no provider or emulator action occurs in this version query.
+  /runtime/java/bin/java -version >"$HOME/java-version.txt" 2>&1 || fail "isolated-Java-version-query-failed"
+  /usr/bin/grep -Eq '^(openjdk|java) version "21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"([[:space:]]|$)' "$HOME/java-version.txt" || fail "isolated-Java-major-mismatch"
+  /usr/bin/cat "$HOME/java-version.txt"
   # The pinned firebase-tools 15.37.0 source defines these exact jar flags.
   # Direct Java invocation avoids Firebase CLI provider discovery, auth and
   # synthetic Storage defaults for the actual production project identifier.
@@ -188,7 +201,11 @@ if [[ "${1:-}" == "--setup" ]]; then
     [[ -f "$1" && ! -L "$1" ]] || fail "runtime-file-missing"
     : > "$rootfs/$2"
     /usr/bin/mount --bind "$1" "$rootfs/$2"
-    /usr/bin/mount -o remount,bind,ro,nosuid,nodev "$rootfs/$2"
+    if [[ "$2" == runtime/node ]]; then
+      /usr/bin/mount -o remount,bind,ro,nosuid,nodev,exec "$rootfs/$2"
+    else
+      /usr/bin/mount -o remount,bind,ro,nosuid,nodev,noexec "$rootfs/$2"
+    fi
   }
   bind_ro_file "$stage/runtime-manifest.sha256" input/runtime-manifest.sha256
   bind_ro_file "$stage/node" runtime/node
@@ -200,7 +217,7 @@ if [[ "${1:-}" == "--setup" ]]; then
     read -r relative target <<< "$spec"
     [[ -d "$stage/$relative" && ! -L "$stage/$relative" ]] || fail "readonly-runtime-directory-missing"
     /usr/bin/mount --bind "$stage/$relative" "$rootfs/$target"
-    /usr/bin/mount -o remount,bind,ro,nosuid,nodev "$rootfs/$target"
+    /usr/bin/mount -o remount,bind,ro,nosuid,nodev,exec "$rootfs/$target"
   done
   # Only the three kernel pseudo-devices required by Node/JVM are exposed.
   for spec in "null 1:3" "random 1:8" "urandom 1:9"; do
@@ -229,7 +246,7 @@ evidence_initialized=1
 finalize() {
   rc=$?
   if [[ "$rc" != 0 ]]; then printf 'exit_code=%s\n' "$rc" >> "$out/status.txt"; fi
-  (cd "$out" && for file in status.txt source-sha256.txt runner.txt runtime.txt runtime-manifest.sha256 dependency-cache.log negative-proof.txt negative-proof.stderr proof.txt proof.stderr; do [[ ! -f "$file" ]] || sha256sum "$file"; done) > "$out/evidence.sha256"
+  (cd "$out" && for file in status.txt source-sha256.txt runner.txt runtime.txt runtime-manifest.sha256 dependency-cache.log java-version.txt negative-proof.txt negative-proof.stderr proof.txt proof.stderr; do [[ ! -f "$file" ]] || sha256sum "$file"; done) > "$out/evidence.sha256"
 }
 trap finalize EXIT
 repo="$(git -C "$(dirname "$SELF")" rev-parse --show-toplevel)" || fail "source-not-a-git-checkout"
@@ -276,23 +293,30 @@ host_npm="$(realpath -e -- "$(command -v npm)")"
 java_home="$(realpath -e -- "${JAVA_HOME:-}")"
 [[ "$java_home" == /opt/hostedtoolcache/* || "$java_home" == /usr/lib/jvm/* ]] || fail "verified-hosted-Java-runtime-path-required"
 [[ -x "$java_home/bin/java" && -f "$java_home/release" ]] || fail "verified-hosted-Java-runtime-missing"
-grep -Eq '^JAVA_VERSION="21\\.' "$java_home/release" || fail "Java-major-mismatch"
+[[ "$(grep -c '^JAVA_VERSION=' "$java_home/release")" == 1 ]] || fail "Java-release-version-not-unique"
+grep -Eq '^JAVA_VERSION="21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"$' "$java_home/release" || fail "Java-major-mismatch"
 cp -- "$host_node" "$stage/node"
 cp -a -- "$java_home/." "$stage/java/"
 # Do not expose symlinks escaping the selected runtime stage; only the
 # explicitly staged source and binaries are mounted inside.
 for tree in "$stage/source/functions/node_modules" "$stage/java"; do
+  find "$tree" -type l -print0 > "$stage/symlinks.list" || fail "runtime-symlink-inventory-failed"
   while IFS= read -r -d '' link; do
     target="$(realpath -e -- "$link")" || fail "runtime-symlink-unresolved"
     [[ "$target" == "$tree/"* ]] || fail "runtime-symlink-escapes-stage"
-  done < <(find "$tree" -type l -print0)
+  done < "$stage/symlinks.list"
 done
+# Verify the actual staged Java runtime, not just the release metadata. This
+# is a local version query only; no emulator or provider operation is invoked.
+/usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME="$stage/public-home" LC_ALL=C "$stage/java/bin/java" -version > "$out/java-version.txt" 2>&1 || fail "staged-Java-version-query-failed"
+grep -Eq '^(openjdk|java) version "21([.][0-9]+)*([-+][0-9A-Za-z.-]+)?"([[:space:]]|$)' "$out/java-version.txt" || fail "staged-Java-major-mismatch"
 # Stage exact source/runtime digest manifest in destination-path format.
 : > "$stage/runtime-manifest.sha256"
 record_digest() { printf '%s  /%s\n' "$(sha256sum "$1" | cut -d ' ' -f1)" "$2" >> "$stage/runtime-manifest.sha256"; }
 record_digest "$SELF" input/proof.sh
 record_digest "$stage/node" runtime/node
 record_digest "$stage/java/bin/java" runtime/java/bin/java
+record_digest "$stage/java/release" runtime/java/release
 record_digest "$stage/firestore.jar" runtime/firestore.jar
 for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore.rules.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-rules-preflight.cjs; do record_digest "$stage/source/$relative" "work/$relative"; done
 record_digest "$stage/source/functions/node_modules/firebase-tools/package.json" work/functions/node_modules/firebase-tools/package.json
