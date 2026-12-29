@@ -1,7 +1,7 @@
 # سياسة التنفيذ والإصلاح والإصدار والحوكمة — X-MOOD PLATFORM
 
-**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-008.md
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-008
+**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-009.md
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-009
 **المستودع:** productionhome2022-hash/x-mood-platform — main
 **سجل الاستمرارية:** GitHub Issue #102
 **بيئة التشغيل:** بيئة الإنتاج الفعلية ومعرّفاتها ومواردها الأصلية.

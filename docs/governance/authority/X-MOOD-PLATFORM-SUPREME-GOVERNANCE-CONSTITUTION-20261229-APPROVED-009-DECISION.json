@@ -1,0 +1,16 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-009",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-164",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_commit": "6de7ebaf58b79916cff963d2c423fc68cb756b6a",
+  "source_blob": "a8301ff254cdfc644d30980aae84eb8da15cec77",
+  "approval_utc": "2026-12-29T19:50:26Z",
+  "scope_confirmation_utc": "2026-12-29T19:50:26Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "5a144ba901b21b4d97848217aeaf9d6b02721732",
+  "description": "Verified explicit Super Owner decision at 2026-12-29T22:49:03+03:00 (2026-12-29T19:49:03Z) approving the exact APPROVED-009 body SHA-256 f685565b13e1eb502acedf29130ff640ec10358eff89fe611fe6fa178d1ce9cc; exact source and actual-publication confirmation at 2026-12-29T22:50:26+03:00 (2026-12-29T19:50:26Z), after creation of immutable candidate 6de7ebaf58b79916cff963d2c423fc68cb756b6a / a8301ff254cdfc644d30980aae84eb8da15cec77. The approved scope is fourteen additive clauses 3.2.2–3.2.5, 4.18.6.1, 7.1.20–7.1.22, 15.2.9, 17.3.8–17.3.11 and 17.10.12: comprehensive cybersecurity, authentication and registration for all members, sovereign-owner profile/device/session/MFA security, notifications and recovery, use of verified free protection first, future paid protections only on separate explicit authorization. Identity Platform upgrade on Spark (3000 daily active users) was explicitly approved at 2026-12-29T22:42:55+03:00 and observed successful; no SMS, TOTP provider configuration, actual enrollment, billing, card, live access or release acceptance inferred. Source retained only in immutable Git history; no physical draft on published main. Predecessor APPROVED-008 at 5a144ba901b21b4d97848217aeaf9d6b02721732. Governance and Issue #102 synchronize within narrow standing authorization. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Publication evidence is recorded only after actual publication.",
+  "initial_body_approval_utc": "2026-12-29T19:49:03Z",
+  "approved_body_sha256": "f685565b13e1eb502acedf29130ff640ec10358eff89fe611fe6fa178d1ce9cc"
+}
