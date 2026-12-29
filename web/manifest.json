@@ -43,8 +43,8 @@
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://mawda-app-2026.web.app/manifest.json",
-      "id": "https://mawda-app-2026.web.app/"
+      "url": "https://x-mood-platform.web.app/manifest.json",
+      "id": "https://x-mood-platform.web.app/"
     }
   ],
   "prefer_related_applications": false

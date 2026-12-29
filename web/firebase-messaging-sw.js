@@ -54,12 +54,22 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-/* Firebase Hosting injects the registered Web app configuration through /__/firebase/init.js. */
-importScripts('/__/firebase/10.13.0/firebase-app-compat.js');
-importScripts('/__/firebase/10.13.0/firebase-messaging-compat.js');
-importScripts('/__/firebase/init.js');
+/* The exact Production Web registration is supplied by the verified build.
+ * Hosting site association is not relied upon for app identity. This file is
+ * public client configuration, generated after build; no server credential
+ * or service-account key belongs in it. If messaging initialization is
+ * unavailable, retain the PWA's offline/navigation support. */
+try {
+  importScripts('/__/firebase/10.13.0/firebase-app-compat.js');
+  importScripts('/__/firebase/10.13.0/firebase-messaging-compat.js');
+  importScripts('/firebase-web-config.js');
+  if (!self.XMOOD_FIREBASE_WEB_CONFIG) throw new Error('Production Web Firebase configuration missing');
+  if (!firebase.apps.length) firebase.initializeApp(self.XMOOD_FIREBASE_WEB_CONFIG);
+} catch (error) {
+  console.warn('X-MOOD PLATFORM background messaging initialization is unavailable', error);
+}
 
-if (firebase.apps.length > 0 && firebase.messaging) {
+if (typeof firebase !== 'undefined' && firebase.apps.length > 0 && firebase.messaging) {
   firebase.messaging.isSupported().then((supported) => {
     if (!supported) return;
     const messaging = firebase.messaging();

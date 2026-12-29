@@ -29,7 +29,7 @@ test("Native prompt is invoked synchronously in the user click call stack", () =
 });
 
 test("Already-installed PWA detection suppresses browser-menu instructions", () => {
-  assert.ok(manifest.related_applications.some((app) => app.platform === "webapp" && app.url === "https://mawda-app-2026.web.app/manifest.json" && app.id === "https://mawda-app-2026.web.app/"));
+  assert.ok(manifest.related_applications.some((app) => app.platform === "webapp" && app.url === "https://x-mood-platform.web.app/manifest.json" && app.id === "https://x-mood-platform.web.app/"));
   assert.equal(manifest.prefer_related_applications, false);
   assert.ok(prompt.includes("navigator.getInstalledRelatedApps"));
   assert.ok(prompt.includes('return "already-installed"'));
@@ -68,7 +68,7 @@ test("Localized browser guidance remains present", () => {
 });
 
 test("official public URL is canonical and strips external tracking identifiers", () => {
-  assert.ok(html.includes('<link rel="canonical" href="https://mawda-app-2026.web.app/">'));
+  assert.ok(html.includes('<link rel="canonical" href="https://x-mood-platform.web.app/">'));
   assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
   assert.ok(html.includes('/^utm_[a-z0-9_]+$/i.test(key)'));
   assert.ok(html.includes('/chatgpt|openai/i.test(key)'));
@@ -76,8 +76,8 @@ test("official public URL is canonical and strips external tracking identifiers"
   assert.ok(html.includes('window.history.replaceState'));
   assert.ok(manifest.related_applications.some((app) =>
     app.platform === "webapp" &&
-    app.url === "https://mawda-app-2026.web.app/manifest.json" &&
-    app.id === "https://mawda-app-2026.web.app/"
+    app.url === "https://x-mood-platform.web.app/manifest.json" &&
+    app.id === "https://x-mood-platform.web.app/"
   ));
 });
 
@@ -128,4 +128,12 @@ test("First Flutter frame is not blocked on local language or theme preferences"
   assert.ok(runApp >= 0 && preferenceInit > runApp && helper > preferenceInit);
   assert.ok(main.includes("AppLanguageService.initialize("));
   assert.ok(main.includes("AppThemeService.initialize()"));
+});
+
+test("official web fallback defaults to and enforces the branded origin", () => {
+  assert.ok(downloads.includes("static const officialWebAppUrl = 'https://x-mood-platform.web.app/';"));
+  assert.ok(downloads.includes("defaultValue: officialWebAppUrl"));
+  assert.ok(downloads.includes("candidate.host != official.host"));
+  assert.ok(downloads.includes("return official;"));
+  assert.ok(!downloads.includes("Uri.tryParse(Uri.base.origin)"));
 });

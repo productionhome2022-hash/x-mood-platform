@@ -160,7 +160,7 @@ jobs:
           firestore_changed=false
           blocked_dependency=false
 
-          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$)' <<< "$changed" && hosting_changed=true || true
+          grep -Eq '^(lib/|web/|assets/|pubspec\.yaml$|pubspec\.lock$|firebase\.json$|\.firebaserc$|scripts/write_production_web_config\.cjs$|\.github/workflows/firebase-hosting-merge\.yml$)' <<< "$changed" && hosting_changed=true || true
           grep -Eq '^(firestore\.rules$|firestore\.indexes\.json$)' <<< "$changed" && firestore_changed=true || true
 
           if grep -q '^functions/' <<< "$changed"; then
@@ -240,9 +240,12 @@ jobs:
             --dart-define=x_mood_FIREBASE_ENV=production \
             --dart-define=x_mood_FIREBASE_API_KEY="$WEB_FIREBASE_API_KEY" \
             --dart-define=x_mood_APP_CHECK_WEB_SITE_KEY="$WEB_APP_CHECK_SITE_KEY" \
-            --dart-define=x_mood_FCM_VAPID_KEY="$WEB_FCM_VAPID_KEY"
+            --dart-define=x_mood_FCM_VAPID_KEY="$WEB_FCM_VAPID_KEY" \
+            --dart-define=x_mood_WEB_APP_URL=https://x-mood-platform.web.app/
           test -s build/web/index.html
-          node --test tool/pwa_build_output_contract.test.cjs
+          node scripts/write_production_web_config.cjs
+          node --test tool/pwa_build_output_contract.test.cjs tool/branded_pwa_build_contract.test.cjs
+          (cd build/web && find . -type f ! -name release_integrity.sha256 -print0 | sort -z | xargs -0 sha256sum > release_integrity.sha256)
       - uses: actions/upload-artifact@v4
         with:
           name: x-mood-platform-web-${{ needs.verify_all_gates.outputs.release_sha }}
@@ -304,16 +307,23 @@ jobs:
         run: |
           set -euo pipefail
           test -s build/web/index.html
+          (cd build/web && sha256sum -c --quiet release_integrity.sha256)
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: FIREBASE_TOKEN missing"; exit 1; }
       - name: Install pinned Firebase CLI
         run: npm install --global firebase-tools@15.37.0
-      - name: Confirm the existing Hosting site is present
+      - name: Confirm the verified branded Hosting site and registered Production Web identity
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
         run: |
           set -euo pipefail
-          firebase hosting:sites:list --project mawda-app-2026 --token "$FIREBASE_TOKEN" | tee /tmp/x-mood-hosting-sites.txt
-          grep -Fq "mawda-app-2026" /tmp/x-mood-hosting-sites.txt
+          firebase hosting:sites:list --json --project mawda-app-2026 --token "$FIREBASE_TOKEN" > /tmp/x-mood-hosting-sites.json
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync(".firebaserc","utf8")); const t=r.targets["mawda-app-2026"].hosting.branded; if(JSON.stringify(t)!==JSON.stringify(["x-mood-platform"])) process.exit(1)'
+          jq -e '[.. | objects | .name? // empty | select(. == "projects/mawda-app-2026/sites/x-mood-platform" or . == "projects/697303475139/sites/x-mood-platform")] | length > 0' /tmp/x-mood-hosting-sites.json > /dev/null
+          firebase apps:sdkconfig WEB "1:697303475139:web:8869603bda6f1a3c3ed376" --json --project mawda-app-2026 --token "$FIREBASE_TOKEN" > /tmp/x-mood-sdk-config.json
+          # Compare the client key without putting it in command arguments, logs,
+          # source control, or artifacts. The app ID is the existing registration.
+          node -e 'const r=JSON.parse(require("node:fs").readFileSync("/tmp/x-mood-sdk-config.json","utf8")); function visit(v){if(!v||typeof v!=="object")return false; if(v.projectId==="mawda-app-2026"&&v.appId==="1:697303475139:web:8869603bda6f1a3c3ed376"&&v.messagingSenderId==="697303475139"&&v.authDomain==="mawda-app-2026.firebaseapp.com"&&v.apiKey===process.env.WEB_FIREBASE_API_KEY)return true; return Object.values(v).some(visit)} if(!visit(r)) process.exit(1)'
       - name: Deploy changed Hosting artifact only when the resource plan permits it
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
@@ -324,12 +334,27 @@ jobs:
           set -euo pipefail
           current_main="$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)"
           test "$current_main" = "$SHA" || { echo "BLOCKED_STALE_SHA"; exit 1; }
-          firebase deploy --only hosting --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
+          firebase deploy --only hosting:branded --project mawda-app-2026 --non-interactive --token "$FIREBASE_TOKEN"
       - name: Verify the deployed production site and PWA entry points
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://mawda-app-2026.web.app/" -o /tmp/x-mood-live-index.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://x-mood-platform.web.app/" -o /tmp/x-mood-live-index.html
           grep -Fq "flutter_bootstrap.js" /tmp/x-mood-live-index.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/manifest.json" -o /tmp/x-mood-live-manifest.json
-          node -e 'const m=require("/tmp/x-mood-live-manifest.json"); if(m.name!=="X-MOOD PLATFORM"||m.display!=="standalone") process.exit(1)'
-          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://mawda-app-2026.web.app/flutter_bootstrap.js" -o /dev/null
+          grep -Fq 'rel="canonical" href="https://x-mood-platform.web.app/"' /tmp/x-mood-live-index.html
+          cmp build/web/index.html /tmp/x-mood-live-index.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://x-mood-platform.web.app/manifest.json" -o /tmp/x-mood-live-manifest.json
+          node -e 'const m=require("/tmp/x-mood-live-manifest.json"); if(m.name!=="X-MOOD PLATFORM"||m.display!=="standalone"||m.id!=="/"||!m.related_applications.some(a=>a.url==="https://x-mood-platform.web.app/manifest.json")) process.exit(1)'
+          cmp build/web/manifest.json /tmp/x-mood-live-manifest.json
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://x-mood-platform.web.app/firebase-web-config.js" -o /tmp/x-mood-live-config.js
+          cmp build/web/firebase-web-config.js /tmp/x-mood-live-config.js
+          for asset in flutter_bootstrap.js main.dart.js firebase-messaging-sw.js install-prompt.js offline.html version.json; do
+            curl --fail --silent --show-error --retry 5 --retry-delay 3 -H 'Cache-Control: no-cache' "https://x-mood-platform.web.app/$asset" -o "/tmp/x-mood-live-$asset"
+            cmp "build/web/$asset" "/tmp/x-mood-live-$asset"
+          done
+          # The service worker's SDK dependencies are Firebase reserved assets;
+          # check returned bytes are JavaScript and not a 404 or SPA rewrite.
+          for asset in firebase-app-compat.js firebase-messaging-compat.js; do
+            curl --fail --silent --show-error --retry 5 --retry-delay 3 "https://x-mood-platform.web.app/__/firebase/10.13.0/$asset" -o "/tmp/x-mood-sdk-$asset"
+            test -s "/tmp/x-mood-sdk-$asset"
+            ! grep -qi '<!doctype html' "/tmp/x-mood-sdk-$asset"
+          done

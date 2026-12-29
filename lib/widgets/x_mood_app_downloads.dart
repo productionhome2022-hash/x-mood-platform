@@ -10,7 +10,11 @@ import '../services/web_install_prompt.dart' as web_install;
 class MawddaAppDownloads extends StatefulWidget {
   const MawddaAppDownloads({super.key, this.isLight = true});
   final bool isLight;
-  static const webAppUrl = String.fromEnvironment('x_mood_WEB_APP_URL');
+  static const officialWebAppUrl = 'https://x-mood-platform.web.app/';
+  static const webAppUrl = String.fromEnvironment(
+    'x_mood_WEB_APP_URL',
+    defaultValue: officialWebAppUrl,
+  );
 
   @override
   State<MawddaAppDownloads> createState() => _MawddaAppDownloadsState();
@@ -26,11 +30,12 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
       AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
   Uri? get _webFallbackUri {
-    final configured = MawddaAppDownloads.webAppUrl.trim();
-    final candidate = configured.isNotEmpty ? Uri.tryParse(configured) : (kIsWeb ? Uri.tryParse(Uri.base.origin) : null);
-    if (candidate == null || candidate.scheme.toLowerCase() != 'https' || candidate.host.isEmpty ||
-        candidate.userInfo.isNotEmpty || (candidate.hasPort && candidate.port != 443)) return null;
-    return candidate.replace(path: '/', query: null, fragment: null);
+    final candidate = Uri.tryParse(MawddaAppDownloads.webAppUrl.trim());
+    final official = Uri.parse(MawddaAppDownloads.officialWebAppUrl);
+    if (candidate == null || candidate.scheme.toLowerCase() != 'https' ||
+        candidate.host != official.host || candidate.userInfo.isNotEmpty ||
+        (candidate.hasPort && candidate.port != 443)) return null;
+    return official;
   }
 
   @override
