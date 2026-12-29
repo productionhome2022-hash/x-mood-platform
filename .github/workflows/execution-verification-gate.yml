@@ -223,7 +223,7 @@ jobs:
           for script in bootstrap-owner test-signed-urls-http test-retention-storage test-live-media-scanner-e2e scanner-callback-target; do
             node --check "functions/scripts/$script.cjs"
           done
-          node --test functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs tool/isolated_firestore_storage_quota_preflight.test.cjs
+          node --test functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs tool/isolated_firestore_storage_quota_preflight.test.cjs tool/isolated_firestore_chat_text_retention_preflight.test.cjs
           node functions/scripts/emulator-dependency-plan.cjs > emulator-dependency-plan.json
           echo "INDEPENDENT_SOURCE_CHECKS_PASS_ONLY; no emulator ran, no release authorization."
       - name: Extract exact-source provider and route dependency inventory (not release acceptance)

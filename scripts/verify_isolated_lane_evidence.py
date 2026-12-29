@@ -18,6 +18,7 @@ LANES = {
  "firebase-auth": ("FIREBASE_AUTH","FIREBASE_AUTH","firebase-auth.test.js","firebase-auth-only", {"credential_attempts":"0","business_handler_injection":"NOT_RUN","client_login_token_verification":"NOT_RUN","google_email_mfa_owner_business":"NOT_RUN","storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-notification-business": ("FIRESTORE_NOTIFICATION_BUSINESS","FIRESTORE_NOTIFICATION_BUSINESS","firestore-notification-business.test.js","firestore-notification-business-only", {"business_handler_injection":"NOTIFICATION_HANDLERS_ONLY_PASS","credential_attempts":"0","auth_transport":"NOT_RUN","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "firestore-storage-quota": ("FIRESTORE_STORAGE_QUOTA","FIRESTORE_STORAGE_QUOTA","firestore-storage-quota.test.js","firestore-storage-quota-only", {"credential_attempts":"0","business_handler_injection":"STORAGE_QUOTA_LEDGER_ONLY_PASS","provider_access":"NOT_RUN","fixture_evidence":"LOCAL_SYNTHETIC_ONLY","auth_storage":"BLOCKED_OR_NOT_RUN"}),
+ "firestore-chat-text-retention": ("FIRESTORE_CHAT_TEXT_RETENTION","FIRESTORE_CHAT_TEXT_RETENTION","firestore-chat-text-retention.test.js","firestore-chat-text-retention-only", {"business_handler_injection":"CHAT_TEXT_SWEEP_ONLY_PASS","physical_media_deletion":"NOT_RUN","temporary_full_conversation_sweep":"NOT_RUN","credential_attempts":"0","auth_transport":"NOT_RUN","auth_storage":"BLOCKED_OR_NOT_RUN"}),
  "rtdb-rules": ("RTDB_RULES","RTDB_RULES","rtdb-locked.rules.test.js","rtdb-rules-only", {"auth_firestore_storage_functions":"BLOCKED_OR_NOT_RUN"}),
 }
 FILES=set("status.txt source-sha256.txt runner.txt runtime.txt runtime-manifest.sha256 dependency-cache.log java-version.txt runtime-symlink-diagnostics.json negative-proof.txt negative-proof.stderr proof.txt proof.stderr".split())
@@ -95,6 +96,7 @@ def evaluate(repo,source_sha,lane,zip_path,run,jobs,artifact):
         need(set(runner)=={"runner","run_id","run_attempt","observed_utc"} and runner["run_id"]==str(run_id) and runner["run_attempt"]==str(attempt) and runner["runner"]=="Linux" and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ",runner["observed_utc"]),"RUNNER_ATTEMPT_MISMATCH")
         files=[script,workflow,"scripts/verify-firestore-runtime-symlinks.py"]
         if lane=="firestore-notification-business": files.append("functions/src/index.ts")
+        if lane=="firestore-chat-text-retention": files.append("functions/src/retention.ts")
         source=manifest(data["source-sha256.txt"])
         need(len(source)==len(files),"SOURCE_MANIFEST_COUNT_MISMATCH")
         for rel in files:

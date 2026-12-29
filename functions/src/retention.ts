@@ -6,7 +6,8 @@ import { isExplicitNonProductionTarget } from "./nonproduction-target";
 import { logger } from "firebase-functions";
 import { mediaBucket } from "./media";
 import { verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket } from "./production-resource-admission";
-import { CHAT_MEDIA_RETENTION_MS, TEMPORARY_CHAT_RETENTION_MS, resolveChatRetentionMode, isTemporaryChatDeletionDue, isChatTextDeletionDue, chatTextRetentionMs, chatMediaExpiryAtMs, temporaryChatExpiryAtMs, type ChatRetentionMode } from "./chat-retention-policy";
+import { CHAT_MEDIA_RETENTION_MS, TEMPORARY_CHAT_RETENTION_MS, isTemporaryChatDeletionDue, chatMediaExpiryAtMs, temporaryChatExpiryAtMs } from "./chat-retention-policy";
+import { runChatTextRetentionSweepWithFirestore, backfillLegacyTemporaryChatClocks } from "./chat-text-retention-sweep";
 export { CHAT_MEDIA_RETENTION_MS } from "./chat-retention-policy";
 
 export const STICKER_MEDIA_RETENTION_MS = 60 * 60 * 1000;
@@ -63,12 +64,7 @@ export function isRetentionDue(createdAtMs: number, lifetimeMs: number, nowMs: n
   return retentionDeadline(createdAtMs, lifetimeMs) <= nowMs;
 }
 
-export function isSupportedChatMessagePath(path: string): boolean {
-  const parts = path.split("/");
-  return parts.length === 4 &&
-    (parts[0] === "directChats" || parts[0] === "rooms") &&
-    parts[1].length > 0 && parts[2] === "messages" && parts[3].length > 0;
-}
+export { isSupportedChatMessagePath } from "./chat-text-retention-sweep";
 
 function nonProductionProject(projectId: string): boolean {
   return projectId !== "mawda-app-2026" &&
@@ -605,196 +601,7 @@ export async function runStickerMediaRetentionSweep(): Promise<{ assets: number;
 }
 
 export async function runChatTextRetentionSweep(): Promise<{ messages: number; failures: number }> {
-  const db = getFirestore();
-  // Scan from the shortest text lifetime (normal = seven days), then apply
-  // the exact per-chat policy. This includes every message that could be due
-  // while preserving important conversations until their thirty-day deadline.
-  const scanCutoff = Timestamp.fromMillis(Date.now() - CHAT_TEXT_RETENTION_MS);
-  let messages = 0;
-  let failures = 0;
-  let cursor: any = null;
-
-  while (true) {
-    let query = db.collectionGroup("messages")
-      .where("createdAt", "<=", scanCutoff)
-      .orderBy("createdAt", "asc")
-      .limit(RETENTION_BATCH_SIZE);
-    if (cursor) query = query.startAfter(cursor);
-    const snapshot = await query.get();
-    if (snapshot.empty) break;
-    cursor = snapshot.docs[snapshot.docs.length - 1];
-
-    const batch = db.batch();
-    const directChatIds = new Set<string>();
-    const directChatModes = new Map<string, ChatRetentionMode>();
-    let batchMessages = 0;
-    for (const messageDoc of snapshot.docs) {
-      if (!isSupportedChatMessagePath(messageDoc.ref.path)) continue;
-      const data = messageDoc.data();
-      if (data.legalHoldStatus === "active") continue;
-      if (!(data.createdAt instanceof Timestamp)) continue;
-
-      const parts = messageDoc.ref.path.split("/");
-      const conversationId = parts[1];
-      let mode: ChatRetentionMode = "normal";
-      if (parts[0] === "directChats") {
-        const cachedMode = directChatModes.get(conversationId);
-        if (cachedMode) {
-          mode = cachedMode;
-        } else {
-          const conversationRef = messageDoc.ref.parent.parent;
-          if (!conversationRef) {
-            failures += 1;
-            continue;
-          }
-          try {
-            const conversation = await conversationRef.get();
-            if (!conversation.exists) {
-              failures += 1;
-              continue;
-            }
-            mode = resolveChatRetentionMode(conversation.data()?.retentionMode);
-            directChatModes.set(conversationId, mode);
-          } catch (error) {
-            failures += 1;
-            logger.error("Chat retention mode is invalid; message deletion failed closed.", {
-              conversationId,
-              errorName: error instanceof Error ? error.name : "unknown",
-            });
-            continue;
-          }
-        }
-      }
-
-      // Temporary private conversations require a separate full-conversation
-      // inactivity sweep. No bilateral participant consent gate applies to
-      // the retention policy; never delete individual messages in this 7/30-day job.
-      if (mode === "temporary") continue;
-      const lifetimeMs = chatTextRetentionMs(mode);
-      if (lifetimeMs === null ||
-          !isChatTextDeletionDue(data.createdAt.toMillis(), mode, Date.now())) continue;
-
-      if (parts[0] === "directChats") {
-        const recipientUid = typeof data.recipientUid === "string" ? data.recipientUid : "";
-        if (recipientUid) {
-          batch.delete(db.collection("users").doc(recipientUid)
-            .collection("notifications").doc(messageDoc.id));
-        }
-        directChatIds.add(conversationId);
-      }
-      batch.delete(messageDoc.ref);
-      batchMessages += 1;
-    }
-
-    if (batchMessages > 0) {
-      // A bounded page of 150 messages can create at most 150 notification
-      // deletes and 150 chat-preview updates, remaining below Firestore's
-      // 500-write batch ceiling.
-      for (const chatId of directChatIds) {
-        const chatRef = db.collection("directChats").doc(chatId);
-        const chat = await chatRef.get();
-        const mode = directChatModes.get(chatId) ?? "normal";
-        if (mode === "temporary") continue;
-        const lifetimeMs = chatTextRetentionMs(mode);
-        if (lifetimeMs === null) continue;
-        const previewCutoff = Timestamp.fromMillis(Date.now() - lifetimeMs);
-        const lastMessageAt = chat.data()?.lastMessageAt;
-        if (chat.exists) {
-          const chatUpdate: Record<string, unknown> = {
-            messageDeletionRevision: FieldValue.increment(1),
-            updatedAt: FieldValue.serverTimestamp(),
-          };
-          if (!(lastMessageAt instanceof Timestamp) ||
-              lastMessageAt.toMillis() <= previewCutoff.toMillis()) {
-            Object.assign(chatUpdate, {
-              lastMessagePreview: FieldValue.delete(),
-              lastMessageAt: FieldValue.delete(),
-              lastMessageSenderUid: FieldValue.delete(),
-              textRetentionPurgedAt: FieldValue.serverTimestamp(),
-            });
-          }
-          batch.update(chatRef, chatUpdate);
-        }
-      }
-
-      try {
-        await batch.commit();
-        messages += batchMessages;
-      } catch (error) {
-        logger.error("Chat text deletion batch failed; scheduled sweep will retry.", {
-          errorName: error instanceof Error ? error.name : "unknown",
-        });
-        failures += batchMessages;
-        break;
-      }
-    }
-    if (snapshot.size < RETENTION_BATCH_SIZE) break;
-  }
-  return { messages, failures };
-}
-
-/**
- * Hides and recursively removes temporary direct conversations four hours
- * after the first server-recorded message. Message activity never moves expiry.
- * Active legal holds fail closed and defer the whole conversation.
- */
-/**
- * One-time, cursor-persisted migration for legacy temporary chats that predate
- * immutable first-message timestamps. It derives the clock only from the
- * earliest server-created message; it never substitutes chat creation/last activity.
- */
-async function backfillLegacyTemporaryChatClocks(): Promise<number> {
-  const db = getFirestore();
-  const controlRef = db.collection("chatRetentionControl").doc("temporary-first-message-clock-v1");
-  const control = await controlRef.get();
-  if (control.data()?.completed === true) return 0;
-  const cursorId = typeof control.data()?.cursorChatId === "string"
-    ? control.data()!.cursorChatId as string
-    : null;
-  let query = db.collection("directChats")
-    .where("retentionMode", "==", "temporary")
-    .orderBy(FieldPath.documentId())
-    .limit(RETENTION_BATCH_SIZE);
-  if (cursorId) query = query.startAfter(cursorId);
-  const page = await query.get();
-  let failures = 0;
-  for (const chat of page.docs) {
-    const data = chat.data();
-    if (data.temporaryRetentionStartedAt instanceof Timestamp &&
-        data.temporaryRetentionExpiresAt instanceof Timestamp) continue;
-    const firstMessagePage = await chat.ref.collection("messages")
-      .orderBy("createdAt", "asc")
-      .limit(1)
-      .get();
-    const firstMessage = firstMessagePage.docs[0]?.data();
-    if (!(firstMessage?.createdAt instanceof Timestamp)) {
-      // No trustworthy first-message timestamp: fail closed and leave the
-      // conversation untouched for explicit data repair rather than guessing.
-      await chat.ref.set({
-        retentionMigrationStatus: "first_message_clock_unavailable",
-        retentionMigrationCheckedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      failures += 1;
-      continue;
-    }
-    const firstMessageAt = firstMessage.createdAt as Timestamp;
-    await chat.ref.set({
-      temporaryRetentionStartedAt: firstMessageAt,
-      temporaryRetentionExpiresAt: Timestamp.fromMillis(firstMessageAt.toMillis() + TEMPORARY_CHAT_RETENTION_MS),
-      temporaryRetentionClockVersion: 1,
-      retentionMigrationStatus: "first_message_clock_backfilled",
-      retentionMigrationCheckedAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-  }
-  await controlRef.set({
-    cursorChatId: page.empty ? FieldValue.delete() : page.docs[page.docs.length - 1].id,
-    completed: page.size < RETENTION_BATCH_SIZE,
-    processedAt: FieldValue.serverTimestamp(),
-    failures: FieldValue.increment(failures),
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
-  return failures;
+  return runChatTextRetentionSweepWithFirestore(getFirestore(), logger);
 }
 
 export async function runTemporaryChatRetentionSweep(): Promise<{
@@ -803,7 +610,7 @@ export async function runTemporaryChatRetentionSweep(): Promise<{
   const db = getFirestore();
   const now = Date.now();
   const dueAt = Timestamp.fromMillis(now);
-  let failures = await backfillLegacyTemporaryChatClocks();
+  let failures = await backfillLegacyTemporaryChatClocks(getFirestore());
   let chats = 0;
   let messages = 0;
   let notifications = 0;

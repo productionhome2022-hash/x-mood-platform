@@ -21,6 +21,7 @@
   "capacity-media-management.test.js",
   "chat-media-policy.test.js",
   "chat-retention-policy.test.js",
+  "chat-text-retention-sweep.test.js",
   "client-callable-contract.test.js",
   "coin-math.test.js",
   "coin-purchase-requests.test.js",
