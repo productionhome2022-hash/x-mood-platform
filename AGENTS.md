@@ -1,13 +1,13 @@
 # Mandatory instructions for X-MOOD PLATFORM
 
-**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED.md
-**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001
+**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-002.md
+**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-002
 **Execution record:** GitHub Issue #102
 **Repository:** productionhome2022-hash/x-mood-platform
 **Branch:** main only
 **Runtime environment:** the actual Production environment using its verified original identifiers and existing resources.
 
-The 29 December 2026 Supreme Constitution was expressly approved by Super Owner on 2026-12-29T12:03:30Z (UTC) = 2026-12-29T15:03:30+03:00 (Asia/Damascus), with effect upon its actual publication on main. Verify the published authoritative Commit/Blob and actual publication evidence; never infer the effective event from a local Commit timestamp. Until the effect event occurs, the previous approved edition remains operative. Following effect, the new edition is the supreme authority for X-MOOD PLATFORM, its applications, services, policies and documentation. Use the complete official name X-MOOD PLATFORM in all current identity-bearing text. Super Owner retains exclusive sovereign authority.
+The identified successor edition of the 29 December 2026 Supreme Constitution requires the explicit Super Owner approval decision and its exact UTC and Asia/Damascus timestamps recorded in the authoritative document and verified publication evidence, with effect only upon its actual publication on main. Verify the published authoritative Commit/Blob and actual publication evidence; never infer the effective event from a local Commit timestamp. Until the effect event occurs, the previous approved edition remains operative. Following effect, the new edition is the supreme authority for X-MOOD PLATFORM, its applications, services, policies and documentation. Use the complete official name X-MOOD PLATFORM in all current identity-bearing text. Super Owner retains exclusive sovereign authority.
 
 Perform engineering, governance, testing, repair, build and documentation work only in the primary repository on main. Do not create branches, use alternate branches, open Pull Requests, merge branches, move work to another repository, rewrite Git history or force-push.
 

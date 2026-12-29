@@ -1,0 +1,49 @@
+{
+  "schema": "xmood-approved-successor-v1",
+  "repository": "productionhome2022-hash/x-mood-platform",
+  "branch": "main",
+  "approved": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-002",
+    "path": "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-002.md",
+    "blob": "49424405bba30af0c51c69955176653aedf1e67c"
+  },
+  "source": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-157",
+    "path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+    "commit": "2bfcda8982ce82e613cfa0902277de20ffc0bd33",
+    "blob": "57b442489f34a025913e484d766c71a3b7dda364",
+    "historical_archive": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-157-HISTORICAL-NON-OPERATIVE.md"
+  },
+  "previous": {
+    "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001",
+    "path": "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED.md",
+    "blob": "96a1800d81efbaf99c685010fd55d92690a9d68d",
+    "main_commit": "2bfcda8982ce82e613cfa0902277de20ffc0bd33",
+    "document_commit": "bd095213bdfbcce7a64fc4a055b32d6d73f833d2"
+  },
+  "decision": {
+    "authority": "Super Owner",
+    "scope": "FULL_CONSTITUTION_AMENDMENT",
+    "effect_condition": "actual-publication-on-main",
+    "conditions_status": "SATISFIED_OR_NONE",
+    "evidence_description": "Verified explicit Super Owner decision accepting APPROVED-002 from the exact previously presented DRAFT-157 source, effective on publication to main; publication and Issue #102/policy synchronization were expressly authorized. This public-safe record describes the authenticated decision, not a cryptographic owner signature. The actual publication timestamp is recorded only after publication.",
+    "evidence_sha256": "473bfcffd6149ff8e1957d3d924970f9a8f415cf71409f62adf171ef1c100853",
+    "approval_utc": "2026-12-29T12:42:35Z",
+    "scope_confirmation_utc": "2026-12-29T12:42:35Z"
+  },
+  "body_edit_spec": [
+    {
+      "old": "4.7.12. تُكيّف لوحة الألوان ودرجاتها وشدة الإضاءة والتوهج والظلال والتباين والمؤثرات البصرية مع وضع العرض الذي يختاره المستخدم: الوضع النهاري Light، أو الوضع الليلي الداكن Dark، أو الوضع التلقائي Auto. ويعامل Auto في X-MOOD PLATFORM بوصفه الوضع الليلي الداكن، وتُطبق عليه لوحة الوضع الليلي ومؤثراته، كما يطبق الوضع الليلي عند اختيار Dark صراحةً. أما Light فتُستخدم له الأصول والمعالجات النهارية المعتمدة. ولا يجوز خلط معالجات الوضعين على نحو يخل بالاتساق أو وضوح المحتوى.\n\n",
+      "new": "4.7.12. تُكيّف لوحة الألوان ودرجاتها وشدة الإضاءة والتوهج والظلال والتباين والمؤثرات البصرية مع وضع العرض الذي يختاره المستخدم: الوضع النهاري Light، أو الوضع الليلي الداكن Dark، أو الوضع التلقائي Auto. ويعامل Auto في X-MOOD PLATFORM بوصفه الوضع الليلي الداكن، وتُطبق عليه لوحة الوضع الليلي ومؤثراته، كما يطبق الوضع الليلي عند اختيار Dark صراحةً. أما Light فتُستخدم له الأصول والمعالجات النهارية المعتمدة. ولا يجوز خلط معالجات الوضعين على نحو يخل بالاتساق أو وضوح المحتوى.\n\n4.7.12.1. تظل القاعدة اللونية الداكنة الأنيقة للهيدر العلوي وشريطي التنقل العلوي والسفلي وعمود الخدمات ثابتة في أوضاع Light وDark وAuto، قبل المصادقة وبعدها، وعلى جميع فئات الأجهزة والتطبيقات. وتتكيف ألوان الأزرار والأيقونات والنصوص وشدة الإضاءة والتوهج مع وضع العرض، بحيث تستخدم النصوص الداكنة على مساحات الأزرار الفاتحة نهاراً، والنصوص اللؤلؤية الفاتحة على المساحات الداكنة ليلاً، مع ضمان التباين والمقروئية وراحة العين وإمكانية الوصول، ودون تغيير موضع الهوية أو توزيع العناصر أو الإخلال بأحكام الشفافية في الفقرتين 4.7.15 و4.7.16.\n\n"
+    },
+    {
+      "old": "4.9.3. لا يقتصر تطبيق الأصول المرجعية على شاشة الهبوط أو تسجيل الدخول؛ بل يحكم جميع حالات الاستخدام قبل المصادقة وبعدها، وجميع الشاشات الرئيسية وشاشات الأعضاء والمستخدمين والخدمات والأقسام والتفاصيل، مع تكييف المقاسات والمسافات وتوزيع العناصر بما يحفظ التكوين المرجعي ووظائف كل شاشة.\n",
+      "new": "4.9.3. لا يقتصر تطبيق الأصول المرجعية على شاشة الهبوط أو تسجيل الدخول؛ بل يحكم جميع حالات الاستخدام قبل المصادقة وبعدها، وجميع الشاشات الرئيسية وشاشات الأعضاء والمستخدمين والخدمات والأقسام والتفاصيل، مع تكييف المقاسات والمسافات وتوزيع العناصر بما يحفظ التكوين المرجعي ووظائف كل شاشة.\n\n4.9.4. يثبت الهيدر العلوي في شاشات الكمبيوتر واللابتوب والأجهزة اللوحية العريضة، قبل المصادقة وبعدها، موضع الشعار المستخرج على الجهة اليسرى الفعلية للشاشة ويليه الاسم الإنجليزي الكامل X-MOOD PLATFORM إلى يمينه، وفق أحكام الفقرتين 4.6.5 و4.7.12.1، وبجوار عناصر التنقل والأيقونات المعتمدة، دون انعكاس اتجاههما بتغير اللغة أو موضعهما بتغير الشاشة. ويخصص للهوية حيز كاف يحفظ ظهورها الكامل والمقروء دون اختصار أو التفاف أو قص. وعند تزاحم الاختصارات، يجوز إعادة توزيع الاختصارات غير الثابتة ونقلها إلى عمود الخدمات أو شريط التنقل السفلي بحسب اختصاص كل عنصر والأصول المرجعية المعتمدة، دون حذف أي وظيفة أو الإخلال بعناصر التنقل الثابتة أو توزيع الأزرار والأيقونات المعتمد. وتتبع شاشات الهاتف المواد 4.17 إلى 4.23 دون نقل تخطيط الأجهزة العريضة إليها.\n"
+    }
+  ],
+  "previous_issue_archive": {
+    "path": "docs/governance/archive/ISSUE-102-PRE-APPROVED-002-2026-12-29-HISTORICAL-NON-OPERATIVE.md",
+    "file_sha256": "931cc9d781f66d4c00502256e70a3b30cfd695a8fa61771098a72fd1475a31c8",
+    "payload_sha256": "c496e10ee5404c1200726cffa9535849a4755261515305ae03bd5e67cb004e08"
+  }
+}

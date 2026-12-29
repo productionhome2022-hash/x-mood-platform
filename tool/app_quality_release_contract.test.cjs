@@ -10,6 +10,16 @@ const legacyPath = "docs/governance/X-MOOD_PLATFORM_SUPREME_GOVERNANCE_CONSTITUT
 const legacyRelease = "X-MOOD-PLATFORM-SUPREME-CONSTITUTION-20261221-APPROVED-05";
 const frozenDraftPath = "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md";
 const frozenDraftBlob = "94cb5a5f9d1cf11b434e7d0c20b13c8e5999492b";
+const frozenDraftCommit = "f03b78d3914ffe626d33685489fa99712476cf2b";
+const frozenDraftArchive = "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-156-HISTORICAL-NON-OPERATIVE.md";
+const gitRead = (commit, relative) => execFileSync("git", ["show", commit + ":" + relative], {cwd: root, maxBuffer: 16 * 1024 * 1024});
+const exists = relative => fs.existsSync(path.join(root, relative));
+function oneHeader(text, name) {
+  const header = text.split("<!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->", 1)[0];
+  const found = [...header.matchAll(new RegExp("^\\*\\*" + name + ":\\*\\*\\s*([^\\r\\n]+)$", "gm"))];
+  assert.equal(found.length, 1, "Expected one identity field: " + name);
+  return found[0][1].trim();
+}
 function resolvePointer(agents) {
   const fields = name => [...agents.matchAll(new RegExp("^\\*\\*" + name + ":\\*\\* ([^\\r\\n]+)$", "gm"))];
   const paths = fields("Supreme Constitution");
@@ -18,10 +28,12 @@ function resolvePointer(agents) {
   assert.equal(releases.length, 1, "Exactly one canonical authority release");
   const authority = { path: paths[0][1], version: releases[0][1] };
   if (authority.path === legacyPath && authority.version === legacyRelease) return { ...authority, mode: "legacy" };
-  const m = authority.path.match(/^docs\/governance\/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-(\d{4}-\d{2}-\d{2})-APPROVED\.md$/);
+  const m = authority.path.match(/^docs\/governance\/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-(\d{4}-\d{2}-\d{2})-APPROVED(?:-(\d{3,}))?\.md$/);
   assert.ok(m, "Unknown/draft constitutional authority is not an operative path");
-  assert.match(authority.version, /^X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{8}-APPROVED-\d{3,}$/);
-  assert.ok(authority.version.includes("-" + m[1].replace(/-/g, "") + "-APPROVED-"), "Path/release date mismatch");
+  const v = authority.version.match(/^X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-(\d{8})-APPROVED-(\d{3,})$/);
+  assert.ok(v, "Invalid approved edition identifier");
+  assert.equal(v[1], m[1].replace(/-/g, ""), "Path/release date mismatch");
+  assert.equal(v[2], m[2] || "001", "Path/release revision mismatch");
   return { ...authority, mode: "approved" };
 }
 function blobSha(content) {
@@ -41,6 +53,11 @@ test("canonical pointer fails closed on draft, duplicates, wrong release and dat
   const file = "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED.md";
   const release = "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-001";
   assert.equal(resolvePointer(p(file, release)).mode, "approved");
+  const successor = file.replace("-APPROVED.md", "-APPROVED-002.md");
+  const nextRelease = release.replace(/001$/, "002");
+  assert.equal(resolvePointer(p(successor, nextRelease)).mode, "approved");
+  assert.throws(() => resolvePointer(p(successor, release)));
+  assert.throws(() => resolvePointer(p(file, nextRelease)));
   assert.throws(() => resolvePointer(p(frozenDraftPath, release)));
   assert.throws(() => resolvePointer(p(file, legacyRelease)));
   assert.throws(() => resolvePointer(p(file, release.replace("20261229", "20261230"))));
@@ -128,7 +145,48 @@ test("Native repairs and production builds remain deferred until documented UI a
     assert.equal(resolved.blob_sha, blobSha(constitution), "Working authority must equal committed authority");
     assert.match(resolved.main_sha, /^[0-9a-f]{40}$/);
     assert.ok(resolved.chapters > 0 && resolved.articles > 0 && resolved.definitions > 0 && resolved.references > 0);
-    assert.equal(blobSha(read(frozenDraftPath)), frozenDraftBlob, "Frozen DRAFT-156 evidence must be preserved");
+    // The original approved source remains independently pinned forever. Once
+    // a new draft occupies the canonical path, the old source must be archived
+    // byte-for-byte rather than freezing the editable draft path permanently.
+    const original = gitRead(frozenDraftCommit, frozenDraftPath);
+    assert.equal(blobSha(original), frozenDraftBlob, "Original owner-pinned source Commit/Blob mismatch");
+    const canonical = exists(frozenDraftPath) ? fs.readFileSync(path.join(root, frozenDraftPath)) : null;
+    if (exists(frozenDraftArchive)) {
+      const archived = fs.readFileSync(path.join(root, frozenDraftArchive));
+      assert.deepEqual(archived, original, "Historical DRAFT-156 archive must preserve exact bytes");
+      assert.deepEqual(gitRead(resolved.main_sha, frozenDraftArchive), original, "Historical archive must be committed at verified main");
+    } else {
+      assert.deepEqual(canonical, original, "Missing immutable DRAFT-156 archive after source advancement");
+    }
+    // Independently check the currently approved edition's real source, even
+    // after a successor replaces the operative pointer.
+    assert.match(resolved.source_commit, /^[0-9a-f]{40}$/);
+    assert.match(resolved.source_blob, /^[0-9a-f]{40}$/);
+    const sourcePath = oneHeader(constitution, "مسار الإصدار المصدر");
+    assert.match(sourcePath, /^docs\/governance\/drafts\/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT\.md$/);
+    assert.equal(oneHeader(constitution, "بصمة Commit المصدر"), resolved.source_commit);
+    assert.equal(oneHeader(constitution, "بصمة Blob المصدر"), resolved.source_blob);
+    const approvedSource = gitRead(resolved.source_commit, sourcePath);
+    assert.equal(blobSha(approvedSource), resolved.source_blob, "Current approved source Commit/Blob mismatch");
+    if (canonical && blobSha(canonical) !== resolved.source_blob) {
+      assert.ok(resolved.active_draft, "Advanced canonical draft must resolve independently as non-operative");
+    }
+    if (resolved.active_draft) {
+      const active = resolved.active_draft;
+      assert.equal(active.status, "draft-not-operative");
+      assert.equal(active.main_sha, resolved.main_sha);
+      assert.match(active.document_commit_sha, /^[0-9a-f]{40}$/);
+      assert.match(active.blob_sha, /^[0-9a-f]{40}$/);
+      assert.match(active.path, /^docs\/governance\/drafts\/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT\.md$/);
+      const activeBytes = fs.readFileSync(path.join(root, active.path));
+      assert.equal(blobSha(activeBytes), active.blob_sha, "Resolved active draft blob mismatch");
+      assert.deepEqual(gitRead(resolved.main_sha, active.path), activeBytes, "Active draft must match verified main");
+      assert.deepEqual(gitRead(active.document_commit_sha, active.path), activeBytes, "Active draft edit Commit/Blob mismatch");
+      assert.equal(oneHeader(activeBytes.toString("utf8"), "معرّف الإصدار"), active.version);
+      assert.match(active.version, /^X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{8}-DRAFT-\d{3,}$/);
+      assert.notEqual(active.version, resolved.version);
+      assert.ok(active.chapters > 0 && active.articles > 0 && active.definitions > 0 && active.references > 0);
+    }
   });
   test("approved Constitution preserves Production identity and staged acceptance gates", () => {
     for (const phrase of [

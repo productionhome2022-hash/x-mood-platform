@@ -72,7 +72,10 @@ def current_is_new(sha):
     p,r=approved_pointer(sha)
     if p==OLD_PATH and r==OLD_RELEASE:return False
     # Never fall back to the historical constitution on ambiguous/newer authority.
-    require(p==APPROVED_PATH and r==APPROVED_RELEASE,"New or otherwise unauthorized authority requires a new explicit lifecycle decision")
+    if p==APPROVED_PATH and r==APPROVED_RELEASE:return True
+    from successor_authority import expect_path,manifest_path
+    require(p==expect_path(r),"New or otherwise unauthorized authority requires a new explicit lifecycle decision")
+    read_at(sha,manifest_path(r)) # existence only; full trust/chain verified in resolve
     return True
 
 def manifest_at(sha):
@@ -106,12 +109,12 @@ def hierarchy(approved):
 # a separately authorized next draft advances at the canonical draft path.
 INITIAL_SOURCE_ARCHIVE="docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-156-HISTORICAL-NON-OPERATIVE.md"
 
-def verify_active_draft_after_adoption(sha,historical_source):
+def verify_active_draft_after_adoption(sha,historical_source,source_path=SOURCE,source_commit=SOURCE_COMMIT,archive_path=INITIAL_SOURCE_ARCHIVE):
     from refresh_constitutional_version import tracked_draft,validate_header,file_record,previous_version,next_revision,PREFIX
     relative=tracked_draft(sha,allow_absent=True)
-    if relative==SOURCE and read_at(sha,relative)==historical_source:
+    if relative==source_path and read_at(sha,relative)==historical_source:
         return None
-    require(read_at(sha,INITIAL_SOURCE_ARCHIVE)==historical_source,"Original approved source draft is not retained in immutable historical archive")
+    require(read_at(sha,archive_path)==historical_source,"Original approved source draft is not retained in immutable historical archive")
     if relative is None:return None
     raw=read_at(sha,relative)
     identity=validate_header(raw.decode(),relative)
@@ -121,8 +124,8 @@ def verify_active_draft_after_adoption(sha,historical_source):
     require(t<=committed and t.date()==committed.astimezone(DAMASCUS).date(),"Active non-operative draft edit/Commit chronology mismatch")
     prior=previous_version(record["document_commit_sha"])
     require(identity["revision"]==next_revision(prior,identity["day"]),"Active non-operative draft revision did not advance exactly")
-    require(record["document_commit_sha"]!=SOURCE_COMMIT,"Historical approved source cannot be treated as a new active draft")
-    subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",SOURCE_COMMIT,record["document_commit_sha"]],check=True)
+    require(record["document_commit_sha"]!=source_commit,"Historical approved source cannot be treated as a new active draft")
+    subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",source_commit,record["document_commit_sha"]],check=True)
     h=hierarchy(raw)
     record.update({"status":"draft-not-operative","version":PREFIX+identity["day"]+"-DRAFT-"+format(identity["revision"],"03d"),"chapters":h["chapters"],"articles":h["articles"],"definitions":h["definitions"],"references":h["references"]})
     return record
@@ -131,6 +134,9 @@ def resolve(sha):
     if sha=="HEAD":sha=gt("rev-parse","HEAD")
     require(bool(SHA.fullmatch(sha)),"Expected exact SHA")
     require(current_is_new(sha),"This resolver cannot replace old operative gate")
+    if approved_pointer(sha)!=(APPROVED_PATH,APPROVED_RELEASE):
+        from successor_authority import resolve_successor
+        return resolve_successor(sys.modules[__name__],sha)
     m=manifest_at(sha);source=read_at(SOURCE_COMMIT,SOURCE);approved=read_at(sha,APPROVED_PATH)
     active_draft=verify_active_draft_after_adoption(sha,source)
     subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",SOURCE_COMMIT,sha],check=True)
@@ -150,7 +156,7 @@ def resolve(sha):
     require(read_at(sha,OLD_PATH) and blob(read_at(sha,OLD_PATH))==OLD_BLOB,"Historical old Constitution not retained")
     structure=hierarchy(approved)
     require(structure["chapters"]>0 and structure["articles"]>0,"Empty hierarchy")
-    return {"status":"approved-operative-pointer","version":APPROVED_RELEASE,"path":APPROVED_PATH,"blob_sha":blob(approved),"main_sha":sha,"document_commit":authority_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":APPROVAL,"approval_damascus":field(h,"وقت الاعتماد بتوقيت دمشق"),"editorial_utc":field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":SOURCE_COMMIT,"source_blob":SOURCE_BLOB,"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active_draft}
+    return {"status":"approved-operative-pointer","version":APPROVED_RELEASE,"path":APPROVED_PATH,"blob_sha":blob(approved),"main_sha":sha,"document_commit":authority_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":APPROVAL,"approval_damascus":field(h,"وقت الاعتماد بتوقيت دمشق"),"editorial_utc":field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":SOURCE_COMMIT,"source_blob":SOURCE_BLOB,"source_path":SOURCE,"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active_draft}
 
 def local_policy_check(f):
     # Current active policy links must align. Preserve historical records, never grep-ban all historical IDs.
@@ -180,7 +186,7 @@ def local_policy_check(f):
     for p in legacy.FORBIDDEN_ACTIVE_ASSETS:
         result=subprocess.run(["git","-C",str(ROOT),"cat-file","-e",f["main_sha"]+":"+p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         require(result.returncode!=0,"Prohibited former identity asset: "+p)
-    require("mawda-app-2026" in read_at(f["main_sha"],APPROVED_PATH).decode(),"Constitution production identifier missing")
+    require("mawda-app-2026" in read_at(f["main_sha"],f["path"]).decode(),"Constitution production identifier missing")
 
 def publication(f, api, existing_body=None, trigger=None, run_id=None):
     # Authenticated push-triggered Actions evidence proves that the published
@@ -194,16 +200,21 @@ def publication(f, api, existing_body=None, trigger=None, run_id=None):
         require(str(run.get("id"))==str(rid) and run.get("event")=="push" and run.get("head_branch")=="main" and run.get("head_sha")==f["document_commit"],"Incorrect authenticated publication run")
         require(run.get("repository",{}).get("full_name")==REPO and run.get("path","").split("@")[0]==".github/workflows/constitution-governance.yml","Wrong repository/workflow publication evidence")
         created=run.get("created_at")
-        require(instant(created)>=instant(APPROVAL) and instant(created)>=instant(f["document_commit_utc"]),"Publication observation predates approval/Commit")
+        require(instant(created)>=instant(f.get("approval_utc",APPROVAL)) and instant(created)>=instant(f["document_commit_utc"]),"Publication observation predates approval/Commit")
         return {"publication_observed_utc":created,"publication_run_id":str(rid)}
     if existing_body and (ARCHIVE in existing_body or TRACE_MARKER in existing_body):
         front=existing_body.split(TRACE_MARKER,1)[0] if TRACE_MARKER in existing_body else existing_body.split(ARCHIVE,1)[0]
-        require(field(front,"Publication Commit SHA")==f["document_commit"],"Stored publication Commit mismatch")
-        match=re.fullmatch(r"GitHub push-triggered Constitution Governance Gate run (\d+); exact main publication verified; run creation is an observed upper bound, not the exact publication time\.",field(front,"Actual publication evidence"))
-        require(bool(match),"Stored publication evidence malformed")
-        proof=verify_run(match.group(1))
-        require(field(front,"Publication observed upper-bound timestamp")==stamp(proof["publication_observed_utc"]),"Stored publication observation timestamp changed")
-        return proof
+        if field(front,"Release")!=f["version"]:
+            require("previous_authority" in f and existing_body==successor_issue_payload(f),"Prior Issue body does not match committed successor transition archive")
+            existing_body=None
+        else:
+            require(field(front,"Publication Commit SHA")==f["document_commit"],"Stored publication Commit mismatch")
+        if existing_body is not None:
+            match=re.fullmatch(r"GitHub push-triggered Constitution Governance Gate run (\d+); exact main publication verified; run creation is an observed upper bound, not the exact publication time\.",field(front,"Actual publication evidence"))
+            require(bool(match),"Stored publication evidence malformed")
+            proof=verify_run(match.group(1))
+            require(field(front,"Publication observed upper-bound timestamp")==stamp(proof["publication_observed_utc"]),"Stored publication observation timestamp changed")
+            return proof
     if f["document_commit"]==f["main_sha"]:
         require(isinstance(trigger,dict) and trigger.get("ref")=="refs/heads/main" and trigger.get("after")==f["document_commit"] and trigger.get("repository",{}).get("full_name")==REPO and not trigger.get("deleted"),"Actual triggering push payload does not prove exact main publication")
         return verify_run(run_id)
@@ -219,10 +230,10 @@ def current_fields(f,pub,arch):
     return dict(zip(FIELDS,(
         f["path"],f["version"],"APPROVED AND OPERATIVE — explicit Super Owner decision, effective upon verified publication on main.",
         "Actual Production environment; verified identifiers/resources only.","Super Owner — sole sovereign authority.","X-MOOD PLATFORM — full name only.",REPO,"main only.",
-        stamp(APPROVAL),stamp(CONFIRMATION),stamp(f["editorial_utc"]),stamp(f["document_commit_utc"]),
+        stamp(f.get("approval_utc",APPROVAL)),stamp(f.get("confirmation_utc",CONFIRMATION)),stamp(f["editorial_utc"]),stamp(f["document_commit_utc"]),
         "GitHub push-triggered Constitution Governance Gate run "+pub["publication_run_id"]+"; exact main publication verified; run creation is an observed upper bound, not the exact publication time.",stamp(pub["publication_observed_utc"]),
         f["document_commit"],f["main_sha"],f["blob_sha"],f'{f["chapters"]} chapters, {f["articles"]} hierarchically numbered articles;',
-        SOURCE_COMMIT,SOURCE_BLOB,"Independent product overview; not a constitutional mirror or a synchronization target.",
+        f.get("source_commit",SOURCE_COMMIT),f.get("source_blob",SOURCE_BLOB),"Independent product overview; not a constitutional mirror or a synchronization target.",
         "Firebase mawda-app-2026; number 697303475139; Android 1:697303475139:android:0aad1a52d2276f273ed376; iOS 1:697303475139:ios:7be58cfe1ac9c4c23ed376; Web 1:697303475139:web:8869603bda6f1a3c3ed376; package com.mawdda.platform.app. Unverified Storage Bucket/RTDB/Cloudflare identifiers must not be guessed.",
         "Web/PWA acceptance and separate native-phase approval required; no native build, signing or publication opened by adoption.",
         "Provider conditions govern eligibility; no Billing, paid plan, spending or protected mutation without independent explicit authorization.",
@@ -336,16 +347,65 @@ def current_v2(f,pub,payload,archive_blob,text):
     base["Native release gates"]="Android Phase 2 requires actual final Web/PWA acceptance and explicit Super Owner Phase 2 approval; iOS Phase 3 requires actual final Android acceptance, verified Apple readiness and separate Super Owner Phase 3 approval. Both frozen unless all applicable conditions are satisfied; adoption does not open them."
     base["Execution governance"]="The exact approved Constitution alone governs the full eight-step cycle and nine ordered gates. Do not use older policies, stale or skipped results, changed artifacts or inferred PASS. See provisions below."
     base["Release hold"]="No extra permanent gate: transition reconciliation and actual applicable constitutional checks must pass; only authorized resources may be automatically published. Issue synchronization, constitutional adoption and successful preflight are not product acceptance or live publication."
-    return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**policy_fields(text)}
+    prior={}
+    if "previous_authority" in f:
+        a=f["previous_issue_archive"]
+        prior={"Previous operative control archive":a["path"]+" — HISTORICAL / NON-OPERATIVE; prior Issue control preserved separately.","Previous operative control payload SHA-256":a["payload_sha256"]}
+    return {"Control schema":CONTROL_SCHEMA,**base,"Historical record archive":ARCHIVE_FILE+" — HISTORICAL / NON-OPERATIVE; exact prior body outside current Issue only.","Historical record payload SHA-256":dig(payload.encode()),"Historical record file Git Blob SHA":archive_blob,**prior,**policy_fields(text)}
+
+def successor_issue_payload(f):
+    record=f["previous_issue_archive"]
+    raw=read_at(f["main_sha"],record["path"])
+    separator=b"<!-- BEGIN EXACT PRE-SUCCESSOR ISSUE 102 BODY PAYLOAD -->\n"
+    require(dig(raw)==record["file_sha256"] and raw.startswith(b"# HISTORICAL ") and raw.count(separator)==1,"Previous operative Issue archive quarantine/integrity failed")
+    payload=raw.split(separator,1)[1]
+    require(dig(payload)==record["payload_sha256"],"Previous operative Issue payload SHA mismatch")
+    body=payload.decode();require(body.count(TRACE_MARKER)==1 and ARCHIVE not in body,"Prior body is not clean V2 control")
+    front,trace=body.split(TRACE_MARKER,1)
+    previous=f["previous_authority"]
+    require(field(front,"Release")==previous["release"] and field(front,"Supreme Constitution")==previous["path"] and field(front,"Constitution Git Blob SHA")==previous["blob"] and field(front,"Publication Commit SHA")==previous["document_commit"] and field(front,"Current main Commit SHA")==previous["main_commit"],"Previous Issue control disagrees with exact predecessor authority/main")
+    validate_trace(trace)
+    return body
+
+def append_new_design_trace(f,pub,trace,text):
+    # Only add a task when this exact successor actually introduces both design
+    # provisions. Preserve all prior row text/values and the separate archive.
+    rows=validate_trace(trace,text)
+    prior=f["previous_authority"]
+    previous_text=read_at(prior["main_commit"],prior["path"]).decode()
+    targets=("4.7.12.1","4.9.4")
+    def exists(document,ref):
+        return bool(re.search(r"(?m)^"+re.escape(ref)+r"\. ",document))
+    introduced=[ref for ref in targets if exists(text,ref) and not exists(previous_text,ref)]
+    if not introduced:return trace
+    require(tuple(introduced)==targets,"Unexpected partial design amendment; review tracking scope")
+    task_id="DESIGN-AMENDMENT-"+f["source_commit"][:12].upper()
+    if any(row["task_id"]==task_id for row in rows):return trace
+    row={"task_id":task_id,"request":"Implement and verify the approved design amendment when the applicable scope and gates permit","scope":"Fixed dark chrome where prescribed in Light/Dark/Auto and responsive wide header/identity/overflow; preserve mobile-specific layout, transparency, roles and functions","constitutional_refs":list(targets),"paths":["Affected responsive UI source paths to be identified by authorized impact review"],"resources":["Web/PWA responsive design; wide desktop/laptop/tablet; mobile-specific UI remains separate"],"dependencies":["Approved operative amendment and exact design scope","Applicable Web/PWA acceptance and freeze gates","Measured readability, accessibility and layout on supported screens/languages/themes"],"risk":"No visibility expansion before authentication, no forced desktop layout on phones, no hidden or removed function, no false design acceptance","rollback":"Preserve prior assets and compatible interaction paths; use authorized safe rollback if acceptance fails","responsible":"Assigned implementation executor; Super Owner for constitutional scope and applicable approvals","plan":"Identify affected design tokens/layouts; implement only authorized changes and verify each required scenario on the exact source/artifact","authorization":"Constitutional amendment expressly approved; implementation and acceptance remain subject to actual applicable scope and gates; no native build or release opened by adoption","acceptance":"Demonstrate correct dark chrome and adaptive contrast in all modes; logo and full X-MOOD PLATFORM remain visually left-to-right on wide layouts, no clipping/overflow/function loss; preserve mobile and auth-specific rules, transparency and accessibility","stage":"Pending implementation and design acceptance","status":"PENDING","source_sha":f["source_commit"],"artifact_hashes":[],"evidence":[],"next_action":"Prepare the scoped impact/acceptance matrix and then execute only authorized work; record actual artifacts/tests and do not claim PASS until evidenced","recorded_utc":pub["publication_observed_utc"]}
+    require(trace.endswith("\n]\n```\n"),"Trace formatting unexpectedly changed; refusing to rewrite existing rows")
+    # Preserve exact prior row characters: insert only a comma and the new
+    # serialized row before the existing closing bracket/fence.
+    end="\n]\n```\n"
+    new_row="\n".join("  "+line for line in json.dumps(row,ensure_ascii=False,indent=2).splitlines())
+    result=trace[:-len(end)]+",\n"+new_row+end
+    after=validate_trace(result,text)
+    require(after[:-1]==rows and after[-1]==row,"Prior trace rows changed during design task append")
+    return result
 
 def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
     require(isinstance(original,str) and original.startswith(CONTROL),"Malformed current Issue control")
     payload,archive_blob=archive_payload(f,archive_fixture)
-    text=policy_fixture if policy_fixture is not None else read_at(f["main_sha"],APPROVED_PATH).decode()
+    text=policy_fixture if policy_fixture is not None else read_at(f["main_sha"],f["path"]).decode()
     expected=current_v2(f,pub,payload,archive_blob,text)
     if TRACE_MARKER in original:
         require(original.count(TRACE_MARKER)==1 and ARCHIVE not in original,"Legacy archive visible or duplicate trace marker in current Issue")
         front,trace=original.split(TRACE_MARKER,1)
+        if field(front,"Release")!=f["version"]:
+            require("previous_authority" in f and original==successor_issue_payload(f),"Previous operative Issue differs from exact archived predecessor")
+            trace=append_new_design_trace(f,pub,trace,text)
+            result=CONTROL+" — "+f["editorial_damascus"][:10]+"\n\n"+"".join(f"**{k}:** {val}\n" for k,val in expected.items())+TRACE_MARKER+trace
+            require(len(result)<=65536,"Issue body exceeds GitHub character limit")
+            return result
         require(tuple(re.findall(r"(?m)^\*\*([^\n]+?):\*\*",front))==tuple(expected),"Unexpected current-control schema; refusing overwrite")
         for k,v in expected.items():
             if k!="Current main Commit SHA":require(field(front,k)==v,"Unexpected active-control drift: "+k)
@@ -363,7 +423,7 @@ def new_body(f,pub,original,archive_fixture=None,policy_fixture=None):
         require(bool(SHA.fullmatch(field(old_front,"Current main Commit SHA"))),"Prior current SHA malformed")
         trace=render_trace(initial_trace())
         validate_trace(trace,text)
-    result=CONTROL+" — 29 DECEMBER 2026\n\n"+"".join(f"**{k}:** {v}\n" for k,v in expected.items())+TRACE_MARKER+trace
+    result=CONTROL+(" — "+f["editorial_damascus"][:10] if "previous_authority" in f else " — 29 DECEMBER 2026")+"\n\n"+"".join(f"**{k}:** {v}\n" for k,v in expected.items())+TRACE_MARKER+trace
     require(len(result)<=65536,"Issue body exceeds GitHub 65,536 character limit")
     return result
 def sync(f,pub,get_main,get_body,patch):
@@ -400,7 +460,7 @@ def verify(f,pub,get_main,get_body,api):
     require(get_main()==f["main_sha"],"Stale main before final check")
     actual=get_body()
     require(TRACE_MARKER in actual and new_body(f,pub,actual)==actual,"Issue not synchronized to current approved authority")
-    rows=validate_trace(actual.split(TRACE_MARKER,1)[1],read_at(f["main_sha"],APPROVED_PATH).decode())
+    rows=validate_trace(actual.split(TRACE_MARKER,1)[1],read_at(f["main_sha"],f["path"]).decode())
     verified_runs,verified_jobs=verify_trace_evidence(rows,api)
     require(get_main()==f["main_sha"] and get_body()==actual and get_main()==f["main_sha"],"Issue/main drift during independent verification")
     print(f"Independent trace evidence verified: {verified_runs} exact-source terminal runs, {verified_jobs} named jobs; structural tracking is not proof of untested work.")

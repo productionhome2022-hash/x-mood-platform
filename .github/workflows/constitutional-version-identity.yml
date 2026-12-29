@@ -5,12 +5,16 @@ on:
     branches: [main]
     paths:
       - "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-DRAFT.md"
-      - "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-APPROVED.md"
+      - "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*-APPROVED*.md"
+      - "docs/governance/authority/**"
+      - "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-*HISTORICAL-NON-OPERATIVE.md"
       - "AGENTS.md"
       - "README.md"
       - "scripts/refresh_constitutional_version.py"
       - "scripts/verify_approved_adoption.py"
       - "scripts/approved_adoption_manifest.json"
+      - "scripts/approved_authority_scope.json"
+      - "scripts/successor_authority.py"
       - "scripts/constitutional-hierarchy.mjs"
       - "tool/app_quality_release_contract.test.cjs"
       - ".github/workflows/constitutional-version-identity.yml"

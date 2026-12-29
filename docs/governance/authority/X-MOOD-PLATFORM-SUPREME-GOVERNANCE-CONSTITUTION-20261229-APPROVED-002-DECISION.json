@@ -1,0 +1,12 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-002",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-DRAFT-157",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_commit": "2bfcda8982ce82e613cfa0902277de20ffc0bd33",
+  "source_blob": "57b442489f34a025913e484d766c71a3b7dda364",
+  "approval_utc": "2026-12-29T12:42:35Z",
+  "scope_confirmation_utc": "2026-12-29T12:42:35Z",
+  "effect_condition": "actual-publication-on-main",
+  "description": "Verified explicit Super Owner decision accepting APPROVED-002 from the exact previously presented DRAFT-157 source, effective on publication to main; publication and Issue #102/policy synchronization were expressly authorized. This public-safe record describes the authenticated decision, not a cryptographic owner signature. The actual publication timestamp is recorded only after publication."
+}

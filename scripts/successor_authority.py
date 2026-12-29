@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Generic, fail-closed successor resolver. No revision or authority is inferred.
+A trusted owner-confirmed manifest and an exact current scope record are required.
+This verifies recorded evidence, not the authenticity of a human conversation.
+"""
+from __future__ import annotations
+import json,re,subprocess
+from datetime import datetime,timezone
+from pathlib import Path
+from typing import Callable
+
+PREFIX="X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-"
+RELEASE_RE=re.compile(re.escape(PREFIX)+r"(\d{8})-APPROVED-(\d{3,})\Z")
+REPO="productionhome2022-hash/x-mood-platform"
+SCOPE_PATH="scripts/approved_authority_scope.json"
+def expect_path(release):
+    m=RELEASE_RE.fullmatch(release)
+    if not m:raise ValueError("Malformed successor release")
+    d=m.group(1);day=d[:4]+"-"+d[4:6]+"-"+d[6:]
+    return "docs/governance/"+PREFIX+day+"-APPROVED-"+m.group(2)+".md"
+def decision_path(release):
+    if not RELEASE_RE.fullmatch(release):raise ValueError("Malformed decision release")
+    return "docs/governance/authority/"+release+"-DECISION.json"
+def manifest_path(release):
+    if not RELEASE_RE.fullmatch(release):raise ValueError("Malformed successor release")
+    return "docs/governance/authority/"+release+".json"
+def require(ok,msg):
+    if not ok:raise ValueError(msg)
+
+def apply_body_edits(old_body,rows):
+    require(isinstance(rows,list) and rows,"Exact approved body-edit specification required")
+    result=old_body
+    for row in rows:
+        require(isinstance(row,dict) and set(row)=={"old","new"} and isinstance(row["old"],str) and isinstance(row["new"],str) and row["old"] and row["old"]!=row["new"],"Malformed exact amendment specification")
+        require(result.count(row["old"])==1,"Ambiguous or absent approved edit anchor")
+        result=result.replace(row["old"],row["new"],1)
+    return result
+
+def check_successor_sequence(prior,current):
+    p=RELEASE_RE.fullmatch(prior);c=RELEASE_RE.fullmatch(current)
+    require(p and c,"Malformed edition chain")
+    require(c.group(1)>=p.group(1),"Successor edition moved backwards")
+    expected=int(p.group(2))+1 if p.group(1)==c.group(1) else 1
+    require(int(c.group(2))==expected,"Successor revision did not advance exactly")
+
+def validate_manifest_shape(m,scope,pointer_path,pointer_release,digest,sha_regex):
+    require(m.get("schema")=="xmood-approved-successor-v1" and m.get("repository")==REPO and m.get("branch")=="main","Invalid successor manifest scope")
+    require(pointer_path==expect_path(pointer_release) and m["approved"]["path"]==pointer_path and m["approved"]["release"]==pointer_release,"Successor pointer/manifest mismatch")
+    for v in (m["approved"]["blob"],m["source"]["commit"],m["source"]["blob"],m["previous"]["main_commit"],m["previous"]["document_commit"],m["previous"]["blob"]):
+        require(isinstance(v,str) and sha_regex.fullmatch(v),"Missing exact immutable successor identity")
+    require(m["decision"]["authority"]=="Super Owner" and m["decision"]["scope"]=="FULL_CONSTITUTION_AMENDMENT" and m["decision"]["effect_condition"]=="actual-publication-on-main" and m["decision"]["conditions_status"]=="SATISFIED_OR_NONE","Unproved sovereign decision/effect scope")
+    require(isinstance(m["decision"]["evidence_description"],str) and m["decision"]["evidence_description"].strip(),"Missing actual owner evidence description")
+    require(re.fullmatch(r"[a-f0-9]{64}",m["decision"]["evidence_sha256"]),"No independently reviewed decision record digest")
+    require(scope.get("schema")=="xmood-operative-writer-scope-v1" and scope.get("release")==pointer_release and scope.get("approved_blob")==m["approved"]["blob"] and scope.get("manifest_sha256")==digest and scope.get("issue_scope")=="issue-102-current-control-only" and scope.get("decision_evidence_sha256")==m["decision"]["evidence_sha256"],"No exact successor Issue synchronization authorization")
+    check_successor_sequence(m["previous"]["release"],pointer_release)
+    require(m["previous"]["path"]!=pointer_path,"Successor must retain previous operative file separately")
+    require(m["source"]["path"].startswith("docs/governance/drafts/") and m["source"]["path"].endswith("-DRAFT.md") and ".." not in m["source"]["path"],"Invalid successor source draft path")
+    require(m["source"]["historical_archive"].startswith("docs/governance/archive/") and "HISTORICAL-NON-OPERATIVE" in m["source"]["historical_archive"] and ".." not in m["source"]["historical_archive"],"Invalid source preservation path")
+    archive=m["previous_issue_archive"]
+    require(archive["path"].startswith("docs/governance/archive/") and "HISTORICAL-NON-OPERATIVE" in archive["path"] and ".." not in archive["path"],"Unsafe previous Issue archive path")
+    for k in ("file_sha256","payload_sha256"):require(re.fullmatch(r"[a-f0-9]{64}",archive[k]),"Invalid previous Issue archive hash")
+    return m
+
+def resolve_successor(v,sha):
+    path,release=v.approved_pointer(sha)
+    mp=manifest_path(release)
+    mb=v.read_at(sha,mp);m=json.loads(mb)
+    scope=json.loads(v.read_at(sha,SCOPE_PATH))
+    validate_manifest_shape(m,scope,path,release,v.dig(mb),v.SHA)
+    p=m["previous"];src=m["source"];ap=m["approved"];d=m["decision"]
+    # Parent pointer must be immediately previous main at document-changing
+    # commit; previous source/body is resolved through its own immutable chain.
+    doc_commit=v.gt("log","-1","--format=%H",sha,"--",path)
+    require(v.SHA.fullmatch(doc_commit) and v.gt("show","-s","--format=%P",doc_commit)==p["main_commit"],"Successor document Commit was not atomic on exact predecessor main")
+    require(v.read_at(doc_commit,mp)==mb and v.read_at(doc_commit,SCOPE_PATH)==v.read_at(sha,SCOPE_PATH),"Successor manifest/scope modified after adoption")
+    dp=decision_path(release);db=v.read_at(sha,dp);decision_record=json.loads(db)
+    require(v.read_at(doc_commit,dp)==db and v.dig(db)==d["evidence_sha256"],"Public-safe decision record digest/immutability mismatch")
+    require(decision_record.get("schema")=="xmood-sovereign-decision-record-v1" and decision_record.get("approved_release")==release and decision_record.get("source_commit")==src["commit"] and decision_record.get("source_blob")==src["blob"] and decision_record.get("approval_utc")==d["approval_utc"] and decision_record.get("scope_confirmation_utc")==d["scope_confirmation_utc"] and decision_record.get("effect_condition")==d["effect_condition"],"Public-safe decision record differs from exact manifest source/times/effect")
+    previous=v.resolve(p["main_commit"])
+    require(previous["version"]==p["release"] and previous["path"]==p["path"] and previous["blob_sha"]==p["blob"] and previous["document_commit"]==p["document_commit"],"Predecessor manifest does not match actual prior authority")
+    previous_raw=v.read_at(p["main_commit"],p["path"])
+    require(v.read_at(sha,p["path"])==previous_raw,"Previous operative edition not retained byte-for-byte")
+    source=v.read_at(src["commit"],src["path"]);approved=v.read_at(sha,path)
+    require(v.blob(source)==src["blob"] and v.blob(approved)==ap["blob"],"Successor immutable document pins mismatch")
+    subprocess.run(["git","-C",str(v.ROOT),"merge-base","--is-ancestor",src["commit"],p["main_commit"]],check=True)
+    require(v.read_at(p["main_commit"],src["path"])==source,"Source draft not exact in predecessor main")
+    require(v.read_at(doc_commit,path)==approved,"Approved content differs from adopting Commit")
+    from refresh_constitutional_version import validate_header,file_record,previous_version,next_revision
+    identity=validate_header(source.decode(),src["path"])
+    record=file_record(src["commit"],src["path"])
+    require(record["document_commit_sha"]==src["commit"] and identity["revision"]==next_revision(previous_version(src["commit"]),identity["day"]),"Source not the actual draft-changing revision")
+    require(src["release"]==PREFIX+identity["day"]+"-DRAFT-"+format(identity["revision"],"03d"),"Source release does not match exact header")
+    se=identity["modified_at"];sc=datetime.fromisoformat(record["commit_time_utc"])
+    require(se<=sc and se.date()==sc.astimezone(v.DAMASCUS).date(),"Source publication seal invalid")
+    old_body=v.split_header(previous_raw.decode())[1];source_body=v.split_header(source.decode())[1];h,approved_body=v.split_header(approved.decode())
+    require(apply_body_edits(old_body,m["body_edit_spec"])==source_body and source_body==approved_body,"Unapproved substantive change or approved/source body drift")
+    for n,val in (("الاسم الرسمي","X-MOOD PLATFORM"),("معرّف الإصدار",release),("المسار الرسمي لهذا الإصدار",path),("الإصدار المصدر",src["release"]),("مسار الإصدار المصدر",src["path"]),("بصمة Commit المصدر",src["commit"]),("بصمة Blob المصدر",src["blob"]),("وقت الاعتماد بتوقيت UTC",d["approval_utc"])):
+        require(v.field(h,n)==val,"Successor approved header mismatch: "+n)
+    require("نافذ من لحظة نشر" in v.field(h,"الحالة") and "النشر الفعلي" in v.field(h,"شرط بدء النفاذ"),"Successor missing publication effect condition")
+    decision=v.pair(v.field(h,"وقت الاعتماد بتوقيت دمشق"),v.field(h,"وقت الاعتماد بتوقيت UTC"))
+    edit=v.pair(v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),v.field(h,"وقت التحرير المقابل بتوقيت UTC"))
+    require(v.field(h,"تاريخ إنشاء الإصدار الحالي")==v.field(h,"تاريخ آخر تعديل لهذا الإصدار") and sc<=decision<=v.instant(d["scope_confirmation_utc"])<=edit,"Successor approval/edit chronology invalid")
+    commit_dt=datetime.fromisoformat(v.gt("show","-s","--format=%cI",doc_commit)).astimezone(timezone.utc)
+    require(edit<=commit_dt and edit.astimezone(v.DAMASCUS).date()==commit_dt.astimezone(v.DAMASCUS).date(),"Successor editorial/Commit seal mismatch")
+    require(RELEASE_RE.fullmatch(release).group(1)==edit.astimezone(v.DAMASCUS).date().isoformat().replace("-",""),"Successor release date mismatch")
+    readme=v.read_at(sha,"README.md")
+    require(readme!=approved and b"X-MOOD PLATFORM" in readme and v.START.encode() not in readme and "## المادة ".encode() not in readme,"Root README must remain independent product overview")
+    structure=v.hierarchy(approved)
+    active=v.verify_active_draft_after_adoption(sha,source,src["path"],src["commit"],src["historical_archive"])
+    arch=m["previous_issue_archive"];raw=v.read_at(sha,arch["path"]);require(v.dig(raw)==arch["file_sha256"],"Previous Issue archive file changed")
+    return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch}
