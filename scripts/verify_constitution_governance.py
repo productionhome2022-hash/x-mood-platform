@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import plistlib
 import re
 import subprocess
 import sys
@@ -199,6 +200,154 @@ XMOOD_RESPONSIVE_UI_ACCEPTANCE_APPROVED
     assert structural_errors(removed_middle), "A removed article that leaves a numbering gap was accepted."
     print("Governance validator self-tests: PASS (structure, fail-closed cases and header/dynamically located approval-article seal parity)")
 
+def production_metadata_blockers(android_config: dict, ios_plist: str | bytes,
+                                 flutter_options: str, firebase_register: str) -> list[str]:
+    """Validate committed identifiers and configuration state, not native readiness or live credentials."""
+    project_id, sender, android_id, ios_id, web_id, package = PRODUCTION_IDS
+
+    def check(condition: bool, message: str) -> None:
+        if not condition:
+            raise ValueError(message)
+
+    def injection_marker(value: object, platform: str) -> bool:
+        # Committed native configurations intentionally contain only markers.
+        return isinstance(value, str) and bool(re.fullmatch(
+            r"(?:PRODUCTION_" + platform + r"_API_KEY_INJECTED_FROM_SECRET_STORE(?:_AT_BUILD(?:_TIME)?)?|"
+            r"\[PRODUCTION_" + platform + r"_API_KEY_INJECTED_FROM_SECRET_STORE(?:_AT_BUILD(?:_TIME)?)?\])", value
+        ))
+
+    check(isinstance(android_config, dict), "Android Firebase configuration is not an object")
+    project = android_config.get("project_info", {})
+    check(isinstance(project, dict) and project.get("project_id") == project_id
+          and str(project.get("project_number")) == sender, "Android production project/sender mismatch")
+    clients = android_config.get("client", [])
+    check(isinstance(clients, list) and len(clients) == 1 and isinstance(clients[0], dict),
+          "Android production configuration must contain exactly one registered client")
+    client = clients[0]
+    client_info = client.get("client_info", {})
+    android_info = client_info.get("android_client_info", {})
+    check(client_info.get("mobilesdk_app_id") == android_id and android_info.get("package_name") == package,
+          "Android production app/package mismatch")
+    keys = client.get("api_key", [])
+    check(isinstance(keys, list) and len(keys) == 1 and isinstance(keys[0], dict)
+          and injection_marker(keys[0].get("current_key"), "ANDROID"),
+          "Android committed API-key injection marker missing or unapproved credential material present")
+
+    try:
+        ios = plistlib.loads(ios_plist.encode("utf-8") if isinstance(ios_plist, str) else ios_plist)
+    except (ValueError, plistlib.InvalidFileException, TypeError):
+        raise ValueError("Invalid iOS Firebase plist") from None
+    check(isinstance(ios, dict) and ios.get("PROJECT_ID") == project_id
+          and str(ios.get("GCM_SENDER_ID")) == sender and ios.get("GOOGLE_APP_ID") == ios_id
+          and ios.get("BUNDLE_ID") == package, "iOS production project/sender/app/bundle mismatch")
+    check(injection_marker(ios.get("API_KEY"), "IOS"),
+          "iOS committed API-key injection marker missing or unapproved credential material present")
+
+    expected = {
+        "web": {"appId": web_id, "projectId": project_id, "messagingSenderId": sender,
+                "authDomain": project_id + ".firebaseapp.com"},
+        "android": {"appId": android_id, "projectId": project_id, "messagingSenderId": sender},
+        "ios": {"appId": ios_id, "projectId": project_id, "messagingSenderId": sender, "iosBundleId": package},
+    }
+    for platform, values in expected.items():
+        blocks = re.findall(r"\bstatic\s+const\s+FirebaseOptions\s+" + platform
+                            + r"\s*=\s*FirebaseOptions\(([\s\S]*?)\n\s*\);", flutter_options)
+        check(len(blocks) == 1, "Missing or duplicate Flutter production options block: " + platform)
+        block = blocks[0]
+        for field, value in values.items():
+            actual = re.findall(r"\b" + re.escape(field) + r"\s*:\s*'([^']*)'\s*,", block)
+            check(actual == [value], "Flutter production identifier mismatch: " + platform + "." + field)
+        if platform != "web":
+            check(not re.search(r"\bauthDomain\s*:", block), "Unexpected Web Auth domain on " + platform)
+        if platform != "ios":
+            check(not re.search(r"\biosBundleId\s*:", block), "Unexpected iOS bundle ID on " + platform)
+        check(len(re.findall(r"\bapiKey\s*:", block)) == 1 and bool(re.search(
+            r"\bapiKey\s*:\s*const\s+String\.fromEnvironment\(\s*'x_mood_FIREBASE_API_KEY'\s*,"
+            r"\s*defaultValue\s*:\s*''\s*\)\s*,", block)),
+            "Flutter build-time API-key injection is missing or differs: " + platform)
+
+    # Require the current, non-historical section to disclose each status independently.
+    current = firebase_register.split("## Historical record", 1)[0]
+    check(all(value in current for value in PRODUCTION_IDS),
+          "Current Firebase identifier register differs from verified Production IDs")
+    status_rows = {
+        "Android configuration": "MATCHED; FROZEN; API_KEY_INJECTION_MARKER",
+        "iOS configuration": "MATCHED; FROZEN; API_KEY_INJECTION_MARKER",
+        "Flutter Web/Android/iOS API keys": "BUILD_TIME_INJECTION; VALUES_NOT_VERIFIED",
+        "Production Storage Bucket": "BLOCKED; ID_NOT_VERIFIED",
+        "Production Realtime Database": "BLOCKED; TARGET_NOT_VERIFIED",
+    }
+    for category, status in status_rows.items():
+        found = re.findall(r"^\|\s*" + re.escape(category) + r"\s*\|\s*([^|\n]+?)\s*\|$", current, re.M)
+        check(found == [status], "Current Firebase register status missing or inconsistent: " + category)
+    check("mawda-platform-nonprod-2026" not in current,
+          "Current Firebase register contains a historical non-production identity")
+    return [
+        "Android Production identifiers matched; native frozen; committed API-key marker, not verified build credentials.",
+        "iOS Production identifiers matched; native frozen; committed API-key marker, not verified build credentials.",
+        "Flutter Production options matched; platform-specific API keys injected at build time; values not verified.",
+        "Production Storage Bucket ID is not verified.",
+        "Production Realtime Database target is not verified.",
+    ]
+
+
+def production_metadata_self_test() -> None:
+    """Pure local fixtures: no provider accesses, secrets, builds or native phase changes."""
+    project, sender, android_id, ios_id, web_id, package = PRODUCTION_IDS
+    android = {
+        "project_info": {"project_id": project, "project_number": sender},
+        "client": [{"client_info": {"mobilesdk_app_id": android_id,
+                                    "android_client_info": {"package_name": package}},
+                    "api_key": [{"current_key": "[PRODUCTION_ANDROID_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD]"}]}],
+    }
+    ios = {"PROJECT_ID": project, "GCM_SENDER_ID": sender, "GOOGLE_APP_ID": ios_id, "BUNDLE_ID": package,
+           "API_KEY": "PRODUCTION_IOS_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD"}
+    options = "\n".join(
+        "static const FirebaseOptions " + platform + " = FirebaseOptions(\n"
+        "    apiKey: const String.fromEnvironment('x_mood_FIREBASE_API_KEY', defaultValue: ''),\n"
+        + "\n".join("    " + field + ": '" + value + "'," for field, value in {
+            "projectId": project, "messagingSenderId": sender, "appId": app,
+            **extra
+        }.items()) + "\n);"
+        for platform, app, extra in [
+            ("web", web_id, {"authDomain": project + ".firebaseapp.com"}),
+            ("android", android_id, {}), ("ios", ios_id, {"iosBundleId": package})
+        ]
+    )
+    register = "\n".join(PRODUCTION_IDS) + "\n" + "\n".join([
+        "| Android configuration | MATCHED; FROZEN; API_KEY_INJECTION_MARKER |",
+        "| iOS configuration | MATCHED; FROZEN; API_KEY_INJECTION_MARKER |",
+        "| Flutter Web/Android/iOS API keys | BUILD_TIME_INJECTION; VALUES_NOT_VERIFIED |",
+        "| Production Storage Bucket | BLOCKED; ID_NOT_VERIFIED |",
+        "| Production Realtime Database | BLOCKED; TARGET_NOT_VERIFIED |",
+        "## Historical record — NON-OPERATIVE", "mawda-platform-nonprod-2026"
+    ])
+    assert len(production_metadata_blockers(android, plistlib.dumps(ios), options, register)) == 5
+
+    def rejects(cfg=android, plist=ios, dart=options, reg=register):
+        try:
+            production_metadata_blockers(cfg, plistlib.dumps(plist), dart, reg)
+        except ValueError:
+            return
+        raise AssertionError("Production metadata negative fixture was incorrectly accepted")
+
+    rejects(plist={**ios, "PROJECT_ID": "wrong-project"})
+    rejects(plist={**ios, "GOOGLE_APP_ID": web_id})
+    rejects(plist={**ios, "BUNDLE_ID": "wrong.bundle"})
+    rejects(plist={**ios, "GCM_SENDER_ID": "0"})
+    rejects(plist={**ios, "API_KEY": "PRODUCTION_ANDROID_API_KEY_INJECTED_FROM_SECRET_STORE_AT_BUILD"})
+    rejects(plist={**ios, "API_KEY": "not-an-injection-marker"})
+    rejects(cfg={**android, "client": android["client"] * 2})
+    rejects(dart=options.replace(android_id, web_id, 1))
+    rejects(dart=options.replace("x_mood_FIREBASE_API_KEY", "wrong_key_reference", 1))
+    rejects(dart=options + "\n" + options)
+    rejects(reg=register.replace("FROZEN;", "OPEN;", 1))
+    rejects(reg=register.replace("API_KEY_INJECTION_MARKER", "KEY_VERIFIED", 1))
+    rejects(reg="mawda-platform-nonprod-2026\n" + register)
+    rejects(reg=register.replace("ID_NOT_VERIFIED", "ID_VERIFIED"))
+    print("Production metadata self-tests: PASS (exact identifiers, marker-only native freeze, register status, historical isolation)")
+
+
 def validate_local() -> dict:
     if subprocess.check_output(["git", "branch", "--show-current"], text=True).strip() != "main":
         fail("Must run on main")
@@ -309,36 +458,12 @@ def validate_local() -> dict:
     product_header = "\\n".join(product_record.splitlines()[:8])
     if identifier not in product_header or "HISTORICAL PRODUCT RECORD" not in product_header or CONSTITUTION not in product_header:
         fail("Product record is not clearly marked historical, subordinate and non-operative under the approved Constitution")
-    if "mawda-platform-nonprod-2026" not in firebase_register or "BLOCKED" not in firebase_register:
-        fail("Firebase register must disclose the current iOS plist mismatch")
-
-    project = android_config.get("project_info", {})
-    if project.get("project_id") != "mawda-app-2026" or project.get("project_number") != "697303475139":
-        fail("Android google-services.json does not target verified Production")
-    android_client = next(
-        (c for c in android_config.get("client", [])
-         if c.get("client_info", {}).get("android_client_info", {}).get("package_name") == "com.mawdda.platform.app"),
-        None,
-    )
-    if android_client is None or android_client.get("client_info", {}).get("mobilesdk_app_id") != PRODUCTION_IDS[2]:
-        fail("Android Firebase App ID/package mismatch")
+    try:
+        configuration_blockers = production_metadata_blockers(android_config, ios_plist, flutter_options, firebase_register)
+    except ValueError as error:
+        fail(str(error))
     if 'applicationId = "com.mawdda.platform.app"' not in gradle or "minSdk = 23" not in gradle:
         fail("Android applicationId or minSdk mismatch")
-    for item in (PRODUCTION_IDS[0], PRODUCTION_IDS[1], PRODUCTION_IDS[3], PRODUCTION_IDS[4]):
-        if item not in flutter_options:
-            fail("Flutter Production options mismatch: " + item)
-
-    configuration_blockers = []
-    if "mawda-platform-nonprod-2026" in ios_plist:
-        configuration_blockers.append("iOS GoogleService-Info.plist points to non-production project.")
-    if not project.get("storage_bucket"):
-        configuration_blockers.append("Production Storage Bucket ID is not present in the committed Android Firebase configuration.")
-    if re.search(r"PRODUCTION_.*API_KEY.*INJECTED|YOUR_API_KEY|REPLACE_ME", flutter_options):
-        configuration_blockers.append("Flutter FirebaseOptions still contain build-time API-key placeholders.")
-    if re.search(r"INJECTED_FROM_SECRET_STORE", json.dumps(android_config)):
-        configuration_blockers.append("Committed Android google-services.json contains a secret-injection marker; the signed release must use the verified secret-injected file.")
-    if configuration_blockers and "BLOCKED" not in firebase_register:
-        fail("Production configuration blockers are not disclosed in the Firebase register")
 
     for path in FORBIDDEN_ACTIVE_ASSETS:
         if Path(path).exists():

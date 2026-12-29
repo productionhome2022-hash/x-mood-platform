@@ -249,19 +249,10 @@ def local_policy_check(f):
     # Retain old physical asset/config controls from the existing gate.
     import verify_constitution_governance as legacy
     cfg=json.loads(read_at(f["main_sha"],"android/app/google-services.json"))
-    project=cfg.get("project_info",{})
-    require(project.get("project_id")==legacy.PRODUCTION_IDS[0] and project.get("project_number")==legacy.PRODUCTION_IDS[1],"Android production identity mismatch")
-    clients=[c for c in cfg.get("client",[]) if c.get("client_info",{}).get("android_client_info",{}).get("package_name")==legacy.PRODUCTION_IDS[5]]
-    require(len(clients)==1 and clients[0]["client_info"]["mobilesdk_app_id"]==legacy.PRODUCTION_IDS[2],"Android production app mismatch")
     options=read_at(f["main_sha"],"lib/firebase_options.dart").decode()
-    require(all(x in options for x in (legacy.PRODUCTION_IDS[0],legacy.PRODUCTION_IDS[1],legacy.PRODUCTION_IDS[3],legacy.PRODUCTION_IDS[4])),"Flutter production identifier mismatch")
     ios_bytes=read_at(f["main_sha"],"ios/Runner/GoogleService-Info.plist")
-    ios_cfg=plistlib.loads(ios_bytes)
-    require(ios_cfg.get("PROJECT_ID")==legacy.PRODUCTION_IDS[0] and str(ios_cfg.get("GCM_SENDER_ID"))==legacy.PRODUCTION_IDS[1] and ios_cfg.get("GOOGLE_APP_ID")==legacy.PRODUCTION_IDS[3] and ios_cfg.get("BUNDLE_ID")==legacy.PRODUCTION_IDS[5],"iOS production metadata mismatch")
     register=read_at(f["main_sha"],"docs/FIREBASE_PROJECT_CONFIGURATION.md").decode()
-    require(all(v in register for v in legacy.PRODUCTION_IDS),"Production identifier register differs from verified IDs")
-    blockers=(not project.get("storage_bucket") or bool(re.search(r"PRODUCTION_.*API_KEY.*INJECTED|YOUR_API_KEY|REPLACE_ME|INJECTED_FROM_SECRET_STORE",options+json.dumps(cfg)+ios_bytes.decode())))
-    if blockers:require("BLOCKED" in register and "Storage" in register,"Actual production configuration blockers not disclosed")
+    legacy.production_metadata_blockers(cfg, ios_bytes, options, register)
     gradle=read_at(f["main_sha"],"android/app/build.gradle.kts").decode()
     require('applicationId = "com.mawdda.platform.app"' in gradle and "minSdk = 23" in gradle,"Android package/SDK mismatch")
     for p,h in legacy.ASSET_HASHES.items():require(blob(read_at(f["main_sha"],p))==h,"Identity asset mismatch: "+p)
@@ -667,6 +658,8 @@ def remote_mode(mode):
         print("CONSTITUTION GOVERNANCE PASS — adoption and Issue synchronization independently verified; standard constitutional release gates remain required")
 
 def self_test():
+    from verify_constitution_governance import production_metadata_self_test
+    production_metadata_self_test()
     # At committed CI checkout these are actual immutable inputs. Local
     # dry-run passes fixture paths via environment, never requests GitHub write.
     ap=Path(os.environ.get("XMOOD_TEST_ARCHIVE",str(ROOT/ARCHIVE_FILE)))
