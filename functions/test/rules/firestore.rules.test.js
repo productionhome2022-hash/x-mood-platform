@@ -1,5 +1,7 @@
-const localRouting = require("../../scripts/local-emulator-routing.cjs");
-const local = localRouting.requireLocalRouting(["firestore"]);
+const { requireVerifiedRulesRoute } = require("../../scripts/verified-firestore-rules-preflight.cjs");
+const local = requireVerifiedRulesRoute();
+// All authenticated contexts and seed records below are official Rules SDK
+// synthetic fixtures in the isolated Firestore emulator, never live accounts.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");

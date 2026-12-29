@@ -1,0 +1,58 @@
+name: Isolated Firestore Rules Validation Only
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/isolated-firestore-rules.yml"
+      - "scripts/run-isolated-firestore-rules.sh"
+      - "firestore.rules"
+      - "firebase.json"
+      - "functions/package.json"
+      - "functions/package-lock.json"
+      - "functions/scripts/local-emulator-routing.cjs"
+      - "functions/scripts/verified-firestore-rules-preflight.cjs"
+      - "functions/test/verified-firestore-rules-preflight.test.js"
+      - "functions/test/rules/firestore.rules.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-firestore-rules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firestore-rules-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact main SHA without persisted credentials
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Pure rules-routing negative controls
+        run: node --test functions/test/verified-firestore-rules-preflight.test.js
+      - name: Execute only Firestore Rules in proven same-process offline namespace
+        run: bash scripts/run-isolated-firestore-rules.sh "$GITHUB_SHA" "$RUNNER_TEMP/xmood-isolated-firestore-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve exact-SHA isolation and actual Rules evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-firestore-rules-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-isolated-firestore-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
