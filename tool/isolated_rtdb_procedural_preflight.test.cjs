@@ -22,8 +22,8 @@ test("exact prestart proof, hash and Java version precede the only emulator laun
  assert.equal((launcher.match(/ -jar \/runtime\/rtdb\.jar/g)||[]).length,1);
  const line=launcher.split("\n").find(x=>x.includes(" -jar /runtime/rtdb.jar"));
  assert.match(line,/^\s*\/usr\/bin\/env -i PATH=\/usr\/sbin:\/usr\/bin HOME=\/home\/sandbox LC_ALL=C /);
- assert.match(line,/--host 127\.0\.0\.1 --port 9000 --single_project_mode true/);
- assert.doesNotMatch(line,/--project_id|--rules|--functions_emulator/);
+ assert.match(line,/--host 127\.0\.0\.1 --port 9000 --single_project_mode Error/);
+ assert.doesNotMatch(line,/--project_id|--rules|--functions_emulator|--single_project_mode (?:true|false|Warning)/);
  assert.doesNotMatch(launcher,/firebase\s+emulators:(?:exec|start)/);
 });
 

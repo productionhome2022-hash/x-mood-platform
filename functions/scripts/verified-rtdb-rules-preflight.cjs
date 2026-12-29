@@ -56,7 +56,7 @@ function validateDaemonEnvironment(raw){
  }
  if(Object.keys(expected).some(k=>!seen.has(k)))fail("DAEMON_ENV_MISSING");
 }
-const exactDaemonArgv=["/runtime/java/bin/java","-Djava.net.preferIPv4Stack=true","-Duser.language=en","-Duser.home=/home/sandbox","-Djava.io.tmpdir=/tmp","-jar","/runtime/rtdb.jar","--host","127.0.0.1","--port","9000","--single_project_mode","true"];
+const exactDaemonArgv=["/runtime/java/bin/java","-Djava.net.preferIPv4Stack=true","-Duser.language=en","-Duser.home=/home/sandbox","-Djava.io.tmpdir=/tmp","-jar","/runtime/rtdb.jar","--host","127.0.0.1","--port","9000","--single_project_mode","Error"];
 function validateDaemonCommand(raw){
  if(typeof raw!=="string"||!raw.endsWith("\0")||JSON.stringify(raw.slice(0,-1).split("\0"))!==JSON.stringify(exactDaemonArgv))fail("DAEMON_COMMAND_NOT_EXACT");
 }

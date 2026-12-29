@@ -58,9 +58,9 @@ test("local REST paths allow only exact namespace and numeric loopback",()=>{
 });
 
 test("daemon argv exact path and single RTDB service; no alternate flags",()=>{
- const argv=["/runtime/java/bin/java","-Djava.net.preferIPv4Stack=true","-Duser.language=en","-Duser.home=/home/sandbox","-Djava.io.tmpdir=/tmp","-jar","/runtime/rtdb.jar","--host","127.0.0.1","--port","9000","--single_project_mode","true"];
+ const argv=["/runtime/java/bin/java","-Djava.net.preferIPv4Stack=true","-Duser.language=en","-Duser.home=/home/sandbox","-Djava.io.tmpdir=/tmp","-jar","/runtime/rtdb.jar","--host","127.0.0.1","--port","9000","--single_project_mode","Error"];
  assert.doesNotThrow(()=>p.validateDaemonCommand(argv.join("\0")+"\0"));
- for(const bad of [argv.slice(0,-1),argv.map(x=>x==="9000"?"8080":x),argv.map(x=>x==="127.0.0.1"?"0.0.0.0":x),[...argv,"--functions_emulator_host","127.0.0.1"],argv.map(x=>x==="/runtime/rtdb.jar"?"/runtime/firestore.jar":x)])
+ for(const bad of [argv.slice(0,-1),argv.map(x=>x==="9000"?"8080":x),argv.map(x=>x==="127.0.0.1"?"0.0.0.0":x),[...argv,"--functions_emulator_host","127.0.0.1"],argv.map(x=>x==="/runtime/rtdb.jar"?"/runtime/firestore.jar":x),argv.map(x=>x==="Error"?"true":x),argv.map(x=>x==="Error"?"Warning":x)])
   assert.throws(()=>p.validateDaemonCommand(bad.join("\0")+"\0"),/DAEMON_COMMAND_NOT_EXACT/);
 });
 

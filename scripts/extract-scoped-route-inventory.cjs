@@ -11,7 +11,7 @@ const ts=require(path.join(repo,"functions/node_modules/typescript"));
 const lock=JSON.parse(git("show",exact+":functions/package-lock.json"));
 if(ts.version!==lock.packages?.["node_modules/typescript"]?.version)throw Error("UNPINNED_TYPESCRIPT_PARSER");
 const allPaths=git("ls-tree","-r","--name-only",exact).split("\n").filter(Boolean);
-const selected=allPaths.filter(f=>/^(functions\/|lib\/|web\/|test\/|tool\/|scanner\/|scripts\/)/.test(f)&&!/^(?:functions|scanner)\/(?:node_modules|lib|dist|build|coverage)\//.test(f)&&/\.(ts|tsx|js|cjs|mjs|dart|py|sh|bash)$/.test(f));
+const selected=allPaths.filter(f=>/^(functions\/|lib\/|web\/|test\/|tool\/|scanner\/|scripts\/|workers\/)/.test(f)&&!/^(?:functions|scanner)\/(?:node_modules|lib|dist|build|coverage)\//.test(f)&&/\.(ts|tsx|js|cjs|mjs|dart|py|sh|bash)$/.test(f));
 const rows=[],files=[],errors=[];
 const triggerKinds=new Set(["onCall","onRequest","onSchedule","onTaskDispatched","onMessagePublished","onDocumentCreated","onDocumentUpdated","onDocumentDeleted","onDocumentWritten","onValueCreated","onValueUpdated","onValueDeleted","onValueWritten","onObjectFinalized","onObjectDeleted","onObjectArchived","onObjectMetadataUpdated","onUserCreated","onUserDeleted","beforeUserCreated","beforeUserSignedIn"]);
 const providerHints=[

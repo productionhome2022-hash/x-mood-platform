@@ -129,10 +129,12 @@ if [[ "${1:-}" == "--inside" ]]; then
   # Direct Java invocation avoids CLI provider discovery/Auth/Storage defaults.
   # RTDB namespace/rules are established only by the proven local child using
   # exact ns query parameter; Java RTDB does not accept a project_id flag.
+  # Pinned RTDB 4.11.2 expects enum Warning or Error, not Firestore boolean true.
+  # Error is intentional: any unexpected second namespace must fail closed.
   cd /home/sandbox
   # A shell cd exports OLDPWD. Start the daemon with an exact empty-env
   # boundary, rather than inheriting shell state or allowing extra names.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/rtdb.jar --host 127.0.0.1 --port 9000 --single_project_mode true >"$HOME/emulator.log" 2>&1 &
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/rtdb.jar --host 127.0.0.1 --port 9000 --single_project_mode Error >"$HOME/emulator.log" 2>&1 &
   emulator_pid=$!
   stop_daemon() { rc=$?; kill "$emulator_pid" 2>/dev/null || true; wait "$emulator_pid" 2>/dev/null || true; if [[ "$rc" != 0 ]]; then printf 'EMULATOR_FAILURE_LOG_BOUNDED\n'; /usr/bin/tail -c 4096 "$HOME/emulator.log" || true; fi; }
   trap stop_daemon EXIT

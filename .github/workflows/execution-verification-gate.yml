@@ -211,8 +211,11 @@ jobs:
       - name: Compile and run reviewed source-only tests without live integration
         working-directory: functions
         run: npm run test:source-only
-      - name: Run Web/PWA isolated notification tests
-        run: node scripts/test_firebase_messaging_worker.cjs
+      - name: Run Web/PWA isolated notification and public advisory contracts
+        run: |
+          node scripts/test_firebase_messaging_worker.cjs
+          node scripts/test_public_availability_hint.mjs
+          node scripts/test_public_advisory_kv.mjs
       - name: Run explicit source-only procedural checks and classify blocked dependencies
         run: |
           set -euo pipefail

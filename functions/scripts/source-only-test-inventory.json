@@ -69,6 +69,7 @@
   "owner-access.test.js",
   "owner-audit-chain.test.js",
   "owner-audit-export.test.js",
+  "owner-bootstrap-plan.test.js",
   "owner-chat-review.test.js",
   "owner-live-stream.test.js",
   "p02a-negative-auth-validation.test.js",
