@@ -1,5 +1,6 @@
 import "./app-check-global";
 import { requireAuthenticatedUid as requireAuthenticatedAuth } from "./shared/p02SecurityGuards";
+import { makeMemberNotificationHandlers } from "./member-notification-handlers";
 import { isStoreGiftReplayCompatible, isEligibleStoreGiftMemberRecord, isEligibleStoreGiftAuthUser, calculateStoreGiftExpiryMs } from "./store-gifting";
 import { validateGroupCallEntitlementPolicy, isGroupCallBillingCollectionEnabled, projectStoreGiftHistoryEntry, projectGroupCallTestPricingSnapshot, evaluateCallParticipantEntitlements } from "./call-entitlements";
 import { assertPlatformRoleCapacity, platformRoleCapacity, PLATFORM_ROLE_CAPACITY, type NumberedPlatformRole } from "./platform-role-identities";
@@ -34,7 +35,7 @@ import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "
 import { isMessageReadByPeer, shouldAdvanceReadReceipt } from "./direct-message-receipts";
 import { hasActiveBiometricVerification } from "./biometric-verification";
 import { createEmailVerificationCycle, emailVerificationRewardLedgerId, EMAIL_VERIFICATION_REWARD_COINS, EMAIL_VERIFICATION_CYCLE_MS, canRewardEmailVerificationCycle, isEmailVerificationCycleDue } from "./email-verification-cycle";
-import { EMAIL_VERIFICATION_BLOCKED_BODY, EMAIL_VERIFICATION_WARNING_BODY, emailVerificationNoticeBody, isEmailVerificationAccessBlocked, resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
+import { EMAIL_VERIFICATION_BLOCKED_BODY, EMAIL_VERIFICATION_WARNING_BODY, isEmailVerificationAccessBlocked, resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
 import { canEditMemberSocialLinks, canExposeMemberSocialLinks } from "./member-social-links-access";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
@@ -5447,62 +5448,10 @@ export const archiveAdditionalAuditCollections = onSchedule(
   },
 );
 
-/** Lists only the authenticated member's own notifications. */
-export const getMyNotifications = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
-  const requestedLocale = typeof request.data?.locale === "string"
-    ? request.data.locale.toLowerCase()
-    : "ar";
-  const locale = ["ar", "en", "es", "fr"].includes(requestedLocale) ? requestedLocale : "ar";
-  const notifications = await db.collection("users").doc(uid)
-    .collection("notifications")
-    .orderBy("createdAt", "desc")
-    .limit(50)
-    .get();
-  return {
-    notifications: notifications.docs.map((doc) => {
-      const data = doc.data();
-      const titleTranslations = data.titleTranslations && typeof data.titleTranslations === "object"
-        ? data.titleTranslations as Record<string, unknown> : {};
-      const bodyTranslations = data.bodyTranslations && typeof data.bodyTranslations === "object"
-        ? data.bodyTranslations as Record<string, unknown> : {};
-      return {
-        notificationId: data.notificationId ?? doc.id,
-        type: data.type ?? "system",
-        senderUid: data.senderUid ?? "",
-        chatId: data.chatId ?? "",
-        messageId: data.messageId ?? "",
-        title: typeof titleTranslations[locale] === "string" ? titleTranslations[locale] : data.title ?? "",
-        body: emailVerificationNoticeBody(data.type, locale) ??
-          (typeof bodyTranslations[locale] === "string" ? bodyTranslations[locale] : data.body ?? ""),
-        isRead: data.isRead === true,
-        createdAt: data.createdAt?.toMillis?.() ?? null,
-      };
-    }),
-  };
-});
-
-/** Marks a notification read only within the caller's own notification path. */
-export const markNotificationRead = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
-  const notificationId = request.data?.notificationId;
-  if (typeof notificationId !== "string" || notificationId.length < 8 || notificationId.length > 128) {
-    throw new HttpsError("invalid-argument", "معرف الإشعار غير صالح.");
-  }
-  const notificationRef = db.collection("users").doc(uid)
-    .collection("notifications").doc(notificationId);
-  await db.runTransaction(async (transaction) => {
-    const notification = await transaction.get(notificationRef);
-    if (!notification.exists) {
-      throw new HttpsError("not-found", "الإشعار غير موجود.");
-    }
-    transaction.update(notificationRef, {
-      isRead: true,
-      readAt: FieldValue.serverTimestamp(),
-    });
-  });
-  return { notificationId, isRead: true };
-});
+/** Firestore-only handlers; production preserves the same callable auth envelope. */
+const memberNotificationHandlers = makeMemberNotificationHandlers({ db, serverTimestamp: () => FieldValue.serverTimestamp() });
+export const getMyNotifications = onCall(memberNotificationHandlers.getMyNotifications);
+export const markNotificationRead = onCall(memberNotificationHandlers.markNotificationRead);
 
 
 /**
