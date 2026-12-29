@@ -155,8 +155,18 @@ test("Native repairs and production builds remain deferred until documented UI a
       const archived = fs.readFileSync(path.join(root, frozenDraftArchive));
       assert.deepEqual(archived, original, "Historical DRAFT-156 archive must preserve exact bytes");
       assert.deepEqual(gitRead(resolved.main_sha, frozenDraftArchive), original, "Historical archive must be committed at verified main");
+    } else if (resolved.draft_history_retirement) {
+      const retirement = resolved.draft_history_retirement;
+      assert.equal(retirement.scope, "REMOVE_ALL_CONSTITUTIONAL_DRAFT_FILES_AFTER_EFFECT_KEEP_IMMUTABLE_HISTORY");
+      const prior = retirement.files.find(row => row.path === frozenDraftArchive);
+      assert.ok(prior, "Retirement record must include exact DRAFT-156 historical path");
+      assert.deepEqual(gitRead(retirement.base_main_commit, frozenDraftArchive), original, "Retired DRAFT-156 physical archive must match its immutable prior tree");
+      assert.deepEqual(gitRead(prior.source_commit, prior.source_path), original, "Retired draft must remain exact in immutable source Commit");
+      assert.equal(blobSha(original), prior.blob);
+      assert.equal(canonical, null, "Retirement must leave no canonical active draft");
+      assert.equal(resolved.active_draft, null, "Retirement must leave no active draft");
     } else {
-      assert.deepEqual(canonical, original, "Missing immutable DRAFT-156 archive after source advancement");
+      assert.deepEqual(canonical, original, "Missing immutable DRAFT-156 archive after source advancement without explicit retirement");
     }
     // Independently check the currently approved edition's real source, even
     // after a successor replaces the operative pointer.

@@ -109,10 +109,89 @@ def hierarchy(approved):
 # a separately authorized next draft advances at the canonical draft path.
 INITIAL_SOURCE_ARCHIVE="docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-156-HISTORICAL-NON-OPERATIVE.md"
 
+# Post-effect physical draft cleanup is distinct from constitutional adoption.
+# Exact historical Git objects remain reachable; absence is not accepted by
+# itself. This narrow record proves authorized constitutional draft retirement.
+HISTORY_RETIREMENT="docs/governance/authority/HISTORICAL-REVISION-RETIREMENT.json"
+CONSTITUTIONAL_DRAFT_PATTERN=re.compile(r"docs/governance/(?:drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT\.md|archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT-\d+-HISTORICAL-NON-OPERATIVE\.md)\Z")
+def committed_paths(sha):
+    return set(git("ls-tree","-r","--name-only",sha).decode().splitlines())
+def verify_history_only_retirement(sha,source_commit=None,source_path=None,source_blob=None):
+    paths=committed_paths(sha)
+    if HISTORY_RETIREMENT not in paths:return None
+    raw=read_at(sha,HISTORY_RETIREMENT);record=json.loads(raw)
+    require(record.get("schema")=="xmood-constitutional-draft-history-retirement-v1" and record.get("scope")=="REMOVE_ALL_CONSTITUTIONAL_DRAFT_FILES_AFTER_EFFECT_KEEP_IMMUTABLE_HISTORY","Missing explicit draft-retirement scope")
+    # Persistent retirement remains bound to its actual historical edition,
+    # not the newest authority. Only a matching requested source may use it
+    # instead of a physical source archive; unrelated successors still need
+    # their own exact historical source retention mechanism.
+    approved_path=record.get("authority_path");release=record.get("authority_release")
+    retired_source_commit=record.get("source_commit");retired_source_path=record.get("source_path");retired_source_blob=record.get("source_blob")
+    if source_commit is not None or source_path is not None or source_blob is not None:
+        require((source_commit,source_path,source_blob)==(retired_source_commit,retired_source_path,retired_source_blob),"Retirement source pin mismatch; cannot substitute for another edition's archive")
+    from successor_authority import manifest_path,decision_path,expect_path
+    require(approved_path==expect_path(release),"Retirement authority path malformed")
+    base=record.get("base_main_commit");require(isinstance(base,str) and SHA.fullmatch(base),"Missing pinned pre-cleanup main")
+    cleanup=gt("log","-1","--format=%H",sha,"--",HISTORY_RETIREMENT)
+    require(SHA.fullmatch(cleanup) and gt("show","-s","--format=%P",cleanup)==base and read_at(cleanup,HISTORY_RETIREMENT)==raw,"Draft cleanup record is not immutable on exact predecessor main")
+    subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",base,sha],check=True)
+    immutable_approved=read_at(base,approved_path)
+    require(approved_pointer(base)==(approved_path,release) and approved_pointer(cleanup)==(approved_path,release) and record.get("authority_blob")==blob(immutable_approved) and read_at(cleanup,approved_path)==immutable_approved and read_at(sha,approved_path)==immutable_approved,"Historical retirement authority not preserved or cleanup changed authority")
+    m=json.loads(read_at(base,manifest_path(release)));db=read_at(base,decision_path(release));decision_record=json.loads(db)
+    require(read_at(sha,manifest_path(release))==read_at(base,manifest_path(release)) and read_at(sha,decision_path(release))==db,"Historical retirement manifest/decision record changed")
+    require(record.get("decision_evidence_sha256")==dig(db)==m["decision"]["evidence_sha256"] and record.get("decision_utc")==m["decision"]["approval_utc"]==decision_record["approval_utc"],"Draft retirement decision evidence mismatch")
+    require((m["source"]["commit"],m["source"]["path"],m["source"]["blob"])==(retired_source_commit,retired_source_path,retired_source_blob),"Retirement source differs from historical adopted manifest")
+    revision=release.split("-")[-1]
+    require("removal of all draft files from the active repository after APPROVED-"+revision+" adoption" in decision_record.get("description",""),"Actual sovereign decision does not authorize this draft retirement")
+    require(isinstance(retired_source_commit,str) and SHA.fullmatch(retired_source_commit),"Pinned retired source invalid")
+    subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",retired_source_commit,base],check=True)
+    require(blob(read_at(retired_source_commit,retired_source_path))==retired_source_blob,"Approved source Git history unavailable")
+    before={p for p in committed_paths(base) if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
+    after={p for p in paths if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
+    rows=record.get("files");require(isinstance(rows,list) and rows,"Missing exact predecessor draft inventory")
+    listed=set()
+    for row in rows:
+        require(isinstance(row,dict) and set(row)=={"path","blob","source_commit","source_path"},"Malformed exact retirement file record")
+        path=row["path"];sc=row["source_commit"];sp=row["source_path"]
+        require(isinstance(path,str) and CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(path) and path not in listed and isinstance(sc,str) and SHA.fullmatch(sc) and isinstance(sp,str) and re.fullmatch(r"docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT\.md",sp),"Unsafe or duplicate retirement file/source path")
+        require(isinstance(row["blob"],str) and SHA.fullmatch(row["blob"]),"Retirement file blob malformed")
+        old=read_at(base,path);history=read_at(sc,sp)
+        require(blob(old)==row["blob"] and old==history and gt("log","-1","--format=%H",sc,"--",sp)==sc,"Removed path is not exact immutable source history: "+path)
+        subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",sc,base],check=True)
+        listed.add(path)
+    require(listed==before and not after,"Retirement must exactly remove all and only constitutional draft paths from current active tree")
+    require(any(row["source_commit"]==retired_source_commit and row["blob"]==retired_source_blob for row in rows),"Retirement omitted historical approved source")
+    # The contract draft is a distinct, explicitly approved additional scope;
+    # preserve its exact bytes at the pinned prior tree and change only the
+    # obsolete register row to a non-operative historical link.
+    contract=record.get("contract_retirement")
+    require(isinstance(contract,dict) and contract.get("scope")=="REMOVE_UNEXECUTED_CONTRACT_DRAFT_KEEP_IMMUTABLE_HISTORY" and contract.get("source_commit")==base,"Missing separate unexecuted contract draft retirement scope")
+    contract_path=contract.get("path");register_path=contract.get("register_path")
+    require(contract_path=="docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md" and register_path=="docs/MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md","Unexpected contract draft or register scope")
+    require(isinstance(contract.get("evidence_description"),str) and "explicitly selected removal" in contract["evidence_description"],"Separate owner contract-removal evidence missing")
+    cleanup_time=datetime.fromisoformat(gt("show","-s","--format=%cI",cleanup)).astimezone(timezone.utc)
+    require(instant(record["decision_utc"])<=instant(contract["decision_utc"])<=cleanup_time,"Contract retirement decision chronology invalid")
+    contract_old=read_at(base,contract_path)
+    require(blob(contract_old)==contract["blob"] and b"DRAFT " in contract_old and b"NOT FOR SIGNATURE" in contract_old and b"Not executed" in contract_old and contract_path not in paths,"Contract must be exact unexecuted historical draft and absent from current tree")
+    register_old=read_at(base,register_path);register_new=read_at(cleanup,register_path)
+    old_row=contract["old_row"].encode();new_row=contract["new_row"].encode()
+    require(blob(register_old)==contract["register_before_blob"] and blob(register_new)==contract["register_after_blob"] and register_old.count(old_row)==1 and register_old.replace(old_row,new_row,1)==register_new,"Contract register changed beyond the one authorized historical row")
+    require(base.encode() in new_row and contract_path.encode() in new_row and b"HISTORICAL" in new_row and b"NON-OPERATIVE" in new_row and b"NOT FOR SIGNATURE" in new_row,"Register historical reference lacks exact source/non-operative status")
+    register_current=read_at(sha,register_path);require(register_current.count(new_row)==1 and old_row not in register_current,"Obsolete active contract draft register reference restored")
+    diff=git("diff-tree","--no-commit-id","--name-status","-r",cleanup).decode().splitlines()
+    removed={line.split("\t",1)[1] for line in diff if line.startswith("D\t")}
+    changed={line.split("\t",1)[1] for line in diff if "\t" in line}
+    allowed=listed|{contract_path,register_path,HISTORY_RETIREMENT,"scripts/verify_approved_adoption.py","tool/app_quality_release_contract.test.cjs"}
+    require(removed==listed|{contract_path} and changed<=allowed,"Cleanup commit removed or modified files outside exact authorized scope")
+    return {**record,"record_path":HISTORY_RETIREMENT,"record_blob":blob(raw),"retirement_commit":cleanup}
+
 def verify_active_draft_after_adoption(sha,historical_source,source_path=SOURCE,source_commit=SOURCE_COMMIT,archive_path=INITIAL_SOURCE_ARCHIVE):
     from refresh_constitutional_version import tracked_draft,validate_header,file_record,previous_version,next_revision,PREFIX
     relative=tracked_draft(sha,allow_absent=True)
     if relative==source_path and read_at(sha,relative)==historical_source:
+        return None
+    if relative is None and archive_path not in committed_paths(sha) and HISTORY_RETIREMENT in committed_paths(sha):
+        require(verify_history_only_retirement(sha,source_commit,source_path,blob(historical_source)) is not None,"History-only retirement not verified")
         return None
     require(read_at(sha,archive_path)==historical_source,"Original approved source draft is not retained in immutable historical archive")
     if relative is None:return None
@@ -136,7 +215,10 @@ def resolve(sha):
     require(current_is_new(sha),"This resolver cannot replace old operative gate")
     if approved_pointer(sha)!=(APPROVED_PATH,APPROVED_RELEASE):
         from successor_authority import resolve_successor
-        return resolve_successor(sys.modules[__name__],sha)
+        result=resolve_successor(sys.modules[__name__],sha)
+        if HISTORY_RETIREMENT in committed_paths(sha):
+            result["draft_history_retirement"]=verify_history_only_retirement(sha)
+        return result
     m=manifest_at(sha);source=read_at(SOURCE_COMMIT,SOURCE);approved=read_at(sha,APPROVED_PATH)
     active_draft=verify_active_draft_after_adoption(sha,source)
     subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",SOURCE_COMMIT,sha],check=True)

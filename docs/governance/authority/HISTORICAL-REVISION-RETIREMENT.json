@@ -1,0 +1,58 @@
+{
+  "schema": "xmood-constitutional-draft-history-retirement-v1",
+  "scope": "REMOVE_ALL_CONSTITUTIONAL_DRAFT_FILES_AFTER_EFFECT_KEEP_IMMUTABLE_HISTORY",
+  "authority_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-005",
+  "authority_path": "docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-005.md",
+  "authority_blob": "1d606be3ec9b60873e88f7c52b33e449cdb9120c",
+  "decision_utc": "2026-12-29T13:45:54Z",
+  "decision_evidence_sha256": "af88a86ab7dccbd1c4331c705e5b85fef235d77ad71045abfc4eba3657fffd17",
+  "base_main_commit": "7b4d0aa0b9fdcdf939644f2fe34df91e4e59c6cd",
+  "source_commit": "8140356cabb204cd9c8659cc0907d2a17a0a3c4d",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+  "source_blob": "6e08fcf4226753dc70a0998c2080caa1416688db",
+  "files": [
+    {
+      "path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md",
+      "blob": "6e08fcf4226753dc70a0998c2080caa1416688db",
+      "source_commit": "8140356cabb204cd9c8659cc0907d2a17a0a3c4d",
+      "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md"
+    },
+    {
+      "path": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-156-HISTORICAL-NON-OPERATIVE.md",
+      "blob": "94cb5a5f9d1cf11b434e7d0c20b13c8e5999492b",
+      "source_commit": "f03b78d3914ffe626d33685489fa99712476cf2b",
+      "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md"
+    },
+    {
+      "path": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-157-HISTORICAL-NON-OPERATIVE.md",
+      "blob": "57b442489f34a025913e484d766c71a3b7dda364",
+      "source_commit": "2bfcda8982ce82e613cfa0902277de20ffc0bd33",
+      "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md"
+    },
+    {
+      "path": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-158-HISTORICAL-NON-OPERATIVE.md",
+      "blob": "48fae833fb203671404dbd77d6d9889793ef10a4",
+      "source_commit": "b458486a899f6d16f3e2fbba1bcc3d3a7e0f6fb5",
+      "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md"
+    },
+    {
+      "path": "docs/governance/archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT-159-HISTORICAL-NON-OPERATIVE.md",
+      "blob": "3db92dfde688b50d808e3fb7b99eaa40d73988aa",
+      "source_commit": "6850d330867af0b3675e3962b55c056ee8527361",
+      "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-DRAFT.md"
+    }
+  ],
+  "contract_retirement": {
+    "path": "docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md",
+    "blob": "652740d57babb629690275a5257517bca4dec9cd",
+    "source_commit": "7b4d0aa0b9fdcdf939644f2fe34df91e4e59c6cd",
+    "decision_utc": "2026-12-29T13:49:02Z",
+    "scope": "REMOVE_UNEXECUTED_CONTRACT_DRAFT_KEEP_IMMUTABLE_HISTORY",
+    "evidence_description": "Super Owner explicitly selected removal of all drafts including the unexecuted contract draft; all historical Git evidence and other contracts retained.",
+    "register_path": "docs/MAWADDA_CONTRACTS_AND_GOVERNANCE_REGISTER_2026.md",
+    "register_before_blob": "209f95b91e23822a3dbbebbda457b31038be38aa",
+    "old_row": "| `docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md` | DRAFT — NOT FOR SIGNATURE | New placeholder-only draft; no commission, payment, jurisdiction, legal identity or authority is invented. Complete only from verified records and Super Owner approval. |",
+    "new_row": "| [Historical Git source — unexecuted advertising commission placeholder](https://github.com/productionhome2022-hash/x-mood-platform/blob/7b4d0aa0b9fdcdf939644f2fe34df91e4e59c6cd/docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md) | HISTORICAL — NON-OPERATIVE — NOT FOR SIGNATURE | Previous unexecuted placeholder retired by explicit Super Owner instruction; no commission, payment, jurisdiction, legal identity or authority is created. Any future agreement requires new verified records, review and explicit Super Owner approval. |",
+    "register_after_blob": "ff31abfbc05dbe73c436e09f960ae924052f6e0d"
+  }
+}

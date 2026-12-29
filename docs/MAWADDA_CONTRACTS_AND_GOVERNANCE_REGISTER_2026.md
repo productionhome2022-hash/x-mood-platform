@@ -18,7 +18,7 @@ Every platform-facing contract, agreement, template, notice and annex must ident
 | `docs/MAWDDA_ADVERTISING_CONTRACT_TEMPLATES_2026.md` | Historical template record | Not a current signing authority; preserve as evidence and do not infer execution. |
 | `docs/LEGAL_CONTRACT_ACCESS_AND_LIFECYCLE_GOVERNANCE_2026.md` | Current subordinate lifecycle guide | Apply Article 59 and the full constitution. |
 | `docs/company-identity/PRODUCTION_HOME_COMPANY_IDENTITY_AND_CONTRACTS_2026.md` | Company identity reference | Keep the company identity separate from the product identity; verify every corporate asset/contact against its approved source. |
-| `docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md` | DRAFT — NOT FOR SIGNATURE | New placeholder-only draft; no commission, payment, jurisdiction, legal identity or authority is invented. Complete only from verified records and Super Owner approval. |
+| [Historical Git source — unexecuted advertising commission placeholder](https://github.com/productionhome2022-hash/x-mood-platform/blob/7b4d0aa0b9fdcdf939644f2fe34df91e4e59c6cd/docs/contracts/ADVERTISING_MODERATOR_COMMISSION_AGREEMENT_DRAFT_2026-12-11.md) | HISTORICAL — NON-OPERATIVE — NOT FOR SIGNATURE | Previous unexecuted placeholder retired by explicit Super Owner instruction; no commission, payment, jurisdiction, legal identity or authority is created. Any future agreement requires new verified records, review and explicit Super Owner approval. |
 
 This register does not establish that any agreement is signed, unsigned, enforceable, delivered, or stored outside the repository. The executed copy and its signature/evidence record in the Contract Center are authoritative for execution status.
 
