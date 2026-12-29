@@ -360,3 +360,36 @@ test('Supabase-specific financial evidence cannot bypass Tigris hard-stop requir
  await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
  assert.equal(h.calls.length,0);
 });
+
+// Composition contract: the exact same private-storage admission path must
+// accept the restricted Supabase adapter without rewriting its request.
+// This is an offline synthetic fixture, not provider or release evidence.
+test('Supabase private storage composes with the restricted REST adapter through scan and deletion',async()=>{
+  const {createSupabaseStorageTransport}=await import('../storage/supabase-rest-transport.mjs');
+  const {generateKeyPairSync,sign,randomUUID}=require('node:crypto');
+  const {privateKey}=generateKeyPairSync('ec',{namedCurve:'P-256'}), principalId=randomUUID();
+  const calls=[]; let object=null; let h;
+  const encode=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+  const transport=createSupabaseStorageTransport({now:()=>clock,resolveCredential:async req=>{
+    const head=encode({alg:'ES256',kid:'unit-key',typ:'JWT'});
+    const payload=encode({iss:'https://wlhgbskmmrqlhcksomwm.supabase.co/auth/v1',aud:'authenticated',role:'authenticated',sub:principalId,is_anonymous:false,iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+60});
+    const signature=sign('sha256',Buffer.from(head+'.'+payload),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
+    return {apiKey:'sb_publishable_synthetic_fixture_only_123456789',accessToken:head+'.'+payload+'.'+signature,proof:{provider:'supabase',account:req.account,project:req.project,bucket:req.bucket,objectKey:req.objectKey,operation:req.operation,fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,credentialKind:'restricted-server-workload-jwt',serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:'unit-policy',credentialRef:'unit-credential',evidenceRef:'unit-evidence',checkedAt:clock,expiresAt:clock+20000,principalId}};
+  },fetchImpl:async(url,init)=>{
+    calls.push({url,method:init.method});
+    assert.match(init.headers.get('authorization'),/^Bearer /);assert.equal(init.redirect,'error');
+    let r;
+    if(init.method==='POST'){object=Buffer.from(init.body);h.state.object=object;r=new Response(null,{status:200});}
+    else if(init.method==='GET'){assert.ok(object); r=new Response(object,{status:200,headers:{'content-type':h.state.t.mime,'content-length':String(object.length),etag:generation,'cache-control':'private, no-store'}});}
+    else if(init.method==='DELETE'){assert.deepEqual(JSON.parse(init.body.toString()),{prefixes:['xmood/private/v1/'+h.request.objectId]});object=null;h.state.object=null;r=new Response(null,{status:204});}
+    else assert.fail('Unexpected provider operation');
+    Object.defineProperty(r,'url',{value:url}); return r;
+  }});
+  h=await harness('supabase',{providerRequest:transport});
+  assert.deepEqual(await h.upload(),{objectId:h.request.objectId,state:'quarantined'});
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+  await h.release(); assert.deepEqual((await h.api.read({},h.request)).body,bytes);
+  await h.api.requestDelete({},h.request); await h.api.destroy({provider:'supabase',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true});
+  assert.equal(h.state.cleaned,true); assert.equal(object,null);
+  assert.deepEqual(calls.map(c=>c.method),['POST','GET','GET','GET','DELETE']);
+});

@@ -1,0 +1,172 @@
+import { createHash } from "node:crypto";
+import { APPROVED_CALL_RESOURCES, reserveApprovedCallProvider } from "./approved-call-provider-admission";
+import { assertIsolatedLiveKitJoinAdmission, issueIsolatedLiveKitJoinToken, LIVEKIT_JOIN_ENDPOINT } from "./livekit-join-token-adapter";
+import { areDirectCallParticipantsEligible, areRoomCallProfilesEligible, associatedRoomCallParticipants, hasExactRoomCallRentalBinding } from "./room-call-policy";
+import { isMemberAccountInGoodStanding } from "./member-access";
+import { evaluateCallParticipantEntitlements } from "./call-entitlements";
+import { isCallMemberBusyInSession } from "./call-signaling";
+
+/** APPROVED-009 §§12.6.9–.25: internal callable-shaped orchestration.
+ * No public callable exported, no Firebase/LiveKit SDK imports or production
+ * operation. Proposed server-only records are not asserted to exist. The
+ * injected store must provide atomic serializable transactions (all reads
+ * before writes). A production adapter requires independent acceptance.
+ */
+type Tx = {
+  get(path: string): Promise<Record<string, unknown> | null>;
+  create(path: string, value: Record<string, unknown>): void;
+  set(path: string, value: Record<string, unknown>): void;
+};
+type Store = { runTransaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> };
+type SignerArgs = NonNullable<Parameters<typeof issueIsolatedLiveKitJoinToken>[0]>;
+type Committed = NonNullable<SignerArgs["record"]>;
+type Evidence = Committed["evidence"];
+type Bounds = Committed["bounds"];
+type Ledger = Committed["priorLedger"];
+type Reservation = Committed["reservation"];
+type Room = Committed["room"];
+type Request = { auth?: { uid?: string } | null; app?: { appId?: string } | null; data?: unknown };
+const webApp = "1:697303475139:web:8869603bda6f1a3c3ed376";
+const resource = APPROVED_CALL_RESOURCES.livekit;
+const deny = (): never => { throw Error("CALL_PROVIDER_ENTRYPOINT_DENIED"); };
+const uidOk = (v: unknown): v is string => typeof v==="string" && v.length>0 && v.length<=128 && !v.includes("/");
+const callOk = (v: unknown): v is string => typeof v==="string" && /^[A-Za-z0-9_-]{16,80}$/.test(v);
+const timeOk = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number)>=0;
+const refOk = (v: unknown): v is string => typeof v==="string" && !!v.trim();
+const exact = (a: unknown,b: unknown) => Array.isArray(a) && Array.isArray(b) && a.length===b.length && a.every((v,i)=>v===b[i]);
+const opaque = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const lockPath = (scope:"direct"|"room",uid:string) =>
+  (scope==="room"?"activeRoomGroupCallMemberLocks/":"activeDirectCallMemberLocks/")+uid;
+const idsByMode={audio:["voice_call_24h","voice_call_7d","voice_call_30d"],video:["video_call_24h","video_call_7d","video_call_30d"]};
+const object = (v: unknown): v is Record<string,unknown> => !!v && typeof v==="object" && !Array.isArray(v);
+
+export function createIsolatedLiveKitCallAccessHandler(options?: {
+  mode: string; store: Store; now:()=>number; fixtureSigningKey:Buffer;
+}) {
+  return async function handle(request: Request) {
+    // Production is blocked BEFORE any credentials, Firestore access, or
+    // dependency invocation. No caller field or env flag can open it.
+    if (!options || options.mode!=="isolated_test" || !options.store || !Buffer.isBuffer(options.fixtureSigningKey) || options.fixtureSigningKey.length<32) return deny();
+    const uid=request.auth?.uid;
+    if (!uidOk(uid) || request.app?.appId!==webApp || !object(request.data) ||
+        Object.keys(request.data).join(",")!=="callId" || !callOk(request.data.callId)) return deny();
+    const callId=request.data.callId;
+    const now=options.now();
+    if (!timeOk(now)) return deny();
+    const reservationPath="callProviderReservations/"+callId;
+    const ledgerPath="callProviderQuotaLedgers/"+resource.resourceId;
+    const admission=await options.store.runTransaction(async tx=>{
+      const [call,binding,evidenceRaw,ledgerRaw,previous] = await Promise.all([
+        tx.get("callSessions/"+callId),tx.get("callProviderBindings/"+callId),
+        tx.get("callProviderResourceEvidence/"+resource.resourceId),tx.get(ledgerPath),tx.get(reservationPath),
+      ]);
+      if (!call || !binding || !evidenceRaw || !ledgerRaw ||
+          call.callId!==callId || call.status!=="accepted" || call.lockCollectionVersion!==2 ||
+          call.mediaPlaneEnvironment==="emulator" ||
+          (call.scope!=="direct" && call.scope!=="room") ||
+          (call.mode!=="audio" && call.mode!=="video") ||
+          !uidOk(call.callerUid) || !uidOk(call.targetId) ||
+          !Array.isArray(call.participantUids) || !call.participantUids.every(uidOk) ||
+          new Set(call.participantUids).size!==call.participantUids.length ||
+          ![call.acceptedUids,call.leftUids,call.rejectedUids].every(list=>Array.isArray(list) && list.every(x=>uidOk(x) && (call.participantUids as string[]).includes(x))) ||
+          !binding || binding.callId!==callId || binding.provider!=="livekit" || binding.providerResourceId!==resource.resourceId ||
+          binding.scope!==call.scope || binding.mode!==call.mode || !exact(binding.participantUids,call.participantUids) ||
+          !refOk(binding.verificationRef) || !object(binding.room) || !object(binding.bounds) ||
+          !Array.isArray(binding.participantBindings) || !timeOk(binding.expiresAtMs) || binding.expiresAtMs<=now) return deny();
+      const scope=call.scope,mode=call.mode,callerUid=call.callerUid,participants=call.participantUids as string[];
+      const accepted=call.acceptedUids as string[],left=call.leftUids as string[],rejected=call.rejectedUids as string[];
+      const active=scope==="room"?associatedRoomCallParticipants(callerUid,participants,rejected,left,mode):
+        (participants.length===2 && participants.includes(callerUid) && left.length===0 && rejected.length===0 ? participants:null);
+      if (!active || !active.includes(uid) || (uid!==callerUid && !accepted.includes(uid)) ||
+          !accepted.some(x=>x!==callerUid && active.includes(x))) return deny();
+      const room=binding.room as unknown as Room, bounds=binding.bounds as unknown as Bounds;
+      const evidence=evidenceRaw as unknown as Evidence,currentLedger=ledgerRaw as unknown as Ledger;
+      const expiresAtMs=binding.expiresAtMs;
+      // The separate verified provider cutoff can never extend a canonical deadline.
+      const canonicalDeadline=call.maxDurationEndsAt;
+      if (canonicalDeadline!==undefined && canonicalDeadline!==null) {
+        const d=object(canonicalDeadline)&&typeof canonicalDeadline.toMillis==="function"?
+          (canonicalDeadline.toMillis as ()=>number)():canonicalDeadline;
+        if (!timeOk(d)||expiresAtMs>d||d<=now) return deny();
+      }
+      if (room.providerResourceId!==resource.resourceId || room.endpoint!==LIVEKIT_JOIN_ENDPOINT ||
+          typeof room.opaqueId!=="string" || !opaque.test(room.opaqueId) || room.precreated!==true ||
+          room.autoCreateDisabled!==true || room.maxParticipants!==participants.length ||
+          !refOk(room.readbackRef) || !timeOk(room.observedAtMs) || room.observedAtMs>now || now-room.observedAtMs>30000 ||
+          room.cutoffEnforcedRef!==bounds.cutoffEnforcedRef || bounds.cutoffAtMs!==expiresAtMs ||
+          binding.participantBindings.length!==participants.length ||
+          !binding.participantBindings.every(x=>object(x) && participants.includes(x.uid as string) &&
+            typeof x.opaqueId==="string" && opaque.test(x.opaqueId) && x.opaqueId!==room.opaqueId) ||
+          new Set(binding.participantBindings.map(x=>x.uid)).size!==participants.length ||
+          new Set(binding.participantBindings.map(x=>x.opaqueId)).size!==participants.length) return deny();
+      // Pending invitees reserve capacity and membership but are not yet media
+      // participants. Their lack of consent cannot authorize them or be coerced.
+      const consenting=active.filter(x=>x===callerUid || accepted.includes(x));
+      const [profiles,locks,legacyLocks,consents,entitlements,chatOrRoom,rental,members] = await Promise.all([
+        Promise.all(active.map(x=>tx.get("users/"+x))),
+        Promise.all(active.map(x=>tx.get(lockPath(scope,x)))),
+        Promise.all(active.map(x=>tx.get("activeCallMemberLocks/"+x))),
+        Promise.all(consenting.map(x=>tx.get("callSessions/"+callId+"/providerConsents/"+x))),
+        Promise.all(active.map(async x=>Promise.all(idsByMode[mode].map(async itemId=>({
+          itemId,data:await tx.get("users/"+x+"/entitlements/"+itemId),
+        }))))),
+        tx.get((scope==="room"?"rooms/":"directChats/")+call.targetId),
+        scope==="room" && uidOk(call.rentalId)?tx.get("roomRentals/"+call.rentalId):Promise.resolve(null),
+        scope==="room"?Promise.all(active.map(x=>tx.get("rooms/"+call.targetId+"/members/"+x))):Promise.resolve([]),
+      ]);
+      if (locks.some(lock=>!lock || lock.callId!==callId || lock.status!=="active") ||
+          consents.some((c,i)=>!c || c.uid!==consenting[i] || c.callId!==callId || c.provider!=="livekit" ||
+            c.providerResourceId!==resource.resourceId || c.consented!==true || !timeOk(c.expiresAtMs) || c.expiresAtMs<expiresAtMs) ||
+          !evaluateCallParticipantEntitlements(active,mode,new Map(active.map((x,i)=>[x,entitlements[i]])),now).allowed) return deny();
+      const legacyCalls=await Promise.all(legacyLocks.map(lock=>lock && callOk(lock.callId) && lock.callId!==callId ? tx.get("callSessions/"+lock.callId):Promise.resolve(null)));
+      if (legacyCalls.some((other,i)=>other && other.scope===scope && isCallMemberBusyInSession(active[i],other))) return deny();
+      if (scope==="room") {
+        if (!hasExactRoomCallRentalBinding(call.targetId,call.rentalId,chatOrRoom,rental,now) ||
+            members.some(m=>!m) || !areRoomCallProfilesEligible(callerUid,active,profiles.map((p,i)=>({uid:active[i],exists:!!p,data:p})),now)) return deny();
+      } else {
+        const peer=participants.find(x=>x!==callerUid);
+        const callerIndex=active.indexOf(callerUid),peerIndex=active.indexOf(peer??"");
+        if (!peer || !chatOrRoom || profiles.some(p=>!p || p.profileCompleted!==true || !isMemberAccountInGoodStanding(p,now)) ||
+            !areDirectCallParticipantsEligible(callerUid,peer,chatOrRoom.participantUids,profiles[callerIndex],profiles[peerIndex])) return deny();
+      }
+      const session:Committed["session"]={id:callId,provider:"livekit",scope,mode,participantCount:participants.length,
+        viewers:0,useHls:false,expiresAtMs,appCheckVerified:true,firebaseAuthVerified:true,memberEligible:true,
+        membershipVerified:true,consentVerified:true,scopeAuthorized:true,privateAccessVerified:true,sovereignSessionAccepted:true,requestedFeatures:[]};
+      // Reservation must not become a license to remap the provider identity
+      // or alter the bound session/capacity/deadline after first issuance.
+      const participantBindings=binding.participantBindings as unknown as Committed["call"]["participantBindings"];
+      const bindingDigest=createHash("sha256").update(JSON.stringify({callId,scope,mode,participants,
+        providerResourceId:resource.resourceId,providerRoomId:room.opaqueId,expiresAtMs,
+        mappings:participants.map(x=>[x,participantBindings.find(b=>b.uid===x)?.opaqueId]),
+        quotaBounds:[bounds.participantSeconds,bounds.downstreamBytes,bounds.micros,bounds.cutoffAtMs,bounds.cutoffEnforcedRef,bounds.tariffRef],
+      })).digest("hex");
+      let priorLedger:Ledger,reservation:Reservation,committedAtMs:number;
+      if (previous) {
+        if (previous.callId!==callId || previous.providerResourceId!==resource.resourceId ||
+            previous.roomId!==room.opaqueId || previous.expiresAtMs!==expiresAtMs || previous.bindingDigest!==bindingDigest ||
+            !object(previous.priorLedger) || !object(previous.reservation) || !timeOk(previous.committedAtMs)) return deny();
+        priorLedger=previous.priorLedger as unknown as Ledger;reservation=previous.reservation as unknown as Reservation;committedAtMs=previous.committedAtMs;
+      } else {
+        priorLedger=currentLedger;
+        try { reservation=reserveApprovedCallProvider(session,evidence,priorLedger,bounds,now); } catch {return deny();}
+        committedAtMs=now;
+      }
+      const record:Committed={session,evidence,priorLedger,bounds,reservation,
+        currentLedger:previous?currentLedger:reservation.ledger,committedAtMs,committedTransactionRef:reservationPath,
+        call:{callId,scope,mode,status:"accepted",callerUid,participantUids:participants,acceptedUids:accepted,leftUids:left,rejectedUids:rejected,
+          provider:"livekit",providerResourceId:resource.resourceId,providerRoomId:room.opaqueId,participantBindings},room};
+      assertIsolatedLiveKitJoinAdmission({mode:"isolated_test",record,
+        principal:{uid,firebaseAuthVerified:true,appCheckVerified:true,currentEligibilityVerified:true,participantConsentVerified:true},nowMs:now});
+      if (!previous) {
+        tx.create(reservationPath,{callId,providerResourceId:resource.resourceId,roomId:room.opaqueId,expiresAtMs,bindingDigest,priorLedger,reservation,committedAtMs});
+        tx.set(ledgerPath,reservation.ledger as unknown as Record<string,unknown>);
+      }
+      return record;
+    });
+    // The transaction must actually commit before this line. Never sign/release
+    // a token from inside a retryable transaction or from a failed commit.
+    return issueIsolatedLiveKitJoinToken({mode:"isolated_test",record:admission,
+      principal:{uid,firebaseAuthVerified:true,appCheckVerified:true,currentEligibilityVerified:true,participantConsentVerified:true},
+      nowMs:options.now(),fixtureSigningKey:options.fixtureSigningKey});
+  };
+}

@@ -133,6 +133,15 @@ function prepareJoinClaims(
   };
 }
 
+/** Validate an isolated transaction candidate before staging reservation writes.
+ * This does not sign, publish, or verify an actual provider transaction. */
+export function assertIsolatedLiveKitJoinAdmission(args: {
+  mode: string; record: CommittedAdmission | null; principal: VerifiedPrincipal | null; nowMs: number;
+}): void {
+  if (!args || args.mode !== "isolated_test") return deny();
+  prepareJoinClaims(args.record, args.principal, args.nowMs);
+}
+
 /** Actual protocol/signature path in an isolated unit test; deliberately no
  * live issuer or API credential support, no public route, and no ambient env.
  * The issuer label is non-provider, so even these signed test JWTs cannot

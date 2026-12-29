@@ -18,6 +18,7 @@ const {
   getDoc,
   getDocs,
   setDoc,
+  deleteDoc,
 } = require("firebase/firestore");
 
 let env;
@@ -193,5 +194,30 @@ test("featured-ad viewing, reward-policy, campaign-version, financial-ledger and
   for (const path of protectedPaths) {
     await assertFails(getDoc(doc(alice, path)));
     await assertFails(setDoc(doc(alice, path), { status: "published", coins: 999999 }));
+  }
+});
+
+// Supplementary provider control ledgers are server-only. Even a forged
+// owner-looking client token must not manage credentials, quota or deletion.
+test("supplemental storage, retention and call provider records deny direct client access", async () => {
+  const paths = [
+    "supplementalPrivateMediaV1/probe-object",
+    "callProviderBindings/probe-call",
+    "callProviderResourceEvidence/probe-provider",
+    "callProviderQuotaLedgers/probe-provider",
+    "callProviderReservations/probe-call",
+    "callSessions/probe-call/providerConsents/probe-user",
+  ];
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    for (const path of paths) await setDoc(doc(db,path),{fixture:true,ownerUid:"alice"});
+  });
+  for (const db of [env.unauthenticatedContext().firestore(),env.authenticatedContext("alice").firestore(),env.authenticatedContext("owner",{superOwner:true,role:"super_owner"}).firestore()]) {
+    for (const path of paths) {
+      await assertFails(getDoc(doc(db,path)));
+      await assertFails(getDocs(collection(db,path.split("/").slice(0,-1).join("/"))));
+      await assertFails(setDoc(doc(db,path),{fixture:false}));
+      await assertFails(deleteDoc(doc(db,path)));
+    }
   }
 });
