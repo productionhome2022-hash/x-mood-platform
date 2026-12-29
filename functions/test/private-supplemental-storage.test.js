@@ -6,17 +6,36 @@ const bytes=Buffer.from('89504e470d0a1a0a00010203','hex');
 const generation='"immutable-etag"';
 const clock=Date.now();
 async function harness(provider='supabase', override={}) {
-  const {privateStorage,RESOURCES}=await import('../storage/private-storage.mjs');
+  const {privateStorage,RESOURCES,planQuotaReservation}=await import('../storage/private-storage.mjs');
   const r={...RESOURCES[provider],...Object.fromEntries(['private','versioningOff','noSnapshots','noSoftDelete','noReplication','noDerivedCopies','noPublicAccess','noClientCredentials','noPublicLinks','exclusiveWriteAccess','noCache','encryptionVerified','hardNoCharge','retentionVerified','providerDeletionVerified','quotaReadbackVerified','scannerVerified','acceptedRoute'].map(k=>[k,true])),
     approvalRef:'test-only',verificationRef:'test-only',checkedAt:clock-1000,expiresAt:clock+600000,maxBytes:6000000,storageCap:100000,egressCap:100000,classACap:100,classBCap:100,cardRequired:false,paidAddons:false,debtAllowed:false};
+  // Synthetic only: these values deliberately do not attest a live provider.
+  r.noChargeProof={account:r.account,provider,type:'provider-enforced-hard-stop',noOverage:true,noDebt:true,evidenceRef:'unit-financial',checkedAt:clock};
+  r.usage={account:r.account,provider,cycleRef:'unit-cycle',cycleStart:clock-10000,cycleEnd:clock+86400000,checkedAt:clock,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
+  r.objectPolicy={id:'2b42d123-54e3-458c-8f5b-c850e5b133f4',account:r.account,bucket:r.bucket,prefix:'xmood/private/v1/*',actions:['s3:DeleteObject','s3:GetObject','s3:PutObject'],bound:true,noAdditionalGrants:true,principalRef:'unit-object-principal',evidenceRef:'unit-object-policy',checkedAt:clock};
+  r.absencePolicy={account:r.account,bucket:r.bucket,prefix:'xmood/private/v1/*',action:'s3:ListBucket',bound:true,prefixRestricted:true,noAdditionalGrants:true,principalRef:'unit-list-principal',evidenceRef:'unit-absence-policy',checkedAt:clock};
   const calls=[],state={t:null,proof:null,cleaned:false,object:null,clock};
   const admission={project:'mawda-app-2026',projectNumber:'697303475139',uid:'unit-member',deviceId:'unit-device',revision:'unit-revision',expiresAt:clock+20000,
     firebaseVerified:true,appCheckVerified:true,deviceBound:true,nonceVerified:true,emailVerified:true,activeMember:true,consented:true,permitted:true,revoked:false,anonymous:false};
+  let reserved={storageBytes:0,uncachedBytes:0,classA:0,classB:0},counter=0,cleanupConsumed=false;
+  function receipt(t,operation,operationId,budget){
+    const prior={...reserved};
+    const total=operation==='cleanup'?{...prior}:planQuotaReservation({...r,provider},prior,budget);
+    reserved={...reserved,...total};
+    const receipt={account:r.account,provider,cycleRef:r.usage.cycleRef,usageEvidenceRef:r.usage.evidenceRef,objectId:t.objectId,operation,operationId,atomic:true,durable:true,replay:false,reservationRef:'unit-reservation-'+(++counter),ledgerRevision:'unit-ledger-'+counter,checkedAt:clock,budget,prior,total};
+    if(operation==='upload')Object.assign(receipt,{cleanupReserved:true,cleanupAllocationRef:'unit-cleanup-'+counter,cleanupAllocation:{storageBytes:0,uncachedBytes:t.bytes,classA:1,classB:2}});
+    if(operation==='cleanup') {
+      const o=t.uploadReceipt;
+      Object.assign(receipt,{cleanupReserveConsumed:true,replay:cleanupConsumed,originReservationRef:o.reservationRef,originCycleRef:o.cycleRef,originAllocationRef:o.cleanupAllocationRef,consumedAllocationRef:o.cleanupAllocationRef,heldBefore:{...budget},heldAfter:Object.fromEntries(Object.keys(budget).map(k=>[k,0]))});
+      cleanupConsumed=true;
+    }
+    return receipt;
+  }
   const deps={
     now:()=>state.clock,
     resourceReadback:async()=>r,
     admit:async(ctx,op)=>({...admission,...op}),
-    reserveUpload:async(p)=>state.t={...p,state:'reserved',createdAt:clock,deleteBy:clock+7200000,uploadUntil:clock+20000},
+    reserveUpload:async(p,r,a,budget)=>state.t={...p,state:'reserved',createdAt:clock,deleteBy:clock+7200000,uploadUntil:clock+20000,uploadReceipt:receipt(p,'upload',p.operationId,budget)},
     claimUpload:async(p,r,a,sha256)=>{
       assert.equal(state.t.state,'reserved');
       for(const field of ['objectId','uid','deviceId','target','kind','revision','provider','operationId'])assert.equal(p[field],state.t[field]);
@@ -29,12 +48,12 @@ async function harness(provider='supabase', override={}) {
       assert.equal(state.t.state,'quarantined');assert.equal(p.sha256,state.t.sha256);assert.equal(p.generation,state.t.generation);
       state.t={...state.t,state:'released'};
     },
-    reserveRead:async()=>state.t,
+    reserveRead:async(req)=>state.t.state==='released'?{...state.t,readReceipt:receipt(state.t,'read',req.operationId,{storageBytes:0,uncachedBytes:state.t.bytes,classA:0,classB:1})}:state.t,
     confirmRead:async()=>state.t.state==='released',
     authorizeUserDelete:async()=>state.t={...state.t,state:'cleanup-pending'},
     verifyCleanup:async p=>p,
-    claimCleanup:async()=>state.t={...state.t,state:'deleting'},
-    verifyAbsent:async t=>({...t,authorizedListing:true,objectAbsent:state.object===null,derivedAbsent:true,versionsAbsent:true,cacheAbsent:true}),
+    claimCleanup:async p=>state.t={...state.t,state:'deleting',cleanupReceipt:receipt(state.t,'cleanup',p.operationId,{storageBytes:0,uncachedBytes:state.t.bytes,classA:1,classB:2})},
+    verifyAbsent:async t=>({...t,authorizedListing:true,objectAbsent:state.object===null,derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,listPrincipalRef:r.absencePolicy.principalRef,listPrefix:'xmood/private/v1/'+t.objectId,listAccount:r.account,listBucket:r.bucket,listComplete:true,listEvidenceRef:'unit-list-proof',listCheckedAt:clock}),
     confirmDeleted:async()=>{state.cleaned=true;state.t={...state.t,state:'deleted'}},
     providerRequest:async req=>{
       calls.push(req);
@@ -133,4 +152,105 @@ test('revocation/tombstone between provider read and user response denies bytes'
   const h=await harness();await h.upload();await h.release();
   h.deps.confirmRead=async()=>false;
   await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+});
+
+test('Tigris exact conservative 5 decimal GB and account-wide usage plus reserved totals',async()=>{
+  const {RESOURCES,planQuotaReservation}=await import('../storage/private-storage.mjs');
+  assert.equal(RESOURCES.tigris.storageLimit,5_000_000_000);
+  const h=await harness('tigris');
+  h.r.storageCap=5*1024**3;await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
+  h.r.storageCap=100000;
+  h.r.usage.storageBytes=99990;
+  await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);assert.equal(h.calls.length,0);
+  const r={...h.r,provider:'tigris',storageCap:100,classACap:100,classBCap:100,usage:{storageBytes:50,classA:0,classB:0}};
+  assert.deepEqual(planQuotaReservation(r,{storageBytes:30,classA:1,classB:2},{storageBytes:10,classA:2,classB:3}),{storageBytes:40,classA:3,classB:5});
+  assert.throws(()=>planQuotaReservation(r,{storageBytes:40,classA:0,classB:0},{storageBytes:10,classA:0,classB:0}),/UNAVAILABLE/);
+  assert.throws(()=>planQuotaReservation(r,{storageBytes:0,classA:-1,classB:0},{storageBytes:0,classA:1,classB:0}),/UNAVAILABLE/);
+});
+test('unbound object policy, extra actions, absent list policy, wrong prefix or principal deny',async()=>{
+  for(const mut of [r=>r.objectPolicy.bound=false,r=>r.objectPolicy.actions.push('s3:ListBucket'),r=>delete r.absencePolicy,r=>r.objectPolicy.id='wrong',r=>r.objectPolicy.prefix='*',r=>r.absencePolicy.principalRef=r.objectPolicy.principalRef,r=>r.absencePolicy.prefixRestricted=false]){
+    const h=await harness('tigris');mut(h.r);await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);assert.equal(h.calls.length,0);
+  }
+});
+test('free label/no card/zero spend not hard no-charge evidence; stale/cross-account usage denied',async()=>{
+  for(const mut of [r=>delete r.noChargeProof,r=>r.noChargeProof.type='dashboard-free',r=>r.noChargeProof.noDebt=false,r=>r.usage.checkedAt=clock-900001,r=>r.usage.account='other',r=>r.usage.accountWide=false,r=>r.usage.cycleEnd=clock]){
+    const h=await harness('tigris');mut(h.r);await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);assert.equal(h.calls.length,0);
+  }
+});
+test('ledger receipt for wrong object/cycle, stale usage, replay, incomplete cleanup or dishonest total deny',async()=>{
+  for(const mut of [p=>p.objectId='wrong',p=>p.cycleRef='old-cycle',p=>p.usageEvidenceRef='older',p=>p.replay=true,p=>p.cleanupReserved=false,p=>p.total={...p.total,storageBytes:p.total.storageBytes-1},p=>p.durable=false]){
+    const h=await harness('tigris');const base=h.deps.reserveUpload;
+    h.deps.reserveUpload=async(...args)=>{const t=await base(...args);mut(t.uploadReceipt);return t;};
+    await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);assert.equal(h.calls.length,0);
+  }
+});
+test('usage refresh or cycle rollover invalidates old upload reservation before provider contact',async()=>{
+  const h=await harness('tigris');const t=await h.api.reserve({},h.request);h.request.objectId=t.objectId;
+  h.r.usage.evidenceRef='fresh-usage';
+  await assert.rejects(h.api.upload({},h.request,bytes),/UNAVAILABLE/);
+  assert.equal(h.calls.length,0);
+});
+test('read and cleanup require durable distinct operation receipts before provider call',async()=>{
+  const h=await harness('tigris');await h.upload();await h.release();
+  const old=h.deps.reserveRead;
+  h.deps.reserveRead=async(...args)=>{const t=await old(...args);t.readReceipt.operationId='another';return t;};
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);assert.equal(h.calls.length,2);
+  h.deps.reserveRead=old;
+  await h.api.requestDelete({},h.request);
+  const clean=h.deps.claimCleanup;
+  h.deps.claimCleanup=async(...args)=>{const t=await clean(...args);t.cleanupReceipt.cleanupReserveConsumed=false;return t;};
+  await assert.rejects(h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true}),/UNAVAILABLE/);
+  assert.equal(h.calls.length,2);
+});
+
+test('Tigris absence proof must match distinct principal and exact object key, fresh complete listing',async()=>{
+  for(const mut of [p=>p.listPrincipalRef='unit-object-principal',p=>p.listPrefix='xmood/private/v1/',p=>p.listComplete=false,p=>p.listCheckedAt=clock-30001]){
+    const h=await harness('tigris');await h.upload();await h.release();await h.api.requestDelete({},h.request);
+    const base=h.deps.verifyAbsent;h.deps.verifyAbsent=async(...args)=>{const p=await base(...args);mut(p);return p;};
+    await assert.rejects(h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true}),/UNAVAILABLE/);
+    assert.equal(h.state.cleaned,false);
+  }
+});
+
+test('cleanup consumes original reservation at near cap without a second account charge',async()=>{
+  const h=await harness('tigris');
+  h.r.classACap=5;h.r.classBCap=7; // Upload reserved 4/6, another cleanup would fail.
+  await h.upload();await h.release();await h.api.requestDelete({},h.request);
+  await h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true});
+  assert.equal(h.state.cleaned,true);
+  const c=h.state.t.cleanupReceipt;
+  assert.equal(c.total.classA,4);assert.equal(c.total.classB,6);
+  assert.equal(c.heldAfter.classA,0);assert.equal(c.heldAfter.classB,0);
+});
+test('cleanup preallocation wrong origin allocation, cycle, object, replay, stale receipt or added totals denies before IO',async()=>{
+  for(const mut of [c=>c.originReservationRef='foreign',c=>c.originCycleRef='foreign',c=>c.originAllocationRef='foreign',c=>c.consumedAllocationRef='foreign',c=>c.objectId='foreign',c=>c.replay=true,c=>c.checkedAt=clock-900001,c=>c.heldBefore.classA=0,c=>c.heldAfter.classA=1,c=>c.total.classA++,c=>c.reservationRef=c.originReservationRef]){
+    const h=await harness('tigris');await h.upload();await h.release();await h.api.requestDelete({},h.request);
+    const base=h.deps.claimCleanup;h.deps.claimCleanup=async(...args)=>{const t=await base(...args);mut(t.cleanupReceipt);return t;};
+    await assert.rejects(h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true}),/UNAVAILABLE/);
+    assert.equal(h.calls.length,2);
+  }
+});
+test('cleanup after cycle rollover requires explicit current-cycle durable carryover proof',async()=>{
+  for(const good of [false,true]){
+    const h=await harness('tigris');await h.upload();await h.release();await h.api.requestDelete({},h.request);
+    h.r.usage.cycleRef='next-unit-cycle';
+    const base=h.deps.claimCleanup;
+    h.deps.claimCleanup=async(...args)=>{
+      const t=await base(...args);const c=t.cleanupReceipt;
+      if(good){
+        c.rollover={provider:'tigris',account:h.r.account,objectId:t.objectId,originReservationRef:c.originReservationRef,originAllocationRef:c.originAllocationRef,fromCycleRef:c.originCycleRef,toCycleRef:h.r.usage.cycleRef,atomic:true,durable:true,preallocated:true,replay:false,allocationRef:'new-unit-allocation',ledgerRevision:'new-unit-revision',checkedAt:clock,budget:c.budget};
+        c.consumedAllocationRef=c.rollover.allocationRef;
+      }
+      return t;
+    };
+    const cleanup=h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true});
+    if(good){await cleanup;assert.equal(h.state.cleaned,true)}
+    else {await assert.rejects(cleanup,/UNAVAILABLE/);assert.equal(h.calls.length,2)}
+  }
+});
+test('actual provider usage can still deny cleanup if hard financial limit would be crossed',async()=>{
+  const h=await harness('tigris');await h.upload();await h.release();await h.api.requestDelete({},h.request);
+  h.r.usage.classA=99; // 1 more reaches conservative 100 limit.
+  await assert.rejects(h.api.destroy({provider:'tigris',objectId:h.request.objectId,operationId:'cleanup',systemAuthenticated:true}),/UNAVAILABLE/);
+  assert.equal(h.calls.length,2);
 });

@@ -4,10 +4,127 @@ import { createHash, randomUUID } from 'node:crypto';
 const BUCKET = 'x-mood-platform-media';
 export const RESOURCES = Object.freeze({
   supabase: Object.freeze({ account: 'egrtunjiqjleliskeulp', project: 'wlhgbskmmrqlhcksomwm', endpoint: 'https://wlhgbskmmrqlhcksomwm.supabase.co/storage/v1', region: 'Europe', bucket: BUCKET, storageLimit: 1_000_000_000, uncachedLimit: 5_000_000_000 }),
-  tigris: Object.freeze({ account: 'to_058e37935f25c36c58ab8b048b746d2e', project: 'to_058e37935f25c36c58ab8b048b746d2e', endpoint: 'https://t3.storage.dev', region: 'ams', bucket: BUCKET, storageLimit: 5 * 1024 ** 3, classALimit: 10_000, classBLimit: 100_000 }),
+  tigris: Object.freeze({ account: 'to_058e37935f25c36c58ab8b048b746d2e', project: 'to_058e37935f25c36c58ab8b048b746d2e', endpoint: 'https://t3.storage.dev', region: 'ams', bucket: BUCKET, storageLimit: 5_000_000_000, classALimit: 10_000, classBLimit: 100_000 }),
 });
 const MAX = 6_000_000;
 const MIN = 60_000;
+const PREFIX = 'xmood/private/v1/*';
+const TIGRIS_POLICY = '2b42d123-54e3-458c-8f5b-c850e5b133f4';
+const TIGRIS_ACTIONS = ['s3:DeleteObject','s3:GetObject','s3:PutObject'];
+const nonnegative = x => Number.isSafeInteger(x) && x >= 0;
+const quotaFields = provider => provider==='tigris'
+  ? ['storageBytes','classA','classB'] : ['storageBytes','uncachedBytes'];
+const quotaCaps = r => ({storageBytes:r.storageCap,uncachedBytes:r.egressCap,classA:r.classACap,classB:r.classBCap});
+const exactActions=(items,expected)=>Array.isArray(items)&&items.length===expected.length&&
+  [...items].sort().every((value,i)=>value===expected[i]);
+// A bounded conservative transaction calculation: never net current account
+// usage against local reserved totals, never credit deletion or failed attempts.
+// Any overlap double counts deliberately. Persist reservations by account/cycle;
+// carry unresolved storage/cleanup obligations into a new provider cycle.
+export function planQuotaReservation(resource, previousReserved, budget) {
+  const fields=quotaFields(resource.provider), caps=quotaCaps(resource), total={};
+  if(!previousReserved||!budget||!resource.usage)fail();
+  for(const key of fields) {
+    const current=resource.usage[key], prior=previousReserved[key], requested=budget[key];
+    if(![current,prior,requested].every(nonnegative)||!int(caps[key]))fail();
+    const next=prior+requested;
+    if(!nonnegative(next)||!nonnegative(current+next)||current+next>=caps[key])fail();
+    total[key]=next;
+  }
+  return Object.freeze(total);
+}
+function verifyFinancialEvidence(r, now) {
+  const p=r.noChargeProof;
+  // A dashboard plan label, zero current spend or no payment instrument is
+  // not hard enforcement. Provider evidence must establish no overage/debt.
+  if(!p||p.account!==r.account||p.provider!==r.provider||
+     p.type!=='provider-enforced-hard-stop'||p.noOverage!==true||p.noDebt!==true||
+     !id(p.evidenceRef)||!int(p.checkedAt)||p.checkedAt>now||now-p.checkedAt>15*MIN)fail();
+}
+function verifyTigrisPolicy(r,now) {
+  const p=r.objectPolicy, v=r.absencePolicy;
+  // Registration-only policy is currently unbound. The real ID is a pin, not
+  // evidence that binding, key, scoped absence/list or extra permissions exist.
+  if(!p||p.id!==TIGRIS_POLICY||p.account!==r.account||p.bucket!==r.bucket||
+    p.prefix!==PREFIX||!exactActions(p.actions,TIGRIS_ACTIONS)||p.bound!==true||
+    p.noAdditionalGrants!==true||!id(p.principalRef)||!id(p.evidenceRef)||
+    !int(p.checkedAt)||p.checkedAt>now||now-p.checkedAt>15*MIN)fail();
+  if(!v||v.account!==r.account||v.bucket!==r.bucket||v.prefix!==PREFIX||
+    v.action!=='s3:ListBucket'||v.bound!==true||v.prefixRestricted!==true||
+    v.noAdditionalGrants!==true||!id(v.principalRef)||v.principalRef===p.principalRef||
+    !id(v.evidenceRef)||!int(v.checkedAt)||v.checkedAt>now||now-v.checkedAt>15*MIN)fail();
+}
+function verifyQuotaReadback(r,now) {
+  const u=r.usage;
+  if(!u||u.account!==r.account||u.provider!==r.provider||!id(u.cycleRef)||
+    !int(u.cycleStart)||!int(u.cycleEnd)||u.cycleStart>now||u.cycleEnd<=now||
+    u.cycleEnd-u.cycleStart>32*24*60*MIN||!id(u.evidenceRef)||!int(u.checkedAt)||
+    u.checkedAt<u.cycleStart||u.checkedAt>now||now-u.checkedAt>15*MIN||
+    u.accountWide!==true||quotaFields(r.provider).some(k=>!nonnegative(u[k])))fail();
+}
+function uploadBudget(bytes) { return Object.freeze({storageBytes:bytes,uncachedBytes:bytes*4,classA:4,classB:6,scanBytes:bytes,cleanupReserved:true}); }
+function readBudget(bytes) { return Object.freeze({storageBytes:0,uncachedBytes:bytes,classA:0,classB:1}); }
+function cleanupBudget(bytes) { return Object.freeze({storageBytes:0,uncachedBytes:bytes,classA:1,classB:2}); }
+function requireReceipt(r,t,receipt,budget,operation,operationId,now) {
+  const fields=quotaFields(r.provider), caps=quotaCaps(r);
+  if(!receipt||receipt.provider!==r.provider||receipt.account!==r.account||
+    receipt.cycleRef!==r.usage.cycleRef||receipt.usageEvidenceRef!==r.usage.evidenceRef||
+    receipt.objectId!==t.objectId||receipt.operation!==operation||receipt.operationId!==operationId||
+    receipt.atomic!==true||receipt.durable!==true||receipt.replay!==false||
+    !id(receipt.reservationRef)||!id(receipt.ledgerRevision)||!int(receipt.checkedAt)||
+    receipt.checkedAt>now||now-receipt.checkedAt>15*MIN||
+    !receipt.budget||fields.some(k=>receipt.budget[k]!==budget[k])||
+    !receipt.prior||!receipt.total)fail();
+  if(operation==='upload') {
+    if(receipt.cleanupReserved!==true||!id(receipt.cleanupAllocationRef)||
+      !receipt.cleanupAllocation||fields.some(k=>receipt.cleanupAllocation[k]!==cleanupBudget(t.bytes)[k]))fail();
+  }
+  if(operation!=='cleanup') {
+    const total=planQuotaReservation(r,receipt.prior,budget);
+    if(fields.some(k=>receipt.total[k]!==total[k]))fail();
+    return;
+  }
+  // Cleanup spends a subset of the original upload reservation, not a second
+  // account reservation. Require immutable original receipt and exact held
+  // allocation CAS consumption. An old billing cycle must first be durably
+  // carried into the current cycle by the authoritative ledger.
+  const u=t.uploadReceipt;
+  if(!u||u.provider!==r.provider||u.account!==r.account||u.objectId!==t.objectId||
+    u.operation!=='upload'||u.operationId!==t.operationId||u.atomic!==true||u.durable!==true||u.replay!==false||
+    !id(u.ledgerRevision)||!int(u.checkedAt)||u.checkedAt>now||!u.budget||!u.total||
+    fields.some(k=>u.budget[k]!==uploadBudget(t.bytes)[k]||!nonnegative(u.total[k]))||
+    u.cleanupReserved!==true||!id(u.reservationRef)||!id(u.cleanupAllocationRef)||
+    !id(u.cycleRef)||!u.cleanupAllocation||fields.some(k=>u.cleanupAllocation[k]!==budget[k])||
+    receipt.cleanupReserveConsumed!==true||receipt.originReservationRef!==u.reservationRef||
+    receipt.originCycleRef!==u.cycleRef||receipt.originAllocationRef!==u.cleanupAllocationRef)fail();
+  let activeRef=u.cleanupAllocationRef;
+  if(u.cycleRef!==r.usage.cycleRef) {
+    const c=receipt.rollover;
+    if(!c||c.provider!==r.provider||c.account!==r.account||c.objectId!==t.objectId||
+      c.originReservationRef!==u.reservationRef||c.originAllocationRef!==u.cleanupAllocationRef||
+      c.fromCycleRef!==u.cycleRef||c.toCycleRef!==r.usage.cycleRef||
+      c.atomic!==true||c.durable!==true||c.preallocated!==true||c.replay!==false||
+      !id(c.allocationRef)||c.allocationRef===u.cleanupAllocationRef||
+      !id(c.ledgerRevision)||!int(c.checkedAt)||c.checkedAt<r.usage.cycleStart||
+      c.checkedAt>now||!c.budget||fields.some(k=>c.budget[k]!==budget[k]))fail();
+    activeRef=c.allocationRef;
+  } else if(receipt.rollover!==undefined)fail();
+  if(receipt.consumedAllocationRef!==activeRef||!receipt.heldBefore||!receipt.heldAfter||
+    receipt.reservationRef===u.reservationRef||receipt.ledgerRevision===u.ledgerRevision)fail();
+  for(const key of fields) {
+    // All held operations still count toward cumulative account reservations;
+    // only the remaining cleanup earmark changes from exact budget to zero.
+    const before=receipt.prior[key],after=receipt.total[key];
+    const current=r.usage[key],amount=budget[key];
+    if(![before,after,current,amount].every(nonnegative)||before<amount||after!==before||
+      receipt.heldBefore[key]!==amount||receipt.heldAfter[key]!==0||
+      (u.cycleRef===r.usage.cycleRef&&before<u.total[key])||
+      // Deletion adds no storage. Check positive actual billed request/egress
+      // units against the provider cap without charging the earmark twice.
+      (amount>0&&(!nonnegative(current+amount)||current+amount>=caps[key])))fail();
+  }
+}
+
 const kinds = Object.freeze({
   'profile-image': ['image/jpeg','image/png','image/webp'],
   'room-media': ['image/jpeg','image/png','image/webp'],
@@ -37,7 +154,10 @@ function verifyResource(provider, r, now, cleanup=false) {
   if (provider === 'supabase' && (!int(r.egressCap) || r.egressCap > b.uncachedLimit)) fail();
   if (provider === 'tigris' && (!int(r.classACap) || r.classACap > b.classALimit ||
       !int(r.classBCap) || r.classBCap > b.classBLimit)) fail();
-  return Object.freeze({...r,provider});
+  const verified=Object.freeze({...r,provider});
+  verifyFinancialEvidence(verified,now); verifyQuotaReadback(verified,now);
+  if(provider==='tigris')verifyTigrisPolicy(verified,now);
+  return verified;
 }
 async function boundedBody(response, size) {
   if (!response?.body || response.headers.get('content-length') !== String(size)) fail();
@@ -182,9 +302,10 @@ export function privateStorage(deps) {
       objectId:randomUUID(),operationId:req.operationId,bytes:req.bytes,mime:req.mime};
     // Ledger chooses the approved per-service retention (not user input), reserves
     // storage, scan/read/delete/absence probes, worst-case egress and cleanup headroom.
-    const budget=Object.freeze({storageBytes:req.bytes,uncachedBytes:req.bytes*4,classA:4,classB:6,scanBytes:req.bytes,cleanupReserved:true});
+    const budget=uploadBudget(req.bytes);
     const t=ticket(await deps.reserveUpload(proposed,r,a,budget),proposed,['bytes','mime','deviceId']);
     if(t.state!=='reserved'||t.createdAt>now()||t.deleteBy<=now()) fail();
+    requireReceipt(r,t,t.uploadReceipt,budget,'upload',req.operationId,now());
     return {objectId:t.objectId,state:'reserved'}; // no provider paths, tokens, or URLs.
   }
   async function upload(ctx,req,body) {
@@ -198,6 +319,7 @@ export function privateStorage(deps) {
     try {
       if(t.state!=='uploading'||t.bytes!==bytes.length||t.sha256!==digest(bytes)||!sniff(bytes,t.mime)||
          t.deleteBy<=now()||!int(t.uploadUntil)||t.uploadUntil<=now()) fail();
+      requireReceipt(r,t,t.uploadReceipt,uploadBudget(t.bytes),'upload',req.operationId,now());
       const deadline=Math.min(t.deleteBy,t.uploadUntil,a.expiresAt);
       proof=await transport(r.provider,deps.providerRequest,r,now).put({...t,deadline},bytes);
       if(now()>=deadline) fail();
@@ -223,6 +345,7 @@ export function privateStorage(deps) {
     if(!t||!matches(t,expected,['provider','kind','target','objectId'])||t.state!=='released'||
        !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!t.generation||
        !int(t.deleteBy)||t.deleteBy<=now()||!kinds[t.kind]?.includes(t.mime)) fail();
+    requireReceipt(r,t,t.readReceipt,readBudget(t.bytes),'read',req.operationId,now());
     const deadline=Math.min(t.deleteBy,a.expiresAt);
     const result=await transport(r.provider,deps.providerRequest,r,now).get({...t,deadline});
     if(now()>=deadline) fail();
@@ -245,11 +368,17 @@ export function privateStorage(deps) {
     const t=await deps.claimCleanup(p,r,now());
     if(!t||t.provider!==p.provider||t.objectId!==p.objectId||t.state!=='deleting'||
        !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!kinds[t.kind]?.includes(t.mime)) fail();
+    requireReceipt(r,t,t.cleanupReceipt,cleanupBudget(t.bytes),'cleanup',p.operationId,now());
     const verified=await transport(r.provider,deps.providerRequest,r,now).remove(t);
     const proof=await deps.verifyAbsent(verified,r);
     if(!proof||!matches(proof,verified,['provider','objectId','generation','sha256'])||
        proof.authorizedListing!==true||proof.objectAbsent!==true||proof.derivedAbsent!==true||
        proof.versionsAbsent!==true||proof.cacheAbsent!==true) fail();
+    if(r.provider==='tigris'&&(proof.listPrincipalRef!==r.absencePolicy.principalRef||
+      proof.listPrefix!==keyFor(t.objectId)||proof.listAccount!==r.account||
+      proof.listBucket!==r.bucket||proof.listComplete!==true||
+      !id(proof.listEvidenceRef)||!int(proof.listCheckedAt)||
+      proof.listCheckedAt>now()||now()-proof.listCheckedAt>30_000))fail();
     await deps.confirmDeleted(verified,proof);
   }
   return Object.freeze({reserve,upload,release,read,requestDelete,destroy});

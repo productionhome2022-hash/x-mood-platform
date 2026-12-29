@@ -192,6 +192,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2 # parent commit is required only for stale-evidence negative tests
           persist-credentials: false
       - name: Require exact current SHA for independent checks
         env:
@@ -228,7 +229,8 @@ jobs:
       - name: Extract exact-source provider and route dependency inventory (not release acceptance)
         run: |
           set -euo pipefail
-          node --test tool/scoped_release_design.test.cjs tool/dependency_candidate_applicability.test.cjs tool/media_route_admission_contract.test.cjs
+          node --test tool/scoped_release_design.test.cjs tool/dependency_candidate_applicability.test.cjs tool/media_route_admission_contract.test.cjs tool/scoped_callable_static.test.cjs tool/scoped_callable_factory_ast.test.cjs
+          python3 -m unittest discover -s tool -p test_verify_isolated_lane_evidence.py
           node -e 'console.log(JSON.stringify(require("./scripts/verify-scoped-release-design.cjs").readExactCommittedRegistry()))'
           node scripts/extract-scoped-route-inventory.cjs . HEAD > machine-route-inventory.json
           node -e 'const r=require("./machine-route-inventory.json"); if(r.sourceSha!==process.env.CANDIDATE_SHA) process.exit(1); if(r.inventoryComplete!==false || r.releaseAuthorized!==false || r.actualNetworkAccess!==false) process.exit(1); console.log(JSON.stringify({status:"BLOCKED_UNMAPPED",sourceSha:r.sourceSha,files:r.files.length,rows:r.rows.length,errors:r.errors.length}))'
