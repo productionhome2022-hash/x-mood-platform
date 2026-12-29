@@ -290,7 +290,10 @@ def publication(f, api, existing_body=None, trigger=None, run_id=None):
             return proof
     if f["document_commit"]==f["main_sha"]:
         require(isinstance(trigger,dict) and trigger.get("ref")=="refs/heads/main" and trigger.get("after")==f["document_commit"] and trigger.get("repository",{}).get("full_name")==REPO and not trigger.get("deleted"),"Actual triggering push payload does not prove exact main publication")
+        if f.get("direct_amendment_transition"):
+            require(trigger.get("before")==f["direct_amendment_transition"]["previous_published_main"],"Direct approval requires authenticated atomic C→A push; hidden candidate must never have been main")
         return verify_run(run_id)
+    require(not f.get("direct_amendment_transition"),"Initial direct publication requires its original authenticated C→A push event; no late inferred publication")
     # Initial sync may be retried on a later main push. Retrieve the actual
     # original adoption commit's authenticated original push run, never use
     # the subsequent run's time. API results must prove exact SHA and workflow.
