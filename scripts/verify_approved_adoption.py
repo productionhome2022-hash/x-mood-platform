@@ -354,6 +354,8 @@ def current_v2(f,pub,payload,archive_blob,text):
     visual={}
     if f.get("visual_reference_inventories"):
         visual["Approved visual reference inventories"]="; ".join(f'{r["path"]} ({r["count"]} reference PNGs, SHA256 {r["sha256"]}, Git blob {r["git_blob"]})' for r in f["visual_reference_inventories"])+". Reference-only design scope; no production-quality/native-resolution or release acceptance claimed. Original independent wide and portrait Full HD/4K variants and actual verification remain required under the Constitution."
+    if any("/approved-mobile-ui-" in r["path"] for r in f.get("visual_reference_inventories",[])):
+        visual["Approved mobile UI style scope"]="Only the four day/night landing/home visual references are approved; other mobile screens follow palette, gradients, glow, effects and icon color/style only. Constitution governs layout, content, functionality, access and navigation. These reference images are not production acceptance; independent original Full HD/4K quality requirements apply to cinematic scenes."
     if f.get("visual_reference_retirement"):
         retirement=f["visual_reference_retirement"]
         visual["Retired unapproved visual UI references"]=f'{len(retirement["removed_paths"])} unapproved UI-screen PNGs excluded from active inventory/tree; {len(retirement["retained_paths"])} original approved scene paths/blobs retained unchanged. Entire prior Issue and inventory remain historical evidence; no UI screen design acceptance implied.'
@@ -398,6 +400,25 @@ def append_new_design_trace(f,pub,trace,text):
     require(after[:-1]==rows and after[-1]==row,"Prior trace rows changed during design task append")
     return result
 
+def append_mobile_style_trace(f,pub,trace,text,introduced):
+    # Exact user-approved mobile UI references, separate from cinematic scene
+    # references and from the previously retired unapproved UI inventory.
+    rows=validate_trace(trace,text)
+    require(len(introduced)==1 and introduced[0]["count"]==4,"Mobile style reference scope must be exactly one four-image inventory")
+    rec=introduced[0]
+    root=rec["path"].rsplit("/",1)[0]
+    require(re.fullmatch(r"assets/design_references/approved-mobile-ui-\d{8}",root),"Unexpected mobile style inventory root")
+    refs=["4.10.3.1","4.10.3.2"]
+    require(all(re.search(r"(?m)^"+re.escape(ref)+r"\. ",text) for ref in refs),"Approved mobile style authority provisions missing")
+    task_id="MOBILE-STYLE-"+f["source_commit"][:12].upper()
+    if any(row["task_id"]==task_id for row in rows):return trace
+    row={"task_id":task_id,"request":"Implement approved mobile visual style on remaining constitution-governed screens, then perform actual visual/functional acceptance","scope":"Only four approved mobile reference images (day/night landing and home); extend their palette, gradients, glow, visual effects and icon color/style to remaining screens. The Constitution governs all layout, content, functions, navigation, access and auth-state visibility; no additional UI image approved.","constitutional_refs":refs,"paths":[rec["path"]],"resources":[f'Exactly four reference-only mobile UI PNGs, inventory SHA256 {rec["sha256"]}; separate from retained four cinematic scene references'],"dependencies":["Actual approved operative source and verified manifest inventory","Responsive UI implementation scope and constitutional screen/role rules","Applicable measurable visual, accessibility and functional acceptance gates"],"risk":"Reference images are not built/accepted screens; no additional UI mockups approved; do not infer content, service availability, role access or layout changes from visual style","rollback":"Keep existing approved cinematic references and previous compatible UI functions; use authorized safe rollback if actual validation fails","responsible":"Assigned implementation executor; Super Owner for required approvals","plan":"Derive reusable palette, gradients, effects and icon styling from only the four reference images. Apply to constitution-compliant layouts/content and validate actual responsive behavior without inventing screens or roles.","authorization":"Super Owner approved only four mobile visual references and their visual-style extension; actual implementation/acceptance remains within applicable constitutional scope and exact gates","acceptance":"Actual implemented screens maintain approved style and constitution-specific layout/content, readable contrast, responsiveness, permitted functions and access. No production acceptance until exact-source tests and applicable live verification.","stage":"Pending style implementation and actual acceptance","status":"PENDING","source_sha":f["source_commit"],"artifact_hashes":[],"evidence":[],"next_action":"Translate approved reference style into authorized design tokens/UI implementation; record exact artifact/tests and actual visual acceptance, no fifth reference or inferred approval.","recorded_utc":pub["publication_observed_utc"]}
+    end="\n]\n```\n";require(trace.endswith(end),"Unexpected prior trace formatting; refusing rewrite")
+    serialized="\n".join("  "+line for line in json.dumps(row,ensure_ascii=False,indent=2).splitlines())
+    result=trace[:-len(end)]+",\n"+serialized+end
+    after=validate_trace(result,text);require(after[:-1]==rows and after[-1]==row,"Previous trace rows changed during mobile style task append")
+    return result
+
 def append_new_visual_trace(f,pub,trace,text):
     rows=validate_trace(trace,text)
     inventories=f.get("visual_reference_inventories",[])
@@ -406,6 +427,9 @@ def append_new_visual_trace(f,pub,trace,text):
     previous_text=read_at(prior["main_commit"],prior["path"]).decode()
     introduced=[r for r in inventories if r["path"].rsplit("/",1)[0]+"/" not in previous_text]
     if not introduced:return trace
+    if any(re.fullmatch(r"assets/design_references/approved-mobile-ui-\d{8}/reference-inventory\.json",r["path"]) for r in introduced):
+        require(all(re.fullmatch(r"assets/design_references/approved-mobile-ui-\d{8}/reference-inventory\.json",r["path"]) for r in introduced),"Mixed mobile-style and cinematic inventory introductions require separate scope")
+        return append_mobile_style_trace(f,pub,trace,text,introduced)
     task_id="VISUAL-REFERENCE-"+f["source_commit"][:12].upper()
     if any(row["task_id"]==task_id for row in rows):return trace
     refs=["4.3.1.1","4.5.3","4.5.3.1","4.5.4","4.5.5","4.6.1.1","4.6.1.2","4.10.3.1","4.10.3.2","4.10.3.3","4.10.3.4","4.10.3.5","4.10.3.6","4.20.7","4.20.7.1"]

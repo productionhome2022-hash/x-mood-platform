@@ -1,6 +1,6 @@
 # Firebase & Google Cloud Identifier Register — X-MOOD PLATFORM
 
-**المرجعية الدستورية الوحيدة:** [X-MOOD PLATFORM — الدستور الأعلى للحوكمة](governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-004.md)، الإصدار `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-004`، بعد نشره ونفاذه.
+**المرجعية الدستورية الوحيدة:** [X-MOOD PLATFORM — الدستور الأعلى للحوكمة](governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-29-APPROVED-005.md)، الإصدار `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-005`، بعد نشره ونفاذه.
 **آخر مطابقة للمستودع:** 21 ديسمبر 2026
 **الغرض:** سجل المعرفات غير السرية وحالة مطابقتها. وجود معرف في ملف لا يثبت وحده نجاح الاتصال أو النشر.
 
