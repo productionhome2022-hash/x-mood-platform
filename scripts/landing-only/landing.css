@@ -151,3 +151,10 @@ html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#164db1,#682c87,#981
  .header-identity .desktop-tagline[data-fit="62"]{font-size:calc(var(--identity-size)*0.62)}
  .header-identity .desktop-tagline[data-fit="60"]{font-size:calc(var(--identity-size)*0.60)}
 }
+
+/* Match the installed PWA's OS-controlled chrome to the approved dark header.
+   Only real safe-area insets are drawn; no extra blue strip or duplicate bar. */
+html{background:#0a0e20}
+@media (display-mode:standalone){
+  body::after{content:"";display:block;flex:0 0 env(safe-area-inset-bottom,0px);background:#0a0e20}
+}
