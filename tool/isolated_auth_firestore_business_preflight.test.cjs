@@ -33,11 +33,13 @@ test("separate runner mounts, stages, hashes only fixed email renewal and verifi
  assert.match(w,/permissions:\n  contents: read/);assert.match(w,/persist-credentials: false/);assert.match(w,/ref: \$\{\{ github.sha \}\}/);assert.doesNotMatch(w,/id-token: write|secrets\.|firebase deploy|gcloud auth|billing/);
  const generic=fs.readFileSync(path.join(root,"functions/scripts/verify-local-emulator-launch.cjs"),"utf8");assert.match(generic,/PRODUCTION_STORAGE_RESOURCE_ID_UNVERIFIED/);assert.match(generic,/ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED/);
 });
-test("official Admin default app is injected after actual dual proof; fixture does not sign in or send email",()=>{
+test("official Admin default app is injected after actual dual proof; real local sign-in is exact and no email is sent",()=>{
  const s=fs.readFileSync(path.join(root,entry),"utf8");
  assert.ok(s.indexOf("requireVerifiedAuthFirestoreRoute()")<s.indexOf('require("firebase-admin/app")'));assert.ok(s.indexOf("injectedDb.settings(")<s.indexOf('require("../../lib/index")'));
  assert.match(s,/const credential=applicationDefault\(\)/);assert.match(s,/assert.strictEqual\(db,injectedDb/);assert.match(s,/assert.strictEqual\(auth,getAuth\(app\)\)/);assert.match(s,/credentialAttempts,0/);assert.match(s,/networkAttempts,0/);
- assert.match(s,/auth.createUser\(\{ uid, email, emailVerified: true \}\)/);assert.doesNotMatch(s,/password:\s*["']|createCustomToken\(|signInWith|sendEmailVerification\(|sendSignInLinkToEmail/);
+ assert.match(s,/auth.createUser\(\{ uid, email, emailVerified: true \}\)/);assert.equal((s.match(/auth.createUser\(\{ uid, email, emailVerified: true, password \}\)/g)||[]).length,2);
+ const exact='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=isolated-emulator-required-placeholder';
+ assert.equal(s.split(exact).length,2);assert.doesNotMatch(s.replace(exact,"LOCAL_AUTH_ENDPOINT"),/password:\s*["']|createCustomToken\(|signInWith|sendEmailVerification\(|sendSignInLinkToEmail/);
  assert.match(s,/Local emulator fixture changes verified state/);
 });
 
@@ -93,4 +95,27 @@ test("diagnostic projects fixed vocabulary only: no addresses, inode, PIDs or ex
  assert.match(launcher,/diagnose_listeners; fail "non-scope-listener"/);
  assert.match(launcher,/diagnose_listeners; fail "non-IPv4-listener"/);
  assert.match(launcher,/diagnose_listeners; fail "combined-emulator-readiness-timeout"/);
+});
+
+test("renewal notification requests require exact locally verified claims and reject foreign issuer, audience, provider and UID",()=>{
+ const s=fs.readFileSync(path.join(root,entry),"utf8");
+ const match=s.match(/\/\/ BEGIN_LOCAL_RENEWAL_CLAIM_VALIDATION\n([\s\S]*?)\/\/ END_LOCAL_RENEWAL_CLAIM_VALIDATION/);
+ assert.ok(match);const validate=new Function("assert",match[1]+"\nreturn assertVerifiedLocalRenewalClaims;")(assert);
+ const project="mawda-app-2026",uid="fixture-user",email="fixture@example.invalid",token={uid,sub:uid,aud:project,iss:"https://securetoken.google.com/"+project,email,email_verified:true,firebase:{sign_in_provider:"password"}};
+ // Pure negative fixtures exercise only the local post-verification validator;
+ // none is used as a Firebase credential or passed to a callable.
+ assert.doesNotThrow(()=>validate(token,uid,email,true,project));
+ for(const t of [{...token,aud:"foreign-project"},{...token,iss:"https://other.invalid/"+project},{...token,uid:"other"},{...token,sub:"other"},{...token,email:"different@example.invalid"},{...token,email_verified:false},{...token,firebase:{sign_in_provider:"anonymous"}},{...token,firebase:undefined}])assert.throws(()=>validate(t,uid,email,true,project));
+ assert.throws(()=>validate(token,uid,email,true,"other-project"));
+ const helper=s.slice(s.indexOf("async function freshLocalAuthRequest"),s.indexOf('test("actual server renewal'));
+ assert.match(helper,/assert\.deepEqual\(route\.endpoints\.auth, \{host:"127\.0\.0\.1",port:9099\}\)/);
+ assert.match(helper,/fetch\("http:\/\/127\.0\.0\.1:9099\/identitytoolkit\.googleapis\.com\/v1\/accounts:signInWithPassword\?key=isolated-emulator-required-placeholder"/);
+ assert.match(helper,/auth\.verifyIdToken\(result\.idToken,true\)/);
+ assert.ok(helper.indexOf("auth.verifyIdToken(")<helper.indexOf("assertVerifiedLocalRenewalClaims("));assert.ok(helper.indexOf("auth.getUser(")<helper.indexOf("return {data,auth:{uid,token}}"));
+ assert.doesNotMatch(helper,/console\.|logger\.|https:\/\/[^"+]+/);
+ assert.match(s,/lastVerifiedAtMs = expiryMs - EMAIL_VERIFICATION_CYCLE_MS/);
+ assert.match(s,/getMyNotifications\.run\(request\(uid\)\).*permission-denied/);
+ assert.match(s,/getMyNotifications\.run\(unverifiedRequest\).*permission-denied/);
+ assert.match(s,/getMyNotifications\.run\(verifiedBlockedRequest\).*permission-denied/);
+ assert.match(s,/renewedWarning\.isRead,true/);
 });

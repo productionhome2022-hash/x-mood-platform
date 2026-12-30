@@ -83,6 +83,13 @@ EXPECTED_NOTIFICATION_UI = {
     "logout and same UID relogin invalidate pending acknowledgment and redact prior notices",
 }
 
+EXPECTED_DISCOVERY_UI = {
+    "discovery projection requires canonical member rows and ignores unsolicited links",
+    "malformed member response retries and actual horizontal controls filter only loaded members at 320",
+    "profile opens only after exact fresh list and duplicate selection is locked",
+    "stage change and same UID relogin invalidate delayed member navigation",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -104,6 +111,8 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_SUPPORT_ENTRY, "SUPPORT_ENTRY_WIDGET"
     elif suite == "notification_ui":
         expected, prefix = EXPECTED_NOTIFICATION_UI, "MEMBER_NOTIFICATION_WIDGET"
+    elif suite == "discovery_ui":
+        expected, prefix = EXPECTED_DISCOVERY_UI, "MEMBER_DISCOVERY_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -139,6 +148,7 @@ def verify(data, suite="profile"):
     incoming_call_loaders = 0
     support_entry_loaders = 0
     notification_ui_loaders = 0
+    discovery_ui_loaders = 0
     for i, record in starts.items():
         result = finishes[i]
         if result.get("result") != "success" or result.get("skipped") is not False or result.get("retried") is True:
@@ -196,6 +206,13 @@ def verify(data, suite="profile"):
                 }:
                     raise ValueError("unexpected notification suite loader")
                 notification_ui_loaders += 1
+            if suite == "discovery_ui":
+                if record.get("name") not in {
+                    "loading test/widgets/member_discovery_view_test.dart",
+                    "loading /work/test/widgets/member_discovery_view_test.dart",
+                }:
+                    raise ValueError("unexpected discovery suite loader")
+                discovery_ui_loaders += 1
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -208,6 +225,8 @@ def verify(data, suite="profile"):
         raise ValueError("support entry suite loader inventory mismatch")
     if suite == "notification_ui" and notification_ui_loaders != 1:
         raise ValueError("notification suite loader inventory mismatch")
+    if suite == "discovery_ui" and discovery_ui_loaders != 1:
+        raise ValueError("discovery suite loader inventory mismatch")
     if len(passed) != len(expected) or set(passed) != expected:
         raise ValueError("reviewed widget test inventory mismatch")
     return {"status": prefix + "_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
@@ -217,5 +236,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call|support_entry|notification_ui]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call|support_entry|notification_ui|discovery_ui]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

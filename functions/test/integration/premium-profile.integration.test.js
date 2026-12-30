@@ -201,6 +201,58 @@ test("premium profile features enforce entitlements, count unique views, and ran
     assert.ok(discovered.findIndex((member) => member.uid === targetUid) <
       discovered.findIndex((member) => member.uid === regularUid));
 
+    // Synthetic isolated Firestore record only; no actual Owner review,
+    // biometric enrollment, external account or provider is invoked. Both real
+    // production callables must apply the same read-time projection controls.
+    const fixtureLinks = {
+      instagram: "https://instagram.com/fixture_member",
+      whatsapp: "https://wa.me/000000000",
+    };
+    await targetRef.update({
+      profileSocialLinks: fixtureLinks,
+      approvedSocialLinks: { x: "https://x.com/stale_fixture", whatsapp: "https://wa.me/111111111" },
+      hiddenSocialLinks: ["whatsapp"],
+    });
+    async function readBothLinks(expected) {
+      const discoveryView = (await discoverMembers.run(call(viewerUid))).members.find(member=>member.uid===targetUid);
+      assert.ok(discoveryView, "eligible public target remains discoverable");
+      const profileView = await getMemberProfile.run(call(viewerUid, { userId: targetUid }));
+      assert.deepEqual(discoveryView.socialLinks, expected);
+      assert.deepEqual(profileView.socialLinks, expected);
+      for(const projected of [discoveryView,profileView]) {
+        for(const privateField of ["approvedSocialLinks","profileSocialLinks","hiddenSocialLinks","biometricVerification","canManageSocialLinks"]) {
+          assert.equal(Object.hasOwn(projected,privateField),false,`${privateField} must remain private`);
+        }
+      }
+    }
+    await readBothLinks({});
+    const fixtureLease = {
+      status: "verified", verificationMethod: "super_owner_manual_review",
+      trustModel: "server_authoritative_owner_decision", reviewerRole: "super_owner",
+      reviewerMfaVerified: true, decision: "accepted", reviewerUid: "fixture_reviewer",
+      reviewRequestId: "fixture_review_request_01", accountUid: targetUid,
+      acceptedAt: Timestamp.fromMillis(now - 10_000), reviewerMfaAt: Timestamp.fromMillis(now - 11_000),
+      expiresAt: Timestamp.fromMillis(now + 600_000),
+    };
+    await targetRef.update({ biometricVerification:fixtureLease });
+    await readBothLinks({instagram:fixtureLinks.instagram});
+    const selfLinks = await getMemberProfile.run(call(targetUid, {userId:targetUid}));
+    assert.deepEqual(selfLinks.socialLinks,fixtureLinks);
+    assert.deepEqual(selfLinks.hiddenSocialLinks,["whatsapp"]);
+    assert.equal(selfLinks.canManageSocialLinks,true);
+    // Current hidden settings, malformed privacy, revocation and expiry must
+    // be reflected on the very next read even if the cached field stays set.
+    await targetRef.update({ hiddenSocialLinks:["instagram","whatsapp"] });
+    await readBothLinks({});
+    await targetRef.update({ hiddenSocialLinks:{ whatsapp:true } });
+    await readBothLinks({});
+    await targetRef.update({ hiddenSocialLinks:[], biometricVerification:{ ...fixtureLease, revokedAt:Timestamp.fromMillis(now) } });
+    await readBothLinks({});
+    await targetRef.update({ biometricVerification:{ ...fixtureLease, expiresAt:Timestamp.fromMillis(now) } });
+    await readBothLinks({});
+    await targetRef.update({ biometricVerification:{ ...fixtureLease, accountUid:viewerUid } });
+    await readBothLinks({});
+
     await assert.rejects(
       () => getMemberProfile.run(call(minorUid, { userId: targetUid })),
       (error) => error && error.code === "permission-denied",

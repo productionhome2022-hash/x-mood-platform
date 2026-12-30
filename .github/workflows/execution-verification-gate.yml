@@ -858,6 +858,66 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  independent_discovery_ui_widget:
+    # Component-only test lane. It cannot satisfy emulator, actual-device or
+    # final governance acceptance and cannot publish or promote a candidate.
+    name: Independent isolated member discovery widgets (not release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated widget tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: false
+      - name: Review widget-only procedure and reject invalid terminal events
+        run: |
+          bash -n scripts/run-isolated-profile-widget.sh
+          node --test tool/isolated_profile_widget_contract.test.cjs tool/member_discovery_ui_contract.test.cjs
+          python3 -m unittest discover -s tool -p test_verify_profile_widget_events.py
+      - name: Recheck exact current SHA before isolated launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - name: Run reviewed member discovery widgets with no production configuration or routed network
+        id: isolated_discovery_ui_widget
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/run-isolated-profile-widget.sh "$SHA" "$RUNNER_TEMP/xmood-member-discovery-widget-$GITHUB_RUN_ATTEMPT" discovery_ui
+      - name: Preserve exact-SHA component-only diagnostic evidence
+        if: always() && (steps.isolated_discovery_ui_widget.outcome == 'success' || steps.isolated_discovery_ui_widget.outcome == 'failure' || steps.isolated_discovery_ui_widget.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-member-discovery-widget-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-member-discovery-widget-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
   independent_firestore_rules:
     name: Isolated Firestore Rules only (not Storage, Admin, or release acceptance)
     needs: build_web

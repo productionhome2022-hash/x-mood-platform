@@ -303,7 +303,8 @@ class _MainUserScreenState extends State<MainUserScreen> {
       case MemberSection.ads:
         return const _MemberAdsHub();
       case MemberSection.members:
-        return DiscoveryScreen(currentUserId: widget.userId);
+        return DiscoveryScreen(currentUserId:widget.userId,stageEpoch:()=>_memberCanNavigate&&_selectedSection==MemberSection.members&&
+          _stageTopNames[MemberSection.members]=='member-root-members'?_incomingNavigationEpoch:null);
       case MemberSection.profile:
         return ProfileScreen(profileUserId: widget.userId, currentUserId: widget.userId);
       case MemberSection.publicRooms:

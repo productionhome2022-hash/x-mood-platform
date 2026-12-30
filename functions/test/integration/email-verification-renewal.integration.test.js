@@ -71,6 +71,7 @@ const {
 } = require("../../lib/index");
 const { isMemberAccountInGoodStanding } = require("../../lib/member-access");
 const { EMAIL_VERIFICATION_GRACE_PERIOD_MS } = require("../../lib/email-verification-enforcement");
+const { EMAIL_VERIFICATION_CYCLE_MS } = require("../../lib/verification-reward-policy");
 
 
 const db = getFirestore();
@@ -82,6 +83,35 @@ const request = (uid) => ({
   auth: { uid, token: { firebase: { sign_in_provider: "password" } } },
 });
 const suffix = () => `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+// The pinned official local Auth daemon ignores the required nonempty key
+// argument and routes to its one exact configured project. This is expressly
+// not a Firebase production API key, credential or alternate project ID.
+// Real local password sign-in + Admin SDK verification supply the decoded
+// Auth claims to .run(); Callable transport and real email delivery remain NOT_RUN.
+// BEGIN_LOCAL_RENEWAL_CLAIM_VALIDATION
+function assertVerifiedLocalRenewalClaims(token,uid,email,expectedVerified,projectId) {
+  assert.equal(projectId,"mawda-app-2026");
+  assert.equal(token.uid,uid);assert.equal(token.sub,uid);assert.equal(token.aud,projectId);
+  assert.equal(token.iss,"https://securetoken.google.com/"+projectId);
+  assert.equal(token.email,email);assert.equal(token.email_verified,expectedVerified);
+  assert.equal(token.firebase?.sign_in_provider,"password");
+}
+// END_LOCAL_RENEWAL_CLAIM_VALIDATION
+async function freshLocalAuthRequest(uid, email, password, expectedVerified, data = {}) {
+  assert.deepEqual(route.endpoints.auth, {host:"127.0.0.1",port:9099});
+  const response = await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=isolated-emulator-required-placeholder", {
+    method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({email,password,returnSecureToken:true}), redirect:"error",
+  });
+  assert.equal(response.status,200,"Local Auth password sign-in must succeed");
+  const result=await response.json();
+  assert.equal(result.localId,uid);assert.ok(typeof result.idToken==="string" && result.idToken.length>0,"Local Auth issued token required");
+  const token=await auth.verifyIdToken(result.idToken,true);
+  assertVerifiedLocalRenewalClaims(token,uid,email,expectedVerified,route.projectId);
+  // The actual current emulator account and the verified fresh token must agree.
+  const account=await auth.getUser(uid);
+  assert.equal(account.uid,uid);assert.equal(account.email,email);assert.equal(account.emailVerified,expectedVerified);assert.equal(account.disabled,false);
+  return {data,auth:{uid,token}};
+}
 
 test("actual server renewal credits 500 BetaCoins once on changed local Auth verification state and starts the next 90-day cycle", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
@@ -90,28 +120,29 @@ test("actual server renewal credits 500 BetaCoins once on changed local Auth ver
   const uid = `email_renewal_${tag}`;
   const email = `renewal_${tag}@example.invalid`;
   const userRef = db.collection("users").doc(uid);
-  const lastVerifiedAtMs = Date.now() - 1000;
+  const expiryMs = Date.now() - 1000;
+  const lastVerifiedAtMs = expiryMs - EMAIL_VERIFICATION_CYCLE_MS;
+  const password = randomUUID() + "!LocalOnly";
   const ledgerIdPrefix = "email_verification_";
   let cycleRef;
   let ledgerRef;
   let auditRef;
 
-  await auth.createUser({ uid, email, emailVerified: true });
+  await auth.createUser({ uid, email, emailVerified: true, password });
   await userRef.set({
     uid,
     email,
     emailVerified: true,
-    emailVerifiedAt: Timestamp.fromMillis(lastVerifiedAtMs - 3 * 31 * 24 * 60 * 60 * 1000),
+    emailVerifiedAt: Timestamp.fromMillis(lastVerifiedAtMs),
     emailVerificationSequence: 1,
     emailVerificationCycleId: "initial-cycle",
-    emailVerificationCycleStartedAt: Timestamp.fromMillis(lastVerifiedAtMs - 3 * 31 * 24 * 60 * 60 * 1000),
-    emailVerificationCycleExpiresAt: Timestamp.fromMillis(lastVerifiedAtMs - 1),
+    emailVerificationCycleStartedAt: Timestamp.fromMillis(lastVerifiedAtMs),
+    emailVerificationCycleExpiresAt: Timestamp.fromMillis(expiryMs),
     coins: 250,
     profileCompleted: true,
     accountStatus: "active",
   });
 
-  const expiryMs = lastVerifiedAtMs - 1;
   const warningNotificationRef = userRef.collection("notifications").doc("email_verification_renewal_" + expiryMs);
   const blockedNotificationRef = userRef.collection("notifications").doc("email_verification_blocked_" + expiryMs);
 
@@ -122,10 +153,12 @@ test("actual server renewal credits 500 BetaCoins once on changed local Auth ver
     assert.equal(warnedMember.emailVerificationEnforcementStatus, "grace");
     assert.equal(warnedMember.emailVerificationGraceEndsAt.toMillis(), expiryMs + EMAIL_VERIFICATION_GRACE_PERIOD_MS);
     assert.equal((await warningNotificationRef.get()).data().type, "email_verification_renewal_required");
-    const englishNotifications = await getMyNotifications.run({
-      ...request(uid),
-      data: { locale: "en" },
-    });
+    assert.equal(warnedMember.emailVerificationCycleExpiresAt.toMillis()-warnedMember.emailVerifiedAt.toMillis(),EMAIL_VERIFICATION_CYCLE_MS);
+    // Use real, newly verified local Auth evidence, not the legacy UID-only
+    // synthetic request envelope. A protected notification must reject that
+    // obsolete envelope rather than relaxing the stricter member guard.
+    await assert.rejects(getMyNotifications.run(request(uid)),error=>error?.code==="permission-denied");
+    const englishNotifications = await getMyNotifications.run(await freshLocalAuthRequest(uid,email,password,true,{locale:"en"}));
     const englishWarning = englishNotifications.notifications.find(
       (item) => item.notificationId === warningNotificationRef.id,
     );
@@ -139,6 +172,8 @@ test("actual server renewal credits 500 BetaCoins once on changed local Auth ver
 
     const authAfterStart = await auth.getUser(uid);
     assert.equal(authAfterStart.emailVerified, false);
+    const unverifiedRequest=await freshLocalAuthRequest(uid,email,password,false,{locale:"en"});
+    await assert.rejects(getMyNotifications.run(unverifiedRequest),error=>error?.code==="permission-denied");
     cycleRef = db.collection("emailVerificationCycles").doc(`${uid}_${started.cycleId}`);
     const pending = (await cycleRef.get()).data();
     assert.equal(pending.status, "pending");
@@ -172,6 +207,10 @@ test("actual server renewal credits 500 BetaCoins once on changed local Auth ver
     assert.equal(member.emailVerificationCycleExpiresAt.toMillis(), completed.nextRenewalAtMs);
     assert.equal(completed.nextRenewalAtMs, completed.verifiedAtMs + 90 * 24 * 60 * 60 * 1000);
     assert.equal((await warningNotificationRef.get()).data().isRead, true);
+    const renewedNotifications=await getMyNotifications.run(await freshLocalAuthRequest(uid,email,password,true,{locale:"en"}));
+    const renewedWarning=renewedNotifications.notifications.find(item=>item.notificationId===warningNotificationRef.id);
+    assert.ok(renewedWarning,"Successful renewal preserves the notification read history");
+    assert.equal(renewedWarning.title,"Email verification cycle has expired");assert.equal(renewedWarning.isRead,true);assert.match(renewedWarning.body,/72 hours/);
 
     const cycle = (await cycleRef.get()).data();
     assert.equal(cycle.status, "rewarded");
@@ -210,12 +249,13 @@ test("email renewal suspends after the full grace period and cannot self-restore
   const tag = suffix();
   const uid = `email_block_${tag}`;
   const email = `blocked_${tag}@example.invalid`;
+  const password = randomUUID() + "!LocalOnly";
   const userRef = db.collection("users").doc(uid);
   const expiryMs = Date.now() - EMAIL_VERIFICATION_GRACE_PERIOD_MS - 1000;
   const warningNotificationRef = userRef.collection("notifications").doc("email_verification_renewal_" + expiryMs);
   const blockedNotificationRef = userRef.collection("notifications").doc("email_verification_blocked_" + expiryMs);
 
-  await auth.createUser({ uid, email, emailVerified: true });
+  await auth.createUser({ uid, email, emailVerified: true, password });
   await userRef.set({
     uid, email, emailVerified: true,
     emailVerifiedAt: Timestamp.fromMillis(expiryMs - 90 * 24 * 60 * 60 * 1000),
@@ -239,6 +279,8 @@ test("email renewal suspends after the full grace period and cannot self-restore
     // A valid provider email is not permission to reopen the suspended account.
     const authBefore = await auth.getUser(uid);
     assert.equal(authBefore.emailVerified, true);
+    const verifiedBlockedRequest=await freshLocalAuthRequest(uid,email,password,true,{locale:"en"});
+    await assert.rejects(getMyNotifications.run(verifiedBlockedRequest),error=>error?.code==="permission-denied");
     await assert.rejects(
       () => startEmailVerificationRenewal.run(request(uid)),
       (error) => error && error.code === "permission-denied",

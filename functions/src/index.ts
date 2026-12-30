@@ -38,7 +38,7 @@ import { isMessageReadByPeer, shouldAdvanceReadReceipt } from "./direct-message-
 import { hasActiveBiometricVerification } from "./biometric-verification";
 import { createEmailVerificationCycle, emailVerificationRewardLedgerId, EMAIL_VERIFICATION_REWARD_COINS, EMAIL_VERIFICATION_CYCLE_MS, canRewardEmailVerificationCycle, isEmailVerificationCycleDue } from "./email-verification-cycle";
 import { EMAIL_VERIFICATION_BLOCKED_BODY, EMAIL_VERIFICATION_WARNING_BODY, isEmailVerificationAccessBlocked, resolveEmailVerificationEnforcement } from "./email-verification-enforcement";
-import { canEditMemberSocialLinks, canExposeMemberSocialLinks } from "./member-social-links-access";
+import { canEditMemberSocialLinks, projectMemberSocialLinkAccess } from "./member-social-links-access";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { projectEconomicPaymentPolicy, validateEconomicPaymentPolicy } from "./economy-payment-policy";
 import { CAPACITY_MEDIA_DEFAULTS, projectCapacityMediaPolicy, projectCapacityMediaMeasurement, validateCapacityMediaQuotaInput, type CapacityMediaPolicy } from "./capacity-media-management";
@@ -1213,31 +1213,15 @@ export const getMemberProfile = onCall(async (request) => {
     discoveryBoostActive,
     ...(profileAnalytics ? { profileAnalytics } : {}),
   };
+  const linkProjectionNowMs = Date.now();
   const biometricVerificationBadgeActive = hasActiveBiometricVerification(
-    memberData.biometricVerification, targetUid,
+    memberData.biometricVerification, targetUid, linkProjectionNowMs,
   );
-  const biometricLinksActive = canExposeMemberSocialLinks(
-    memberData.profileCompleted === true,
-    targetUid,
-    memberData.biometricVerification,
-  );
-  const approvedLinks = biometricLinksActive
-    ? projectMemberSocialLinks(memberData.profileSocialLinks)
-    : {};
-  const hiddenProviders = Array.isArray(memberData.hiddenSocialLinks)
-    ? memberData.hiddenSocialLinks.filter((provider): provider is string =>
-        provider === "instagram" || provider === "x" || provider === "facebook" || provider === "whatsapp")
-    : [];
-  const visibleLinks = viewerUid === targetUid
-    ? approvedLinks
-    : Object.fromEntries(
-        Object.entries(approvedLinks).filter(([provider]) => !hiddenProviders.includes(provider)),
-      );
+  const linkAccess = projectMemberSocialLinkAccess(memberData, targetUid, viewerUid, linkProjectionNowMs);
   const profile = projectPublicMemberProfile(targetUid, {
     ...memberData,
     profileVisibility: "public",
-    approvedSocialLinks: visibleLinks,
-  });
+  }, viewerUid, linkProjectionNowMs);
   if (!profile) {
     throw new HttpsError("permission-denied", "هذا الملف خاص ولا يمكن عرضه.");
   }
@@ -1252,9 +1236,9 @@ export const getMemberProfile = onCall(async (request) => {
         ...premiumProfileData,
         ...economicProfile,
         profileVisibility: memberData.profileVisibility === "public" ? "public" : "private",
-        canManageSocialLinks: biometricLinksActive,
+        canManageSocialLinks: linkAccess.canManage,
         biometricVerificationBadgeActive,
-        hiddenSocialLinks: hiddenProviders,
+        hiddenSocialLinks: linkAccess.hiddenProviders,
       }
     : { ...profile, ...premiumProfileData, ...economicProfile, biometricVerificationBadgeActive };
 });
@@ -1405,10 +1389,7 @@ export const discoverMembers = onCall(async (request) => {
         viewerBlocked.has(document.id)) return [];
     const blockedByCandidate = Array.isArray(data.blockedUids) && data.blockedUids.includes(uid);
     if (blockedByCandidate) return [];
-    const profile = projectPublicMemberProfile(document.id, {
-      ...data,
-      profileVisibility: "public",
-    });
+    const profile = projectPublicMemberProfile(document.id, data, uid, nowMs);
     if (!profile) return [];
     const expiry = data.discoveryBoostExpiresAt;
     const boostExpiryMs = expiry instanceof Timestamp

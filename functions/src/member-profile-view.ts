@@ -1,4 +1,4 @@
-import { projectMemberSocialLinks } from "./member-social-links";
+import { projectMemberSocialLinkAccess } from "./member-social-links-access";
 
 export type PublicMemberProfile = {
   uid: string;
@@ -26,6 +26,8 @@ function safeText(value: unknown): string {
 export function projectPublicMemberProfile(
   uid: string,
   data: Record<string, unknown>,
+  viewerUid = "",
+  nowMs = Date.now(),
 ): PublicMemberProfile | null {
   if (data.profileVisibility !== "public") return null;
 
@@ -48,9 +50,9 @@ export function projectPublicMemberProfile(
     maritalStatus: safeText(data.maritalStatus),
     interests,
     goals,
-    // Revalidate at the projection boundary as defense in depth. Callers must
-    // still enforce biometric entitlement before supplying the stored links.
-    socialLinks: projectMemberSocialLinks(data.approvedSocialLinks),
+    // Recheck the canonical link entitlement and privacy at this boundary.
+    // No caller-supplied cached approvedSocialLinks field may bypass this.
+    socialLinks: projectMemberSocialLinkAccess(data, uid, viewerUid, nowMs).visibleLinks,
   };
 }
 
