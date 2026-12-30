@@ -613,8 +613,15 @@ def verify_trace_evidence(rows,api):
             if rid not in runs:runs[rid]=api("/actions/runs/"+rid)
             run=runs[rid]
             require(str(run.get("id"))==rid and run.get("head_sha")==ev["source_sha"] and run.get("repository",{}).get("full_name")==REPO and run.get("head_branch")=="main","Trace run is missing, unrelated repository/branch, or wrong SHA: "+rid)
-            require(run.get("event") in ("push","workflow_run") and run.get("status")=="completed" and run.get("conclusion")==expected,"Trace terminal run status/event does not match actual evidence: "+rid)
             jid=ev["job_id"]
+            # A completed failed workflow can contain independently successful jobs.
+            # Accept that narrow evidence only for a non-PASS task row; it does not
+            # establish a successful workflow, gate, publication or task.
+            partial_job_pass=(jid is not None and ev["status"]=="PASS" and
+                              row["status"]!="PASS" and run.get("conclusion")=="failure")
+            require(run.get("event") in ("push","workflow_run") and run.get("status")=="completed" and
+                    (run.get("conclusion")==expected or partial_job_pass),
+                    "Trace terminal run status/event does not match actual evidence: "+rid)
             if jid is not None:
                 if jid not in jobs:jobs[jid]=api("/actions/jobs/"+jid)
                 job=jobs[jid]
@@ -714,6 +721,24 @@ def self_test():
     rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"event":"workflow_dispatch"} if endpoint==first else mock[endpoint]))
     rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"run_id":0} if endpoint==job else mock[endpoint]))
     rejects(lambda:verify_trace_evidence(rows,lambda endpoint:{**mock[endpoint],"steps":[]} if endpoint==job else mock[endpoint]))
+    # A blocked task can record PASS for a completed job in a failed parent,
+    # but must never promote the partial result to a successful task or run.
+    source="a"*40; rid="12345"; jid="12346"
+    ev={"source_sha":source,"run_id":rid,"job_id":jid,"step":7,"status":"PASS"}
+    partial=[{"status":"BLOCKED","evidence":[ev]}]
+    run_key="/actions/runs/"+rid; job_key="/actions/jobs/"+jid
+    partial_mock={
+        run_key:{"id":int(rid),"head_sha":source,"repository":{"full_name":REPO},
+                 "head_branch":"main","event":"workflow_run","status":"completed","conclusion":"failure"},
+        job_key:{"id":int(jid),"run_id":int(rid),"head_sha":source,"status":"completed",
+                 "conclusion":"success","steps":[{"number":7,"status":"completed","conclusion":"success"}]}}
+    assert verify_trace_evidence(partial,lambda endpoint:partial_mock[endpoint])==(1,1)
+    rejects(lambda:verify_trace_evidence([{"status":"PASS","evidence":[ev]}],lambda endpoint:partial_mock[endpoint]))
+    rejects(lambda:verify_trace_evidence([{"status":"BLOCKED","evidence":[{**ev,"job_id":None,"step":None}]}],lambda endpoint:partial_mock[endpoint]))
+    for endpoint,changes in ((run_key,{"status":"in_progress"}),(run_key,{"conclusion":"cancelled"}),
+                             (job_key,{"conclusion":"failure"}),(job_key,{"head_sha":"0"*40}),
+                             (job_key,{"steps":[{"number":7,"status":"completed","conclusion":"failure"}]})):
+        rejects(lambda:verify_trace_evidence(partial,lambda key:{**partial_mock[key],**changes} if key==endpoint else partial_mock[key]))
     invalid=validate_trace(trace);invalid[0]["constitutional_refs"]=["99.999"]
     rejects(lambda:validate_trace(render_trace(invalid),text))
     print(f"Issue #102 V2 exact actual archive and generated body size {len(new)} characters / {len(new.encode())} UTF-8 bytes; trace, publication, structural and mocked remote evidence negatives: PASS (no remote write)")
