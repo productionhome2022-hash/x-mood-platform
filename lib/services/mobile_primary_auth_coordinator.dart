@@ -21,7 +21,7 @@ class MobilePrimaryPermit {
     required this.intent, required this.method, required this.purpose,
     required this.expiresAt, required this.providerConfigurationVerified,
     required this.deviceProofVerified, required this.registrationAuthorityVerified,
-    required this.preauthProviderCreationGuardVerified,
+    required this.technicalIdentityQuarantineVerified,
     required this.protectedRouteInterlockVerified,
     required this.emailDeliveryQuotaReserved,
     this.expectedUid,
@@ -31,7 +31,8 @@ class MobilePrimaryPermit {
   final MobilePrimaryPurpose purpose;
   final DateTime expiresAt;
   final bool providerConfigurationVerified, deviceProofVerified;
-  final bool registrationAuthorityVerified, preauthProviderCreationGuardVerified;
+  // Server-attested quarantine is distinct from a provider pre-creation hook.
+  final bool registrationAuthorityVerified, technicalIdentityQuarantineVerified;
   final bool protectedRouteInterlockVerified, emailDeliveryQuotaReserved;
   final String? expectedUid;
 }
@@ -182,7 +183,7 @@ class MobilePrimaryAuthCoordinator {
     if (!_opaque.hasMatch(p.intent) || p.method != method || p.purpose != purpose ||
         !p.expiresAt.isAfter(now) || p.expiresAt.difference(now) > const Duration(minutes: 5) ||
         !p.providerConfigurationVerified || !p.deviceProofVerified ||
-        !p.registrationAuthorityVerified || !p.preauthProviderCreationGuardVerified ||
+        !p.registrationAuthorityVerified || !p.technicalIdentityQuarantineVerified ||
         !p.protectedRouteInterlockVerified ||
         (purpose == MobilePrimaryPurpose.existingAccount && (p.expectedUid?.isEmpty ?? true)) ||
         (purpose == MobilePrimaryPurpose.explicitNewAccount && p.expectedUid != null) ||

@@ -31,9 +31,11 @@ export function parseMobileEmailLinkIntent(raw: string, expectedApiKey: string):
 }
 type Method="google"|"email_secure_link";
 type Purpose="existing_account"|"explicit_new_account";
+// A provider-issued technical UID is not membership. The trusted server must
+// prove quarantine and protected-route interlocks before allowing the ceremony.
 type Preflight={
  projectId:string; appId:string; origin:string; method:Method; purpose:Purpose; now:number;
- provider:{configurationVerified:boolean; actualAppBindingVerified:boolean; capabilityReceiptDigest:string; zeroCostVerified:boolean; providerPrecreateGuardVerified:boolean; protectedRouteInterlockVerified:boolean};
+ provider:{configurationVerified:boolean; actualAppBindingVerified:boolean; capabilityReceiptDigest:string; zeroCostVerified:boolean; technicalIdentityQuarantineVerified:boolean; protectedRouteInterlockVerified:boolean};
  intent:{nonce:string; method:Method; purpose:Purpose; issuedAt:number; expiresAt:number; oneUse:boolean; state:"prepared"|"provider_started"; receiptDigest:string; emailDigest?:string};
  device:{keyDigest:string; proofVerified:boolean; attestationVerified:boolean; eligible:boolean; noOtherMemberBinding:boolean};
  registration:{explicitIntentVerified:boolean; privacyCurrent:boolean; canonicalAccountEligibilityVerified:boolean; globalAllocatorReady:boolean; expectedUid?:string; noPriorMemberIdentity:boolean; owner001Reconciled:boolean};
@@ -41,7 +43,7 @@ type Preflight={
 };
 export function planMobilePrimaryPermit(e:Preflight) {
  const {method,purpose,now,provider:p,intent:i,device:d,registration:r}=e;
- if(e.projectId!==projectId||e.appId!==appId||e.origin!==`https://${publicHost}`||!["google","email_secure_link"].includes(method)||!["existing_account","explicit_new_account"].includes(purpose)||!time(now)||!p||p.configurationVerified!==true||p.actualAppBindingVerified!==true||p.zeroCostVerified!==true||p.providerPrecreateGuardVerified!==true||p.protectedRouteInterlockVerified!==true||!digest(p.capabilityReceiptDigest))deny();
+ if(e.projectId!==projectId||e.appId!==appId||e.origin!==`https://${publicHost}`||!["google","email_secure_link"].includes(method)||!["existing_account","explicit_new_account"].includes(purpose)||!time(now)||!p||p.configurationVerified!==true||p.actualAppBindingVerified!==true||p.zeroCostVerified!==true||p.technicalIdentityQuarantineVerified!==true||p.protectedRouteInterlockVerified!==true||!digest(p.capabilityReceiptDigest))deny();
  if(!i||!opaque(i.nonce)||i.method!==method||i.purpose!==purpose||i.oneUse!==true||i.state!=="prepared"||!time(i.issuedAt)||!time(i.expiresAt)||i.issuedAt>now||now>=i.expiresAt||i.expiresAt-i.issuedAt>300||!digest(i.receiptDigest))deny();
  if(!d||!digest(d.keyDigest)||d.proofVerified!==true||d.attestationVerified!==true||d.eligible!==true||d.noOtherMemberBinding!==true)deny();
  if(!r||r.explicitIntentVerified!==true||r.privacyCurrent!==true||r.canonicalAccountEligibilityVerified!==true||r.owner001Reconciled!==true)deny();
