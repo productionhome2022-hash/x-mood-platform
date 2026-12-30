@@ -8,6 +8,14 @@ const CANDIDATE_STATES=['cleanup-required','cleanup-pending','released','quarant
 const EXPLICIT=new Set(['cleanup-required','cleanup-pending']);
 const EXPIRABLE=new Set(['released','quarantined','uploading']);
 const MAX_BATCH=25, LEASE_MS=45_000;
+const PAGE_LEASE_MS=120_000, MAX_CYCLE_AGE_MS=15*60_000;
+// Fixed server-only checkpoint; no caller-supplied path, no auto creation.
+export const PRIVATE_RETENTION_CHECKPOINT_PATH='platformSettings/supplementalPrivateRetentionSweepV1';
+// Cursor is a Firestore document ID, not a provider object ID. Malformed ledger
+// IDs must not wedge the scan. They never reach processObject/refFor.
+const cursorId=x=>typeof x==='string'&&x.length>0&&Buffer.byteLength(x,'utf8')<=1500&&
+  !x.includes('/')&&x!=='.'&&x!=='..'&&!/^__.*__$/.test(x);
+const cursorValid=x=>x===null||cursorId(x);
 const objectId=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(x);
 const safeId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -116,21 +124,109 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
  }
  async function runBatch({cursor=null,limit=MAX_BATCH}={}){
   if(!Number.isSafeInteger(limit)||limit<1||limit>MAX_BATCH||
-      (cursor!==null&&!objectId(cursor)))throw Error('INVALID_RETENTION_BATCH');
+      !cursorValid(cursor))throw Error('INVALID_RETENTION_BATCH');
   // Scan exact authoritative state collection using document-ID cursor.
   // Caller must durably carry returned cursor until exhausted, then restart.
   // No composite expiry index is assumed; actual due/hold policy is checked
   // transactionally, including immediate explicit cleanup requests.
   let query=firestore.collection(COLLECTION).where('state','in',CANDIDATE_STATES).orderBy('__name__').limit(limit);
-  if(cursor!==null)query=query.startAfter(refFor(cursor));
+  if(cursor!==null)query=query.startAfter(firestore.doc(COLLECTION+'/'+cursor));
   const page=await query.get();
+  if(!Array.isArray(page.docs)||page.size!==page.docs.length||page.size>limit||
+    page.docs.some(doc=>!cursorId(doc.id))||
+    new Set(page.docs.map(doc=>doc.id)).size!==page.docs.length||
+    (cursor!==null&&page.docs.some(doc=>doc.id===cursor)))throw Error('RETENTION_PAGE_INVALID');
   const results=[];
   for(const doc of page.docs){
-   if(!objectId(doc.id))continue;
-   try{results.push({objectId:doc.id,...await processObject(doc.id)});}
-   catch{await onAttention({objectId:doc.id,reason:'worker-state-unavailable'});results.push({objectId:doc.id,status:'blocked',reason:'worker-state-unavailable'});}
+   if(!objectId(doc.id)){
+    // Do not leak corrupt document IDs in diagnostics or send them to a provider.
+    const recordFingerprint=createHash('sha256').update(doc.id).digest('hex');
+    await onAttention({recordFingerprint,reason:'invalid-object-identity'});
+    results.push({recordFingerprint,status:'blocked',reason:'invalid-object-identity'});
+    continue;
+   }
+   let outcome;
+   try{outcome=await processObject(doc.id);}
+   catch{await onAttention({objectId:doc.id,reason:'worker-state-unavailable'});outcome=blocked('worker-state-unavailable');}
+   // A valid hold is not a deletion failure; operator attention still records
+   // the unresolved item. Unconfirmed effects already alert inside processObject.
+   if(['legal-hold','exact-generation-or-quota-evidence-unavailable','lease-evidence-invalid',
+       'system-proof-unavailable','lease-recheck-denied'].includes(outcome.reason))
+     await onAttention({objectId:doc.id,reason:outcome.reason});
+   results.push({objectId:doc.id,...outcome});
   }
   return Object.freeze({results,nextCursor:page.size===limit?page.docs.at(-1).id:null});
  }
  return Object.freeze({processObject,runBatch});
+}
+
+
+/** Bounded server-only controller around the existing guarded worker. This is
+ * an injected composition, not a scheduler, provider credential, deployment or
+ * grant. An operator must separately initialize the exact checkpoint and prove
+ * the runtime and capacity. Each page is leased before it executes; only that
+ * active lease can commit its cursor. If a process crashes after an external
+ * effect, a later page may rescan; per-object irreversible fences remain in
+ * the worker, so ambiguous provider cleanup is never automatically repeated.
+ */
+export function makePrivateRetentionSweep({firestore,worker,workerId,onAttention,now=Date.now}){
+ if(!firestore||typeof firestore.doc!=='function'||typeof firestore.runTransaction!=='function'||
+   !worker||typeof worker.runBatch!=='function'||!safeId(workerId)||
+   typeof onAttention!=='function'||typeof now!=='function')throw Error('PRIVATE_RETENTION_SWEEP_UNAVAILABLE');
+ const ref=firestore.doc(PRIVATE_RETENTION_CHECKPOINT_PATH);
+ const validLease=l=>l&&safeId(l.leaseId)&&safeId(l.workerId)&&safeId(l.revision)&&cursorValid(l.cursor)&&
+   int(l.acquiredAt)&&int(l.expiresAt)&&l.expiresAt-l.acquiredAt===PAGE_LEASE_MS;
+ const checkpoint=(s,clock)=>s&&s.schema===1&&s.scope===COLLECTION&&s.enabled===true&&
+   safeId(s.initializationRef)&&safeId(s.revision)&&cursorValid(s.cursor)&&
+   int(s.cycleStartedAt)&&s.cycleStartedAt<=clock&&int(s.updatedAt)&&
+   s.updatedAt>=s.cycleStartedAt&&s.updatedAt<=clock&&
+   (s.lastCompletedAt===null||(int(s.lastCompletedAt)&&s.lastCompletedAt<=s.updatedAt))&&
+   (s.lease===null||(validLease(s.lease)&&s.lease.revision===s.revision&&s.lease.cursor===s.cursor&&
+     s.lease.acquiredAt<=clock&&s.lease.acquiredAt===s.updatedAt));
+ const exactLease=(a,b)=>a&&b&&['leaseId','workerId','revision','cursor','acquiredAt','expiresAt'].every(k=>a[k]===b[k]);
+ async function claim(){
+  return firestore.runTransaction(async tx=>{
+   const snap=await tx.get(ref),s=snap.exists?snap.data():null,clock=now();
+   if(!int(clock)||!checkpoint(s,clock))return blocked('checkpoint-unavailable-or-invalid');
+   if(s.lease!==null&&s.lease.expiresAt>clock)return blocked('sweep-lease-busy');
+   const lease={leaseId:randomUUID(),workerId,revision:s.revision,cursor:s.cursor,acquiredAt:clock,expiresAt:clock+PAGE_LEASE_MS};
+   tx.update(ref,{lease,updatedAt:clock});
+   return {status:'leased',lease,cycleStartedAt:s.cycleStartedAt};
+  });
+ }
+ async function finish(lease,page){
+  return firestore.runTransaction(async tx=>{
+   const snap=await tx.get(ref),s=snap.exists?snap.data():null,clock=now();
+   if(!int(clock)||!checkpoint(s,clock)||!exactLease(s.lease,lease)||lease.expiresAt<=clock)
+     return blocked('sweep-lease-lost');
+   const exhausted=page.nextCursor===null;
+   tx.update(ref,{cursor:page.nextCursor,lease:null,updatedAt:clock,
+    ...(exhausted?{lastCompletedAt:clock,cycleStartedAt:clock}:{})});
+   return {status:'page-recorded',cycleCompleted:exhausted,
+    cycleAgeMs:clock-s.cycleStartedAt,processed:page.results.length,releaseAuthorized:false};
+  });
+ }
+ async function runPage({limit=5}={}){
+  if(!Number.isSafeInteger(limit)||limit<1||limit>MAX_BATCH)throw Error('INVALID_RETENTION_BATCH');
+  const acquired=await claim();
+  if(acquired.status!=='leased')return Object.freeze({...acquired,releaseAuthorized:false});
+  const cycleAgeMs=now()-acquired.cycleStartedAt;
+  // This is a conservative operational warning, never a four-hour deadline
+  // extension or a claim that the scheduler has sufficient capacity.
+  if(cycleAgeMs>MAX_CYCLE_AGE_MS)await onAttention({reason:'retention-sweep-cycle-lag',cycleAgeMs});
+  let page;
+  try{
+   page=await worker.runBatch({cursor:acquired.lease.cursor,limit});
+   if(!page||!Array.isArray(page.results)||page.results.length>limit||!cursorValid(page.nextCursor)||
+     (page.nextCursor!==null&&(page.nextCursor===acquired.lease.cursor||page.results.length!==limit)))
+      throw Error('RETENTION_PAGE_INVALID');
+  }catch{
+   await onAttention({reason:'retention-sweep-page-unconfirmed'});
+   return Object.freeze({...blocked('sweep-page-unconfirmed'),releaseAuthorized:false});
+  }
+  const done=await finish(acquired.lease,page);
+  if(done.status!=='page-recorded')await onAttention({reason:'retention-sweep-checkpoint-not-advanced'});
+  return Object.freeze({...done,releaseAuthorized:false});
+ }
+ return Object.freeze({runPage});
 }

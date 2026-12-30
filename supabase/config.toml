@@ -1,0 +1,5 @@
+# Source-only scoped proof, not a deployment or database migration.
+project_id = "wlhgbskmmrqlhcksomwm"
+[functions.firebase-identity-proof]
+verify_jwt = true
+entrypoint = "./functions/firebase-identity-proof/index.ts"

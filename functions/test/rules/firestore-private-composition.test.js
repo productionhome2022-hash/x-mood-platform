@@ -255,3 +255,39 @@ test("real Firestore atomic supplemental send rolls back without a linked ticket
  assert.deepEqual((await h.api.read({}, {...h.req,operationId:"local-atomic-read"})).body,body);
  h.state.now=expiry;await assert.rejects(h.api.read({}, {...h.req,operationId:"local-atomic-expired"}),/UNAVAILABLE/);
 }));
+
+test("real Firestore durable retention checkpoint paginates exact private ledger and synthetic provider deletion exactly once",async()=>harness({},async h=>{
+ const {makePrivateRetentionSweep,PRIVATE_RETENTION_CHECKPOINT_PATH}=await import("../../storage/private-retention-worker.mjs");
+ const control=h.db.doc(PRIVATE_RETENTION_CHECKPOINT_PATH);
+ assert.equal((await control.get()).exists,false);
+ const sweep=makePrivateRetentionSweep({firestore:h.db,worker:h.worker(),workerId:"local-sweep-a",
+  now:()=>h.state.now,onAttention:async p=>h.attention.push(p)});
+ // No implicit checkpoint initialization, provider operation or deployment.
+ assert.equal((await sweep.runPage()).reason,"checkpoint-unavailable-or-invalid");
+ assert.equal(h.state.calls.length,0);
+ await h.upload();await h.release();await h.api.requestDelete({}, {...h.req,operationId:"local-sweep-delete"});
+ h.state.now=h.clock+21000;
+ await control.create({schema:1,scope:"supplementalPrivateMediaV1",enabled:true,
+  initializationRef:"local-fixture-sweep-init",revision:"local-fixture-sweep-v1",cursor:null,
+  cycleStartedAt:h.state.now,updatedAt:h.state.now,lastCompletedAt:null,lease:null});
+ // Explicit malformed authoritative row can be scanned/audited but never
+ // converted into a provider path. UUID sorts after the leading zero row.
+ const malformed=h.tickets.doc("000-corrupt-fixture");await malformed.create({state:"cleanup-pending"});
+ try {
+  const first=await sweep.runPage({limit:1});
+  assert.equal(first.status,"page-recorded");assert.equal(first.cycleCompleted,false);
+  assert.equal((await control.get()).data().cursor,malformed.id);
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
+  assert.ok(h.attention.some(x=>x.reason==="invalid-object-identity"));
+  const restarted=makePrivateRetentionSweep({firestore:h.db,worker:h.worker({workerId:"local-worker-b"}),
+   workerId:"local-sweep-b",now:()=>h.state.now,onAttention:async p=>h.attention.push(p)});
+  const second=await restarted.runPage({limit:1});
+  assert.equal(second.status,"page-recorded");assert.equal((await control.get()).data().cursor,h.req.objectId);
+  assert.equal((await h.ticket()).state,"deleted");
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+  const end=await restarted.runPage({limit:1});
+  assert.equal(end.cycleCompleted,true);assert.equal((await control.get()).data().cursor,null);
+  assert.equal((await control.get()).data().lease,null);
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ }finally{await control.delete();await malformed.delete();}
+}));

@@ -97,3 +97,83 @@ test("bounded queue page passes cursor and only handles explicit approved cleanu
  const b=await w.runBatch({cursor:a.nextCursor,limit:2});assert.equal(b.nextCursor,null);assert.equal(b.results[0].objectId,ids[2]);assert.equal(f.effects.length,2);
  await assert.rejects(w.runBatch({limit:26}),/INVALID_RETENTION_BATCH/);
 });
+test("malformed ledger identity advances cursor without provider effect or raw identifier leakage",async()=>{
+ const good=randomUUID(),bad="000-corrupt-ledger",f=fixture(new Map([[bad,ticket(bad)],[good,ticket(good)]]));
+ const w=await f.make();
+ const a=await w.runBatch({limit:1});
+ assert.equal(a.nextCursor,bad);
+ assert.equal(a.results[0].reason,"invalid-object-identity");
+ assert.match(a.results[0].recordFingerprint,/^[a-f0-9]{64}$/);
+ assert.equal(JSON.stringify(a.results[0]).includes(bad),false);
+ assert.equal(JSON.stringify(f.attention).includes(bad),false);
+ assert.equal(f.effects.length,0);
+ const b=await w.runBatch({cursor:a.nextCursor,limit:2});
+ assert.equal(b.nextCursor,null);assert.equal(b.results[0].objectId,good);assert.equal(f.effects.length,1);
+ await assert.rejects(w.runBatch({cursor:"other/collection"}),/INVALID_RETENTION_BATCH/);
+});
+
+function sweepFixture({initial=true,overrides={},runBatch}={}){
+ let clock=baseTime,record=initial?{schema:1,scope:"supplementalPrivateMediaV1",enabled:true,
+  initializationRef:"fixture-initial",revision:"fixture-revision",cursor:null,cycleStartedAt:clock,
+  updatedAt:clock,lastCompletedAt:null,lease:null,...overrides}:null;
+ let mutex=Promise.resolve();const calls=[],attention=[],writes=[];
+ const ref={async get(){return{exists:record!==null,data:()=>structuredClone(record)}}};
+ const firestore={doc:p=>{assert.equal(p,"platformSettings/supplementalPrivateRetentionSweepV1");return ref},runTransaction(fn){
+  const next=mutex.then(async()=>{
+   const mutations=[];const result=await fn({get:r=>r.get(),update:(r,patch)=>{assert.equal(r,ref);mutations.push(structuredClone(patch))}});
+   for(const patch of mutations){assert.notEqual(record,null);record={...record,...patch};writes.push(patch);}
+   return result;
+  });mutex=next.catch(()=>{});return next;
+ }};
+ async function make(workerId="worker-a"){
+  const {makePrivateRetentionSweep}=await load();
+  return makePrivateRetentionSweep({firestore,workerId,now:()=>clock,onAttention:async p=>attention.push(p),
+   worker:{runBatch:async q=>{calls.push(q);return runBatch?runBatch(q):{results:[{status:"blocked"}],nextCursor:null};}}});
+ }
+ return {make,calls,writes,attention,read:()=>structuredClone(record),setClock:v=>{clock=v},replace:v=>{record=v}};
+}
+
+test("sweep refuses missing, disabled, malformed or wrong-scope checkpoint without provisioning or work",async()=>{
+ for(const args of [{initial:false},{overrides:{enabled:false}},{overrides:{scope:"foreign"}},{overrides:{cursor:"other/collection"}},{overrides:{lease:{spoofed:true}}},{overrides:{lastCompletedAt:baseTime+1}}]){
+   const f=sweepFixture(args),w=await f.make();
+   const result=await w.runPage();assert.equal(result.reason,"checkpoint-unavailable-or-invalid");
+   assert.equal(result.releaseAuthorized,false);assert.equal(f.calls.length,0);assert.equal(f.writes.length,0);
+ }
+});
+
+test("durable cursor resumes across workers and restarts only after exhaustion",async()=>{
+ const middle="corrupt-opaque-doc";
+ const f=sweepFixture({runBatch:q=>q.cursor===null?{results:[{status:"blocked"}],nextCursor:middle}:{results:[],nextCursor:null}});
+ const a=await f.make(),b=await f.make("worker-b");
+ const first=await a.runPage({limit:1});
+ assert.equal(first.status,"page-recorded");assert.equal(first.cycleCompleted,false);assert.equal(f.read().cursor,middle);
+ f.setClock(baseTime+1000);
+ const last=await b.runPage({limit:1});
+ assert.equal(last.cycleCompleted,true);assert.equal(f.read().cursor,null);assert.equal(f.read().lastCompletedAt,baseTime+1000);
+ assert.deepEqual(f.calls,[{cursor:null,limit:1},{cursor:middle,limit:1}]);assert.equal(f.read().lease,null);
+});
+
+test("overlapping invocations cannot advance same checkpoint; crashed lease expires and resumes without advancing",async()=>{
+ let resolvePage;const pending=new Promise(r=>resolvePage=r);let entered;
+ const began=new Promise(r=>entered=r);
+ let num=0;const f=sweepFixture({runBatch:async()=>{if(++num===1){entered();return pending;}return {results:[],nextCursor:null}}});
+ const a=await f.make(),b=await f.make("worker-b"),inflight=a.runPage();
+ await began;
+ assert.equal((await b.runPage()).reason,"sweep-lease-busy");assert.equal(f.calls.length,1);
+ f.setClock(baseTime+121000);assert.equal((await b.runPage()).status,"page-recorded");
+ resolvePage({results:[{status:"blocked"},{status:"blocked"},{status:"blocked"},{status:"blocked"},{status:"blocked"}],nextCursor:randomUUID()});
+ assert.equal((await inflight).reason,"sweep-lease-lost");assert.equal(f.read().cursor,null);
+ assert.equal(f.read().lastCompletedAt,baseTime+121000);
+ assert.ok(f.attention.some(x=>x.reason==="retention-sweep-checkpoint-not-advanced"));
+});
+
+test("failure or corrupt page cannot advance cursor; lag alert never grants release authority",async()=>{
+ const previous=randomUUID();
+ const f=sweepFixture({overrides:{cursor:previous,cycleStartedAt:baseTime-16*60_000},
+  runBatch:async()=>({results:[{}],nextCursor:previous})});
+ const a=await f.make();const result=await a.runPage({limit:1});
+ assert.equal(result.reason,"sweep-page-unconfirmed");assert.equal(result.releaseAuthorized,false);
+ assert.equal(f.read().cursor,previous);assert.notEqual(f.read().lease,null);
+ assert.ok(f.attention.some(x=>x.reason==="retention-sweep-cycle-lag"));
+ assert.ok(f.attention.some(x=>x.reason==="retention-sweep-page-unconfirmed"));
+});

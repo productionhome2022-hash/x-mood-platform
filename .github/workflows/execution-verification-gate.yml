@@ -220,6 +220,9 @@ jobs:
           node scripts/test_private_control_worker.mjs
           node --experimental-strip-types --test scripts/test_supabase_callable_fixture.mjs
           node --experimental-strip-types --test scripts/test_supabase_user_privacy_runtime_candidate.mjs
+          node --experimental-strip-types --test scripts/test_supabase_firebase_identity_proof_candidate.mjs
+          node --test tool/owner_identity_edge_artifact.test.cjs
+          node --test scripts/test_existing_owner_email_proof.mjs
       - name: Run explicit source-only procedural checks and classify blocked dependencies
         run: |
           set -euo pipefail
