@@ -1,0 +1,136 @@
+name: Scoped App Check no-data proof build and evidence
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA; no publication
+        required: true
+      web_key_sha256:
+        description: SHA256 of verified official public Firebase Web API key
+        required: true
+      recaptcha_key_sha256:
+        description: SHA256 of verified official reCAPTCHA Enterprise site key
+        required: true
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-appcheck-proof-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Build exact-source no-account no-data App Check proof candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_WEB_KEY_SHA256: ${{ inputs.web_key_sha256 }}
+      EXPECTED_RECAPTCHA_KEY_SHA256: ${{ inputs.recaptcha_key_sha256 }}
+    steps:
+      - name: Require authorized actor, exact main and successful constitutional preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_WEB_KEY_SHA256" =~ ^[a-f0-9]{64}$ && "$EXPECTED_RECAPTCHA_KEY_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/constitution-governance.yml/runs?head_sha=$SHA&event=push&per_page=100")"
+          row="$(jq -c --arg sha "$SHA" '[.workflow_runs[] | select(.head_sha==$sha and .head_branch=="main" and .event=="push")]|sort_by(.run_number)|last' <<< "$runs")"
+          jq -e '.status=="completed" and .conclusion=="success"' <<< "$row" >/dev/null
+          id="$(jq -r .id <<< "$row")"; attempt="$(jq -r .run_attempt <<< "$row")"
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt/jobs?per_page=100")"
+          jq -e --arg sha "$SHA" '.total_count==3 and ([.jobs[]|select(.head_sha==$sha and .status=="completed" and .conclusion=="success")]|length)==3' <<< "$jobs" >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify constitutional source and install locked SDK locally
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py --self-test
+          python3 scripts/verify_constitution_governance.py
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+      - name: Verify source security contracts with no real provider requests
+        run: |
+          node --test tool/app_check_security_proof.test.cjs
+          node --experimental-strip-types --test scripts/test_supabase_user_privacy_runtime_candidate.mjs
+      - name: Build and verify exact artifact against independently read public provider key digests
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(printf '%s' "$WEB_FIREBASE_API_KEY" | sha256sum | cut -d' ' -f1)" = "$EXPECTED_WEB_KEY_SHA256"
+          test "$(printf '%s' "$WEB_APP_CHECK_SITE_KEY" | sha256sum | cut -d' ' -f1)" = "$EXPECTED_RECAPTCHA_KEY_SHA256"
+          node scripts/app-check-proof/build.cjs build "$RUNNER_TEMP/app-check-proof"
+          node scripts/app-check-proof/build.cjs verify "$RUNNER_TEMP/app-check-proof"
+          (cd "$RUNNER_TEMP/app-check-proof" && sha256sum -c artifact.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmood-app-check-proof-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app-check-proof/
+          if-no-files-found: error
+          retention-days: 7
+  independent:
+    name: Independent isolated Chromium fixture and exact artifact acceptance checks
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: xmood-app-check-proof-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app-check-proof
+      - name: Require exact current source; replay artifact and browser test
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          node scripts/app-check-proof/build.cjs verify "$RUNNER_TEMP/app-check-proof"
+          (cd "$RUNNER_TEMP/app-check-proof" && sha256sum -c artifact.sha256)
+      - name: Actual Chromium using locked official Firebase SDK with synthetic signed tokens only
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/scoped-browser" --no-save --ignore-scripts playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/scoped-browser/node_modules" node --test tool/app_check_security_proof_browser.test.cjs
+          node --test tool/app_check_security_proof.test.cjs
+          echo "PROOF_FIXTURE_ONLY; genuine App Check, authentication, DB access and deployment NOT_RUN."
+      - name: Final exact-source governance review; preserve no-release receipt
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          sha256sum "$RUNNER_TEMP/app-check-proof/artifact.sha256"
+          echo 'OWNER_ARTIFACT_SPECIFIC_PUBLICATION_REQUIRED; no automatic deployment.'

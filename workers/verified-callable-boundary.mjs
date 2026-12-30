@@ -41,6 +41,17 @@ async function jwt(token,kind,resolver,now){
   (c.app_id!==undefined&&c.app_id!==IDENTITY.webAppId))fail();
  return c;
 }
+/** App authenticity only. Never claims Firebase account or membership identity. */
+export async function verifyFirebaseAppCheckToken({appCheckToken,resolveTrustedPublicKey,now=Date.now}={}){
+ try{
+  if(typeof resolveTrustedPublicKey!=='function'||typeof now!=='function')fail();
+  const t=now();if(!stamp(t))fail();
+  const claims=await jwt(appCheckToken,'appcheck',resolveTrustedPublicKey,Math.floor(t/1000));
+  const end=now(),expiresAtMs=claims.exp*1000;
+  if(!stamp(end)||end<t||!Number.isSafeInteger(expiresAtMs)||end>=expiresAtMs)fail();
+  return Object.freeze({appAuthenticityVerified:true,appId:IDENTITY.webAppId,expiresAtMs});
+ }catch{fail()}
+}
 /** Shared credential verification; not membership or service authorization. */
 export async function verifyFirebaseCallerTokens({idToken,appCheckToken,resolveTrustedPublicKey,now=Date.now}={}){
  try{
