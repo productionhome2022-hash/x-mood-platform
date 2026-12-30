@@ -3,7 +3,11 @@ const fs=require('node:fs');const {test}=require('node:test');const assert=requi
 const read=p=>fs.readFileSync(p,'utf8');
 const adapter=read('lib/screens/conversations_screen.dart'),screen=read('lib/widgets/private_inbox_view.dart'), projection=read('lib/services/direct_inbox_projection.dart');
 test('real inbox uses existing member-scoped callable and exact private route metadata',()=>{
-  assert.match(read('lib/screens/main_user_screen.dart'),/ConversationsScreen\(currentUserId: widget.userId\)/);
+  const shell=read('lib/screens/main_user_screen.dart');
+  assert.match(shell,/ConversationsScreen\(currentUserId:widget.userId,discoveryStageEpoch:\(\)=>_memberCanNavigate&&_selectedSection==MemberSection.chats&&\s*_stageTopNames\[MemberSection.chats\]=='member-inbox-discovery'\?_incomingNavigationEpoch:null\)/);
+  assert.match(adapter,/required this.discoveryStageEpoch/);
+  assert.match(adapter,/RouteSettings\(name: 'member-inbox-discovery'\)/);
+  assert.match(adapter,/DiscoveryScreen\(currentUserId:currentUserId,stageEpoch:discoveryStageEpoch\)/);
   assert.match(adapter,/httpsCallable\('getMyDirectChats'\).call\(\)/);
   assert.match(adapter,/RouteSettings\(name: DirectChatScreen.stageRouteName\)/);
   assert.match(adapter,/currentUserId: currentUserId/);
