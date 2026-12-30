@@ -182,10 +182,15 @@ jobs:
       - name: Block downstream execution until local emulator identity and isolation are verified
         run: node functions/scripts/verify-local-emulator-launch.cjs
 
+  # These independent diagnostic lanes compile/prepare their own isolated
+  # exact-SHA inputs after static verification, in parallel with build_web.
+  # They never consume, replace or accept the production Web/PWA artifact.
+  # A failed build_web still fails this workflow and blocks the required
+  # Test Verification Gate, final governance and production publication.
   independent_source_validation:
     name: Independent source and dependency checks (not emulator or release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -262,8 +267,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated profile widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -322,8 +327,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated store recovery widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -382,8 +387,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated advertising intake recovery widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -442,8 +447,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated private inbox session widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -502,8 +507,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated room entry session widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -562,8 +567,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated safety report session widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -622,8 +627,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated direct chat state tests (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -682,8 +687,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated incoming call route tests (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -742,8 +747,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated support entry widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -802,8 +807,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated member notification widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -862,8 +867,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated member discovery widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -922,8 +927,8 @@ jobs:
     # Component-only test lane. It cannot satisfy emulator, actual-device or
     # final governance acceptance and cannot publish or promote a candidate.
     name: Independent isolated room renewal widgets (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -980,8 +985,8 @@ jobs:
 
   independent_firestore_rules:
     name: Isolated Firestore Rules only (not Storage, Admin, or release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -1028,8 +1033,8 @@ jobs:
 
   independent_firestore_privacy_business:
     name: Isolated Firestore privacy acknowledgement handlers only (not Auth, Storage, or release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -1080,8 +1085,8 @@ jobs:
     # These are separately implemented, bounded transports, not the generic
     # integration suite. Neither may satisfy the full execution-safety gate.
     name: Independent isolated ${{ matrix.lane }} transport (not release acceptance)
-    needs: build_web
-    if: needs.build_web.result == 'success'
+    needs: verify
+    if: needs.verify.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:

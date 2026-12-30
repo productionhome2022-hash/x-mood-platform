@@ -185,8 +185,8 @@ test("isolated identity transport diagnostics advance independently, never repla
   const source = workflow("execution-verification-gate.yml");
   const lane = source.slice(source.indexOf("  independent_firebase_identity_transport:"));
   assert.ok(lane.length > 0);
-  assert.match(lane, /needs: build_web/);
-  assert.match(lane, /if: needs\.build_web\.result == 'success'/);
+  assert.match(lane, /^    needs: verify$/m);
+  assert.match(lane, /^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane, /fail-fast: false/);
   assert.match(lane, /lane: \[firebase-auth, firebase-admin-sdk-firestore\]/);
   assert.match(lane, /persist-credentials: false/);
@@ -204,4 +204,55 @@ test("isolated identity transport diagnostics advance independently, never repla
   assert.match(broad, /run: node functions\/scripts\/verify-local-emulator-launch\.cjs/);
   assert.doesNotMatch(broad, /continue-on-error|\|\| true|exit 0/);
   assert.match(workflow("test-verification-gate.yml"), /github\.event\.workflow_run\.conclusion == 'success'/);
+});
+
+function assertIndependentDiagnosticFanout(source) {
+  // Parse exact top-level job boundaries, not nested steps or comments.
+  const jobs = [...source.matchAll(/^  ([a-z_]+):\s*$/gm)].map(m=>({name:m[1],start:m.index}));
+  const lanes = jobs.filter(j=>j.name.startsWith("independent_"));
+  const expected = ["independent_source_validation","independent_profile_widget","independent_store_widget",
+    "independent_advertising_widget","independent_inbox_widget","independent_room_widget",
+    "independent_safety_widget","independent_direct_chat_state","independent_incoming_call_route",
+    "independent_support_entry_widget","independent_notification_ui_widget","independent_discovery_ui_widget","independent_room_renewal_widget",
+    "independent_firestore_rules","independent_firestore_privacy_business","independent_firebase_identity_transport"];
+  for (const name of expected) assert.ok(lanes.some(l=>l.name===name), "missing independent lane: "+name);
+  assert.match(source, /^permissions:\n  actions: read\n  contents: read\n/m);
+  for (const lane of lanes) {
+    const end = jobs.find(j=>j.start>lane.start)?.start ?? source.length;
+    const block=source.slice(lane.start,end);
+    assert.match(block, /^    needs: verify$/m, lane.name);
+    assert.match(block, /^    if: needs\.verify\.result == 'success'$/m, lane.name);
+    assert.match(block, /ref: [$][{][{] github\.event\.workflow_run\.head_sha [}][}]/);
+    assert.match(block, /persist-credentials: false/);
+    assert.match(block, /test "\$\(git rev-parse HEAD\)" = "\$SHA"/);
+    assert.match(block, /test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/);
+    assert.doesNotMatch(block, /continue-on-error|release_authorized=true|secrets\.|firebase deploy|gcloud |x-mood-test-receipt|actions\/download-artifact/);
+    assert.doesNotMatch(block, /^    permissions:/m);
+  }
+  const build=source.slice(source.indexOf("  build_web:"),source.indexOf("  execution_safety:"));
+  assert.match(build,/^    needs: verify$/m);
+  assert.match(build,/^    if: needs\.verify\.result == 'success'$/m);
+  assert.doesNotMatch(build,/continue-on-error/);
+  const broad=source.slice(source.indexOf("  execution_safety:"),source.indexOf("  independent_source_validation:"));
+  assert.match(broad,/^    needs: build_web$/m);
+  assert.doesNotMatch(broad,/continue-on-error|^    if:/m);
+}
+
+test("all independent diagnostic lanes follow successful exact static verification; required build and release remain gates", () => {
+  const source=workflow("execution-verification-gate.yml");
+  assert.doesNotThrow(()=>assertIndependentDiagnosticFanout(source));
+  const lane=source.indexOf("  independent_source_validation:");
+  const prefix=source.slice(0,lane), tail=source.slice(lane);
+  for (const mutate of [
+    t=>t.replace("needs: verify","needs: build_web"),
+    t=>t.replace("if: needs.verify.result == 'success'","if: always()"),
+    t=>t.replace(/ref: [$][{][{] github\.event\.workflow_run\.head_sha [}][}]/,"ref: main"),
+    t=>t.replace("persist-credentials: false","persist-credentials: true"),
+    t=>t.replace('test "$(git rev-parse HEAD)" = "$SHA"','true'),
+    t=>t.replace('test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"','true'),
+    t=>t.replace(/GH_TOKEN: [$][{][{] github\.token [}][}]/,"GH_TOKEN: "+String.fromCharCode(36)+"{{ secrets.PRODUCTION_TOKEN }}"),
+    t=>t.replace("run: npm ci","continue-on-error: true\n        run: npm ci"),
+  ]) assert.throws(()=>assertIndependentDiagnosticFanout(prefix+mutate(tail)));
+  assert.throws(()=>assertIndependentDiagnosticFanout(source.replace("    needs: build_web","    needs: verify")));
+  assert.match(workflow("test-verification-gate.yml"),/github\.event\.workflow_run\.conclusion == 'success'/);
 });

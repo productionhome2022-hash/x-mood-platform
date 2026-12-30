@@ -3,11 +3,11 @@ const fs=require('node:fs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8');
-test('widget job follows exact-SHA successful production build, does not alter broad release gate',()=>{
+test('widget job follows exact-SHA successful static verification independently of production build, does not alter broad release gate',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_store_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -62,8 +62,8 @@ test('Ubuntu which alternative is synthesized narrowly and verified before Flutt
 test('store suite has independent exact-SHA job and distinct artifact; no gate promotion',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_store_widget:'),workflow.indexOf('  independent_advertising_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -93,8 +93,8 @@ test('arbitrary or explicitly empty suite is rejected before test launcher work'
 test('advertising suite stages its exact dependency closure and has a distinct diagnostic lane',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_advertising_widget:'),workflow.indexOf('  independent_inbox_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -174,8 +174,8 @@ test('Flutter tool package roots are resolved from the same exact lock in public
 test('private inbox suite stages only provider-free presentation and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_inbox_widget:'),workflow.indexOf('  independent_room_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -228,8 +228,8 @@ test('inbox literal suite rejects host namespace, arbitrary aliases and unreview
 test('room suite stages only provider-free entry controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_room_widget:'),workflow.indexOf('  independent_safety_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -282,8 +282,8 @@ test('room literal suite rejects host namespace, arbitrary aliases and provider 
 test('safety suite stages only provider-free entry controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_safety_widget:'),workflow.indexOf('  independent_direct_chat_state:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -336,8 +336,8 @@ test('safety literal suite rejects host namespace, arbitrary aliases and provide
 test('direct chat suite stages only provider-free state and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_direct_chat_state:'),workflow.indexOf('  independent_incoming_call_route:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -390,8 +390,8 @@ test('direct chat literal suite rejects host namespace, arbitrary aliases and pr
 test('incoming call suite stages only provider-free state and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_incoming_call_route:'),workflow.indexOf('  independent_support_entry_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -444,8 +444,8 @@ test('incoming call literal suite rejects host namespace, arbitrary aliases and 
 test('support entry suite stages only provider-free notice controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_support_entry_widget:'),workflow.indexOf('  independent_notification_ui_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -499,8 +499,8 @@ test('support entry literal suite rejects host namespace, arbitrary aliases and 
 test('member notification suite stages only provider-free notice controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_notification_ui_widget:'),workflow.indexOf('  independent_discovery_ui_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -552,8 +552,8 @@ test('member notification literal suite rejects host namespace, arbitrary aliase
 test('member discovery suite stages only provider-free notice controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_discovery_ui_widget:'),workflow.indexOf('  independent_room_renewal_widget:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
@@ -605,8 +605,8 @@ test('member discovery literal suite rejects host namespace, arbitrary aliases a
 test('room renewal suite stages only provider-free notice controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
   const lane=workflow.slice(workflow.indexOf('  independent_room_renewal_widget:'),workflow.indexOf('  independent_firestore_rules:'));
-  assert.match(lane,/needs: build_web/);
-  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/^    needs: verify$/m);
+  assert.match(lane,/^    if: needs\.verify\.result == 'success'$/m);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
   assert.match(lane,/persist-credentials: false/);
   assert.match(lane,/flutter-version: "3\.47\.9"/);
