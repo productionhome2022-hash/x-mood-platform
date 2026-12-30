@@ -9,6 +9,7 @@ select_suite() {
   case "$1" in
     profile) prefix=PROFILE_WIDGET ;;
     store) prefix=STORE_WIDGET ;;
+    advertising) prefix=ADVERTISING_WIDGET ;;
     *) die unreviewed-suite ;;
   esac
 }
@@ -71,15 +72,21 @@ if [[ "${1:-}" == --inside ]]; then
   cd /work
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-integrity
   echo "${prefix}_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent"
-  # Recompute package_config inside the namespace because host absolute paths
-  # cannot be reused. Cache is populated from public lockfile downloads first.
-  /sdk/bin/flutter pub get --offline --enforce-lockfile
+  # Resolve the reviewed lockfile with the actual pinned Dart binary, not
+  # Flutter's wrapper (which attempted a pub.dev advisory connection despite
+  # --offline in the exact isolated 54ec7611 run). Public dependency and
+  # advisory retrieval already ran in preparation. The direct offline Pub
+  # invocation keeps all network restrictions and resolves sandbox paths.
+  [[ -x /sdk/bin/cache/dart-sdk/bin/dart ]] || die dart-runtime-missing
+  FLUTTER_ROOT=/sdk /sdk/bin/cache/dart-sdk/bin/dart pub get --offline --enforce-lockfile
+  [[ -f /work/.dart_tool/package_config.json && ! -L /work/.dart_tool/package_config.json ]] || die package-config-missing
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-mutated
   /sdk/bin/flutter --version --machine
   # Command is exact, no default suite, no credentials/dart defines or emulator.
   case "$suite" in
     profile) /sdk/bin/flutter test --no-pub --machine test/widgets/profile_member_block_controls_test.dart > /work/widget-events.jsonl ;;
     store) /sdk/bin/flutter test --no-pub --machine test/widgets/store_purchase_recovery_notice_test.dart > /work/widget-events.jsonl ;;
+    advertising) /sdk/bin/flutter test --no-pub --machine test/widgets/advertising_intake_submission_test.dart > /work/widget-events.jsonl ;;
     *) die unreviewed-suite ;;
   esac
   sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
@@ -166,6 +173,7 @@ mkdir -p "$stage"/{project,dependency-prep,sdk,pub-cache,public-home}
 case "$suite" in
   profile) inputs=(pubspec.yaml pubspec.lock lib/widgets/profile_member_block_controls.dart lib/services/app_language_service.dart test/widgets/profile_member_block_controls_test.dart assets) ;;
   store) inputs=(pubspec.yaml pubspec.lock lib/widgets/store_purchase_recovery_notice.dart lib/services/store_purchase_intent.dart lib/services/app_language_service.dart test/widgets/store_purchase_recovery_notice_test.dart assets) ;;
+  advertising) inputs=(pubspec.yaml pubspec.lock lib/screens/advertising_intake_screen.dart lib/services/advertising_intake_submission.dart lib/widgets/language_switcher_button.dart lib/services/app_language_service.dart test/widgets/advertising_intake_submission_test.dart assets) ;;
   *) die unreviewed-suite ;;
 esac
 git -C "$repo" archive "$sha" -- "${inputs[@]}" | tar -xf - -C "$stage/project"

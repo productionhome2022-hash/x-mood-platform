@@ -19,10 +19,10 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const exactKeys=(o,keys)=>o&&typeof o==='object'&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const PURPOSES=new Set(['public-brand-asset','public-catalog-asset','public-ad-creative','public-marketing-asset']);
 const VARIANTS=Object.freeze({
-  'image-original':Object.freeze({type:'image',transform:'',maxBytes:6_000_000}),
+  'image-original':Object.freeze({type:'image',transform:'tr:orig-true/',maxBytes:6_000_000}),
   'image-thumbnail':Object.freeze({type:'image',transform:'tr:w-320,q-75,f-webp/',maxBytes:1_000_000}),
   'image-display':Object.freeze({type:'image',transform:'tr:w-1280,q-80,f-webp/',maxBytes:3_000_000}),
-  'video-original':Object.freeze({type:'video',transform:'',maxBytes:15_000_000}),
+  'video-original':Object.freeze({type:'video',transform:'tr:orig-true/',maxBytes:15_000_000}),
 });
 const assetKinds=Object.freeze({'jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp','mp4':'video/mp4'});
 function verifiedEndpoint(r) {
@@ -42,7 +42,7 @@ function verifyResource(r,now) {
       'noPublicLinks','serverOnlyDelivery','boundedFetchVerified','noDirectClientSignedLink',
       'durableAdmissionVerified','quotaReadbackVerified','hardNoChargeVerified',
       'cachePolicyVerified','purgeVerified','derivativesDeletionVerified','retentionEnforcementVerified',
-      'basicTransformationsNoChargeVerified','noOtherOriginOrUploadScope'].every(k=>r[k]===true)||
+      'basicTransformationsNoChargeVerified','noOtherOriginOrUploadScope','namedTransformationBypassDenied'].every(k=>r[k]===true)||
     r.cardRequired!==false||r.paidAddons!==false||r.debtAllowed!==false||r.autoUpgrade!==false||
     !id(r.approvalRef)||!id(r.verificationRef)||!int(r.checkedAt)||r.checkedAt>now||!int(r.expiresAt)||
     r.expiresAt<=now||r.expiresAt-r.checkedAt>15*60_000||!int(r.maxTtlSeconds)||r.maxTtlSeconds>MAX_TTL_SECONDS||
@@ -60,7 +60,7 @@ function verifyResource(r,now) {
     u.conservativeUpperBoundsVerified!==true||!n(u.storageBytes)||!n(u.bandwidthBytes)||
     u.storageBytes>=r.storageCap||u.bandwidthBytes>=r.bandwidthCap)fail();
   if(!r.variants||typeof r.variants!=='object')fail();
-  return Object.freeze({...r,endpoint,usage:Object.freeze({...u}),
+  return Object.freeze({...r,endpoint,usage:Object.freeze({...u}),financialProof:Object.freeze({...f}),
     endpointBinding:Object.freeze({...r.endpointBinding}),variants:Object.freeze({...r.variants})});
 }
 function verifyAsset(a,r,req,now) {
@@ -91,7 +91,19 @@ function verifyAsset(a,r,req,now) {
     !a.mime.startsWith(v.type+'/'))fail();
   // Videos are original delivery only. Provider video transforms may retain
   // intermediate copies; no transcoding/AI/extension or arbitrary transforms.
-  if(v.type==='video'&&(v.transform!==''||r.videoOriginalDeletionVerified!==true))fail();
+  if(v.type==='video'&&(v.transform!=='tr:orig-true/'||r.videoOriginalDeletionVerified!==true||
+    r.videoOriginalNoProcessingVerified!==true))fail();
+  if(req.variant.endsWith('-original')&&(binding.originalBytesVerified!==true||
+    a.bytes>a.maxOutputBytesByVariant[req.variant]))fail();
+  // Cleanup must already be reserved for this exact asset/generation and the
+  // signed-query cache variants; not an assumption that URL expiry purges CDN.
+  const cleanup=a.cleanupAllocation;
+  if(!cleanup||cleanup.provider!=='imagekit'||cleanup.account!==ACCOUNT||cleanup.providerAssetId!==a.providerAssetId||
+    cleanup.generation!==a.generation||cleanup.deleteBy!==a.policyDeleteBy||!id(cleanup.reservationRef)||
+    cleanup.atomic!==true||cleanup.durable!==true||cleanup.freeCapacityVerified!==true||
+    cleanup.signedQueryCacheCoverageVerified!==true||cleanup.versionsDerivativesAndCacheCovered!==true||
+    !int(cleanup.purgeRequestsReserved)||!int(cleanup.purgeRequestsAccountLimit)||
+    cleanup.purgeRequestsAccountLimit>500||cleanup.purgeRequestsReserved>cleanup.purgeRequestsAccountLimit)fail();
   return Object.freeze({...a,path,maxBilledBytes:a.maxBilledBytesByVariant[req.variant],
     maxOutputBytes:a.maxOutputBytesByVariant[req.variant],variant:binding});
 }
@@ -176,8 +188,10 @@ export function createImageKitDeliverySigner({resourceReadback,assetReadback,adm
         decisionRef:admission.decisionRef,reservedBandwidthBytes:a.maxBilledBytes
       })),req,a,r,admission,now());
       const checked=now();
-      const expirySeconds=Math.floor(Math.min(checked+r.maxTtlSeconds*1000,r.expiresAt,a.rightsExpiresAt,
-        a.policyDeleteBy,admission.expiresAt)/1000);
+      // Async reads/reservations may cross provider cycle or evidence expiry.
+      const expirySeconds=Math.floor(Math.min(checked+r.maxTtlSeconds*1000,r.expiresAt,r.usage.cycleEnd,
+        r.usage.checkedAt+15*60_000,r.financialProof.checkedAt+15*60_000,
+        a.checkedAt+30_000,receipt.checkedAt+30_000,a.rightsExpiresAt,a.policyDeleteBy,admission.expiresAt)/1000);
       if(expirySeconds<=Math.floor(checked/1000))fail();
       const relativePath=VARIANTS[req.variant].transform+a.path;
       const fingerprint=hash(JSON.stringify([ACCOUNT,r.endpoint,ENDPOINT_RESOURCE_ID,r.endpointBinding.evidenceRef,relativePath,expirySeconds,receipt.reservationRef]));
@@ -194,8 +208,91 @@ export function createImageKitDeliverySigner({resourceReadback,assetReadback,adm
         // persist it. The bounded gateway consumes the held single-fetch grant.
         serverUrl:r.endpoint+'/'+relativePath+'?ik-t='+expirySeconds+'&ik-s='+signature,
         expiresAt:expirySeconds*1000,maxOutputBytes:a.maxOutputBytes,
-        reservationRef:receipt.reservationRef,deliveryMode:'private-server-only'
+        reservationRef:receipt.reservationRef,deliveryMode:'private-server-only',
+        assetId:req.assetId,variant:req.variant,operationId:req.operationId,providerAssetId:a.providerAssetId,
+        purpose:a.purpose,generation:a.generation,assetRevision:a.recordRevision,sha256:a.sha256,mime:a.mime,bytes:a.bytes,
+        decisionRef:admission.decisionRef,resourceVerificationRef:r.verificationRef,cycleRef:r.usage.cycleRef,
+        usageEvidenceRef:r.usage.evidenceRef,reservedBandwidthBytes:receipt.reservedBandwidthBytes
       });
     }catch{fail();}
   };
+}
+
+// Actual server byte gateway for approved durable, nonpersonal original
+// images only. No video, transform, private/short-lived asset, range request,
+// client URL, automatic retry or fallback. Fetch dependency is explicit.
+const exactDeliveryFields=['assetId','variant','operationId','providerAssetId','purpose','generation','assetRevision',
+  'sha256','mime','bytes','decisionRef','resourceVerificationRef','cycleRef','usageEvidenceRef','reservedBandwidthBytes','reservationRef'];
+export function createImageKitServerOriginalDelivery({issue,claimDelivery,confirmDelivery,recordObservation,fetchImpl,now=Date.now}){
+ if(![issue,claimDelivery,confirmDelivery,recordObservation,fetchImpl,now].every(x=>typeof x==='function'))fail();
+ return async function deliver(ctx,input,expected){
+  let body,response,claim,attempted=false;
+  try{
+   if(!ctx||!exactKeys(input,['assetId','variant','operationId'])||input.variant!=='image-original'||
+     !expected||expected.assetId!==input.assetId||expected.purpose!=='public-ad-creative'||
+     !id(expected.providerAssetId)||!id(expected.generation)||!HASH.test(expected.sha256)||
+     !['image/jpeg','image/png','image/webp'].includes(expected.mime)||!int(expected.bytes)||expected.bytes>6_000_000||
+     !int(expected.validUntil)||expected.validUntil<=now())fail();
+   const cap=Object.freeze({...await issue(ctx,Object.freeze({...input}))});
+   const start=now(),deadline=Math.min(expected.validUntil,cap.expiresAt);
+   if(!int(start)||!int(deadline)||deadline<=start||cap.deliveryMode!=='private-server-only'||
+     !same(cap,input,['assetId','variant','operationId'])||
+     !same(cap,expected,['assetId','providerAssetId','purpose','generation','sha256','mime','bytes'])||
+     !int(cap.maxOutputBytes)||cap.bytes>cap.maxOutputBytes||cap.maxOutputBytes>6_000_000||
+     !int(cap.reservedBandwidthBytes)||cap.reservedBandwidthBytes<cap.maxOutputBytes||
+     !exactDeliveryFields.filter(k=>!['sha256','bytes','reservedBandwidthBytes','mime','purpose'].includes(k)).every(k=>id(cap[k]))||
+     !UUID.test(cap.assetId)||!int(cap.expiresAt)||cap.expiresAt%1000!==0||cap.expiresAt-start>MAX_TTL_SECONDS*1000||
+     typeof cap.serverUrl!=='string')fail();
+   const m=/^https:\/\/ik\.imagekit\.io\/xmoodplatform\/tr:orig-true\/xmood\/public\/v1\/([a-f0-9-]+)\.(jpg|jpeg|png|webp)\?ik-t=([0-9]+)&ik-s=([a-f0-9]{40})$/.exec(cap.serverUrl);
+   if(!m||!UUID.test(m[1])||assetKinds[m[2]]!==cap.mime||String(cap.expiresAt/1000)!==m[3])fail();
+   // No URL or provider secret is sent to ledger. Atomic claim must consume
+   // exact reserved single-fetch grant before network, never refund on doubt.
+   const descriptor=Object.freeze({...Object.fromEntries(exactDeliveryFields.map(k=>[k,cap[k]])),deadline});
+   claim=Object.freeze({...await claimDelivery(ctx,descriptor)});
+   const checked=now();
+   if(!same(claim,descriptor,[...exactDeliveryFields,'deadline'])||claim.atomic!==true||claim.durable!==true||
+     claim.attemptFenceCommitted!==true||claim.replay!==false||!id(claim.attemptRef)||!int(claim.checkedAt)||
+     claim.checkedAt>checked||checked-claim.checkedAt>5000||checked>=deadline)fail();
+   attempted=true;
+   // One bounded GET, pinned exact provider origin, no redirects, no
+   // forwarding client headers/cookies or credentials. Signed URL never
+   // becomes a user response, a ledger value or a diagnostic.
+   const signal=AbortSignal.timeout(Math.min(5000,deadline-checked));
+   response=await fetchImpl(cap.serverUrl,{method:'GET',redirect:'error',cache:'no-store',credentials:'omit',
+     referrerPolicy:'no-referrer',signal,headers:{'accept':cap.mime,'accept-encoding':'identity','cache-control':'no-store'}});
+   if(signal.aborted||now()>=deadline||!(response instanceof Response)||response.url!==cap.serverUrl||
+     response.redirected||response.status!==200||response.headers.get('is-intermediate-response')!==null||
+     response.headers.get('content-type')!==cap.mime||response.headers.get('content-length')!==String(cap.bytes)||
+     (response.headers.get('content-encoding')!==null&&response.headers.get('content-encoding')!=='identity')||
+     response.headers.has('content-range')||!response.body)fail();
+   // Verify byte-for-byte clean canonical derivative before any delivery.
+   const reader=response.body.getReader(),chunks=[];let total=0;
+   try{while(true){const x=await reader.read();if(signal.aborted||now()>=deadline)fail();if(x.done)break;
+    if(!(x.value instanceof Uint8Array))fail();
+    total+=x.value.length;if(total>cap.bytes||total>cap.maxOutputBytes)fail();chunks.push(Buffer.from(x.value));}}
+   finally{try{await reader.cancel();}catch{}}
+   body=Buffer.concat(chunks,total);
+   if(body.length!==cap.bytes||hash(body)!==cap.sha256||now()>=deadline)fail();
+   // The current canonical campaign/session/resource/asset and permission
+   // are rechecked AFTER fetch, before release. Sender may have withdrawn
+   // rights during a slow provider call. No reward/watch attestation implied.
+   if(await confirmDelivery(ctx,Object.freeze({...descriptor,attemptRef:claim.attemptRef,bodySha256:cap.sha256}))!==true||now()>=deadline)fail();
+   if(await recordObservation(Object.freeze({...descriptor,attemptRef:claim.attemptRef,status:'verified-bytes'}))!==true||now()>=deadline)fail();
+   // Record callback is async; recheck current admission once more just before
+   // bytes leave private server memory. No caching by application/client.
+   if(await confirmDelivery(ctx,Object.freeze({...descriptor,attemptRef:claim.attemptRef,bodySha256:cap.sha256}))!==true||now()>=deadline)fail();
+   return Object.freeze({body,contentType:cap.mime,cacheControl:'private, no-store, max-age=0',expiresAt:deadline,
+     mediaDeliveryVerified:true,watchEvidence:false,rewardAuthorized:false});
+  }catch{
+   if(body)body.fill(0);
+   try{await response?.body?.cancel();}catch{}
+   if(attempted&&claim){
+    // No implicit refund or replay. Record only opaque reservation/attempt
+    // and generic uncertainty; the independently budgeted reconciler owns
+    // exact provider quota accounting.
+    try{await recordObservation(Object.freeze({reservationRef:claim.reservationRef,attemptRef:claim.attemptRef,status:'unconfirmed'}));}catch{}
+   }
+   fail();
+  }
+ };
 }

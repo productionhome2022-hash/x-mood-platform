@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   advertisingIntakeAuditEventId, advertisingIntakeReviewAuditEventId,
-  validateAdvertisingIntake,
+  validateAdvertisingIntake, isVerifiedAdvertisingApplicantToken,
 } = require("../lib/advertising-intake");
 
 const validDirectAdvertiserBudget = {
@@ -67,4 +67,19 @@ test("advertising intake review audit IDs are stable and scoped to request versi
     advertisingIntakeReviewAuditEventId(requestId, 4),
   );
   assert.throws(() => advertisingIntakeReviewAuditEventId(requestId, 0), /INVALID_ADVERTISING_INTAKE_REVIEW_ID/);
+});
+
+
+test("advertising intake verifies non-guest Firebase identity, not merely an email flag",()=>{
+ for(const provider of ["password","google.com","apple.com"])assert.equal(isVerifiedAdvertisingApplicantToken({email_verified:true,firebase:{sign_in_provider:provider}}),true);
+ for(const token of [null,{},[],{email_verified:true},{email_verified:false,firebase:{sign_in_provider:"password"}},{email_verified:"true",firebase:{sign_in_provider:"password"}},
+  {email_verified:true,firebase:{sign_in_provider:"anonymous"}},{email_verified:true,firebase:{sign_in_provider:"ANONYMOUS"}},{email_verified:true,firebase:{sign_in_provider:""}},{email_verified:true,firebase:{sign_in_provider:" password"}},
+  {email_verified:true,firebase:{sign_in_provider:1}},{email_verified:true,firebase:[]}])assert.equal(isVerifiedAdvertisingApplicantToken(token),false);
+});
+test("actual submitAdvertisingIntake calls the applicant claim guard before Firestore access",()=>{
+ const s=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/index.ts"),"utf8");
+ const part=s.slice(s.indexOf("export const submitAdvertisingIntake"),s.indexOf("export const listOwnerAdvertisingIntake"));
+ assert.ok(part.includes("enforceAppCheck: true"));
+ const gate=part.indexOf("isVerifiedAdvertisingApplicantToken(request.auth?.token)");
+ assert.ok(gate>part.indexOf("requireAuthenticatedUid(")&&gate<part.indexOf("db.runTransaction("));
 });

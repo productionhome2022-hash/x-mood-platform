@@ -56,6 +56,19 @@ function httpsUrl(value: unknown): string {
   return parsed.toString();
 }
 
+/** Firebase ID-token claims are verified by the callable boundary. A guest
+ * identity cannot submit an advertising intake, even if a malformed claim
+ * set also says email_verified=true. Do not require a completed platform
+ * member profile: direct commercial applicants may not yet be members. */
+export function isVerifiedAdvertisingApplicantToken(token: unknown): boolean {
+  if (!token || typeof token !== "object" || Array.isArray(token)) return false;
+  const claims = token as Record<string, unknown>;
+  const firebase = claims.firebase;
+  if (claims.email_verified !== true || !firebase || typeof firebase !== "object" || Array.isArray(firebase)) return false;
+  const provider = (firebase as Record<string, unknown>).sign_in_provider;
+  return typeof provider === "string" && /^[A-Za-z0-9._-]{1,128}$/.test(provider) && provider.toLowerCase() !== "anonymous";
+}
+
 export function validateAdvertisingIntake(value: unknown): AdvertisingIntakePayload {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new AdvertisingIntakeValidationError("invalid_request");

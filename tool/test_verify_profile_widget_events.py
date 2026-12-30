@@ -9,9 +9,10 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 def events(suite="profile"):
-    rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/profile_member_block_controls_test.dart"}},
+    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart"}[suite]
+    rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/"+filename}},
             {"type":"testDone","testID":0,"result":"success","skipped":False,"hidden":True}]
-    for i,name in enumerate(sorted(module.EXPECTED if suite=="profile" else module.EXPECTED_STORE),1):
+    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING}[suite]),1):
         rows += [{"type":"testStart","test":{"id":i,"name":name}},
                  {"type":"testDone","testID":i,"result":"success","skipped":False,"hidden":False}]
     return rows+[{"type":"done","success":True}]
@@ -59,3 +60,29 @@ class WidgetEvents(unittest.TestCase):
         rows=events("store")
         rows[2]["test"]["name"]=next(iter(module.EXPECTED))
         with self.assertRaises(ValueError): module.verify(encode(rows),"store")
+
+    def test_advertising_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("advertising")), "advertising")
+        self.assertEqual(outcome["status"],"ADVERTISING_WIDGET_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],5)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        for other in ("profile","store"):
+            with self.assertRaises(ValueError): module.verify(encode(events(other)),"advertising")
+            with self.assertRaises(ValueError): module.verify(encode(events("advertising")),other)
+    def test_advertising_skipped_retry_and_mixed_events_rejected(self):
+        for mutation in ("skip","retry","mixed","missing"):
+            rows=events("advertising")
+            if mutation=="skip": rows[3]["skipped"]=True
+            elif mutation=="retry": rows[3]["retried"]=True
+            elif mutation=="mixed": rows[2]["test"]["name"]=next(iter(module.EXPECTED_STORE))
+            elif mutation=="missing": del rows[2:4]
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                module.verify(encode(rows),"advertising")
+
+    def test_advertising_hidden_loader_is_exact(self):
+        rows=events("advertising")
+        rows[0]["test"]["name"]="loading /work/test/widgets/advertising_intake_submission_test.dart"
+        self.assertEqual(module.verify(encode(rows),"advertising")["testCount"],5)
+        rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
+        with self.assertRaises(ValueError): module.verify(encode(rows),"advertising")

@@ -24,7 +24,7 @@ test("daemon has the minimal environment and the same exact namespace and listen
  const p=fs.readFileSync(path.join(root,"functions/scripts/verified-firestore-private-composition-preflight.cjs"),"utf8");
  for(const marker of ["DAEMON_COMMAND_MISMATCH","DAEMON_LISTENER_NOT_OWNED","DAEMON_OR_PROCESS_UID_MISMATCH","CREDENTIAL_PATH_NOT_ISOLATED","NONLOCAL_IPV4_ROUTE","NONLOCAL_IPV6_ROUTE","READONLY_INPUT_NOT_PROVEN"])assert.match(p,new RegExp(marker));
 });
-const implementationFiles=["storage/private-storage.mjs","storage/firestore-quota-ledger.mjs","storage/supabase-private-service.mjs","storage/supabase-rest-transport.mjs","storage/supabase-workload-credential.mjs","storage/private-retention-worker.mjs","storage/supabase-canonical-adapter.mjs","src/media-quota.ts"];
+const implementationFiles=["storage/private-storage.mjs","storage/firestore-quota-ledger.mjs","storage/supabase-private-service.mjs","storage/supabase-rest-transport.mjs","storage/supabase-workload-credential.mjs","storage/private-retention-worker.mjs","storage/retention-queue-ledger.mjs","storage/supplemental-queue-bridge.mjs","storage/supabase-canonical-adapter.mjs","src/media-quota.ts"];
 // Test an actual staged import in a scratch directory with *only* the
 // exact mounted implementation inputs; the real provider modules are pure
 // at import and no operation, network, signer, or provider call is invoked.

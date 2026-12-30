@@ -24,11 +24,21 @@ EXPECTED_STORE = {
     "pending purchase recovery remains single and reachable at 768.0",
 }
 
+EXPECTED_ADVERTISING = {
+    "concurrent entry points cannot edit or duplicate a pending request",
+    "invalid acknowledgement stays pending and replay rejection cannot clear it",
+    "known first validation failure unlocks the form only before replay",
+    "logout and same UID re-entry invalidate previous in-flight attempt",
+    "actual intake screen hides form while pending and shows only verified receipt",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
     elif suite == "store":
         expected, prefix = EXPECTED_STORE, "STORE_WIDGET"
+    elif suite == "advertising":
+        expected, prefix = EXPECTED_ADVERTISING, "ADVERTISING_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -69,6 +79,11 @@ def verify(data, suite="profile"):
             # test. Do not count it as a tested widget or accept hidden real tests.
             if not str(record.get("name", "")).startswith("loading "):
                 raise ValueError("unexpected hidden test")
+            if suite == "advertising" and record.get("name") not in {
+                "loading test/widgets/advertising_intake_submission_test.dart",
+                "loading /work/test/widgets/advertising_intake_submission_test.dart",
+            }:
+                raise ValueError("unexpected advertising suite loader")
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -82,5 +97,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

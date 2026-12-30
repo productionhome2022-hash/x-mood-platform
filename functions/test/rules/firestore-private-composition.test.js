@@ -356,3 +356,72 @@ test("real isolated Firestore canonical adapter composes exact intent, member qu
  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);assert.equal((await worker.processObject(created.objectId)).status,"deleted-confirmed");assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
  assert.equal(h.state.objects.has(created.objectId),false);assert.equal((await h.accountData()).pendingCleanup.uncachedBytes,0);
 }));
+
+test("real isolated Firestore task index, reservation attachment and queue fences roll back or commit atomically",async()=>harness({kind:"private-media",temporary:true},async h=>{
+ const {makeDurableRetentionQueueLedger,RETENTION_QUEUE_LEDGER_PATH}=await import("../../storage/retention-queue-ledger.mjs");
+ const {supplementalQueueGeneration}=await import("../../storage/private-retention-worker.mjs");
+ const {makeSupplementalQueueBridge}=await import("../../storage/supplemental-queue-bridge.mjs");
+ await h.reserve();await h.upload();await h.release();const deadline=await h.atomicSent();
+ const ticketRef=h.tickets.doc(h.req.objectId),ticket=await h.ticket(),generation=supplementalQueueGeneration(ticket);
+ const cleanupId=createHash("sha256").update("xmood-private-retention-v1\0supabase\0"+ticket.objectId).digest("hex");
+ const exact={ref:ticket.objectId,kind:"direct-media",generation,cleanupOperationId:cleanupId,mediaSentAtMs:h.clock,
+  firstMessageAtMs:h.clock-4*3600000+45000,mode:"temporary",legalHold:false};
+ const operationId=createHash("sha256").update(JSON.stringify(["xmood-retention-queue-v1",exact.kind,exact.ref,exact.generation])).digest("hex");
+ const rootRef=h.track(h.db.doc(RETENTION_QUEUE_LEDGER_PATH)),quotaRef=h.track(rootRef.collection("localTestQuota").doc("synthetic-only"));
+ assert.equal((await rootRef.get()).exists,false);assert.equal((await quotaRef.get()).exists,false);
+ // No real Cloudflare resource, quota, provider or admission proof. Only
+ // transaction compatibility is exercised with local synthetic quota state.
+ let claims=0;const reservationRef=randomUUID();
+ const config={firestore:h.db,resolveExactInTransaction:async(tx,key)=>{
+  const [ts,cs]=await Promise.all([tx.get(ticketRef),tx.get(h.chatRef)]),t=ts.data(),chat=cs.data();
+  if(!t||key!==t.objectId||t.linkedScope!=="direct"||t.state!=="released"||t.sentAt!==h.clock||t.deleteBy!==deadline||chat.retentionMode!=="temporary"||
+   chat.temporaryRetentionStartedAt.toMillis()!==exact.firstMessageAtMs||supplementalQueueGeneration(t)!==generation)return null;
+  return {...exact,legalHold:t.legalHoldStatus==="active"||Boolean(t.activeLegalHoldId)};
+ },reserveQuotaInTransaction:async(tx,request)=>{
+  const r=(await tx.get(quotaRef)).data();if(r.held!==0)return null;
+  const reservation={ref:reservationRef,operationId:request.operationId,freeOnly:true,jurisdiction:"eu",reservedUntil:request.expires,
+   queueWrite:1,queueRead:1,queueDelete:1,worker:1,canonical:1,providerCleanup:1,reconciliation:1,noOverage:true,heldUntilReconciled:true,independentSweepCapacityProtected:true};
+  tx.update(quotaRef,{held:1,reservation});return reservation;
+ },readQuotaInTransaction:async(tx,key)=>{
+  const q=(await tx.get(quotaRef)).data();return q?.held===1&&q.reservation?.ref===key?q.reservation:null;
+ }};
+ const ledger=makeDurableRetentionQueueLedger(config);
+ await assert.rejects(ledger.transaction(tx=>tx.task(randomUUID())),/DENIED/);
+ await rootRef.create({schema:1,initialized:true,scope:"supplemental-retention-task-ledger-only",authorityRevision:"local-synthetic-only"});
+ await quotaRef.create({held:0});
+ const newTask=(r,id)=>({id,operationId,exact,due:deadline,expires:deadline+300000,reservation:r.ref,dispatch:"pending",execution:"pending"});
+ const aborted=randomUUID(),abortTask=h.track(rootRef.collection("tasks").doc(aborted));
+ const index=h.track(rootRef.collection("operations").doc(operationId)),reservationLink=h.track(rootRef.collection("reservations").doc(reservationRef));
+ await assert.rejects(ledger.transaction(async tx=>{assert.deepEqual(await tx.exact(exact.ref),exact);assert.equal(await tx.byOperation(operationId),null);
+  const r=await tx.reserve(operationId,deadline+300000);tx.create(newTask(r,aborted));throw Error("abort local queue transaction");}),/abort local queue transaction/);
+ assert.equal((await quotaRef.get()).data().held,0);assert.equal((await abortTask.get()).exists,false);assert.equal((await index.get()).exists,false);assert.equal((await reservationLink.get()).exists,false);
+ // Reservation without atomic task attachment is rejected, including any
+ // allocation written by the injected quota authority.
+ await assert.rejects(ledger.transaction(async tx=>{await tx.exact(exact.ref);await tx.byOperation(operationId);await tx.reserve(operationId,deadline+300000);return null;}),/DENIED/);
+ assert.equal((await quotaRef.get()).data().held,0);
+ const tasks=[randomUUID(),randomUUID()];for(const id of tasks)h.track(rootRef.collection("tasks").doc(id));
+ const schedule=id=>ledger.transaction(async tx=>{await tx.exact(exact.ref);const old=await tx.byOperation(operationId);if(old)return old.id;
+  const r=await tx.reserve(operationId,deadline+300000);tx.create(newTask(r,id));return id;});
+ const ids=await Promise.all(tasks.map(schedule));assert.equal(ids[0],ids[1]);const id=ids[0];
+ const taskRef=rootRef.collection("tasks").doc(id);
+ assert.equal((await rootRef.collection("tasks").get()).size,1);assert.equal((await index.get()).data().taskId,id);
+ assert.equal((await quotaRef.get()).data().held,1);assert.equal((await reservationLink.get()).data().taskId,id);
+ async function fence(type){return ledger.transaction(async tx=>{const task=await tx.task(id);if(task[type]!=="pending")return false;
+  const e=await tx.exact(task.exact.ref),r=await tx.reservation(task.reservation);if(!e||e.legalHold||!r)return false;
+  tx.update({...task,[type]:"attempted"});return true;});}
+ const dispatch=await Promise.all([fence("dispatch"),fence("dispatch")]);assert.equal(dispatch.filter(Boolean).length,1);
+ // A late or duplicated queue effect cannot be authorized by a task-only
+ // write; exact current record and quota are still mandatory.
+ await assert.rejects(ledger.transaction(async tx=>{const t=await tx.task(id);tx.update({...t,execution:"attempted"});}),/DENIED/);
+ h.state.now=deadline;
+ const executions=await Promise.all([fence("execution"),fence("execution")]);assert.equal(executions.filter(Boolean).length,1);
+ const worker=h.worker(),bridge=makeSupplementalQueueBridge({worker,now:()=>h.state.now});
+ const task=(await taskRef.get()).data();assert.equal(task.execution,"attempted");
+ await bridge.executeExact(task);claims++;
+ assert.equal(await bridge.readIndependentEvidence(task),null); // no constitutional full absence proof
+ assert.equal((await taskRef.get()).data().execution,"attempted");assert.equal((await quotaRef.get()).data().held,1);
+ assert.equal(await fence("execution"),false);assert.equal(claims,1);assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ // This is a synthetic provider deletion in existing canonical worker. No
+ // queue status or partial receipt is elevated to real physical deletion.
+ assert.equal((await h.ticket()).state,"deleted");
+}));

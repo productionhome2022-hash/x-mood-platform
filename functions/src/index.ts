@@ -71,7 +71,7 @@ import { validateCoinPackages, validateAdPrices, currencyExponentForCode, EXPERI
 import { validateCoinPurchaseRequestInput, validateOwnerPaymentInstructionInput, validateExternalPaymentVerification, coinGiftPackageTermsMatch, coinGiftApprovalReplayMatches } from "./coin-purchase-requests";
 import { validateOwnerLiveStreamInput } from "./owner-live-stream";
 import { validateCreatorProposalInput, CreatorProposalValidationError } from "./creator-proposals";
-import { validateAdvertisingIntake, advertisingIntakeAuditEventId, advertisingIntakeReviewAuditEventId, AdvertisingIntakeValidationError, AD_INTAKE_GEOGRAPHIES } from "./advertising-intake";
+import { validateAdvertisingIntake, isVerifiedAdvertisingApplicantToken, advertisingIntakeAuditEventId, advertisingIntakeReviewAuditEventId, AdvertisingIntakeValidationError, AD_INTAKE_GEOGRAPHIES } from "./advertising-intake";
 import { validateProductionApplication, ProductionApplicationValidationError } from "./production-applications";
 import { applyContractSignature, assertContractStatusTransition, canMakeContractEffective, computeContractContentHash, validateContractDraftInput, validateContractReadyForSignature, type ContractDraftInput, type ContractSignatureEvidence, type ContractSigningState, type ContractStatus } from "./contracts-workflow";
 import { validateSpecializedRoleGrant, specializedRoleGrantId, applySpecializedPermissionDelta } from "./advertising-governance";
@@ -10838,7 +10838,7 @@ export const submitAdvertisingIntake = onCall(
   async (request) => {
     if (request.data?.kind === "representative_application") requireWebPortalAccess(request);
     const actorUid = requireAuthenticatedUid(request.auth?.uid);
-    if (request.auth?.token.email_verified !== true) {
+    if (!isVerifiedAdvertisingApplicantToken(request.auth?.token)) {
       throw new HttpsError("permission-denied", "يجب توثيق البريد الإلكتروني قبل إرسال الطلب.");
     }
     let payload;

@@ -71,3 +71,32 @@ Validation on exact source 0778a5b1f69ec5840535ab9a3da3eea053f4b029:
 `cd functions && npm run build && node --test test/retention-queue-candidate.test.js test/private-retention-worker.test.js`.
 The new test is in the reviewed source-only test inventory; the inventory
 list check succeeds without invoking live/integration tests. All fixture dependencies are synthetic; no production account, data or credentials.
+
+## Durable task/index adapter (local candidate only)
+
+`retention-queue-ledger.mjs` now implements the transactional task/index and
+reservation-attachment fence for the already defined supplemental direct-media
+cleanup operation. It intentionally does not admit room media or whole temporary
+chats until their exact canonical projection and authority are independently
+implemented. The existing permanent sweep is unchanged.
+
+A trusted server composition must supply the current exact/hold resolver and
+account-wide quota reservation/readback callbacks inside the same Firestore
+transaction. The fixed `platformSettings/supplementalRetentionQueueV1` root
+must be preinitialized by separately authorized governance; the adapter cannot
+create it, a provider resource, or any general Worker permission. Task, operation
+index and reservation attachment are created atomically, and their opaque
+identifiers/bindings cannot be rewritten. An unlinked or denied reservation
+rolls back the complete transaction. Dispatch and effect fences are monotonically
+advanced only after current exact record and quota verification. No expiration,
+reconciliation, or receipt method refunds capacity or declares physical deletion.
+
+The queue candidate and this adapter compose in deterministic source tests. The
+private-composition isolated runner additionally tests actual Firestore
+transactions, races, rollback and the existing shared supplemental worker with
+explicitly synthetic quota/provider evidence. Real Cloudflare Queues/Worker
+resource identities, account-wide free capacity across the relevant quota
+windows and independent full absence proof are still absent; this does not
+supply or authorize any of them. `readIndependentEvidence` from the existing
+supplemental bridge remains null; a task stays attempted even after the narrower
+synthetic canonical deletion receipt. No deployment or real provider call.

@@ -21,6 +21,8 @@ on:
       - "functions/storage/supabase-rest-transport.mjs"
       - "functions/storage/supabase-workload-credential.mjs"
       - "functions/storage/private-retention-worker.mjs"
+      - "functions/storage/retention-queue-ledger.mjs"
+      - "functions/storage/supplemental-queue-bridge.mjs"
       - "functions/storage/supabase-canonical-adapter.mjs"
       - "functions/src/media-quota.ts"
   workflow_dispatch:

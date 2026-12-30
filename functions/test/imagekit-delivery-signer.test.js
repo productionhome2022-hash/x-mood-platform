@@ -9,10 +9,10 @@ const localKey=Buffer.from("synthetic-local-imagekit-signing-key-only");
 const clock=Date.now(),assetId=randomUUID(),fileId=randomUUID();
 const path="xmood/public/v1/"+fileId+".jpg";
 const variantMap={
- "image-original":{verified:true,transform:"",type:"image",evidenceRef:"unit-variant",policyRef:"unit-policy"},
+ "image-original":{verified:true,originalBytesVerified:true,transform:"tr:orig-true/",type:"image",evidenceRef:"unit-variant",policyRef:"unit-policy"},
  "image-thumbnail":{verified:true,transform:"tr:w-320,q-75,f-webp/",type:"image",evidenceRef:"unit-variant",policyRef:"unit-policy"},
  "image-display":{verified:true,transform:"tr:w-1280,q-80,f-webp/",type:"image",evidenceRef:"unit-variant",policyRef:"unit-policy"},
- "video-original":{verified:true,transform:"",type:"video",evidenceRef:"unit-variant",policyRef:"unit-policy"}
+ "video-original":{verified:true,originalBytesVerified:true,transform:"tr:orig-true/",type:"video",evidenceRef:"unit-variant",policyRef:"unit-policy"}
 };
 async function harness(options={}){
  const {createImageKitDeliverySigner,createImageKitHmacSigner}=await import("../storage/imagekit-delivery-signer.mjs");
@@ -22,7 +22,7 @@ async function harness(options={}){
   ...Object.fromEntries(["registered","resourceVerified","restrictUnsignedImages","restrictUnsignedVideos","noPublicLinks",
    "serverOnlyDelivery","boundedFetchVerified","noDirectClientSignedLink","durableAdmissionVerified","quotaReadbackVerified","hardNoChargeVerified",
    "cachePolicyVerified","purgeVerified","derivativesDeletionVerified","retentionEnforcementVerified","basicTransformationsNoChargeVerified",
-   "noOtherOriginOrUploadScope","videoOriginalDeletionVerified"].map(k=>[k,true])),
+   "noOtherOriginOrUploadScope","videoOriginalDeletionVerified","namedTransformationBypassDenied","videoOriginalNoProcessingVerified"].map(k=>[k,true])),
   cardRequired:false,paidAddons:false,debtAllowed:false,autoUpgrade:false,
   approvalRef:"unit-approved",verificationRef:"unit-resource",checkedAt:clock-1000,expiresAt:clock+600000,maxTtlSeconds:60,
   storageCap:3_000_000_000,bandwidthCap:20_000_000_000,
@@ -43,6 +43,7 @@ async function harness(options={}){
   maxBilledBytesByVariant:{"image-original":2000,"image-thumbnail":2000,"image-display":3000,"video-original":5000},
   maxOutputBytesByVariant:{"image-original":1000,"image-thumbnail":1000,"image-display":1500,"video-original":3000}
  };
+ a.cleanupAllocation={provider:"imagekit",account,providerAssetId:a.providerAssetId,generation:a.generation,deleteBy:a.policyDeleteBy,reservationRef:"unit-cleanup",atomic:true,durable:true,freeCapacityVerified:true,signedQueryCacheCoverageVerified:true,versionsDerivativesAndCacheCovered:true,purgeRequestsReserved:2,purgeRequestsAccountLimit:500};
  const keyProof=input=>({key:createSecretKey(localKey),proof:{provider:"imagekit",account,endpoint:input.endpoint,
   endpointEvidenceRef:input.endpointEvidenceRef,endpointResourceId:input.endpointResourceId,resourceVerificationRef:input.resourceVerificationRef,
   reservationRef:input.reservationRef,fingerprint:input.fingerprint,keyScope:"isolated-imagekit-delivery-hmac-only",
@@ -63,7 +64,7 @@ async function harness(options={}){
   signExact,
  };
  const issue=createImageKitDeliverySigner(deps);
- return {r,a,state,issue,signExact,req:{assetId,variant:"image-thumbnail",operationId:"unit-op"},createImageKitDeliverySigner,createImageKitHmacSigner};
+ return {r,a,state,deps,issue,signExact,req:{assetId,variant:"image-thumbnail",operationId:"unit-op"},createImageKitDeliverySigner,createImageKitHmacSigner};
 }
 test("exact ImageKit HMAC path plus UTC expiry, immutable allowlisted transformation, server-only capability",async()=>{
  const h=await harness(),out=await h.issue({},h.req);
@@ -163,4 +164,83 @@ test("public original video requires independently verified deletion; video tran
  const x=await harness();x.a.path=h.a.path;x.a.mime="video/mp4";x.r.videoOriginalDeletionVerified=false;
  await assert.rejects(x.issue({},req),/UNAVAILABLE/);
  await assert.rejects(h.issue({}, {...req,variant:"video-transcode"}),/UNAVAILABLE/);
+});
+
+test("original requires explicit unchanged bytes, no named bypass, exact cleanup and cycle-bound expiry",async()=>{
+ for(const mut of [h=>h.r.variants['image-original'].transform='',h=>h.r.variants['image-original'].originalBytesVerified=false,
+ h=>h.r.namedTransformationBypassDenied=false,h=>h.a.cleanupAllocation.generation='foreign',h=>h.a.cleanupAllocation.signedQueryCacheCoverageVerified=false,
+ h=>h.a.cleanupAllocation.purgeRequestsAccountLimit=501,h=>delete h.a.cleanupAllocation]){
+  const h=await harness();mut(h);await assert.rejects(h.issue({}, {...h.req,variant:'image-original'}),/UNAVAILABLE/);
+  assert.equal(h.state.keyCalls,0);
+ }
+ const h=await harness();h.r.usage.cycleEnd=clock+5000;
+ const result=await h.issue({}, {...h.req,variant:'image-original'});
+ assert.ok(result.serverUrl.includes('/tr:orig-true/'));assert.ok(result.expiresAt<=h.r.usage.cycleEnd);
+});
+async function deliveryHarness(options={}){
+ const h=await harness();const {createImageKitServerOriginalDelivery}=await import('../storage/imagekit-delivery-signer.mjs');
+ const {createImageKitDeliveryLedger}=await import('../storage/imagekit-delivery-ledger.mjs');
+ const bytes=Buffer.from('synthetic scanned immutable bytes');
+ h.a.purpose='public-ad-creative';h.a.path=path.replace(/\.jpg$/,'.webp');h.a.mime='image/webp';h.a.bytes=bytes.length;
+ h.a.sha256=createHash('sha256').update(bytes).digest('hex');
+ const expected={assetId,providerAssetId:h.a.providerAssetId,purpose:h.a.purpose,generation:h.a.generation,sha256:h.a.sha256,mime:h.a.mime,bytes:h.a.bytes,validUntil:clock+25000};
+ const ledgerPath='imageKitDeliveryQuotaLedgers/'+account;
+ const docs=new Map([[ledgerPath,{schema:1,initialized:true,provider:'imagekit',account,plan:'Forever Free',noBilledOverage:true,
+  noCardNoDebtVerified:true,noUpgradeVerified:true,actualAccountReadbackVerified:true,conservativeUpperBoundsVerified:true,
+  cycleRef:h.r.usage.cycleRef,usageEvidenceRef:h.r.usage.evidenceRef,resourceVerificationRef:h.r.verificationRef,revision:'unit-ledger',evidenceRef:'unit-ledger-proof',
+  cycleStart:h.r.usage.cycleStart,cycleEnd:h.r.usage.cycleEnd,checkedAt:clock,bandwidthCap:h.r.bandwidthCap,bandwidthUpperBound:0,heldBandwidthBytes:0}]]);
+ let tail=Promise.resolve();const store={runTransaction(work){const run=tail.then(async()=>{const staged=new Map(docs);const result=await work({get:async k=>staged.get(k),create:(k,v)=>{assert.ok(!staged.has(k));staged.set(k,v)},set:(k,v)=>staged.set(k,v)});docs.clear();for(const [k,v] of staged)docs.set(k,v);return result});tail=run.catch(()=>{});return run}};
+ const ledger=createImageKitDeliveryLedger({store,now:()=>h.state.now,readCurrentAuthority:async(tx,req)=>({...req,currentPermissionVerified:true,canonicalAssetVerified:true,exactCleanupCapacityHeld:true,expiresAt:clock+30000})});
+ const issue=h.createImageKitDeliverySigner({...h.deps,reserveDelivery:ledger.reserveDelivery});let calls=0;
+ const deliver=createImageKitServerOriginalDelivery({issue,claimDelivery:ledger.claimDelivery,recordObservation:ledger.recordObservation,
+  confirmDelivery:async()=>options.revoke!==true,now:()=>h.state.now,fetchImpl:async(url,init)=>{
+   calls++;assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');assert.ok(url.includes('/tr:orig-true/'));
+   const content=options.corrupt?Buffer.alloc(bytes.length):bytes;
+   const response=new Response(content,{status:200,headers:{'content-type':h.a.mime,'content-length':String(bytes.length),...(options.intermediate?{'is-intermediate-response':'true'}:{})}});
+   Object.defineProperty(response,'url',{value:options.redirect?'https://other.invalid':url});return response;
+  }});
+ return {h,bytes,expected,docs,ledgerPath,deliver,calls:()=>calls,req:{assetId,variant:'image-original',operationId:'unit-gateway-op'}};
+}
+test('canonical original gateway reserves, atomically fences, verifies actual bytes, and never grants reward or URL',async()=>{
+ const d=await deliveryHarness();const out=await d.deliver({},d.req,d.expected);
+ assert.deepEqual(out.body,d.bytes);assert.equal(out.watchEvidence,false);assert.equal(out.rewardAuthorized,false);assert.equal(out.serverUrl,undefined);
+ assert.equal(d.calls(),1);assert.equal(d.docs.get(d.ledgerPath).heldBandwidthBytes,2000);
+ await assert.rejects(d.deliver({},d.req,d.expected),/UNAVAILABLE/);assert.equal(d.calls(),1);
+});
+test('corrupt, intermediate, foreign or revoked provider bytes fail closed and hold uncertain quota',async()=>{
+ for(const options of [{corrupt:true},{intermediate:true},{redirect:true},{revoke:true}]){
+  const d=await deliveryHarness(options);await assert.rejects(d.deliver({},d.req,d.expected),/UNAVAILABLE/);
+  assert.equal(d.calls(),1);assert.equal(d.docs.get(d.ledgerPath).heldBandwidthBytes,2000);
+  await assert.rejects(d.deliver({},d.req,d.expected),/UNAVAILABLE/);assert.equal(d.calls(),1);
+ }
+});
+
+test('canonical internal active Ads session consumes only its exact scanned creative, never on withdrawal or foreign member',async()=>{
+ const {createIsolatedFeaturedAdImageKitDelivery}=require('../lib/featured-ad-imagekit-delivery');
+ const {createFeaturedAdRewardSnapshot,featuredAdRewardSnapshotHash,defaultFeaturedAdRewardPolicy}=require('../lib/featured-ad-rewards');
+ for(const mode of ['ok','withdraw-during-delivery','foreign-member','wrong-generation','snapshot-tampered','mapping-not-public']){
+  const d=await deliveryHarness(),uid='unit-member',owner='unit-owner',campaignId='campaign_123',sessionId=randomUUID(),mediaId=randomUUID();
+  const startsAtMs=clock-1000,expiresAtMs=clock+60000,serverNonce='a'.repeat(43),creativeGeneration='1234';
+  const snapshot=createFeaturedAdRewardSnapshot({schema:1,policyVersion:0,campaignId,campaignVersion:1,uid,sessionId,serverNonce,creativeType:'image',mediaId,
+    creativeGeneration,creativeSha256:d.expected.sha256,budgetCoins:0,startsAtMs,expiresAtMs,policy:{...defaultFeaturedAdRewardPolicy(),enabled:false,rewardCoinsPerView:0}});
+  const campaign={status:'published',ownerApproved:true,paymentConfirmed:true,creativeApproved:true,creativeType:'image',version:1,mediaId,createdBy:owner,startsAtMs,endsAtMs:expiresAtMs};
+  const asset={ownerUid:owner,uploaderRole:'platform_owner',mediaPurpose:'advertisement',status:'security_approved',mediaCategory:'image',detectedContentType:'image/webp',
+    safePreviewPath:'processed/'+owner+'/'+mediaId+'/preview.webp',safePreviewGeneration:creativeGeneration,safePreviewSha256:d.expected.sha256};
+  const binding={...d.expected,mediaId,provider:'imagekit',account,sourcePath:asset.safePreviewPath,sourceGeneration:creativeGeneration,revision:'unit-revision',checkedAtMs:clock,expiresAtMs:clock+25000,
+    ...Object.fromEntries(['exactScannedSourceVerified','immutableCopyVerified','providerReadbackVerified','nonPersonalPublicRightsVerified','ownerAuthorized','retentionAndCleanupReserved','freeOnlyVerified'].map(k=>[k,true]))};
+  const session={uid,campaignId,campaignVersion:1,creativeType:'image',serverNonce,startedAtMs:startsAtMs,expiresAtMs,status:'active',rewardPolicySnapshot:snapshot,rewardPolicySnapshotHash:featuredAdRewardSnapshotHash(snapshot)};
+  const principal={uid,appId:'1:697303475139:web:8869603bda6f1a3c3ed376',firebaseAuthVerified:true,appCheckVerified:true,emailVerified:true,currentAccountVerified:true,canonicalMemberVerified:true,expiresAtMs:expiresAtMs};
+  const docs=new Map([['featuredAdViewingSessions/'+sessionId,session],['featuredAdCampaigns/'+campaignId,campaign],['activeFeaturedAdViewingSessions/'+uid,{sessionId,campaignId,expiresAtMs}],
+   ['users/'+uid,{profileCompleted:true,accountStatus:'active'}],['mediaAssets/'+mediaId,asset],['imageKitAdCreativeBindings/'+mediaId,binding]]);
+  if(mode==='foreign-member')principal.uid='other-member';if(mode==='wrong-generation')binding.sourceGeneration='1235';
+  if(mode==='snapshot-tampered')session.rewardPolicySnapshotHash='b'.repeat(64);if(mode==='mapping-not-public')binding.nonPersonalPublicRightsVerified=false;
+  const read=createIsolatedFeaturedAdImageKitDelivery({mode:'isolated_test',now:()=>clock,store:{runTransaction:async work=>work({get:async k=>docs.get(k)||null})},
+   verifyPrincipal:async()=>principal,deliverOriginal:async(ctx,req,expected)=>{
+    const result=await d.deliver(ctx,req,expected);if(mode==='withdraw-during-delivery')campaign.ownerWithdrawn=true;return result;
+   }});
+  const req={campaignId,sessionId,operationId:'unit-gateway-op'};
+  if(mode==='ok'){const out=await read({},req);assert.deepEqual(out.body,d.bytes);assert.equal(out.rewardAuthorized,false);assert.equal(out.serverUrl,undefined);}
+  else await assert.rejects(read({},req),/UNAVAILABLE/);
+  assert.equal(d.calls(),['ok','withdraw-during-delivery'].includes(mode)?1:0);
+ }
 });
