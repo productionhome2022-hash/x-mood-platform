@@ -21,6 +21,8 @@ class Diagnostics(unittest.TestCase):
             ('HTTP 403 permission_denied', 'PERMISSION_OR_POLICY_DENIED'),
             ('HTTP 429 quota exceeded', 'QUOTA_OR_RATE_LIMIT'),
             ('HTTP 404 not_found', 'RESOURCE_NOT_FOUND'),
+            ('Not in a Firebase project directory (could not locate firebase.json)', 'FIREBASE_CONFIG_MISSING'),
+            ('could not find channels for site "x-mood-platform"', 'RESOURCE_NOT_FOUND'),
             ('HTTP 503', 'PROVIDER_OR_TRANSPORT_FAILURE'),
             ('unrecognized reason', 'UNCLASSIFIED_CLI_FAILURE')]:
             with self.subTest(category=category):
@@ -30,6 +32,15 @@ class Diagnostics(unittest.TestCase):
                         self.assertIsNone(d.query('sites', '/tmp'))
                     self.assertEqual(out.getvalue(), f'HOSTING_DIAGNOSTIC stage=sites result={category}\n')
                     self.assertNotIn('secret', out.getvalue())
+
+    def test_pinned_cli_json_error_envelope(self):
+        for phrase, category in [
+            ('Not in a Firebase project directory (could not locate firebase.json)', 'FIREBASE_CONFIG_MISSING'),
+            ('could not find channels for site "x-mood-platform"', 'RESOURCE_NOT_FOUND'),
+        ]:
+            with self.subTest(category=category):
+                raw = json.dumps({'status': 'error', 'error': phrase}).encode()
+                self.assertEqual(d.classify(raw, b'', 1), category)
 
     def test_malformed_success_response_fails_closed(self):
         self.assertEqual(d.classify(b'not JSON', b'', 0), 'UNEXPECTED_CLI_RESPONSE')
@@ -65,10 +76,28 @@ class Diagnostics(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(d.main(), 0)
-            self.assertEqual([x.args[0] for x in cli.call_args_list], [d.COMMANDS['sites'], d.COMMANDS['channels']])
+            self.assertEqual([x.args[0] for x in cli.call_args_list], [
+                ['firebase', 'hosting:sites:list', '--json', '--project', d.PROJECT, '--non-interactive'],
+                ['firebase', 'hosting:channel:list', '--site', d.SITE, '--json', '--project', d.PROJECT, '--non-interactive', '--config', str(ROOT / 'firebase.json')],
+            ])
+            for call in cli.call_args_list:
+                self.assertNotEqual(Path(call.kwargs['cwd']), ROOT)
+                self.assertEqual(call.kwargs['cwd'], cli.call_args_list[0].kwargs['cwd'])
+                self.assertTrue(call.kwargs['capture_output'])
+            self.assertFalse(Path(cli.call_args_list[0].kwargs['cwd']).exists())
             self.assertIn('hosting_publish_permissions result=NOT_TESTED', out.getvalue())
             self.assertIn('release_authorization result=NOT_ASSERTED', out.getvalue())
             self.assertNotIn(expected['release'], out.getvalue())
+
+    def test_channel_missing_or_symlink_config_fails_before_cli(self):
+        for exists, symlink in [(False, False), (True, True)]:
+            with self.subTest(exists=exists, symlink=symlink):
+                with patch.object(Path, 'is_file', return_value=exists), patch.object(Path, 'is_symlink', return_value=symlink), patch.object(d.subprocess, 'run') as cli:
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        self.assertIsNone(d.query('channels', '/tmp'))
+                    self.assertEqual(out.getvalue(), 'HOSTING_DIAGNOSTIC stage=channels result=FIREBASE_CONFIG_MISSING\n')
+                    cli.assert_not_called()
 
     def test_workflow_read_only_and_exact_owner(self):
         text = (ROOT / '.github/workflows/scoped-hosting-read-diagnostics.yml').read_text()

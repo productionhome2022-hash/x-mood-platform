@@ -77,7 +77,11 @@ void main(){
     var reads=0,joins=0,opens=0;
     final results=<RoomEntryResult>[];
     final coordinator=RoomEntryCoordinator(sessionCurrent:()=>true,nowMs:()=>1000,
-      readRooms:()async{reads++;return reads==1?first.future:joined;},
+      readRooms:() async {
+        reads++;
+        if (reads == 1) return await first.future;
+        return joined;
+      },
       joinRoom:(id)async{joins++;return {'roomId':id,'joined':true,'guest':false};},
       openRoom:(fresh)async{opens++;expect(fresh['isRoomOwner'],isFalse);expect(fresh['isMember'],isTrue);return true;},
       openModeration:(_)async=>false);

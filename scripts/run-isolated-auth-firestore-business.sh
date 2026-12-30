@@ -131,7 +131,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   cd /home/sandbox
   # A shell cd exports OLDPWD. Start the daemon with an exact empty-env
   # boundary, rather than inheriting shell state or allowing extra names.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/firestore.jar --host 127.0.0.1 --port 8080 --project_id mawda-app-2026 --single_project_mode true --rules /work/firestore.rules >"$HOME/emulator.log" 2>&1 &
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/java/bin/java -Djava.net.preferIPv4Stack=true -Duser.language=en -Duser.home=/home/sandbox -Djava.io.tmpdir=/tmp -jar /runtime/firestore.jar --host 127.0.0.1 --port 8080 --websocket_port 9150 --webchannel_port 9151 --project_id mawda-app-2026 --single_project_mode true --rules /work/firestore.rules >"$HOME/emulator.log" 2>&1 &
   emulator_pid=$!
   /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/node /work/functions/scripts/isolated-auth-daemon.cjs "$outer_net" "$outer_mnt" "$outer_pid" "$expected_uid" >"$HOME/auth-emulator.log" 2>&1 &
   auth_pid=$!
@@ -148,12 +148,19 @@ if [[ "${1:-}" == "--inside" ]]; then
     tcp4="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp)" || fail "listener-proof-unavailable"
     tcp6="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp6)" || fail "listener-proof-unavailable"
     [[ -z "$tcp6" ]] || fail "non-IPv4-listener"
-    while IFS= read -r listener; do [[ -z "$listener" || "$listener" == 0100007F:1F90 || "$listener" == 0100007F:238B ]] || fail "non-scope-listener"; done <<< "$tcp4"
-    if /usr/bin/grep -Fxq '0100007F:1F90' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:238B' <<< "$tcp4"; then ready=true; break; fi
+    # The pinned Java JAR starts auxiliary WebSocket and WebChannel listeners.
+    # Pin both exact ports rather than permit an arbitrary ephemeral port.
+    while IFS= read -r listener; do
+      case "$listener" in
+        ""|0100007F:1F90|0100007F:238B|0100007F:23BE|0100007F:23BF) ;;
+        *) fail "non-scope-listener";;
+      esac
+    done <<< "$tcp4"
+    if /usr/bin/grep -Fxq '0100007F:1F90' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:238B' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BE' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BF' <<< "$tcp4"; then ready=true; break; fi
     /usr/bin/sleep 1
   done
   [[ "$ready" == true ]] || fail "combined-emulator-readiness-timeout"
-  printf 'AUTH_FIRESTORE_LOCAL_DAEMONS_READY project=mawda-app-2026 database=(default) firestore=127.0.0.1:8080 auth=127.0.0.1:9099\n'
+  printf 'AUTH_FIRESTORE_LOCAL_DAEMONS_READY project=mawda-app-2026 database=(default) firestore=127.0.0.1:8080 auth=127.0.0.1:9099 firestore_auxiliary=127.0.0.1:9150,127.0.0.1:9151\n'
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
   # credential exclusions and listener before importing Firebase Admin SDK.

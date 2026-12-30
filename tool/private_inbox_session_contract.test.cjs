@@ -40,3 +40,13 @@ test('invalid projection cannot become successful empty inbox, validates unique 
   assert.match(projection,/Map<String, dynamic>.unmodifiable/);
   assert.match(screen,/if \(_failed\)/);
 });
+test('stale eligibility notice is persistent localized state outside both scroll lists; test uses an explicit typed delayed response',()=>{
+  assert.match(screen,/if \(matches.length != 1\) \{\s*setState\(\(\) => _accessLost = true\);\s*return;/);
+  assert.match(screen,/key: const ValueKey\('private-inbox-access-lost-notice'\)/);
+  assert.equal((screen.match(/if \(_accessLost\) _accessLostNotice\(\)/g)||[]).length,2);
+  assert.match(screen,/_loading = true; _failed = false; _accessLost = false/);
+  const fixture=read('test/widgets/private_inbox_session_test.dart');
+  assert.match(fixture,/if \(loads == 1\) return Future<Object\?>.value\(reply\(\[row\(\)\]\)\);\s*return fresh.future;/);
+  assert.match(fixture,/expect\(find.text\('This conversation is no longer available\.'\),findsOneWidget\)/);
+  assert.match(fixture,/expect\(find.text\('No conversations yet'\),findsOneWidget\)/);
+});

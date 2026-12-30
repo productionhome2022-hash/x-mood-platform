@@ -33,6 +33,31 @@ function validateDaemonEnvironment(raw) {
   }
   for (const name of Object.keys(expected)) if (!seen.has(name)) fail("DAEMON_ENV_MISSING:" + name);
 }
+// Fixed listener inventory of the exact official pinned Java and Node daemons.
+// No generic loopback allowance: all four known local sockets must be owned
+// by their respective expected daemon before loading Firebase Admin.
+function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets) {
+  const rows = raw => raw.split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A");
+  const tcp4 = rows(tcp4Raw), tcp6 = rows(tcp6Raw);
+  const expected = new Map([
+    ["0100007F:1F90",javaSockets], // Java Firestore 8080
+    ["0100007F:238B",authSockets], // Node Auth 9099
+    ["0100007F:23BE",javaSockets], // Java WebSocket 9150
+    ["0100007F:23BF",javaSockets], // Java WebChannel 9151
+  ]);
+  if (tcp6.length || tcp4.length!==expected.size || tcp4.some(row=>!expected.has(row[1]))) fail("EMULATOR_LISTENER_SCOPE_NOT_EXACT");
+  const inodes=new Set();
+  for(const [address,ownerSockets] of expected){
+    const matches=tcp4.filter(row=>row[1]===address);
+    if(matches.length!==1||!/^[1-9]\d*$/.test(matches[0][9]||"")||inodes.has(matches[0][9])) fail("DAEMON_LISTENER_INODE_MISSING");
+    const inode=matches[0][9];inodes.add(inode);
+    if(!ownerSockets.has("socket:["+inode+"]")) fail("DAEMON_LISTENER_NOT_OWNED");
+    if((ownerSockets===javaSockets?authSockets:javaSockets).has("socket:["+inode+"]")) fail("DAEMON_LISTENER_OWNER_AMBIGUOUS");
+  }
+}
+function daemonSockets(pid) {
+  return new Set(fs.readdirSync("/proc/"+pid+"/fd").flatMap(fd=>{try{return [fs.readlinkSync("/proc/"+pid+"/fd/"+fd)];}catch{return [];}}));
+}
 function requireVerifiedAuthFirestoreRoute() {
   const route = planAuthFirestoreRoute(process.env);
   if (process.env.XMOOD_AUTH_FIRESTORE_BUSINESS_MODE !== "same-process-local-only") fail("LAUNCHER_MODE_MISSING");
@@ -61,6 +86,9 @@ function requireVerifiedAuthFirestoreRoute() {
   const authCmd=fs.readFileSync("/proc/"+authPid+"/cmdline","utf8").split("\0");
   const expectedAuth=["/runtime/node","/work/functions/scripts/isolated-auth-daemon.cjs",process.env.XMOOD_PROOF_OUTER_NET,process.env.XMOOD_PROOF_OUTER_MNT,process.env.XMOOD_PROOF_OUTER_PID,process.env.XMOOD_PROOF_UID,""];
   if(JSON.stringify(authCmd)!==JSON.stringify(expectedAuth)||fs.readlinkSync("/proc/"+authPid+"/exe")!=="/runtime/node")fail("AUTH_DAEMON_COMMAND_MISMATCH");
+  const javaCmd=fs.readFileSync("/proc/"+emulatorPid+"/cmdline","utf8").split("\0");
+  const expectedJava=["/runtime/java/bin/java","-Djava.net.preferIPv4Stack=true","-Duser.language=en","-Duser.home=/home/sandbox","-Djava.io.tmpdir=/tmp","-jar","/runtime/firestore.jar","--host","127.0.0.1","--port","8080","--websocket_port","9150","--webchannel_port","9151","--project_id","mawda-app-2026","--single_project_mode","true","--rules","/work/firestore.rules",""];
+  if(JSON.stringify(javaCmd)!==JSON.stringify(expectedJava)||fs.readlinkSync("/proc/"+emulatorPid+"/exe")!=="/runtime/java/bin/java")fail("JAVA_DAEMON_COMMAND_MISMATCH");
   if (process.env.HOME !== "/home/sandbox") fail("HOME_NOT_ISOLATED");
   for (const forbidden of ["/workspace","/github","/home/runner","/var","/opt","/usr/local","/root/.config","/home/sandbox/.config","/etc/gcloud","/run/docker.sock"]) {
     if (fs.existsSync(forbidden)) fail("CREDENTIAL_PATH_NOT_ISOLATED");
@@ -78,17 +106,8 @@ function requireVerifiedAuthFirestoreRoute() {
   if (route4.some(line=>{const [iface,dest,gateway]=line.trim().split(/\s+/);return iface!=="lo"||dest==="00000000"||gateway!=="00000000";})) fail("NONLOCAL_IPV4_ROUTE");
   const route6 = fs.readFileSync("/proc/net/ipv6_route","utf8").split("\n").filter(Boolean);
   if (route6.some(line=>line.trim().split(/\s+/).at(-1)!=="lo")) fail("NONLOCAL_IPV6_ROUTE");
-  // Verify the actual listener is numeric IPv4 loopback, not wildcard.
-  const listen = file => fs.readFileSync(file,"utf8").split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A").map(fields=>fields[1]);
-  const tcp4=listen("/proc/net/tcp"), tcp6=listen("/proc/net/tcp6");
-  if (tcp6.length || tcp4.length!==2 || !tcp4.includes("0100007F:1F90") || !tcp4.includes("0100007F:238B")) fail("EMULATOR_LISTENER_SCOPE_NOT_EXACT");
-  for(const [port,pid] of [["0100007F:1F90",emulatorPid],["0100007F:238B",authPid]]){
-    const rows=fs.readFileSync("/proc/net/tcp","utf8").split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A"&&fields[1]===port);
-    if(rows.length!==1||!/^\d+$/.test(rows[0][9]||"")) fail("DAEMON_LISTENER_INODE_MISSING");
-    const expectedSocket="socket:["+rows[0][9]+"]";
-    if(!fs.readdirSync("/proc/"+pid+"/fd").some(fd=>{try{return fs.readlinkSync("/proc/"+pid+"/fd/"+fd)===expectedSocket;}catch{return false;}})) fail("DAEMON_LISTENER_NOT_OWNED");
-  }
+  validateListenerInventory(fs.readFileSync("/proc/net/tcp","utf8"),fs.readFileSync("/proc/net/tcp6","utf8"),daemonSockets(emulatorPid),daemonSockets(authPid));
   console.log("SAME_PROCESS_AUTH_FIRESTORE_BUSINESS_PREFLIGHT_PASS");
   return route;
 }
-module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, requireVerifiedAuthFirestoreRoute };
+module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, validateListenerInventory, requireVerifiedAuthFirestoreRoute };

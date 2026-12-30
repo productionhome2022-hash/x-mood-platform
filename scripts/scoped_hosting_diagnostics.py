@@ -9,10 +9,13 @@ import tempfile
 
 PROJECT = 'mawda-app-2026'
 SITE = 'x-mood-platform'
+# Channel listing, unlike site listing, requires local Firebase configuration.
+# Use the fixed checked-out source rather than the isolated CLI working directory.
+FIREBASE_CONFIG = Path(__file__).resolve().parents[1] / 'firebase.json'
 SITE_NAMES = {f'projects/{p}/sites/{SITE}' for p in (PROJECT, '697303475139')}
 COMMANDS = {
     'sites': ['firebase', 'hosting:sites:list', '--json', '--project', PROJECT, '--non-interactive'],
-    'channels': ['firebase', 'hosting:channel:list', '--site', SITE, '--json', '--project', PROJECT, '--non-interactive'],
+    'channels': ['firebase', 'hosting:channel:list', '--site', SITE, '--json', '--project', PROJECT, '--non-interactive', '--config', str(FIREBASE_CONFIG)],
 }
 
 def read_json(raw):
@@ -26,14 +29,19 @@ def classify(raw, err, rc):
     if rc == 0:
         return 'OK' if isinstance(value, dict) and value.get('status') == 'success' else 'UNEXPECTED_CLI_RESPONSE'
     # Match only known categories. No free-text output, no error code from arbitrary payload.
-    combined = (raw + b'\n' + err).lower()
+    # Pinned CLI JSON error envelope contains a string; decode it in memory so
+    # escaped quotes in the channel-not-found diagnostic classify correctly.
+    detail = value.get('error') if isinstance(value, dict) and value.get('status') == 'error' else None
+    combined = (raw + b'\n' + err + (b'\n' + detail.encode('utf-8', errors='replace') if isinstance(detail, str) else b'')).lower()
     if re.search(rb'\b(401|unauthenticated|invalid_grant)\b|failed to authenticate|not logged in|authentication error', combined):
         return 'AUTHENTICATION_REJECTED'
     if re.search(rb'\b(403|permission_denied|forbidden)\b|(?:missing|insufficient) permissions?', combined):
         return 'PERMISSION_OR_POLICY_DENIED'
     if re.search(rb'\b(429|resource_exhausted)\b|quota exceeded|rate limit', combined):
         return 'QUOTA_OR_RATE_LIMIT'
-    if re.search(rb'\b(404|not_found)\b', combined):
+    if b'not in a firebase project directory (could not locate firebase.json)' in combined:
+        return 'FIREBASE_CONFIG_MISSING'
+    if f'could not find channels for site "{SITE}"'.encode() in combined or re.search(rb'\b(404|not_found)\b', combined):
         return 'RESOURCE_NOT_FOUND'
     if re.search(rb'\b(500|502|503|504|econnreset|etimedout|enotfound)\b', combined):
         return 'PROVIDER_OR_TRANSPORT_FAILURE'
@@ -43,6 +51,9 @@ def emit(stage, result):
     print(f'HOSTING_DIAGNOSTIC stage={stage} result={result}', flush=True)
 
 def query(stage, cwd):
+    if stage == 'channels' and (not FIREBASE_CONFIG.is_file() or FIREBASE_CONFIG.is_symlink()):
+        emit(stage, 'FIREBASE_CONFIG_MISSING')
+        return None
     try:
         result = subprocess.run(COMMANDS[stage], cwd=cwd, capture_output=True, timeout=90, check=False)
     except (OSError, subprocess.TimeoutExpired):

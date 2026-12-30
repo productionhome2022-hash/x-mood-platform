@@ -35,3 +35,9 @@ test('rental-triggered navigation uses fresh membership, not fabricated owner ro
   assert.doesNotMatch(screen,/_openRoom\(\{'roomId': roomId[\s\S]*?'isRoomOwner': true/);
   assert.match(screen,/_roomActionsBusy \|\| _rentalOutcomeUncertain \? null : _rentRoom/);
 });
+test('delayed room fixture has correctly typed async branches instead of mixed Future/value ternary',()=>{
+  const fixture=read('test/widgets/room_entry_actions_test.dart');
+  assert.match(fixture,/if \(reads == 1\) return await first.future;\s*return joined;/);
+  assert.doesNotMatch(fixture,/first.future\s*:\s*joined/);
+  assert.match(fixture,/expect\(joins,1\);expect\(opens,1\);expect\(reads,2\)/);
+});

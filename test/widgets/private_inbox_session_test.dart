@@ -36,7 +36,11 @@ void main(){
     final fresh=Completer<Object?>();
     await tester.pumpWidget(MaterialApp(home:PrivateInboxView(
       currentUserId:'member-1',currentUid:()=> 'member-1',authChanges:auth.stream,
-      load:() async {loads++; return loads==1?reply([row()]):fresh.future;},
+      load:() {
+        loads++;
+        if (loads == 1) return Future<Object?>.value(reply([row()]));
+        return fresh.future;
+      },
       open:(_, __) async {opens++;},
     )));
     await tester.pumpAndSettle();
@@ -48,7 +52,11 @@ void main(){
     await tester.pumpAndSettle();
     expect(opens,0);
     expect(loads,2);
+    expect(find.byKey(const ValueKey('private-inbox-access-lost-notice')),findsOneWidget);
     expect(find.text('This conversation is no longer available.'),findsOneWidget);
+    expect(find.text('No conversations yet'),findsOneWidget);
+    expect(find.text('Could not load conversations. Check your connection and try again.'),findsNothing);
+    expect(tester.takeException(),isNull);
     expect(find.text('Synthetic peer'),findsNothing);
   });
 
@@ -91,7 +99,11 @@ void main(){
     final fresh=Completer<Object?>();
     await tester.pumpWidget(MaterialApp(home:PrivateInboxView(
       currentUserId:'member-1',currentUid:()=>uid,authChanges:auth.stream,
-      load:() async {loads++;return loads==1?reply([row()]):fresh.future;},
+      load:() {
+        loads++;
+        if (loads == 1) return Future<Object?>.value(reply([row()]));
+        return fresh.future;
+      },
       open:(_, __) async {opens++;},
     )));
     await tester.pumpAndSettle();

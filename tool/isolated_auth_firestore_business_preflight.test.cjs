@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{spawnSync}=require("node:child_process");
 const root=path.resolve(__dirname,".."),entry="functions/test/integration/email-verification-renewal.integration.test.js";
-const {planAuthFirestoreRoute,validateDaemonEnvironment}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
+const {planAuthFirestoreRoute,validateDaemonEnvironment,validateListenerInventory}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
 const good=()=>({GCLOUD_PROJECT:"mawda-app-2026",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",FIREBASE_AUTH_EMULATOR_HOST:"127.0.0.1:9099",FIRESTORE_ENABLE_TRACING:"off"});
 test("combined scope requires exact official project and both precise emulator endpoints; never a Storage substitute",()=>{
  assert.deepEqual(planAuthFirestoreRoute(good()).endpoints,{firestore:{host:"127.0.0.1",port:8080},auth:{host:"127.0.0.1",port:9099}});
@@ -19,7 +19,7 @@ test("both daemons must prove exact command, env, namespace, UID and listener ow
  const minimal="PATH=/usr/sbin:/usr/bin\0HOME=/home/sandbox\0LC_ALL=C\0";assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));assert.throws(()=>validateDaemonEnvironment(minimal+"HOME=/home/sandbox\0"));
  const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-auth-firestore-business-preflight.cjs"),"utf8");
  for(const marker of ["authDaemon !== expected","AUTH_DAEMON_COMMAND_MISMATCH","DAEMON_COMMAND_MISMATCH","DAEMON_LISTENER_NOT_OWNED","DAEMON_OR_PROCESS_UID_MISMATCH","CREDENTIAL_PATH_NOT_ISOLATED","EMULATOR_LISTENER_SCOPE_NOT_EXACT","READONLY_INPUT_NOT_PROVEN"])assert.ok(pre.includes(marker),marker);
- assert.match(pre,/\["self", emulatorPid, authPid\]/);assert.match(pre,/\[\["0100007F:1F90",emulatorPid\],\["0100007F:238B",authPid\]\]/);
+ assert.match(pre,/\["self", emulatorPid, authPid\]/);assert.match(pre,/JAVA_DAEMON_COMMAND_MISMATCH/);
 });
 test("separate runner mounts, stages, hashes only fixed email renewal and verified daemon script; existing gates remain blocked",()=>{
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-auth-firestore-business.sh"),"utf8"),pre=fs.readFileSync(path.join(root,"functions/scripts/verified-auth-firestore-business-preflight.cjs"),"utf8"),w=fs.readFileSync(path.join(root,".github/workflows/isolated-auth-firestore-business.yml"),"utf8");
@@ -27,7 +27,7 @@ test("separate runner mounts, stages, hashes only fixed email renewal and verifi
   const absolute="/work/"+relative;assert.ok(p.includes(absolute+":*|"));assert.equal(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length,2);assert.equal(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length,4);assert.ok(pre.includes('"'+absolute+'"'));assert.ok(w.includes('"'+relative+'"'));
  }
  assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/integration\/email-verification-renewal.integration.test.js/);
- assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);assert.match(p,/FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099/);
+ assert.match(p,/--websocket_port 9150 --webchannel_port 9151 --project_id mawda-app-2026 --single_project_mode true/);assert.match(p,/FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099/);
  assert.match(p,/firebase-tools\/lib\/emulator\/auth\/index.js/);assert.match(p,/firebase-tools\/lib\/emulator\/auth\/server.js/);
  assert.match(p,/release_authorized=false/);assert.match(p,/generic_admin_injection=NOT_RUN/);assert.match(p,/email_delivery_link_redemption=NOT_RUN/);assert.match(p,/storage=BLOCKED_OR_NOT_RUN/);
  assert.match(w,/permissions:\n  contents: read/);assert.match(w,/persist-credentials: false/);assert.match(w,/ref: \$\{\{ github.sha \}\}/);assert.doesNotMatch(w,/id-token: write|secrets\.|firebase deploy|gcloud auth|billing/);
@@ -39,4 +39,19 @@ test("official Admin default app is injected after actual dual proof; fixture do
  assert.match(s,/const credential=applicationDefault\(\)/);assert.match(s,/assert.strictEqual\(db,injectedDb/);assert.match(s,/assert.strictEqual\(auth,getAuth\(app\)\)/);assert.match(s,/credentialAttempts,0/);assert.match(s,/networkAttempts,0/);
  assert.match(s,/auth.createUser\(\{ uid, email, emailVerified: true \}\)/);assert.doesNotMatch(s,/password:\s*["']|createCustomToken\(|signInWith|sendEmailVerification\(|sendSignInLinkToEmail/);
  assert.match(s,/Local emulator fixture changes verified state/);
+});
+
+test("only pinned Firestore main and auxiliary sockets and exact Auth socket may be owned by their daemon",()=>{
+ const header="header\n",row=(address,inode,state="0A")=>`0: ${address} 00000000:0000 ${state} 0 0 0 0 0 ${inode}\n`;
+ const valid=[row("0100007F:1F90",101),row("0100007F:238B",102),row("0100007F:23BE",103),row("0100007F:23BF",104)],java=new Set(["socket:[101]","socket:[103]","socket:[104]"]),auth=new Set(["socket:[102]"]);
+ const verify=(r,a=java,b=auth,v6=header)=>validateListenerInventory(header+r.join(""),v6,a,b);
+ assert.doesNotThrow(()=>verify(valid));assert.doesNotThrow(()=>verify([...valid,row("0100007F:DEAD",999,"01")]));
+ assert.throws(()=>verify(valid.slice(0,3)),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid,row("0100007F:ABCD",105)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,3),row("00000000:23BF",104)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify(valid,java,auth,header+row("00000000000000000000000000000000:23BF",105)),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,3),row("0100007F:23BE",105)]),/INODE_MISSING/);
+ assert.throws(()=>verify([...valid.slice(0,3),row("0100007F:23BF",103)]),/INODE_MISSING/);
+ assert.throws(()=>verify(valid,new Set(["socket:[101]","socket:[103]"]),new Set(["socket:[102]","socket:[104]"])),/NOT_OWNED/);
+ assert.throws(()=>verify(valid,new Set([...java,"socket:[102]"]),auth),/OWNER_AMBIGUOUS/);
 });

@@ -32,7 +32,7 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
   bool _loading = false;
   bool _opening = false;
   bool _failed = false;
-  String? _notice;
+  bool _accessLost = false;
   List<Map<String, dynamic>> _items = const [];
   String? _currentUid() => widget.currentUid();
   bool get _sessionCurrent => mounted && !_sessionInvalidated &&
@@ -65,7 +65,7 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
     setState(() {
       _sessionInvalidated = true;
       _items = const [];
-      _notice = null;
+      _accessLost = false;
     });
   }
 
@@ -85,7 +85,7 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
   Future<void> _refresh() async {
     if (!_sessionCurrent || _loading || _opening) return;
     setState(() {
-      _loading = true; _failed = false; _notice = null;
+      _loading = true; _failed = false; _accessLost = false;
       // Do not display old previews while access is being rechecked.
       _items = const [];
     });
@@ -115,7 +115,7 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
     final chatId = item['chatId'];
     // Lock synchronously before checking the existing authenticated callable.
     // The old preview is not authority, and can become stale after a block.
-    setState(() { _opening = true; _items = const []; _notice = null; });
+    setState(() { _opening = true; _items = const []; _accessLost = false; });
     try {
       final fresh = await _loadConversations();
       if (!_sessionCurrent) return;
@@ -123,7 +123,7 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
           row['chatId'] == chatId && row['peerUid'] == peerUid).toList();
       setState(() => _items = fresh);
       if (matches.length != 1) {
-        setState(() => _notice = _conversationsText(ar: 'هذه المحادثة غير متاحة الآن.', en: 'This conversation is no longer available.', es: 'Esta conversación ya no está disponible.', fr: 'Cette conversation n’est plus disponible.'));
+        setState(() => _accessLost = true);
         return;
       }
       final confirmed = matches.single;
@@ -156,6 +156,12 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
       }
     }
   }
+
+  Widget _accessLostNotice() => Padding(
+    key: const ValueKey('private-inbox-access-lost-notice'),
+    padding: const EdgeInsets.all(8),
+    child: Text(_conversationsText(ar: 'هذه المحادثة غير متاحة الآن.', en: 'This conversation is no longer available.', es: 'Esta conversación ya no está disponible.', fr: 'Cette conversation n’est plus disponible.'), textAlign: TextAlign.center),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -206,13 +212,14 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
 
           final items = _items;
           if (items.isEmpty) {
-            return RefreshIndicator(
+            return Column(children: [
+              if (_accessLost) _accessLostNotice(),
+              Expanded(child: RefreshIndicator(
               onRefresh: _refresh,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(28),
                 children: [
-                  if (_notice != null) Text(_notice!, textAlign: TextAlign.center),
                   const SizedBox(height: 64),
                   const Icon(Icons.forum_outlined, size: 64),
                   const SizedBox(height: 16),
@@ -236,11 +243,12 @@ class _PrivateInboxViewState extends State<PrivateInboxView> {
                   ),
                 ],
               ),
-            );
+            )),
+            ]);
           }
 
           return Column(children: [
-            if (_notice != null) Padding(padding: const EdgeInsets.all(8), child: Text(_notice!, textAlign: TextAlign.center)),
+            if (_accessLost) _accessLostNotice(),
             Expanded(child: RefreshIndicator(
             onRefresh: _refresh,
             child: ListView.separated(
