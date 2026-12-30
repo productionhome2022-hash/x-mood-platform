@@ -370,7 +370,7 @@ export function privateStorage(deps) {
        a.expiresAt<=now() || a.expiresAt-now()>30_000 ||
        !matches(a,{provider:req.provider,kind:req.kind,target:req.target,operation:op},['provider','kind','target','operation']) ||
        !['firebaseVerified','appCheckVerified','deviceBound','nonceVerified','emailVerified','activeMember','consented','permitted'].every(k=>a[k]===true) ||
-       a.revoked!==false || a.anonymous!==false) fail();
+       a.revoked!==false || a.anonymous!==false || r.expiresAt<=now() || r.usage.cycleEnd<=now()) fail();
     return {r,a};
   }
   function ticket(t,expected,extra=[]) {
@@ -396,9 +396,13 @@ export function privateStorage(deps) {
     // storage, scan/read/delete/absence probes, worst-case egress and cleanup headroom.
     const budget=uploadBudget(req.bytes);
     const t=ticket(await deps.reserveUpload(proposed,r,a,budget),proposed,['bytes','mime','deviceId']);
-    if(t.state!=='reserved'||t.createdAt>now()||t.deleteBy<=now()) fail();
+    if(t.state!=='reserved'||t.createdAt>now()||t.deleteBy<=now()||!int(t.uploadUntil)||t.uploadUntil<=now()) fail();
     requireReceipt(r,t,t.uploadReceipt,budget,'upload',req.operationId,now());
-    await retentionDeadline(t);
+    const admissionDeadline=Math.min(t.uploadUntil,a.expiresAt,r.expiresAt,r.usage.cycleEnd);
+    const deadline=Math.min(admissionDeadline,await retentionDeadline(t));
+    // Do not issue an expired reservation. The durable ledger entry is left
+    // intact; no upload occurred, so this is not authority for delete/refund.
+    if(now()>=deadline)fail();
     return {objectId:t.objectId,state:'reserved'}; // no provider paths, tokens, or URLs.
   }
   async function upload(ctx,req,body) {
@@ -408,17 +412,24 @@ export function privateStorage(deps) {
     const bytes=Buffer.from(body);
     const expected={...req,uid:a.uid,deviceId:a.deviceId,revision:a.revision};
     const t=ticket(await deps.claimUpload(expected,r,a,digest(bytes)),expected,['deviceId']);
-    let proof;
+    let proof,deadline;
     try {
       if(t.state!=='uploading'||t.bytes!==bytes.length||t.sha256!==digest(bytes)||!sniff(bytes,t.mime)||
          t.deleteBy<=now()||!int(t.uploadUntil)||t.uploadUntil<=now()) fail();
       requireReceipt(r,t,t.uploadReceipt,uploadBudget(t.bytes),'upload',req.operationId,now());
-      const deadline=Math.min(await retentionDeadline(t),t.uploadUntil,a.expiresAt);
+      // Neither a provider readback nor an access/financial quota admission
+      // can be treated as valid past its original independently verified limit.
+      const admissionDeadline=Math.min(t.uploadUntil,a.expiresAt,r.expiresAt,r.usage.cycleEnd);
+      deadline=Math.min(admissionDeadline,await retentionDeadline(t));
       proof=await transport(r.provider,deps.providerRequest,r,now).put({...t,deadline},bytes);
       if(now()>=deadline) fail();
       await deps.quarantined(t,proof); // CAS state, exact generation/hash; never release.
-      return {objectId:t.objectId,state:'quarantined'};
     } catch { await deps.cleanupRequired(t,proof??null); fail(); }
+    // The CAS succeeded; a late response is unavailable but must never
+    // re-enter cleanupRequired, which is only for an unresolved uploading
+    // state. Leave the immutable quarantine and its held cleanup allocation.
+    if(now()>=deadline)fail();
+    return {objectId:t.objectId,state:'quarantined'};
   }
   async function release(proof) {
     const p=await deps.verifyScanner(proof);
@@ -439,11 +450,15 @@ export function privateStorage(deps) {
        !int(t.bytes)||t.bytes>r.maxBytes||!isHash(t.sha256)||!t.generation||
        !int(t.deleteBy)||t.deleteBy<=now()||!kinds[t.kind]?.includes(t.mime)) fail();
     requireReceipt(r,t,t.readReceipt,readBudget(t.bytes),'read',req.operationId,now());
-    const deadline=Math.min(await retentionDeadline(t,true),a.expiresAt);
+    const admissionDeadline=Math.min(a.expiresAt,r.expiresAt,r.usage.cycleEnd);
+    const deadline=Math.min(admissionDeadline,await retentionDeadline(t,true));
     const result=await transport(r.provider,deps.providerRequest,r,now).get({...t,deadline});
     if(now()>=deadline) fail();
     if(await deps.confirmRead(expected,t,r,a,now())!==true || now()>=deadline) fail();
-    if(messageKinds.has(t.kind)&&now()>=Math.min(deadline,await retentionDeadline(t,true)))fail();
+    // Evaluate the final clock only AFTER the last asynchronous policy read.
+    // Its response may be valid even though the earlier admission expired.
+    const finalDeadline=messageKinds.has(t.kind)?Math.min(deadline,await retentionDeadline(t,true)):deadline;
+    if(now()>=finalDeadline)fail();
     return {body:result.bytes,mime:t.mime,headers:{'cache-control':'private, no-store, max-age=0','x-content-type-options':'nosniff','content-disposition':'attachment'}};
   }
   async function requestDelete(ctx,req) {

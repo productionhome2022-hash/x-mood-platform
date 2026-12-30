@@ -288,6 +288,96 @@ test('all direct image media stays inaccessible before successful send, then exp
   h.admission.expiresAt=h.state.clock+20000;
   await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
 });
+test('last awaited retention read cannot outlive the access admission',async()=>{
+  const h=await messageHarness();await h.upload();await h.release();h.sent();
+  const readback=h.deps.retentionReadback;let reads=0;
+  h.deps.retentionReadback=async(...args)=>{
+    if(++reads===2)h.state.clock=h.admission.expiresAt;
+    return readback(...args);
+  };
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+  assert.equal(reads,2);
+});
+test('provider resource expiry is a hard ceiling even during response and final admission confirmation',async()=>{
+  for(const provider of ['supabase','tigris']){
+    for(const phase of ['response','confirmation']){
+      const h=await harness(provider);await h.upload();await h.release();
+      h.r.expiresAt=clock+1000;
+      if(phase==='response'){
+        const transport=h.deps.providerRequest;
+        h.deps.providerRequest=async req=>{const result=await transport(req);h.state.clock=h.r.expiresAt;return result;};
+      }else{
+        const confirm=h.deps.confirmRead;
+        h.deps.confirmRead=async(...args)=>{const result=await confirm(...args);h.state.clock=h.r.expiresAt;return result;};
+      }
+      await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+    }
+  }
+});
+test('a provider quota cycle boundary also closes pending byte delivery',async()=>{
+  const h=await harness('tigris');await h.upload();await h.release();
+  h.r.usage.cycleEnd=clock+1000;
+  const confirm=h.deps.confirmRead;
+  h.deps.confirmRead=async(...args)=>{const result=await confirm(...args);h.state.clock=h.r.usage.cycleEnd;return result;};
+  await assert.rejects(h.api.read({},h.request),/UNAVAILABLE/);
+});
+test('provider resource expiry during upload readback cannot produce a successful quarantine receipt',async()=>{
+  for(const provider of ['supabase','tigris']){
+    const h=await harness(provider);h.r.expiresAt=clock+1000;
+    const transport=h.deps.providerRequest;
+    h.deps.providerRequest=async req=>{
+      const result=await transport(req);
+      if(req.operation==='get')h.state.clock=h.r.expiresAt;
+      return result;
+    };
+    await assert.rejects(h.upload(),/UNAVAILABLE/);
+    assert.equal(h.state.t.state,'cleanup-required');
+    assert.equal(h.state.proof.generation,generation);
+  }
+});
+test('reserve does not return a stale admission after its awaited canonical retention read',async()=>{
+  const h=await messageHarness();
+  const readback=h.deps.retentionReadback;
+  h.deps.retentionReadback=async(...args)=>{h.state.clock=h.admission.expiresAt;return readback(...args);};
+  await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
+  assert.equal(h.calls.length,0);
+  // The committed reservation remains conservative, without an invented
+  // provider delete or refund for an object that was never uploaded.
+  assert.equal(h.state.t.state,'reserved');
+  assert.equal(h.state.proof,null);
+});
+test('reserve does not issue an already expired upload lease after the atomic reservation',async()=>{
+  const h=await harness();
+  const reserve=h.deps.reserveUpload;
+  h.deps.reserveUpload=async(...args)=>{
+    const t=await reserve(...args);t.uploadUntil=clock+1000;h.state.clock=t.uploadUntil;return t;
+  };
+  await assert.rejects(h.api.reserve({},h.request),/UNAVAILABLE/);
+  assert.equal(h.calls.length,0);assert.equal(h.state.t.state,'reserved');
+});
+test('a successful quarantine CAS followed by expiry returns unavailable without a second cleanup claim',async()=>{
+  for(const provider of ['supabase','tigris']){
+    for(const boundary of ['access','resource','quota']){
+      const h=await harness(provider);
+      if(boundary==='resource')h.r.expiresAt=clock+1000;
+      if(boundary==='quota')h.r.usage.cycleEnd=clock+1000;
+      const deadline=boundary==='access'?h.admission.expiresAt:boundary==='resource'?h.r.expiresAt:h.r.usage.cycleEnd;
+      const quarantine=h.deps.quarantined;let cleanupCalls=0;
+      const cleanup=h.deps.cleanupRequired;
+      h.deps.cleanupRequired=async(...args)=>{cleanupCalls++;return cleanup(...args);};
+      h.deps.quarantined=async(...args)=>{
+        await quarantine(...args);h.state.clock=deadline;
+      };
+      await assert.rejects(h.upload(),/UNAVAILABLE/);
+      assert.equal(h.calls.length,2);
+      assert.equal(cleanupCalls,0);
+      assert.equal(h.state.t.state,'quarantined');
+      assert.equal(h.state.t.generation,generation);
+      assert.equal(h.state.t.sha256,hash(bytes));
+      assert.equal(h.state.t.uploadReceipt.cleanupReserved,true);
+    }
+  }
+});
 test('temporary chat earliest first successful message clock blocks linked media even before media four hours',async()=>{
   const h=await messageHarness('private-media','direct','temporary');await h.upload();await h.release();
   h.state.t.deleteBy=clock+4*3600000;

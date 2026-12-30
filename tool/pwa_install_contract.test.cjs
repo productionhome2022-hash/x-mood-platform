@@ -37,10 +37,10 @@ test("Already-installed PWA detection suppresses browser-menu instructions", () 
   assert.ok(downloads.includes("already installed"));
 });
 
-test("PWA access and dedicated install button are separate and non-obstructing", () => {
-  assert.ok(downloads.includes("PWA — use the web app"));
+test("Both visible PWA entries request installation or truthful guidance", () => {
+  assert.ok(downloads.includes("PWA — install or view installation guidance"));
   assert.ok(downloads.includes("Install the platform on my device"));
-  assert.ok(downloads.includes("_requestDeviceInstall(context)"));
+  assert.equal((downloads.match(/onPressed: \(\) => _requestDeviceInstall\(context\)/g) || []).length, 2);
   assert.ok(downloads.includes("_installPromptAvailable"));
   assert.ok(downloads.includes("Direct installation is available in this browser"));
   assert.ok(downloads.includes("Android APK — unavailable until a signed, verified Release artifact is available"));

@@ -230,7 +230,7 @@ jobs:
           for script in bootstrap-owner test-signed-urls-http test-retention-storage test-live-media-scanner-e2e scanner-callback-target; do
             node --check "functions/scripts/$script.cjs"
           done
-          node --test functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs tool/isolated_firestore_storage_quota_preflight.test.cjs tool/isolated_firestore_chat_text_retention_preflight.test.cjs tool/isolated_firestore_temporary_chat_retention_preflight.test.cjs
+          node --test tool/execution_pipeline_contract.test.cjs functions/test/local-emulator-routing.test.js functions/test/verified-firestore-rules-preflight.test.js functions/test/emulator-dependency-plan.test.js tool/isolated_firestore_procedural_preflight.test.cjs tool/isolated_firestore_storage_quota_preflight.test.cjs tool/isolated_firestore_chat_text_retention_preflight.test.cjs tool/isolated_firestore_temporary_chat_retention_preflight.test.cjs
           node functions/scripts/emulator-dependency-plan.cjs > emulator-dependency-plan.json
           echo "INDEPENDENT_SOURCE_CHECKS_PASS_ONLY; no emulator ran, no release authorization."
       - name: Extract exact-source provider and route dependency inventory (not release acceptance)
@@ -353,5 +353,88 @@ jobs:
         with:
           name: isolated-firestore-privacy-business-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/xmood-independent-privacy-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent_firebase_identity_transport:
+    # These are separately implemented, bounded transports, not the generic
+    # integration suite. Neither may satisfy the full execution-safety gate.
+    name: Independent isolated ${{ matrix.lane }} transport (not release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [firebase-auth, firebase-admin-sdk-firestore]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated identity transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Reject unsafe and spoofed launcher conditions before runtime
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -euo pipefail
+          case "$LANE" in
+            firebase-auth) suite=tool/isolated_firebase_auth_preflight.test.cjs ;;
+            firebase-admin-sdk-firestore) suite=tool/isolated_firebase_admin_sdk_preflight.test.cjs ;;
+            *) echo BLOCKED_UNREVIEWED_TRANSPORT; exit 78 ;;
+          esac
+          node --test "$suite"
+      - uses: actions/setup-java@v6
+        if: matrix.lane == 'firebase-admin-sdk-firestore'
+        with:
+          distribution: temurin
+          java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
+      - name: Recheck exact current SHA immediately before isolation launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - name: Execute only the reviewed same-process isolated transport
+        id: isolated_identity_transport
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          LANE: ${{ matrix.lane }}
+        run: |
+          set -euo pipefail
+          case "$LANE" in
+            firebase-auth) launcher=scripts/run-isolated-firebase-auth.sh ;;
+            firebase-admin-sdk-firestore) launcher=scripts/run-isolated-firebase-admin-sdk-firestore.sh ;;
+            *) echo BLOCKED_UNREVIEWED_TRANSPORT; exit 78 ;;
+          esac
+          bash "$launcher" "$SHA" "$RUNNER_TEMP/xmood-independent-$LANE-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve exact-SHA transport proof, never a global release receipt
+        if: always() && (steps.isolated_identity_transport.outcome == 'success' || steps.isolated_identity_transport.outcome == 'failure' || steps.isolated_identity_transport.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-${{ matrix.lane }}-execution-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-independent-${{ matrix.lane }}-${{ github.run_attempt }}/
           if-no-files-found: error
           retention-days: 7

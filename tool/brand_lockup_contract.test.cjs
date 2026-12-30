@@ -142,32 +142,31 @@ test('login interface uses the shared four-language service for core actions and
 });
 
 
-test('native distribution controls remain unavailable until verified artifacts while engineering continues in parallel and PWA installation remains available', () => {
+test('unavailable native distribution controls give the exact notice, never a download, and both PWA controls request installation', () => {
   const downloads = read('lib/widgets/x_mood_app_downloads.dart');
+  const notice = read('lib/widgets/service_unavailable_notice.dart');
   assert.ok(downloads.includes('AppLanguageService.tr('));
+  assert.ok(notice.includes("ar: 'قريباً، سيتم تفعيل الخدمة'"));
   for (const localizedCopy of [
-    'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه؛ يستمر التطوير والاختبار بالتوازي.',
-    'Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.',
-    'iOS — التوزيع غير جاهز بعد؛ يستمر التطوير والاختبار بالتوازي.',
-    'iOS — distribution is not ready yet; development and testing continue in parallel.',
-    'PWA — use the web app',
+    'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه.',
+    'Android APK — unavailable until a signed, verified Release artifact is available.',
+    'iOS — التوزيع غير جاهز بعد.',
+    'iOS — distribution is not ready yet.',
+    'PWA — install or view installation guidance',
     'Install the platform on my device',
     'Add to Home Screen',
-  ]) {
-    assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
+  ]) assert.ok(downloads.includes(localizedCopy), `distribution guidance is missing localized copy: ${localizedCopy}`);
+  for (const label of ['Android APK — unavailable until a signed, verified Release artifact is available.', 'iOS — distribution is not ready yet.']) {
+    const offset = downloads.indexOf(label);
+    const from = downloads.lastIndexOf('Tooltip(', offset);
+    const to = downloads.indexOf('Tooltip(', offset + 1);
+    assert.ok(from >= 0 && to > from);
+    const control = downloads.slice(from, to);
+    assert.ok(control.includes('onPressed: () => _message(context, serviceUnavailableMessage())'));
+    assert.doesNotMatch(control, /onPressed: null|launchUrl|_openWebFallback|_requestDeviceInstall/);
   }
-  const androidLabel = downloads.indexOf('Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.');
-  const androidTooltip = downloads.lastIndexOf('Tooltip(', androidLabel);
-  const androidNextTooltip = downloads.indexOf('Tooltip(', androidLabel + 1);
-  assert.ok(androidTooltip >= 0 && androidNextTooltip > androidTooltip);
-  assert.ok(downloads.slice(androidTooltip, androidNextTooltip).includes('onPressed: null'));
-  const iosLabel = downloads.indexOf('iOS — distribution is not ready yet; development and testing continue in parallel.');
-  const iosTooltip = downloads.lastIndexOf('Tooltip(', iosLabel);
-  const iosNextTooltip = downloads.indexOf('Tooltip(', iosLabel + 1);
-  assert.ok(iosTooltip >= 0 && iosNextTooltip > iosTooltip);
-  assert.ok(downloads.slice(iosTooltip, iosNextTooltip).includes('onPressed: null'));
-  assert.ok(downloads.includes('onPressed: () => _openPwa(context)'));
-  assert.ok(downloads.includes('onPressed: _alreadyInstalled ? null : () => _requestDeviceInstall(context)'));
+  assert.doesNotMatch(downloads, /development and testing continue in parallel|يستمر التطوير والاختبار بالتوازي/);
+  assert.equal((downloads.match(/onPressed: \(\) => _requestDeviceInstall\(context\)/g) || []).length, 2);
 });
 test('Firebase bootstrap and canonical logo fallback follow the selected locale', () => {
   const main = read('lib/main.dart');

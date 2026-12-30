@@ -6,10 +6,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/app_language_service.dart';
 import '../services/web_install_prompt.dart' as web_install;
+import 'service_unavailable_notice.dart';
 
 class MawddaAppDownloads extends StatefulWidget {
-  const MawddaAppDownloads({super.key, this.isLight = true, this.launchExternal});
+  const MawddaAppDownloads({super.key, this.isLight = true, this.launchExternal,
+    this.bottomNavigationHeight = 0});
   final bool isLight;
+  final double bottomNavigationHeight;
   // Injectable only at the UI boundary; the official URL is validated first.
   final Future<bool> Function(Uri)? launchExternal;
   static const officialWebAppUrl = 'https://x-mood-platform.web.app/';
@@ -78,14 +81,6 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
     }
   }
 
-  Future<void> _openPwa(BuildContext context) async {
-    if (kIsWeb) {
-      await web_install.openPwa();
-      return;
-    }
-    await _openWebFallback(context);
-  }
-
   Future<void> _requestDeviceInstall(BuildContext context) async {
     if (!kIsWeb) {
       await _openWebFallback(context);
@@ -143,7 +138,8 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
   }
 
   void _message(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    showServiceStatusNotice(context, message,
+      bottomNavigationHeight: widget.bottomNavigationHeight);
   }
 
   Widget _installStateNotice() {
@@ -220,30 +216,30 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
           const SizedBox(height: 8),
           Wrap(alignment: WrapAlignment.spaceEvenly, spacing: 6, runSpacing: 6, children: [
             Tooltip(
-              message: _tr(ar: 'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه؛ يستمر التطوير والاختبار بالتوازي.', en: 'Android APK — unavailable until a signed, verified Release artifact is available; development and testing continue in parallel.', es: 'APK Android — no disponible hasta que exista un artefacto Release firmado y verificado; el desarrollo y las pruebas continúan en paralelo.', fr: 'APK Android — indisponible jusqu’à la disponibilité d’un artefact Release signé et vérifié ; le développement et les tests se poursuivent en parallèle.'),
+              message: _tr(ar: 'Android APK — غير متاح للتنزيل حتى يتوفر ملف Release موقع ومتحقق منه.', en: 'Android APK — unavailable until a signed, verified Release artifact is available.', es: 'APK Android — no disponible hasta que exista un artefacto Release firmado y verificado.', fr: 'APK Android — indisponible jusqu’à la disponibilité d’un artefact Release signé et vérifié.'),
               child: OutlinedButton.icon(
-                onPressed: null, style: nativeStyle,
+                onPressed: () => _message(context, serviceUnavailableMessage()), style: nativeStyle,
                 icon: const Icon(Icons.android, color: Color(0xFF2EAA57), size: 18),
                 label: const Text('Android', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
             Tooltip(
-              message: _tr(ar: 'iOS — التوزيع غير جاهز بعد؛ يستمر التطوير والاختبار بالتوازي.', en: 'iOS — distribution is not ready yet; development and testing continue in parallel.', es: 'iOS — la distribución aún no está lista; el desarrollo y las pruebas continúan en paralelo.', fr: 'iOS — la distribution n’est pas encore prête ; le développement et les tests se poursuivent en parallèle.'),
+              message: _tr(ar: 'iOS — التوزيع غير جاهز بعد.', en: 'iOS — distribution is not ready yet.', es: 'iOS — la distribución aún no está lista.', fr: 'iOS — la distribution n’est pas encore prête.'),
               child: OutlinedButton.icon(
-                onPressed: null, style: nativeStyle,
+                onPressed: () => _message(context, serviceUnavailableMessage()), style: nativeStyle,
                 icon: const Icon(Icons.apple, size: 18),
                 label: const Text('iOS', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
             Tooltip(
               message: _tr(
-                ar: 'PWA — استخدام نسخة الويب',
-                en: 'PWA — use the web app',
-                es: 'PWA — usar la aplicación web',
-                fr: 'PWA — utiliser l’application Web',
+                ar: 'PWA — تثبيت المنصة أو إرشادات التثبيت',
+                en: 'PWA — install or view installation guidance',
+                es: 'PWA — instalar o consultar las instrucciones',
+                fr: 'PWA — installer ou consulter les instructions',
               ),
               child: FilledButton.icon(
-                onPressed: () => _openPwa(context),
+                onPressed: () => _requestDeviceInstall(context),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF126CDE), foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -256,7 +252,7 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
           ]),
           const SizedBox(height: 7),
           OutlinedButton.icon(
-            onPressed: _alreadyInstalled ? null : () => _requestDeviceInstall(context),
+            onPressed: () => _requestDeviceInstall(context),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF126CDE),
               disabledForegroundColor: const Color(0xFF237A45),

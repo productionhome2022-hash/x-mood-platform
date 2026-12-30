@@ -180,3 +180,28 @@ test("eight-step execution cycle and eight governing controls are present in all
     for (const heading of expectedControls) assert.ok(source.includes("**" + heading + ":**"), file + " missing governing control " + heading);
   }
 });
+
+test("isolated identity transport diagnostics advance independently, never replace full fan-out interlock", () => {
+  const source = workflow("execution-verification-gate.yml");
+  const lane = source.slice(source.indexOf("  independent_firebase_identity_transport:"));
+  assert.ok(lane.length > 0);
+  assert.match(lane, /needs: build_web/);
+  assert.match(lane, /if: needs\.build_web\.result == 'success'/);
+  assert.match(lane, /fail-fast: false/);
+  assert.match(lane, /lane: \[firebase-auth, firebase-admin-sdk-firestore\]/);
+  assert.match(lane, /persist-credentials: false/);
+  assert.match(lane, /test "\$GITHUB_REF" = refs\/heads\/main/);
+  assert.match(lane, /test "\$GITHUB_SHA" = "\$SHA"/);
+  assert.match(lane, /test "\$\(git rev-parse HEAD\)" = "\$SHA"/);
+  assert.match(lane, /test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/);
+  assert.match(lane, /firebase-auth\) suite=tool\/isolated_firebase_auth_preflight\.test\.cjs/);
+  assert.match(lane, /firebase-admin-sdk-firestore\) suite=tool\/isolated_firebase_admin_sdk_preflight\.test\.cjs/);
+  assert.match(lane, /firebase-auth\) launcher=scripts\/run-isolated-firebase-auth\.sh/);
+  assert.match(lane, /firebase-admin-sdk-firestore\) launcher=scripts\/run-isolated-firebase-admin-sdk-firestore\.sh/);
+  assert.equal((lane.match(/BLOCKED_UNREVIEWED_TRANSPORT; exit 78/g) || []).length, 2);
+  assert.doesNotMatch(lane, /continue-on-error|release_authorized=true|x-mood-test-receipt|emulators:(?:exec|start)/);
+  const broad = source.slice(source.indexOf("  execution_safety:"), source.indexOf("  independent_source_validation:"));
+  assert.match(broad, /run: node functions\/scripts\/verify-local-emulator-launch\.cjs/);
+  assert.doesNotMatch(broad, /continue-on-error|\|\| true|exit 0/);
+  assert.match(workflow("test-verification-gate.yml"), /github\.event\.workflow_run\.conclusion == 'success'/);
+});

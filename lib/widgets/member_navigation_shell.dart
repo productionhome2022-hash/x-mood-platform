@@ -98,6 +98,10 @@ const desktopSide = [
   MemberSection.safety,
 ];
 
+// Both member layouts use persistent bottom navigation. A status notice
+// can reserve the larger strip without altering either layout.
+const double memberNavigationNoticeClearance = 69;
+
 const _chrome = Color(0xFF0B1020);
 const _panelDark = Color(0xFF172237);
 const _border = Color(0xFF5BA9BE);
@@ -413,7 +417,7 @@ class _MemberCarouselStripState extends State<MemberCarouselStrip> {
   Widget build(BuildContext context) => Material(
     color: _chrome,
     child: SizedBox(
-      height: 69,
+      height: memberNavigationNoticeClearance,
       child: LayoutBuilder(builder: (context, constraints) {
         final fixedWidth = math.min(76.0, math.max(45.0, (constraints.maxWidth - 168) / 2));
         return Row(children: [
@@ -478,6 +482,9 @@ class MemberDestinationButton extends StatelessWidget {
         label: destination.label,
         selected: selected,
         button: true,
+        // Child semantics are excluded to avoid duplicate announcements;
+        // expose the same authorized callback to assistive technology.
+        onTap: onTap,
         excludeSemantics: true,
         child: Tooltip(
           message: destination.label,

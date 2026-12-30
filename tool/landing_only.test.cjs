@@ -10,3 +10,29 @@ test('reference layout renders both auth types without credential collection or 
 test('worker accepts exact same-origin GET allowlist only; unknown, mobile cinematic, cross-origin, API and writes return 404',async()=>{const vm=require('node:vm');let handler;const responses=[];const context={self:{location:{origin:'https://x-mood-platform.web.app'},addEventListener:(name,fn)=>{assert.equal(name,'fetch');handler=fn;}},Response,URL,Set,fetch:async(req)=>{responses.push(req.url);return new Response('asset');}};vm.runInNewContext(read('landing-worker.js'),context);async function invoke(url,method='GET'){let promise;handler({request:{url,method},respondWith:p=>promise=Promise.resolve(p)});return (await promise).status;}for(const p of ['/','/manifest.json','/landing.css','/scenes/desktop-light.png','/scenes/desktop-dark.png'])assert.equal(await invoke('https://x-mood-platform.web.app'+p),200);for(const [u,m]of [['https://x-mood-platform.web.app/scenes/mobile-light.png','GET'],['https://x-mood-platform.web.app/scenes/mobile-dark.png','GET'],['https://x-mood-platform.web.app/api/account','GET'],['https://x-mood-platform.web.app/main.dart.js','GET'],['https://x-mood-platform.web.app/__/auth/handler','GET'],['https://x-mood-platform.web.app/','POST'],['https://identitytoolkit.googleapis.com/v1/accounts','GET'],['https://x-mood-platform.web.app/?token=fixture','GET']])assert.equal(await invoke(u,m),404);assert.equal(responses.length,5);});
 
 test('PWA shell and all entry routes use the approved dark chrome, not the old blue system tint',()=>{const path=require('node:path'),fs=require('node:fs');const root=path.resolve(__dirname,'..');const file=p=>fs.readFileSync(path.join(root,p),'utf8');const manifest=JSON.parse(file('web/manifest.json'));assert.equal(manifest.theme_color.toLowerCase(),'#0a0e20');assert.equal(manifest.background_color.toLowerCase(),'#0a0e20');assert.equal(manifest.display,'standalone');for(const p of ['web/index.html','web/offline.html','scripts/landing-only/index.html'])assert.match(file(p),/<meta name="theme-color" content="#0a0e20">/i);for(const p of ['web/index.html','scripts/landing-only/index.html']){assert.match(file(p),/viewport-fit=cover/);assert.match(file(p),/apple-mobile-web-app-status-bar-style" content="black-translucent"/);}assert.match(file('scripts/landing-only/landing.css'),/@media \(display-mode:standalone\)/);assert.match(file('scripts/landing-only/landing.css'),/safe-area-inset-bottom,0px/);});
+
+
+test('native entry clicks on the landing source show only constitutional status in all languages and PWA remains real install guidance',async()=>{
+  const vm=require('node:vm');
+  class Element {
+    constructor(){this.dataset={};this.handlers={};this.attributes={};this.value='auto';this.hidden=true;this.options=[{text:'Auto'}];this.selectedIndex=0;}
+    addEventListener(name,fn){this.handlers[name]=fn;}
+    setAttribute(name,value){this.attributes[name]=value;}
+    async activate(name='click'){await this.handlers[name]();}
+  }
+  const elements=new Map();const get=key=>{if(!elements.has(key))elements.set(key,new Element());return elements.get(key);};
+  let requests=0;
+  const XMoodInstall={instructions:()=> 'android-menu',hasPrompt:()=>false,requestInstall:async()=>{requests++;return 'android-menu';}};
+  vm.runInNewContext(read('landing.js'),{
+    document:{querySelector:get,getElementById:id=>get('#'+id),querySelectorAll:()=>[],documentElement:{dataset:{}}},
+    window:{XMoodInstall,matchMedia:()=>({matches:false}),addEventListener:()=>{}},
+    navigator:{language:'ar'},localStorage:{getItem:()=>null,setItem:()=>{}},clearTimeout:()=>{},setTimeout:()=>1,
+  });
+  const notices={ar:'قريباً، سيتم تفعيل الخدمة',en:'This service will be available soon.',es:'Este servicio estará disponible pronto.',fr:'Ce service sera bientôt disponible.'};
+  for(const [lang,notice] of Object.entries(notices)){
+    get('#language').value=lang;await get('#language').activate('change');
+    for(const id of ['android','ios']){await get('#'+id).activate();assert.equal(get('#status').textContent,notice);assert.equal(get('#status').hidden,false);}
+  }
+  assert.equal(requests,0,'native frozen entries must not launch install or provider');
+  await get('#pwa').activate();await get('#install').activate();assert.equal(requests,2);
+});

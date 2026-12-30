@@ -1,21 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:x_mood_app/widgets/x_mood_app_downloads.dart';
+import 'package:x_mood_app/services/app_language_service.dart';
 
 void main() {
   Widget harness({Future<bool> Function(Uri)? launcher}) => MaterialApp(home: Scaffold(
     body: SingleChildScrollView(child: MawddaAppDownloads(launchExternal: launcher))));
   final official = Uri.parse('https://x-mood-platform.web.app/');
 
-  testWidgets('Android and iOS controls remain visible but disabled while frozen', (tester) async {
-    await tester.pumpWidget(harness());
-    final androidButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Android'));
-    final iosButton = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'iOS'));
-    expect(androidButton.onPressed, isNull);
-    expect(iosButton.onPressed, isNull);
-  });
+  for (final (locale, notice) in [
+    ('ar', 'قريباً، سيتم تفعيل الخدمة'),
+    ('en', 'This service will be available soon.'),
+    ('es', 'Este servicio estará disponible pronto.'),
+    ('fr', 'Ce service sera bientôt disponible.'),
+  ]) {
+    testWidgets('Frozen native controls show only the truthful notice: $locale', (tester) async {
+      final original = AppLanguageService.currentLocale.value;
+      AppLanguageService.currentLocale.value = Locale(locale);
+      addTearDown(() => AppLanguageService.currentLocale.value = original);
+      final opened = <Uri>[];
+      await tester.pumpWidget(harness(launcher: (uri) async {opened.add(uri); return true;}));
+      for (final label in ['Android', 'iOS']) {
+        final button = find.widgetWithText(OutlinedButton, label);
+        expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.text(notice), findsOneWidget);
+        expect(opened, isEmpty);
+        expect(find.text('PWA'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.text(notice), findsNothing);
+      }
+    });
+  }
 
-  testWidgets('PWA access and dedicated install controls open the exact verified URL without invoking a native download', (tester) async {
+  testWidgets('Both PWA install controls open the exact verified web fallback URL off web without invoking a native download', (tester) async {
     final opened = <Uri>[];
     await tester.pumpWidget(harness(launcher: (uri) async {opened.add(uri); return true;}));
     expect(find.text('PWA'), findsOneWidget);

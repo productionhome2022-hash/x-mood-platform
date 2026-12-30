@@ -30,3 +30,26 @@ test('all existing private conversation entries share privacy route metadata, an
   assert.match(rooms,/RoomSection.rentedPrivate/);
   for (const name of ['listMemberRooms','joinRoom','createRentedRoom','transferRoomOwnership']) assert.ok(rooms.includes(name), 'lost backend action '+name);
 });
+
+test('unavailable member sections are guarded before stage navigation or persistence', () => {
+  const main=read('lib/screens/main_user_screen.dart');
+  const declaration=main.match(/static const _unavailableSections = \{([^}]+)\};/s);
+  assert.ok(declaration);
+  for (const name of ['technicalSupport','customerService','gaming','liveAudio','digitalTechnology']) {
+    assert.ok(declaration[1].includes(`MemberSection.${name}`));
+  }
+  const select=main.slice(main.indexOf('void _selectSection(MemberSection section)'), main.indexOf('GlobalKey<NavigatorState> _stageKey'));
+  assert.match(select, /if \(!_memberCanNavigate\) return;/);
+  const guard=select.indexOf('_unavailableSections.contains(section)');
+  assert.ok(guard>=0);
+  const state=select.indexOf('setState(');
+  assert.ok(state>guard);
+  assert.match(select.slice(guard,state), /showServiceStatusNotice\(context, serviceUnavailableMessage\(\),[\s\S]*?bottomNavigationHeight: memberNavigationNoticeClearance\);\s*return;/);
+  assert.match(main, /section.name == root && !_unavailableSections.contains\(section\)/);
+  const notice=read('lib/widgets/service_unavailable_notice.dart');
+  assert.match(notice, /ar: 'قريباً، سيتم تفعيل الخدمة'/);
+  assert.match(notice, /SnackBarBehavior.floating/);
+  assert.match(notice, /bottomNavigationHeight \+ media.padding.bottom/);
+  const shell=read('lib/widgets/member_navigation_shell.dart');
+  assert.match(shell, /Semantics\([\s\S]*?button: true,[\s\S]*?onTap: onTap,[\s\S]*?excludeSemantics: true/);
+});

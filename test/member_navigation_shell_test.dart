@@ -1,12 +1,16 @@
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:x_mood_app/services/app_language_service.dart';
 import 'package:x_mood_app/widgets/member_navigation_shell.dart';
+import 'package:x_mood_app/widgets/service_unavailable_notice.dart';
 
 class _Harness extends StatefulWidget {
-  const _Harness({required this.rtl, this.privateChat = false});
+  const _Harness({required this.rtl, this.privateChat = false, this.unavailable = const {}});
   final bool rtl;
   final bool privateChat;
+  final Set<MemberSection> unavailable;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -18,15 +22,22 @@ class _HarnessState extends State<_Harness> {
     home: Directionality(
       textDirection: widget.rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        body: MemberNavigationShell(
+        body: Builder(builder: (context) => MemberNavigationShell(
           selected: selected,
           stage: Center(child: Text('active ${selected.name}')),
-          onSelect: (section) => setState(() => selected = section),
+          onSelect: (section) {
+            if (widget.unavailable.contains(section)) {
+              showServiceStatusNotice(context, serviceUnavailableMessage(),
+                bottomNavigationHeight: memberNavigationNoticeClearance);
+              return;
+            }
+            setState(() => selected = section);
+          },
           onSignOut: () {},
           onFeaturedAds: () {},
           signingOut: false,
           hideFeaturedAds: widget.privateChat,
-        ),
+        )),
       ),
     ),
   );
@@ -35,7 +46,10 @@ void main() {
   test('catalog and distinct navigation groups are complete', () {
     expect(mobileTopFixed, [MemberSection.notifications, MemberSection.chats]);
     expect(mobileBottomFixed, [MemberSection.ads, MemberSection.stores]);
+    final rotating = [...mobileTopGroups,...mobileBottomGroups].expand((g)=>g).toList();
     expect([...mobileTopGroups,...mobileBottomGroups].every((g)=>g.length==3), isTrue);
+    expect(rotating.toSet().length, rotating.length);
+    expect(rotating.toSet().intersection({...mobileTopFixed,...mobileBottomFixed}), isEmpty);
     expect(mobileTopGroups.first, [MemberSection.apps, MemberSection.profile, MemberSection.stories]);
     expect(mobileBottomGroups.first, [MemberSection.gaming, MemberSection.rentedRooms, MemberSection.publicRooms]);
     final fixed = {...mobileTopFixed,...mobileBottomFixed};
@@ -109,6 +123,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('active contracts'), findsOneWidget);
     expect(find.byKey(const ValueKey('member-services-panel')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unavailable service status leaves stage and persistent bars usable', (tester) async {
+    final original = AppLanguageService.currentLocale.value;
+    AppLanguageService.currentLocale.value = const Locale('ar');
+    final semantics = tester.ensureSemantics();
+    addTearDown(() {semantics.dispose(); AppLanguageService.currentLocale.value = original;
+      tester.view.resetPhysicalSize(); tester.view.resetDevicePixelRatio();});
+    tester.view.physicalSize = const Size(360, 812);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const _Harness(rtl: true, unavailable: {MemberSection.gaming}));
+    await tester.pumpAndSettle();
+    final gaming = find.byKey(const ValueKey('nav-bottom-rotating-gaming'));
+    final notification = find.byKey(const ValueKey('nav-top-fixed-notifications'));
+    final ads = find.byKey(const ValueKey('nav-bottom-fixed-ads'));
+    final accessibleNotification = find.descendant(of: notification,
+      matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.button == true));
+    expect(accessibleNotification, findsOneWidget);
+    expect(tester.getSemantics(accessibleNotification).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    await tester.tap(gaming);
+    await tester.pumpAndSettle();
+    expect(find.text('active home'), findsOneWidget);
+    final message = find.text('قريباً، سيتم تفعيل الخدمة');
+    expect(message, findsOneWidget);
+    expect(tester.getRect(message).bottom, lessThan(tester.getRect(ads).top));
+    // The existing bottom tab remains tappable while the notice is visible.
+    await tester.tap(ads);
+    await tester.pumpAndSettle();
+    expect(find.text('active ads'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

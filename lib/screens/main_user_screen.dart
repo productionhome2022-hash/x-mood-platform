@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../widgets/member_navigation_shell.dart';
+import '../widgets/service_unavailable_notice.dart';
 import '../widgets/x_mood_app_downloads.dart';
 
 import '../services/auth_service.dart';
@@ -209,9 +210,8 @@ class _MainUserScreenState extends State<MainUserScreen> {
   void _selectSection(MemberSection section) {
     if (!_memberCanNavigate) return;
     if (_unavailableSections.contains(section)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_mainText(ar: 'قريباً — هذه الخدمة لم تُفعّل بعد.', en: 'Coming soon — this service is not active yet.', es: 'Próximamente — este servicio aún no está activo.', fr: 'Bientôt — ce service n’est pas encore actif.')),
-      ));
+      showServiceStatusNotice(context, serviceUnavailableMessage(),
+        bottomNavigationHeight: memberNavigationNoticeClearance);
       return;
     }
     setState(() {
@@ -785,7 +785,8 @@ class _MemberAppCenter extends StatelessWidget {
         shrinkWrap: true,
         padding: const EdgeInsets.all(16),
         children: [
-          MawddaAppDownloads(isLight: Theme.of(context).brightness == Brightness.light),
+          MawddaAppDownloads(isLight: Theme.of(context).brightness == Brightness.light,
+            bottomNavigationHeight: memberNavigationNoticeClearance),
           const SizedBox(height: 16),
           Text(_mainText(
             ar: 'خدمات صناعة التطبيقات والمنتجات الرقمية: قريباً.',
