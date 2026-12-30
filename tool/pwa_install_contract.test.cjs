@@ -81,6 +81,35 @@ test("official public URL is canonical and strips external tracking identifiers"
   ));
 });
 
+test("tracking cleanup preserves the exact original Firebase/OAuth authentication envelope", () => {
+  const vm = require("node:vm");
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map(match => match[1]).find(code => code.includes("currentUrl = new URL"));
+  assert.ok(script);
+  const execute = raw => {
+    const writes = [];
+    vm.runInNewContext(script, {
+      URL, URLSearchParams, Set, document: { title: "X-MOOD PLATFORM" },
+      window: { location: { href: raw }, history: {
+        state: null, replaceState: (...args) => writes.push(args[2]),
+      } },
+    });
+    return writes;
+  };
+  const site = "https://x-mood-platform.web.app";
+  const authLinks = [
+    site + "/?mode=signIn&apiKey=fixture&oobCode=AbCopenaiXyZ&xmp_intent=123chatgpt456",
+    site + "/?mode=signIn&oobCode=bad&oobCode=chatgpt&xmp_intent=fixture",
+    site + "/?mode=signIn&continueUrl=https%3A%2F%2Fx-mood-platform.web.app%2F%3Futm_source%3Dchatgpt",
+    site + "/?code=chatgptOpaque&state=OpenAIState&utm_source=external",
+    site + "/#access_token=chatgptOpaque&state=fixture",
+    site + "/__/auth/handler?eventId=chatgptOpaque",
+  ];
+  for (const link of authLinks) assert.deepEqual(execute(link), []);
+  assert.deepEqual(execute(site + "/?utm_source=chatgpt&lang=ar"), ["/?lang=ar"]);
+  assert.deepEqual(execute(site + "/?lang=ar"), []);
+});
+
 test("Runtime Flutter rendering failures are surfaced instead of silent grey placeholders", () => {
   const main = read("lib/main.dart");
   assert.ok(main.includes("FlutterError.onError"));

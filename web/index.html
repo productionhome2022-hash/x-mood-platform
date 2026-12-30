@@ -25,6 +25,18 @@
     // The platform's canonical URL remains its own Firebase Hosting origin.
     (() => {
       const currentUrl = new URL(window.location.href);
+      // Firebase email links and OAuth callbacks contain opaque provider data.
+      // Do not mutate any authentication envelope, including malformed or
+      // duplicate fields: the SDK and the admission authority must validate
+      // the original evidence, not a client-normalized approximation.
+      const authEnvelopeKeys = new Set([
+        'mode', 'apiKey', 'oobCode', 'continueUrl', 'xmp_intent',
+        'code', 'state', 'error', 'error_description', 'id_token', 'access_token',
+      ]);
+      const hashParams = new URLSearchParams(currentUrl.hash.slice(1));
+      if (currentUrl.pathname.startsWith('/__/auth/') ||
+          [...currentUrl.searchParams.keys()].some(key => authEnvelopeKeys.has(key)) ||
+          [...hashParams.keys()].some(key => authEnvelopeKeys.has(key))) return;
       let changed = false;
       for (const [key, value] of [...currentUrl.searchParams.entries()]) {
         if (/^utm_[a-z0-9_]+$/i.test(key) ||
