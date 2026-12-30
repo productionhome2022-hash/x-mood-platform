@@ -1,7 +1,7 @@
 # Mandatory instructions for X-MOOD PLATFORM
 
-**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-003.md
-**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-003
+**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-004.md
+**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-004
 **Execution record:** GitHub Issue #102
 **Repository:** productionhome2022-hash/x-mood-platform
 **Branch:** main only
@@ -59,3 +59,10 @@ After any constitutional change, scan all dependent governance documents, AGENTS
 Before every commit that changes the constitutional draft or, after adoption, the operative Constitution, run python3 scripts/refresh_constitutional_version.py --refresh on main. This refreshes the current version's creation date, last-modified date, revision identifier, date-bearing filename/path and active references. It must not rewrite the substantive constitutional text or historical records. The same rule applies after the draft is expressly adopted as the Constitution.
 
 The push-triggered Constitutional Version Identity Gate must pass --self-test and --check. It validates the current path/header date against the actual commit date in Asia/Damascus and requires a new revision identifier whenever the document changes. Git history, prior blobs and prior commits remain immutable historical evidence. Never backdate, fabricate a commit timestamp, or treat a draft refresh as constitutional approval. Before the authorized effect event, preserve the existing operative Constitution and its byte-identical README relationship. After effect, the canonical approved Constitution has the independently verified editorial identity and approval/effect record; README.md is a product overview and outside constitutional synchronization. A later substantive constitutional amendment requires its own explicit decision and effective event. No refresh, check, or publication of constitutional text authorizes application release, spending or deletion.
+
+
+## Mandatory current amendment controls — APPROVED-004
+
+Apply the exact operative clauses 2.3.9.3.1, 2.3.9.6.1, 2.3.9.7.1, 2.3.9.8.1, 5.2.3.1.1 and 5.5.7–5.5.13 to every applicable execution/build/development/audit/release route: inventory every relevant registered free provider, prove actual integration, isolate independent failures, retain all real shared dependency/security gates, prepare and publish only separable eligible authorized production increments, and verify actual user journeys on consenting authorized real devices/accounts (initial capacity fifty accounts and fifty devices/trusted installations; not an unrestricted public rollout). No fictitious PASS, no live acceptance from simulation, and no new billing or protected activation without independent express authorization.
+
+Apply the exact sovereign controls in 3.2.6, 4.18.6, 15.2.9 and 17.3 to Super Owner only, including constitutionally prior device designation, server cryptographic possession, separate trusted MFA, immediate revocation/synchronization/notifications, and the designated owner email/phone within free verified service availability; explicitly separate constitutional adoption from actual technical enablement and recovery/provider proof. No secrets or OTPs in code or public logs. Continue other independent eligible work without dropping applicable checks. Track implementation/acceptance under Issue #102, not as completed by this amendment.

@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — سياسة النشر والإصلاح والتنفيذ
 
-**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-003.md
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-003
+**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-004.md
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-004
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform
 **الفرع الوحيد:** main
 **سجل التنفيذ:** GitHub Issue #102
@@ -97,3 +97,8 @@ The workflow graph must implement the sequential lifecycle above (2.3.9 and 5.7)
 
 
 **التوافق مع بوابات النشر التفصيلية:** تبقى المراحل التسع الواردة في القسم 8 والربط الآلي في القسم 9 تفصيلاً تقنياً لبوابات الدورة العليا، ولا تنشئ مساراً موازياً أو تتجاوز أي خطوة من الخطوات الثماني. يجب أن يثبت كل Workflow وJob وStep المرحلة التي ينفذها، وSHA المصدر، وشرط النجاح السابق، وحالة الإيقاف عند فشل الشرط.
+
+
+### نطاق الإصدار APPROVED-004
+
+تخضع أهلية نشر الدفعات القابلة للفصل واستقلال نتائج فحوصها والتحقق الحي والقبول الفعلي للفقرات 2.3.9.7.1 و2.3.9.8.1 و5.2.3.1.1 و5.5.7 إلى 5.5.13 و5.7؛ لا يعطل إخفاق مستقل دفعة مستوفية لشروطها ولا تُسقط الاعتماديات أو البوابات المشتركة، ولا يفتح اعتماد الدستور في ذاته أي نشر برمجي أو فوترة أو مرحلة Native. وتطبق ضوابط Super Owner الخاصة في 17.3 خادمياً قبل الوصول السيادي.
