@@ -28,7 +28,7 @@ test("daemon environment and immutable source are constrained; no generic interl
  assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  assert.match(p,/FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY/);
- assert.match(p,/business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_ADVERTISING_INTAKE_DIRECT_TEXT_READ_OWNER_CONTROL_NEGATIVE_PUSH_TOKEN_AND_ROOM_EVENTS_ONLY/);
+ assert.match(p,/business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_ADVERTISING_INTAKE_DIRECT_TEXT_READ_OWNER_CONTROL_NEGATIVE_PUSH_TOKEN_ROOM_EVENTS_AND_WALLET_TRANSFER_MEMBER_ONLY/);
  assert.match(p,/generic_admin_injection=NOT_RUN/);
  assert.match(p,/release_authorized=false/);
  assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);
@@ -85,7 +85,7 @@ test("compiled business inputs are commit-derived, read-only and hashed; exact r
  assert.match(p,/compiled-business-file-unverified/);assert.match(p,/record_digest "\$file" "work\/\$relative"/);
  const entries=p.match(/^  readonly -a test_entries=\(\n((?:    \/work\/functions\/test\/[A-Za-z0-9._/-]+\n)+)  \)$/m);
  assert.ok(entries);
- assert.deepEqual(entries[1].trim().split(/\s+/),["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js",...["guest-privacy","premium-profile","advertising-intake","direct-text-read","owner-control-negative","push-token","room-events"].map(n=>"/work/functions/test/integration/"+n+".integration.test.js")]);
+ assert.deepEqual(entries[1].trim().split(/\s+/),["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js",...["guest-privacy","premium-profile","advertising-intake","direct-text-read","owner-control-negative","push-token","room-events","wallet-transfer-member"].map(n=>"/work/functions/test/integration/"+n+".integration.test.js")]);
  assert.match(p,/--test --test-concurrency=1 --test-reporter=tap "\$\{test_entries\[@\]\}"/);
  assert.match(p,/readonly expected_entries="\$\{#test_entries\[@\]\}"/);
  assert.match(p,/verify_admin_suite_tap "\$HOME\/results.tap" "\$expected_entries" "\$expected_tests"/);
@@ -219,7 +219,7 @@ test("room-event exact entry staged, verified, readonly/noexec, hashed and workf
 });
 
 
-test("actual launcher TAP verifier derives eight entry proofs and rejects missing, duplicate, substring or conflicting summaries",()=>{
+test("actual launcher TAP verifier derives exact entry proofs and rejects missing, duplicate, substring or conflicting summaries",()=>{
  const runner=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  const fn=runner.match(/# BEGIN_ADMIN_TAP_VERIFIER\n([\s\S]*?)# END_ADMIN_TAP_VERIFIER/)[1];
  const entries=runner.match(/^  readonly -a test_entries=\(\n((?:    \/work\/functions\/test\/[A-Za-z0-9._/-]+\n)+)  \)$/m)[1].trim().split(/\s+/);
@@ -239,4 +239,23 @@ test("actual launcher TAP verifier derives eight entry proofs and rejects missin
   assert.equal(check(goodTap,6).status,78);
   assert.equal(check(goodTap,entries.length,expectedTests-1).status,78);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test("wallet member lane covers exactly three legacy transfer cases, never the eleven owner-dependent cases",()=>{
+ const relative="functions/test/integration/wallet-transfer-member.integration.test.js",absolute="/work/"+relative;
+ const source=fs.readFileSync(path.join(root,relative),"utf8"),legacy=fs.readFileSync(path.join(root,"functions/test/integration/wallet-store.integration.test.js"),"utf8");
+ const start='test("coin transfer atomically',end='test("store purchase atomically';
+ assert.equal(source.slice(source.indexOf(start)).trimEnd(),legacy.slice(legacy.indexOf(start),legacy.indexOf(end)).trimEnd());
+ assert.equal((source.match(/^test\("/gm)||[]).length,3);assert.equal((legacy.match(/^test\("/gm)||[]).length,14);
+ assert.match(source,/eleven owner-dependent cases remain BLOCKED/);assert.doesNotMatch(source,/ownerRequest|platformOwner|sign_in_second_factor|requireInjectedAdminClient/);
+ const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8"),pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8"),workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
+ assert.ok(p.includes(absolute+":*|"));assert.equal(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length,2);
+ assert.equal(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length,4);
+ assert.ok(pre.includes('"'+absolute+'"'));assert.ok(workflow.includes('"'+relative+'"'));
+ assert.match(p,/wallet-transfer-member-injection-proof-missing/);
+ const plain=spawnSync(process.execPath,[path.join(root,relative)],{env:good(),encoding:"utf8"});assert.notEqual(plain.status,0);assert.match(plain.stderr,/LAUNCHER_MODE_MISSING/);
+ const env={...good(),XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE:"same-process-local-only",XMOOD_FIRESTORE_JAVA_PID:String(process.pid),XMOOD_PROOF_UID:String(process.getuid())};
+ for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
+ const spoof=spawnSync(process.execPath,[path.join(root,relative)],{env,encoding:"utf8"});assert.notEqual(spoof.status,0);assert.match(spoof.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
+ for(const r of [plain,spoof])assert.doesNotMatch(r.stdout,/SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS|WALLET_TRANSFER_MEMBER_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO/);
 });

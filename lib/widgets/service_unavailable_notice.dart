@@ -21,7 +21,13 @@ void showServiceStatusNotice(BuildContext context, String message, {
 }) {
   final media = MediaQuery.of(context);
   final side = math.max(12.0, (media.size.width - 420) / 2);
-  final bottom = 8.0 + bottomNavigationHeight + media.padding.bottom;
+  // A nested ListView/SafeArea may already have consumed the ambient
+  // MediaQuery padding. The ScaffoldMessenger's floating notice belongs to
+  // the window, not the scrollable entry; retain the physical safe area in
+  // logical pixels without counting it twice when the local padding survives.
+  final windowBottom = MediaQueryData.fromView(View.of(context)).padding.bottom;
+  final safeBottom = math.max(media.padding.bottom, windowBottom);
+  final bottom = 8.0 + bottomNavigationHeight + safeBottom;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
     content: Text(message),
     behavior: SnackBarBehavior.floating,

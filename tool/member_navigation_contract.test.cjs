@@ -49,7 +49,9 @@ test('unavailable member sections are guarded before stage navigation or persist
   const notice=read('lib/widgets/service_unavailable_notice.dart');
   assert.match(notice, /ar: 'قريباً، سيتم تفعيل الخدمة'/);
   assert.match(notice, /SnackBarBehavior.floating/);
-  assert.match(notice, /bottomNavigationHeight \+ media.padding.bottom/);
+  assert.match(notice, /MediaQueryData\.fromView\(View\.of\(context\)\)\.padding\.bottom/);
+  assert.match(notice, /math\.max\(media\.padding\.bottom, windowBottom\)/);
+  assert.match(notice, /8\.0 \+ bottomNavigationHeight \+ safeBottom/);
   const shell=read('lib/widgets/member_navigation_shell.dart');
   assert.match(shell, /Semantics\([\s\S]*?button: true,[\s\S]*?onTap: onTap,[\s\S]*?excludeSemantics: true/);
 });

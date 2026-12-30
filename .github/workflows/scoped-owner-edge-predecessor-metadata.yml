@@ -1,0 +1,80 @@
+name: Scoped owner Edge predecessor metadata read only
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main source including this read-only workflow
+        required: true
+        type: string
+      approval_evidence_sha256:
+        description: Exact owner approval evidence digest for this read-only observation
+        required: true
+        type: string
+      scope:
+        description: Read exact existing proof metadata only, not deploy or activate
+        required: true
+        type: choice
+        options:
+          - READ_ONLY_OWNER_EDGE_PREDECESSOR_METADATA
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-owner-identity-proof-edge
+  cancel-in-progress: false
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SHA: ${{ inputs.source_sha }}
+      APPROVAL: ${{ inputs.approval_evidence_sha256 }}
+      SCOPE: ${{ inputs.scope }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require authorized owner and exact current main
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          test "$SCOPE" = READ_ONLY_OWNER_EDGE_PREDECESSOR_METADATA
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$APPROVAL" =~ ^[a-f0-9]{64}$ && "$APPROVAL" != 0000000000000000000000000000000000000000000000000000000000000000 ]]
+          test "$SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100" > "$RUNNER_TEMP/metadata-gates.json"
+          for name in 'Constitution Governance Gate' 'Dependency Security Audit' 'Flutter lockfile validation' 'CodeQL Static Security Analysis (read-only)'; do
+            jq -e --arg sha "$SHA" --arg name "$name" '[.workflow_runs[]|select(.head_sha==$sha and .head_branch=="main" and .name==$name and (.event=="push" or .event=="workflow_run"))]|sort_by(.run_number)|last|.status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/metadata-gates.json" >/dev/null
+          done
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify constitutional and metadata boundaries without provider credential
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          python3 -m unittest tool/owner_identity_edge_readback_test.py tool/read_owner_edge_predecessor_test.py
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - name: Read exact existing function metadata; no deployment or activation
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.XMOOD_SUPABASE_EDGE_METADATA_READ_PAT }}
+        run: |
+          set -euo pipefail
+          [[ "$SUPABASE_ACCESS_TOKEN" == sbp_fc* ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/read-owner-edge-predecessor.py --source "$SHA" --approval "$APPROVAL" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --output "$RUNNER_TEMP/owner-edge-predecessor-metadata.json"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmood-owner-edge-predecessor-metadata-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/owner-edge-predecessor-metadata.json
+          if-no-files-found: error
+          retention-days: 7

@@ -116,7 +116,7 @@ class Tests(unittest.TestCase):
         with patch.object(v,"git",return_value=alien),self.assertRaisesRegex(ValueError,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY"):
             v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
     def test_reviewed_room_events_variant_uses_exact_eight_entries(self):
-        names=list(v.ADMIN_BUSINESS)
+        names=list(v.ADMIN_BUSINESS)[:7]
         with patch.object(v,"git",return_value=self.admin_schema_fixture(names)):
             details=v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
             self.assertEqual(details["preflight_count"],8)
@@ -131,7 +131,7 @@ class Tests(unittest.TestCase):
             # array must be exact and count-bound when present.
             return
         with patch.object(v,"git",return_value=current):
-            self.assertEqual(v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")["preflight_count"],8)
+            self.assertEqual(v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")["preflight_count"],9)
         bad=current.replace(b'readonly expected_entries="${#test_entries[@]}"',b'readonly expected_entries="6"')
         with patch.object(v,"git",return_value=bad),self.assertRaisesRegex(ValueError,"ADMIN_EXECUTION_AND_EVIDENCE_INVENTORY_NOT_BOUND"):
             v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")

@@ -20,3 +20,19 @@ test('existing synthetic support principal stays isolated, role and sovereign bo
   assert.match(domain,/atomically refuse commit when trusted time is >= this deadline/);
   assert.doesNotMatch(read('functions/src/index.ts'),/support-desk-firestore-repository|createSupportDesk\(/);
 });
+
+test('nested list safe area is read from the actual window and never counted twice',()=>{
+  const notice=read('lib/widgets/service_unavailable_notice.dart');
+  const fixture=read('test/widgets/support_desk_unavailable_entry_test.dart');
+  assert.match(notice,/MediaQueryData\.fromView\(View\.of\(context\)\)\.padding\.bottom/);
+  assert.match(notice,/math\.max\(media\.padding\.bottom, windowBottom\)/);
+  assert.match(notice,/8\.0 \+ bottomNavigationHeight \+ safeBottom/);
+  assert.match(fixture,/tester.view.padding=const FakeViewPadding\(bottom:16\)/);
+  assert.match(fixture,/tester.view.viewPadding=const FakeViewPadding\(bottom:16\)/);
+  assert.match(fixture,/resetPadding/);assert.match(fixture,/resetViewPadding/);
+  assert.match(fixture,/MediaQuery.paddingOf\(entryContext\).bottom,0/);
+  assert.match(fixture,/MediaQueryData.fromView\(View.of\(entryContext\)\).padding.bottom,16/);
+  assert.match(fixture,/bottom,desk==UnavailableSupportDesk.external\?24:93/);
+  assert.match(fixture,/MediaQuery.paddingOf\(directContext\).bottom,16/);
+  assert.match(fixture,/directSnack.margin!.resolve\(TextDirection.ltr\).bottom,93/);
+});
