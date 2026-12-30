@@ -142,6 +142,27 @@ if [[ "${1:-}" == "--inside" ]]; then
   diagnose_listeners() {
     /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/node -e 'const p=require("/work/functions/scripts/verified-auth-firestore-business-preflight.cjs");for(const line of p.diagnoseActualListeners(process.argv[1],process.argv[2])) console.log(line)' "$emulator_pid" "$auth_pid" || printf 'LISTENER_DIAGNOSTIC inventory=UNAVAILABLE\n'
   }
+  # Exact pinned JAR bytecode GrpcServer.start(): private InetSocketAddress
+  # (configured numeric loopback, port 0); fixed 8080 proxy forwards to it.
+  # Hosted observation independently confirmed one extra Java-owned socket.
+  read -r lower upper extra < /proc/sys/net/ipv4/ip_local_port_range || fail "ephemeral-range-unavailable"
+  [[ "$lower" =~ ^[1-9][0-9]{0,4}$ && "$upper" =~ ^[1-9][0-9]{0,4}$ && -z "$extra" ]] || fail "ephemeral-range-invalid"
+  (( lower >= 1024 && upper <= 65535 && lower <= upper )) || fail "ephemeral-range-invalid"
+  reserved_ports="$(< /proc/sys/net/ipv4/ip_local_reserved_ports)" || fail "reserved-ports-unavailable"
+  [[ -z "$reserved_ports" || "$reserved_ports" =~ ^[1-9][0-9]{0,4}(-[1-9][0-9]{0,4})?(,[1-9][0-9]{0,4}(-[1-9][0-9]{0,4})?)*$ ]] || fail "reserved-ports-invalid"
+  IFS=, read -ra reserved_tokens <<< "$reserved_ports"
+  for token in "${reserved_tokens[@]}"; do
+    first="${token%-*}"; last="${token#*-}"
+    (( first >= 1 && last <= 65535 && first <= last )) || fail "reserved-ports-invalid"
+  done
+  owns_socket() {
+    local pid="$1" inode="$2" fd link
+    for fd in "/proc/$pid/fd/"*; do
+      link="$(/usr/bin/readlink -- "$fd" 2>/dev/null)" || continue
+      [[ "$link" == "socket:[$inode]" ]] && return 0
+    done
+    return 1
+  }
   ready=false
   for ((i=0; i<60; i++)); do
     kill -0 "$emulator_pid" "$auth_pid" 2>/dev/null || fail "emulator-exited-before-readiness"
@@ -150,29 +171,46 @@ if [[ "${1:-}" == "--inside" ]]; then
         [[ "$(/usr/bin/stat -Lc %i "/proc/$daemon_pid/ns/$name")" == "$(/usr/bin/stat -Lc %i "/proc/self/ns/$name")" ]] || fail "daemon-namespace-differs"
       done
     done
-    tcp4="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp)" || fail "listener-proof-unavailable"
+    tcp4="$("$awk_bin" '$4=="0A"{print $2,$10}' /proc/net/tcp)" || fail "listener-proof-unavailable"
     tcp6="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp6)" || fail "listener-proof-unavailable"
     [[ -z "$tcp6" ]] || { diagnose_listeners; fail "non-IPv4-listener"; }
-    # The pinned Java JAR starts auxiliary WebSocket and WebChannel listeners.
-    # Pin both exact ports rather than permit an arbitrary ephemeral port.
-    while IFS= read -r listener; do
+    unset seen_addr seen_inode
+    declare -A seen_addr=() seen_inode=()
+    backend_port=""
+    while read -r listener inode unexpected; do
+      [[ -n "$listener" ]] || continue
+      # Exact 127.0.0.1 only; no wildcard/mapped address or malformed row.
+      [[ "$listener" =~ ^0100007F:[0-9A-F]{4}$ && "$inode" =~ ^[1-9][0-9]*$ && -z "$unexpected" ]] || { diagnose_listeners; fail "non-scope-listener"; }
+      [[ -z "${seen_addr[$listener]:-}" && -z "${seen_inode[$inode]:-}" ]] || { diagnose_listeners; fail "duplicate-listener"; }
+      seen_addr["$listener"]=1; seen_inode["$inode"]=1
       case "$listener" in
-        ""|0100007F:1F90|0100007F:238B|0100007F:23BE|0100007F:23BF) ;;
-        *) diagnose_listeners; fail "non-scope-listener";;
+        0100007F:1F90|0100007F:23BE|0100007F:23BF) owner="$emulator_pid"; other="$auth_pid";;
+        0100007F:238B) owner="$auth_pid"; other="$emulator_pid";;
+        *)
+          [[ -z "$backend_port" ]] || { diagnose_listeners; fail "extra-internal-listener"; }
+          backend_port=$((16#${listener#*:}))
+          (( backend_port >= lower && backend_port <= upper )) || { diagnose_listeners; fail "internal-grpc-port-outside-kernel-range"; }
+          for token in "${reserved_tokens[@]}"; do
+            first="${token%-*}"; last="${token#*-}"
+            if (( backend_port >= first && backend_port <= last )); then diagnose_listeners; fail "internal-grpc-port-reserved"; fi
+          done
+          owner="$emulator_pid"; other="$auth_pid";;
       esac
+      owns_socket "$owner" "$inode" && ! owns_socket "$other" "$inode" || { diagnose_listeners; fail "listener-owner-not-exact"; }
     done <<< "$tcp4"
-    if /usr/bin/grep -Fxq '0100007F:1F90' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:238B' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BE' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BF' <<< "$tcp4"; then ready=true; break; fi
+    if [[ "${#seen_addr[@]}" == 5 && -n "$backend_port" && "${seen_addr[0100007F:1F90]:-}" == 1 && "${seen_addr[0100007F:238B]:-}" == 1 && "${seen_addr[0100007F:23BE]:-}" == 1 && "${seen_addr[0100007F:23BF]:-}" == 1 ]]; then ready=true; break; fi
     /usr/bin/sleep 1
   done
   [[ "$ready" == true ]] || { diagnose_listeners; fail "combined-emulator-readiness-timeout"; }
-  printf 'AUTH_FIRESTORE_LOCAL_DAEMONS_READY project=mawda-app-2026 database=(default) firestore=127.0.0.1:8080 auth=127.0.0.1:9099 firestore_auxiliary=127.0.0.1:9150,127.0.0.1:9151\n'
+  printf 'AUTH_FIRESTORE_LOCAL_DAEMONS_READY project=mawda-app-2026 database=(default) firestore=127.0.0.1:8080 auth=127.0.0.1:9099 firestore_auxiliary=127.0.0.1:9150,127.0.0.1:9151 internal_grpc_port=%s\n' "$backend_port"
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
   # credential exclusions and listener before importing Firebase Admin SDK.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_ENABLE_TRACING=off XMOOD_AUTH_FIRESTORE_BUSINESS_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_AUTH_DAEMON_PID="$auth_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap /work/functions/test/integration/email-verification-renewal.integration.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "auth-firestore-email-renewal-suite-failed"; }
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_ENABLE_TRACING=off XMOOD_AUTH_FIRESTORE_BUSINESS_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_AUTH_DAEMON_PID="$auth_pid" XMOOD_PROOF_INTERNAL_GRPC_PORT="$backend_port" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap /work/functions/test/integration/email-verification-renewal.integration.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "auth-firestore-email-renewal-suite-failed"; }
   /usr/bin/cat "$HOME/results.tap"
   expected_tests="$(/usr/bin/grep -h '^test("' /work/functions/test/integration/email-verification-renewal.integration.test.js | /usr/bin/wc -l)"
   [[ "$expected_tests" -gt 0 ]] || fail "auth-firestore-business-test-inventory-empty"
+  [[ "$(/usr/bin/grep -Fc "PINNED_FIRESTORE_INTERNAL_GRPC_SOCKET_PROVEN port=$backend_port owner=firestore_only family=ipv4 address_class=loopback" "$HOME/results.tap")" == 1 ]] || fail "internal-grpc-child-proof-missing"
   [[ "$(/usr/bin/grep -Fc 'SAME_PROCESS_AUTH_FIRESTORE_BUSINESS_PREFLIGHT_PASS' "$HOME/results.tap")" == 1 ]] || fail "child-proof-marker-missing"
   [[ "$(/usr/bin/grep -Fc 'AUTH_FIRESTORE_EMAIL_RENEWAL_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "credential-zero-proof-missing"
   /usr/bin/grep -Fxq "# tests $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq "# pass $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq '# fail 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# skipped 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# cancelled 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# todo 0' "$HOME/results.tap" || fail "required-auth-firestore-business-results-incomplete"

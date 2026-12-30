@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{spawnSync}=require("node:child_process");
 const root=path.resolve(__dirname,".."),entry="functions/test/integration/email-verification-renewal.integration.test.js";
-const {planAuthFirestoreRoute,validateDaemonEnvironment,validateListenerInventory,describeListenerInventory}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
+const {planAuthFirestoreRoute,validateDaemonEnvironment,parseKernelEphemeralRange,validateListenerInventory,describeListenerInventory}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
 const good=()=>({GCLOUD_PROJECT:"mawda-app-2026",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",FIREBASE_AUTH_EMULATOR_HOST:"127.0.0.1:9099",FIRESTORE_ENABLE_TRACING:"off"});
 test("combined scope requires exact official project and both precise emulator endpoints; never a Storage substitute",()=>{
  assert.deepEqual(planAuthFirestoreRoute(good()).endpoints,{firestore:{host:"127.0.0.1",port:8080},auth:{host:"127.0.0.1",port:9099}});
@@ -41,21 +41,38 @@ test("official Admin default app is injected after actual dual proof; fixture do
  assert.match(s,/Local emulator fixture changes verified state/);
 });
 
-test("only pinned Firestore main and auxiliary sockets and exact Auth socket may be owned by their daemon",()=>{
+test("exact five owned listeners including one ephemeral backend; reject unknown, shared and invalid range",()=>{
  const header="header\n",row=(address,inode,state="0A")=>`0: ${address} 00000000:0000 ${state} 0 0 0 0 0 ${inode}\n`;
- const valid=[row("0100007F:1F90",101),row("0100007F:238B",102),row("0100007F:23BE",103),row("0100007F:23BF",104)],java=new Set(["socket:[101]","socket:[103]","socket:[104]"]),auth=new Set(["socket:[102]"]);
- const verify=(r,a=java,b=auth,v6=header)=>validateListenerInventory(header+r.join(""),v6,a,b);
- assert.doesNotThrow(()=>verify(valid));assert.doesNotThrow(()=>verify([...valid,row("0100007F:DEAD",999,"01")]));
- assert.throws(()=>verify(valid.slice(0,3)),/SCOPE_NOT_EXACT/);
- assert.throws(()=>verify([...valid,row("0100007F:ABCD",105)]),/SCOPE_NOT_EXACT/);
- assert.throws(()=>verify([...valid.slice(0,3),row("00000000:23BF",104)]),/SCOPE_NOT_EXACT/);
- assert.throws(()=>verify(valid,java,auth,header+row("00000000000000000000000000000000:23BF",105)),/SCOPE_NOT_EXACT/);
- assert.throws(()=>verify([...valid.slice(0,3),row("0100007F:23BE",105)]),/INODE_MISSING/);
- assert.throws(()=>verify([...valid.slice(0,3),row("0100007F:23BF",103)]),/INODE_MISSING/);
- assert.throws(()=>verify(valid,new Set(["socket:[101]","socket:[103]"]),new Set(["socket:[102]","socket:[104]"])),/NOT_OWNED/);
- assert.throws(()=>verify(valid,new Set([...java,"socket:[102]"]),auth),/OWNER_AMBIGUOUS/);
+ const valid=[row("0100007F:1F90",101),row("0100007F:238B",102),row("0100007F:23BE",103),row("0100007F:23BF",104),row("0100007F:9331",105)];
+ const java=new Set(["socket:[101]","socket:[103]","socket:[104]","socket:[105]"]),auth=new Set(["socket:[102]"]);
+ const verify=(r,a=java,b=auth,v6=header,range="32768\t60999\n",reserved="\n",port="37681")=>validateListenerInventory(header+r.join(""),v6,a,b,range,reserved,port);
+ assert.equal(verify(valid),37681);
+ assert.equal(verify([...valid,row("0100007F:DEAD",999,"01")]),37681);
+ assert.equal(verify([...valid.slice(0,4),row("0100007F:ABCD",105)],java,auth,header,"32768 60999\n","","43981"),43981);
+ assert.throws(()=>verify(valid.slice(0,4)),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid,row("0100007F:ABCD",106)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,4),row("00000000:9331",105)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,4),row("0200007F:9331",105)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify(valid,java,auth,header+row("00000000000000000000000000000000:23BF",106)),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,4),row("0100007F:23BE",105)]),/SCOPE_NOT_EXACT/);
+ assert.throws(()=>verify([...valid.slice(0,4),row("0100007F:9331",103)]),/INODE_MISSING/);
+ assert.throws(()=>verify(valid,new Set(["socket:[101]","socket:[103]","socket:[104]"]),new Set(["socket:[102]","socket:[105]"])),/NOT_OWNED/);
+ assert.throws(()=>verify(valid,java,new Set(["socket:[102]","socket:[105]"])),/OWNER_AMBIGUOUS/);
+ assert.throws(()=>verify(valid,new Set(["socket:[101]","socket:[103]","socket:[104]"]),auth),/NOT_OWNED/);
+ assert.throws(()=>verify(valid,java,auth,header,"40000 60999\n"),/OUTSIDE_KERNEL_RANGE/);
+ assert.throws(()=>verify(valid,java,auth,header,"32768 60999\n","37681\n"),/OUTSIDE_KERNEL_RANGE/);
+ assert.throws(()=>verify(valid,java,auth,header,"32768 60999\n","37000-38000\n"),/OUTSIDE_KERNEL_RANGE/);
+ assert.throws(()=>verify(valid,java,auth,header,"32768 60999\n","", "37682"),/PORT_CHANGED/);
+ assert.throws(()=>verify(valid,java,auth,header,"32768 60999\n","", ""),/PORT_CHANGED/);
+ assert.deepEqual(parseKernelEphemeralRange("32768 60999\n","9150,37000-38000\n"),{lower:32768,upper:60999,reserved:[[9150,9150],[37000,38000]]});
+ for(const range of ["","0 65535","1000 60999","32768 70000","60999 32768","32768 60999 extra","32768 60999\n32768 60999"])assert.throws(()=>parseKernelEphemeralRange(range,""),/RANGE_INVALID/);
+ for(const reserved of ["0","65536","38000-37000","1,","1,,2","1 2","oops"])assert.throws(()=>parseKernelEphemeralRange("32768 60999",reserved),/RESERVED_PORTS_INVALID/);
+ const runner=fs.readFileSync(path.join(root,"scripts/run-isolated-auth-firestore-business.sh"),"utf8");
+ assert.match(runner,/ip_local_port_range/);assert.match(runner,/ip_local_reserved_ports/);
+ assert.match(runner,/extra-internal-listener/);assert.match(runner,/listener-owner-not-exact/);
+ assert.match(runner,/XMOOD_PROOF_INTERNAL_GRPC_PORT="\$backend_port"/);
+ assert.match(runner,/internal-grpc-child-proof-missing/);
 });
-
 test("diagnostic projects fixed vocabulary only: no addresses, inode, PIDs or extra socket admission",()=>{
  const header="header\n",row=(address,inode,state="0A")=>`0: ${address} 00000000:0000 ${state} 0 0 0 0 0 ${inode}\n`;
  const raw=header+row("0100007F:1F90",111111)+row("0100007F:ABCD",222222)+row("00000000:23BF",333333)+row("05040302:238B",444444);

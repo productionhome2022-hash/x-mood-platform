@@ -1,0 +1,41 @@
+'use strict';
+const fs=require('node:fs');const {test}=require('node:test');const assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+const screen=read('lib/screens/safety_center_screen.dart'),view=read('lib/widgets/safety_report_form.dart'),journal=read('lib/services/safety_report_submission.dart');
+test('real complaint route retains only member-authenticated adapters and no support desk activation',()=>{
+  assert.match(read('lib/screens/main_user_screen.dart'),/SafetyCenterScreen\(\)/);
+  assert.match(screen,/!user.isAnonymous\?user.uid:null/);
+  assert.match(screen,/authStateChanges\(\).listen/);
+  assert.match(screen,/SafetyReportForm\(submission:_report/);
+  assert.match(screen,/_callSafetyService\(FirebaseFunctions\.instance\.httpsCallable\('submitSafetyReport'\),payload\)/);
+  assert.equal((screen.match(/if\(!_sessionCurrent\)throw FirebaseFunctionsException/g)||[]).length,2);
+  assert.doesNotMatch(screen,/httpsCallable\(name\)/);
+  assert.match(screen,/cases\['reports'\] is! List/);
+  assert.match(screen,/blocks\['blockedUids'\] is! List/);
+  assert.doesNotMatch(view+journal,/FirebaseAuth|FirebaseFunctions|FirebaseFirestore|SharedPreferences|supportDesk/);
+  assert.match(read('lib/screens/main_user_screen.dart'),/MemberSection.technicalSupport, MemberSection.customerService/);
+});
+test('exact canonical receipt and immutable session journal prevent duplicate logical submission',()=>{
+  assert.match(journal,/sha256.convert\(utf8.encode\('\$uid:\$requestId'\)\)/);
+  assert.match(journal,/response\['caseId'\]!=expected\|\|response\['duplicate'\] is! bool/);
+  assert.match(journal,/Map<String,dynamic>.unmodifiable/);
+  assert.match(journal,/_busy=true;_uncertain=false;_rejected=false;notifyListeners\(\)/);
+  assert.match(journal,/if\(first&&isDefiniteValidationRejection\(error\)\)/);
+  assert.match(journal,/old\?\.invalidate\(\)/);
+  assert.match(journal,/uid!=null&&currentUid\(\)==uid&&_uid==uid/);
+  assert.match(view,/if\(!journal.locked\)/);
+  assert.match(view,/verified-safety-report-case-id/);
+  assert.match(view,/pending-safety-report-target/);
+  const api=read('functions/src/index.ts');const report=api.slice(api.indexOf('export const submitSafetyReport'),api.indexOf('export const submitSafetyAppeal'));
+  assert.match(report,/createHash\("sha256"\).update\(`\$\{reporterUid\}:\$\{input.requestId\}`\).digest\("hex"\)/);
+  assert.match(report,/return \{ caseId, duplicate: true \}/);
+  assert.match(report,/return \{ caseId, duplicate: false \}/);
+  assert.match(report,/isMemberAccountInGoodStanding/);
+});
+test('uses already pinned cryptographic package with same exact version and no new provider',()=>{
+  assert.match(read('pubspec.yaml'),/crypto: 3\.0\.8/);
+  const lock=read('pubspec.lock').split('\n  crypto:')[1].split('\n  csslib:')[0];
+  assert.match(lock,/dependency: "direct main"/);
+  assert.match(lock,/version: "3.0.8"/);
+  assert.match(lock,/sha256: e3626ae6270383c9e3a549f34c9e4cd26c09ae6a9adaab2bf4737a00340efdc4/);
+});

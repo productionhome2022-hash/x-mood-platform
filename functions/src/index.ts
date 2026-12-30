@@ -30,7 +30,7 @@ import { validateMemberProfileUpdate } from "./member-profile-update";
 import { canChangeMemberSocialLinkVisibility, projectMemberSocialLinks, validateMemberSocialLinks } from "./member-social-links";
 import { validateDirectMessageInput } from "./direct-message";
 import { isChatRetentionMode, resolveChatRetentionMode, temporaryChatExpiryAtMs, chatTextRetentionMs, chatMediaExpiryAtMs, chatMediaDeliveryExpiryAtMs } from "./chat-retention-policy";
-import { validateSafetyReportInput, validateSafetyAppealInput } from "./safety-cases";
+import { matchesSafetyReportReplay, validateSafetyReportInput, validateSafetyAppealInput } from "./safety-cases";
 import { createDirectChatId } from "./direct-chat-id";
 import { isDirectMemberIdentity, exactDirectChatPeer, directChatMembersEligible } from "./direct-chat-access";
 import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "./member-message-pagination";
@@ -2044,24 +2044,29 @@ export const submitSafetyReport = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "لا يمكن تقديم بلاغ ضد حسابك.");
   }
   const reporterRef = db.collection("users").doc(reporterUid);
-  const targetRef = db.collection("users").doc(input.targetUid);
   const caseId = createHash("sha256").update(`${reporterUid}:${input.requestId}`).digest("hex");
   const caseRef = db.collection("safetyCases").doc(caseId);
   const result = await db.runTransaction(async (transaction) => {
-    const [reporter, target, existing] = await Promise.all([
-      transaction.get(reporterRef), transaction.get(targetRef), transaction.get(caseRef),
+    const [reporter, existing] = await Promise.all([
+      transaction.get(reporterRef), transaction.get(caseRef),
     ]);
     if (!reporter.exists || reporter.data()?.profileCompleted !== true ||
         !isMemberAccountInGoodStanding(reporter.data())) {
       throw new HttpsError("failed-precondition", "يجب أن تكون العضوية مكتملة وفعالة لتقديم بلاغ.");
     }
-    if (!target.exists) throw new HttpsError("not-found", "الحساب موضوع البلاغ غير موجود.");
     if (existing.exists) {
-      if (existing.data()?.reporterUid !== reporterUid) {
+      // Check the existing reporter-scoped receipt before any lookup of a
+      // caller-supplied target. A changed retry cannot distinguish whether
+      // another member exists or rewrite the missing audit event's meaning.
+      if (!matchesSafetyReportReplay(existing.data(), reporterUid, caseId, input)) {
         throw new HttpsError("already-exists", "معرف البلاغ مستخدم مسبقاً.");
       }
+      // Exact replay recovers the original receipt even if the target account
+      // was later removed. No new case/data access to that target is needed.
       return { caseId, duplicate: true };
     }
+    const target = await transaction.get(db.collection("users").doc(input.targetUid));
+    if (!target.exists) throw new HttpsError("not-found", "الحساب موضوع البلاغ غير موجود.");
     transaction.create(caseRef, {
       caseId,
       reporterUid,

@@ -47,6 +47,15 @@ EXPECTED_ROOM = {
     "actual room entry controls share a single lock and open only freshly joined roles at mobile width",
 }
 
+EXPECTED_SAFETY = {
+    "exact server case ID hash and validation match canonical report contract",
+    "concurrent report entry shares immutable original key and mismatched receipt cannot succeed",
+    "known first input rejection unlocks only an uncommitted attempt",
+    "logout and same UID re-entry invalidate previous report and late response",
+    "actual report form shows unconfirmed same-target retry until exact acknowledgement",
+    "same UID relogin clears stale report form and ignores late acknowledgement",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -58,6 +67,8 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_INBOX, "INBOX_WIDGET"
     elif suite == "room":
         expected, prefix = EXPECTED_ROOM, "ROOM_WIDGET"
+    elif suite == "safety":
+        expected, prefix = EXPECTED_SAFETY, "SAFETY_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -113,6 +124,11 @@ def verify(data, suite="profile"):
                 "loading /work/test/widgets/room_entry_actions_test.dart",
             }:
                 raise ValueError("unexpected room suite loader")
+            if suite == "safety" and record.get("name") not in {
+                "loading test/widgets/safety_report_submission_test.dart",
+                "loading /work/test/widgets/safety_report_submission_test.dart",
+            }:
+                raise ValueError("unexpected safety suite loader")
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -126,5 +142,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

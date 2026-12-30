@@ -1,6 +1,11 @@
 import '../widgets/language_switcher_button.dart';
 import '../widgets/member_totp_status_card.dart';
+import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/safety_report_submission.dart';
+import '../widgets/safety_report_form.dart';
+import '../services/app_language_service.dart';
 import 'package:flutter/material.dart';
 
 class SafetyCenterScreen extends StatefulWidget {
@@ -13,120 +18,101 @@ class SafetyCenterScreen extends StatefulWidget {
 }
 
 class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
-  final _targetUid = TextEditingController();
-  final _contextId = TextEditingController();
-  final _description = TextEditingController();
-  String _category = 'harassment';
-  String _contextType = 'member';
   bool _busy = false;
   late Future<Map<String, dynamic>> _cases;
-
-  static const _categories = <String, String>{
-    'harassment': 'مضايقة أو تحرش',
-    'hate_or_threats': 'كراهية أو تهديد',
-    'sexual_content': 'محتوى جنسي مخالف',
-    'spam_or_scam': 'رسائل مزعجة أو احتيال',
-    'impersonation': 'انتحال شخصية',
-    'minor_safety': 'سلامة القاصرين',
-    'privacy_violation': 'انتهاك الخصوصية',
-    'other': 'سبب آخر',
+  late final String? _memberUid;
+  late final SafetyReportSubmission _report;
+  static SafetyReportSession? _session;
+  static const _categories = <String,String>{
+    'harassment': 'مضايقة أو تحرش', 'hate_or_threats': 'كراهية أو تهديد',
+    'sexual_content': 'محتوى جنسي مخالف', 'spam_or_scam': 'رسائل مزعجة أو احتيال',
+    'impersonation': 'انتحال شخصية','minor_safety':'سلامة القاصرين',
+    'privacy_violation':'انتهاك الخصوصية','other':'سبب آخر',
   };
-
+  static String? _authenticatedMember() {
+    final user=FirebaseAuth.instance.currentUser;
+    return user!=null&&!user.isAnonymous?user.uid:null;
+  }
+  static SafetyReportSession _sessionForAuth() {
+    if(_session!=null)return _session!;
+    final session=SafetyReportSession(_authenticatedMember);
+    FirebaseAuth.instance.authStateChanges().listen(
+      (user)=>session.authChanged(user!=null&&!user.isAnonymous?user.uid:null),
+      onError:(Object _)=>session.authChanged(null),
+    );
+    _session=session;
+    return session;
+  }
+  bool get _sessionCurrent=>mounted&&_report.available&&_memberUid!=null&&_authenticatedMember()==_memberUid;
+  bool get _actionsBusy=>_busy||_report.busy;
   @override
   void initState() {
     super.initState();
-    _targetUid.text = widget.initialTargetUid ?? '';
-    _cases = _loadCases();
+    _memberUid=_authenticatedMember();
+    _report=_sessionForAuth().journal();
+    _report.addListener(_reportChanged);
+    _cases=_sessionCurrent?_loadCases():Future.value(const <String,dynamic>{});
   }
-
+  void _reportChanged(){if(mounted)setState((){});}
   @override
-  void dispose() {
-    _targetUid.dispose();
-    _contextId.dispose();
-    _description.dispose();
+  void dispose(){
+    _report.removeListener(_reportChanged);
     super.dispose();
   }
-
-  Future<Map<String, dynamic>> _loadCases() async {
-    final results = await Future.wait([
-      FirebaseFunctions.instance.httpsCallable('getMySafetyCases').call(),
-      FirebaseFunctions.instance.httpsCallable('getMyBlockedUsers').call(),
-    ]);
-    return {
-      ...Map<String, dynamic>.from(results[0].data as Map),
-      ...Map<String, dynamic>.from(results[1].data as Map),
-    };
+  Future<HttpsCallableResult<dynamic>> _callSafetyService(HttpsCallable callable,[Map<String,dynamic>? payload]) async{
+    if(!_sessionCurrent)throw FirebaseFunctionsException(code:'permission-denied',message:'Session changed');
+    final response=await callable.call(payload);
+    if(!_sessionCurrent)throw FirebaseFunctionsException(code:'permission-denied',message:'Session changed');
+    return response;
   }
+  Future<Map<String,dynamic>> _loadCases() async{
+    final results=await Future.wait([
+      _callSafetyService(FirebaseFunctions.instance.httpsCallable('getMySafetyCases')),_callSafetyService(FirebaseFunctions.instance.httpsCallable('getMyBlockedUsers')),
+    ]);
+    if(!_sessionCurrent)throw StateError('SAFETY_SESSION_CHANGED');
+    final cases=results[0].data,blocks=results[1].data;
+    if(cases is! Map||cases['reports'] is! List||cases['decisions'] is! List||blocks is! Map||
+      blocks['blockedUids'] is! List)throw const FormatException('INVALID_SAFETY_CASE_PROJECTION');
+    return {'reports':cases['reports'],'decisions':cases['decisions'],'blockedUids':blocks['blockedUids']};
+  }
+  static bool _isValidationRejection(Object error)=>error is FirebaseFunctionsException&&
+    error.code=='invalid-argument'&&const {
+      'UNSUPPORTED_SAFETY_REPORT_FIELDS','INVALID_SAFETY_TARGET','INVALID_SAFETY_CATEGORY',
+      'INVALID_SAFETY_CONTEXT','INVALID_SAFETY_CONTEXT_ID','SAFETY_CONTEXT_ID_REQUIRED',
+      'INVALID_SAFETY_DESCRIPTION','INVALID_SAFETY_REQUEST_ID',
+      'لا يمكن تقديم بلاغ ضد حسابك.',
+    }.contains(error.message);
 
   Future<void> _unblockMember(String targetUid) async {
-    if (_busy) return;
+    if (!_sessionCurrent || _actionsBusy) return;
     setState(() => _busy = true);
     try {
-      await FirebaseFunctions.instance.httpsCallable('setMemberBlock').call({
+      await _callSafetyService(FirebaseFunctions.instance.httpsCallable('setMemberBlock'), {
         'targetUid': targetUid,
         'blocked': false,
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم إلغاء الحظر.')),
       );
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر إلغاء الحظر.')),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (_sessionCurrent) setState(() => _busy = false);
     }
   }
 
-  void _refresh() => setState(() => _cases = _loadCases());
-
-  Future<void> _submitReport() async {
-    if (_busy) return;
-    final targetUid = _targetUid.text.trim();
-    final description = _description.text.trim();
-    final contextId = _contextId.text.trim();
-    if (targetUid.isEmpty || description.length < 10 ||
-        (['direct_message', 'room_message', 'room'].contains(_contextType) && contextId.isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أدخل معرف العضو ووصفاً واضحاً، ومعرف السياق عند الحاجة.')),
-      );
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final requestId = 'report_${DateTime.now().microsecondsSinceEpoch}';
-      await FirebaseFunctions.instance.httpsCallable('submitSafetyReport').call({
-        'targetUid': targetUid,
-        'category': _category,
-        'contextType': _contextType,
-        'contextId': contextId.isEmpty ? null : contextId,
-        'description': description,
-        'requestId': requestId,
-      });
-      if (!mounted) return;
-      _targetUid.clear();
-      _contextId.clear();
-      _description.clear();
-      _refresh();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم استلام البلاغ بسرية وإحالته إلى مراجعة المنصة.')),
-      );
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر إرسال البلاغ.')),
-      );
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر إرسال البلاغ؛ لم يتم تأكيد نجاح العملية.')),
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  Future<void> _refresh() async {
+    if(!_sessionCurrent)return;
+    setState(()=>_cases=_loadCases());
+    try{await _cases;}catch(_){}
   }
 
   Future<void> _appeal(String caseId) async {
+    if(!_sessionCurrent||_actionsBusy)return;
     final controller = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
@@ -156,29 +142,29 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
       ),
     );
     controller.dispose();
-    if (reason == null || !mounted || _busy) return;
+    if (reason == null || !_sessionCurrent || _actionsBusy) return;
     setState(() => _busy = true);
     try {
-      await FirebaseFunctions.instance.httpsCallable('submitSafetyAppeal').call({
+      await _callSafetyService(FirebaseFunctions.instance.httpsCallable('submitSafetyAppeal'), {
         'caseId': caseId,
         'reason': reason,
         'requestId': 'appeal_${DateTime.now().microsecondsSinceEpoch}',
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم استلام الاستئناف لإعادة المراجعة.')),
       );
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر إرسال الاستئناف.')),
       );
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تعذر إرسال الاستئناف؛ لم يتم تأكيد نجاح العملية.')),
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (_sessionCurrent) setState(() => _busy = false);
     }
   }
 
@@ -196,7 +182,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
         isThreeLine: decision,
         trailing: canAppeal
             ? TextButton(
-                onPressed: _busy ? null : () => _appeal(caseId),
+                onPressed: _actionsBusy ? null : () => _appeal(caseId),
                 child: const Text('استئناف'),
               )
             : null,
@@ -207,7 +193,10 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('مركز الأمان والخصوصية')),
-        body: FutureBuilder<Map<String, dynamic>>(
+        body: !_sessionCurrent ? Center(child: Text(AppLanguageService.tr(
+          ar:'انتهت صلاحية الجلسة. افتح مركز الأمان بعد تسجيل الدخول.',en:'This session is no longer valid. Open Safety Center after signing in.',
+          es:'Esta sesión ya no es válida. Abre el Centro de seguridad después de iniciar sesión.',fr:'Cette session n’est plus valide. Ouvrez le Centre de sécurité après connexion.')))
+        : FutureBuilder<Map<String, dynamic>>(
           future: _cases,
           builder: (context, snapshot) => RefreshIndicator(
             onRefresh: () async => _refresh(),
@@ -216,62 +205,11 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
               children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
                 const MemberTotpStatusCard(),
-                Text('تقديم بلاغ', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _targetUid,
-                  decoration: const InputDecoration(
-                    labelText: 'معرف العضو موضوع البلاغ',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: _category,
-                  decoration: const InputDecoration(labelText: 'نوع البلاغ'),
-                  items: _categories.entries.map((entry) => DropdownMenuItem(
-                    value: entry.key, child: Text(entry.value),
-                  )).toList(),
-                  onChanged: _busy ? null : (value) => setState(() => _category = value ?? 'other'),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: _contextType,
-                  decoration: const InputDecoration(labelText: 'مكان الواقعة'),
-                  items: const [
-                    DropdownMenuItem(value: 'member', child: Text('الحساب')),
-                    DropdownMenuItem(value: 'profile', child: Text('الملف الشخصي')),
-                    DropdownMenuItem(value: 'direct_message', child: Text('محادثة خاصة')),
-                    DropdownMenuItem(value: 'room', child: Text('غرفة')),
-                    DropdownMenuItem(value: 'room_message', child: Text('رسالة داخل غرفة')),
-                  ],
-                  onChanged: _busy ? null : (value) => setState(() => _contextType = value ?? 'member'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _contextId,
-                  decoration: const InputDecoration(
-                    labelText: 'معرف الرسالة أو الغرفة (إن وجد)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _description,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: 2000,
-                  decoration: const InputDecoration(
-                    labelText: 'اشرح ما حدث (10 أحرف على الأقل)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                FilledButton(
-                  onPressed: _busy ? null : _submitReport,
-                  child: _busy
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('إرسال البلاغ بسرية'),
-                ),
+                SafetyReportForm(submission:_report,initialTargetUid:widget.initialTargetUid,
+                  otherActionBusy:_busy,
+                  submit:(payload)async=>(await _callSafetyService(FirebaseFunctions.instance.httpsCallable('submitSafetyReport'),payload)).data,
+                  isDefiniteValidationRejection:_isValidationRejection,
+                  onVerified:_refresh),
                 const SizedBox(height: 24),
                 Text('بلاغاتي', style: Theme.of(context).textTheme.titleLarge),
                 if (snapshot.connectionState == ConnectionState.waiting)
@@ -296,7 +234,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
                         leading: const Icon(Icons.block_outlined),
                         title: Text(targetUid, maxLines: 1, overflow: TextOverflow.ellipsis),
                         trailing: TextButton(
-                          onPressed: _busy ? null : () => _unblockMember(targetUid),
+                          onPressed: _actionsBusy ? null : () => _unblockMember(targetUid),
                           child: const Text('إلغاء الحظر'),
                         ),
                       ),

@@ -9,10 +9,10 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 def events(suite="profile"):
-    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart"}[suite]
+    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart","safety":"safety_report_submission_test.dart"}[suite]
     rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/"+filename}},
             {"type":"testDone","testID":0,"result":"success","skipped":False,"hidden":True}]
-    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM}[suite]),1):
+    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM,"safety":module.EXPECTED_SAFETY}[suite]),1):
         rows += [{"type":"testStart","test":{"id":i,"name":name}},
                  {"type":"testDone","testID":i,"result":"success","skipped":False,"hidden":False}]
     return rows+[{"type":"done","success":True}]
@@ -126,3 +126,23 @@ class WidgetEvents(unittest.TestCase):
             elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):
                 module.verify(encode(rows),"room")
+
+    def test_safety_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("safety")), "safety")
+        self.assertEqual(outcome["status"],"SAFETY_WIDGET_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],6)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        for other in ("profile","store","advertising","inbox","room"):
+            with self.assertRaises(ValueError): module.verify(encode(events(other)),"safety")
+            with self.assertRaises(ValueError): module.verify(encode(events("safety")),other)
+    def test_safety_skipped_retry_mixed_and_wrong_loader_rejected(self):
+        for mutation in ("skip","retry","mixed","missing","loader"):
+            rows=events("safety")
+            if mutation=="skip": rows[3]["skipped"]=True
+            elif mutation=="retry": rows[3]["retried"]=True
+            elif mutation=="mixed": rows[2]["test"]["name"]=next(iter(module.EXPECTED_INBOX))
+            elif mutation=="missing": del rows[2:4]
+            elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                module.verify(encode(rows),"safety")

@@ -1,0 +1,114 @@
+name: Scoped landing composite exact archived-lineage build only
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA for immutable composite build, not publication
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+
+concurrency:
+  group: x-mood-landing-composite-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build exact scoped landing composite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      manifest: ${{ steps.compose.outputs.manifest }}
+    env:
+      SHA: ${{ inputs.source_sha }}
+    steps:
+      - name: Require authorized owner and exact current main
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$SHA" = "$GITHUB_SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify actual archived lineage and current constitution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/scoped-landing-composite-lineage.sh "$SHA" "$RUNNER_TEMP/lineage"
+      - name: Compose exact static bytes without provider access or release authority
+        id: compose
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tool -p 'scoped_landing_composite*_test.py'
+          python3 scripts/build-scoped-landing-composite.py --predecessor "$RUNNER_TEMP/lineage/base.zip" --landing "$RUNNER_TEMP/lineage/candidate.zip" --source "$SHA" --out "$RUNNER_TEMP/composite"
+          (cd "$RUNNER_TEMP/composite" && sha256sum -c artifact.sha256)
+          digest="$(sha256sum "$RUNNER_TEMP/composite/artifact.sha256"|cut -d' ' -f1)"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          echo "manifest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: scoped-landing-composite-candidate-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/composite/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent:
+    name: Independent scoped landing composite verification
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+      ARTIFACT_DIGEST: ${{ needs.build.outputs.artifact_digest }}
+      MANIFEST: ${{ needs.build.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Independently re-download exact lineage and verify composite determinism; no release authority
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/scoped-landing-composite-lineage.sh "$SHA" "$RUNNER_TEMP/lineage"
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ && "$MANIFEST" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/composite-meta.json"
+          name="scoped-landing-composite-candidate-$SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          jq -e --arg id "$ARTIFACT_ID" --arg digest "sha256:$ARTIFACT_DIGEST" --arg name "$name" --arg sha "$SHA" --arg run "$GITHUB_RUN_ID" '(.id|tostring)==$id and .name==$name and .digest==$digest and .expired==false and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run' "$RUNNER_TEMP/composite-meta.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/composite.zip"
+          python3 scripts/verify_scoped_landing_release.py unpack "$RUNNER_TEMP/composite.zip" "$RUNNER_TEMP/download" "$ARTIFACT_DIGEST"
+          python3 scripts/build-scoped-landing-composite.py --predecessor "$RUNNER_TEMP/lineage/base.zip" --landing "$RUNNER_TEMP/lineage/candidate.zip" --source "$SHA" --out "$RUNNER_TEMP/rebuilt"
+          diff -r --no-dereference "$RUNNER_TEMP/download" "$RUNNER_TEMP/rebuilt"
+          test "$(sha256sum "$RUNNER_TEMP/rebuilt/artifact.sha256"|cut -d' ' -f1)" = "$MANIFEST"
+          (cd "$RUNNER_TEMP/rebuilt" && sha256sum -c artifact.sha256)
+          jq -e --arg sha "$SHA" '.sourceSha==$sha and .releaseAuthorized==false and .ownerCompositeAcceptance=="NOT_RECORDED" and .actualLiveCompositeAcceptance=="NOT_RUN" and .changedFiles==["landing.js"] and .preservedFiles==31 and .independentProofFilesPreserved==17 and (.files|length)==32' "$RUNNER_TEMP/rebuilt/scope.json" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          jq -n --arg sha "$SHA" --arg manifest "$MANIFEST" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg candidateArtifactId "$ARTIFACT_ID" --arg candidateArchiveSha256 "$ARTIFACT_DIGEST" '{sourceSha:$sha,manifestSha256:$manifest,releaseAuthorized:false,independentVerification:"PASS",predecessorArtifactId:18208289292,replacementArtifactId:18239116374,buildRun:$run,buildAttempt:$attempt,candidateArtifactId:$candidateArtifactId,candidateArchiveSha256:$candidateArchiveSha256,ownerCompositeAcceptance:"NOT_RECORDED",actualLiveCompositeAcceptance:"NOT_RUN",fullReleaseGateSatisfied:false}' > "$RUNNER_TEMP/scoped-landing-composite-attestation.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-composite-attestation-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scoped-landing-composite-attestation.json
+          if-no-files-found: error
+          retention-days: 7

@@ -33,10 +33,24 @@ function validateDaemonEnvironment(raw) {
   }
   for (const name of Object.keys(expected)) if (!seen.has(name)) fail("DAEMON_ENV_MISSING:" + name);
 }
-// Fixed listener inventory of the exact official pinned Java and Node daemons.
-// No generic loopback allowance: all four known local sockets must be owned
-// by their respective expected daemon before loading Firebase Admin.
-function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets) {
+// The exact hash-verified Firestore 1.22.0 JAR's GrpcServer.start() creates
+// an internal server on InetSocketAddress(configuredHost, 0), then routes the
+// fixed proxy to that kernel-assigned port. Hosted observation confirmed it;
+// no new SDK route or arbitrary loopback listener may be admitted.
+function parseKernelEphemeralRange(rangeRaw,reservedRaw) {
+  const match=typeof rangeRaw==="string"&&rangeRaw.match(/^([1-9]\d{0,4})[ \t]+([1-9]\d{0,4})\n?$/);
+  if(!match)fail("KERNEL_EPHEMERAL_RANGE_INVALID");
+  const lower=Number(match[1]),upper=Number(match[2]);
+  if(lower<1024||upper>65535||lower>upper)fail("KERNEL_EPHEMERAL_RANGE_INVALID");
+  if(typeof reservedRaw!=="string"||!/^([1-9]\d{0,4}(-[1-9]\d{0,4})?(,[1-9]\d{0,4}(-[1-9]\d{0,4})?)*)?\n?$/.test(reservedRaw))fail("KERNEL_RESERVED_PORTS_INVALID");
+  const reserved=reservedRaw.trim()?reservedRaw.trim().split(",").map(token=>{
+    const [a,b]=token.split("-").map(Number),end=b===undefined?a:b;
+    if(a<1||end>65535||a>end)fail("KERNEL_RESERVED_PORTS_INVALID");
+    return [a,end];
+  }):[];
+  return {lower,upper,reserved};
+}
+function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets,rangeRaw,reservedRaw,expectedBackendPort) {
   const rows = raw => raw.split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A");
   const tcp4 = rows(tcp4Raw), tcp6 = rows(tcp6Raw);
   const expected = new Map([
@@ -45,7 +59,13 @@ function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets) {
     ["0100007F:23BE",javaSockets], // Java WebSocket 9150
     ["0100007F:23BF",javaSockets], // Java WebChannel 9151
   ]);
-  if (tcp6.length || tcp4.length!==expected.size || tcp4.some(row=>!expected.has(row[1]))) fail("EMULATOR_LISTENER_SCOPE_NOT_EXACT");
+  if (tcp6.length || tcp4.length!==expected.size+1 || tcp4.some(row=>!/^0100007F:[0-9A-F]{4}$/.test(row[1]||""))) fail("EMULATOR_LISTENER_SCOPE_NOT_EXACT");
+  const extra=tcp4.filter(row=>!expected.has(row[1]));
+  if(extra.length!==1)fail("EMULATOR_LISTENER_SCOPE_NOT_EXACT");
+  const backendPort=Number.parseInt(extra[0][1].slice(9),16),kernel=parseKernelEphemeralRange(rangeRaw,reservedRaw);
+  if(backendPort<kernel.lower||backendPort>kernel.upper||kernel.reserved.some(([a,b])=>backendPort>=a&&backendPort<=b))fail("INTERNAL_GRPC_PORT_OUTSIDE_KERNEL_RANGE");
+  if(String(backendPort)!==expectedBackendPort)fail("INTERNAL_GRPC_PORT_CHANGED");
+  expected.set(extra[0][1],javaSockets);
   const inodes=new Set();
   for(const [address,ownerSockets] of expected){
     const matches=tcp4.filter(row=>row[1]===address);
@@ -54,6 +74,7 @@ function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets) {
     if(!ownerSockets.has("socket:["+inode+"]")) fail("DAEMON_LISTENER_NOT_OWNED");
     if((ownerSockets===javaSockets?authSockets:javaSockets).has("socket:["+inode+"]")) fail("DAEMON_LISTENER_OWNER_AMBIGUOUS");
   }
+  return backendPort;
 }
 // Diagnostic-only projection of actual kernel LISTEN rows. Never expose
 // raw addresses, inodes, descriptors, PIDs, or credentials. This cannot admit
@@ -119,7 +140,7 @@ function requireVerifiedAuthFirestoreRoute() {
     }
     if (!/^NoNewPrivs:\s+1$/m.test(status)) fail("NEW_PRIVILEGES_NOT_BLOCKED");
   }
-  const allowed = new Set(["PATH","HOME","LC_ALL","PWD","SHLVL","_","GCLOUD_PROJECT","FIREBASE_PROJECT_ID","FIRESTORE_EMULATOR_HOST","FIREBASE_AUTH_EMULATOR_HOST","FIRESTORE_ENABLE_TRACING","XMOOD_AUTH_FIRESTORE_BUSINESS_MODE","XMOOD_FIRESTORE_JAVA_PID","XMOOD_AUTH_DAEMON_PID","XMOOD_PROOF_UID","XMOOD_PROOF_OUTER_NET","XMOOD_PROOF_OUTER_MNT","XMOOD_PROOF_OUTER_PID","XMOOD_PROOF_INNER_NET","XMOOD_PROOF_INNER_MNT","XMOOD_PROOF_INNER_PID","NODE_TEST_CONTEXT"]);
+  const allowed = new Set(["PATH","HOME","LC_ALL","PWD","SHLVL","_","GCLOUD_PROJECT","FIREBASE_PROJECT_ID","FIRESTORE_EMULATOR_HOST","FIREBASE_AUTH_EMULATOR_HOST","FIRESTORE_ENABLE_TRACING","XMOOD_AUTH_FIRESTORE_BUSINESS_MODE","XMOOD_FIRESTORE_JAVA_PID","XMOOD_AUTH_DAEMON_PID","XMOOD_PROOF_INTERNAL_GRPC_PORT","XMOOD_PROOF_UID","XMOOD_PROOF_OUTER_NET","XMOOD_PROOF_OUTER_MNT","XMOOD_PROOF_OUTER_PID","XMOOD_PROOF_INNER_NET","XMOOD_PROOF_INNER_MNT","XMOOD_PROOF_INNER_PID","NODE_TEST_CONTEXT"]);
   for (const name of Object.keys(process.env)) if (!allowed.has(name)) fail("UNEXPECTED_ENV_NAME");
   validateDaemonEnvironment(fs.readFileSync("/proc/" + emulatorPid + "/environ","utf8"));
   validateDaemonEnvironment(fs.readFileSync("/proc/" + authPid + "/environ","utf8"));
@@ -146,8 +167,9 @@ function requireVerifiedAuthFirestoreRoute() {
   if (route4.some(line=>{const [iface,dest,gateway]=line.trim().split(/\s+/);return iface!=="lo"||dest==="00000000"||gateway!=="00000000";})) fail("NONLOCAL_IPV4_ROUTE");
   const route6 = fs.readFileSync("/proc/net/ipv6_route","utf8").split("\n").filter(Boolean);
   if (route6.some(line=>line.trim().split(/\s+/).at(-1)!=="lo")) fail("NONLOCAL_IPV6_ROUTE");
-  validateListenerInventory(fs.readFileSync("/proc/net/tcp","utf8"),fs.readFileSync("/proc/net/tcp6","utf8"),daemonSockets(emulatorPid),daemonSockets(authPid));
+  const backendPort=validateListenerInventory(fs.readFileSync("/proc/net/tcp","utf8"),fs.readFileSync("/proc/net/tcp6","utf8"),daemonSockets(emulatorPid),daemonSockets(authPid),fs.readFileSync("/proc/sys/net/ipv4/ip_local_port_range","utf8"),fs.readFileSync("/proc/sys/net/ipv4/ip_local_reserved_ports","utf8"),process.env.XMOOD_PROOF_INTERNAL_GRPC_PORT);
+  console.log("PINNED_FIRESTORE_INTERNAL_GRPC_SOCKET_PROVEN port="+backendPort+" owner=firestore_only family=ipv4 address_class=loopback");
   console.log("SAME_PROCESS_AUTH_FIRESTORE_BUSINESS_PREFLIGHT_PASS");
   return route;
 }
-module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, validateListenerInventory, describeListenerInventory, diagnoseActualListeners, requireVerifiedAuthFirestoreRoute };
+module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, parseKernelEphemeralRange, validateListenerInventory, describeListenerInventory, diagnoseActualListeners, requireVerifiedAuthFirestoreRoute };

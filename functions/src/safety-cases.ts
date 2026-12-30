@@ -35,7 +35,8 @@ export function validateSafetyReportInput(input: Record<string, unknown>): Safet
     : typeof input.contextId === "string" ? input.contextId.trim() : "";
   const description = typeof input.description === "string" ? input.description.trim() : "";
   const requestId = typeof input.requestId === "string" ? input.requestId.trim() : "";
-  if (!targetUid || targetUid.length > 128) throw new Error("INVALID_SAFETY_TARGET");
+  if (!targetUid || targetUid.length > 128 || targetUid === "." || targetUid === ".." ||
+      /[\/\u0000-\u001f]/.test(targetUid)) throw new Error("INVALID_SAFETY_TARGET");
   if (!(SAFETY_REPORT_CATEGORIES as readonly unknown[]).includes(category)) {
     throw new Error("INVALID_SAFETY_CATEGORY");
   }
@@ -59,6 +60,30 @@ export function validateSafetyReportInput(input: Record<string, unknown>): Safet
     description,
     requestId,
   };
+}
+
+/**
+ * Existing cases already store the canonical immutable intake fields, so no
+ * backfill, additional raw-payload logging, or new receipt identifier is needed.
+ * Missing/corrupt fields are not an editable retry. Administrative state is
+ * intentionally excluded: a later review must not break recovery of the same
+ * originally accepted intake.
+ */
+export function matchesSafetyReportReplay(
+  stored: unknown,
+  reporterUid: string,
+  caseId: string,
+  input: SafetyReportInput,
+): boolean {
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return false;
+  const data = stored as Record<string, unknown>;
+  return data.caseId === caseId &&
+    data.reporterUid === reporterUid &&
+    data.subjectUid === input.targetUid &&
+    data.category === input.category &&
+    data.contextType === input.contextType &&
+    data.contextId === input.contextId &&
+    data.description === input.description;
 }
 
 export type SafetyAppealInput = {

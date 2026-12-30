@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('node:fs');const {test}=require('node:test');const assert=require('node:assert/strict');
+const source=fs.readFileSync('functions/src/index.ts','utf8');
+const report=source.slice(source.indexOf('export const submitSafetyReport'),source.indexOf('export const submitSafetyAppeal'));
+test('real report callable checks reporter and canonical existing payload before target lookup and audit',()=>{
+  assert.match(report,/createHash\("sha256"\).update\(`\$\{reporterUid\}:\$\{input.requestId\}`\).digest\("hex"\)/);
+  assert.match(report,/transaction.get\(reporterRef\), transaction.get\(caseRef\)/);
+  const eligibility=report.indexOf('isMemberAccountInGoodStanding');
+  const existing=report.indexOf('if (existing.exists)');
+  const match=report.indexOf('matchesSafetyReportReplay(existing.data(), reporterUid, caseId, input)');
+  const duplicate=report.indexOf('return { caseId, duplicate: true }');
+  const target=report.indexOf('transaction.get(db.collection("users").doc(input.targetUid))');
+  const create=report.indexOf('transaction.create(caseRef');
+  const audit=report.indexOf('await appendOwnerReviewAuditEvent');
+  assert.ok(eligibility<existing&&existing<match&&match<duplicate&&duplicate<target&&target<create&&create<audit);
+  assert.match(report.slice(match,duplicate),/throw new HttpsError\("already-exists", "معرف البلاغ مستخدم مسبقاً\."\)/);
+  assert.doesNotMatch(report.slice(audit),/description|contextId|request\.data/);
+  assert.match(report.slice(audit),/`safety_report_\$\{caseId\}`/);
+  assert.match(source.slice(source.indexOf('async function appendOwnerReviewAuditEvent'),source.indexOf('async function appendOwnerReviewAuditEvent')+2000),/if \(existingEvent.exists\) return;/);
+});
