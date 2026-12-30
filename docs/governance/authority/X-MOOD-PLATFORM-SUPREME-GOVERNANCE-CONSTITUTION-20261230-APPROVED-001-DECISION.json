@@ -1,0 +1,16 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-001",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-DRAFT-001",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-DRAFT.md",
+  "source_commit": "d3bfa8965515b5af3e6f39fdb43b74f93483b834",
+  "source_blob": "2fc9d68d3d8a1f1f5aa1c36c059e8b17a06a0c68",
+  "approval_utc": "2026-12-30T00:59:42Z",
+  "scope_confirmation_utc": "2026-12-30T00:59:42Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "aa47664141870c7b96e7be20ea4ac394840846f2",
+  "description": "Verified explicit Super Owner approval of the four clauses and complete coverage at 2026-12-30T03:53:16+03:00, exact body SHA-256 8ab1efc2221afb4f5338859e60f4a74e5ed791aa65bace7a3a929a732b95c6b5 and daily edition identifier at 2026-12-30T03:57:15+03:00 (2026-12-30T00:57:15Z), and exact source and actual-publication confirmation at 2026-12-30T03:59:42+03:00 (2026-12-30T00:59:42Z) after creation of immutable candidate d3bfa8965515b5af3e6f39fdb43b74f93483b834 / 2fc9d68d3d8a1f1f5aa1c36c059e8b17a06a0c68. Approved scope: clauses 4.9.4.1, 4.13.2.1, 4.14.2.1 and 7.1.2.1 governing the wide landing header, authenticated navigation differentiation, three-across complete services coverage and authentication column height; no change to mobile layouts, no live operational acceptance, no billing or deployment inferred. Source retained only in immutable Git history; no physical draft on published main. Predecessor X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-009 at aa47664141870c7b96e7be20ea4ac394840846f2. Governance and Issue #102 synchronization explicitly authorized. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Publication evidence is recorded only after actual publication.",
+  "initial_body_approval_utc": "2026-12-30T00:57:15Z",
+  "approved_body_sha256": "8ab1efc2221afb4f5338859e60f4a74e5ed791aa65bace7a3a929a732b95c6b5"
+}

@@ -1,8 +1,8 @@
 {
   "schema": "xmood-operative-writer-scope-v1",
-  "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261229-APPROVED-009",
-  "approved_blob": "e4950708f9bac0a72b6ae97692d787a5ba0d5ce3",
-  "manifest_sha256": "f509277a6f653ad9f87da73af8a8625b269323a49633d871fba2c19bf48049b7",
+  "release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-001",
+  "approved_blob": "8c84d43708ada6945e18d4e0d00570a8aca0ea56",
+  "manifest_sha256": "f3deda26cba76506f9dee483aadbea36bdd479069c6d9c5be5d04848b16159e7",
   "issue_scope": "issue-102-current-control-only",
-  "decision_evidence_sha256": "a816eddd0e992c3ef9796730cf9bc2cd18c024be2962ec2d707eafd554021f27"
+  "decision_evidence_sha256": "a6e6bc84ec80e3788f6ab16288d04f687161563d01c71010e0d404b0d87fa0d9"
 }
