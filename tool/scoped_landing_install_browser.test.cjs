@@ -2,15 +2,18 @@
 // Isolated browser install UI/bridge verification. Native OS install is NOT_RUN.
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright');
+const os=require('node:os');
 const out=path.resolve(process.argv[2]),config=JSON.parse(fs.readFileSync(path.join(out,'hosting.json'),'utf8'));
 const headers=Object.fromEntries(config.hosting.headers[0].headers.map(x=>[x.key,x.value]));
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/manifest+json','.png':'image/png'};
 const server=http.createServer((req,res)=>{const file=path.resolve(out,'site',req.url==='/'?'index.html':req.url.slice(1));if(!file.startsWith(path.join(out,'site')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404,headers);res.end();return;}res.writeHead(200,{...headers,'Content-Type':types[path.extname(file)]});res.end(fs.readFileSync(file));});
 (async()=>{
- let browser;try{
+ let context,ios;const profileRoot=fs.mkdtempSync(path.join(os.tmpdir(),'xmood-install-browser-'));try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
- browser=await chromium.launch({channel:'chrome',headless:true});
- const context=await browser.newContext({viewport:{width:393,height:873},userAgent:'Mozilla/5.0 (Linux; Android 15; Infinix X6852) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36',isMobile:true,hasTouch:true});
+ // Chrome blocks native PWA installation in incognito, including Playwright's
+ // ephemeral newContext(). Test a clean, non-incognito persistent profile.
+ // It is isolated to loopback and deleted after the test.
+ context=await chromium.launchPersistentContext(path.join(profileRoot,'android'),{channel:'chrome',headless:true,viewport:{width:393,height:873},userAgent:'Mozilla/5.0 (Linux; Android 15; Infinix X6852) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36',isMobile:true,hasTouch:true});
  await context.addInitScript(()=>{
    window.permissionRequests=0;
    if(window.Notification){const original=Notification.requestPermission;Notification.requestPermission=(...args)=>{window.permissionRequests++;return original.apply(Notification,args);};}
@@ -50,10 +53,13 @@ const server=http.createServer((req,res)=>{const file=path.resolve(out,'site',re
  assert.deepEqual(installability.installabilityErrors,[]);
  assert.deepEqual(violations,[]);
  console.log('Android-emulated genuine Chromium installability errors: 0; synthetic prompt race/acceptance/double click + persistent manual guidance PASS');
- await context.close();
- const ios=await browser.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',isMobile:true,hasTouch:true});
- const ipage=await ios.newPage();await ipage.goto(origin+'/');await ipage.locator('[data-lang=en]').click();await ipage.locator('#install').click();assert.match(await ipage.locator('#install-help').innerText(),/Safari.*Add to Home Screen.*Open as Web App/);
- await ios.close();
+ await context.close();context=null;
+ ios=await chromium.launchPersistentContext(path.join(profileRoot,'ios'),{channel:'chrome',headless:true,viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',isMobile:true,hasTouch:true});
+ await ios.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(violations.push(r.request().url()),r.abort()));
+ await ios.addInitScript(()=>window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted)e.stopImmediatePropagation();},true));
+ const ipage=await ios.newPage();ipage.on('pageerror',e=>violations.push(e.message));await ipage.goto(origin+'/');await ipage.locator('[data-lang=en]').click();await ipage.locator('#install').click();assert.match(await ipage.locator('#install-help').innerText(),/Safari.*Add to Home Screen.*Open as Web App/);
+ assert.deepEqual(violations,[]);
+ await ios.close();ios=null;
  console.log('iOS guidance with emulated UA PASS; actual device installation, Safari native API and live release NOT_RUN');
- }finally{if(browser)await browser.close();server.close();}
+ }finally{if(context)await context.close();if(ios)await ios.close();server.close();fs.rmSync(profileRoot,{recursive:true,force:true});}
 })().catch(err=>{console.error(err);process.exitCode=1;});
