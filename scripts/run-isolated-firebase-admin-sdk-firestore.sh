@@ -14,9 +14,10 @@ trap 'fail "unexpected failure at line $LINENO"' ERR
 # BEGIN_ADMIN_TAP_VERIFIER
 # Pure receipt verifier; actual launcher must first prove isolation and execute.
 # Test inventory count is passed from the identical reviewed literal array.
+# Bash dynamic scope: do not shadow read-only caller inventory variables.
 verify_admin_suite_tap() {
-  local tap="$1" expected_entries="$2" expected_tests="$3" marker reason actual
-  local -a entry_markers=(
+  local admin_tap_tap="$1" admin_tap_expected_entries="$2" admin_tap_expected_tests="$3" admin_tap_marker admin_tap_reason admin_tap_actual
+  local -a admin_tap_entry_markers=(
     FIREBASE_ADMIN_SDK_CREDENTIAL_ATTEMPTS_ZERO:credential-zero-proof-missing
     GUEST_PRIVACY_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:guest-privacy-injection-proof-missing
     PREMIUM_PROFILE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:premium-profile-injection-proof-missing
@@ -26,20 +27,20 @@ verify_admin_suite_tap() {
     PUSH_TOKEN_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:push-token-injection-proof-missing
     ROOM_EVENTS_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:room-events-injection-proof-missing
   )
-  [[ "$expected_entries" =~ ^[1-9][0-9]*$ && "$expected_tests" =~ ^[1-9][0-9]*$ &&
-     "$expected_entries" == "${#entry_markers[@]}" ]] || fail "admin-sdk-probe-entry-marker-inventory-mismatch"
-  [[ "$(/usr/bin/grep -Fxc '# SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$tap")" == "$expected_entries" ]] || fail "child-proof-marker-missing"
-  for actual in "${entry_markers[@]}"; do
-    marker="${actual%%:*}"; reason="${actual#*:}"
-    [[ "$(/usr/bin/grep -Fxc "# $marker" "$tap")" == 1 ]] || fail "$reason"
+  [[ "$admin_tap_expected_entries" =~ ^[1-9][0-9]*$ && "$admin_tap_expected_tests" =~ ^[1-9][0-9]*$ &&
+     "$admin_tap_expected_entries" == "${#admin_tap_entry_markers[@]}" ]] || fail "admin-sdk-probe-entry-marker-inventory-mismatch"
+  [[ "$(/usr/bin/grep -Fxc '# SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$admin_tap_tap")" == "$admin_tap_expected_entries" ]] || fail "child-proof-marker-missing"
+  for admin_tap_actual in "${admin_tap_entry_markers[@]}"; do
+    admin_tap_marker="${admin_tap_actual%%:*}"; admin_tap_reason="${admin_tap_actual#*:}"
+    [[ "$(/usr/bin/grep -Fxc "# $admin_tap_marker" "$admin_tap_tap")" == 1 ]] || fail "$admin_tap_reason"
   done
-  [[ "$(/usr/bin/grep -Fxc '# OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS' "$tap")" == 1 ]] || fail "owner-control-negative-zero-attempts-proof-missing"
+  [[ "$(/usr/bin/grep -Fxc '# OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS' "$admin_tap_tap")" == 1 ]] || fail "owner-control-negative-zero-attempts-proof-missing"
   # Exact terminal summary cardinality, not substring or success by presence.
-  for marker in "# tests $expected_tests" "# pass $expected_tests" '# fail 0' '# skipped 0' '# cancelled 0' '# todo 0'; do
-    [[ "$(/usr/bin/grep -Fxc "$marker" "$tap")" == 1 ]] || fail "required-admin-sdk-probe-results-incomplete"
+  for admin_tap_marker in "# tests $admin_tap_expected_tests" "# pass $admin_tap_expected_tests" '# fail 0' '# skipped 0' '# cancelled 0' '# todo 0'; do
+    [[ "$(/usr/bin/grep -Fxc "$admin_tap_marker" "$admin_tap_tap")" == 1 ]] || fail "required-admin-sdk-probe-results-incomplete"
   done
-  for marker in tests pass fail skipped cancelled todo; do
-    [[ "$(/usr/bin/grep -Ec "^# $marker [0-9]+$" "$tap")" == 1 ]] || fail "duplicate-or-conflicting-admin-sdk-terminal-summary"
+  for admin_tap_marker in tests pass fail skipped cancelled todo; do
+    [[ "$(/usr/bin/grep -Ec "^# $admin_tap_marker [0-9]+$" "$admin_tap_tap")" == 1 ]] || fail "duplicate-or-conflicting-admin-sdk-terminal-summary"
   done
 }
 # END_ADMIN_TAP_VERIFIER
