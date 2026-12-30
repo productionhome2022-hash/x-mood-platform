@@ -291,11 +291,24 @@ test("rental expiry freezes for exactly 24h from canonical expiry and creates on
 test("late rental scan never extends the original grace; closes idempotently and retains room and receipt history",async()=>{
  const expiry=Date.now()-ROOM_RENTAL_GRACE_MS-1000;
  await rentalFixture(expiry,async f=>{
+  // Fill the first page of BOTH queries with equal-expiry, lexically prior
+  // malformed bindings. A limit-only or expiry-only cursor would starve the
+  // valid fixture. No additional member, provider, or payment is involved.
+  const blockedRefs=[],blockedPhase=new Map();const seed=db.batch();const tag=suffix();
+  for(const phase of ["active","frozen"])for(let i=0;i<100;i++){
+   const ref=db.doc(`rooms/aaa_blocked_${tag}_${phase}_${String(i).padStart(3,"0")}`);blockedRefs.push(ref);blockedPhase.set(ref.id,phase);
+   seed.set(ref,{roomId:ref.id,isRented:true,kind:"private",status:phase,expiresAt:Timestamp.fromMillis(expiry),retainedHistory:"blocked"});
+  }
+  await seed.commit();
+  try{
   await processExpiredRoomRentals.run();const room=(await f.roomRef.get()).data(),receipt=(await f.rentalRef.get()).data();
   assert.equal(room.status,"closed");assert.equal(room.closeReason,"rental_expired");assert.equal(room.freezeExpiresAt.toMillis(),expiry+ROOM_RENTAL_GRACE_MS);assert.equal(receipt.status,"expired");
   assert.equal(room.retainedHistory,"keep");assert.equal(receipt.retainedReceipt,"keep");assert.equal(receipt.priceCoins,1000);assert.equal(receipt.ownerUid,f.ownerUid);
   assert.deepEqual((await f.ownerNotifications.get()).docs.map(x=>x.data().type).sort(),["room_rental_closed","room_rental_frozen"]);
   await processExpiredRoomRentals.run();assert.equal((await f.ownerNotifications.get()).size,2);assert.equal((await f.roomRef.get()).data().status,"closed");
+  const blocked=await db.getAll(...blockedRefs);assert.equal(blocked.length,200);
+  assert.ok(blocked.every(snapshot=>snapshot.exists&&snapshot.data().retainedHistory==="blocked"&&snapshot.data().status===blockedPhase.get(snapshot.id)&&snapshot.data().rentalId===undefined));
+  }finally{const cleanup=db.batch();for(const ref of blockedRefs)cleanup.delete(ref);await cleanup.commit();}
  });
 });
 test("rental expiry, transfer and manual close reject unproven owner, foreign receipt, stale receipt status or contradictory expiry without side effects",async()=>{

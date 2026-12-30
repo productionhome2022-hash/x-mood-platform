@@ -67,7 +67,7 @@ import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchas
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
 import { deleteMediaAssetForMessage, mediaBucket, requireVerifiedMediaResource } from "./media";
 import { validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, isSupportedRoomRentalCapacity, readRoomRentalCatalog, nextRoomRentalCatalogVersion, validateRoomRentalQuoteIntent, selectRoomRentalQuote, readRoomRentalQuote, matchesRoomRentalQuoteIntent, matchesRoomRentalQuoteSnapshot, type RoomRentalQuote, type RoomRentalQuoteIntent, type RoomRentalPlan } from "./room-rental";
-import { ROOM_RENTAL_GRACE_MS, isRoomRentalLifecycleId, verifiedRoomRentalLifecycleBinding, canRenewVerifiedRoomRental } from "./room-rental-lifecycle";
+import { isRoomRentalLifecycleId, verifiedRoomRentalLifecycleBinding, canRenewVerifiedRoomRental, scanDueRoomRentals, type RoomRentalLifecycleTransition } from "./room-rental-lifecycle";
 import { normalizeRoomEventInput, nextRoomEventStatus } from "./room-events";
 import { DEFAULT_STORE_CATALOG } from "./default-store-catalog";
 import { validateCoinPackages, validateAdPrices, currencyExponentForCode, EXPERIMENTAL_DEFAULT_COIN_PACKAGES, EXPERIMENTAL_DEFAULT_AD_PRICES, validateBilateralCallTariffs, defaultEmailVerificationRewardPolicy, validateEmailVerificationRewardPolicy } from "./economy-pricing";
@@ -8312,7 +8312,7 @@ export const processExpiredRoomRentals = onSchedule("every 15 minutes", async ()
   const now=Timestamp.now();
   // The due clock is the immutable rental expiry, not a delayed scan time.
   // Access is frozen at expiry by admission; the scheduler may not extend it.
-  const transition=async (roomRef:DocumentReference,state:"active"|"frozen") => {
+  const transition=async (roomRef:DocumentReference,state:"active"|"frozen"):Promise<RoomRentalLifecycleTransition> => {
     const result=await db.runTransaction(async transaction=>{
       const snapshot=await transaction.get(roomRef),room=snapshot.data();
       if(!room||room.status!==state||room.isRented!==true)return null; // stale query: no transition
@@ -8342,23 +8342,41 @@ export const processExpiredRoomRentals = onSchedule("every 15 minutes", async ()
       transaction.create(notificationRef,{notificationId,type,roomId:roomRef.id,title,body,createdAt:changedAt,isRead:false});
       return {blocked:false,ownerUid:binding.ownerUid,type,title,body} as const;
     });
-    if(!result)return;
-    if(result.blocked){
-      logger.warn("Room rental lifecycle blocked pending exact binding reconciliation",{phase:state,roomRefFingerprint:createHash("sha256").update(roomRef.id).digest("hex")});
-      return;
-    }
+    if(!result)return "stale";
+    if(result.blocked)return "blocked";
     // Push only the owner read inside the committed transaction, never the
     // potentially stale member observed by the outer discovery query.
     await sendPushToMember(result.ownerUid,result.title,result.body,{type:result.type,roomId:roomRef.id});
+    return "transitioned";
   };
-  const expired=await db.collection("rooms").where("isRented","==",true)
-    .where("status","==","active").where("expiresAt","<=",now).limit(100).get();
-  for(const document of expired.docs)await transition(document.ref,"active");
-  // Canonical expiry+24h also visits older frozen rows whose legacy
-  // freezeExpiresAt was extended by a late scan. Recheck all bindings in tx.
-  const graceExpired=await db.collection("rooms").where("isRented","==",true)
-    .where("status","==","frozen").where("expiresAt","<=",Timestamp.fromMillis(now.toMillis()-ROOM_RENTAL_GRACE_MS)).limit(100).get();
-  for(const document of graceExpired.docs)await transition(document.ref,"frozen");
+  // Existing composite index isRented ASC, status ASC, expiresAt ASC
+  // includes the implicit document-name ASC tie-breaker. Use the actual
+  // last query snapshot, not an offset or just the nonunique expiry value.
+  const result=await scanDueRoomRentals<FirebaseFirestore.QueryDocumentSnapshot>({
+    cutoffMs:now.toMillis(),
+    listPage:async (state,cutoffMs,cursor,limit)=>{
+      let query=db.collection("rooms").where("isRented","==",true)
+        .where("status","==",state).where("expiresAt","<=",Timestamp.fromMillis(cutoffMs))
+        .orderBy("expiresAt","asc").orderBy(FieldPath.documentId(),"asc").limit(limit);
+      if(cursor)query=query.startAfter(cursor);
+      return (await query.get()).docs;
+    },
+    transition:(document,state)=>transition(document.ref,state),
+    report:(phase,failure,roomId,errorName)=>{
+      const context={phase,failure,...(roomId?{roomRefFingerprint:createHash("sha256").update(roomId).digest("hex")}:{ }),...(errorName?{errorName}:{ })};
+      if(failure==="binding_blocked")logger.warn("Room rental lifecycle blocked pending exact binding reconciliation",context);
+      else logger.error("Room rental lifecycle scan failure; candidate remains due for reconciliation",context);
+    },
+  });
+  // A true query/transaction/adapter failure remains a failed scheduled
+  // execution after BOTH phases were attempted. A rejected exact binding is
+  // separately recorded as reconciliation-required, not falsely transitioned.
+  if(result.active.failures||result.frozen.failures||!result.active.scanComplete||!result.frozen.scanComplete){
+    logger.error("Room rental lifecycle scan incomplete",result);
+    throw new Error("ROOM_RENTAL_LIFECYCLE_SCAN_INCOMPLETE");
+  }
+  if(result.active.blocked||result.frozen.blocked)logger.warn("Room rental lifecycle scan completed with unresolved bindings",result);
+  else logger.info("Room rental lifecycle scan completed",result);
 });
 
 
