@@ -1,0 +1,36 @@
+{
+  "schema": "xmood-landing-brand-derivatives-v1",
+  "sourceAssetsUnchanged": true,
+  "derivatives": [
+    {
+      "sourcePath": "assets/X-MOOD-PLATFORM-official-transparent.png",
+      "sourceSha256": "88208f8cc8c8390efca2a3b1069a430d010c438b0fd0bbfacc057dfa85623458",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "outputPath": "scripts/landing-only/brand/logo.png",
+      "outputSha256": "2b00770cee9ae5f687c591455a332158d103cdee19945037cb03e2f5224fc149",
+      "outputDimensions": [
+        264,
+        176
+      ],
+      "transform": "RGBA LANCZOS resize, preserve full source aspect ratio and transparent bounds"
+    },
+    {
+      "sourcePath": "assets/X-MOOD-PLATFORM-official-horizontal-wordmark.png",
+      "sourceSha256": "7b90ac8fc2c44c51f8ccdfd7625caf50783420e44895bd387af3a16a2e560a2f",
+      "sourceDimensions": [
+        2057,
+        227
+      ],
+      "outputPath": "scripts/landing-only/brand/wordmark.png",
+      "outputSha256": "60616c19114077fbceac0d596c42907af4ffa22b21981af7988b27d6c953bfa6",
+      "outputDimensions": [
+        1236,
+        81
+      ],
+      "transform": "RGBA left crop (0,0,1228,227) resized to 438x81 LANCZOS; right crop (1261,73,2057,154) retained pixel for pixel; side by side, CSS provides same optical gap with two transparent guard pixels to prevent subpixel bleed"
+    }
+  ]
+}

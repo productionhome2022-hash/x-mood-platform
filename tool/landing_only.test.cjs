@@ -36,3 +36,27 @@ test('native entry clicks on the landing source show only constitutional status 
   assert.equal(requests,0,'native frozen entries must not launch install or provider');
   await get('#pwa').activate();await get('#install').activate();assert.equal(requests,2);
 });
+
+test('official brand derivatives preserve exact original identity and existing public URLs with early loading',()=>fixture(out=>{
+ const meta=JSON.parse(read('brand/derivatives.json'));
+ const html=read('index.html'),css=read('landing.css');
+ assert.equal(meta.sourceAssetsUnchanged,true);
+ const publicFiles=['brand/logo.png','brand/wordmark.png'];
+ assert.equal(meta.derivatives.length,publicFiles.length);
+ const {sha256}=require('../scripts/landing-only/build.cjs');
+ for(const [i,row] of meta.derivatives.entries()){
+  const original=fs.readFileSync(path.join(root,row.sourcePath));
+  const compressed=fs.readFileSync(path.join(out,'site',publicFiles[i]));
+  assert.equal(sha256(original),row.sourceSha256);
+  assert.equal(sha256(compressed),row.outputSha256);
+  assert.ok(compressed.length<original.length/2);
+  assert.equal(mapping[publicFiles[i]],row.outputPath);
+  const marker='<link rel="preload" as="image" href="/'+publicFiles[i]+'" fetchpriority="high">';
+  assert.equal(html.split(marker).length,2);
+  assert.ok(html.indexOf(marker)<html.indexOf('rel="stylesheet"'));
+ }
+ assert.match(html,/<img src="\/brand\/logo\.png" alt="" width="264" height="176" fetchpriority="high" decoding="async">/);
+ assert.match(css,/\.brand-mood\{width:calc\(var\(--word-height\)\*1228\/227\);background-size:auto 100%;background-position:left center\}/);
+ assert.match(css,/\.brand-platform\{width:calc\(var\(--word-height\)\*796\/81\);background-size:auto 100%;background-position:right center\}/);
+ assert.equal(verify(out).files.length,15);
+}));

@@ -15,13 +15,13 @@ html[data-theme=light]{color-scheme:light;--page:#e8f2f7;--page-end:#f4f6fb;--su
 
 
 /* Public landing: identity, display mode, language and non-active logout only.
-   The original transparent mark and wordmark remain unchanged; both wordmark
-   words are rendered at equal optical height without stretching their pixels. */
+   The original transparent mark and wordmark remain unchanged in assets; both wordmark
+   words use their approved proportions in the exact-source optimized sprite. */
 .brand{flex-shrink:1;min-width:0;gap:6px;--word-height:clamp(11px,3.8vw,16px)}
 .brand-wordmark{display:flex;align-items:center;gap:calc(var(--word-height)*.30);direction:ltr;flex:none}
 .brand-mood,.brand-platform{display:block;height:var(--word-height);background-image:url('/brand/wordmark.png');background-repeat:no-repeat;flex:none}
 .brand-mood{width:calc(var(--word-height)*1228/227);background-size:auto 100%;background-position:left center}
-.brand-platform{width:calc(var(--word-height)*796/81);background-size:auto calc(var(--word-height)*227/81);background-position:right center}
+.brand-platform{width:calc(var(--word-height)*796/81);background-size:auto 100%;background-position:right center}
 .brand>img:first-child{width:36px;height:36px;flex:none}
 .mobile-controls{display:flex;gap:5px;flex:none;align-items:center}
 .mobile-exit,.mobile-mode{display:grid;place-items:center;min-height:40px;width:40px;border-radius:11px;padding:5px;border:1px solid #53667c;background:linear-gradient(145deg,#17243c,#10182a)}
