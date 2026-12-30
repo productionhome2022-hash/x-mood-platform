@@ -63,7 +63,7 @@ function requireVerifiedAdminSdkRoute() {
   for (const target of ["/","/tmp","/run","/home","/root","/work","/input","/runtime","/etc","/dev"]) {
     if (!mounts.some(fields=>fields[4]===target && fields[fields.indexOf("-")+1]==="tmpfs")) fail("TMPFS_MOUNT_NOT_PROVEN");
   }
-  for (const target of ["/runtime/node","/runtime/java","/runtime/firestore.jar","/work/functions/node_modules","/work/firestore.rules","/work/functions/test/rules/firebase-admin-sdk-firestore.test.js","/work/functions/scripts/local-emulator-routing.cjs","/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs"]) {
+  for (const target of ["/runtime/node","/runtime/java","/runtime/firestore.jar","/work/functions/node_modules","/work/firestore.rules","/work/functions/test/rules/firebase-admin-sdk-firestore.test.js","/work/functions/test/integration/guest-privacy.integration.test.js","/work/functions/lib","/work/functions/scripts/local-emulator-routing.cjs","/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs"]) {
     if (!mounts.some(fields=>fields[4]===target && fields[5].split(",").includes("ro"))) fail("READONLY_INPUT_NOT_PROVEN");
   }
   const interfaces = os.networkInterfaces();
@@ -76,6 +76,10 @@ function requireVerifiedAdminSdkRoute() {
   const listen = file => fs.readFileSync(file,"utf8").split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A").map(fields=>fields[1]);
   const tcp4=listen("/proc/net/tcp"), tcp6=listen("/proc/net/tcp6");
   if (!tcp4.includes("0100007F:1F90") || tcp4.some(addr=>!addr.startsWith("0100007F:")) || tcp6.length) fail("EMULATOR_LISTENER_NOT_LOOPBACK_ONLY");
+  const rows=fs.readFileSync("/proc/net/tcp","utf8").split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A"&&fields[1]==="0100007F:1F90");
+  if(rows.length!==1||!/^\d+$/.test(rows[0][9]||"")) fail("DAEMON_LISTENER_INODE_MISSING");
+  const expectedSocket="socket:["+rows[0][9]+"]";
+  if(!fs.readdirSync("/proc/"+emulatorPid+"/fd").some(fd=>{try{return fs.readlinkSync("/proc/"+emulatorPid+"/fd/"+fd)===expectedSocket;}catch{return false;}})) fail("DAEMON_LISTENER_NOT_OWNED");
   console.log("SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS");
   return route;
 }

@@ -1,3 +1,4 @@
+import {assertScopedWorkloadClaims} from "./supabase-workload-credential.mjs";
 import { createHash } from 'node:crypto';
 
 // Private Storage REST transport only; never exposed as a user endpoint.
@@ -116,6 +117,9 @@ function verifyCredential(value,request,now) {
     !int(claims.iat)||!int(claims.exp)||claims.iat>nowSeconds||claims.exp<=nowSeconds||
     claims.exp-claims.iat>300||p.expiresAt>claims.exp*1000||p.expiresAt>request.resource.expiresAt||
     (claims.nbf!==undefined&&(!int(claims.nbf)||claims.nbf>nowSeconds)))fail();
+  assertScopedWorkloadClaims(claims,{provider:'supabase',account:ACCOUNT,project:PROJECT,bucket:BUCKET,
+    objectKey:request.objectKey,operation:request.operation,fingerprint:request.fingerprint,
+    resourceVerificationRef:request.resource.verificationRef},p,now);
   return Object.freeze({apikey:value.apiKey,authorization:'Bearer '+value.accessToken,expiresAt:p.expiresAt});
 }
 function waitAborted(promise,signal,onLate) {

@@ -14,7 +14,7 @@ const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
 function jwt(overrides={},head={}){
  const h=enc({alg:"ES256",kid:"unit-synthetic-key",typ:"JWT",...head});
  const p=enc({iss:origin+"/auth/v1",aud:"authenticated",role:"authenticated",sub:principalId,
-  is_anonymous:false,iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+100,...overrides});
+  is_anonymous:false,iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+29,...overrides});
  return h+"."+p+"."+sign("sha256",Buffer.from(h+"."+p),{key:privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
 }
 function candidate(operation="put"){
@@ -36,13 +36,17 @@ function candidate(operation="put"){
  return {provider:"supabase",operation,method,url,headers,body:content,redirect:"error",signal:new AbortController().signal,resource};
 }
 function credentials(req){
- return {apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:jwt(),
+ const tokenId=randomUUID(),scope={provider:req.provider,account,project,bucket,objectKey:req.objectKey,operation:req.operation,
+   fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,version:1,
+   providerOperation:{put:"storage.object.upload",get:"storage.object.get_authenticated",head:"storage.object.get_authenticated_info",delete:"storage.object.delete_many"}[req.operation],
+   policyRef:"unit-policy",authorizationRef:"unit-auth",reservationRef:"unit-reserve"};
+ return {apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:jwt({jti:tokenId,xmood_storage:scope}),
   proof:{provider:"supabase",account,project,bucket,objectKey:req.objectKey,operation:req.operation,
    fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,
    credentialKind:"restricted-server-workload-jwt",serverOnly:true,scopeVerified:true,
    signatureVerified:true,rlsEnforced:true,noBypassRls:true,noClientToken:true,noOtherGrants:true,
-   providerPolicyVerified:true,policyRef:"unit-policy",credentialRef:"unit-credential",evidenceRef:"unit-evidence",
-   checkedAt:clock,expiresAt:clock+30000,principalId}};
+   providerPolicyVerified:true,policyRef:"unit-policy",authorizationRef:"unit-auth",reservationRef:"unit-reserve",tokenId,credentialRef:"unit-credential",evidenceRef:"unit-evidence",
+   checkedAt:clock,expiresAt:clock+20000,principalId}};
 }
 function response(url,status=200,headers={"cache-control":cache}){
  const r=new Response(status===204?null:Buffer.from("fixture"),{status,headers});
@@ -167,4 +171,83 @@ test("explicit dependencies required, no default network or credentials",async()
  const {createSupabaseStorageTransport}=await harness();
  assert.throws(()=>createSupabaseStorageTransport({}),/UNAVAILABLE/);
  assert.throws(()=>createSupabaseStorageTransport({resolveCredential:async()=>null,fetchImpl:async()=>null,maxTimeoutMs:6000}),/UNAVAILABLE/);
+});
+
+async function scopedHarness(options={}){
+ const {createScopedSupabaseWorkloadResolver,scopedStoragePolicyAllows}=await import("../storage/supabase-workload-credential.mjs");
+ const {createHash,createPublicKey}=require("node:crypto");
+ const pub=createPublicKey(privateKey),spkiSha256=createHash("sha256").update(pub.export({type:"spki",format:"der"})).digest("hex");
+ const pin={kid:"unit-synthetic-key",alg:"ES256",spkiSha256,publicKeyPem:pub.export({type:"spki",format:"pem"}).toString()};
+ const policyFlags=["actualAccountReadbackVerified","providerPolicyVerified","rlsEnforced","exactObjectPolicyVerified",
+ "exactOperationPolicyVerified","headRouteIndependentlyVerified","privateBucketVerified","noPublicLinks","noSignedUrlGrant",
+ "noListGrant","noUpdateGrant","noOtherGrants","noBypassRls","noMemberOrAnonymousAccess","serverOnly",
+ "immutableClaimsVerified","issuerRestrictedToWorkload","issuerCannotMintOtherRoles","providerKeyTrustVerified",
+ "financialReadbackVerified","freeOnly","noPaymentMethod","noDebt","noOverage","noUpgrade"];
+ const names={put:"storage.object.upload",get:"storage.object.get_authenticated",head:"storage.object.get_authenticated_info",delete:"storage.object.delete_many"};
+ const claimsSeen=[],auths=[],exchanges=[];let time=clock;
+ const resolver=createScopedSupabaseWorkloadResolver({pinnedKeys:[pin],now:()=>time,
+  readPolicy:async req=>({...req,...Object.fromEntries(policyFlags.map(k=>[k,true])),kid:pin.kid,alg:pin.alg,spkiSha256,
+   issuer:origin+"/auth/v1",plan:"Free",policyRef:"unit-policy",evidenceRef:"unit-policy-evidence",billingReadbackRef:"unit-billing",
+   credentialRef:"unit-credential",principalId,apiKey:"sb_publishable_synthetic_fixture_only_123456789",
+   providerOperation:names[req.operation],checkedAt:clock,expiresAt:clock+30000,...options.policy}),
+  claimAuthorization:async req=>{auths.push(req);return {...req,currentAuthorizationVerified:true,scopeVerified:true,quotaReserved:true,
+   atomicOneShotIssuanceFence:true,durable:true,serverOnly:true,freeOnly:true,
+   authorizationRef:"unit-auth",reservationRef:"unit-reserve",tokenId:randomUUID(),evidenceRef:"unit-auth-evidence",
+   checkedAt:clock,expiresAt:clock+30000,...options.auth};},
+  exchange:async req=>{
+   exchanges.push(req);
+   let scope={...req.scope,...options.scope};const overrides={jti:req.tokenId,xmood_storage:scope,iat:Math.floor(clock/1000),
+   exp:Math.floor(req.expiresAt/1000),...options.claims};
+   claimsSeen.push({scope,claims:overrides});let token=jwt(overrides,options.head);
+   if(options.badSignature)token=token.slice(0,token.lastIndexOf(".")+1)+Buffer.alloc(64).toString("base64url");
+   if(options.late)time=clock+30000;
+   return token;
+  }});
+ const h=await harness({resolve:resolver});
+ return {...h,auths,exchanges,claimsSeen,scopedStoragePolicyAllows};
+}
+test("actual transport calls restricted resolver: authenticated public-key verification and exact signed scopes",async()=>{
+ const h=await scopedHarness();
+ for(const op of ["put","get","head","delete"]){
+  const r=await h.request(candidate(op));assert.equal(r.status,200);
+  const claims=JSON.parse(Buffer.from(h.calls.at(-1).init.headers.get("authorization").split(".")[1],"base64url"));
+  assert.equal(claims.xmood_storage.operation,op);
+  assert.equal(claims.xmood_storage.objectKey,objectKey);
+  const q={bucketId:bucket,name:objectKey,providerOperation:claims.xmood_storage.providerOperation,now:clock,
+   expectedPrincipalId:principalId,expectedPolicyRef:"unit-policy"};
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,sqlAction:op==="put"?"INSERT":op==="delete"?"DELETE":"SELECT"}),true);
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,sqlAction:"UPDATE"}),false);
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,name:prefix+randomUUID(),sqlAction:"SELECT"}),false);
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,providerOperation:"storage.object.list",sqlAction:"SELECT"}),false);
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,providerOperation:"storage.object.sign",sqlAction:"SELECT"}),false);
+  assert.equal(h.scopedStoragePolicyAllows(claims,{...q,expectedPrincipalId:randomUUID(),sqlAction:"SELECT"}),false);
+ }
+ assert.equal(h.auths.length,4);assert.equal(h.exchanges.length,4);
+});
+test("missing provider policy, billing evidence or independently distinguished HEAD route fails before authority or signing",async()=>{
+ for(const policy of [{headRouteIndependentlyVerified:false},{issuerCannotMintOtherRoles:false},{noOtherGrants:false},
+ {actualAccountReadbackVerified:false},{noPaymentMethod:false},{noUpgrade:false},{plan:"Pro"},{noOverage:false},
+ {spkiSha256:"f".repeat(64)},{providerOperation:"storage.object.list"}]){
+  const h=await scopedHarness({policy});
+  await assert.rejects(h.request(candidate()),/UNAVAILABLE/);
+  assert.equal(h.auths.length,0);assert.equal(h.exchanges.length,0);assert.equal(h.calls.length,0);
+ }
+});
+test("missing reserved one-shot authorization, mismatched operation or policy fails before broker exchange",async()=>{
+ for(const auth of [{atomicOneShotIssuanceFence:false},{quotaReserved:false},{currentAuthorizationVerified:false},
+  {operation:"delete"},{policyRef:"wrong"},{reservationRef:""},{expiresAt:clock}]){
+  const h=await scopedHarness({auth});
+  await assert.rejects(h.request(candidate()),/UNAVAILABLE/);
+  assert.equal(h.exchanges.length,0);assert.equal(h.calls.length,0);
+ }
+});
+test("forged signature, wrong claims/kid, stale response and broadened signed object scope never reach provider",async()=>{
+ for(const option of [{badSignature:true},{scope:{objectKey:prefix+randomUUID()}},{scope:{operation:"delete"}},
+ {scope:{fingerprint:"a".repeat(64)}},{scope:{policyRef:"foreign"}},{scope:{reservationRef:"foreign"}},
+ {scope:{providerOperation:"storage.object.list"}},{claims:{role:"service_role"}},{claims:{jti:randomUUID()}},
+ {claims:{iss:"https://foreign.example"}},{claims:{exp:Math.floor(clock/1000)+120}},{head:{kid:"other"}},{late:true}]){
+  const h=await scopedHarness(option);
+  await assert.rejects(h.request(candidate()),/UNAVAILABLE/);
+  assert.equal(h.auths.length,1);assert.equal(h.exchanges.length,1);assert.equal(h.calls.length,0);
+ }
 });

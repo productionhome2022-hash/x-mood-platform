@@ -148,13 +148,44 @@ function listSourceFiles(directory) {
   });
 }
 
+function assertExactGuestPrivacyPreflight(source) {
+  const preflight = source.search(/const route\s*=\s*requireVerifiedAdminSdkRoute\(\)/);
+  const preflightImport = source.indexOf('require("../../scripts/verified-firebase-admin-sdk-preflight.cjs")');
+  const adminImport = source.search(/require\(["']firebase-admin\//);
+  const actualIndex = source.indexOf('require("../../lib/index")');
+  const configured = source.indexOf("injectedDb.settings(");
+  assert.ok(preflightImport >= 0 && preflight > preflightImport && adminImport > preflight);
+  assert.ok(actualIndex > preflight && configured > adminImport && configured < actualIndex);
+  assert.match(source, /assert.strictEqual\(db,injectedDb/);
+  assert.match(source, /credentialAttempts,0/);
+  assert.match(source, /networkAttempts,0/);
+  assert.doesNotMatch(source, /process\.env\.XMOOD_[A-Z_]+\s*===?\s*["']true["']/);
+}
+
 test("actual integration routing source has no alternate environment project literals", () => {
+  const exactGuest = path.join(root, "functions/test/integration/guest-privacy.integration.test.js");
+  let isolatedGuestCount=0;
   for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /["']demo-x-mood-platform-[^"']+["']/);
     assert.doesNotMatch(source, /(?:projectId|GCLOUD_PROJECT)[^\n]*mawda-app-2026-platform-/);
-    assert.match(source, /requireInjectedAdminClient/);
+    // Only this exact guest/privacy entry uses stronger same-process proof.
+    // Every other integration retains the generic fail-closed interlock.
+    if (file === exactGuest) { isolatedGuestCount++; assertExactGuestPrivacyPreflight(source); }
+    else assert.match(source, /requireInjectedAdminClient/);
   }
+  assert.equal(isolatedGuestCount,1);
+});
+
+test("guest/privacy source contract rejects missing, late or environment-only spoofed gate",()=>{
+ const source=fs.readFileSync(path.join(root,"functions/test/integration/guest-privacy.integration.test.js"),"utf8");
+ assert.doesNotThrow(()=>assertExactGuestPrivacyPreflight(source));
+ const gate="const route=requireVerifiedAdminSdkRoute();";
+ assert.ok(source.includes(gate));
+ for(const weakened of [source.replace(gate,""),source.replace(gate,"")+"\n"+gate,
+  source.replace(gate,'const route=process.env.XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE === "true";'),
+  source.replace('require("../../lib/index")','require("../../lib/other-index")'),
+  source.replace("injectedDb.settings(","injectedDb.fakeSettings(")]) assert.throws(()=>assertExactGuestPrivacyPreflight(weakened));
 });
 
 test("Storage-backed suites establish the same pre-import guard and reject unverified buckets", () => {

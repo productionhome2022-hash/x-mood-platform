@@ -13,7 +13,7 @@ async function harness(provider='supabase', override={}) {
   r.noChargeProof={account:r.account,provider,type:'provider-enforced-hard-stop',noOverage:true,noDebt:true,evidenceRef:'unit-financial',checkedAt:clock};
   r.usage={account:r.account,provider,cycleRef:'unit-cycle',cycleStart:clock-10000,cycleEnd:clock+86400000,checkedAt:clock,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
   if(provider==='supabase'){
-    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
+    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,providerPolicyProOnlySpendCapControlVerified:true,freePlanRestrictionPolicyVerified:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
     Object.assign(r.usage,{reportedAt:clock,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:'unit-inventory',gapEvidenceRef:'unit-gap',providerUsageReadbackRef:'unit-provider-usage'});
   }
 
@@ -417,6 +417,9 @@ test('Supabase Free financial proof is specific, independently bounded, and not 
   r=>r.noChargeProof.type='provider-enforced-hard-stop',
   r=>r.noChargeProof.plan='Pro',
   r=>r.noChargeProof.spendCapEnabled=false,
+  r=>r.noChargeProof.providerPolicyProOnlySpendCapControlVerified=false,
+  r=>r.noChargeProof.freePlanRestrictionPolicyVerified=false,
+  r=>delete r.noChargeProof.spendCapEnabled,
   r=>r.noChargeProof.noPaymentMethod=false,
   r=>r.noChargeProof.noPendingInvoices=false,
   r=>r.noChargeProof.noPaidAddons=false,
@@ -461,10 +464,10 @@ test('Supabase private storage composes with the restricted REST adapter through
   const calls=[]; let object=null; let h;
   const encode=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
   const transport=createSupabaseStorageTransport({now:()=>clock,resolveCredential:async req=>{
-    const head=encode({alg:'ES256',kid:'unit-key',typ:'JWT'});
-    const payload=encode({iss:'https://wlhgbskmmrqlhcksomwm.supabase.co/auth/v1',aud:'authenticated',role:'authenticated',sub:principalId,is_anonymous:false,iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+60});
+    const head=encode({alg:'ES256',kid:'unit-key',typ:'JWT'}),tokenId=randomUUID();
+    const payload=encode({iss:'https://wlhgbskmmrqlhcksomwm.supabase.co/auth/v1',aud:'authenticated',role:'authenticated',sub:principalId,is_anonymous:false,iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+29,jti:tokenId,xmood_storage:{provider:req.provider,account:req.account,project:req.project,bucket:req.bucket,objectKey:req.objectKey,operation:req.operation,fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,version:1,providerOperation:{put:'storage.object.upload',get:'storage.object.get_authenticated',head:'storage.object.get_authenticated_info',delete:'storage.object.delete_many'}[req.operation],policyRef:'unit-policy',authorizationRef:'unit-auth',reservationRef:'unit-reserve'}});
     const signature=sign('sha256',Buffer.from(head+'.'+payload),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
-    return {apiKey:'sb_publishable_synthetic_fixture_only_123456789',accessToken:head+'.'+payload+'.'+signature,proof:{provider:'supabase',account:req.account,project:req.project,bucket:req.bucket,objectKey:req.objectKey,operation:req.operation,fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,credentialKind:'restricted-server-workload-jwt',serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:'unit-policy',credentialRef:'unit-credential',evidenceRef:'unit-evidence',checkedAt:clock,expiresAt:clock+20000,principalId}};
+    return {apiKey:'sb_publishable_synthetic_fixture_only_123456789',accessToken:head+'.'+payload+'.'+signature,proof:{provider:'supabase',account:req.account,project:req.project,bucket:req.bucket,objectKey:req.objectKey,operation:req.operation,fingerprint:req.fingerprint,resourceVerificationRef:req.resourceVerificationRef,credentialKind:'restricted-server-workload-jwt',serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:'unit-policy',authorizationRef:'unit-auth',reservationRef:'unit-reserve',tokenId,credentialRef:'unit-credential',evidenceRef:'unit-evidence',checkedAt:clock,expiresAt:clock+20000,principalId}};
   },fetchImpl:async(url,init)=>{
     calls.push({url,method:init.method});
     assert.match(init.headers.get('authorization'),/^Bearer /);assert.equal(init.redirect,'error');

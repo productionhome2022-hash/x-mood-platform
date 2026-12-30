@@ -28,11 +28,12 @@ function fixture(){
  }};
  return {db,seed:(p,v)=>values.set(p,copy(v)),get:p=>copy(values.get(p)),keys:()=>[...values.keys()],get transactions(){return transactions}};
 }
-function tokenValue(){
+function tokenValue(clock,q,tokenId){
  const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
  const h=enc({alg:"ES256",kid:"unit-synthetic",typ:"JWT"});
  const p=enc({iss:origin+"/auth/v1",aud:"authenticated",role:"authenticated",sub:principalId,is_anonymous:false,
-  iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+120});
+  iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+29,jti:tokenId,xmood_storage:{provider:q.provider,account:q.account,project:q.project,bucket:q.bucket,objectKey:q.objectKey,operation:q.operation,fingerprint:q.fingerprint,resourceVerificationRef:q.resourceVerificationRef,version:1,
+   providerOperation:{put:"storage.object.upload",get:"storage.object.get_authenticated",head:"storage.object.get_authenticated_info",delete:"storage.object.delete_many"}[q.operation],policyRef:"unit-policy",authorizationRef:"unit-auth",reservationRef:"unit-reserve"}});
  return h+"."+p+"."+sign("sha256",Buffer.from(h+"."+p),{key:privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
 }
 async function harness(options={}){
@@ -45,7 +46,7 @@ async function harness(options={}){
   approvalRef:"unit-approval",verificationRef:"unit-resource",checkedAt:clock-1000,expiresAt:clock+600000,maxBytes:6000000,
   storageCap:100000,egressCap:100000,cardRequired:false,paidAddons:false,debtAllowed:false};
  r.noChargeProof={account,provider:"supabase",type:"supabase-free-no-billed-overage",noOverage:true,noDebt:true,evidenceRef:"unit-financial",checkedAt:clock,
-  plan:"Free",spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,
+  plan:"Free",spendCapEnabled:true,providerPolicyProOnlySpendCapControlVerified:true,freePlanRestrictionPolicyVerified:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,
   providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:"unit-billing",
   billingReadbackMethod:"authenticated-provider-account-readback",providerPolicyUrl:"https://supabase.com/docs/guides/platform/cost-control",
   internalHardStopVerified:true,internalHardStopRef:"unit-hard-stop"};
@@ -82,10 +83,10 @@ async function harness(options={}){
  const verifyScanner=async p=>p;
  const verifyCleanup=async p=>p;
  const verifyAbsent=async t=>({...t,authorizedListing:true,objectAbsent:state.object===null,derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,evidenceRef:"unit-absence",checkedAt:state.now});
- const resolveCredential=async q=>({apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(),proof:{
+ const resolveCredential=async q=>{const tokenId=randomUUID();return {apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(state.now,q,tokenId),proof:{
   ...q,credentialKind:"restricted-server-workload-jwt",serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,
-  noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"unit-policy",credentialRef:"unit-credential",evidenceRef:"unit-credential-proof",
-  checkedAt:state.now,expiresAt:state.now+15000,principalId}});
+  noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"unit-policy",authorizationRef:"unit-auth",reservationRef:"unit-reserve",tokenId,credentialRef:"unit-credential",evidenceRef:"unit-credential-proof",
+  checkedAt:state.now,expiresAt:state.now+15000,principalId}};};
  const fetchImpl=async(url,init)=>{
   state.calls.push({url,method:init.method});
   let response;

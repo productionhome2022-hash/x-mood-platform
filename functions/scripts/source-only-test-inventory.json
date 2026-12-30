@@ -112,6 +112,7 @@
   "supabase-rest-transport.test.js",
   "supplemental-media-route.test.js",
   "support-desk-domain.test.js",
+  "support-desk-firestore-repository.test.js",
   "temporary-chat-retention-sweep.test.js",
   "test-account-personas.test.js",
   "validate-firebase-config.test.js",

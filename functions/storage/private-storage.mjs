@@ -34,7 +34,7 @@ export function planQuotaReservation(resource, previousReserved, budget) {
   return Object.freeze(total);
 }
 const COMMON_FINANCIAL_FIELDS=['account','provider','type','noOverage','noDebt','evidenceRef','checkedAt'];
-const SUPABASE_FINANCIAL_FIELDS=['plan','spendCapEnabled','noPaymentMethod','noPendingInvoices','noPaidAddons',
+const SUPABASE_FINANCIAL_FIELDS=['plan','spendCapEnabled','providerPolicyProOnlySpendCapControlVerified','freePlanRestrictionPolicyVerified','noPaymentMethod','noPendingInvoices','noPaidAddons',
   'automaticUpgradeDisabled','providerPolicyNoBilledOverage','billingReadbackVerified','billingReadbackRef',
   'billingReadbackMethod','providerPolicyUrl','internalHardStopVerified','internalHardStopRef'];
 const SUPABASE_USAGE_FIELDS=['reportedAt','reportedStorageAverageBytes','liveStorageUpperBoundBytes',
@@ -58,13 +58,18 @@ export function verifyFinancialEvidence(r, now, cleanup=false) {
     return;
   }
   if(r.provider!=='supabase'||p.type!=='supabase-free-no-billed-overage'||
-    p.plan!=='Free'||p.spendCapEnabled!==true||p.noPaymentMethod!==true||
+    p.plan!=='Free'||p.spendCapEnabled!==true||p.providerPolicyProOnlySpendCapControlVerified!==true||
+    p.freePlanRestrictionPolicyVerified!==true||p.noPaymentMethod!==true||
     p.noPendingInvoices!==true||p.noPaidAddons!==true||p.automaticUpgradeDisabled!==true||
     p.providerPolicyNoBilledOverage!==true||p.billingReadbackVerified!==true||
     p.billingReadbackMethod!=='authenticated-provider-account-readback'||
     p.providerPolicyUrl!=='https://supabase.com/docs/guides/platform/cost-control'||
     p.internalHardStopVerified!==true||!id(p.internalHardStopRef)||!id(p.billingReadbackRef))fail();
-  // Supabase documents financial no-charge while Free, not instantaneous
+  // The actual Free account dashboard displays spend cap enabled. Official
+  // documentation limits the configurable Spend Cap feature to Pro and
+  // confirms Free no billed overage. Verify both observations without
+  // assuming a paid-plan toggle exists or granting any upgrade. This is
+  // financial no-charge, not instantaneous
   // physical limits. Storage usage is a billing-period average; egress is
   // account-wide and may lag. Require independently verified conservative
   // upper bounds, including the reporting gap, before using durable caps.

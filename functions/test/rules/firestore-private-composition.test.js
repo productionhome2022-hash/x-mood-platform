@@ -42,11 +42,12 @@ const account="egrtunjiqjleliskeulp",project="wlhgbskmmrqlhcksomwm",bucket="x-mo
 const origin="https://"+project+".supabase.co",principalId=randomUUID();
 const {privateKey}=generateKeyPairSync("ec",{namedCurve:"P-256"});
 const body=Buffer.from("89504e470d0a1a0a00010203","hex"),sha=createHash("sha256").update(body).digest("hex"),generation='"local-fixture-etag"';
-function tokenValue(clock){
+function tokenValue(clock,q,tokenId){
  const enc=o=>Buffer.from(JSON.stringify(o)).toString("base64url");
  const h=enc({alg:"ES256",kid:"local-fixture-only",typ:"JWT"});
  const p=enc({iss:origin+"/auth/v1",aud:"authenticated",role:"authenticated",sub:principalId,is_anonymous:false,
-  iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+120});
+  iat:Math.floor(clock/1000)-1,exp:Math.floor(clock/1000)+29,jti:tokenId,xmood_storage:{provider:q.provider,account:q.account,project:q.project,bucket:q.bucket,objectKey:q.objectKey,operation:q.operation,fingerprint:q.fingerprint,resourceVerificationRef:q.resourceVerificationRef,version:1,
+   providerOperation:{put:"storage.object.upload",get:"storage.object.get_authenticated",head:"storage.object.get_authenticated_info",delete:"storage.object.delete_many"}[q.operation],policyRef:"local-fixture-policy",authorizationRef:"local-fixture-auth",reservationRef:"local-fixture-reserve"}});
  return h+"."+p+"."+sign("sha256",Buffer.from(h+"."+p),{key:privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
 }
 async function harness(options,run){
@@ -62,7 +63,7 @@ async function harness(options,run){
   approvalRef:"local-fixture-approval",verificationRef:"local-fixture-resource",checkedAt:clock-1000,expiresAt:clock+600000,maxBytes:6000000,
   storageCap:100000,egressCap:100000,cardRequired:false,paidAddons:false,debtAllowed:false};
  r.noChargeProof={account,provider:"supabase",type:"supabase-free-no-billed-overage",noOverage:true,noDebt:true,evidenceRef:"local-fixture-financial",checkedAt:clock,
-  plan:"Free",spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,
+  plan:"Free",spendCapEnabled:true,providerPolicyProOnlySpendCapControlVerified:true,freePlanRestrictionPolicyVerified:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,
   providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:"local-fixture-billing",
   billingReadbackMethod:"authenticated-provider-account-readback",providerPolicyUrl:"https://supabase.com/docs/guides/platform/cost-control",
   internalHardStopVerified:true,internalHardStopRef:"local-fixture-hard-stop"};
@@ -96,10 +97,10 @@ async function harness(options,run){
  const verifyScanner=async p=>p;
  const verifyCleanup=async p=>p;
  const verifyAbsent=async t=>({...t,authorizedListing:true,objectAbsent:state.absenceAllowed&&!state.objects.has(t.objectId),derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,evidenceRef:"local-fixture-absence",checkedAt:state.now});
- const resolveCredential=async q=>({apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(state.now),proof:{
+ const resolveCredential=async q=>{const tokenId=randomUUID();return {apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(state.now,q,tokenId),proof:{
   ...q,credentialKind:"restricted-server-workload-jwt",serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,
-  noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"local-fixture-policy",credentialRef:"local-fixture-credential",evidenceRef:"local-fixture-credential-proof",
-  checkedAt:state.now,expiresAt:state.now+15000,principalId}});
+  noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"local-fixture-policy",authorizationRef:"local-fixture-auth",reservationRef:"local-fixture-reserve",tokenId,credentialRef:"local-fixture-credential",evidenceRef:"local-fixture-credential-proof",
+  checkedAt:state.now,expiresAt:state.now+15000,principalId}};};
  // This is the ONLY provider HTTP implementation used; no fetch()/network.
  // Require exact method, prefix, key, and synthetic auth headers before
  // changing the memory fixture. The real REST adapter must pass its guards.

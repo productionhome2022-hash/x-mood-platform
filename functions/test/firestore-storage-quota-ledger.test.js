@@ -35,7 +35,7 @@ async function harness(provider='tigris') {
  r.usage={provider,account:r.account,cycleRef:'unit-cycle',cycleStart:clock.now-10000,cycleEnd:clock.now+10000,checkedAt:clock.now,reportedAt:clock.now,evidenceRef:'unit-usage',accountWide:true,storageBytes:0,uncachedBytes:0,classA:0,classB:0};
  r.noChargeProof={provider,account:r.account,type:'provider-enforced-hard-stop',noOverage:true,noDebt:true,evidenceRef:'unit-nocharge',checkedAt:clock.now};
   if(provider==='supabase'){
-    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
+    Object.assign(r.noChargeProof,{type:'supabase-free-no-billed-overage',plan:'Free',spendCapEnabled:true,providerPolicyProOnlySpendCapControlVerified:true,freePlanRestrictionPolicyVerified:true,noPaymentMethod:true,noPendingInvoices:true,noPaidAddons:true,automaticUpgradeDisabled:true,providerPolicyNoBilledOverage:true,billingReadbackVerified:true,billingReadbackRef:'unit-billing',billingReadbackMethod:'authenticated-provider-account-readback',providerPolicyUrl:'https://supabase.com/docs/guides/platform/cost-control',internalHardStopVerified:true,internalHardStopRef:'unit-hard-stop'});
     Object.assign(r.usage,{reportedAt:clock.now,reportedStorageAverageBytes:0,liveStorageUpperBoundBytes:0,reportedUncachedBytes:0,reportedCachedBytes:0,unobservedUncachedUpperBoundBytes:0,unobservedCachedUpperBoundBytes:0,cachedBytesUpperBound:0,maximumReportingLagMs:3600000,gapCoverageVerified:true,liveInventoryEvidenceRef:'unit-inventory',gapEvidenceRef:'unit-gap',providerUsageReadbackRef:'unit-provider-usage'});
   }
 
@@ -183,6 +183,9 @@ test('staged quota receipts fit the exact published private storage gateway cont
 test('Supabase independently verified financial and lag fields must match the stored authoritative evidence exactly',async()=>{
  for(const mut of [
   r=>r.noChargeProof.spendCapEnabled=false,
+  r=>r.noChargeProof.providerPolicyProOnlySpendCapControlVerified=false,
+  r=>r.noChargeProof.freePlanRestrictionPolicyVerified=false,
+  r=>delete r.noChargeProof.spendCapEnabled,
   r=>r.noChargeProof.internalHardStopVerified=false,
   r=>r.noChargeProof.billingReadbackMethod='dashboard-screenshot',
   r=>r.noChargeProof.billingReadbackRef='foreign',

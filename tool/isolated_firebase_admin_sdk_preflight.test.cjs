@@ -28,7 +28,8 @@ test("daemon environment and immutable source are constrained; no generic interl
  assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  assert.match(p,/FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY/);
- assert.match(p,/business_handler_injection=NOT_RUN/);
+ assert.match(p,/business_handler_injection=GUEST_PRIVACY_ONLY/);
+ assert.match(p,/generic_admin_injection=NOT_RUN/);
  assert.match(p,/release_authorized=false/);
  assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);
  assert.match(p,/--net --mount --pid --ipc --uts --fork/);
@@ -54,4 +55,35 @@ test("explicit standard universe metadata retains exact loopback and is configur
  assert.match(p,/FORBIDDEN_CREDENTIAL_METHODS/);
  assert.match(p,/credentialAttempts,0/);
  assert.doesNotMatch(p,/getUniverseDomain\s*=|defineProperty\([^,]+,["']getUniverseDomain["']/);
+});
+
+
+test("existing guest-privacy integration refuses host before importing Firebase SDK or index",()=>{
+ const file=path.join(root,"functions/test/integration/guest-privacy.integration.test.js");
+ const r=spawnSync(process.execPath,[file],{env:good(),encoding:"utf8"});
+ assert.notEqual(r.status,0);assert.match(r.stderr,/LAUNCHER_MODE_MISSING/);
+ assert.doesNotMatch(r.stdout,/SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS|GUEST_PRIVACY_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO/);
+ const source=fs.readFileSync(file,"utf8");
+ assert.ok(source.indexOf("requireVerifiedAdminSdkRoute()")<source.indexOf('require("firebase-admin/app")'));
+ assert.ok(source.indexOf("injectedDb.settings(")<source.indexOf('require("../../lib/index")'));
+ assert.match(source,/assert.strictEqual\(db,injectedDb/);assert.match(source,/assert.equal\(credentialAttempts,0/);
+ assert.match(source,/assert.equal\(networkAttempts,0/);assert.doesNotMatch(source,/privateKey:|clientEmail:|access_token:|cert\(/);
+});
+test("existing guest-privacy integration refuses spoofed exact identifiers and namespace flags",()=>{
+ const file=path.join(root,"functions/test/integration/guest-privacy.integration.test.js");
+ const env={...good(),XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE:"same-process-local-only",XMOOD_FIRESTORE_JAVA_PID:String(process.pid),XMOOD_PROOF_UID:String(process.getuid())};
+ for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
+ const r=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(r.status,0);assert.match(r.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
+});
+test("compiled business inputs are commit-derived, read-only and hashed; exact two test entrypoints only",()=>{
+ const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
+ const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8");
+ const workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
+ assert.match(p,/business-compiler-input-not-exact/);assert.match(p,/tsconfig-not-commit-exact/);
+ assert.match(p,/node_modules\/typescript\/bin\/tsc --project tsconfig.json/);
+ assert.match(p,/mount -o remount,bind,ro,nosuid,nodev,noexec "\$rootfs\/work\/functions\/lib"/);
+ assert.match(p,/compiled-business-file-unverified/);assert.match(p,/record_digest "\$file" "work\/\$relative"/);
+ assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/rules\/firebase-admin-sdk-firestore.test.js \/work\/functions\/test\/integration\/guest-privacy.integration.test.js/);
+ assert.match(p,/guest-privacy-injection-proof-missing/);assert.match(pre,/DAEMON_LISTENER_NOT_OWNED/);
+ assert.match(workflow,/functions\/src\/\*\*/);assert.match(workflow,/persist-credentials: false/);assert.match(workflow,/contents: read/);
 });
