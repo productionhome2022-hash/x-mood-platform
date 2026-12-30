@@ -98,7 +98,50 @@ class OriginTests(unittest.TestCase):
             o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
         _,p,g,gj,b,bj=fixtures()
         p["governanceCreatedAtUtc"]="2026-12-30T07:59:00Z"
-        with self.assertRaisesRegex(ValueError,"ORIGIN_API_IMMUTABLE_TIME_MISMATCH"):
+        with self.assertRaisesRegex(ValueError,"ORIGIN_API_TIME_METADATA_OUTSIDE_REVIEWED_BOUND"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+
+    def test_observed_one_second_canonical_api_reversal_with_synthetic_event_snapshot(self):
+        # Actual official REST timestamps and job intervals from run
+        # 52744854869, attempt 1; event snapshot itself was unavailable, so
+        # reconstruct only permissible synthetic event variants, not acceptance.
+        _,p,g,gj,b,bj=fixtures()
+        g.update(created_at="2026-12-30T11:56:11Z",run_started_at="2026-12-30T11:56:10Z",
+                 updated_at="2026-12-30T11:58:45Z")
+        intervals=[("11:56:18","11:56:56"),("11:57:17","11:57:51"),("11:57:59","11:58:44")]
+        for job,(start,end) in zip(gj["jobs"],intervals):
+            job["started_at"]="2026-12-30T"+start+"Z"
+            job["completed_at"]="2026-12-30T"+end+"Z"
+        b.update(created_at="2026-12-30T11:58:46Z",run_started_at="2026-12-30T11:58:46Z",status="in_progress")
+        for t in ("11:56:10","11:56:11"):
+            p.update(governanceCreatedAtUtc="2026-12-30T"+t+"Z",
+                     governanceStartedAtUtc="2026-12-30T"+t+"Z",
+                     governanceEventUpdatedAtUtc="2026-12-30T11:58:45Z")
+            with self.subTest(t=t):
+                self.assertTrue(o.verify_origin(p,g,gj,b,SHA,11,1))
+                self.assertFalse(p["releaseAuthorized"])
+        p.update(governanceCreatedAtUtc="2026-12-30T11:56:12Z",
+                 governanceStartedAtUtc="2026-12-30T11:56:12Z")
+        with self.assertRaisesRegex(ValueError,"ORIGIN_API_TIME_METADATA_OUTSIDE_REVIEWED_BOUND"):
+            o.verify_origin(p,g,gj,b,SHA,11,1)
+
+    def test_timestamp_bounds_do_not_accept_forged_old_event_or_wrong_attempt(self):
+        for target,key,value in [("g","created_at","2026-12-30T08:00:02Z"),
+                                 ("p","governanceCreatedAtUtc","2026-12-30T07:59:59Z"),
+                                 ("p","governanceStartedAtUtc","2026-12-30T08:00:02Z"),
+                                 ("p","governanceStartedAtUtc","2026-12-30T08:00:01.001Z"),
+                                 ("p","governanceCreatedAtUtc","2026-12-30T08:00:01Z")]:
+            _,p,g,gj,b,bj=fixtures()
+            {"g":g,"p":p}[target][key]=value
+            with self.subTest(target=target,key=key),self.assertRaisesRegex(ValueError,"ORIGIN_API_TIME_METADATA_OUTSIDE_REVIEWED_BOUND"):
+                o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        p["governanceAttempt"]=1
+        with self.assertRaisesRegex(ValueError,"ORIGIN_API_RUN_ATTEMPT_MISMATCH"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        p["buildAttempt"]=2
+        with self.assertRaisesRegex(ValueError,"WRONG_ORIGIN_PROOF"):
             o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
 
     def test_actual_governance_job_name_matches_unquoted_yaml(self):

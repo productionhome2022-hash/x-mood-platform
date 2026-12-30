@@ -55,6 +55,46 @@ function validateListenerInventory(tcp4Raw, tcp6Raw, javaSockets, authSockets) {
     if((ownerSockets===javaSockets?authSockets:javaSockets).has("socket:["+inode+"]")) fail("DAEMON_LISTENER_OWNER_AMBIGUOUS");
   }
 }
+// Diagnostic-only projection of actual kernel LISTEN rows. Never expose
+// raw addresses, inodes, descriptors, PIDs, or credentials. This cannot admit
+// any listener or affect validateListenerInventory's deny-by-default contract.
+function describeListenerInventory(tcp4Raw,tcp6Raw,javaSockets,authSockets) {
+  const result=[];
+  for(const [family,raw,n] of [["ipv4",tcp4Raw,8],["ipv6",tcp6Raw,32]]){
+    const rows=raw.split("\n").slice(1).filter(Boolean).map(line=>line.trim().split(/\s+/)).filter(fields=>fields[3]==="0A");
+    if(rows.length>16) return ["LISTENER_DIAGNOSTIC inventory=WITHHELD_EXCESS_COUNT"];
+    for(const fields of rows){
+      const match=fields[1]?.match(new RegExp("^([A-F0-9]{"+n+"}):([A-F0-9]{4})$"));
+      const port=match?Number.parseInt(match[2],16):0;
+      if(!match||port<1||!/^[1-9]\d*$/.test(fields[9]||""))return ["LISTENER_DIAGNOSTIC inventory=MALFORMED_OR_UNAVAILABLE"];
+      const address=match[1];
+      const addressClass=/^0+$/.test(address)?"wildcard":
+        family==="ipv4"?(address.endsWith("7F")?"loopback":"other"):
+        address==="00000000000000000000000001000000"?"loopback":
+        /^0000000000000000FFFF0000[0-9A-F]{6}7F$/.test(address)?"mapped_loopback":"other";
+      const socket="socket:["+fields[9]+"]",java=javaSockets.has(socket),auth=authSockets.has(socket);
+      const owner=java?(auth?"both":"firestore_only"):(auth?"auth_only":"unknown");
+      result.push(`LISTENER_DIAGNOSTIC family=${family} address_class=${addressClass} port=${port} owner=${owner}`);
+    }
+  }
+  return result.length?result:["LISTENER_DIAGNOSTIC inventory=EMPTY"];
+}
+function diagnoseActualListeners(javaPid,authPid) {
+  try {
+    if(![javaPid,authPid].every(p=>/^[1-9]\d*$/.test(p||""))||javaPid===authPid)fail("DIAGNOSTIC_PID_INVALID");
+    for(const name of namespaces){
+      const current=inode("self",name);
+      if(!current||inode(javaPid,name)!==current||inode(authPid,name)!==current)fail("DIAGNOSTIC_NAMESPACE_MISMATCH");
+    }
+    const uid=String(process.getuid());
+    if(uid==="0")fail("DIAGNOSTIC_UID_INVALID");
+    for(const p of [javaPid,authPid]){
+      const ids=fs.readFileSync("/proc/"+p+"/status","utf8").match(/^Uid:\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)$/m)?.slice(1);
+      if(!ids||ids.some(id=>id!==uid))fail("DIAGNOSTIC_UID_MISMATCH");
+    }
+    return describeListenerInventory(fs.readFileSync("/proc/net/tcp","utf8"),fs.readFileSync("/proc/net/tcp6","utf8"),daemonSockets(javaPid),daemonSockets(authPid));
+  }catch{return ["LISTENER_DIAGNOSTIC inventory=UNAVAILABLE"];}
+}
 function daemonSockets(pid) {
   return new Set(fs.readdirSync("/proc/"+pid+"/fd").flatMap(fd=>{try{return [fs.readlinkSync("/proc/"+pid+"/fd/"+fd)];}catch{return [];}}));
 }
@@ -110,4 +150,4 @@ function requireVerifiedAuthFirestoreRoute() {
   console.log("SAME_PROCESS_AUTH_FIRESTORE_BUSINESS_PREFLIGHT_PASS");
   return route;
 }
-module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, validateListenerInventory, requireVerifiedAuthFirestoreRoute };
+module.exports = { planAuthFirestoreRoute, validateDaemonEnvironment, validateListenerInventory, describeListenerInventory, diagnoseActualListeners, requireVerifiedAuthFirestoreRoute };

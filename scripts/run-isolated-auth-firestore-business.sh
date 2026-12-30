@@ -137,6 +137,11 @@ if [[ "${1:-}" == "--inside" ]]; then
   auth_pid=$!
   stop_daemons() { rc=$?; kill "$emulator_pid" "$auth_pid" 2>/dev/null || true; wait "$emulator_pid" 2>/dev/null || true; wait "$auth_pid" 2>/dev/null || true; if [[ "$rc" != 0 ]]; then printf 'EMULATOR_FAILURE_LOGS_WITHHELD\n'; fi; }
   trap stop_daemons EXIT
+  # Diagnostic only, after verified isolated prestart and daemon namespace check.
+  # No listener can be admitted by this function; the existing failure remains.
+  diagnose_listeners() {
+    /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C /runtime/node -e 'const p=require("/work/functions/scripts/verified-auth-firestore-business-preflight.cjs");for(const line of p.diagnoseActualListeners(process.argv[1],process.argv[2])) console.log(line)' "$emulator_pid" "$auth_pid" || printf 'LISTENER_DIAGNOSTIC inventory=UNAVAILABLE\n'
+  }
   ready=false
   for ((i=0; i<60; i++)); do
     kill -0 "$emulator_pid" "$auth_pid" 2>/dev/null || fail "emulator-exited-before-readiness"
@@ -147,19 +152,19 @@ if [[ "${1:-}" == "--inside" ]]; then
     done
     tcp4="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp)" || fail "listener-proof-unavailable"
     tcp6="$("$awk_bin" '$4=="0A"{print $2}' /proc/net/tcp6)" || fail "listener-proof-unavailable"
-    [[ -z "$tcp6" ]] || fail "non-IPv4-listener"
+    [[ -z "$tcp6" ]] || { diagnose_listeners; fail "non-IPv4-listener"; }
     # The pinned Java JAR starts auxiliary WebSocket and WebChannel listeners.
     # Pin both exact ports rather than permit an arbitrary ephemeral port.
     while IFS= read -r listener; do
       case "$listener" in
         ""|0100007F:1F90|0100007F:238B|0100007F:23BE|0100007F:23BF) ;;
-        *) fail "non-scope-listener";;
+        *) diagnose_listeners; fail "non-scope-listener";;
       esac
     done <<< "$tcp4"
     if /usr/bin/grep -Fxq '0100007F:1F90' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:238B' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BE' <<< "$tcp4" && /usr/bin/grep -Fxq '0100007F:23BF' <<< "$tcp4"; then ready=true; break; fi
     /usr/bin/sleep 1
   done
-  [[ "$ready" == true ]] || fail "combined-emulator-readiness-timeout"
+  [[ "$ready" == true ]] || { diagnose_listeners; fail "combined-emulator-readiness-timeout"; }
   printf 'AUTH_FIRESTORE_LOCAL_DAEMONS_READY project=mawda-app-2026 database=(default) firestore=127.0.0.1:8080 auth=127.0.0.1:9099 firestore_auxiliary=127.0.0.1:9150,127.0.0.1:9151\n'
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
@@ -390,7 +395,7 @@ printf 'runner=%s\nrun_id=%s\nrun_attempt=%s\nobserved_utc=%s\n' "${RUNNER_OS:-u
 if ! /usr/bin/env -i PATH=/usr/sbin:/usr/bin LC_ALL=C /usr/bin/sudo -n -- /usr/bin/unshare --net --mount --pid --ipc --uts --fork --kill-child=SIGKILL -- /usr/bin/bash "$SELF" --setup "$expected_sha" "$source_digest" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$rootfs" "$stage" </dev/null > "$out/proof.txt" 2>"$out/proof.stderr"; then
   # Raw stderr remains in the hashed artifact. Print only bounded, classified
   # diagnostics; never dump arbitrary root-setup stderr or environment values.
-  /usr/bin/python3 - "$out/proof.stderr" <<'PY'
+  /usr/bin/python3 - "$out/proof.stderr" "$out/proof.txt" <<'PY'
 import re, sys
 with open(sys.argv[1], "rb") as f:
     sample = f.read(4096).decode("ascii", errors="replace")
@@ -406,6 +411,22 @@ for line in sample.splitlines():
         break
 if not shown:
     print("proof-diagnostic: unclassified failure; inspect hashed artifact")
+# The proof file may be large (hashed input inventory), so stream bounded lines.
+# Print only strict fixed vocabulary plus validated decimal TCP port.
+listener_count = 0
+with open(sys.argv[2], "rb") as f:
+    for raw in f:
+        if not raw.startswith(b"LISTENER_DIAGNOSTIC "): continue
+        line = raw.decode("ascii", errors="replace").strip()
+        match = re.fullmatch(r"LISTENER_DIAGNOSTIC family=(ipv4|ipv6) address_class=(loopback|mapped_loopback|wildcard|other) port=([1-9][0-9]{0,4}) owner=(firestore_only|auth_only|both|unknown)", line)
+        if match and int(match.group(3)) <= 65535:
+            print("proof-diagnostic: " + line)
+        elif re.fullmatch(r"LISTENER_DIAGNOSTIC inventory=(WITHHELD_EXCESS_COUNT|MALFORMED_OR_UNAVAILABLE|EMPTY|UNAVAILABLE)", line):
+            print("proof-diagnostic: " + line)
+        else:
+            continue
+        listener_count += 1
+        if listener_count >= 32: break
 PY
   fail "runner-cannot-prove-offline-capability"
 fi

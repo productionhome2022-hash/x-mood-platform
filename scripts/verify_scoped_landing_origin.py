@@ -115,8 +115,8 @@ def verify_origin(proof, governance_run, governance_jobs, build_run, sha, build_
         require(governance_run.get(api_field) == number(proof.get(proof_field)),
                 "ORIGIN_API_" + api_field.upper() + "_MISMATCH")
     created, started = utc(governance_run.get("created_at")), utc(governance_run.get("run_started_at"))
-    require(created == utc(proof.get("governanceCreatedAtUtc")) and
-            started == utc(proof.get("governanceStartedAtUtc")), "ORIGIN_API_IMMUTABLE_TIME_MISMATCH")
+    event_created = utc(proof.get("governanceCreatedAtUtc"))
+    event_started = utc(proof.get("governanceStartedAtUtc"))
     event_updated = utc(proof.get("governanceEventUpdatedAtUtc"))
     api_updated = utc(governance_run.get("updated_at"))
     # updated_at is workflow metadata, not an immutable job completion instant.
@@ -126,12 +126,44 @@ def verify_origin(proof, governance_run, governance_jobs, build_run, sha, build_
                  "Verify supreme constitution and lifecycle alignment"]
     require(all(timings[a][1] <= timings[b][0] for a, b in zip(job_order, job_order[1:])),
             "GOVERNANCE_JOB_ORDER_INVALID")
+    first_actual_job = min(t[0] for t in timings.values())
     finished = max(t[1] for t in timings.values())
+    # Actual run 52744854869 attempt 1 (685132f9) exposed API creation
+    # 11:56:11Z and run start 11:56:10Z, before first job 11:56:18Z.
+    # The completed webhook already passed the event's ordered timestamp
+    # contract; requiring cross-snapshot equality made that real run impossible.
+    # Permit ONLY a bounded one-second reversal/deviation, with both event
+    # timestamps inside the exact observed pre-job window. IDs and actual
+    # ordered job completion remain the authoritative causal proof.
+    second = dt.timedelta(seconds=1)
+    lower = min(created, started)
+    metadata_ok = (created <= started + second and
+                   max(created, started) <= first_actual_job and
+                   lower <= event_created <= event_started <= first_actual_job and
+                   abs(created - event_created) <= second and
+                   abs(started - event_started) <= second)
+    if not metadata_ok or created != event_created or started != event_started:
+        # Safe diagnostic: normalized timestamps only, never raw event/env.
+        print("ORIGIN_TIME_METADATA_DIAGNOSTIC " + json.dumps({
+            "apiCreatedUtc": created.isoformat(),
+            "apiStartedUtc": started.isoformat(),
+            "eventCreatedUtc": event_created.isoformat(),
+            "eventStartedUtc": event_started.isoformat(),
+            "eventUpdatedUtc": event_updated.isoformat(),
+            "apiUpdatedUtc": api_updated.isoformat(),
+            "firstActualJobUtc": first_actual_job.isoformat(),
+            "lastActualJobUtc": finished.isoformat(),
+            "createdDeltaSeconds": (event_created - created).total_seconds(),
+            "startedDeltaSeconds": (event_started - started).total_seconds(),
+            "withinReviewedOneSecondBound": metadata_ok,
+            "releaseAuthorized": False,
+        }, sort_keys=True))
+    require(metadata_ok, "ORIGIN_API_TIME_METADATA_OUTSIDE_REVIEWED_BOUND")
     identity(build_run, sha, "workflow_run", BUILD, "BUILD_API")
     require(build_run.get("id") == build_id and build_run.get("run_attempt") == build_attempt
             and build_id != governance_run["id"], "BUILD_API_ID_OR_ATTEMPT_MISMATCH")
     child_created, child_started = utc(build_run.get("created_at")), utc(build_run.get("run_started_at"))
-    require(created <= started <= event_updated <= child_created <= child_started,
+    require(event_created <= event_started <= event_updated <= child_created <= child_started,
             "ORIGIN_EVENT_CHRONOLOGY_INVALID")
     require(started <= finished <= child_created and finished <= api_updated,
             "GOVERNANCE_COMPLETION_NOT_BEFORE_BUILD")

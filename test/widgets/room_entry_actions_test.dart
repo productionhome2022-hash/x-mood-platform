@@ -76,6 +76,7 @@ void main(){
     final first=Completer<RoomEntryProjection>();
     var reads=0,joins=0,opens=0;
     final results=<RoomEntryResult>[];
+    Map<String,dynamic>? openedProjection;
     final coordinator=RoomEntryCoordinator(sessionCurrent:()=>true,nowMs:()=>1000,
       readRooms:() async {
         reads++;
@@ -83,7 +84,7 @@ void main(){
         return joined;
       },
       joinRoom:(id)async{joins++;return {'roomId':id,'joined':true,'guest':false};},
-      openRoom:(fresh)async{opens++;expect(fresh['isRoomOwner'],isFalse);expect(fresh['isMember'],isTrue);return true;},
+      openRoom:(fresh) async { opens++; openedProjection=fresh; return true; },
       openModeration:(_)async=>false);
     await tester.pumpWidget(MaterialApp(home:Scaffold(body:Column(children:[
       for(final entry in available.discoverable)RoomEntryActions(room:entry,joined:false,coordinator:coordinator,onResult:(r)async{results.add(r);}),
@@ -98,6 +99,12 @@ void main(){
     first.complete(available);
     await tester.pumpAndSettle();
     expect(joins,1);expect(opens,1);expect(reads,2);
+    // Assert the actual navigation payload outside the fail-closed catch.
+    // A test assertion must not be interpreted as a transport failure.
+    expect(openedProjection,isNotNull);
+    expect(openedProjection!['roomId'],'room-1');
+    expect(openedProjection!['isRoomOwner'],isFalse);
+    expect(openedProjection!['isMember'],isTrue);
     expect(results,[RoomEntryResult.opened]);
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());coordinator.close();

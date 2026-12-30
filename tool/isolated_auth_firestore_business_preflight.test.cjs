@@ -1,7 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{spawnSync}=require("node:child_process");
 const root=path.resolve(__dirname,".."),entry="functions/test/integration/email-verification-renewal.integration.test.js";
-const {planAuthFirestoreRoute,validateDaemonEnvironment,validateListenerInventory}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
+const {planAuthFirestoreRoute,validateDaemonEnvironment,validateListenerInventory,describeListenerInventory}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
 const good=()=>({GCLOUD_PROJECT:"mawda-app-2026",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",FIREBASE_AUTH_EMULATOR_HOST:"127.0.0.1:9099",FIRESTORE_ENABLE_TRACING:"off"});
 test("combined scope requires exact official project and both precise emulator endpoints; never a Storage substitute",()=>{
  assert.deepEqual(planAuthFirestoreRoute(good()).endpoints,{firestore:{host:"127.0.0.1",port:8080},auth:{host:"127.0.0.1",port:9099}});
@@ -54,4 +54,26 @@ test("only pinned Firestore main and auxiliary sockets and exact Auth socket may
  assert.throws(()=>verify([...valid.slice(0,3),row("0100007F:23BF",103)]),/INODE_MISSING/);
  assert.throws(()=>verify(valid,new Set(["socket:[101]","socket:[103]"]),new Set(["socket:[102]","socket:[104]"])),/NOT_OWNED/);
  assert.throws(()=>verify(valid,new Set([...java,"socket:[102]"]),auth),/OWNER_AMBIGUOUS/);
+});
+
+test("diagnostic projects fixed vocabulary only: no addresses, inode, PIDs or extra socket admission",()=>{
+ const header="header\n",row=(address,inode,state="0A")=>`0: ${address} 00000000:0000 ${state} 0 0 0 0 0 ${inode}\n`;
+ const raw=header+row("0100007F:1F90",111111)+row("0100007F:ABCD",222222)+row("00000000:23BF",333333)+row("05040302:238B",444444);
+ const v6=header+row("00000000000000000000000001000000:ABCD",555555),java=new Set(["socket:[111111]","socket:[222222]","socket:[333333]","socket:[555555]"]),auth=new Set(["socket:[333333]"]);
+ const lines=describeListenerInventory(raw,v6,java,auth);
+ assert.deepEqual(lines,[
+  "LISTENER_DIAGNOSTIC family=ipv4 address_class=loopback port=8080 owner=firestore_only",
+  "LISTENER_DIAGNOSTIC family=ipv4 address_class=loopback port=43981 owner=firestore_only",
+  "LISTENER_DIAGNOSTIC family=ipv4 address_class=wildcard port=9151 owner=both",
+  "LISTENER_DIAGNOSTIC family=ipv4 address_class=other port=9099 owner=unknown",
+  "LISTENER_DIAGNOSTIC family=ipv6 address_class=loopback port=43981 owner=firestore_only",
+ ]);
+ assert.doesNotMatch(lines.join("\n"),/0100007F|222222|05040302|socket:/);
+ assert.throws(()=>validateListenerInventory(raw,v6,java,auth),/SCOPE_NOT_EXACT/);
+ assert.deepEqual(describeListenerInventory(header+row("raw-secret",111),header,java,auth),["LISTENER_DIAGNOSTIC inventory=MALFORMED_OR_UNAVAILABLE"]);
+ assert.deepEqual(describeListenerInventory(header+row("0100007F:ABCD",111).repeat(17),header,java,auth),["LISTENER_DIAGNOSTIC inventory=WITHHELD_EXCESS_COUNT"]);
+ const launcher=fs.readFileSync(path.join(root,"scripts/run-isolated-auth-firestore-business.sh"),"utf8");
+ assert.match(launcher,/diagnose_listeners; fail "non-scope-listener"/);
+ assert.match(launcher,/diagnose_listeners; fail "non-IPv4-listener"/);
+ assert.match(launcher,/diagnose_listeners; fail "combined-emulator-readiness-timeout"/);
 });

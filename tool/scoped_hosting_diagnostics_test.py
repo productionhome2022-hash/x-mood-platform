@@ -61,6 +61,76 @@ class Diagnostics(unittest.TestCase):
         channel['release']['version']['name'] += '-wrong'
         self.assertFalse(d.check_channels(raw({'result': {'channels': [channel]}}), expected))
 
+
+    def test_mismatch_diagnostics_normalize_without_gate_bypass(self):
+        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        channel = {'name': expected['channel'].replace(d.PROJECT, '697303475139'),
+                   'updateTime': '2026-12-30T01:52:00.123456789Z',
+                   'release': {'name': expected['release'].replace('projects/' + d.PROJECT + '/', ''),
+                               'releaseTime': '2026-12-30T01:52:00Z',
+                               'version': {'name': expected['version'].replace(d.PROJECT, '697303475139')},
+                               'releaseUser': {'email': 'SENSITIVE@example.org'}}}
+        preview = {'name': f'projects/{d.PROJECT}/sites/{d.SITE}/channels/private-preview-secret'}
+        raw = json.dumps({'result': {'channels': [channel, preview]}}).encode()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            d.diagnose_channels(raw, expected)
+        self.assertIn('channel_count result=2', out.getvalue())
+        self.assertIn('live_channel_count result=1', out.getvalue())
+        for field in ('channel', 'release', 'version'):
+            self.assertIn(f'observed_{field}_identity result=EQUIVALENT_NAME_FORMAT', out.getvalue())
+        self.assertIn('2026-12-30T01:52:00.123456789Z', out.getvalue())
+        self.assertNotIn('private-preview-secret', out.getvalue())
+        self.assertNotIn('SENSITIVE', out.getvalue())
+        self.assertFalse(d.check_channels(raw, expected))
+
+    def test_mismatch_diagnostics_changed_ids_and_malformed_fields(self):
+        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        channel = {'name': expected['channel'], 'updateTime': '2026-02-31T01:52:00Z',
+                   'release': {'name': expected['release'].rsplit('/', 1)[0] + '/1798595580999999',
+                               'releaseTime': 'password-sensitive',
+                               'version': {'name': expected['version'].rsplit('/', 1)[0] + '/abcdabcdabcdabcd'}}}
+        def diagnose(channels):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                d.diagnose_channels(json.dumps({'result': {'channels': channels}}).encode(), expected)
+            return out.getvalue()
+        text = diagnose([channel])
+        self.assertIn('observed_release_identity result=DIFFERENT_RESOURCE_ID', text)
+        self.assertIn('observed_version_identity result=DIFFERENT_RESOURCE_ID', text)
+        self.assertIn('observed_channel_update_time result=MISSING_OR_INVALID', text)
+        self.assertNotIn('password-sensitive', text)
+        channel['release']['name'] += '\nsecret'
+        channel['release']['version']['name'] = 'projects/foreign/sites/x-mood-platform/versions/abcdabcdabcdabcd'
+        text = diagnose([channel])
+        self.assertNotIn('secret', text)
+        self.assertNotIn('foreign', text)
+        self.assertIn('observed_release_identity result=MISSING_OR_INVALID', text)
+        self.assertIn('observed_version_identity result=MISSING_OR_INVALID', text)
+        self.assertNotIn('observed_release_name', text)
+        self.assertNotIn('observed_version_name', text)
+        self.assertNotIn('observed_release_name', diagnose([channel, channel]))
+        self.assertNotIn('observed_channel_name', diagnose([{'name': 'projects/foreign/sites/x-mood-platform/channels/live'}]))
+
+
+    def test_probe_mismatch_diagnostic_still_blocks_release(self):
+        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        site = {'status': 'success', 'result': [{'name': next(iter(d.SITE_NAMES))}]}
+        channels = {'status': 'success', 'result': {'channels': [{
+            'name': expected['channel'], 'release': {'name': expected['release'],
+            'version': {'name': expected['version'].rsplit('/', 1)[0] + '/abcdabcdabcdabcd'},
+            'message': 'never emit this secret'}}]}}
+        cli_results = [subprocess.CompletedProcess([], 0, json.dumps(x).encode(), b'') for x in (site, channels)]
+        with patch.dict(os.environ, {'FIREBASE_TOKEN': 'synthetic-only'}), patch.object(d.sys, 'argv', ['script', 'probe']), patch.object(d.subprocess, 'run', side_effect=cli_results):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(d.main(), 1)
+            self.assertIn('previous_live_identity result=MISSING_OR_MISMATCH', out.getvalue())
+            self.assertIn('observed_version_identity result=DIFFERENT_RESOURCE_ID', out.getvalue())
+            self.assertNotIn('secret', out.getvalue())
+            self.assertNotIn('VERIFIED_BY_TWO_READS', out.getvalue())
+            self.assertNotIn('release_authorization', out.getvalue())
+
     def test_missing_secret_fails_without_cli(self):
         with patch.dict(os.environ, {'FIREBASE_TOKEN': ''}), patch.object(d.subprocess, 'run') as cli:
             with contextlib.redirect_stdout(io.StringIO()):
