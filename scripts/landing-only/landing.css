@@ -103,3 +103,51 @@ html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#164db1,#682c87,#981
  html[lang=ar] .tagline[data-fit="62"]{font-size:calc(var(--identity-size)*0.62)}
  html[lang=ar] .tagline[data-fit="60"]{font-size:calc(var(--identity-size)*0.60)}
 }
+
+/* Desktop-only preview: place the public identity sentence between the brand
+   and the compact appearance / exit / language controls. No scene text. */
+.header-identity{display:none}
+@media(min-width:1050px) and (min-aspect-ratio:4/3){
+ .top-header{gap:12px;padding:7px 14px;min-height:61px}
+ .brand{--word-height:clamp(13px,1.39vw,20px);gap:6px;flex:0 0 auto}
+ .brand>img:first-child{width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px)}
+ .header-identity{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;container-type:inline-size}
+ .identity{display:none}
+ .header-identity .desktop-tagline{margin:0;width:100%;max-width:none;padding:0;white-space:nowrap;line-height:1.55;text-align:center;letter-spacing:normal;font-weight:600;--identity-size:clamp(11px,1.9cqi,21px);font-size:var(--identity-size);filter:none}
+ html[lang=ar] .header-identity .desktop-tagline{font-family:"Noto Sans Arabic",Tahoma,Arial,system-ui,sans-serif;font-weight:650;--identity-size:clamp(15px,3.15cqi,24px)}
+ html[data-theme=light] .header-identity .desktop-tagline{--tag:linear-gradient(90deg,#6de1ff 0%,#a5c9ff 27%,#d1aaff 53%,#ffb0dd 78%,#ffc982 100%);filter:drop-shadow(0 1px 2px #07111e)}
+ html[data-theme=dark] .header-identity .desktop-tagline{--tag:linear-gradient(90deg,#9de6f8 0%,#d3ddff 26%,#e0c3fa 53%,#f8bae0 79%,#f7d8a4 100%);filter:drop-shadow(0 1px 2px #07111e)}
+ .desktop-nav{margin-left:0;flex:0 0 auto;gap:7px}
+ .desktop-nav .control,.desktop-nav .nav-exit{min-height:32px;padding:3px 6px;border-radius:8px;gap:4px;font-size:11px;font-weight:650}
+ .desktop-nav .icon{width:17px;height:17px}
+ .desktop-nav select{font-size:11px;min-height:26px;padding:1px 2px;max-width:83px}
+ .desktop-nav .nav-exit span{font-size:11px}
+}
+@media(min-width:1050px) and (max-width:1200px) and (min-aspect-ratio:4/3){
+ .top-header{padding-inline:9px;gap:7px}
+ .desktop-nav{gap:4px}
+ .desktop-nav .nav-exit span{display:none}
+ .desktop-nav .control,.desktop-nav .nav-exit{padding-inline:4px}
+}
+@media(min-width:1050px) and (min-aspect-ratio:4/3){
+ .header-identity .desktop-tagline[data-fit="98"]{font-size:calc(var(--identity-size)*0.98)}
+ .header-identity .desktop-tagline[data-fit="96"]{font-size:calc(var(--identity-size)*0.96)}
+ .header-identity .desktop-tagline[data-fit="94"]{font-size:calc(var(--identity-size)*0.94)}
+ .header-identity .desktop-tagline[data-fit="92"]{font-size:calc(var(--identity-size)*0.92)}
+ .header-identity .desktop-tagline[data-fit="90"]{font-size:calc(var(--identity-size)*0.90)}
+ .header-identity .desktop-tagline[data-fit="88"]{font-size:calc(var(--identity-size)*0.88)}
+ .header-identity .desktop-tagline[data-fit="86"]{font-size:calc(var(--identity-size)*0.86)}
+ .header-identity .desktop-tagline[data-fit="84"]{font-size:calc(var(--identity-size)*0.84)}
+ .header-identity .desktop-tagline[data-fit="82"]{font-size:calc(var(--identity-size)*0.82)}
+ .header-identity .desktop-tagline[data-fit="80"]{font-size:calc(var(--identity-size)*0.80)}
+ .header-identity .desktop-tagline[data-fit="78"]{font-size:calc(var(--identity-size)*0.78)}
+ .header-identity .desktop-tagline[data-fit="76"]{font-size:calc(var(--identity-size)*0.76)}
+ .header-identity .desktop-tagline[data-fit="74"]{font-size:calc(var(--identity-size)*0.74)}
+ .header-identity .desktop-tagline[data-fit="72"]{font-size:calc(var(--identity-size)*0.72)}
+ .header-identity .desktop-tagline[data-fit="70"]{font-size:calc(var(--identity-size)*0.70)}
+ .header-identity .desktop-tagline[data-fit="68"]{font-size:calc(var(--identity-size)*0.68)}
+ .header-identity .desktop-tagline[data-fit="66"]{font-size:calc(var(--identity-size)*0.66)}
+ .header-identity .desktop-tagline[data-fit="64"]{font-size:calc(var(--identity-size)*0.64)}
+ .header-identity .desktop-tagline[data-fit="62"]{font-size:calc(var(--identity-size)*0.62)}
+ .header-identity .desktop-tagline[data-fit="60"]{font-size:calc(var(--identity-size)*0.60)}
+}

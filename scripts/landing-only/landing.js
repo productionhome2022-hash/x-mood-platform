@@ -7,11 +7,11 @@ fr:{language:'Changer de langue',theme:'Mode d’affichage',tagline:'Votre unive
 es:{language:'Cambiar idioma',theme:'Modo de pantalla',tagline:'Tu mundo para conocer gente y la comunicación social, y tu puerta de entrada a la publicidad, la economía y la tecnología digital',account:'Inicia sesión en tu cuenta',verifiedMembers:'Para miembros registrados y verificados',login:'Iniciar sesión de forma segura',email:'Correo electrónico',password:'Contraseña',remember:'Recuérdame',forgot:'¿Olvidaste tu contraseña?',google:'Iniciar sesión con Google',secureEmail:'Iniciar sesión por correo',emailLink:'Enlace de correo seguro',or:'O',register:'Crear una nueva cuenta',guest:'Ingresar como invitado',applications:'Aplicaciones de la plataforma',install:'Instalar la plataforma en mi dispositivo',privacy:'Política de privacidad y condiciones de uso',support:'Centro de denuncias, quejas y soporte técnico',home:'Inicio',features:'Funciones',community:'Comunidad',economy:'Tienda y economía',ads:'Publicidad',profile:'Perfil',chats:'Chats',notifications:'Notificaciones',logout:'Cerrar sesión',valuePrivacy:'Alta seguridad y privacidad',valueConnection:'Comunicación instantánea y segura',valueCommunity:'Una comunidad global y diversa',valueEconomy:'Una economía digital completa e integrada',valueFeatures:'Funciones únicas y una experiencia excepcional',nativeUnavailable:'No disponible',soon:'Próximamente — este servicio no está disponible.',native:'Aplicación nativa no disponible.',accepted:'Instalación solicitada; espera la confirmación.',dismissed:'No se completó la instalación.',installed:'La aplicación figura instalada.',android:'Menú del navegador: Instalar o Añadir a pantalla de inicio.',ios:'En Safari: Compartir y Añadir a pantalla de inicio.',desktop:'Usa el menú del navegador si ofrece instalar.',failed:'No se pudo iniciar; usa el menú del navegador.'}};
 const lang=document.querySelector('#language'),theme=document.querySelector('#theme'),status=document.querySelector('#status'),mobileTheme=document.querySelector('#mobile-theme');
 let selected='ar',statusKey='',statusTimer;
-const identityLine=document.querySelector('.tagline');
+const identityLine=document.querySelector('.desktop-tagline');
 const desktopIdentity=window.matchMedia('(min-width:1050px) and (min-aspect-ratio:4/3)');
 function fitDesktopIdentity(){
   delete identityLine.dataset.fit;
-  if(!desktopIdentity.matches||document.documentElement.lang!=='ar')return;
+  if(!desktopIdentity.matches)return;
   for(let size=100;size>=60;size-=2){
     if(size<100)identityLine.dataset.fit=String(size);
     if(identityLine.scrollWidth<=identityLine.clientWidth+1)break;
