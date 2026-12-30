@@ -55,8 +55,8 @@ html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#164db1,#682c87,#981
  .desktop-nav .icon{width:23px;height:23px;filter:none}.desktop-nav .nav-exit{opacity:.6}
  .desktop-nav .mode-light{display:none}.desktop-nav .mode-dark{display:block}html[data-theme=light] .desktop-nav .mode-light{display:block}html[data-theme=light] .desktop-nav .mode-dark{display:none}
  .mobile-controls{display:none}.landing-stage{min-height:calc(100dvh - 111px)}
- .identity{justify-self:end;align-self:start;width:min(640px,62%);max-width:100%;margin:16px 14px 0 0;padding:0 4px;border:0;background:none}
- .tagline{font-size:clamp(19px,1.63vw,28px);font-weight:700;line-height:1.55;letter-spacing:normal;background:var(--tag);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #fff8)}
+ .identity{justify-self:end;align-self:start;width:min(460px,43%);max-width:100%;margin:38px 14px 0 0;padding:0 4px;border:0;background:none}
+ .tagline{font-size:clamp(17px,1.48vw,25px);font-weight:600;line-height:1.5;letter-spacing:normal;text-wrap:balance;background:var(--tag);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #fff8)}
  html[data-theme=dark] .tagline{--tag:linear-gradient(90deg,#acebff,#e1c7ff,#ffb6df,#ffdc9c);filter:drop-shadow(0 2px 2px #050919)}
  html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#172d73,#451775,#700e63,#182e6a);filter:drop-shadow(0 1px 1px #dceeff80)}
  .desktop-values .teal{color:#67d8b8}.desktop-values .violet{color:#c7a2fa}.desktop-values .cyan{color:#77ddf3}.desktop-values .gold{color:#f2bd52}
