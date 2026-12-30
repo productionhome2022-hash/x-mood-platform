@@ -130,30 +130,34 @@ void main() {
     final original = AppLanguageService.currentLocale.value;
     AppLanguageService.currentLocale.value = const Locale('ar');
     final semantics = tester.ensureSemantics();
-    addTearDown(() {semantics.dispose(); AppLanguageService.currentLocale.value = original;
+    addTearDown(() {AppLanguageService.currentLocale.value = original;
       tester.view.resetPhysicalSize(); tester.view.resetDevicePixelRatio();});
-    tester.view.physicalSize = const Size(360, 812);
-    tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(const _Harness(rtl: true, unavailable: {MemberSection.gaming}));
-    await tester.pumpAndSettle();
-    final gaming = find.byKey(const ValueKey('nav-bottom-rotating-gaming'));
-    final notification = find.byKey(const ValueKey('nav-top-fixed-notifications'));
-    final ads = find.byKey(const ValueKey('nav-bottom-fixed-ads'));
-    final accessibleNotification = find.descendant(of: notification,
-      matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.button == true));
-    expect(accessibleNotification, findsOneWidget);
-    expect(tester.getSemantics(accessibleNotification).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-    await tester.tap(gaming);
-    await tester.pumpAndSettle();
-    expect(find.text('active home'), findsOneWidget);
-    final message = find.text('قريباً، سيتم تفعيل الخدمة');
-    expect(message, findsOneWidget);
-    expect(tester.getRect(message).bottom, lessThan(tester.getRect(ads).top));
-    // The existing bottom tab remains tappable while the notice is visible.
-    await tester.tap(ads);
-    await tester.pumpAndSettle();
-    expect(find.text('active ads'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    try {
+      tester.view.physicalSize = const Size(360, 812);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(const _Harness(rtl: true, unavailable: {MemberSection.gaming}));
+      await tester.pumpAndSettle();
+      final gaming = find.byKey(const ValueKey('nav-bottom-rotating-gaming'));
+      final notification = find.byKey(const ValueKey('nav-top-fixed-notifications'));
+      final ads = find.byKey(const ValueKey('nav-bottom-fixed-ads'));
+      final accessibleNotification = find.descendant(of: notification,
+        matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.button == true));
+      expect(accessibleNotification, findsOneWidget);
+      expect(tester.getSemantics(accessibleNotification).getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      await tester.tap(gaming);
+      await tester.pumpAndSettle();
+      expect(find.text('active home'), findsOneWidget);
+      final message = find.text('قريباً، سيتم تفعيل الخدمة');
+      expect(message, findsOneWidget);
+      expect(tester.getRect(message).bottom, lessThan(tester.getRect(ads).top));
+      // The existing bottom tab remains tappable while the notice is visible.
+      await tester.tap(ads);
+      await tester.pumpAndSettle();
+      expect(find.text('active ads'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('private chat has no featured-ad overlay', (tester) async {

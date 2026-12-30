@@ -14,6 +14,10 @@ void main() {
       expect(find.text('انضم كمندوب إعلاني معتمد'), findsOneWidget);
       expect(find.text('انضم إلى صُنّاع X-MOOD PLATFORM'), findsOneWidget);
       expect(find.text('الإعلان المباشر'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('عروض المؤثرين وصنّاع المحتوى'), 300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('عروض المؤثرين وصنّاع المحتوى'), findsOneWidget);
       final creatorEntry = find.ancestor(
         of: find.text('عروض المؤثرين وصنّاع المحتوى'),
