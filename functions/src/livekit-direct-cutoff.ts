@@ -1,6 +1,10 @@
 import {createHash} from "node:crypto";
 import {APPROVED_CALL_RESOURCES} from "./approved-call-provider-admission";
 import {LIVEKIT_JOIN_ENDPOINT} from "./livekit-join-token-adapter";
+import {areDirectCallParticipantsEligible} from "./room-call-policy";
+import {isMemberAccountInGoodStanding} from "./member-access";
+import {evaluateCallParticipantEntitlements} from "./call-entitlements";
+import {isCallMemberBusyInSession} from "./call-signaling";
 
 const resource=APPROVED_CALL_RESOURCES.livekit;
 type Doc=Record<string,unknown>;
@@ -58,6 +62,54 @@ export function requireDirectCutoffPlan(raw:Doc|null,expected:{callId:string;roo
  // Store only opaque immutable identifiers/bounds, not credentials or PII.
  return Object.freeze(Object.fromEntries(planFields.map(k=>[k,k==="participantIds"?[...raw.participantIds]:raw[k]]))) as DirectCutoffPlan;
 }
+// Only a digest of the canonical pair/chat/mode is retained alongside the
+// existing opaque provider plan. A changed canonical call may never silently
+// redirect cutoff to other participants or strand an established old room.
+const uid=(v:unknown):v is string=>typeof v==="string"&&v.length>0&&v.length<=128&&!v.includes("/");
+export function directAuthorityDigest(call:Doc|null):string|null{
+ if(!call||!callIdOk(call.callId)||call.scope!=="direct"||(call.mode!=="audio"&&call.mode!=="video")||
+   !uid(call.callerUid)||!uid(call.targetId)||!Array.isArray(call.participantUids)||call.participantUids.length!==2||
+   !call.participantUids.every(uid)||new Set(call.participantUids).size!==2||!call.participantUids.includes(call.callerUid))return null;
+ return createHash("sha256").update(JSON.stringify(["xmood-direct-authority-v1",call.callId,call.scope,call.mode,call.callerUid,call.targetId,call.participantUids])).digest("hex");
+}
+const modeItems={audio:["voice_call_24h","voice_call_7d","voice_call_30d"],video:["video_call_24h","video_call_7d","video_call_30d"]};
+function canonicalDeadline(call:Doc):number|null{
+ const raw=call.maxDurationEndsAt;
+ if(raw===undefined||raw===null)return Number.MAX_SAFE_INTEGER;
+ try{const t=obj(raw)&&typeof raw.toMillis==="function"?(raw.toMillis as ()=>number)():raw;return safe(t)?t:null;}catch{return null;}
+}
+/** Active provider media must remain authorized, not merely have had a valid
+ * initial token. Exact same canonical checks as direct join, within the
+ * reservation-closing transaction. Authority absence or mismatch closes the
+ * old immutable provider plan, never remaps it. No collection scan. */
+async function directAuthorityStillValid(tx:Tx,r:Doc,call:Doc|null,p:DirectCutoffPlan,now:()=>number,started:number):Promise<boolean>{
+ const digest=directAuthorityDigest(call);
+ if(!call||!digest||r.directAuthorityDigest!==digest||call.callId!==p.callId||call.status!=="accepted"||
+  call.lockCollectionVersion!==2||call.mediaPlaneEnvironment==="emulator")return false;
+ const members=call.participantUids as string[],caller=call.callerUid as string,peer=members.find(x=>x!==caller)!;
+ if(!Array.isArray(call.acceptedUids)||!call.acceptedUids.every(x=>members.includes(x))||!call.acceptedUids.includes(peer)||
+  !Array.isArray(call.leftUids)||call.leftUids.length!==0||!Array.isArray(call.rejectedUids)||call.rejectedUids.length!==0)return false;
+ const mode=call.mode as "audio"|"video";
+ const [profiles,locks,legacy,consents,entitlements,chat]=await Promise.all([
+  Promise.all(members.map(x=>tx.get("users/"+x))),
+  Promise.all(members.map(x=>tx.get("activeDirectCallMemberLocks/"+x))),
+  Promise.all(members.map(x=>tx.get("activeCallMemberLocks/"+x))),
+  Promise.all(members.map(x=>tx.get("callSessions/"+p.callId+"/providerConsents/"+x))),
+  Promise.all(members.map(async x=>Promise.all(modeItems[mode].map(async itemId=>({itemId,data:await tx.get("users/"+x+"/entitlements/"+itemId)}))))),
+  tx.get("directChats/"+String(call.targetId)),
+ ]);
+ const other=await Promise.all(legacy.map(l=>l&&callIdOk(l.callId)&&l.callId!==p.callId?tx.get("callSessions/"+l.callId):Promise.resolve(null)));
+ const checked=now(),deadline=canonicalDeadline(call);
+ if(!safe(checked)||checked<started||deadline===null||p.expiresAtMs>deadline||checked>=deadline||
+  !chat||!areDirectCallParticipantsEligible(caller,peer,chat.participantUids,profiles[members.indexOf(caller)],profiles[members.indexOf(peer)])||
+  profiles.some(x=>!x||x.profileCompleted!==true||!isMemberAccountInGoodStanding(x,checked))||
+  locks.some(x=>!x||x.callId!==p.callId||x.status!=="active")||
+  other.some((x,i)=>x&&x.scope==="direct"&&isCallMemberBusyInSession(members[i],x))||
+  consents.some((x,i)=>!x||x.uid!==members[i]||x.callId!==p.callId||x.provider!=="livekit"||x.providerResourceId!==resource.resourceId||
+   x.consented!==true||!safe(x.expiresAtMs)||x.expiresAtMs<p.expiresAtMs||x.expiresAtMs<=checked)||
+  !evaluateCallParticipantEntitlements(members,mode,new Map(members.map((x,i)=>[x,entitlements[i]])),checked).allowed)return false;
+ return true;
+}
 type Attempt={identity:string;operationId:string;state:"pending"|"attempted";attemptedAtMs?:number;revokeTokenTs?:number;effectReturnedAtMs?:number};
 type Closure={planDigest:string;closedAtMs:number;attempts:Attempt[];observationAttemptedAtMs?:number;verified?:Doc};
 type Effect={providerResourceId:string;roomId:string;roomSid:string;identity:string;operationId:string;revokeTokenTs:number;
@@ -112,21 +164,24 @@ export function createIsolatedLiveKitDirectCutoff(options?:{
   const closed=await store.runTransaction(async tx=>{
    const [r,call,ledger]=await Promise.all([tx.get(path),tx.get("callSessions/"+callId),tx.get("callProviderQuotaLedgers/"+resource.resourceId)]);
    const clock=now(),p=r?.directCutoffPlan;
-   if(!r||!call||!ledger||!validPlan(p)||!safe(clock)||p.callId!==callId||r.callId!==callId||
+   if(!r||!ledger||!validPlan(p)||!safe(clock)||p.callId!==callId||r.callId!==callId||
      r.providerResourceId!==p.providerResourceId||r.roomId!==p.roomId||r.expiresAtMs!==p.expiresAtMs||
-     r.directCutoffDigest!==cutoffPlanDigest(p)||!safe(r.lastAuthorizedAtMs)||r.lastAuthorizedAtMs>clock||call.callId!==callId||call.scope!=="direct"||
+     r.directCutoffDigest!==cutoffPlanDigest(p)||!safe(r.lastAuthorizedAtMs)||r.lastAuthorizedAtMs>clock||
      !quotaHeld(r,ledger,p))return deny();
    if(r.cutoff!==undefined&&r.cutoff!==null){
     if(!validClosure(r.cutoff,p))return deny();
     return {p,c:r.cutoff};
    }
-   if(!Array.isArray(call.participantUids)||call.participantUids.length!==2||!call.participantUids.every(ref))return deny();
-   const consents=await Promise.all(call.participantUids.map(uid=>tx.get("callSessions/"+callId+"/providerConsents/"+uid)));
-   const terminal=["ended","cancelled","rejected","expired","missed"].includes(String(call.status));
-   const revoked=consents.some(c=>!c||c.consented!==true||!safe(c.expiresAtMs)||c.expiresAtMs<=clock);
-   if(!terminal&&!revoked&&(call.status!=="accepted"||clock<p.startByMs))return null;
+   // When due, cutoff must not depend on continued availability of user
+   // records. For early revocation, check exact committed authority, not a
+   // generic consent flag. Old reservations lacking the authority digest
+   // conservatively close the already-reserved opaque room; never rebind it.
+   const stillAuthorized=clock<p.startByMs&&await directAuthorityStillValid(tx,r,call,p,now,clock);
+   const closedAtMs=now();
+   if(!safe(closedAtMs)||closedAtMs<clock)return deny();
+   if(stillAuthorized&&closedAtMs<p.startByMs)return null;
    // The existing reservation remains held even if a call's UI closed.
-   const c:Closure={planDigest:cutoffPlanDigest(p),closedAtMs:clock,
+   const c:Closure={planDigest:cutoffPlanDigest(p),closedAtMs,
      attempts:p.participantIds.map(identity=>({identity,operationId:operation(p,identity),state:"pending"}))};
    tx.set(path,{...r,cutoff:c});return {p,c};
   });

@@ -63,7 +63,7 @@ function requireVerifiedAdminSdkRoute() {
   for (const target of ["/","/tmp","/run","/home","/root","/work","/input","/runtime","/etc","/dev"]) {
     if (!mounts.some(fields=>fields[4]===target && fields[fields.indexOf("-")+1]==="tmpfs")) fail("TMPFS_MOUNT_NOT_PROVEN");
   }
-  for (const target of ["/runtime/node","/runtime/java","/runtime/firestore.jar","/work/functions/node_modules","/work/firestore.rules","/work/functions/test/rules/firebase-admin-sdk-firestore.test.js","/work/functions/test/integration/guest-privacy.integration.test.js","/work/functions/test/integration/premium-profile.integration.test.js","/work/functions/test/integration/advertising-intake.integration.test.js","/work/functions/lib","/work/functions/scripts/local-emulator-routing.cjs","/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs"]) {
+  for (const target of ["/runtime/node","/runtime/java","/runtime/firestore.jar","/work/functions/node_modules","/work/firestore.rules","/work/functions/test/rules/firebase-admin-sdk-firestore.test.js","/work/functions/test/integration/guest-privacy.integration.test.js","/work/functions/test/integration/premium-profile.integration.test.js","/work/functions/test/integration/advertising-intake.integration.test.js","/work/functions/test/integration/direct-text-read.integration.test.js","/work/functions/test/integration/owner-control-negative.integration.test.js","/work/functions/lib","/work/functions/scripts/local-emulator-routing.cjs","/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs"]) {
     if (!mounts.some(fields=>fields[4]===target && fields[5].split(",").includes("ro"))) fail("READONLY_INPUT_NOT_PROVEN");
   }
   const interfaces = os.networkInterfaces();

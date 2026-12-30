@@ -151,3 +151,22 @@ test('advertising named source dependency closure contains no app bootstrap or p
   for (const name of names) assert.ok(expected.includes('"'+name+'"'));
   assert.doesNotMatch(paths.join('\n'),/firebase_options|main\.dart|\.env/);
 });
+
+test('Flutter tool package roots are resolved from the same exact lock in public preparation and the isolated namespace',()=>{
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  const setup=src.slice(src.indexOf('== --setup'),src.indexOf('[[ ( $# == 2'));
+  assert.match(src,/sha256sum packages\/flutter_tools\/pubspec.yaml packages\/flutter_tools\/pubspec.lock > "\$stage\/sdk-tool-source.sha256"/);
+  assert.match(src,/FLUTTER_ROOT="\$stage\/sdk" LC_ALL=C CI=true "\$stage\/sdk\/bin\/cache\/dart-sdk\/bin\/dart" pub get --enforce-lockfile/);
+  assert.match(inside,/cd packages\/flutter_tools\s+FLUTTER_ROOT=\/sdk \/sdk\/bin\/cache\/dart-sdk\/bin\/dart pub get --offline --enforce-lockfile/);
+  assert.equal((inside.match(/dart pub get --offline --enforce-lockfile/g)||[]).length,2);
+  assert.match(inside,/sdk-tool-package-config-missing/);
+  assert.match(inside,/sdk-tool-source-mutated/);
+  assert.match(inside,/post-test-sdk-tool-source-mutated/);
+  assert.match(setup,/'sdk-tool-source.sha256 sdk-tool-source.sha256'/);
+  assert.match(setup,/mount -o remount,bind,ro,nosuid,nodev,noexec/);
+  assert.match(inside,/\/input\/sdk-tool-source.sha256:\*/);
+  assert.match(src,/sdk-tool-prep-lock-mutated/);
+  assert.doesNotMatch(inside,/pub get(?! --offline)|--no-enforce-lockfile|PUB_HOSTED_URL=/);
+  assert.ok(inside.indexOf('sdk-tool-source-mutated')<inside.indexOf('flutter test --no-pub'));
+});

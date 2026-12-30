@@ -163,7 +163,7 @@ function assertExactIsolatedFirestorePreflight(source) {
 }
 
 test("actual integration routing source has no alternate environment project literals", () => {
-  const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js", "advertising-intake.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
+  const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js", "advertising-intake.integration.test.js", "direct-text-read.integration.test.js", "owner-control-negative.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
   let isolatedBusinessCount=0;
   for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
     const source = fs.readFileSync(file, "utf8");
@@ -178,7 +178,7 @@ test("actual integration routing source has no alternate environment project lit
 });
 
 test("exact business source contracts reject missing, late or environment-only spoofed gate",()=>{
- for(const name of ["guest-privacy.integration.test.js","premium-profile.integration.test.js","advertising-intake.integration.test.js"]){
+ for(const name of ["guest-privacy.integration.test.js","premium-profile.integration.test.js","advertising-intake.integration.test.js","direct-text-read.integration.test.js","owner-control-negative.integration.test.js"]){
  const source=fs.readFileSync(path.join(root,"functions/test/integration",name),"utf8");
  assert.doesNotThrow(()=>assertExactIsolatedFirestorePreflight(source));
  const gate="const route=requireVerifiedAdminSdkRoute();";

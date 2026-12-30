@@ -202,3 +202,49 @@ test("an unrelated reconciled reservation does not strand direct-call cutoff",as
  assert.equal((await l.run(callId,"trusted")).status,"independent-closure-recorded");
  assert.equal(l.effects.length,2);
 });
+
+test('established direct CALLS room revokes on exact current canonical authority loss, not merely terminal status',async()=>{
+ const mutations=[
+  f=>f.docs.get(path.call).leftUids=['accepted'],f=>f.docs.get(path.call).rejectedUids=['accepted'],
+  f=>f.docs.get(path.call).acceptedUids=[],f=>f.docs.get(path.call).participantUids=['caller','other'],
+  f=>f.docs.get(path.call).targetId='new-chat',f=>f.docs.get(path.call).mode='video',
+  f=>f.docs.get(path.call).maxDurationEndsAt=now+30000,f=>f.docs.delete(path.call),
+  f=>f.docs.get('users/accepted').accountStatus='suspended',f=>f.docs.get('users/caller').blockedUids=['accepted'],
+  f=>f.docs.get('directChats/chat').participantUids=['caller','other'],f=>f.docs.delete('activeDirectCallMemberLocks/accepted'),
+  f=>f.docs.delete('users/accepted/entitlements/voice_call_24h'),f=>f.docs.get('users/accepted/entitlements/voice_call_24h').expiresAt=now+1,
+  f=>f.docs.get(path.call+'/providerConsents/accepted').uid='other',f=>f.docs.get(path.call+'/providerConsents/accepted').callId='other_call',
+  f=>f.docs.get(path.call+'/providerConsents/accepted').provider='videosdk',f=>f.docs.get(path.call+'/providerConsents/accepted').providerResourceId='other_account',
+  f=>f.docs.get(path.call+'/providerConsents/accepted').expiresAtMs=now+50000,
+  f=>{f.docs.set('activeCallMemberLocks/accepted',{callId:'different_active_direct_call'});f.docs.set('callSessions/different_active_direct_call',{scope:'direct',status:'ringing',callerUid:'accepted',participantUids:['accepted','other'],acceptedUids:[]})},
+ ];
+ for(const mutate of mutations){
+  const f=fixture('direct');await f.handler(f.call('accepted'));const opaqueIds=[...f.docs.get(path.cutoffPlan).participantIds];
+  mutate(f);f.setTime(now+2);const l=lifecycle(f);
+  assert.equal((await l.run(callId,'trusted')).status,'independent-closure-recorded');
+  assert.deepEqual(l.effects.map(e=>e.identity),opaqueIds);assert.equal(l.observations.length,1);
+  assert.equal((await l.run(callId,'trusted')).status,'independent-closure-recorded');assert.equal(l.effects.length,2);
+  await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+  assert.equal(f.docs.get(path.ledger).reserved.hosts,2);
+ }
+});
+test('old unbound direct reservations cannot issue anew; their already-bound provider room is closed, never remapped',async()=>{
+ const f=fixture('direct');await f.handler(f.call('accepted'));delete f.docs.get(path.reservation).directAuthorityDigest;
+ await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+ const l=lifecycle(f);assert.equal((await l.run(callId,'trusted')).status,'independent-closure-recorded');
+ assert.equal(l.effects.length,2);assert.equal(f.docs.get(path.ledger).reserved.hosts,2);
+});
+test('a deadline crossing during exact authority reads closes the reserved room before release',async()=>{
+ const f=fixture('direct');await f.handler(f.call('accepted'));
+ const base=f.options.store;const l=lifecycle(f,{options:{store:{runTransaction:(work)=>base.runTransaction(tx=>work({...tx,get:async p=>{
+  const v=await tx.get(p);if(p==='directChats/chat')f.setTime(f.docs.get(path.cutoffPlan).startByMs);return v;
+ }}))}}});
+ assert.equal((await l.run(callId,'trusted')).status,'independent-closure-recorded');assert.equal(l.effects.length,2);
+ assert.equal(f.docs.get(path.reservation).cutoff.closedAtMs,f.docs.get(path.cutoffPlan).startByMs);
+});
+test('join refuses slow transaction whose canonical entitlement expires during reads',async()=>{
+ const f=fixture('direct');f.docs.get('users/accepted/entitlements/voice_call_24h').expiresAt=now+1;
+ const base=f.options.store;const handler=create({...f.options,store:{runTransaction:work=>base.runTransaction(tx=>work({...tx,get:async p=>{
+  const v=await tx.get(p);if(p==='directChats/chat')f.setTime(now+2);return v;
+ }}))}});
+ await assert.rejects(()=>handler(f.call('accepted')),/DENIED/);assert.equal(f.docs.has(path.reservation),false);
+});

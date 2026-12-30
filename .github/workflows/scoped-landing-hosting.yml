@@ -106,9 +106,7 @@ jobs:
           [[ "$OWNER_ACCEPTANCE_EVIDENCE_SHA256" =~ ^[a-f0-9]{64}$ ]]
           test "$(git rev-parse HEAD)" = "$SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT" > "$RUNNER_TEMP/actual-build-run.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/actual-build-jobs.json"
-          python3 scripts/verify_scoped_landing_release.py run "$RUNNER_TEMP/actual-build-run.json" "$RUNNER_TEMP/actual-build-jobs.json" "$SHA" "$BUILD_RUN" "$BUILD_ATTEMPT"
+          bash scripts/scoped-landing-verify-build-run.sh "$SHA" "$BUILD_RUN" "$BUILD_ATTEMPT" "$RUNNER_TEMP/actual-build-proof"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/actual-artifacts.json"
           for role in candidate attestation; do
             name="scoped-landing-$role-$SHA-$BUILD_RUN-$BUILD_ATTEMPT"
@@ -138,8 +136,7 @@ jobs:
           jq -e --arg sha "$PRIOR_SHA" --arg run "$PRIOR_RELEASE_RUN" '.total_count==1 and (.jobs[0].run_id|tostring)==$run and .jobs[0].head_sha==$sha and .jobs[0].status=="completed" and .jobs[0].conclusion=="success" and ([.jobs[0].steps[]|select(.name=="Verify exact live bytes and deny protected paths; final device acceptance is separate" and .conclusion=="success")]|length)==1' "$RUNNER_TEMP/previous-hosting-jobs.json" >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_BUILD_RUN" > "$RUNNER_TEMP/previous-build-run.json"
           build_attempt="$(jq -er .run_attempt "$RUNNER_TEMP/previous-build-run.json")"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_BUILD_RUN/attempts/$build_attempt/jobs?per_page=100" > "$RUNNER_TEMP/previous-build-jobs.json"
-          python3 scripts/verify_scoped_landing_release.py run "$RUNNER_TEMP/previous-build-run.json" "$RUNNER_TEMP/previous-build-jobs.json" "$PRIOR_SHA" "$PRIOR_BUILD_RUN" "$build_attempt"
+          bash scripts/scoped-landing-verify-build-run.sh "$PRIOR_SHA" "$PRIOR_BUILD_RUN" "$build_attempt" "$RUNNER_TEMP/previous-build-proof"
           download_previous() {
             local run="$1" name="$2" target="$3" row id digest
             gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" > "$RUNNER_TEMP/previous-list.json"

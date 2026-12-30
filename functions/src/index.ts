@@ -32,6 +32,7 @@ import { validateDirectMessageInput } from "./direct-message";
 import { isChatRetentionMode, resolveChatRetentionMode, temporaryChatExpiryAtMs, chatTextRetentionMs, chatMediaExpiryAtMs, chatMediaDeliveryExpiryAtMs } from "./chat-retention-policy";
 import { validateSafetyReportInput, validateSafetyAppealInput } from "./safety-cases";
 import { createDirectChatId } from "./direct-chat-id";
+import { isDirectMemberIdentity, exactDirectChatPeer, directChatMembersEligible } from "./direct-chat-access";
 import { encodeMemberMessagePageToken, validateMemberMessagePageRequest } from "./member-message-pagination";
 import { isMessageReadByPeer, shouldAdvanceReadReceipt } from "./direct-message-receipts";
 import { hasActiveBiometricVerification } from "./biometric-verification";
@@ -3073,13 +3074,15 @@ async function collectUnavailableConversationMediaIds(
 
 export const getDirectMessages = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  if (!isDirectMemberIdentity(request.auth?.token)) throw new HttpsError("permission-denied", "المحادثات الخاصة متاحة للأعضاء فقط.");
   let pageRequest: ReturnType<typeof validateMemberMessagePageRequest>;
   try {
     pageRequest = validateMemberMessagePageRequest(request.data ?? {});
   } catch {
     throw new HttpsError("invalid-argument", "مؤشر صفحة الرسائل غير صالح.");
   }
-  const user = await db.collection("users").doc(uid).get();
+  const userRef = db.collection("users").doc(uid);
+  const user = await userRef.get();
   if (!user.exists || user.data()?.profileCompleted !== true ||
       !isMemberAccountInGoodStanding(user.data())) {
     throw new HttpsError("permission-denied", "حالة العضوية لا تسمح بقراءة المحادثات حالياً.");
@@ -3104,6 +3107,15 @@ export const getDirectMessages = onCall(async (request) => {
   // A valid peer pair may open an empty conversation before the first message.
   if (!chat.exists) {
     if (expectedPeerChatId !== null && chatId === expectedPeerChatId) {
+      const emptyPeer = exactDirectChatPeer(chatId, [uid, peerUid], uid);
+      if (!emptyPeer) throw new HttpsError("permission-denied", "معرف الطرف الآخر غير صالح.");
+      const [freshUser, freshPeer, freshChat] = await db.getAll(
+        userRef, db.collection("users").doc(emptyPeer), chatRef,
+      );
+      if (!freshUser.exists || !freshPeer.exists || !directChatMembersEligible(uid, emptyPeer, freshUser.data(), freshPeer.data())) {
+        throw new HttpsError("permission-denied", "لا تتوفر أهلية فتح المحادثة بين الحسابين.");
+      }
+      if (freshChat.exists) throw new HttpsError("aborted", "تغيرت حالة المحادثة؛ أعد المحاولة.");
       return { chatId, messages: [], peerLastReadAt: null };
     }
     throw new HttpsError("not-found", "المحادثة غير موجودة.");
@@ -3112,23 +3124,14 @@ export const getDirectMessages = onCall(async (request) => {
   if (directChatAccessExpired(chatDataForRetention)) {
     throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
   }
-  const participants = chatDataForRetention.participantUids;
-  if (!Array.isArray(participants) || participants.length !== 2 ||
-      participants.some((value) => typeof value !== "string") ||
-      participants[0] === participants[1] || !participants.includes(uid)) {
+  const participants = chatDataForRetention.participantUids as string[];
+  const peer = exactDirectChatPeer(chatId, participants, uid);
+  if (!peer || (typeof peerUid === "string" && peerUid !== peer)) {
     throw new HttpsError("permission-denied", "ليست لديك صلاحية قراءة هذه المحادثة.");
   }
-  const peer = participants.find((participant) => participant !== uid)!;
-  if (typeof peerUid === "string" && peerUid !== peer) {
-    throw new HttpsError("permission-denied", "معرف الطرف الآخر لا يطابق أطراف المحادثة.");
-  }
-  const peerSnapshot = await db.collection("users").doc(peer).get();
-  const currentUserData = user.data() ?? {};
-  const peerData = peerSnapshot.data() ?? {};
-  const currentBlocks = Array.isArray(currentUserData.blockedUids) ? currentUserData.blockedUids : [];
-  const peerBlocks = Array.isArray(peerData.blockedUids) ? peerData.blockedUids : [];
-  if (!peerSnapshot.exists || !isMemberAccountInGoodStanding(peerData) ||
-      currentBlocks.includes(peer) || peerBlocks.includes(uid)) {
+  const peerRef = db.collection("users").doc(peer);
+  const peerSnapshot = await peerRef.get();
+  if (!peerSnapshot.exists || !directChatMembersEligible(uid, peer, user.data(), peerSnapshot.data())) {
     throw new HttpsError("permission-denied", "لم تعد هذه المحادثة متاحة بسبب حالة العضوية أو إعدادات الحظر.");
   }
   const textLifetimeMs = chatTextRetentionMs(resolveChatRetentionMode(chatDataForRetention.retentionMode));
@@ -3179,7 +3182,20 @@ export const getDirectMessages = onCall(async (request) => {
   const receiptSnapshots = await db.getAll(...receiptRefs);
   const peerReceipt = receiptSnapshots[participants.indexOf(peer)].data() ?? {};
   const peerLastReadAt = peerReceipt.lastReadMessageCreatedAt?.toMillis?.() ?? null;
-  if (directChatAccessExpired(chatData)) throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
+  // Recheck the same exact pair/current membership before projecting content:
+  // a concurrent block, suspension, pair change or retention change cannot
+  // turn an earlier authorization into a continued read grant.
+  const [freshChat, freshUser, freshPeer] = await db.getAll(chatRef, userRef, peerRef);
+  const freshData = freshChat.data() ?? {};
+  if (!freshChat.exists || directChatAccessExpired(freshData) || directChatAccessExpired(chatData) ||
+      freshData.retentionMode !== chatData.retentionMode || directTemporaryAccessDeadlineMs(freshData) !== directTemporaryAccessDeadlineMs(chatData) ||
+      (freshData.messageDeletionRevision ?? 0) !== (chatData.messageDeletionRevision ?? 0)) {
+    throw new HttpsError("not-found", "تغيرت حالة المحادثة أو انتهت مدة صلاحيتها.");
+  }
+  if (exactDirectChatPeer(chatId, freshData.participantUids, uid) !== peer || !freshUser.exists || !freshPeer.exists ||
+      !directChatMembersEligible(uid, peer, freshUser.data(), freshPeer.data())) {
+    throw new HttpsError("permission-denied", "لم تعد المحادثة متاحة للحسابين.");
+  }
   return {
     chatId,
     peerUid: peer,
@@ -3257,7 +3273,9 @@ export const getDirectMessages = onCall(async (request) => {
  */
 export const getMyDirectChats = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
-  const userSnapshot = await db.collection("users").doc(uid).get();
+  if (!isDirectMemberIdentity(request.auth?.token)) throw new HttpsError("permission-denied", "صندوق المحادثات الخاصة متاح للأعضاء فقط.");
+  const userRef = db.collection("users").doc(uid);
+  const userSnapshot = await userRef.get();
   const currentUser = userSnapshot.data() ?? {};
   if (!userSnapshot.exists || currentUser.profileCompleted !== true ||
       !isMemberAccountInGoodStanding(currentUser)) {
@@ -3272,39 +3290,30 @@ export const getMyDirectChats = onCall(async (request) => {
   const validChats = chatsSnapshot.docs.map((document) => {
     const data = document.data();
     if (directChatAccessExpired(data)) return null;
-    const participants = data.participantUids;
-    if (!Array.isArray(participants) || participants.length !== 2 ||
-        participants.some((value: unknown) => typeof value !== "string") ||
-        participants[0] === participants[1] || !participants.includes(uid)) {
-      return null;
-    }
-    const peerUid = participants.find((participant: string) => participant !== uid);
-    return typeof peerUid === "string" ? { document, data, peerUid } : null;
+    const peerUid = exactDirectChatPeer(document.id, data.participantUids, uid);
+    return peerUid ? { document, data, peerUid } : null;
   }).filter((value): value is NonNullable<typeof value> => value !== null);
 
   if (validChats.length === 0) return { chats: [] };
 
-  const peerSnapshots = await db.getAll(
-    ...validChats.map(({ peerUid }) => db.collection("users").doc(peerUid)),
-  );
   const receiptSnapshots = await db.getAll(
-    ...validChats.map(({ document }) =>
-      document.ref.collection("readReceipts").doc(uid),
-    ),
+    ...validChats.map(({ document }) => document.ref.collection("readReceipts").doc(uid)),
   );
-  const currentBlocks = new Set(
-    Array.isArray(currentUser.blockedUids) ? currentUser.blockedUids : [],
+  // Final bounded recheck after receipt reads. At most the same 50 selected
+  // chat refs, their exact peer profiles, and this member's profile. Never
+  // project a stale pair, preview or eligibility from the earlier query.
+  const [freshUserSnapshot, ...freshRows] = await db.getAll(
+    userRef, ...validChats.flatMap(({ document, peerUid }) => [document.ref, db.collection("users").doc(peerUid)]),
   );
-
-  const chats = validChats.flatMap((chat, index) => {
-    const peerSnapshot = peerSnapshots[index];
-    const peer = peerSnapshot.data() ?? {};
-    const peerBlocks = Array.isArray(peer.blockedUids) ? peer.blockedUids : [];
-    if (!peerSnapshot.exists || peer.profileCompleted !== true ||
-        !isMemberAccountInGoodStanding(peer) || currentBlocks.has(chat.peerUid) ||
-        peerBlocks.includes(uid)) {
-      return [];
-    }
+  if (!freshUserSnapshot.exists || freshUserSnapshot.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(freshUserSnapshot.data())) {
+    throw new HttpsError("permission-denied", "لم يعد الحساب مؤهلاً لصندوق المحادثات.");
+  }
+  const chats = validChats.flatMap((candidate, index) => {
+    const freshChat = freshRows[index * 2], peerSnapshot = freshRows[index * 2 + 1];
+    const data = freshChat.data() ?? {}, peer = peerSnapshot.data() ?? {};
+    if (!freshChat.exists || exactDirectChatPeer(candidate.document.id, data.participantUids, uid) !== candidate.peerUid ||
+        !peerSnapshot.exists || !directChatMembersEligible(uid, candidate.peerUid, freshUserSnapshot.data(), peer)) return [];
+    const chat = { ...candidate, data };
 
     const receipt = receiptSnapshots[index].data() ?? {};
     if (directChatAccessExpired(chat.data)) return [];
@@ -3615,7 +3624,9 @@ export const deleteDirectMessageForEveryone = onCall(async (request) => {
  */
 export const markDirectChatRead = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
-  const user = await db.collection("users").doc(uid).get();
+  if (!isDirectMemberIdentity(request.auth?.token)) throw new HttpsError("permission-denied", "إيصالات المحادثات الخاصة متاحة للأعضاء فقط.");
+  const userRef = db.collection("users").doc(uid);
+  const user = await userRef.get();
   if (!user.exists || user.data()?.profileCompleted !== true ||
       !isMemberAccountInGoodStanding(user.data())) {
     throw new HttpsError("permission-denied", "حالة العضوية لا تسمح بتحديث إيصالات القراءة.");
@@ -3631,21 +3642,11 @@ export const markDirectChatRead = onCall(async (request) => {
   if (directChatAccessExpired(readChatData)) {
     throw new HttpsError("not-found", "انتهت مدة المحادثة المؤقتة.");
   }
-  const participants = readChatData.participantUids;
-  if (!Array.isArray(participants) || participants.length !== 2 ||
-      !participants.includes(uid) ||
-      participants.some((value) => typeof value !== "string") ||
-      participants[0] === participants[1]) {
-    throw new HttpsError("permission-denied", "ليست لديك صلاحية تحديث حالة قراءة هذه المحادثة.");
-  }
-  const peerUid = participants.find((participant) => participant !== uid)!;
-  const peerSnapshot = await db.collection("users").doc(peerUid).get();
-  const currentUserData = user.data() ?? {};
-  const peerData = peerSnapshot.data() ?? {};
-  const currentBlocks = Array.isArray(currentUserData.blockedUids) ? currentUserData.blockedUids : [];
-  const peerBlocks = Array.isArray(peerData.blockedUids) ? peerData.blockedUids : [];
-  if (!peerSnapshot.exists || !isMemberAccountInGoodStanding(peerData) ||
-      currentBlocks.includes(peerUid) || peerBlocks.includes(uid)) {
+  const peerUid = exactDirectChatPeer(chatId, readChatData.participantUids, uid);
+  if (!peerUid) throw new HttpsError("permission-denied", "ليست لديك صلاحية تحديث حالة قراءة هذه المحادثة.");
+  const peerRef = db.collection("users").doc(peerUid);
+  const peerSnapshot = await peerRef.get();
+  if (!peerSnapshot.exists || !directChatMembersEligible(uid, peerUid, user.data(), peerSnapshot.data())) {
     throw new HttpsError("permission-denied", "لا يمكن تحديث إيصال قراءة محادثة محظورة أو غير متاحة.");
   }
   const latestSnapshot = await chatRef.collection("messages")
@@ -3662,16 +3663,18 @@ export const markDirectChatRead = onCall(async (request) => {
   if (!directTextReadable(readChatData, latestCreatedAt)) return { marked: false };
   const receiptRef = chatRef.collection("readReceipts").doc(uid);
   await db.runTransaction(async (transaction) => {
-    const [freshChat, existingReceipt] = await Promise.all([
-      transaction.get(chatRef),
-      transaction.get(receiptRef),
+    const [freshChat, existingReceipt, freshUser, freshPeer, freshMessage] = await Promise.all([
+      transaction.get(chatRef), transaction.get(receiptRef), transaction.get(userRef),
+      transaction.get(peerRef), transaction.get(latest.ref),
     ]);
-    const freshParticipants = freshChat.data()?.participantUids;
-    if (!freshChat.exists || !Array.isArray(freshParticipants) ||
-        freshParticipants.length !== 2 || !freshParticipants.includes(uid) ||
-        freshParticipants.some((value) => typeof value !== "string") ||
-        freshParticipants[0] === freshParticipants[1]) {
-      throw new HttpsError("permission-denied", "لم تعد عضواً في هذه المحادثة.");
+    if (!freshChat.exists || exactDirectChatPeer(chatId, freshChat.data()?.participantUids, uid) !== peerUid ||
+        !freshUser.exists || !freshPeer.exists || !directChatMembersEligible(uid, peerUid, freshUser.data(), freshPeer.data())) {
+      throw new HttpsError("permission-denied", "لم تعد عضواً مؤهلاً في هذه المحادثة.");
+    }
+    const freshCreatedAt = freshMessage.data()?.createdAt;
+    if (!freshMessage.exists || !(freshCreatedAt instanceof Timestamp) || freshCreatedAt.toMillis() !== latestCreatedAt.toMillis() ||
+        freshMessage.data()?.deletionPending === true || (Array.isArray(freshMessage.data()?.deletedForUids) && freshMessage.data()!.deletedForUids.includes(uid))) {
+      throw new HttpsError("not-found", "لم تعد أحدث رسالة متاحة للقراءة.");
     }
     if (!directTextReadable(freshChat.data() ?? {}, latestCreatedAt)) {
       throw new HttpsError("not-found", "انتهت مدة الرسالة أو المحادثة.");

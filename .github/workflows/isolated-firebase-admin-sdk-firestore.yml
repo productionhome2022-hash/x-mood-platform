@@ -18,6 +18,8 @@ on:
       - "functions/test/integration/guest-privacy.integration.test.js"
       - "functions/test/integration/premium-profile.integration.test.js"
       - "functions/test/integration/advertising-intake.integration.test.js"
+      - "functions/test/integration/direct-text-read.integration.test.js"
+      - "functions/test/integration/owner-control-negative.integration.test.js"
       - "functions/tsconfig.json"
       - "functions/src/**"
   workflow_dispatch:

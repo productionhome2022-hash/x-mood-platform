@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs only isolated Firebase Admin SDK Firestore probe, guest privacy, premium profile and advertising intake integrations using the official pinned
+# Runs only isolated Firebase Admin SDK Firestore probe, guest privacy, premium profile, advertising intake, direct text read and owner-control negatives using the official pinned
 # Java emulator. No Auth/Storage/Functions emulator, ADC fetch, real credentials,
 # live provider resource request, or release authorization. Public artifact
 # caching occurs before restricted execution; all test records are isolated.
@@ -75,7 +75,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   for target in / /tmp /run /home /root /work /input /runtime /etc /dev; do
     "$awk_bin" -v target="$target" '$5==target && $0 ~ / - tmpfs / {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-isolated:$target"
   done
-  for target in /work/functions/lib /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh /input/runtime-manifest.sha256 /runtime/node /runtime/java /runtime/firestore.jar /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/node_modules /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
+  for target in /work/functions/lib /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh /input/runtime-manifest.sha256 /runtime/node /runtime/java /runtime/firestore.jar /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/node_modules /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-readonly:$target"
   done
   # Only selected runtime executables/native modules may execute; all are
@@ -83,7 +83,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   for target in /runtime/node /runtime/java /work/functions/node_modules; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ && $6 ~ /(^|,)nosuid(,|$)/ && $6 ~ /(^|,)nodev(,|$)/ && $6 !~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "runtime-mount-execution-flags:$target"
   done
-  for target in /work/functions/lib /runtime/firestore.jar /input/runtime-manifest.sha256 /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
+  for target in /work/functions/lib /runtime/firestore.jar /input/runtime-manifest.sha256 /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "data-input-executable:$target"
   done
   # Only the expected read-only system binaries and the source-bound proof
@@ -92,7 +92,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   [[ -n "$mount_rows" ]] || fail "mount-inventory-empty"
   while read -r target kind; do
     case "$target:$kind" in
-      /:tmpfs|/tmp:tmpfs|/run:tmpfs|/home:tmpfs|/root:tmpfs|/work:tmpfs|/input:tmpfs|/runtime:tmpfs|/etc:tmpfs|/dev:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/input/proof.sh:*|/input/runtime-manifest.sha256:*|/runtime/node:*|/runtime/java:*|/runtime/firestore.jar:*|/work/firebase.json:*|/work/firestore.rules:*|/work/functions/package.json:*|/work/functions/package-lock.json:*|/work/functions/node_modules:*|/work/functions/test/rules/firebase-admin-sdk-firestore.test.js:*|/work/functions/test/integration/guest-privacy.integration.test.js:*|/work/functions/test/integration/premium-profile.integration.test.js:*|/work/functions/test/integration/advertising-intake.integration.test.js:*|/work/functions/lib:*|/work/functions/scripts/local-emulator-routing.cjs:*|/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs:*|/dev/null:*|/dev/random:*|/dev/urandom:*) ;;
+      /:tmpfs|/tmp:tmpfs|/run:tmpfs|/home:tmpfs|/root:tmpfs|/work:tmpfs|/input:tmpfs|/runtime:tmpfs|/etc:tmpfs|/dev:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/input/proof.sh:*|/input/runtime-manifest.sha256:*|/runtime/node:*|/runtime/java:*|/runtime/firestore.jar:*|/work/firebase.json:*|/work/firestore.rules:*|/work/functions/package.json:*|/work/functions/package-lock.json:*|/work/functions/node_modules:*|/work/functions/test/rules/firebase-admin-sdk-firestore.test.js:*|/work/functions/test/integration/guest-privacy.integration.test.js:*|/work/functions/test/integration/premium-profile.integration.test.js:*|/work/functions/test/integration/advertising-intake.integration.test.js:*|/work/functions/test/integration/direct-text-read.integration.test.js:*|/work/functions/test/integration/owner-control-negative.integration.test.js:*|/work/functions/lib:*|/work/functions/scripts/local-emulator-routing.cjs:*|/work/functions/scripts/verified-firebase-admin-sdk-preflight.cjs:*|/dev/null:*|/dev/random:*|/dev/urandom:*) ;;
       *) fail "unexpected-mount:$target";;
     esac
   done <<< "$mount_rows"
@@ -153,14 +153,17 @@ if [[ "${1:-}" == "--inside" ]]; then
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
   # credential exclusions and listener before importing Firebase Admin SDK.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firebase-admin-sdk-firestore-suite-failed"; }
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firebase-admin-sdk-firestore-suite-failed"; }
   /usr/bin/cat "$HOME/results.tap"
-  expected_tests="$(/usr/bin/grep -h '^test("' /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js | /usr/bin/wc -l)"
+  expected_tests="$(/usr/bin/grep -h '^test("' /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js | /usr/bin/wc -l)"
   [[ "$expected_tests" -gt 0 ]] || fail "admin-sdk-probe-test-inventory-empty"
-  [[ "$(/usr/bin/grep -Fc 'SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$HOME/results.tap")" == 4 ]] || fail "child-proof-marker-missing"
+  [[ "$(/usr/bin/grep -Fc 'SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$HOME/results.tap")" == 6 ]] || fail "child-proof-marker-missing"
   [[ "$(/usr/bin/grep -Fc 'GUEST_PRIVACY_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "guest-privacy-injection-proof-missing"
   [[ "$(/usr/bin/grep -Fc 'PREMIUM_PROFILE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "premium-profile-injection-proof-missing"
   [[ "$(/usr/bin/grep -Fc 'ADVERTISING_INTAKE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "advertising-intake-injection-proof-missing"
+  [[ "$(/usr/bin/grep -Fc 'DIRECT_TEXT_READ_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "direct-text-read-injection-proof-missing"
+  [[ "$(/usr/bin/grep -Fc 'OWNER_CONTROL_NEGATIVE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "owner-control-negative-injection-proof-missing"
+  [[ "$(/usr/bin/grep -Fc 'OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS' "$HOME/results.tap")" == 1 ]] || fail "owner-control-negative-zero-attempts-proof-missing"
   [[ "$(/usr/bin/grep -Fc 'FIREBASE_ADMIN_SDK_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "credential-zero-proof-missing"
   /usr/bin/grep -Fxq "# tests $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq "# pass $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq '# fail 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# skipped 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# cancelled 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# todo 0' "$HOME/results.tap" || fail "required-admin-sdk-probe-results-incomplete"
   kill -0 "$emulator_pid" 2>/dev/null || fail "daemon-died-during-tests"
@@ -217,7 +220,7 @@ if [[ "${1:-}" == "--setup" ]]; then
   bind_ro_file "$stage/runtime-manifest.sha256" input/runtime-manifest.sha256
   bind_ro_file "$stage/node" runtime/node
   bind_ro_file "$stage/firestore.jar" runtime/firestore.jar
-  for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
+  for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/test/integration/direct-text-read.integration.test.js functions/test/integration/owner-control-negative.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
     bind_ro_file "$stage/source/$relative" "work/$relative"
   done
   for spec in "java runtime/java" "source/functions/node_modules work/functions/node_modules"; do
@@ -281,10 +284,10 @@ global_npmrc="$stage/public-home/global.npmrc"
 /usr/bin/install -m 0600 /dev/null "$user_npmrc"
 /usr/bin/install -m 0600 /dev/null "$global_npmrc"
 [[ -f "$user_npmrc" && ! -L "$user_npmrc" && ! -s "$user_npmrc" && -f "$global_npmrc" && ! -L "$global_npmrc" && ! -s "$global_npmrc" && "$(stat -c '%d:%i' "$user_npmrc")" != "$(stat -c '%d:%i' "$global_npmrc")" ]] || fail "public-npm-config-not-distinct-and-empty"
-for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs tool/isolated_firebase_admin_sdk_preflight.test.cjs; do
+for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/test/integration/direct-text-read.integration.test.js functions/test/integration/owner-control-negative.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs tool/isolated_firebase_admin_sdk_preflight.test.cjs; do
   git -C "$repo" show "$expected_sha:$relative" | cmp -s - "$repo/$relative" || fail "runtime-input-not-commit-exact:$relative"
 done
-for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
+for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/test/integration/direct-text-read.integration.test.js functions/test/integration/owner-control-negative.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do
   git -C "$repo" show "$expected_sha:$relative" > "$stage/source/$relative"
 done
 # Stage only committed TypeScript source and tsconfig; compare to the exact
@@ -347,7 +350,7 @@ record_digest "$stage/node" runtime/node
 record_digest "$stage/java/bin/java" runtime/java/bin/java
 record_digest "$stage/java/release" runtime/java/release
 record_digest "$stage/firestore.jar" runtime/firestore.jar
-for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do record_digest "$stage/source/$relative" "work/$relative"; done
+for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firebase-admin-sdk-firestore.test.js functions/test/integration/guest-privacy.integration.test.js functions/test/integration/premium-profile.integration.test.js functions/test/integration/advertising-intake.integration.test.js functions/test/integration/direct-text-read.integration.test.js functions/test/integration/owner-control-negative.integration.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firebase-admin-sdk-preflight.cjs; do record_digest "$stage/source/$relative" "work/$relative"; done
 [[ -z "$(find "$stage/source/functions/lib" ! -type d ! -type f -print -quit)" ]] || fail "compiled-business-nonregular-input"
 while IFS= read -r file; do
   relative="${file#"$stage/source/"}"
@@ -365,7 +368,7 @@ record_digest "$stage/source/functions/node_modules/firebase-admin/package.json"
 record_digest "$stage/source/functions/node_modules/firebase-tools/lib/emulator/downloadableEmulatorInfo.json" work/functions/node_modules/firebase-tools/lib/emulator/downloadableEmulatorInfo.json
 cp "$stage/runtime-manifest.sha256" "$out/runtime-manifest.sha256"
 chmod -R a-w "$stage/source" "$stage/java" "$stage/node" "$stage/firestore.jar" "$stage/runtime-manifest.sha256"
-printf 'locked_cli=15.37.0\nfirestore_jar=1.22.0\nproject=mawda-app-2026\nonly_service=firestore\nactual_business_entries=guest-privacy.integration.test.js,premium-profile.integration.test.js,advertising-intake.integration.test.js\n' > "$out/runtime.txt"
+printf 'locked_cli=15.37.0\nfirestore_jar=1.22.0\nproject=mawda-app-2026\nonly_service=firestore\nactual_business_entries=guest-privacy.integration.test.js,premium-profile.integration.test.js,advertising-intake.integration.test.js,direct-text-read.integration.test.js,owner-control-negative.integration.test.js\n' > "$out/runtime.txt"
 rootfs="$(mktemp -d /tmp/xmood-firebase-admin-sdk-root.XXXXXXXX)"
 # Independent negative control: supplying the host namespace as if the proof
 # were isolated must fail with no success marker, before privileged setup.
@@ -401,6 +404,6 @@ PY
 fi
 [[ "$(grep -Ec '^FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY tests=[1-9][0-9]* release_authorized=false$' "$out/proof.txt")" == 1 ]] || fail "success-proof-marker-missing"
 printf 'status=FIREBASE_ADMIN_SDK_FIRESTORE_ONLY_PASS\nsource_sha=%s\nactual_emulator=FIREBASE_ADMIN_SDK_FIRESTORE_ONLY\ncredential_attempts=0
-business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_AND_ADVERTISING_INTAKE_ONLY\ngeneric_admin_injection=NOT_RUN
+business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_ADVERTISING_INTAKE_DIRECT_TEXT_READ_AND_OWNER_CONTROL_NEGATIVE_ONLY\ngeneric_admin_injection=NOT_RUN
 auth_storage=BLOCKED_OR_NOT_RUN\nrelease_authorized=false\n' "$expected_sha" > "$out/status.txt"
 cat "$out/status.txt"

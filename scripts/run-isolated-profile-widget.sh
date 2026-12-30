@@ -52,7 +52,7 @@ if [[ "${1:-}" == --inside ]]; then
   # disposable public dependency trees are available inside this new root.
   while read -r target kind; do
     case "$target:$kind" in
-      /:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/work:*|/sdk:*|/pub-cache:*|/input/proof.sh:*|/input/source.sha256:*|/dev/null:*|/dev/random:*|/dev/urandom:*|/dev/zero:*) ;;
+      /:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/work:*|/sdk:*|/pub-cache:*|/input/proof.sh:*|/input/source.sha256:*|/input/sdk-tool-source.sha256:*|/dev/null:*|/dev/random:*|/dev/urandom:*|/dev/zero:*) ;;
       *) die unexpected-mount;;
     esac
   done <<< "$(/usr/bin/mawk '{for(i=7;i<=NF;i++) if($i=="-"){print $5,$(i+1);break}}' /proc/self/mountinfo)"
@@ -72,12 +72,27 @@ if [[ "${1:-}" == --inside ]]; then
   cd /work
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-integrity
   echo "${prefix}_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent"
-  # Resolve the reviewed lockfile with the actual pinned Dart binary, not
+  # Flutter's universal PubDependencies artifact checks the Flutter tool's
+  # own package_config roots even when the app test passes --no-pub. The SDK
+  # was relocated, so resolve its independently prepared exact lockfile inside
+  # the namespace first. Do not fetch advisories during offline execution;
+  # both application and Flutter tool dependencies were resolved publicly in
+  # credential-free preparation. Verify the same exact SDK lockfile bytes.
+  [[ -x /sdk/bin/cache/dart-sdk/bin/dart ]] || die dart-runtime-missing
+  (
+    cd /sdk
+    sha256sum -c --strict /input/sdk-tool-source.sha256 >/dev/null || die sdk-tool-source-integrity
+    cd packages/flutter_tools
+    FLUTTER_ROOT=/sdk /sdk/bin/cache/dart-sdk/bin/dart pub get --offline --enforce-lockfile
+    [[ -f .dart_tool/package_config.json && ! -L .dart_tool/package_config.json ]] || die sdk-tool-package-config-missing
+    cd /sdk
+    sha256sum -c --strict /input/sdk-tool-source.sha256 >/dev/null || die sdk-tool-source-mutated
+  )
+  # Resolve the reviewed application lockfile with the actual pinned Dart binary, not
   # Flutter's wrapper (which attempted a pub.dev advisory connection despite
   # --offline in the exact isolated 54ec7611 run). Public dependency and
   # advisory retrieval already ran in preparation. The direct offline Pub
   # invocation keeps all network restrictions and resolves sandbox paths.
-  [[ -x /sdk/bin/cache/dart-sdk/bin/dart ]] || die dart-runtime-missing
   FLUTTER_ROOT=/sdk /sdk/bin/cache/dart-sdk/bin/dart pub get --offline --enforce-lockfile
   [[ -f /work/.dart_tool/package_config.json && ! -L /work/.dart_tool/package_config.json ]] || die package-config-missing
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-mutated
@@ -90,6 +105,7 @@ if [[ "${1:-}" == --inside ]]; then
     *) die unreviewed-suite ;;
   esac
   sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
+  (cd /sdk && sha256sum -c --strict /input/sdk-tool-source.sha256 >/dev/null) || die post-test-sdk-tool-source-mutated
   echo "${prefix}_EXECUTION_FINISHED release_authorized=false"
   exit 0
 fi
@@ -119,7 +135,7 @@ if [[ "${1:-}" == --setup ]]; then
     mount --bind "$stage/$from" "$rootfs/$to"
     mount -o remount,bind,nosuid,nodev "$rootfs/$to"
   done
-  for spec in 'proof.sh proof.sh' 'source.sha256 source.sha256'; do
+  for spec in 'proof.sh proof.sh' 'source.sha256 source.sha256' 'sdk-tool-source.sha256 sdk-tool-source.sha256'; do
     read -r from to <<< "$spec"
     : > "$rootfs/input/$to"
     mount --bind "$stage/$from" "$rootfs/input/$to"
@@ -157,7 +173,7 @@ select_suite "$suite"
 umask 077
 mkdir -p "$out"; [[ -z "$(ls -A "$out")" ]] || die evidence-directory
 printf 'status=BLOCKED\nsource_sha=%s\nrelease_authorized=false\n' "$sha" > "$out/status.txt"
-finalize() { rc=$?; if [[ $rc != 0 ]]; then printf 'exit_code=%s\n' "$rc" >> "$out/status.txt"; fi; (cd "$out"; for f in status.txt source.sha256 launch-source.sha256 negative-proof.txt negative-proof.stderr proof.txt proof.stderr widget-events.jsonl runner.txt summary.json; do [[ ! -f "$f" ]] || sha256sum "$f"; done) > "$out/evidence.sha256"; }
+finalize() { rc=$?; if [[ $rc != 0 ]]; then printf 'exit_code=%s\n' "$rc" >> "$out/status.txt"; fi; (cd "$out"; for f in status.txt source.sha256 sdk-tool-source.sha256 launch-source.sha256 negative-proof.txt negative-proof.stderr proof.txt proof.stderr widget-events.jsonl runner.txt summary.json; do [[ ! -f "$f" ]] || sha256sum "$f"; done) > "$out/evidence.sha256"; }
 trap finalize EXIT
 repo="$(git rev-parse --show-toplevel)"
 [[ "$(git -C "$repo" rev-parse HEAD)" == "$sha" && "${GITHUB_SHA:-}" == "$sha" && "${GITHUB_REF:-}" == refs/heads/main ]] || die exact-source
@@ -201,9 +217,23 @@ cp -a "$stage/project/." "$stage/dependency-prep/"
 (
   cd "$stage/dependency-prep"
   env -i PATH="$stage/sdk/bin:/usr/sbin:/usr/bin" HOME="$stage/public-home" PUB_CACHE="$stage/pub-cache" LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true "$stage/sdk/bin/flutter" precache --linux
+  # After official SDK bootstrap, resolve its own dependencies into the same
+  # fresh public cache. Refuse missing/changed lockfiles, never fabricate one.
+  (
+    cd "$stage/sdk"
+    for f in packages/flutter_tools/pubspec.yaml packages/flutter_tools/pubspec.lock; do
+      [[ -f "$f" && ! -L "$f" ]] || die sdk-tool-lock-missing
+    done
+    sha256sum packages/flutter_tools/pubspec.yaml packages/flutter_tools/pubspec.lock > "$stage/sdk-tool-source.sha256"
+    cd packages/flutter_tools
+    env -i PATH="$stage/sdk/bin:/usr/sbin:/usr/bin" HOME="$stage/public-home" PUB_CACHE="$stage/pub-cache" FLUTTER_ROOT="$stage/sdk" LC_ALL=C CI=true "$stage/sdk/bin/cache/dart-sdk/bin/dart" pub get --enforce-lockfile
+    cd "$stage/sdk"
+    sha256sum -c --strict "$stage/sdk-tool-source.sha256" >/dev/null || die sdk-tool-prep-lock-mutated
+  )
   env -i PATH="$stage/sdk/bin:/usr/sbin:/usr/bin" HOME="$stage/public-home" PUB_CACHE="$stage/pub-cache" LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true "$stage/sdk/bin/flutter" pub get --enforce-lockfile
   sha256sum -c --strict "$stage/source.sha256" >/dev/null || die dependency-source-mutated
 )
+cp "$stage/sdk-tool-source.sha256" "$out/sdk-tool-source.sha256"
 # SDK Git configuration is needed by Flutter's own version tool. Reject
 # credential helpers, token headers, authenticated URLs, and config includes
 # rather than exposing any of those to the isolated runtime.

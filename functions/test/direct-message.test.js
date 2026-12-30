@@ -84,3 +84,29 @@ test("manual media deletion uses authoritative expiry, not a later stored timest
   assert.match(guard, /chatMediaDeliveryExpiryAtMs\(canonical, expiryMs/);
   assert.match(guard, /expiryMs !== null && expiryMs <= Date\.now\(\)/);
 });
+
+
+test("private read eligibility fails closed on guests, wrong chat ID, incomplete peer, age boundary and either block",()=>{
+ const {isDirectMemberIdentity,exactDirectChatPeer,directChatMembersEligible}=require("../lib/direct-chat-access");
+ const {createDirectChatId}=require("../lib/direct-chat-id"),uid="fixture-a",peer="fixture-b",id=createDirectChatId(uid,peer);
+ const a={profileCompleted:true,accountStatus:"active",age:24},b={profileCompleted:true,accountStatus:"active",age:25};
+ assert.equal(isDirectMemberIdentity({firebase:{sign_in_provider:"password"}}),true);
+ for(const token of [{},{firebase:{sign_in_provider:"anonymous"}},{firebase:{sign_in_provider:"ANONYMOUS"}},{firebase:{sign_in_provider:""}}])assert.equal(isDirectMemberIdentity(token),false);
+ assert.equal(exactDirectChatPeer(id,[peer,uid],uid),peer);
+ for(const [chat,parts,actor] of [["a".repeat(64),[uid,peer],uid],[id,[uid,peer],"fixture-outsider"],[id,[uid,uid],uid],[id,[uid,"bad/path"],uid],[id,[uid,peer,"extra"],uid]])assert.equal(exactDirectChatPeer(chat,parts,actor),null);
+ assert.equal(directChatMembersEligible(uid,peer,a,b),true);
+ for(const bad of [{...b,age:17},{...b,age:"25"},{...b,profileCompleted:false},{...b,accountStatus:"suspended"},{...b,blockedUids:[uid]}])assert.equal(directChatMembersEligible(uid,peer,a,bad),false);
+ assert.equal(directChatMembersEligible(uid,peer,{...a,blockedUids:[peer]},b),false);
+ assert.equal(directChatMembersEligible(uid,peer,{...a,age:0},{...b,age:1}),false);
+ assert.equal(directChatMembersEligible(uid,peer,{...a,age:121},{...b,age:122}),false);
+});
+test("actual private reads, inbox projections and receipt transaction invoke exact member guards",()=>{
+ const src=require("node:fs").readFileSync(require("node:path").join(__dirname,"../src/index.ts"),"utf8");
+ for(const [start,end] of [["getDirectMessages","getMyDirectChats"],["getMyDirectChats","deleteDirectMessageForMe"],["markDirectChatRead","sendOwnerDirectChatMessage"]]){
+  const part=src.slice(src.indexOf("export const "+start),src.indexOf("export const "+end));
+  assert.match(part,/isDirectMemberIdentity/);assert.match(part,/exactDirectChatPeer/);assert.match(part,/directChatMembersEligible/);
+ }
+ const receipt=src.slice(src.indexOf("export const markDirectChatRead"),src.indexOf("export const sendOwnerDirectChatMessage"));
+ assert.match(receipt,/transaction.get\(userRef\)[\s\S]*transaction.get\(peerRef\)[\s\S]*transaction.get\(latest.ref\)/);
+ assert.match(receipt,/directChatMembersEligible\(uid, peerUid, freshUser.data\(\), freshPeer.data\(\)\)/);
+});
