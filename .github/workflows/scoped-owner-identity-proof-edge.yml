@@ -92,12 +92,13 @@ jobs:
           dir="$RUNNER_TEMP/owner-identity-edge"
           # No link, database connection, secrets management, prune, JWT downgrade or paid operation.
           status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-before.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
-          [[ "$status" == 404 ]]
+          [[ "$status" == 200 ]]
+          jq -e '.id=="7549dcb2-aba2-4594-a165-f0acecebbd6d" and .slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true and .source_sha256=="3fd9feae38fb73cecf9580ad1672862d4ec383bfc3c1b71207392bc2c18dead7"' "$RUNNER_TEMP/owner-edge-before.json" >/dev/null
           (cd "$dir" && sha256sum -c artifact.sha256)
           "$cli" functions deploy firebase-identity-proof --workdir "$dir" --remote="$PROJECT_REF" --use-api --yes
           status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-after.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
           [[ "$status" == 200 ]]
-          jq -e '.slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true' "$RUNNER_TEMP/owner-edge-after.json" >/dev/null
+          jq -e --slurpfile previous "$RUNNER_TEMP/owner-edge-before.json" '.id==$previous[0].id and .slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true and .version>$previous[0].version' "$RUNNER_TEMP/owner-edge-after.json" >/dev/null
           mkdir -p "$RUNNER_TEMP/owner-proof-evidence"
           jq '{id,slug,status,version,verify_jwt,source_sha256,ezbr_sha256}' "$RUNNER_TEMP/owner-edge-after.json" > "$RUNNER_TEMP/owner-proof-evidence/provider-readback.json"
       - name: Smoke-test unintended caller denial; do not claim owner sign-in or database access
