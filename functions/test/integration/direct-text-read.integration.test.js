@@ -137,12 +137,47 @@ test("actual inbox final exact read refuses concurrently blocked or changed pair
   await interleaveGetAll(receiptRead,()=>f.chat.update({retentionMode:"temporary",temporaryRetentionStartedAt:Timestamp.fromMillis(clock-4*HOUR-10000),temporaryRetentionExpiresAt:Timestamp.fromMillis(clock+HOUR)}),async()=>{assert.ok(!(await getMyDirectChats.run(call(f.a))).chats.some(x=>x.chatId===f.chatId));});
  }finally{await f.close();}
 });
-test("actual empty conversation branch checks both profiles and absence immediately before return",async()=>{
- const f=await fixture(),emptyId=createDirectChatId(f.a,f.outsider),emptyRef=db.collection("directChats").doc(emptyId),orig=db.getAll.bind(db),descriptor=Object.getOwnPropertyDescriptor(db,"getAll");let done=false;
+// DocumentReference.get() in the locked Admin Firestore client delegates to
+// Firestore.getAll(this). Distinguish that initial one-document read from the
+// exact final ordered user/peer/chat batch. Interleave only after observing
+// real initial absence, and inspect the real final batch without substitution.
+async function interleaveEmptyFinalBatch(f,emptyRef,action,inspectFinal,expectedCode){
+ const actual=db.getAll.bind(db),descriptor=Object.getOwnPropertyDescriptor(db,"getAll");
+ const expectedPaths=[f.users[0].path,f.users[2].path,emptyRef.path];
+ let initialMissingReads=0,finalBatches=0;
+ Object.defineProperty(db,"getAll",{value:async(...refs)=>{
+  if(refs.length===1&&refs[0]?.path===emptyRef.path){
+   const snapshots=await actual(...refs);
+   assert.equal(finalBatches,0,"initial read must precede final batch");
+   assert.equal(snapshots.length,1);assert.equal(snapshots[0].ref.path,emptyRef.path);
+   assert.equal(snapshots[0].exists,false,"initial real chat snapshot must be absent");
+   initialMissingReads++;return snapshots;
+  }
+  if(refs.length===3&&expectedPaths.every((path,i)=>refs[i]?.path===path)){
+   assert.equal(initialMissingReads,1,"the actual initial read must already have observed absence");
+   assert.equal(finalBatches,0);finalBatches++;
+   await action();const snapshots=await actual(...refs);
+   assert.deepEqual(snapshots.map(snapshot=>snapshot.ref.path),expectedPaths);
+   inspectFinal(snapshots);return snapshots;
+  }
+  return actual(...refs);
+ },writable:true,configurable:true});
  try{
-  // Write an actual synthetic chat immediately before the final batch; do not
-  // fake the result. The old missing snapshot must not become a stale empty grant.
-  Object.defineProperty(db,"getAll",{value:async(...refs)=>{if(!done&&refs.some(r=>r.path===emptyRef.path)){done=true;await emptyRef.create({participantUids:[f.a,f.outsider].sort(),retentionMode:"normal"});}return orig(...refs);},writable:true,configurable:true});
-  await assert.rejects(getDirectMessages.run(call(f.a,{peerUid:f.outsider})),code("aborted"));assert.equal(done,true);
- }finally{if(descriptor)Object.defineProperty(db,"getAll",descriptor);else delete db.getAll;await db.recursiveDelete(emptyRef);await f.close();}
+  await assert.rejects(getDirectMessages.run(call(f.a,{peerUid:f.outsider})),code(expectedCode));
+  assert.equal(initialMissingReads,1);assert.equal(finalBatches,1);
+ }finally{if(descriptor)Object.defineProperty(db,"getAll",descriptor);else delete db.getAll;}
+}
+test("actual empty conversation branch checks both profiles and absence immediately before return",async()=>{
+ const f=await fixture(),emptyId=createDirectChatId(f.a,f.outsider),emptyRef=db.collection("directChats").doc(emptyId);
+ try{
+  // Create the actual synthetic chat strictly between the two proven reads.
+  // The final batch must see the row, and the handler must reject stale empty.
+  await interleaveEmptyFinalBatch(f,emptyRef,()=>emptyRef.create({participantUids:[f.a,f.outsider].sort(),retentionMode:"normal"}),
+   snapshots=>{assert.equal(snapshots[2].exists,true);assert.deepEqual(snapshots[2].data().participantUids,[f.a,f.outsider].sort());},"aborted");
+  assert.equal((await emptyRef.get()).exists,true);await emptyRef.delete();
+  // Also exercise a genuine peer block between reads, without creating a row.
+  await interleaveEmptyFinalBatch(f,emptyRef,()=>f.users[2].update({blockedUids:[f.a]}),
+   snapshots=>{assert.equal(snapshots[2].exists,false);assert.deepEqual(snapshots[1].data().blockedUids,[f.a]);},"permission-denied");
+  assert.equal((await emptyRef.get()).exists,false);
+ }finally{await db.recursiveDelete(emptyRef);await f.close();}
 });

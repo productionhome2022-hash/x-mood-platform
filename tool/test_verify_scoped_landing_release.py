@@ -25,17 +25,30 @@ def provider_fixture():
    "independentReadbackRef":"fixture-only","observedAtUtc":NOW.isoformat(),
    "rulesLaneRunId":"10","rulesLaneRunAttempt":"1","rulesLaneArtifactId":"12","rulesLaneArtifactSha256":"d"*64}
 class Tests(unittest.TestCase):
- def provider(self,row):
-  def exact(_repo,_source,p):return json.dumps(row).encode() if p==v.PROVIDER_RECORD else RULES
-  def git(_repo,*args):return RULES if args[0]=="show" else (BLOB+"\n").encode()
-  with patch.object(v,"exact_file",side_effect=exact),patch.object(v,"git",side_effect=git):
-   return v.provider_state(ROOT,SOURCE,NOW)
+ def provider(self,row,rules=RULES,baseline=DIGEST,blob=BLOB,now=NOW):
+  def exact(_repo,_source,p):return json.dumps(row).encode() if p==v.PROVIDER_RECORD else rules
+  def git(_repo,*args):return rules if args[0]=="show" else (blob+"\n").encode()
+  with patch.object(v,"exact_file",side_effect=exact),patch.object(v,"git",side_effect=git),patch.object(v,"BASELINE_RULES_SHA",baseline):
+   return v.provider_state(ROOT,SOURCE,now)
  def test_provider_record_actual_evidence_schema(self): self.assertEqual(self.provider(provider_fixture()),v.digest_bytes(json.dumps(provider_fixture()).encode()))
  def test_reject_stale_or_mismatched_rules(self):
   for key,val in [("observedAtUtc","2026-12-27T00:00:00Z"),("liveRulesReadbackSha256","0"*64),("firestoreRulesState","PASS"),("rulesBlob","0"*40)]:
    with self.subTest(key=key):
     row=provider_fixture();row[key]=val
     with self.assertRaises(ValueError):self.provider(row)
+ def test_self_privacy_rule_decision_and_readback_are_bound_to_actual_approved_bytes(self):
+  record=json.loads((ROOT/v.PROVIDER_RECORD).read_bytes());rules=(ROOT/'firestore.rules').read_bytes()
+  blob=record['rulesBlob'];now=dt.datetime(2026,12,30,11,15,tzinfo=dt.timezone.utc)
+  self.assertEqual(v.digest_bytes(rules),v.PRIVACY_SELF_READ_RULES_SHA)
+  self.assertEqual(self.provider(record,rules,v.BASELINE_RULES_SHA,blob,now),v.digest_bytes(json.dumps(record).encode()))
+  for key,val in [("privacySelfReadDecisionEvidenceSha256","0"*64),("privacySelfReadDecisionScope","GENERAL_DATABASE_READ"),("privacySelfReadApprovedSourceSha","0"*40),("rulesObservedAtUtc","2026-12-30T11:00:00Z"),("rulesVerificationRecordedAtUtc","2026-12-30T12:00:00Z"),("priorLiveRulesSha256","0"*64)]:
+   with self.subTest(key=key):
+    row=dict(record);row[key]=val
+    with self.assertRaises(ValueError):self.provider(row,rules,v.BASELINE_RULES_SHA,blob,now)
+  row=dict(record);del row['privacySelfReadDecisionEvidenceSha256']
+  with self.assertRaises(ValueError):self.provider(row,rules,v.BASELINE_RULES_SHA,blob,now)
+  other=b'other rules';row=dict(record);row.update({'rulesSha256':v.digest_bytes(other),'liveRulesReadbackSha256':v.digest_bytes(other)})
+  with self.assertRaises(ValueError):self.provider(row,other,v.BASELINE_RULES_SHA,blob,now)
  def test_successor_provider_readback_is_exact_and_never_grants_full_release(self):
   row=provider_fixture();row["newSiteState"]="SCOPED_LANDING_LIVE_VERIFIED";row["siteStateObservedAtUtc"]=NOW.isoformat()
   with self.assertRaises(ValueError):self.provider(row)

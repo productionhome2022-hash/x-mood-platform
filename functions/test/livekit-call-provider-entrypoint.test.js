@@ -17,7 +17,8 @@ function fixture(scope="room",mode="audio"){
   docs.set(path.binding,{callId,scope,mode,provider:"livekit",providerResourceId:resource.resourceId,participantUids:participants,verificationRef:"fixture",expiresAtMs:expiry,
     room:{providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,opaqueId:roomId,precreated:true,autoCreateDisabled:true,maxParticipants:participants.length,readbackRef:"fixture",observedAtMs:now,cutoffEnforcedRef:"fixture-cutoff"},
     bounds:{participantSeconds:participants.length*120,downstreamBytes:100000,micros:0,cutoffAtMs:expiry,cutoffEnforcedRef:"fixture-cutoff",tariffRef:"fixture"},
-    participantBindings:participants.map(uid=>({uid,opaqueId:randomUUID()}))});
+    participantBindings:participants.map(uid=>({uid,opaqueId:randomUUID()})),
+    ...(scope==="room"?{canonicalRoom:{roomId:"room",rentalId:"rental",ownerUid:"caller",callerUid:"caller",sourceVerified:true}}:{})});
   if(scope==="direct") docs.set(path.cutoffPlan,{callId,providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,
     roomId,roomSid:"RM_fixture",participantIds:docs.get(path.binding).participantBindings.map(x=>x.opaqueId),
     expiresAtMs:expiry,startByMs:expiry-5000,maxLatencyMs:5000,providerClockSkewMs:1000,quotaPeriodId:"fixture-period",
@@ -247,4 +248,53 @@ test('join refuses slow transaction whose canonical entitlement expires during r
   const v=await tx.get(p);if(p==='directChats/chat')f.setTime(now+2);return v;
  }}))}});
  await assert.rejects(()=>handler(f.call('accepted')),/DENIED/);assert.equal(f.docs.has(path.reservation),false);
+});
+
+test('isolated group CALLS never admits complementary media beyond the earliest exact room or rental expiry',async()=>{
+ for(const field of ['rooms/room','roomRentals/rental']){
+  const f=fixture();f.docs.get(field).expiresAt={toMillis:()=>now+119999};await deny(f);
+ }
+ const equal=fixture();assert.equal((await equal.handler(equal.call('accepted'))).liveAuthorized,false);
+});
+test('isolated group binding rejects absent or foreign canonical room, rental, owner and member identity',async()=>{
+ for(const mutate of [f=>delete f.docs.get(path.binding).canonicalRoom,
+  f=>f.docs.get(path.binding).canonicalRoom.sourceVerified=false,
+  f=>f.docs.get(path.binding).canonicalRoom.roomId='other',f=>f.docs.get(path.binding).canonicalRoom.rentalId='other',
+  f=>f.docs.get(path.binding).canonicalRoom.ownerUid='other',f=>f.docs.get(path.binding).canonicalRoom.callerUid='accepted',f=>f.docs.get('rooms/room/members/accepted').uid='other',
+  f=>f.docs.get('rooms/room/members/accepted').role='guest']){const f=fixture();mutate(f);await deny(f);}
+});
+test('group reservation cannot be repurposed for another otherwise valid room/rental or new owner; original held quota stays',async()=>{
+ for(const type of ['room','owner']){
+  const f=fixture();await f.handler(f.call('accepted'));
+  const binding=f.docs.get(path.binding),call=f.docs.get(path.call),room=f.docs.get('rooms/room'),rental=f.docs.get('roomRentals/rental');
+  if(type==='room'){
+   call.targetId='other-room';call.rentalId='other-rental';binding.canonicalRoom={roomId:call.targetId,rentalId:call.rentalId,ownerUid:'caller',callerUid:'caller',sourceVerified:true};
+   f.docs.set('rooms/other-room',{...room,roomId:call.targetId,rentalId:call.rentalId});
+   f.docs.set('roomRentals/other-rental',{...rental,roomId:call.targetId,rentalId:call.rentalId});
+   for(const uid of call.participantUids)f.docs.set('rooms/other-room/members/'+uid,{uid});
+  }else{room.ownerUid='new-owner';rental.ownerUid='new-owner';binding.canonicalRoom.ownerUid='new-owner';}
+  await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+  assert.deepEqual(f.docs.get(path.ledger).reservationIds,[callId]);assert.equal(f.docs.get(path.ledger).reserved.hosts,3);
+ }
+});
+test('rental shortening after group reservation prevents a new token, while same-rental renewal cannot extend original provider reservation',async()=>{
+ const f=fixture();await f.handler(f.call('accepted'));
+ f.docs.get('roomRentals/rental').expiresAt={toMillis:()=>now+119999};await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+ f.docs.get('rooms/room').expiresAt={toMillis:()=>now+200000};f.docs.get('roomRentals/rental').expiresAt={toMillis:()=>now+200000};
+ assert.equal((await f.handler(f.call('accepted'))).liveAuthorized,false);
+ f.docs.get(path.binding).expiresAtMs=now+180000;f.docs.get(path.binding).bounds.cutoffAtMs=now+180000;
+ await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);assert.equal(f.docs.get(path.ledger).reserved.hosts,3);
+});
+
+test('current group media start must have exact signed internal canonical duration and may not reset to a new deadline',async()=>{
+ for(const mode of ['audio','video']){
+  const max=mode==='audio'?300000:180000;
+  const valid=fixture('room',mode);const call=valid.docs.get(path.call);call.connectedAt={toMillis:()=>now-1000};call.maxDurationEndsAt={toMillis:()=>now-1000+max};call.durationStartSource='signed_media_provider';
+  assert.equal((await valid.handler(valid.call('accepted'))).liveAuthorized,false);
+  for(const mutate of [c=>delete c.maxDurationEndsAt,c=>delete c.connectedAt,c=>c.durationStartSource='client',
+   c=>c.maxDurationEndsAt={toMillis:()=>now-1000+max+1},c=>c.connectedAt={toMillis:()=>now+1}]){
+   const f=fixture('room',mode);Object.assign(f.docs.get(path.call),{connectedAt:call.connectedAt,maxDurationEndsAt:call.maxDurationEndsAt,durationStartSource:call.durationStartSource});
+   mutate(f.docs.get(path.call));await deny(f);
+  }
+ }
 });

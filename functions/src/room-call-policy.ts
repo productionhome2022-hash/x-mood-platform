@@ -119,6 +119,19 @@ export function hasExactRoomCallRentalBinding(
   return room.roomId === roomId && room.rentalId === rentalId && rental.rentalId === rentalId;
 }
 
+/** Earliest server-authoritative room/rental deadline for complementary
+ * transport. A still-open room at join time does not authorize media after
+ * either retained expiry. Malformed or foreign records fail closed. */
+export function roomCallRentalDeadline(
+  roomId: unknown, rentalId: unknown, roomInput: unknown, rentalInput: unknown, nowMs: number,
+): number | null {
+  if (!hasExactRoomCallRentalBinding(roomId, rentalId, roomInput, rentalInput, nowMs)) return null;
+  const roomExpiry=timestampMillis((roomInput as Record<string,unknown>).expiresAt);
+  const rentalExpiry=timestampMillis((rentalInput as Record<string,unknown>).expiresAt);
+  if (roomExpiry===null||rentalExpiry===null||roomExpiry<=nowMs||rentalExpiry<=nowMs) return null;
+  return Math.min(roomExpiry,rentalExpiry);
+}
+
 /** Retain invited and accepted members; ignore only those who rejected/left.
  * The original participant list still obeys the fixed group maximum. */
 export function associatedRoomCallParticipants(

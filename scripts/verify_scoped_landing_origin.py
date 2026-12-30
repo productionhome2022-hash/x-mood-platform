@@ -8,11 +8,15 @@ import re
 
 REPO = "productionhome2022-hash/x-mood-platform"
 OWNER = "productionhome2022-hash"
+OWNER_ID = 348720557
+REPO_ID = 1446343181
 GOVERNANCE = ".github/workflows/constitution-governance.yml"
 BUILD = ".github/workflows/scoped-landing-build.yml"
 GOV_JOBS = {
     "Read-only constitutional preflight",
-    "Synchronize only authorized Issue #102 current-control fields",
+    # The unquoted YAML #102 is a comment: actual GitHub job name, verified
+    # on run 52734456948, is the exact truncated string below.
+    "Synchronize only authorized Issue",
     "Verify supreme constitution and lifecycle alignment",
 }
 BUILD_JOBS = {"Build scoped landing artifact", "Independent scoped landing verification"}
@@ -36,13 +40,26 @@ def utc(value):
     return time
 
 def actor(run):
-    return run.get("actor", {}).get("login") == OWNER and run.get("triggering_actor", {}).get("login") == OWNER
+    return all(run.get(key, {}).get("login") == OWNER and
+               run.get(key, {}).get("id") == OWNER_ID for key in ("actor", "triggering_actor"))
 
-def identity(run, sha, event, path):
-    return (run.get("head_sha") == sha and run.get("head_branch") == "main" and
-            run.get("event") == event and run.get("path") == path and
-            run.get("repository", {}).get("full_name") == REPO and
-            run.get("head_repository", {}).get("full_name") == REPO and actor(run))
+def repository(value):
+    return isinstance(value, dict) and value.get("full_name") == REPO and value.get("id") == REPO_ID
+
+def identity(run, sha, event, path, prefix):
+    # Safe field-specific diagnostics do not print raw event contents or
+    # credentials. The caller must pass actual event/API objects.
+    fields = {
+        "HEAD_SHA": run.get("head_sha") == sha,
+        "HEAD_BRANCH": run.get("head_branch") == "main",
+        "EVENT": run.get("event") == event,
+        "PATH": run.get("path") == path,
+        "REPOSITORY": repository(run.get("repository")),
+        "HEAD_REPOSITORY": repository(run.get("head_repository")),
+        "OWNER": actor(run),
+    }
+    for field, valid in fields.items():
+        require(valid, prefix + "_" + field + "_MISMATCH")
 
 def completed(run):
     return run.get("status") == "completed" and run.get("conclusion") == "success"
@@ -50,48 +67,81 @@ def completed(run):
 def jobs_exact(run, jobs, names):
     rows = jobs.get("jobs", [])
     require(jobs.get("total_count") == len(names) and len(rows) == len(names)
-            and {j.get("name") for j in rows} == names and
-            all(j.get("head_sha") == run["head_sha"] and j.get("run_id") == run["id"] and
+            and {j.get("name") for j in rows} == names, "EXACT_EXECUTED_JOB_NAMES_MISMATCH")
+    require(len({number(j.get("id")) for j in rows}) == len(names), "JOB_IDS_NOT_UNIQUE")
+    require(all(j.get("head_sha") == run["head_sha"] and j.get("run_id") == run["id"] and
                 j.get("run_attempt") == run["run_attempt"] and completed(j) for j in rows),
             "EXACT_EXECUTED_JOBS_NOT_SUCCESS")
+    timings = {}
+    started = utc(run["run_started_at"])
+    for j in rows:
+        first, last = utc(j.get("started_at")), utc(j.get("completed_at"))
+        require(started <= first <= last, "INVALID_JOB_CHRONOLOGY")
+        timings[j["name"]] = (first, last)
+    return timings
 
 def origin_from_event(event, sha, build_id, build_attempt):
-    require(event.get("action") == "completed" and event.get("repository", {}).get("full_name") == REPO,
+    require(event.get("action") == "completed" and repository(event.get("repository")),
             "NOT_COMPLETED_REPOSITORY_EVENT")
     run = event.get("workflow_run", {})
-    require(identity(run, sha, "push", GOVERNANCE) and completed(run)
-            and run.get("name") == "Constitution Governance Gate", "WRONG_GOVERNANCE_EVENT")
-    return {"schema": "xmood-scoped-landing-governance-origin-v1",
+    identity(run, sha, "push", GOVERNANCE, "ORIGIN_EVENT")
+    require(completed(run) and run.get("name") == "Constitution Governance Gate", "WRONG_GOVERNANCE_EVENT")
+    require(utc(run.get("created_at")) <= utc(run.get("run_started_at")) <= utc(run.get("updated_at")),
+            "ORIGIN_EVENT_TIME_INVALID")
+    return {"schema": "xmood-scoped-landing-governance-origin-v2",
             "sourceSha": source(sha), "buildRunId": number(build_id), "buildAttempt": number(build_attempt),
             "governanceRunId": number(run.get("id")), "governanceAttempt": number(run.get("run_attempt")),
-            "governanceWorkflowId": number(run.get("workflow_id")), "governanceCompletedAtUtc": run.get("updated_at"),
+            "governanceWorkflowId": number(run.get("workflow_id")),
+            "governanceCreatedAtUtc": run.get("created_at"),
+            "governanceStartedAtUtc": run.get("run_started_at"),
+            "governanceEventUpdatedAtUtc": run.get("updated_at"),
             "releaseAuthorized": False}
 
 def verify_origin(proof, governance_run, governance_jobs, build_run, sha, build_id, build_attempt,
                   build_jobs=None, require_completed_build=False):
     require(set(proof) == {"schema", "sourceSha", "buildRunId", "buildAttempt", "governanceRunId",
-                           "governanceAttempt", "governanceWorkflowId", "governanceCompletedAtUtc",
+                           "governanceAttempt", "governanceWorkflowId", "governanceCreatedAtUtc",
+                           "governanceStartedAtUtc", "governanceEventUpdatedAtUtc",
                            "releaseAuthorized"}
-            and proof.get("schema") == "xmood-scoped-landing-governance-origin-v1"
+            and proof.get("schema") == "xmood-scoped-landing-governance-origin-v2"
             and proof.get("sourceSha") == source(sha) and proof.get("buildRunId") == number(build_id)
             and proof.get("buildAttempt") == number(build_attempt) and proof.get("releaseAuthorized") is False,
             "WRONG_ORIGIN_PROOF")
-    require(identity(governance_run, sha, "push", GOVERNANCE) and completed(governance_run)
-            and governance_run.get("name") == "Constitution Governance Gate"
-            and governance_run.get("id") == number(proof.get("governanceRunId"))
-            and governance_run.get("run_attempt") == number(proof.get("governanceAttempt"))
-            and governance_run.get("workflow_id") == number(proof.get("governanceWorkflowId"))
-            and governance_run.get("updated_at") == proof.get("governanceCompletedAtUtc"),
-            "ORIGIN_API_MISMATCH")
-    jobs_exact(governance_run, governance_jobs, GOV_JOBS)
-    require(identity(build_run, sha, "workflow_run", BUILD)
-            and build_run.get("id") == build_id and build_run.get("run_attempt") == build_attempt
-            and build_id != governance_run["id"]
-            and utc(governance_run["updated_at"]) <= utc(build_run["created_at"])
-            <= utc(build_run["run_started_at"]), "BUILD_NOT_CORRELATED_TO_ORIGIN")
+    identity(governance_run, sha, "push", GOVERNANCE, "ORIGIN_API")
+    require(completed(governance_run), "ORIGIN_API_NOT_COMPLETED_SUCCESS")
+    require(governance_run.get("name") == "Constitution Governance Gate", "ORIGIN_API_WORKFLOW_NAME_MISMATCH")
+    for api_field, proof_field in (("id", "governanceRunId"), ("run_attempt", "governanceAttempt"),
+                                   ("workflow_id", "governanceWorkflowId")):
+        require(governance_run.get(api_field) == number(proof.get(proof_field)),
+                "ORIGIN_API_" + api_field.upper() + "_MISMATCH")
+    created, started = utc(governance_run.get("created_at")), utc(governance_run.get("run_started_at"))
+    require(created == utc(proof.get("governanceCreatedAtUtc")) and
+            started == utc(proof.get("governanceStartedAtUtc")), "ORIGIN_API_IMMUTABLE_TIME_MISMATCH")
+    event_updated = utc(proof.get("governanceEventUpdatedAtUtc"))
+    api_updated = utc(governance_run.get("updated_at"))
+    # updated_at is workflow metadata, not an immutable job completion instant.
+    # Actual attempt-specific completed_at values supply the causal boundary.
+    timings = jobs_exact(governance_run, governance_jobs, GOV_JOBS)
+    job_order = ["Read-only constitutional preflight", "Synchronize only authorized Issue",
+                 "Verify supreme constitution and lifecycle alignment"]
+    require(all(timings[a][1] <= timings[b][0] for a, b in zip(job_order, job_order[1:])),
+            "GOVERNANCE_JOB_ORDER_INVALID")
+    finished = max(t[1] for t in timings.values())
+    identity(build_run, sha, "workflow_run", BUILD, "BUILD_API")
+    require(build_run.get("id") == build_id and build_run.get("run_attempt") == build_attempt
+            and build_id != governance_run["id"], "BUILD_API_ID_OR_ATTEMPT_MISMATCH")
+    child_created, child_started = utc(build_run.get("created_at")), utc(build_run.get("run_started_at"))
+    require(created <= started <= event_updated <= child_created <= child_started,
+            "ORIGIN_EVENT_CHRONOLOGY_INVALID")
+    require(started <= finished <= child_created and finished <= api_updated,
+            "GOVERNANCE_COMPLETION_NOT_BEFORE_BUILD")
     if require_completed_build:
         require(completed(build_run) and build_jobs is not None, "BUILD_NOT_SUCCESS")
-        jobs_exact(build_run, build_jobs, BUILD_JOBS)
+        build_timings = jobs_exact(build_run, build_jobs, BUILD_JOBS)
+        require(build_timings["Build scoped landing artifact"][1] <=
+                build_timings["Independent scoped landing verification"][0] and
+                max(t[1] for t in build_timings.values()) <= utc(build_run.get("updated_at")),
+                "BUILD_JOB_ORDER_INVALID")
         required = {
             "Build scoped landing artifact": {
                 "Require exact current main and executed constitutional preflight",

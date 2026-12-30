@@ -1,5 +1,5 @@
 """Synthetic origin metadata only; no GitHub credentials or provider requests."""
-import copy,json,pathlib,sys,unittest
+import copy,datetime as dt,json,pathlib,sys,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 import verify_scoped_landing_origin as o
@@ -8,20 +8,24 @@ SHA="a"*40
 
 def run(id,event,path,attempt,created,updated):
     return {"id":id,"run_attempt":attempt,"head_sha":SHA,"head_branch":"main",
-            "event":event,"path":path,"repository":{"full_name":o.REPO},
-            "head_repository":{"full_name":o.REPO},"actor":{"login":o.OWNER},
-            "triggering_actor":{"login":o.OWNER},"status":"completed","conclusion":"success",
+            "event":event,"path":path,"repository":{"full_name":o.REPO,"id":o.REPO_ID},
+            "head_repository":{"full_name":o.REPO,"id":o.REPO_ID},"actor":{"login":o.OWNER,"id":o.OWNER_ID},
+            "triggering_actor":{"login":o.OWNER,"id":o.OWNER_ID},"status":"completed","conclusion":"success",
             "workflow_id":55,"created_at":created,"run_started_at":created,"updated_at":updated}
 
 def fixtures():
     gov=run(10,"push",o.GOVERNANCE,2,"2026-12-30T08:00:00Z","2026-12-30T08:04:00Z")
     gov["name"]="Constitution Governance Gate"
     build=run(11,"workflow_run",o.BUILD,1,"2026-12-30T08:05:00Z","2026-12-30T08:10:00Z")
-    event={"action":"completed","repository":{"full_name":o.REPO},"workflow_run":gov}
+    event={"action":"completed","repository":{"full_name":o.REPO,"id":o.REPO_ID},"workflow_run":gov}
     proof=o.origin_from_event(event,SHA,11,1)
     def jobs(row,names):
-        return {"total_count":len(names),"jobs":[{"name":n,"head_sha":SHA,"run_id":row["id"],"run_attempt":row["run_attempt"],"status":"completed","conclusion":"success"} for n in names]}
-    gj=jobs(gov,o.GOV_JOBS); bj=jobs(build,o.BUILD_JOBS)
+        start=dt.datetime.fromisoformat(row["run_started_at"].replace("Z","+00:00"))
+        return {"total_count":len(names),"jobs":[{"name":n,"id":row["id"]*10+i,"head_sha":SHA,"run_id":row["id"],"run_attempt":row["run_attempt"],"status":"completed","conclusion":"success",
+            "started_at":(start+dt.timedelta(seconds=60*i)).isoformat(),
+            "completed_at":(start+dt.timedelta(seconds=60*i+30)).isoformat()} for i,n in enumerate(names)]}
+    gj=jobs(gov,["Read-only constitutional preflight","Synchronize only authorized Issue","Verify supreme constitution and lifecycle alignment"])
+    bj=jobs(build,["Build scoped landing artifact","Independent scoped landing verification"])
     workflow=(ROOT/".github/workflows/scoped-landing-build.yml").read_text()
     for j in bj["jobs"]:
         text=workflow.split("    name: "+j["name"],1)[1]
@@ -43,7 +47,7 @@ class OriginTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises(ValueError):
                 o.origin_from_event(event,SHA,11,1)
     def test_api_correlation_and_chronology(self):
-        for target,key,value in [("g","id",9),("g","run_attempt",1),("g","workflow_id",56),("g","updated_at","2026-12-30T08:05:01Z"),("b","actor",{"login":"wrong"}),("b","triggering_actor",{"login":"wrong"}),("b","event","workflow_dispatch"),("b","created_at","2026-12-30T08:03:00Z"),("b","run_attempt",2),("p","releaseAuthorized",True),("p","sourceSha","b"*40)]:
+        for target,key,value in [("g","id",9),("g","run_attempt",1),("g","workflow_id",56),("g","updated_at","2026-12-30T08:00:01Z"),("b","actor",{"login":"wrong"}),("b","triggering_actor",{"login":"wrong"}),("b","event","workflow_dispatch"),("b","created_at","2026-12-30T08:03:00Z"),("b","run_attempt",2),("p","releaseAuthorized",True),("p","sourceSha","b"*40)]:
             _,p,g,gj,b,bj=fixtures()
             {"p":p,"g":g,"b":b}[target][key]=value
             with self.subTest(target=target,key=key),self.assertRaises(ValueError):
@@ -59,6 +63,49 @@ class OriginTests(unittest.TestCase):
             for step in job["steps"]:
                 if step["name"]=="Compare exact deployable bytes with actually verified live predecessor": step["conclusion"]="skipped"
         with self.assertRaises(ValueError):o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+    def test_completed_event_metadata_can_differ_from_later_api_metadata(self):
+        _,p,g,gj,b,bj=fixtures()
+        g["updated_at"]="2026-12-30T08:05:01Z"
+        self.assertTrue(o.verify_origin(p,g,gj,b,SHA,11,1,bj,True))
+        self.assertFalse(p["releaseAuthorized"])
+        p["governanceEventUpdatedAtUtc"]="2026-12-30T08:06:00Z"
+        with self.assertRaisesRegex(ValueError,"ORIGIN_EVENT_CHRONOLOGY_INVALID"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+
+    def test_actual_job_completion_is_causal_boundary(self):
+        _,p,g,gj,b,bj=fixtures()
+        gj["jobs"][-1]["completed_at"]="2026-12-30T08:05:01Z"
+        g["updated_at"]="2026-12-30T08:06:00Z"
+        with self.assertRaisesRegex(ValueError,"GOVERNANCE_COMPLETION_NOT_BEFORE_BUILD"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        gj["jobs"][1]["started_at"]="2026-12-30T08:00:10Z"
+        with self.assertRaisesRegex(ValueError,"GOVERNANCE_JOB_ORDER_INVALID"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        gj["jobs"][0]["id"]=gj["jobs"][1]["id"]
+        with self.assertRaisesRegex(ValueError,"JOB_IDS_NOT_UNIQUE"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+
+    def test_exact_repository_and_owner_numeric_ids_and_diagnostics(self):
+        _,p,g,gj,b,bj=fixtures()
+        g["head_repository"]["id"]=1
+        with self.assertRaisesRegex(ValueError,"ORIGIN_API_HEAD_REPOSITORY_MISMATCH"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        b["actor"]["id"]=1
+        with self.assertRaisesRegex(ValueError,"BUILD_API_OWNER_MISMATCH"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+        _,p,g,gj,b,bj=fixtures()
+        p["governanceCreatedAtUtc"]="2026-12-30T07:59:00Z"
+        with self.assertRaisesRegex(ValueError,"ORIGIN_API_IMMUTABLE_TIME_MISMATCH"):
+            o.verify_origin(p,g,gj,b,SHA,11,1,bj,True)
+
+    def test_actual_governance_job_name_matches_unquoted_yaml(self):
+        yaml=(ROOT/".github/workflows/constitution-governance.yml").read_text()
+        names={line.strip()[len("name: "):].split(" #",1)[0] for line in yaml.splitlines()
+               if line.startswith("    name: ")}
+        self.assertEqual(names,o.GOV_JOBS)
     def test_legacy_verifier_still_rejects_automatic_run_without_origin(self):
         _,_,_,_,b,bj=fixtures()
         with self.assertRaises(ValueError):existing.verify_run(b,bj,SHA,"11","1")

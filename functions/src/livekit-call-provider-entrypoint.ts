@@ -2,10 +2,11 @@ import { createHash } from "node:crypto";
 import { requireDirectCutoffPlan, cutoffPlanDigest, directAuthorityDigest } from "./livekit-direct-cutoff";
 import { APPROVED_CALL_RESOURCES, reserveApprovedCallProvider } from "./approved-call-provider-admission";
 import { assertIsolatedLiveKitJoinAdmission, issueIsolatedLiveKitJoinToken, LIVEKIT_JOIN_ENDPOINT } from "./livekit-join-token-adapter";
-import { areDirectCallParticipantsEligible, areRoomCallProfilesEligible, associatedRoomCallParticipants, hasExactRoomCallRentalBinding } from "./room-call-policy";
+import { areDirectCallParticipantsEligible, areRoomCallProfilesEligible, associatedRoomCallParticipants, hasExactRoomCallRentalBinding, roomCallRentalDeadline } from "./room-call-policy";
 import { isMemberAccountInGoodStanding } from "./member-access";
 import { evaluateCallParticipantEntitlements } from "./call-entitlements";
 import { isCallMemberBusyInSession } from "./call-signaling";
+import { GROUP_AUDIO_CALL_DURATION_MS, GROUP_VIDEO_CALL_DURATION_MS } from "./call-usage-policy";
 
 /** APPROVED-009 §§12.6.9–.25: internal callable-shaped orchestration.
  * No public callable exported, no Firebase/LiveKit SDK imports or production
@@ -85,10 +86,18 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
       const expiresAtMs=binding.expiresAtMs;
       // The separate verified provider cutoff can never extend a canonical deadline.
       const canonicalDeadline=call.maxDurationEndsAt;
-      if (canonicalDeadline!==undefined && canonicalDeadline!==null) {
-        const d=object(canonicalDeadline)&&typeof canonicalDeadline.toMillis==="function"?
-          (canonicalDeadline.toMillis as ()=>number)():canonicalDeadline;
-        if (!timeOk(d)||expiresAtMs>d||d<=now) return deny();
+      const serverMillis=(v:unknown):number|null=>{
+        try{const t=object(v)&&typeof v.toMillis==="function"?(v.toMillis as ()=>number)():v;return timeOk(t)?t:null;}catch{return null;}
+      };
+      const d=serverMillis(canonicalDeadline);
+      if (canonicalDeadline!==undefined && canonicalDeadline!==null && (d===null||expiresAtMs>d||d<=now)) return deny();
+      // Once the trusted internal media provider starts the group duration,
+      // require the exact signed clock and fixed constitution deadline. A
+      // partially persisted, extended or untrusted duration cannot reset it.
+      if(scope==="room"&&(call.connectedAt!==undefined&&call.connectedAt!==null ||
+          canonicalDeadline!==undefined&&canonicalDeadline!==null || call.durationStartSource!==undefined&&call.durationStartSource!==null)){
+        const start=serverMillis(call.connectedAt),duration=mode==="audio"?GROUP_AUDIO_CALL_DURATION_MS:GROUP_VIDEO_CALL_DURATION_MS;
+        if(start===null||start>now||d===null||call.durationStartSource!=="signed_media_provider"||d!==start+duration||!timeOk(start+duration))return deny();
       }
       if (room.providerResourceId!==resource.resourceId || room.endpoint!==LIVEKIT_JOIN_ENDPOINT ||
           typeof room.opaqueId!=="string" || !opaque.test(room.opaqueId) || room.precreated!==true ||
@@ -121,9 +130,19 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
           !evaluateCallParticipantEntitlements(active,mode,new Map(active.map((x,i)=>[x,entitlements[i]])),now).allowed) return deny();
       const legacyCalls=await Promise.all(legacyLocks.map(lock=>lock && callOk(lock.callId) && lock.callId!==callId ? tx.get("callSessions/"+lock.callId):Promise.resolve(null)));
       if (legacyCalls.some((other,i)=>other && other.scope===scope && isCallMemberBusyInSession(active[i],other))) return deny();
+      // Provider group binding must independently identify the canonical
+      // room/rental/owner, not only a same-sized roster. The room remains
+      // the internal CALLS authority; never infer authority from provider ID.
+      let groupAuthority: {roomId:string;rentalId:string;ownerUid:string;callerUid:string}|null=null;
       if (scope==="room") {
-        if (!hasExactRoomCallRentalBinding(call.targetId,call.rentalId,chatOrRoom,rental,now) ||
-            members.some(m=>!m) || !areRoomCallProfilesEligible(callerUid,active,profiles.map((p,i)=>({uid:active[i],exists:!!p,data:p})),now)) return deny();
+        const rentalDeadline=roomCallRentalDeadline(call.targetId,call.rentalId,chatOrRoom,rental,now);
+        const authority=binding.canonicalRoom;
+        if (rentalDeadline===null||expiresAtMs>rentalDeadline||!object(authority)||authority.sourceVerified!==true||
+            authority.roomId!==call.targetId||authority.rentalId!==call.rentalId||authority.callerUid!==callerUid||!uidOk(authority.ownerUid)||
+            authority.ownerUid!==chatOrRoom?.ownerUid||authority.ownerUid!==rental?.ownerUid||
+            !uidOk(call.rentalId)||!uidOk(call.targetId)||
+            members.some((m,i)=>!m||m.uid!==active[i]||m.role==="guest") || !areRoomCallProfilesEligible(callerUid,active,profiles.map((p,i)=>({uid:active[i],exists:!!p,data:p})),now)) return deny();
+        groupAuthority={roomId:call.targetId,rentalId:call.rentalId,ownerUid:authority.ownerUid,callerUid};
       } else {
         const peer=participants.find(x=>x!==callerUid);
         const callerIndex=active.indexOf(callerUid),peerIndex=active.indexOf(peer??"");
@@ -140,6 +159,7 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
         providerResourceId:resource.resourceId,providerRoomId:room.opaqueId,expiresAtMs,
         mappings:participants.map(x=>[x,participantBindings.find(b=>b.uid===x)?.opaqueId]),
         quotaBounds:[bounds.participantSeconds,bounds.downstreamBytes,bounds.micros,bounds.cutoffAtMs,bounds.cutoffEnforcedRef,bounds.tariffRef],
+        ...(groupAuthority?{canonicalGroupAuthority:groupAuthority}:{}),
       })).digest("hex");
       const cutoffRaw=scope==="direct"?await tx.get("callProviderCutoffPlans/"+callId):null;
       const authorizedAtMs=options.now();
@@ -159,7 +179,8 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
       if(!evaluateCallParticipantEntitlements(active,mode,new Map(active.map((x,i)=>[x,entitlements[i]])),authorizedAtMs).allowed||
         profiles.some(p=>!p||!isMemberAccountInGoodStanding(p,authorizedAtMs))||
         authorizedAtMs-room.observedAtMs>30000||authorizedAtMs-evidence.observedAtMs>60000||
-        (scope==="room"&&!hasExactRoomCallRentalBinding(call.targetId,call.rentalId,chatOrRoom,rental,authorizedAtMs)))return deny();
+        (scope==="room"&&(!hasExactRoomCallRentalBinding(call.targetId,call.rentalId,chatOrRoom,rental,authorizedAtMs)||
+         (roomCallRentalDeadline(call.targetId,call.rentalId,chatOrRoom,rental,authorizedAtMs)??0)<expiresAtMs)))return deny();
       let priorLedger:Ledger,reservation:Reservation,committedAtMs:number;
       if (previous) {
         if (previous.callId!==callId || previous.providerResourceId!==resource.resourceId ||

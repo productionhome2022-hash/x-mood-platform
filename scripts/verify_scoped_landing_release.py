@@ -23,6 +23,14 @@ SCOPE="PUBLIC_LANDING_PWA_INSTALL_ONLY"
 DECISION="344669b6c2dc99e0319cf98ef80d78bd4e96cc510bdf6aa375046cef01f4e843"
 DECISION_UTC="2026-12-29T22:36:25Z"
 RULE_DECISION="c6a41e0729774142d170b9f80df46121c4388a064962ea271a4c43e3ddb6d571"
+# Original live rules correction remains historical. This separately approved
+# self-read change is restricted to the exact governing bytes and decision.
+BASELINE_RULES_SHA="aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f"
+PRIVACY_SELF_READ_RULES_SHA="8148618cc84e44ec5b202f83a47cff2a6eb16319939fba5fd85a6ef7e326395e"
+PRIVACY_SELF_READ_DECISION="f900eb7f5c9b14e776f2bdff32acb4a7d8cee75a008c642fe25e0c4b4fd266b4"
+PRIVACY_SELF_READ_DECISION_UTC="2026-12-30T11:08:55.067989Z"
+PRIVACY_SELF_READ_APPROVED_SOURCE="9b5ab455c37fb7671b36a04b7e760035533019c3"
+PRIVACY_SELF_READ_SCOPE="FIRESTORE_SELF_PRIVACY_GET_ONLY"
 PROVIDER_RECORD=Path("scripts/landing-only/verified-provider-state.json")
 VISUAL_RECORD=Path("scripts/landing-only/verified-visual-acceptance.json")
 VISUAL_SLOTS={"desktop-light-fhd":(1920,1080),"desktop-dark-fhd":(1920,1080),"desktop-light-4k":(3840,2160),"desktop-dark-4k":(3840,2160)}
@@ -78,6 +86,29 @@ def provider_state(repo,source,now=None):
       row.get("rulesBlob")==git(repo,"rev-parse",source+":firestore.rules").decode().strip()
       and row.get("rulesSha256")==digest_bytes(rules)
       and row.get("liveRulesReadbackSha256")==digest_bytes(rules),"LIVE_RULES_NOT_BOUND_TO_CURRENT_SOURCE_BYTES")
+    # A new or unapproved rule digest cannot inherit the original decision.
+    rule_digest=digest_bytes(rules)
+    rule_decision_fields={"privacySelfReadDecisionEvidenceSha256","privacySelfReadDecisionUtc",
+      "privacySelfReadApprovedSourceSha","privacySelfReadDecisionScope","priorLiveRulesSha256",
+      "rulesObservedAtUtc","rulesVerificationRecordedAtUtc"}
+    if rule_digest==PRIVACY_SELF_READ_RULES_SHA:
+      require(rule_decision_fields.issubset(row) and
+        row.get("privacySelfReadDecisionEvidenceSha256")==PRIVACY_SELF_READ_DECISION and
+        row.get("privacySelfReadDecisionUtc")==PRIVACY_SELF_READ_DECISION_UTC and
+        row.get("privacySelfReadApprovedSourceSha")==PRIVACY_SELF_READ_APPROVED_SOURCE and
+        row.get("privacySelfReadDecisionScope")==PRIVACY_SELF_READ_SCOPE and
+        row.get("priorLiveRulesSha256")==BASELINE_RULES_SHA and
+        git(repo,"show",PRIVACY_SELF_READ_APPROVED_SOURCE+":firestore.rules")==rules,
+        "EXACT_SELF_PRIVACY_RULES_APPROVAL_MISSING")
+      rule_observed=dt.datetime.fromisoformat(row["rulesObservedAtUtc"].replace("Z","+00:00"))
+      decision_at=dt.datetime.fromisoformat(PRIVACY_SELF_READ_DECISION_UTC.replace("Z","+00:00"))
+      recorded=dt.datetime.fromisoformat(row["rulesVerificationRecordedAtUtc"].replace("Z","+00:00"))
+      check_now=now or dt.datetime.now(dt.timezone.utc)
+      require(decision_at<=rule_observed<=recorded<=check_now and
+        check_now-rule_observed<=dt.timedelta(hours=24),"SELF_PRIVACY_RULES_READBACK_STALE_OR_FUTURE")
+    else:
+      require(rule_digest==BASELINE_RULES_SHA and not rule_decision_fields.intersection(row),
+        "UNKNOWN_OR_UNAPPROVED_RULESET")
     require(row.get("rtdbInstanceId")=="mawda-app-2026-default-rtdb"
       and row.get("rtdbState")=="LOCKED_READ_WRITE_FALSE_VERIFIED"
       and row.get("rtdbRules")=={"rules":{".read":False,".write":False}}

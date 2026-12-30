@@ -12,18 +12,18 @@
   "legacyAndOldClients": "EXCLUDED_NOT_ASSERTED_DISABLED",
   "authProviderState": "NOT_ASSERTED_DISABLED_NO_ARTIFACT_CONSUMER",
   "protectedServicesScope": "NO_NEW_ACCESS_NO_PROVIDER_MUTATION",
-  "rulesSourceSha": "ecd767668def49c65536d2ee5a7ee7c4e364bcf2",
-  "rulesBlob": "baecf9f87f3c6328e3540ce692015bc2e10e4b8b",
-  "rulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
-  "liveRulesReadbackSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
-  "liveRulesRevisionLabel": "Today • 11:39 PM",
+  "rulesSourceSha": "7c6b94a45b26ee4b1070f5c3b42b328864106b6e",
+  "rulesBlob": "029955a8399753d73a449bde3fd3a3f338b7b1e4",
+  "rulesSha256": "8148618cc84e44ec5b202f83a47cff2a6eb16319939fba5fd85a6ef7e326395e",
+  "liveRulesReadbackSha256": "8148618cc84e44ec5b202f83a47cff2a6eb16319939fba5fd85a6ef7e326395e",
+  "liveRulesRevisionLabel": "Today • 12:11 PM (console UTC+1, 2026-12-30)",
   "liveRulesReadbackMethod": "DASHBOARD_RELOAD_EXACT_TEXT",
-  "independentReadbackRef": "Production Firebase console Firestore (default) published starred revision; editor exact 34 lines before publish, exact independent page reload and no unpublished changes. Prior permissive rules replaced only after explicit scope approval. Rules-only run/job/archive and tracked manifests independently checked. No raw provider ruleset ID visible. Separate read-only RTDB, Functions, Storage, Hosting and Spark console checks confirmed. No native application, legacy Hosting target, user data, credentials, billing or provider resource other than the separately authorized Firestore rules changed.",
+  "independentReadbackRef": "Production Firebase console mawda-app-2026 Firestore (default), previous starred exact rules SHA-256 verified; owner explicitly approved new exact self-privacy-get-only digest; exact 3327 bytes verified before publication and after independent page reload of new starred revision. Dedicated isolated rules-only artifact/run/jobs validated with 16/16 tests, and current same-byte rule lane independently passed. No user-data reads, new general read/list/write permission, billing or other provider changes. Spark readback confirmed. Other provider observations and previous Hosting identity retain their original recorded times.",
   "observedAtUtc": "2026-12-29T22:41:56Z",
-  "rulesLaneRunId": "52627997763",
+  "rulesLaneRunId": "52663428697",
   "rulesLaneRunAttempt": "1",
-  "rulesLaneArtifactId": "18190072531",
-  "rulesLaneArtifactSha256": "8db0d6d0dde72a4d20c8bb833498e5450da15ccf8c5df7450426f7c83a5d2545",
+  "rulesLaneArtifactId": "18205175325",
+  "rulesLaneArtifactSha256": "5bc5b73e7a0ece4377afb0031718f418497bd527bcf1bbbd328f93777260ba8e",
   "rtdbInstanceId": "mawda-app-2026-default-rtdb",
   "rtdbState": "LOCKED_READ_WRITE_FALSE_VERIFIED",
   "rtdbRules": {
@@ -46,5 +46,12 @@
       "release": "projects/mawda-app-2026/sites/x-mood-platform/channels/live/releases/1798595580887000",
       "version": "projects/mawda-app-2026/sites/x-mood-platform/versions/6975ab4a3fcb0ca7"
     }
-  }
+  },
+  "rulesObservedAtUtc": "2026-12-30T11:11:00Z",
+  "rulesVerificationRecordedAtUtc": "2026-12-30T11:13:19Z",
+  "privacySelfReadDecisionEvidenceSha256": "f900eb7f5c9b14e776f2bdff32acb4a7d8cee75a008c642fe25e0c4b4fd266b4",
+  "privacySelfReadDecisionUtc": "2026-12-30T11:08:55.067989Z",
+  "privacySelfReadApprovedSourceSha": "9b5ab455c37fb7671b36a04b7e760035533019c3",
+  "privacySelfReadDecisionScope": "FIRESTORE_SELF_PRIVACY_GET_ONLY",
+  "priorLiveRulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f"
 }
