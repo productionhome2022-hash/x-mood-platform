@@ -28,7 +28,7 @@ test("daemon environment and immutable source are constrained; no generic interl
  assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  assert.match(p,/FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY/);
- assert.match(p,/business_handler_injection=GUEST_PRIVACY_ONLY/);
+ assert.match(p,/business_handler_injection=GUEST_PRIVACY_AND_PREMIUM_PROFILE_ONLY/);
  assert.match(p,/generic_admin_injection=NOT_RUN/);
  assert.match(p,/release_authorized=false/);
  assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);
@@ -75,7 +75,7 @@ test("existing guest-privacy integration refuses spoofed exact identifiers and n
  for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
  const r=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(r.status,0);assert.match(r.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
 });
-test("compiled business inputs are commit-derived, read-only and hashed; exact two test entrypoints only",()=>{
+test("compiled business inputs are commit-derived, read-only and hashed; exact three test entrypoints only",()=>{
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8");
  const workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
@@ -83,7 +83,31 @@ test("compiled business inputs are commit-derived, read-only and hashed; exact t
  assert.match(p,/node_modules\/typescript\/bin\/tsc --project tsconfig.json/);
  assert.match(p,/mount -o remount,bind,ro,nosuid,nodev,noexec "\$rootfs\/work\/functions\/lib"/);
  assert.match(p,/compiled-business-file-unverified/);assert.match(p,/record_digest "\$file" "work\/\$relative"/);
- assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/rules\/firebase-admin-sdk-firestore.test.js \/work\/functions\/test\/integration\/guest-privacy.integration.test.js/);
- assert.match(p,/guest-privacy-injection-proof-missing/);assert.match(pre,/DAEMON_LISTENER_NOT_OWNED/);
+ assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/rules\/firebase-admin-sdk-firestore.test.js \/work\/functions\/test\/integration\/guest-privacy.integration.test.js \/work\/functions\/test\/integration\/premium-profile.integration.test.js/);
+ assert.match(p,/guest-privacy-injection-proof-missing/);assert.match(p,/premium-profile-injection-proof-missing/);assert.match(pre,/DAEMON_LISTENER_NOT_OWNED/);
  assert.match(workflow,/functions\/src\/\*\*/);assert.match(workflow,/persist-credentials: false/);assert.match(workflow,/contents: read/);
+});
+
+
+test("premium-profile entry denies missing or spoofed actual isolation before any SDK import",()=>{
+ const file=path.join(root,"functions/test/integration/premium-profile.integration.test.js");
+ const plain=spawnSync(process.execPath,[file],{env:good(),encoding:"utf8"});
+ assert.notEqual(plain.status,0);assert.match(plain.stderr,/LAUNCHER_MODE_MISSING/);
+ const env={...good(),XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE:"same-process-local-only",XMOOD_FIRESTORE_JAVA_PID:String(process.pid),XMOOD_PROOF_UID:String(process.getuid())};
+ for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
+ const spoof=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(spoof.status,0);assert.match(spoof.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
+ for(const r of [plain,spoof])assert.doesNotMatch(r.stdout,/SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS|PREMIUM_PROFILE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO/);
+ const source=fs.readFileSync(file,"utf8");
+ assert.ok(source.indexOf("requireVerifiedAdminSdkRoute()")<source.indexOf('require("firebase-admin/app")'));
+ assert.ok(source.indexOf("injectedDb.settings(")<source.indexOf('require("../../lib/index")'));
+ assert.match(source,/assert.strictEqual\(db,injectedDb/);assert.match(source,/credentialAttempts,0/);assert.match(source,/networkAttempts,0/);
+});
+test("premium-profile exact entry is staged, verified, hashed, mounted readonly/noexec, and workflow-triggered",()=>{
+ const relative="functions/test/integration/premium-profile.integration.test.js",absolute="/work/"+relative;
+ const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
+ const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8");
+ const workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
+ assert.ok(p.includes(absolute+":*|"));assert.equal(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length,2);
+ assert.equal(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length,4);
+ assert.ok(pre.includes('"'+absolute+'"'));assert.ok(workflow.includes('"'+relative+'"'));
 });

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(p,'utf8');
 test('widget job follows exact-SHA successful production build, does not alter broad release gate',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
-  const lane=workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  const lane=workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_store_widget:'));
   assert.match(lane,/needs: build_web/);
   assert.match(lane,/if: needs\.build_web\.result == 'success'/);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
@@ -31,10 +31,58 @@ test('launcher stages exact narrow inputs and tests only within new namespaces a
   assert.match(inside,/host-path-exposed/);
   assert.match(inside,/flutter pub get --offline --enforce-lockfile/);
   assert.match(inside,/flutter test --no-pub --machine test\/widgets\/profile_member_block_controls_test\.dart/);
-  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,1);
+  assert.match(inside,/store\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/store_purchase_recovery_notice_test\.dart/);
+  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,2);
+  assert.match(src,/store\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/store_purchase_recovery_notice\.dart lib\/services\/store_purchase_intent\.dart lib\/services\/app_language_service\.dart test\/widgets\/store_purchase_recovery_notice_test\.dart assets\)/);
+  assert.match(src,/\*\) die unreviewed-suite/);
+  assert.match(src,/--inside "\$sha" "\$uid" "\$gid" "\$outer_net" "\$outer_mnt" "\$outer_pid" "\$suite"/);
+  assert.match(src,/--setup "\$sha" "\$uid" "\$gid" "\$outer_net" "\$outer_mnt" "\$outer_pid" "\$stage" "\$rootfs" "\$suite"/);
   assert.doesNotMatch(inside,/--dart-define|curl |gh api|firebase (?:deploy|emulators)/);
   assert.match(src,/actual_emulator=NOT_RUN/);
   assert.match(src,/actual_provider=NOT_RUN/);
   assert.match(src,/actual_device_acceptance=NOT_RUN/);
   assert.match(src,/verify-profile-widget-events\.py/);
+});
+test('Ubuntu which alternative is synthesized narrowly and verified before Flutter execution',()=>{
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  const setup=src.slice(src.indexOf('== --setup'),src.indexOf('[[ ( $# == 2'));
+  assert.match(setup,/readlink \/usr\/bin\/which\)" == \/etc\/alternatives\/which/);
+  assert.match(setup,/readlink -f \/usr\/bin\/which\)" == \/usr\/bin\/which\.debianutils/);
+  assert.match(setup,/ln -s \/usr\/bin\/which\.debianutils "\$rootfs\/etc\/alternatives\/which"/);
+  assert.doesNotMatch(setup,/mount --bind[^\n]*\/etc(?:\/|\s)|cp[^\n]*\/etc\/alternatives/);
+  assert.match(inside,/which-runtime-missing/);
+  assert.match(inside,/which-runtime-unusable/);
+  assert.ok(inside.indexOf('which-runtime-unusable') < inside.indexOf('flutter pub get'));
+});
+
+test('store suite has independent exact-SHA job and distinct artifact; no gate promotion',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_store_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-store-widget-\$GITHUB_RUN_ATTEMPT" store/);
+  assert.match(lane,/name: isolated-store-widget-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_store_widget:')),/xmood-store-widget|isolated-store-widget/);
+  const scope=read('scripts/verify-profile-widget-events.py');
+  assert.match(scope,/expected, prefix = EXPECTED, "PROFILE_WIDGET"/);
+  assert.match(scope,/expected, prefix = EXPECTED_STORE, "STORE_WIDGET"/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  assert.match(src,/profile\) prefix=PROFILE_WIDGET/);
+  assert.match(src,/store\) prefix=STORE_WIDGET/);
+  assert.match(src,/python3 "\$repo\/\$verifier" "\$out\/widget-events\.jsonl" "\$suite"/);
+});
+test('arbitrary or explicitly empty suite is rejected before test launcher work',()=>{
+  const {spawnSync}=require('node:child_process');
+  for(const suite of ['../test/widgets/anything.dart','']) {
+    const run=spawnSync('bash',['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000','0','0','0',suite],{encoding:'utf8'});
+    assert.equal(run.status,78);
+    assert.match(run.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+    assert.doesNotMatch(run.stdout,/ISOLATION_PASS|EXECUTION_FINISHED/);
+  }
 });

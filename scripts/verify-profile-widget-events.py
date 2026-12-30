@@ -15,7 +15,22 @@ EXPECTED = {
     "profile controls remain reachable at 768.0",
 }
 
-def verify(data):
+EXPECTED_STORE = {
+    "saved confirmation restores original request and rejects another UID",
+    "exact server receipt, price, version, account, balance and replay metadata required",
+    "unpublished, unfulfilled, invalid and fractional catalog terms fail closed",
+    "journal unavailable only offers verified reload, no retry purchase",
+    "pending purchase recovery remains single and reachable at 320.0",
+    "pending purchase recovery remains single and reachable at 768.0",
+}
+
+def verify(data, suite="profile"):
+    if suite == "profile":
+        expected, prefix = EXPECTED, "PROFILE_WIDGET"
+    elif suite == "store":
+        expected, prefix = EXPECTED_STORE, "STORE_WIDGET"
+    else:
+        raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
     for line in data.splitlines():
         try:
@@ -55,17 +70,17 @@ def verify(data):
             if not str(record.get("name", "")).startswith("loading "):
                 raise ValueError("unexpected hidden test")
             continue
-        if result.get("hidden") is not False or record.get("name") not in EXPECTED:
+        if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
         passed.append(record["name"])
-    if len(passed) != len(EXPECTED) or set(passed) != EXPECTED:
+    if len(passed) != len(expected) or set(passed) != expected:
         raise ValueError("reviewed widget test inventory mismatch")
-    return {"status": "PROFILE_WIDGET_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
+    return {"status": prefix + "_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
             "passedTests": sorted(passed), "releaseAuthorized": False,
             "actualEmulator": "NOT_RUN", "actualProvider": "NOT_RUN",
             "actualDeviceAcceptance": "NOT_RUN"}
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl")
-    print(json.dumps(verify(Path(sys.argv[1]).read_text()), indent=2))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store]")
+    print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

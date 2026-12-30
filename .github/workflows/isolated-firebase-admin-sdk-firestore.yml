@@ -16,6 +16,7 @@ on:
       - "functions/scripts/verified-firebase-admin-sdk-preflight.cjs"
       - "functions/test/rules/firebase-admin-sdk-firestore.test.js"
       - "functions/test/integration/guest-privacy.integration.test.js"
+      - "functions/test/integration/premium-profile.integration.test.js"
       - "functions/tsconfig.json"
       - "functions/src/**"
   workflow_dispatch:

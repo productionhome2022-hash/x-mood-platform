@@ -148,7 +148,7 @@ function listSourceFiles(directory) {
   });
 }
 
-function assertExactGuestPrivacyPreflight(source) {
+function assertExactIsolatedFirestorePreflight(source) {
   const preflight = source.search(/const route\s*=\s*requireVerifiedAdminSdkRoute\(\)/);
   const preflightImport = source.indexOf('require("../../scripts/verified-firebase-admin-sdk-preflight.cjs")');
   const adminImport = source.search(/require\(["']firebase-admin\//);
@@ -163,29 +163,31 @@ function assertExactGuestPrivacyPreflight(source) {
 }
 
 test("actual integration routing source has no alternate environment project literals", () => {
-  const exactGuest = path.join(root, "functions/test/integration/guest-privacy.integration.test.js");
-  let isolatedGuestCount=0;
+  const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
+  let isolatedBusinessCount=0;
   for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /["']demo-x-mood-platform-[^"']+["']/);
     assert.doesNotMatch(source, /(?:projectId|GCLOUD_PROJECT)[^\n]*mawda-app-2026-platform-/);
-    // Only this exact guest/privacy entry uses stronger same-process proof.
+    // Only these exact business entries use stronger same-process proof.
     // Every other integration retains the generic fail-closed interlock.
-    if (file === exactGuest) { isolatedGuestCount++; assertExactGuestPrivacyPreflight(source); }
+    if (exactBusinessEntries.has(file)) { isolatedBusinessCount++; assertExactIsolatedFirestorePreflight(source); }
     else assert.match(source, /requireInjectedAdminClient/);
   }
-  assert.equal(isolatedGuestCount,1);
+  assert.equal(isolatedBusinessCount,exactBusinessEntries.size);
 });
 
-test("guest/privacy source contract rejects missing, late or environment-only spoofed gate",()=>{
- const source=fs.readFileSync(path.join(root,"functions/test/integration/guest-privacy.integration.test.js"),"utf8");
- assert.doesNotThrow(()=>assertExactGuestPrivacyPreflight(source));
+test("exact business source contracts reject missing, late or environment-only spoofed gate",()=>{
+ for(const name of ["guest-privacy.integration.test.js","premium-profile.integration.test.js"]){
+ const source=fs.readFileSync(path.join(root,"functions/test/integration",name),"utf8");
+ assert.doesNotThrow(()=>assertExactIsolatedFirestorePreflight(source));
  const gate="const route=requireVerifiedAdminSdkRoute();";
  assert.ok(source.includes(gate));
  for(const weakened of [source.replace(gate,""),source.replace(gate,"")+"\n"+gate,
   source.replace(gate,'const route=process.env.XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE === "true";'),
   source.replace('require("../../lib/index")','require("../../lib/other-index")'),
-  source.replace("injectedDb.settings(","injectedDb.fakeSettings(")]) assert.throws(()=>assertExactGuestPrivacyPreflight(weakened));
+  source.replace("injectedDb.settings(","injectedDb.fakeSettings(")]) assert.throws(()=>assertExactIsolatedFirestorePreflight(weakened));
+ }
 });
 
 test("Storage-backed suites establish the same pre-import guard and reject unverified buckets", () => {

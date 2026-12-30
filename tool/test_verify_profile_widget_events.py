@@ -8,10 +8,10 @@ spec = importlib.util.spec_from_file_location("verify_profile_widget_events", pa
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
-def events():
+def events(suite="profile"):
     rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/profile_member_block_controls_test.dart"}},
             {"type":"testDone","testID":0,"result":"success","skipped":False,"hidden":True}]
-    for i,name in enumerate(sorted(module.EXPECTED),1):
+    for i,name in enumerate(sorted(module.EXPECTED if suite=="profile" else module.EXPECTED_STORE),1):
         rows += [{"type":"testStart","test":{"id":i,"name":name}},
                  {"type":"testDone","testID":i,"result":"success","skipped":False,"hidden":False}]
     return rows+[{"type":"done","success":True}]
@@ -42,3 +42,20 @@ class WidgetEvents(unittest.TestCase):
                 module.verify(encode(rows))
     def test_text_pass_marker_not_evidence(self):
         with self.assertRaises(ValueError): module.verify("PASS\n8 tests passed")
+
+    def test_store_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("store")), "store")
+        self.assertEqual(outcome["status"],"STORE_WIDGET_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],6)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        with self.assertRaises(ValueError): module.verify(encode(events("profile")),"store")
+        with self.assertRaises(ValueError): module.verify(encode(events("store")),"profile")
+        with self.assertRaises(ValueError): module.verify(encode(events("store")),"../arbitrary")
+    def test_store_skipped_or_mixed_events_rejected(self):
+        rows=events("store")
+        rows[3]["skipped"]=True
+        with self.assertRaises(ValueError): module.verify(encode(rows),"store")
+        rows=events("store")
+        rows[2]["test"]["name"]=next(iter(module.EXPECTED))
+        with self.assertRaises(ValueError): module.verify(encode(rows),"store")

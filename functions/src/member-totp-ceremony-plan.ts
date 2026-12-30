@@ -15,19 +15,26 @@ type Evidence = {
   challenge: { uid: string; action: Action; sessionDigest: string; devicePublicKeyDigest: string; digest: string; issuedAt: number; expiresAt: number; unconsumed: boolean; };
   factor?: { uid: string; kind: "totp"; providerAssertionVerified: boolean; enrolledFactorMatched: boolean; sessionDigest: string; challengeDigest: string; verifiedAt: number };
 };
-export function planMemberTotpCeremony(e: Evidence) {
+/** Read-only validation with explicit nonce phase; consumed is accepted
+ * only for enrollment reconciliation, not issuance. */
+export function validateMemberTotpCeremonyEvidence(e: Evidence, expectedUnconsumed: boolean): void {
   const { now, uid, action, provider: p, identity: i, membership: m, device: d, challenge: c, factor: f } = e;
+  if (typeof expectedUnconsumed !== "boolean" || (!expectedUnconsumed && action !== "enroll")) deny();
   if (e.projectId !== projectId || !uid || !t(now) || !["enroll","step_up_new_device","step_up_sensitive"].includes(action) || !p || p.identityPlatformVerified !== true || p.totpEnabledVerified !== true || p.officialAppBindingVerified !== true || p.freeCapabilityVerified !== true || !h(p.receiptDigest)) deny();
   if (!i || i.uid !== uid || i.accountVerified !== true || i.tokenVerified !== true || i.revoked !== false || i.emailVerified !== true || i.guest !== false || i.owner !== false || !["desktop_password","mobile_google","mobile_email_secure_link"].includes(i.primary) || i.primaryCeremonyVerified !== true || i.privacyCurrent !== true || !h(i.sessionDigest) || !t(i.authTime) || !t(i.reauthTime) || i.authTime > i.reauthTime || i.reauthTime > now || now-i.reauthTime > 120) deny();
   if (!m || m.uid !== uid || m.eligibilityVerified !== true || !(m.state === "active" && m.canonicalIdentityVerified === true || m.state === "pending_registration" && action === "enroll" && m.registrationIntentVerified === true && m.allocatorReservationVerified === true)) deny();
   if (!d || d.uid !== uid || !h(d.publicKeyDigest) || d.proofVerified !== true || d.attestationVerified !== true || d.noOtherMemberBinding !== true || (action === "step_up_new_device" ? d.status !== "new_candidate" : d.status !== "trusted")) deny();
-  if (!c || c.uid !== uid || c.action !== action || c.sessionDigest !== i.sessionDigest || c.devicePublicKeyDigest !== d.publicKeyDigest || !h(c.digest) || c.unconsumed !== true || !t(c.issuedAt) || !t(c.expiresAt) || c.issuedAt>now || now>=c.expiresAt || c.expiresAt-c.issuedAt>120) deny();
+  if (!c || c.uid !== uid || c.action !== action || c.sessionDigest !== i.sessionDigest || c.devicePublicKeyDigest !== d.publicKeyDigest || !h(c.digest) || c.unconsumed !== expectedUnconsumed || !t(c.issuedAt) || !t(c.expiresAt) || c.issuedAt>now || now>=c.expiresAt || c.expiresAt-c.issuedAt>120) deny();
   if (action !== "enroll") {
     // Do not accept client factor lists or the fact that an account has enrolled
     // TOTP. A provider assertion must prove the exact ceremony/session/device.
     const assertion = f ?? deny();
     if (assertion.uid !== uid || assertion.kind !== "totp" || assertion.providerAssertionVerified !== true || assertion.enrolledFactorMatched !== true || assertion.sessionDigest !== i.sessionDigest || assertion.challengeDigest !== c.digest || !t(assertion.verifiedAt) || assertion.verifiedAt<c.issuedAt || assertion.verifiedAt>now || now-assertion.verifiedAt>30) deny();
   }
+}
+export function planMemberTotpCeremony(e: Evidence) {
+  validateMemberTotpCeremonyEvidence(e,true);
+  const {action,challenge:c}=e;
   // Even an accepted plan is not a session grant or new membership. A future
   // adapter must consume the exact nonce atomically with the operation or
   // enrollment receipt reconciliation, after live provider verification.

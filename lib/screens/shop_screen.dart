@@ -1,7 +1,12 @@
 import '../widgets/language_switcher_button.dart';
 import '../widgets/platform_brand_lockup.dart';
 import '../services/app_language_service.dart';
+import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/store_purchase_intent.dart';
+import '../widgets/store_purchase_recovery_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'member_entitlement_history_screen.dart';
@@ -27,17 +32,77 @@ class _ShopScreenState extends State<ShopScreen> {
   late Future<List<Map<String, dynamic>>> _catalogFuture;
   String? _purchasingItemId;
   String _selectedStore = 'all';
+  late final String _memberUid;
+  late final StreamSubscription<User?> _authSubscription;
+  bool _sessionInvalidated = false;
+  bool _pendingReady = false;
+  bool _loadingPending = false;
+  StorePurchaseIntent? _pendingPurchase;
+  bool get _sessionCurrent => mounted && !_sessionInvalidated &&
+      widget.userId == _memberUid &&
+      FirebaseAuth.instance.currentUser?.uid == _memberUid;
+  bool get _mayPurchase => _sessionCurrent && _pendingReady &&
+      _pendingPurchase == null && _purchasingItemId == null;
 
   @override
   void initState() {
     super.initState();
-    _catalogFuture = _loadCatalog();
+    _memberUid = widget.userId;
+    _sessionInvalidated = FirebaseAuth.instance.currentUser?.uid != _memberUid;
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) {
+        if (user?.uid != _memberUid && mounted) {
+          setState(() => _sessionInvalidated = true);
+        }
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _sessionInvalidated = true);
+      },
+    );
+    _catalogFuture = _sessionCurrent
+        ? _loadCatalog() : Future.value(const <Map<String, dynamic>>[]);
+    if (_sessionCurrent) unawaited(_restorePendingPurchase());
+  }
+
+  @override
+  void didUpdateWidget(covariant ShopScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.userId != _memberUid) _sessionInvalidated = true;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authSubscription.cancel());
+    super.dispose();
+  }
+
+  Future<void> _restorePendingPurchase() async {
+    if (!_sessionCurrent || _loadingPending) return;
+    setState(() { _pendingReady = false; _loadingPending = true; });
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.reload();
+      if (!_sessionCurrent) return;
+      final raw = preferences.getString(StorePurchaseIntent.keyFor(_memberUid));
+      final pending = raw == null ? null : StorePurchaseIntent.decode(raw, _memberUid);
+      setState(() {
+        _pendingPurchase = pending;
+        _pendingReady = true;
+      });
+    } catch (_) {
+      // A damaged or inaccessible pending journal is not an empty journal.
+      if (_sessionCurrent) setState(() => _pendingReady = false);
+    } finally {
+      if (mounted) setState(() => _loadingPending = false);
+    }
   }
 
   Future<List<Map<String, dynamic>>> _loadCatalog() async {
+    if (!_sessionCurrent) throw StateError('STORE_SESSION_CHANGED');
     final response = await FirebaseFunctions.instance
         .httpsCallable('getStoreCatalog')
         .call();
+    if (!_sessionCurrent) throw StateError('STORE_SESSION_CHANGED');
     final data = Map<String, dynamic>.from(response.data as Map);
     return (data['items'] as List<dynamic>? ?? const [])
         .whereType<Map>()
@@ -45,27 +110,35 @@ class _ShopScreenState extends State<ShopScreen> {
         .toList(growable: false);
   }
 
-  void _refresh() => setState(() => _catalogFuture = _loadCatalog());
+  void _refresh() {
+    if (_sessionCurrent) setState(() => _catalogFuture = _loadCatalog());
+  }
 
-  Future<void> _purchase(Map<String, dynamic> item) async {
-    final itemId = item['itemId'] as String?;
-    final name = item['name'] as String? ?? _shopText(ar: 'عنصر X-MOOD PLATFORM', en: 'X-MOOD PLATFORM item', es: 'Artículo de X-MOOD PLATFORM', fr: 'Article X-MOOD PLATFORM');
-    final price = (item['priceCoins'] as num?)?.toInt() ?? 0;
-    final catalogVersion = (item['version'] as num?)?.toInt() ?? 0;
-    if (itemId == null || itemId.isEmpty || price <= 0 ||
-        catalogVersion < 1 || _purchasingItemId != null) return;
-    final confirmed = await showDialog<bool>(
+  Future<bool> _confirmPurchase(StorePurchaseIntent intent, {required bool retry}) async {
+    final name = intent.name;
+    final price = intent.priceCoins;
+    final duration = intent.durationDays;
+    final version = intent.catalogVersion;
+    return await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (dialogContext) => AlertDialog(
-        title: Text(_shopText(ar: 'تأكيد شراء العنصر', en: 'Confirm item purchase', es: 'Confirmar compra del artículo', fr: 'Confirmer l’achat de l’article')),
-        content: Column(
+        title: Text(retry
+            ? _shopText(ar: 'متابعة طلب الشراء نفسه', en: 'Retry the same purchase', es: 'Reintentar la misma compra', fr: 'Réessayer le même achat')
+            : _shopText(ar: 'تأكيد شراء العنصر', en: 'Confirm item purchase', es: 'Confirmar compra del artículo', fr: 'Confirmer l’achat de l’article')),
+        content: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitcherButton()),
             Text(_shopText(ar: 'سيتم خصم $price BetaCoins من محفظتك مقابل "$name"، ومنح الاستحقاق عبر الخادم.', en: '$price BetaCoins will be deducted from your wallet for "$name" and the entitlement will be granted by the server.', es: 'Se descontarán $price BetaCoins de tu cartera por "$name" y el servidor concederá el beneficio.', fr: '$price BetaCoins seront déduits de votre portefeuille pour "$name" et le droit sera accordé par le serveur.')),
+            Text(duration == null
+                ? _shopText(ar: 'المدة: غير محددة بانتهاء زمني', en: 'Duration: no time-based expiry', es: 'Duración: sin caducidad temporal', fr: 'Durée : aucune expiration temporelle')
+                : _shopText(ar: 'المدة: $duration يوماً', en: 'Duration: $duration days', es: 'Duración: $duration días', fr: 'Durée : $duration jours')),
+            Text(_shopText(ar: 'نسخة الكتالوج: $version، الكمية: 1', en: 'Catalog version: $version, quantity: 1', es: 'Versión del catálogo: $version, cantidad: 1', fr: 'Version du catalogue : $version, quantité : 1')),
+            if (retry) Text(_shopText(ar: 'نعيد إرسال الطلب الأصلي دون إنشاء طلب أو خصم مكرر. إذا لم يكن الخادم قد نفذه، سيعيد التحقق من الشروط المؤكدة.', en: 'The original request will be reused, not a new order. If it has not executed, the server will recheck the confirmed terms.', es: 'Se reutilizará la solicitud original, no un pedido nuevo. Si no se ejecutó, el servidor verificará las condiciones confirmadas.', fr: 'La demande d’origine sera réutilisée, sans nouvelle commande. Si elle n’a pas été exécutée, le serveur revérifiera les conditions confirmées.')),
           ],
-        ),
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -77,44 +150,125 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
         ],
       ),
+    ) == true;
+  }
+
+  Future<void> _purchase(Map<String, dynamic> item) async {
+    if (!_mayPurchase) return;
+    final intent = StorePurchaseIntent.fromCatalog(
+      memberUid: _memberUid, item: item, requestId: const Uuid().v4(),
     );
-    if (confirmed != true || !mounted) return;
-    setState(() => _purchasingItemId = itemId);
+    if (intent == null) return;
+    // Lock before the first await/dialog, not after confirmation.
+    setState(() => _purchasingItemId = intent.itemId);
     try {
-      final response = await FirebaseFunctions.instance.httpsCallable('purchaseStoreItem').call({
-        'itemId': itemId,
-        'requestId': const Uuid().v4(),
-        'expectedPriceCoins': price,
-        'expectedCatalogVersion': catalogVersion,
-      });
-      final result = Map<String, dynamic>.from(response.data as Map);
-      final purchaseId = result['purchaseId'] as String?;
-      final confirmedItemId = result['itemId'] as String?;
-      final balance = (result['newBalance'] as num?)?.toInt();
-      if (purchaseId == null || confirmedItemId != itemId || balance == null) {
-        throw StateError('STORE_PURCHASE_RECEIPT_INCOMPLETE');
+      if (!await _confirmPurchase(intent, retry: false) || !_sessionCurrent) return;
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.reload();
+      if (!_sessionCurrent) return;
+      final existing = preferences.getString(intent.storageKey);
+      if (existing != null) {
+        final pending = StorePurchaseIntent.decode(existing, _memberUid);
+        setState(() => _pendingPurchase = pending);
+        return;
       }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(
-          _shopText(ar: 'تم تأكيد شراء "$name" ومنح استحقاقه. رصيدك الجديد: $balance BetaCoins. رقم الإيصال: $purchaseId', en: 'Purchase of "$name" was confirmed and its entitlement granted. New balance: $balance BetaCoins. Receipt: $purchaseId', es: 'Se confirmó la compra de "$name" y se concedió el beneficio. Nuevo saldo: $balance BetaCoins. Recibo: $purchaseId', fr: 'L’achat de "$name" est confirmé et le droit a été accordé. Nouveau solde : $balance BetaCoins. Reçu : $purchaseId'),
-        )),
-      );
-      _refresh();
-    } on FirebaseFunctionsException catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? _shopText(ar: 'تعذر إتمام الشراء.', en: 'Could not complete the purchase.', es: 'No se pudo completar la compra.', fr: 'Impossible de finaliser l’achat.'))),
-      );
+      // Persist the confirmed idempotency tuple before any network mutation.
+      if (!await preferences.setString(intent.storageKey, intent.encode())) {
+        throw StateError('PURCHASE_JOURNAL_WRITE_FAILED');
+      }
+      await preferences.reload();
+      if (!_sessionCurrent) return;
+      if (preferences.getString(intent.storageKey) != intent.encode()) {
+        throw StateError('PURCHASE_JOURNAL_CHANGED');
+      }
+      setState(() => _pendingPurchase = intent);
+      await _submitPending(intent, firstSubmission: true);
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_shopText(ar: 'تعذر إتمام الشراء؛ لم يتم تأكيد الخصم أو الاستحقاق.', en: 'The purchase could not be completed; no debit or entitlement was confirmed.', es: 'No se pudo completar la compra; no se confirmó ningún cargo ni beneficio.', fr: 'L’achat n’a pas abouti ; aucun débit ni droit n’a été confirmé.'))),
-      );
+      if (_sessionCurrent) await _restorePendingPurchase();
     } finally {
       if (mounted) setState(() => _purchasingItemId = null);
     }
   }
+
+  Future<void> _retryPendingPurchase() async {
+    final intent = _pendingPurchase;
+    if (!_sessionCurrent || !_pendingReady || intent == null ||
+        _purchasingItemId != null) return;
+    setState(() => _purchasingItemId = intent.itemId);
+    try {
+      if (!await _confirmPurchase(intent, retry: true) || !_sessionCurrent) return;
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.reload();
+      if (!_sessionCurrent) return;
+      if (preferences.getString(intent.storageKey) != intent.encode()) {
+        await _restorePendingPurchase();
+        return;
+      }
+      await _submitPending(intent, firstSubmission: false);
+    } catch (_) {
+      if (_sessionCurrent) await _restorePendingPurchase();
+    } finally {
+      if (mounted) setState(() => _purchasingItemId = null);
+    }
+  }
+
+  Future<bool> _removeResolvedIntent(StorePurchaseIntent intent) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.reload();
+    if (!_sessionCurrent || preferences.getString(intent.storageKey) != intent.encode()) return false;
+    if (!await preferences.remove(intent.storageKey)) return false;
+    await preferences.reload();
+    return _sessionCurrent && preferences.getString(intent.storageKey) == null;
+  }
+
+  Future<void> _submitPending(StorePurchaseIntent intent, {required bool firstSubmission}) async {
+    if (!_sessionCurrent || _pendingPurchase?.encode() != intent.encode()) return;
+    try {
+      final response = await FirebaseFunctions.instance
+          .httpsCallable('purchaseStoreItem').call(intent.request);
+      if (!_sessionCurrent) return;
+      final balance = intent.confirmReceipt(response.data);
+      final cleared = await _removeResolvedIntent(intent);
+      if (!_sessionCurrent) return;
+      if (cleared) setState(() => _pendingPurchase = null);
+      final name = intent.name;
+      final purchaseId = intent.expectedPurchaseId;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+        _shopText(ar: 'تم تأكيد شراء "$name". الرصيد بعد هذه العملية: $balance BetaCoins. رقم الإيصال: $purchaseId', en: 'Purchase of "$name" was confirmed. Balance after this transaction: $balance BetaCoins. Receipt: $purchaseId', es: 'Se confirmó la compra de "$name". Saldo tras esta operación: $balance BetaCoins. Recibo: $purchaseId', fr: 'L’achat de "$name" est confirmé. Solde après cette transaction : $balance BetaCoins. Reçu : $purchaseId'),
+      )));
+      _refresh();
+    } on FirebaseFunctionsException catch (error) {
+      if (!_sessionCurrent) return;
+      // A definitive first attempt rejection can be cleared; a replay may
+      // refer to an earlier committed debit and must not silently be forgotten.
+      const definitiveFirstRejections = {'invalid-argument', 'permission-denied', 'not-found', 'already-exists'};
+      // failed-precondition additionally covers orphan ledger/audit and
+      // receipt mismatch, so it is intentionally NOT classified as safe.
+      if (firstSubmission && definitiveFirstRejections.contains(error.code)) {
+        if (await _removeResolvedIntent(intent) && _sessionCurrent) {
+          setState(() => _pendingPurchase = null);
+        }
+      }
+      if (!_sessionCurrent) return;
+      _showUnconfirmedPurchase();
+    } catch (_) {
+      if (_sessionCurrent) _showUnconfirmedPurchase();
+    }
+  }
+
+  void _showUnconfirmedPurchase() {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+      _shopText(ar: 'لم يؤكد الخادم اكتمال الشراء. راجع حالة الطلب وسجل المحفظة.', en: 'The server has not confirmed the purchase. Check the request status and wallet history.', es: 'El servidor no ha confirmado la compra. Revisa la solicitud y el historial de la cartera.', fr: 'Le serveur n’a pas confirmé l’achat. Vérifiez la demande et l’historique du portefeuille.'),
+    )));
+  }
+
+  Widget _pendingPurchasePanel() => StorePurchaseRecoveryNotice(
+    ready: _pendingReady,
+    busy: _purchasingItemId != null || _loadingPending,
+    pending: _pendingPurchase,
+    onReload: _restorePendingPurchase,
+    onRetry: _retryPendingPurchase,
+  );
 
   String _categoryLabel(String category) => switch (category) {
     'avatar' || 'frame' => _shopText(ar: 'إطارات الصور', en: 'Avatar frames', es: 'Marcos de avatar', fr: 'Cadres d’avatar'),
@@ -157,15 +311,21 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_sessionCurrent) return Scaffold(body: Center(child: Text(
+      _shopText(ar: 'انتهت جلسة المتجر. أعد فتح المتجر بعد تسجيل الدخول.', en: 'The store session has ended. Reopen the store after signing in.', es: 'La sesión de compras ha terminado. Vuelve a abrir la tienda tras iniciar sesión.', fr: 'La session de la boutique est terminée. Rouvrez-la après connexion.'),
+      textAlign: TextAlign.center,
+    )));
     return Scaffold(
       appBar: AppBar(
         title: const PlatformBrandLockup(compact: true),
         actions: [
           IconButton(
             tooltip: _shopText(ar: 'سجل الاستحقاقات المجانية', en: 'Free entitlements history', es: 'Historial de beneficios gratuitos', fr: 'Historique des avantages gratuits'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => const MemberEntitlementHistoryScreen(),
-            )),
+            onPressed: () {
+              if (_sessionCurrent) Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const MemberEntitlementHistoryScreen(),
+              ));
+            },
             icon: const Icon(Icons.card_giftcard_outlined),
           ),
           IconButton(
@@ -175,7 +335,9 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
+      body: Column(children: [
+        _pendingPurchasePanel(),
+        Expanded(child: FutureBuilder<List<Map<String, dynamic>>>(
         future: _catalogFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -270,7 +432,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Text(
-                    _shopText(ar: 'العناصر وأسعارها مصدرها كتالوج الخادم. عند إتاحة الشراء، ينفّذ الخادم خصم الكوينز وتسجيل الإيصال وقيد المحفظة ومنح الاستحقاق في معاملة واحدة. العناصر غير الجاهزة تبقى غير قابلة للشراء.', en: 'Items and prices come from the server catalog. When purchasing is enabled, the server performs the coin debit, receipt record, wallet ledger entry and entitlement grant in one transaction. Items that are not ready remain unavailable for purchase.', es: 'Los artículos y precios proceden del catálogo del servidor. Cuando la compra está habilitada, el servidor realiza en una sola transacción el débito de monedas, el registro del recibo, el asiento de cartera y la concesión del beneficio. Los artículos no preparados siguen sin poder comprarse.', fr: 'Les articles et les prix proviennent du catalogue serveur. Lorsque l’achat est activé, le serveur effectue en une seule transaction le débit des pièces, l’enregistrement du reçu, l’écriture du portefeuille et l’octroi du droit. Les articles non prêts restent indisponibles à l’achat.'),
+                    _shopText(ar: 'العناصر وأسعارها مصدرها كتالوج الخادم. عند إتاحة الشراء، ينفّذ الخادم خصم BetaCoins وتسجيل الإيصال وقيد المحفظة ومنح الاستحقاق في معاملة واحدة. العناصر غير الجاهزة تبقى غير قابلة للشراء.', en: 'Items and prices come from the server catalog. When purchasing is enabled, the server performs the BetaCoins debit, receipt record, wallet ledger entry and entitlement grant in one transaction. Items that are not ready remain unavailable for purchase.', es: 'Los artículos y precios proceden del catálogo del servidor. Cuando la compra está habilitada, el servidor realiza en una sola transacción el débito de BetaCoins, el registro del recibo, el asiento de cartera y la concesión del beneficio. Los artículos no preparados siguen sin poder comprarse.', fr: 'Les articles et les prix proviennent du catalogue serveur. Lorsque l’achat est activé, le serveur effectue en une seule transaction le débit de BetaCoins, l’enregistrement du reçu, l’écriture du portefeuille et l’octroi du droit. Les articles non prêts restent indisponibles à l’achat.'),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -288,10 +450,9 @@ class _ShopScreenState extends State<ShopScreen> {
                 final name = item['name'] as String? ?? _shopText(ar: 'عنصر من X-MOOD PLATFORM', en: 'X-MOOD PLATFORM item', es: 'Artículo de X-MOOD PLATFORM', fr: 'Article X-MOOD PLATFORM');
                 final description = item['description'] as String? ?? '';
                 final category = item['category'] as String? ?? 'feature';
-                final price = (item['priceCoins'] as num?)?.toInt() ?? 0;
-                final duration = (item['durationDays'] as num?)?.toInt();
-                final canPurchase = item['purchaseEnabled'] == true &&
-                    item['fulfillmentReady'] == true;
+                final price = StorePurchaseIntent.exactInteger(item['priceCoins'], min: 1) ?? 0;
+                final duration = StorePurchaseIntent.exactInteger(item['durationDays'], min: 1);
+                final canPurchase = StorePurchaseIntent.hasValidCatalogTerms(item);
                 return Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -310,21 +471,16 @@ class _ShopScreenState extends State<ShopScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(children: [
+                            Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                               const Icon(Icons.monetization_on_outlined),
-                              const SizedBox(width: 6),
-                              Flexible(child: Text(
-                                price > 0 ? '$price BetaCoins' : _shopText(ar: 'السعر والمدة يحددهما المالك', en: 'Price and duration are set by the owner', es: 'El propietario define el precio y la duración', fr: 'Le propriétaire fixe le prix et la durée'),
-                              )),
-                              if (duration != null) ...[
-                                const SizedBox(width: 12),
+                              Text(price > 0 ? '$price BetaCoins' : _shopText(ar: 'السعر والمدة يحددهما المالك', en: 'Price and duration are set by the owner', es: 'El propietario define el precio y la duración', fr: 'Le propriétaire fixe le prix et la durée')),
+                              if (duration != null)
                                 Text(_shopText(ar: 'المدة: $duration يوماً', en: 'Duration: $duration days', es: 'Duración: $duration días', fr: 'Durée : $duration jours')),
-                              ],
                             ]),
                             const SizedBox(height: 8),
                             Wrap(spacing: 8, runSpacing: 8, children: [
                               FilledButton(
-                                onPressed: canPurchase && _purchasingItemId == null
+                                onPressed: canPurchase && _mayPurchase
                                     ? () => _purchase(item) : null,
                                 child: _purchasingItemId == item['itemId']
                                     ? const SizedBox(
@@ -355,7 +511,8 @@ class _ShopScreenState extends State<ShopScreen> {
             },
           );
         },
-      ),
+      )),
+      ]),
     );
   }
 }

@@ -3,12 +3,21 @@
 # emulator, provider request, candidate receipt or release permission.
 set -Eeuo pipefail
 export LC_ALL=C
-die() { printf 'PROFILE_WIDGET_BLOCKED:%s\n' "$*" >&2; exit 78; }
+prefix=PROFILE_WIDGET
+die() { printf '%s_BLOCKED:%s\n' "$prefix" "$*" >&2; exit 78; }
+select_suite() {
+  case "$1" in
+    profile) prefix=PROFILE_WIDGET ;;
+    store) prefix=STORE_WIDGET ;;
+    *) die unreviewed-suite ;;
+  esac
+}
 
 if [[ "${1:-}" == --inside ]]; then
-  [[ $# == 7 ]] || die inside-arguments
+  [[ $# == 7 || $# == 8 ]] || die inside-arguments
   shift
-  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"
+  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"; suite="${7-profile}"
+  select_suite "$suite"
   [[ "$sha" =~ ^[0-9a-f]{40}$ && "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ ]] || die identity
   for ns in net mnt pid; do
     case "$ns" in net) outer="$outer_net";; mnt) outer="$outer_mnt";; pid) outer="$outer_pid";; esac
@@ -53,25 +62,36 @@ if [[ "${1:-}" == --inside ]]; then
     [[ -L "$fd" ]] || continue
     [[ "$(readlink "$fd")" == /input/proof.sh ]] || die unexpected-descriptor
   done
+  # Flutter's toolchain probes the Android SDK with the public system
+  # executable "which", even for a widget-only run. Verify its exact synthetic
+  # alternative is usable in the isolated root before launching Flutter.
+  [[ -x /usr/bin/which ]] || die which-runtime-missing
+  case "$(readlink -f /usr/bin/which)" in /usr/bin/which|/usr/bin/which.debianutils) ;; *) die which-runtime-identity;; esac
+  [[ "$(/usr/bin/which bash)" == /usr/bin/bash ]] || die which-runtime-unusable
   cd /work
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-integrity
-  echo "PROFILE_WIDGET_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent"
+  echo "${prefix}_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent"
   # Recompute package_config inside the namespace because host absolute paths
   # cannot be reused. Cache is populated from public lockfile downloads first.
   /sdk/bin/flutter pub get --offline --enforce-lockfile
   sha256sum -c --strict /input/source.sha256 >/dev/null || die source-mutated
   /sdk/bin/flutter --version --machine
   # Command is exact, no default suite, no credentials/dart defines or emulator.
-  /sdk/bin/flutter test --no-pub --machine test/widgets/profile_member_block_controls_test.dart > /work/widget-events.jsonl
+  case "$suite" in
+    profile) /sdk/bin/flutter test --no-pub --machine test/widgets/profile_member_block_controls_test.dart > /work/widget-events.jsonl ;;
+    store) /sdk/bin/flutter test --no-pub --machine test/widgets/store_purchase_recovery_notice_test.dart > /work/widget-events.jsonl ;;
+    *) die unreviewed-suite ;;
+  esac
   sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
-  echo 'PROFILE_WIDGET_EXECUTION_FINISHED release_authorized=false'
+  echo "${prefix}_EXECUTION_FINISHED release_authorized=false"
   exit 0
 fi
 
 if [[ "${1:-}" == --setup ]]; then
-  [[ $# == 9 && "$(id -u)" == 0 ]] || die setup
+  [[ ( $# == 9 || $# == 10 ) && "$(id -u)" == 0 ]] || die setup
   shift
-  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"; stage="$7"; rootfs="$8"
+  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"; stage="$7"; rootfs="$8"; suite="${9-profile}"
+  select_suite "$suite"
   [[ "$sha" =~ ^[0-9a-f]{40}$ && "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ ]] || die setup-identity
   [[ "$stage" == /tmp/xmood-profile-widget-stage.* && "$rootfs" == /tmp/xmood-profile-widget-root.* && -d "$stage" && -d "$rootfs" && ! -L "$stage" && ! -L "$rootfs" ]] || die setup-path
   [[ "$(stat -Lc %i /proc/self/ns/net)" != "$outer_net" && "$(stat -Lc %i /proc/self/ns/mnt)" != "$outer_mnt" && "$(stat -Lc %i /proc/self/ns/pid)" != "$outer_pid" ]] || die namespace-not-fresh
@@ -98,6 +118,16 @@ if [[ "${1:-}" == --setup ]]; then
     mount --bind "$stage/$from" "$rootfs/input/$to"
     mount -o remount,bind,ro,nosuid,nodev,noexec "$rootfs/input/$to"
   done
+  # Ubuntu's public "which" can be a symlink through /etc/alternatives.
+  # The host /etc is deliberately NOT mounted; recreate only the verified
+  # single standard link in the synthetic /etc. No host configuration copied.
+  if [[ -L /usr/bin/which ]]; then
+    [[ "$(readlink /usr/bin/which)" == /etc/alternatives/which && "$(readlink -f /usr/bin/which)" == /usr/bin/which.debianutils && -f /usr/bin/which.debianutils && ! -L /usr/bin/which.debianutils && -x /usr/bin/which.debianutils ]] || die which-host-identity
+    mkdir -p "$rootfs/etc/alternatives"
+    ln -s /usr/bin/which.debianutils "$rootfs/etc/alternatives/which"
+  else
+    [[ -f /usr/bin/which && -x /usr/bin/which ]] || die which-host-missing
+  fi
   # Minimal synthetic OS identity, no host account files, credentials or sockets.
   printf 'sandbox:x:%s:%s:isolated widget runner:/home/sandbox:/bin/bash\n' "$uid" "$gid" > "$rootfs/etc/passwd"
   printf 'sandbox:x:%s:\n' "$gid" > "$rootfs/etc/group"
@@ -110,11 +140,12 @@ if [[ "${1:-}" == --setup ]]; then
   mount -t proc -o nosuid,nodev,noexec proc "$rootfs/proc"
   /usr/sbin/ip link set lo up
   # No host config, no token variables, no network namespace fallback.
-  exec /usr/sbin/chroot "$rootfs" /usr/bin/setpriv --reuid "$uid" --regid "$gid" --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs /usr/bin/env -i PATH=/sdk/bin:/usr/sbin:/usr/bin HOME=/home/sandbox PUB_CACHE=/pub-cache LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true /usr/bin/bash /input/proof.sh --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid"
+  exec /usr/sbin/chroot "$rootfs" /usr/bin/setpriv --reuid "$uid" --regid "$gid" --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs /usr/bin/env -i PATH=/sdk/bin:/usr/sbin:/usr/bin HOME=/home/sandbox PUB_CACHE=/pub-cache LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true /usr/bin/bash /input/proof.sh --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$suite"
 fi
 
-[[ $# == 2 && "$(id -u)" != 0 ]] || die usage
-sha="$1"; out="$2"
+[[ ( $# == 2 || $# == 3 ) && "$(id -u)" != 0 ]] || die usage
+sha="$1"; out="$2"; suite="${3-profile}"
+select_suite "$suite"
 [[ "$sha" =~ ^[0-9a-f]{40}$ && "$out" == /* ]] || die arguments
 umask 077
 mkdir -p "$out"; [[ -z "$(ls -A "$out")" ]] || die evidence-directory
@@ -132,7 +163,11 @@ rootfs="$(mktemp -d /tmp/xmood-profile-widget-root.XXXXXXXX)"
 mkdir -p "$stage"/{project,dependency-prep,sdk,pub-cache,public-home}
 # ONLY these exact committed widget inputs, language service, package files and
 # committed assets referenced by pubspec. No app entrypoint/Firebase config.
-inputs=(pubspec.yaml pubspec.lock lib/widgets/profile_member_block_controls.dart lib/services/app_language_service.dart test/widgets/profile_member_block_controls_test.dart assets)
+case "$suite" in
+  profile) inputs=(pubspec.yaml pubspec.lock lib/widgets/profile_member_block_controls.dart lib/services/app_language_service.dart test/widgets/profile_member_block_controls_test.dart assets) ;;
+  store) inputs=(pubspec.yaml pubspec.lock lib/widgets/store_purchase_recovery_notice.dart lib/services/store_purchase_intent.dart lib/services/app_language_service.dart test/widgets/store_purchase_recovery_notice_test.dart assets) ;;
+  *) die unreviewed-suite ;;
+esac
 git -C "$repo" archive "$sha" -- "${inputs[@]}" | tar -xf - -C "$stage/project"
 (
   cd "$stage/project"
@@ -184,22 +219,22 @@ PYCODE
 uid="$(id -u)"; gid="$(id -g)"
 outer_net="$(stat -Lc %i /proc/self/ns/net)"; outer_mnt="$(stat -Lc %i /proc/self/ns/mnt)"; outer_pid="$(stat -Lc %i /proc/self/ns/pid)"
 # Negative control: the host must never qualify as an isolated namespace.
-if bash "$stage/proof.sh" --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" > "$out/negative-proof.txt" 2> "$out/negative-proof.stderr"; then
+if bash "$stage/proof.sh" --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$suite" > "$out/negative-proof.txt" 2> "$out/negative-proof.stderr"; then
   die negative-control-incorrectly-passed
 else
   [[ "$?" == 78 ]] || die negative-control-wrong-exit
 fi
-grep -Fxq 'PROFILE_WIDGET_BLOCKED:namespace-not-fresh' "$out/negative-proof.stderr" || die negative-control-missing
-! grep -Fq 'PROFILE_WIDGET_ISOLATION_PASS' "$out/negative-proof.txt" || die negative-control-false-proof
+grep -Fxq "${prefix}_BLOCKED:namespace-not-fresh" "$out/negative-proof.stderr" || die negative-control-missing
+! grep -Fq "${prefix}_ISOLATION_PASS" "$out/negative-proof.txt" || die negative-control-false-proof
 printf 'runner=%s\nrun_id=%s\nrun_attempt=%s\n' "${RUNNER_OS:-unknown}" "${GITHUB_RUN_ID:-unknown}" "${GITHUB_RUN_ATTEMPT:-unknown}" > "$out/runner.txt"
-if env -i PATH=/usr/sbin:/usr/bin LC_ALL=C sudo -n -- unshare --net --mount --pid --ipc --uts --fork --kill-child=SIGKILL -- /usr/bin/bash "$stage/proof.sh" --setup "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$stage" "$rootfs" </dev/null > "$out/proof.txt" 2> "$out/proof.stderr"; then
+if env -i PATH=/usr/sbin:/usr/bin LC_ALL=C sudo -n -- unshare --net --mount --pid --ipc --uts --fork --kill-child=SIGKILL -- /usr/bin/bash "$stage/proof.sh" --setup "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$stage" "$rootfs" "$suite" </dev/null > "$out/proof.txt" 2> "$out/proof.stderr"; then
   [[ -f "$stage/project/widget-events.jsonl" ]] || die no-test-events
   cp "$stage/project/widget-events.jsonl" "$out/widget-events.jsonl"
 else
   [[ ! -f "$stage/project/widget-events.jsonl" ]] || cp "$stage/project/widget-events.jsonl" "$out/widget-events.jsonl"
   die isolated-execution-failed
 fi
-grep -Fxq "PROFILE_WIDGET_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent" "$out/proof.txt" || die proof-missing
-grep -Fxq 'PROFILE_WIDGET_EXECUTION_FINISHED release_authorized=false' "$out/proof.txt" || die execution-marker-missing
-python3 "$repo/$verifier" "$out/widget-events.jsonl" > "$out/summary.json"
-printf 'status=PROFILE_WIDGET_ONLY_PASS\nsource_sha=%s\nrelease_authorized=false\nactual_emulator=NOT_RUN\nactual_provider=NOT_RUN\nactual_device_acceptance=NOT_RUN\n' "$sha" > "$out/status.txt"
+grep -Fxq "${prefix}_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent" "$out/proof.txt" || die proof-missing
+grep -Fxq "${prefix}_EXECUTION_FINISHED release_authorized=false" "$out/proof.txt" || die execution-marker-missing
+python3 "$repo/$verifier" "$out/widget-events.jsonl" "$suite" > "$out/summary.json"
+printf 'status=%s_ONLY_PASS\nsource_sha=%s\nrelease_authorized=false\nactual_emulator=NOT_RUN\nactual_provider=NOT_RUN\nactual_device_acceptance=NOT_RUN\n' "$prefix" "$sha" > "$out/status.txt"
