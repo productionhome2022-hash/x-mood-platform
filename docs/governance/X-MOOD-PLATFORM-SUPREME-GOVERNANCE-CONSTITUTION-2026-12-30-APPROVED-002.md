@@ -1,18 +1,26 @@
 <!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->
-# هوية إصدار مسودة دستور X-MOOD PLATFORM
+# هوية إصدار دستور X-MOOD PLATFORM
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
-**اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-DRAFT-002  
-**تاريخ إنشاء الإصدار الحالي:** 2026-12-30T04:24:42+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-30T04:24:42+03:00
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-30T01:24:42Z
+**اسم الوثيقة:** X-MOOD PLATFORM — الدستور الأعلى للحوكمة  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-002  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-30T04:26:06+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-30T04:26:06+03:00
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-30T01:26:06Z
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
-**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-DRAFT.md  
-**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  
-**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA ووقت Commit الفعلي يسجلون بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.
+**المسار الرسمي لهذا الإصدار:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-002.md  
+**الحالة:** دستور معتمد بقرار صريح موثق من Super Owner؛ نافذ من لحظة نشر هذا الإصدار على main.  
+**مرجع قرار الاعتماد:** قرار Super Owner الصريح بتاريخ 2026-12-30T04:24:35+03:00 باعتماد إضافة مسار Supabase Edge Functions الخادمي في الفقرة 16.1.94.1.1، ذي المتن المطابق لبصمة SHA-256 31e809f5eba8211f43f0820ab85110a9dfb2524204aadc81e9a50e523dcfe763، والتأكيد الصريح والنهائي بتاريخ 2026-12-30T04:25:39+03:00 على المصدر المثبت في Commit df16ec7c86b6dd033e03c0128386d29001381dd3 وGit Blob d7c7a730b2cc81e09a6d23e5eabb56926c2bff4d وإنفاذ X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-002 عند نشره فعلياً على main من Commit الأساس المنشور c6b1190dcbff6ec9a0939a85d4462e1408440c82. يقتصر القرار على اعتماد المسار التكميلي المجاني دون تغيير مرجعية Firebase Auth وFirestore أو إقرار تفعيل أو التزام مالي أو قبول تشغيلي غير مثبت. لم ينشر المرشح كمسودة على main؛ يبقى في تاريخ Git المثبت فقط.  
+**وقت الاعتماد بتوقيت دمشق:** 2026-12-30T04:25:39+03:00  
+**وقت الاعتماد بتوقيت UTC:** 2026-12-30T01:25:39Z  
+**شرط بدء النفاذ:** النشر الفعلي لهذا الإصدار على الفرع main؛ يوثق وقت تحقق النشر والنفاذ الفعلي بعد وقوعه بتوقيت دمشق ومقابله UTC، مستقلاً عن وقت الاعتماد والتحرير وCommit.  
+**الإصدار المصدر:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-DRAFT-002  
+**مسار الإصدار المصدر:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-DRAFT.md  
+**بصمة Commit المصدر:** df16ec7c86b6dd033e03c0128386d29001381dd3  
+**بصمة Blob المصدر:** d7c7a730b2cc81e09a6d23e5eabb56926c2bff4d  
+**مرجع سلامة الإصدار:** تُسجَّل قيم Git Blob SHA وCommit SHA ووقت Commit الفعلي بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.
 
 ---
 

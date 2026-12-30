@@ -1,0 +1,16 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-002",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-DRAFT-002",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-DRAFT.md",
+  "source_commit": "df16ec7c86b6dd033e03c0128386d29001381dd3",
+  "source_blob": "d7c7a730b2cc81e09a6d23e5eabb56926c2bff4d",
+  "approval_utc": "2026-12-30T01:25:39Z",
+  "scope_confirmation_utc": "2026-12-30T01:25:39Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "c6b1190dcbff6ec9a0939a85d4462e1408440c82",
+  "description": "Verified explicit Super Owner approval at 2026-12-30T04:24:35+03:00 (2026-12-30T01:24:35Z) of exact additive clause 16.1.94.1.1 authorizing Supabase Edge Functions as complementary free compatible server-side compute; exact body SHA-256 31e809f5eba8211f43f0820ab85110a9dfb2524204aadc81e9a50e523dcfe763; and exact source/publication confirmation at 2026-12-30T04:25:39+03:00 (2026-12-30T01:25:39Z) after creation of immutable candidate df16ec7c86b6dd033e03c0128386d29001381dd3 / d7c7a730b2cc81e09a6d23e5eabb56926c2bff4d. Firebase Authentication and Cloud Firestore remain the sole canonical identity/data authority, no substitute identity, no unauthorized data transfer or bypass of auth, verified quota/ownership/least privilege/acceptance mandatory, no billing or card. This is constitutional scope only, not a deployed Edge Function, runtime activation, credential issuance, backend acceptance or financial authorization. Source retained only in immutable Git history; no physical draft on published main. Predecessor X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-001 at c6b1190dcbff6ec9a0939a85d4462e1408440c82. Governance and Issue #102 synchronization authorized. This public-safe record describes the authenticated decision, not a cryptographic owner signature. Publication evidence is recorded only after actual publication.",
+  "initial_body_approval_utc": "2026-12-30T01:24:35Z",
+  "approved_body_sha256": "31e809f5eba8211f43f0820ab85110a9dfb2524204aadc81e9a50e523dcfe763"
+}
