@@ -192,7 +192,7 @@ test('Firebase bootstrap and canonical logo fallback follow the selected locale'
 });
 
 test('profile block, email renewal and custom-title flows have four-language copy', () => {
-  const profile = read('lib/screens/profile_screen.dart');
+  const profile = read('lib/screens/profile_screen.dart') + '\n' + read('lib/widgets/profile_member_block_controls.dart');
   assert.ok(profile.includes("import '../services/app_language_service.dart';"));
   assert.ok(profile.includes('AppLanguageService.tr('));
   for (const copy of [
@@ -281,7 +281,7 @@ test('profile transfer, sign-out and unavailable-profile states are localized', 
 });
 
 test('profile main presentation, premium features and member actions are localized', () => {
-  const profile = read('lib/screens/profile_screen.dart');
+  const profile = read('lib/screens/profile_screen.dart') + '\n' + read('lib/widgets/profile_member_block_controls.dart');
   for (const copy of [
     'Change cover', 'Change profile photo', 'Default photo', 'Default cover',
     'Boosted visibility', 'Customize title', 'Premium frame', 'Username style',

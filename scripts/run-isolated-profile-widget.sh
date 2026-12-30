@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# Exact-source widget-only diagnostics. No Firebase SDK initialization,
+# emulator, provider request, candidate receipt or release permission.
+set -Eeuo pipefail
+export LC_ALL=C
+die() { printf 'PROFILE_WIDGET_BLOCKED:%s\n' "$*" >&2; exit 78; }
+
+if [[ "${1:-}" == --inside ]]; then
+  [[ $# == 7 ]] || die inside-arguments
+  shift
+  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"
+  [[ "$sha" =~ ^[0-9a-f]{40}$ && "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ ]] || die identity
+  for ns in net mnt pid; do
+    case "$ns" in net) outer="$outer_net";; mnt) outer="$outer_mnt";; pid) outer="$outer_pid";; esac
+    inner="$(stat -Lc %i "/proc/self/ns/$ns")"
+    [[ "$inner" != "$outer" ]] || die namespace-not-fresh
+    printf '%s_outer=%s\n%s_inner=%s\n' "$ns" "$outer" "$ns" "$inner"
+  done
+  [[ "$(id -u)" == "$uid" && "$(id -g)" == "$gid" && "$(id -G)" == "$gid" ]] || die identity
+  for field in CapInh CapPrm CapEff CapBnd CapAmb; do
+    value="$(/usr/bin/mawk -v field="$field:" '$1==field {print $2}' /proc/self/status)"
+    [[ "$value" =~ ^0+$ ]] || die capability
+  done
+  grep -Eq '^NoNewPrivs:[[:space:]]+1$' /proc/self/status || die privilege
+  [[ "$HOME" == /home/sandbox && -z "$(ls -A "$HOME")" && "$PUB_CACHE" == /pub-cache ]] || die home
+  for forbidden in /home/runner /workspace /github /mnt /opt /var /usr/local /run/docker.sock /work/.git /work/firebase.json /work/.firebaserc /work/lib/firebase_options.dart; do
+    [[ ! -e "$forbidden" && ! -L "$forbidden" ]] || die host-path-exposed
+  done
+  while IFS='=' read -r name _; do
+    case "$name" in PATH|HOME|PUB_CACHE|LC_ALL|PWD|SHLVL|_|CI|FLUTTER_SUPPRESS_ANALYTICS) ;; *) die unexpected-env;; esac
+  done <<< "$(env)"
+  mapfile -t links < <(/usr/sbin/ip -o link show)
+  [[ "${#links[@]}" == 1 && "${links[0]}" =~ ^[0-9]+:\ lo:\ .*LOOPBACK.*UP ]] || die nonlocal-link
+  for family in -4 -6; do
+    routes="$(/usr/sbin/ip "$family" route show table all)"
+    while IFS= read -r route; do
+      [[ -z "$route" || "$route" == *" dev lo "* || "$route" == *" dev lo" ]] || die nonlocal-route
+      [[ "$route" != default* && "$route" != *" via "* ]] || die routed-egress
+    done <<< "$routes"
+  done
+  # Reject any unreviewed host mount; only the named system runtime and
+  # disposable public dependency trees are available inside this new root.
+  while read -r target kind; do
+    case "$target:$kind" in
+      /:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/work:*|/sdk:*|/pub-cache:*|/input/proof.sh:*|/input/source.sha256:*|/dev/null:*|/dev/random:*|/dev/urandom:*|/dev/zero:*) ;;
+      *) die unexpected-mount;;
+    esac
+  done <<< "$(/usr/bin/mawk '{for(i=7;i<=NF;i++) if($i=="-"){print $5,$(i+1);break}}' /proc/self/mountinfo)"
+  # Only the disposable project/public SDK/cache and read-only system runtime
+  # are mounted. File descriptors can be inherited only from the isolated step.
+  for fd in /proc/$$/fd/*; do
+    n="${fd##*/}"; [[ "$n" =~ ^[012]$ ]] && continue
+    [[ -L "$fd" ]] || continue
+    [[ "$(readlink "$fd")" == /input/proof.sh ]] || die unexpected-descriptor
+  done
+  cd /work
+  sha256sum -c --strict /input/source.sha256 >/dev/null || die source-integrity
+  echo "PROFILE_WIDGET_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent"
+  # Recompute package_config inside the namespace because host absolute paths
+  # cannot be reused. Cache is populated from public lockfile downloads first.
+  /sdk/bin/flutter pub get --offline --enforce-lockfile
+  sha256sum -c --strict /input/source.sha256 >/dev/null || die source-mutated
+  /sdk/bin/flutter --version --machine
+  # Command is exact, no default suite, no credentials/dart defines or emulator.
+  /sdk/bin/flutter test --no-pub --machine test/widgets/profile_member_block_controls_test.dart > /work/widget-events.jsonl
+  sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
+  echo 'PROFILE_WIDGET_EXECUTION_FINISHED release_authorized=false'
+  exit 0
+fi
+
+if [[ "${1:-}" == --setup ]]; then
+  [[ $# == 9 && "$(id -u)" == 0 ]] || die setup
+  shift
+  sha="$1"; uid="$2"; gid="$3"; outer_net="$4"; outer_mnt="$5"; outer_pid="$6"; stage="$7"; rootfs="$8"
+  [[ "$sha" =~ ^[0-9a-f]{40}$ && "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ ]] || die setup-identity
+  [[ "$stage" == /tmp/xmood-profile-widget-stage.* && "$rootfs" == /tmp/xmood-profile-widget-root.* && -d "$stage" && -d "$rootfs" && ! -L "$stage" && ! -L "$rootfs" ]] || die setup-path
+  [[ "$(stat -Lc %i /proc/self/ns/net)" != "$outer_net" && "$(stat -Lc %i /proc/self/ns/mnt)" != "$outer_mnt" && "$(stat -Lc %i /proc/self/ns/pid)" != "$outer_pid" ]] || die namespace-not-fresh
+  mount --make-rprivate /
+  mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs "$rootfs"
+  mkdir -p "$rootfs"/{usr/bin,usr/sbin,usr/lib,usr/lib64,proc,tmp,run,home/sandbox,root,work,input,sdk,pub-cache,etc,dev}
+  chmod 1777 "$rootfs/tmp"
+  chown "$uid:$gid" "$rootfs/home/sandbox"
+  for dir in usr/bin usr/sbin usr/lib usr/lib64; do
+    mount --bind "/$dir" "$rootfs/$dir"
+    mount -o remount,bind,ro,nosuid,nodev "$rootfs/$dir"
+  done
+  ln -s usr/bin "$rootfs/bin"; ln -s usr/sbin "$rootfs/sbin"
+  ln -s usr/lib "$rootfs/lib"; ln -s usr/lib64 "$rootfs/lib64"
+  for spec in 'project work' 'sdk sdk' 'pub-cache pub-cache'; do
+    read -r from to <<< "$spec"
+    [[ -d "$stage/$from" && ! -L "$stage/$from" ]] || die stage
+    mount --bind "$stage/$from" "$rootfs/$to"
+    mount -o remount,bind,nosuid,nodev "$rootfs/$to"
+  done
+  for spec in 'proof.sh proof.sh' 'source.sha256 source.sha256'; do
+    read -r from to <<< "$spec"
+    : > "$rootfs/input/$to"
+    mount --bind "$stage/$from" "$rootfs/input/$to"
+    mount -o remount,bind,ro,nosuid,nodev,noexec "$rootfs/input/$to"
+  done
+  # Minimal synthetic OS identity, no host account files, credentials or sockets.
+  printf 'sandbox:x:%s:%s:isolated widget runner:/home/sandbox:/bin/bash\n' "$uid" "$gid" > "$rootfs/etc/passwd"
+  printf 'sandbox:x:%s:\n' "$gid" > "$rootfs/etc/group"
+  for d in null random urandom zero; do
+    [[ -c "/dev/$d" ]] || die device
+    : > "$rootfs/dev/$d"; mount --bind "/dev/$d" "$rootfs/dev/$d"
+    mount -o remount,bind,nosuid,noexec,dev "$rootfs/dev/$d"
+  done
+  ln -s /proc/self/fd "$rootfs/dev/fd"
+  mount -t proc -o nosuid,nodev,noexec proc "$rootfs/proc"
+  /usr/sbin/ip link set lo up
+  # No host config, no token variables, no network namespace fallback.
+  exec /usr/sbin/chroot "$rootfs" /usr/bin/setpriv --reuid "$uid" --regid "$gid" --clear-groups --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs /usr/bin/env -i PATH=/sdk/bin:/usr/sbin:/usr/bin HOME=/home/sandbox PUB_CACHE=/pub-cache LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true /usr/bin/bash /input/proof.sh --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid"
+fi
+
+[[ $# == 2 && "$(id -u)" != 0 ]] || die usage
+sha="$1"; out="$2"
+[[ "$sha" =~ ^[0-9a-f]{40}$ && "$out" == /* ]] || die arguments
+umask 077
+mkdir -p "$out"; [[ -z "$(ls -A "$out")" ]] || die evidence-directory
+printf 'status=BLOCKED\nsource_sha=%s\nrelease_authorized=false\n' "$sha" > "$out/status.txt"
+finalize() { rc=$?; if [[ $rc != 0 ]]; then printf 'exit_code=%s\n' "$rc" >> "$out/status.txt"; fi; (cd "$out"; for f in status.txt source.sha256 launch-source.sha256 negative-proof.txt negative-proof.stderr proof.txt proof.stderr widget-events.jsonl runner.txt summary.json; do [[ ! -f "$f" ]] || sha256sum "$f"; done) > "$out/evidence.sha256"; }
+trap finalize EXIT
+repo="$(git rev-parse --show-toplevel)"
+[[ "$(git -C "$repo" rev-parse HEAD)" == "$sha" && "${GITHUB_SHA:-}" == "$sha" && "${GITHUB_REF:-}" == refs/heads/main ]] || die exact-source
+script=scripts/run-isolated-profile-widget.sh
+workflow=.github/workflows/execution-verification-gate.yml
+verifier=scripts/verify-profile-widget-events.py
+for f in "$script" "$workflow" "$verifier"; do git -C "$repo" show "$sha:$f" | cmp -s - "$repo/$f" || die altered-source; done
+stage="$(mktemp -d /tmp/xmood-profile-widget-stage.XXXXXXXX)"
+rootfs="$(mktemp -d /tmp/xmood-profile-widget-root.XXXXXXXX)"
+mkdir -p "$stage"/{project,dependency-prep,sdk,pub-cache,public-home}
+# ONLY these exact committed widget inputs, language service, package files and
+# committed assets referenced by pubspec. No app entrypoint/Firebase config.
+inputs=(pubspec.yaml pubspec.lock lib/widgets/profile_member_block_controls.dart lib/services/app_language_service.dart test/widgets/profile_member_block_controls_test.dart assets)
+git -C "$repo" archive "$sha" -- "${inputs[@]}" | tar -xf - -C "$stage/project"
+(
+  cd "$stage/project"
+  find . -type f -print0 | sort -z | xargs -0 sha256sum > "$stage/source.sha256"
+)
+cp "$repo/$script" "$stage/proof.sh"
+cp "$stage/source.sha256" "$out/source.sha256"
+(cd "$repo" && sha256sum "$script" "$workflow" "$verifier") > "$out/launch-source.sha256"
+[[ -z "$(find "$stage/project" -type l -print -quit)" ]] || die source-link
+flutter_bin="$(realpath -e "$(command -v flutter)")"
+sdk="$(dirname "$(dirname "$flutter_bin")")"
+[[ -x "$sdk/bin/flutter" && -f "$sdk/bin/cache/flutter.version.json" ]] || die pinned-sdk
+python3 - "$sdk/bin/cache/flutter.version.json" <<'PY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+if d.get("frameworkVersion")!="3.47.9": raise SystemExit("Flutter SDK mismatch")
+PY
+# Prepare only public dependencies with a fresh HOME/cache, no secret env.
+# Public package/SDK downloads are setup, not test/provider execution.
+cp -a --reflink=auto "$sdk/." "$stage/sdk/"
+# Keep generated package configuration from host paths outside /work.
+cp -a "$stage/project/." "$stage/dependency-prep/"
+(
+  cd "$stage/dependency-prep"
+  env -i PATH="$stage/sdk/bin:/usr/sbin:/usr/bin" HOME="$stage/public-home" PUB_CACHE="$stage/pub-cache" LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true "$stage/sdk/bin/flutter" precache --linux
+  env -i PATH="$stage/sdk/bin:/usr/sbin:/usr/bin" HOME="$stage/public-home" PUB_CACHE="$stage/pub-cache" LC_ALL=C CI=true FLUTTER_SUPPRESS_ANALYTICS=true "$stage/sdk/bin/flutter" pub get --enforce-lockfile
+  sha256sum -c --strict "$stage/source.sha256" >/dev/null || die dependency-source-mutated
+)
+# SDK Git configuration is needed by Flutter's own version tool. Reject
+# credential helpers, token headers, authenticated URLs, and config includes
+# rather than exposing any of those to the isolated runtime.
+python3 - "$stage/sdk/.git/config" <<'PYCODE'
+import configparser,sys,urllib.parse
+from pathlib import Path
+p=Path(sys.argv[1])
+if not p.is_file(): raise SystemExit("SDK git metadata missing")
+c=configparser.ConfigParser(interpolation=None,strict=False)
+c.read(p)
+for section in c.sections():
+    if section.lower().startswith(("credential","http","include","url")):
+        raise SystemExit("unexpected SDK Git configuration")
+    if section.lower().startswith("remote "):
+        for k,v in c.items(section):
+            if k in ("url","pushurl"):
+                u=urllib.parse.urlsplit(v)
+                if u.scheme!="https" or u.hostname!="github.com" or u.username or u.password or u.path not in ("/flutter/flutter","/flutter/flutter.git"):
+                    raise SystemExit("unexpected SDK Git remote")
+PYCODE
+uid="$(id -u)"; gid="$(id -g)"
+outer_net="$(stat -Lc %i /proc/self/ns/net)"; outer_mnt="$(stat -Lc %i /proc/self/ns/mnt)"; outer_pid="$(stat -Lc %i /proc/self/ns/pid)"
+# Negative control: the host must never qualify as an isolated namespace.
+if bash "$stage/proof.sh" --inside "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" > "$out/negative-proof.txt" 2> "$out/negative-proof.stderr"; then
+  die negative-control-incorrectly-passed
+else
+  [[ "$?" == 78 ]] || die negative-control-wrong-exit
+fi
+grep -Fxq 'PROFILE_WIDGET_BLOCKED:namespace-not-fresh' "$out/negative-proof.stderr" || die negative-control-missing
+! grep -Fq 'PROFILE_WIDGET_ISOLATION_PASS' "$out/negative-proof.txt" || die negative-control-false-proof
+printf 'runner=%s\nrun_id=%s\nrun_attempt=%s\n' "${RUNNER_OS:-unknown}" "${GITHUB_RUN_ID:-unknown}" "${GITHUB_RUN_ATTEMPT:-unknown}" > "$out/runner.txt"
+if env -i PATH=/usr/sbin:/usr/bin LC_ALL=C sudo -n -- unshare --net --mount --pid --ipc --uts --fork --kill-child=SIGKILL -- /usr/bin/bash "$stage/proof.sh" --setup "$sha" "$uid" "$gid" "$outer_net" "$outer_mnt" "$outer_pid" "$stage" "$rootfs" </dev/null > "$out/proof.txt" 2> "$out/proof.stderr"; then
+  [[ -f "$stage/project/widget-events.jsonl" ]] || die no-test-events
+  cp "$stage/project/widget-events.jsonl" "$out/widget-events.jsonl"
+else
+  [[ ! -f "$stage/project/widget-events.jsonl" ]] || cp "$stage/project/widget-events.jsonl" "$out/widget-events.jsonl"
+  die isolated-execution-failed
+fi
+grep -Fxq "PROFILE_WIDGET_ISOLATION_PASS source_sha=$sha network=loopback-only credential_env=none production_configuration=absent" "$out/proof.txt" || die proof-missing
+grep -Fxq 'PROFILE_WIDGET_EXECUTION_FINISHED release_authorized=false' "$out/proof.txt" || die execution-marker-missing
+python3 "$repo/$verifier" "$out/widget-events.jsonl" > "$out/summary.json"
+printf 'status=PROFILE_WIDGET_ONLY_PASS\nsource_sha=%s\nrelease_authorized=false\nactual_emulator=NOT_RUN\nactual_provider=NOT_RUN\nactual_device_acceptance=NOT_RUN\n' "$sha" > "$out/status.txt"

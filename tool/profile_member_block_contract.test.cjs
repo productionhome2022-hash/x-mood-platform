@@ -1,0 +1,47 @@
+'use strict';
+const fs=require('node:fs');
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+test('real profile and discovery entry preserve existing authorization and exact target route',()=>{
+  const profile=read('lib/screens/profile_screen.dart');
+  const discovery=read('lib/screens/discovery_screen.dart');
+  const stage=read('lib/screens/main_user_screen.dart');
+  assert.match(discovery,/ProfileScreen\(\s*profileUserId: uid,\s*currentUserId: widget\.currentUserId/);
+  assert.match(stage,/ProfileScreen\(profileUserId: widget\.userId, currentUserId: widget\.userId\)/);
+  assert.match(profile,/if \(!isMyProfile\)\s*ProfileMemberBlockControls\(/);
+  assert.match(profile,/sessionCurrent: \(\) => _profileTargetCurrent\(profileTargetUid\)/);
+  assert.match(profile,/_profileTargetCurrent\(String targetUid\) =>\s*mounted && _profileSessionCurrent &&\s*widget\.profileUserId == targetUid && targetUid != _profileViewerUid/);
+  assert.match(profile,/\.httpsCallable\('getMyBlockedUsers'\)\.call\(\)/);
+  assert.match(profile,/data\['blockedUids'\] is! List/);
+  assert.match(profile,/\.httpsCallable\('setMemberBlock'\)\.call\(\{\s*'targetUid': targetUid,\s*'blocked': blocked/);
+  assert.match(profile,/data\['targetUid'\] != targetUid \|\|\s*data\['blocked'\] != blocked/);
+  assert.match(profile,/RouteSettings\(name: DirectChatScreen\.stageRouteName\)/);
+  assert.match(profile,/peerUid: targetUid,\s*peerName: name,\s*currentUserId: _profileViewerUid/);
+  assert.equal((profile.match(/\.httpsCallable\('getMyBlockedUsers'\)/g)||[]).length,1);
+  assert.equal((profile.match(/\.httpsCallable\('setMemberBlock'\)/g)||[]).length,1);
+  assert.doesNotMatch(profile,/_targetBlockedByMe|_loadingTargetBlock/);
+});
+test('unknown/ambiguous results cannot unlock chat; no replacement client authorization',()=>{
+  const widget=read('lib/widgets/profile_member_block_controls.dart');
+  assert.match(widget,/bool\? _blocked/);
+  assert.match(widget,/\+\+_generation/);
+  assert.match(widget,/widget\.targetUid == targetUid;/);
+  assert.match(widget,/_sameTarget\(generation, targetUid\) && widget\.sessionCurrent\(\)/);
+  assert.match(widget,/if \(confirmed != true \|\| !_current\(generation, targetUid\)\) return/);
+  assert.match(widget,/await widget\.setBlocked\(targetUid, nextBlocked\);\s*if \(!_current\(generation, targetUid\)\) return;\s*setState\(\(\) => _blocked = nextBlocked\)/);
+  assert.match(widget,/if \(_busy \|\| _blocked != false \|\| !_current\(generation, targetUid\)\) return/);
+  assert.match(widget,/final blocked = await widget\.readBlocked\(targetUid\);\s*if \(!_current\(generation, targetUid\)\) return;\s*setState\(\(\) => _blocked = blocked\);\s*if \(blocked\) return;\s*await widget\.openMessage\(targetUid\)/);
+  assert.match(widget,/if \(_blocked == null && _busy\)/);
+  assert.match(widget,/else if \(_blocked == null\)/);
+  assert.match(widget,/onPressed: _busy \? null : _message/);
+  assert.doesNotMatch(widget,/FirebaseAuth|FirebaseFunctions|FirebaseFirestore|SuperAdminScreen/);
+});
+test('owner profile shows only a newly verified admission and opens one existing sovereign route',()=>{
+  const profile=read('lib/screens/profile_screen.dart');
+  assert.match(profile,/if \(_openingSovereignControl \|\| !_profileSessionCurrent \|\|\s*widget\.profileUserId != _profileViewerUid\) return;/);
+  assert.match(profile,/setState\(\(\) => _openingSovereignControl = true\);\s*try \{\s*if \(!await _checkOwnSovereignAdmission\(\) \|\| !mounted\)/);
+  assert.match(profile,/if \(admission\.connectionState != ConnectionState\.done \|\|\s*!_profileSessionCurrent \|\| widget\.profileUserId != _profileViewerUid\)/);
+  assert.match(profile,/onPressed: _openingSovereignControl \? null : _openSovereignControl/);
+  assert.equal((profile.match(/builder: \(_\) => const SuperAdminScreen\(\)/g)||[]).length,1);
+});

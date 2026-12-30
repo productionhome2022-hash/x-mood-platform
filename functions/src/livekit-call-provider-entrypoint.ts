@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { requireDirectCutoffPlan, cutoffPlanDigest } from "./livekit-direct-cutoff";
 import { APPROVED_CALL_RESOURCES, reserveApprovedCallProvider } from "./approved-call-provider-admission";
 import { assertIsolatedLiveKitJoinAdmission, issueIsolatedLiveKitJoinToken, LIVEKIT_JOIN_ENDPOINT } from "./livekit-join-token-adapter";
 import { areDirectCallParticipantsEligible, areRoomCallProfilesEligible, associatedRoomCallParticipants, hasExactRoomCallRentalBinding } from "./room-call-policy";
@@ -140,10 +141,23 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
         mappings:participants.map(x=>[x,participantBindings.find(b=>b.uid===x)?.opaqueId]),
         quotaBounds:[bounds.participantSeconds,bounds.downstreamBytes,bounds.micros,bounds.cutoffAtMs,bounds.cutoffEnforcedRef,bounds.tariffRef],
       })).digest("hex");
+      const cutoffRaw=scope==="direct"?await tx.get("callProviderCutoffPlans/"+callId):null;
+      const authorizedAtMs=options.now();
+      if(!timeOk(authorizedAtMs)||authorizedAtMs<now||authorizedAtMs>=expiresAtMs)return deny();
+      // Direct calls cannot reserve/issue without independently accepted,
+      // already reserved exact forced-cutoff plan. Room-group cutoff remains
+      // isolated-only and requires its own separate lifecycle adapter.
+      let directCutoffPlan:ReturnType<typeof requireDirectCutoffPlan>|null=null;
+      try{if(scope==="direct")directCutoffPlan=requireDirectCutoffPlan(cutoffRaw,{callId,roomId:room.opaqueId,
+        participantIds:participants.map(x=>participantBindings.find(b=>b.uid===x)!.opaqueId),expiresAtMs,
+        quotaPeriodId:evidence.quotaPeriodId,cutoffEnforcedRef:bounds.cutoffEnforcedRef},authorizedAtMs);}catch{return deny();}
+      const directCutoffDigest=directCutoffPlan?cutoffPlanDigest(directCutoffPlan):null;
       let priorLedger:Ledger,reservation:Reservation,committedAtMs:number;
       if (previous) {
         if (previous.callId!==callId || previous.providerResourceId!==resource.resourceId ||
             previous.roomId!==room.opaqueId || previous.expiresAtMs!==expiresAtMs || previous.bindingDigest!==bindingDigest ||
+            (previous.cutoff!==undefined&&previous.cutoff!==null)||
+            (directCutoffPlan&&previous.directCutoffDigest!==directCutoffDigest)||
             !object(previous.priorLedger) || !object(previous.reservation) || !timeOk(previous.committedAtMs)) return deny();
         priorLedger=previous.priorLedger as unknown as Ledger;reservation=previous.reservation as unknown as Reservation;committedAtMs=previous.committedAtMs;
       } else {
@@ -158,15 +172,23 @@ export function createIsolatedLiveKitCallAccessHandler(options?: {
       assertIsolatedLiveKitJoinAdmission({mode:"isolated_test",record,
         principal:{uid,firebaseAuthVerified:true,appCheckVerified:true,currentEligibilityVerified:true,participantConsentVerified:true},nowMs:now});
       if (!previous) {
-        tx.create(reservationPath,{callId,providerResourceId:resource.resourceId,roomId:room.opaqueId,expiresAtMs,bindingDigest,priorLedger,reservation,committedAtMs});
+        tx.create(reservationPath,{callId,providerResourceId:resource.resourceId,roomId:room.opaqueId,expiresAtMs,bindingDigest,priorLedger,reservation,committedAtMs,
+          ...(directCutoffPlan?{directCutoffPlan,directCutoffDigest,lastAuthorizedAtMs:authorizedAtMs}: {})});
         tx.set(ledgerPath,reservation.ledger as unknown as Record<string,unknown>);
+      } else if(directCutoffPlan){
+        // Serialize every issuance with cutoff closure in same record. Token
+        // nbf is based on this committed clock, not a later signer clock.
+        tx.set(reservationPath,{...previous,lastAuthorizedAtMs:authorizedAtMs});
       }
-      return record;
+      return {record,authorizedAtMs,directCutoffPlan};
     });
     // The transaction must actually commit before this line. Never sign/release
     // a token from inside a retryable transaction or from a failed commit.
-    return issueIsolatedLiveKitJoinToken({mode:"isolated_test",record:admission,
+    const issuedAtMs=options.now();
+    if(!timeOk(issuedAtMs)||issuedAtMs<admission.authorizedAtMs||issuedAtMs-admission.authorizedAtMs>5000||issuedAtMs>=admission.record.session.expiresAtMs||
+      (admission.directCutoffPlan&&issuedAtMs>=admission.directCutoffPlan.startByMs))return deny();
+    return issueIsolatedLiveKitJoinToken({mode:"isolated_test",record:admission.record,
       principal:{uid,firebaseAuthVerified:true,appCheckVerified:true,currentEligibilityVerified:true,participantConsentVerified:true},
-      nowMs:options.now(),fixtureSigningKey:options.fixtureSigningKey});
+      nowMs:admission.authorizedAtMs,fixtureSigningKey:options.fixtureSigningKey});
   };
 }

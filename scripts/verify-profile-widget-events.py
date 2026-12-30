@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Check exact, non-skipped Flutter machine events; never a release receipt."""
+import json
+import sys
+from pathlib import Path
+
+EXPECTED = {
+    "unknown and failed block status never invents unblocked; retry succeeds",
+    "confirmed block and unblock use one matching target; chat disabled until confirmation",
+    "ambiguous block submission fails closed until a verified re-read",
+    "late response for previous profile never changes new profile block state",
+    "message tap rechecks status and retains existing route only when still clear",
+    "session invalidated during confirmation never calls update adapter",
+    "profile controls remain reachable at 320.0",
+    "profile controls remain reachable at 768.0",
+}
+
+def verify(data):
+    starts, finishes, done = {}, {}, []
+    for line in data.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            # Flutter tool diagnostics are not proof, regardless of text.
+            continue
+        if not isinstance(event, dict):
+            continue
+        t = event.get("type")
+        if done or t == "error":
+            raise ValueError("late event or reported test error")
+        if t == "testStart":
+            record = event.get("test")
+            if not isinstance(record, dict) or type(record.get("id")) is not int or record["id"] in starts:
+                raise ValueError("invalid or duplicate testStart")
+            starts[record["id"]] = record
+        elif t == "testDone":
+            i = event.get("testID")
+            if type(i) is not int or i in finishes:
+                raise ValueError("invalid or duplicate testDone")
+            finishes[i] = event
+        elif t == "done":
+            done.append(event)
+    if len(done) != 1 or done[0].get("success") is not True:
+        raise ValueError("missing successful terminal event")
+    if set(starts) != set(finishes):
+        raise ValueError("incomplete test event set")
+    passed = []
+    for i, record in starts.items():
+        result = finishes[i]
+        if result.get("result") != "success" or result.get("skipped") is not False or result.get("retried") is True:
+            raise ValueError("failed or skipped test including suite load")
+        if result.get("hidden") is True:
+            # Dart test machine protocol emits a hidden synthetic suite-load
+            # test. Do not count it as a tested widget or accept hidden real tests.
+            if not str(record.get("name", "")).startswith("loading "):
+                raise ValueError("unexpected hidden test")
+            continue
+        if result.get("hidden") is not False or record.get("name") not in EXPECTED:
+            raise ValueError("unexpected test")
+        passed.append(record["name"])
+    if len(passed) != len(EXPECTED) or set(passed) != EXPECTED:
+        raise ValueError("reviewed widget test inventory mismatch")
+    return {"status": "PROFILE_WIDGET_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
+            "passedTests": sorted(passed), "releaseAuthorized": False,
+            "actualEmulator": "NOT_RUN", "actualProvider": "NOT_RUN",
+            "actualDeviceAcceptance": "NOT_RUN"}
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl")
+    print(json.dumps(verify(Path(sys.argv[1]).read_text()), indent=2))

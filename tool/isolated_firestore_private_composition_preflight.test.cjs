@@ -24,12 +24,32 @@ test("daemon has the minimal environment and the same exact namespace and listen
  const p=fs.readFileSync(path.join(root,"functions/scripts/verified-firestore-private-composition-preflight.cjs"),"utf8");
  for(const marker of ["DAEMON_COMMAND_MISMATCH","DAEMON_LISTENER_NOT_OWNED","DAEMON_OR_PROCESS_UID_MISMATCH","CREDENTIAL_PATH_NOT_ISOLATED","NONLOCAL_IPV4_ROUTE","NONLOCAL_IPV6_ROUTE","READONLY_INPUT_NOT_PROVEN"])assert.match(p,new RegExp(marker));
 });
+const implementationFiles=["storage/private-storage.mjs","storage/firestore-quota-ledger.mjs","storage/supabase-private-service.mjs","storage/supabase-rest-transport.mjs","storage/supabase-workload-credential.mjs","storage/private-retention-worker.mjs","storage/supabase-canonical-adapter.mjs","src/media-quota.ts"];
+// Test an actual staged import in a scratch directory with *only* the
+// exact mounted implementation inputs; the real provider modules are pure
+// at import and no operation, network, signer, or provider call is invoked.
+test("isolated implementation mount graph is dependency-complete before real emulator startup",async()=>{
+ const os=require("node:os"),{pathToFileURL}=require("node:url");
+ const stage=fs.mkdtempSync(path.join(os.tmpdir(),"xmood-isolated-composition-import-"));
+ try {
+  for(const name of implementationFiles){const dest=path.join(stage,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,"functions",name),dest);}
+  // Import the entire staged implementation graph, not the unrestricted
+  // original checkout. Any future relative dependency missing from the
+  // allowlist fails this procedural test before daemon setup.
+  for(const name of implementationFiles.filter(f=>f.endsWith(".mjs"))) await import(pathToFileURL(path.join(stage,name)).href);
+  const quota=fs.readFileSync(path.join(stage,"src/media-quota.ts"),"utf8");
+  assert.doesNotMatch(quota,/\b(?:import|require)\s*(?:\(|["'])|\bfrom\s*["']/);
+ } finally {fs.rmSync(stage,{recursive:true,force:true});}
+});
 test("runner binds the exact committed implementation files only and never qualifies provider access",()=>{
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firestore-private-composition.sh"),"utf8");
- for(const f of ["storage/private-storage.mjs","storage/firestore-quota-ledger.mjs","storage/supabase-private-service.mjs","storage/supabase-rest-transport.mjs","storage/private-retention-worker.mjs","storage/supabase-canonical-adapter.mjs","src/media-quota.ts"]){
+ const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firestore-private-composition-preflight.cjs"),"utf8");
+ const workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firestore-private-composition.yml"),"utf8");
+ for(const f of implementationFiles){
   const relative="functions/"+f,absolute="/work/"+relative;
   assert.ok(p.includes(absolute+":*|"));assert.ok(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length===2);
   assert.ok(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length===4);
+  assert.ok(pre.includes('"'+absolute+'"'));assert.ok(workflow.includes('"'+relative+'"'));
  }
  assert.match(p,/FIRESTORE_PRIVATE_COMPOSITION_SAME_NAMESPACE_PASS_ONLY/);assert.match(p,/provider_access=NOT_RUN/);assert.match(p,/physical_provider_deletion=NOT_RUN/);assert.match(p,/FIRESTORE_PRIVATE_COMPOSITION_PROVIDER_FIXTURE_ONLY/);assert.match(p,/fixture_evidence=LOCAL_SYNTHETIC_ONLY/);
  assert.match(p,/release_authorized=false/);assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);assert.match(p,/--net --mount --pid --ipc --uts --fork/);

@@ -9,7 +9,7 @@ const now=1760000000000,callId="call_0123456789abcdef";
 const app={appId:"1:697303475139:web:8869603bda6f1a3c3ed376"};
 const path={call:"callSessions/"+callId,binding:"callProviderBindings/"+callId,
   evidence:"callProviderResourceEvidence/"+resource.resourceId,ledger:"callProviderQuotaLedgers/"+resource.resourceId,
-  reservation:"callProviderReservations/"+callId};
+  reservation:"callProviderReservations/"+callId,cutoffPlan:"callProviderCutoffPlans/"+callId};
 function fixture(scope="room",mode="audio"){
   let time=now;const expiry=now+120000,participants=scope==="room"?["caller","accepted","pending"]:["caller","accepted"];
   const roomId=randomUUID();const docs=new Map();
@@ -18,6 +18,16 @@ function fixture(scope="room",mode="audio"){
     room:{providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,opaqueId:roomId,precreated:true,autoCreateDisabled:true,maxParticipants:participants.length,readbackRef:"fixture",observedAtMs:now,cutoffEnforcedRef:"fixture-cutoff"},
     bounds:{participantSeconds:participants.length*120,downstreamBytes:100000,micros:0,cutoffAtMs:expiry,cutoffEnforcedRef:"fixture-cutoff",tariffRef:"fixture"},
     participantBindings:participants.map(uid=>({uid,opaqueId:randomUUID()}))});
+  if(scope==="direct") docs.set(path.cutoffPlan,{callId,providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,
+    roomId,roomSid:"RM_fixture",participantIds:docs.get(path.binding).participantBindings.map(x=>x.opaqueId),
+    expiresAtMs:expiry,startByMs:expiry-5000,maxLatencyMs:5000,providerClockSkewMs:1000,quotaPeriodId:"fixture-period",
+    controlReservationRef:"fixture-control-reservation",controlPolicyRef:"fixture-cutoff",accountReadbackRef:"fixture-account",
+    capacityEvidenceRef:"fixture-control-capacity",capacityValidUntilMs:expiry+600000,plan:"Build",observedAtMs:now,validUntilMs:expiry,
+    removeOperationsReserved:2,independentObservationsReserved:2,
+    ...Object.fromEntries(["actualAccountReadbackVerified","noPaymentMethod","noDebt","noPaidAddons","noUpgrade","noOverage",
+    "roomIdentityVerified","autoCreateDisabled","roomNeverReused","noHiddenOrExternalParticipants","noOtherRoomIssuance",
+    "restrictedRoomBrokerVerified","explicitRevocationVerified","refreshCutoffVerified","providerClockBoundVerified",
+    "atomicCapacityReserved","independentReadbackReserved","runtimeDeadlineVerified"].map(k=>[k,true]))});
   docs.set(path.evidence,{provider:"livekit",resourceId:resource.resourceId,observedAtMs:now,validUntilMs:expiry,quotaPeriodId:"fixture-period",approvalRef:"fixture",resourceRef:"fixture",providerQuotaRef:"fixture",noCardNoDebtRef:"fixture",privacyRegionEncryptionRef:"fixture",enforcementRef:"fixture",freeRemaining:{participantSeconds:300000,downstreamBytes:50000000000,micros:0,hosts:100,viewers:0,hls:0}});
   docs.set(path.ledger,{provider:"livekit",quotaPeriodId:"fixture-period",reserved:{participantSeconds:0,downstreamBytes:0,micros:0,hosts:0,viewers:0,hls:0},reservationIds:[]});
   if(scope==="room"){
@@ -113,4 +123,82 @@ test("committed quota reservation cannot be reused for a remapped opaque partici
   f.docs.get(path.binding).participantBindings[1].opaqueId=randomUUID();
   await assert.rejects(()=>f.handler(f.call("accepted")),/CALL_PROVIDER_ENTRYPOINT_DENIED/);
   assert.deepEqual(f.docs.get(path.ledger).reservationIds,[callId]);
+});
+
+const {createIsolatedLiveKitDirectCutoff}=require("../lib/livekit-direct-cutoff");
+function lifecycle(f,override={}){
+ const effects=[],observations=[],events=[];
+ const run=createIsolatedLiveKitDirectCutoff({mode:"isolated_test",store:f.options.store,now:f.options.now,
+  authorize:async()=>true,removeExact:async e=>{effects.push(e);if(override.effect)await override.effect(e);},
+  readIndependentClosure:async ({plan:p,closure:c})=>{observations.push({p,c});return {
+   providerResourceId:p.providerResourceId,roomId:p.roomId,roomSid:p.roomSid,participantIds:p.participantIds,
+   operationIds:c.attempts.map(a=>a.operationId),revocationCutoffs:c.attempts.map(a=>a.revokeTokenTs),controlReservationRef:p.controlReservationRef,
+   evidenceRef:"fixture-independent",observedAtMs:f.options.now(),mediaCeasedAtMs:f.options.now(),
+   independentAuthorizedReadback:true,noActiveMedia:true,noHiddenParticipants:true,allRefreshTokensRejected:true,
+   noRejoin:true,autoCreateDisabled:true,roomNeverReused:true,noOtherIssuance:true,...override.evidence};},
+  attention:async (id,reason)=>events.push({id,reason}),...override.options});
+ return {run,effects,observations,events};
+}
+test("direct token admission requires actual Free exact cutoff/observation capacity and rejects stale or altered plan",async()=>{
+ for(const field of ["noPaymentMethod","noDebt","noUpgrade","refreshCutoffVerified","explicitRevocationVerified","atomicCapacityReserved","restrictedRoomBrokerVerified","runtimeDeadlineVerified","independentReadbackReserved"]){
+  const f=fixture("direct");f.docs.get(path.cutoffPlan)[field]=false;await deny(f);
+ }
+ const missing=fixture("direct");missing.docs.delete(path.cutoffPlan);await deny(missing);
+ const f=fixture("direct");await f.handler(f.call("accepted"));f.docs.get(path.cutoffPlan).roomSid="RM_changed";
+ await assert.rejects(()=>f.handler(f.call("accepted")),/DENIED/);
+ assert.equal(f.docs.get(path.ledger).reservationIds.length,1);
+});
+test("direct deadline closure fences new issuance and removes exactly both opaque participants once; quota retained",async()=>{
+ const f=fixture("direct");await f.handler(f.call("accepted"));
+ const l=lifecycle(f);
+ assert.equal((await l.run(callId,"trusted")).status,"not-due");assert.equal(l.effects.length,0);
+ f.setTime(f.docs.get(path.cutoffPlan).startByMs);
+ const outcomes=await Promise.all([l.run(callId,"trusted"),l.run(callId,"trusted")]);
+ assert.ok(outcomes.some(x=>x.status==="independent-closure-recorded"));
+ assert.equal(l.effects.length,2);assert.equal(l.observations.length,1);
+ assert.deepEqual(l.effects.map(e=>e.identity).sort(),[...f.docs.get(path.cutoffPlan).participantIds].sort());
+ assert.ok(l.effects.every(e=>e.roomSid==="RM_fixture"&&e.revokeTokenTs>Math.floor(e.attemptedAtMs/1000)));
+ assert.equal((await l.run(callId,"trusted")).status,"independent-closure-recorded");
+ await assert.rejects(()=>f.handler(f.call("accepted")),/DENIED/);
+ assert.equal(f.docs.get(path.call).status,"accepted"); // canonical CALLS worker owns status
+ assert.deepEqual(f.docs.get(path.ledger).reservationIds,[callId]);assert.equal(f.docs.get(path.ledger).reserved.hosts,2);
+});
+test("revoked consent closes before deadline; failed provider effect not replayed; partial refresh evidence cannot confirm",async()=>{
+ const f=fixture("direct");await f.handler(f.call("accepted"));f.docs.get(path.call+"/providerConsents/accepted").consented=false;
+ const l=lifecycle(f,{effect:async()=>{throw Error("uncertain");},evidence:{allRefreshTokensRejected:false}});
+ assert.equal((await l.run(callId,"trusted")).status,"cutoff-unconfirmed");
+ assert.equal((await l.run(callId,"trusted")).status,"cutoff-unconfirmed");
+ assert.equal(l.effects.length,2);assert.equal(l.observations.length,1);assert.ok(l.events.some(e=>e.reason==="cutoff-effect-uncertain"));
+ assert.equal(f.docs.get(path.reservation).cutoff.verified,undefined);
+ assert.deepEqual(f.docs.get(path.ledger).reservationIds,[callId]);
+});
+test("untrusted cutoff and invalid room/capacity do not call provider; late confirmed closure records actual deadline miss",async()=>{
+ const f=fixture("direct");await f.handler(f.call("accepted"));
+ let l=lifecycle(f,{options:{authorize:async()=>false}});
+ await assert.rejects(()=>l.run(callId,"wrong"),/DENIED/);assert.equal(l.effects.length,0);
+ f.docs.get(path.reservation).directCutoffPlan.roomSid="RM_wrong";
+ l=lifecycle(f);await assert.rejects(()=>l.run(callId,"trusted"),/DENIED/);assert.equal(l.effects.length,0);
+ const g=fixture("direct");await g.handler(g.call("accepted"));g.setTime(g.docs.get(path.cutoffPlan).expiresAtMs+1000);
+ l=lifecycle(g);assert.equal((await l.run(callId,"trusted")).status,"independent-closure-recorded");
+ assert.ok(g.docs.get(path.reservation).cutoff.verified.deadlineMissed);
+ assert.ok(l.events.some(e=>e.reason==="cutoff-deadline-open"));assert.ok(l.events.some(e=>e.reason==="cutoff-deadline-missed"));
+});
+test("missing held media quota or expired control reservation cannot dispatch cutoff effects",async()=>{
+ const f=fixture("direct");await f.handler(f.call("accepted"));f.setTime(f.docs.get(path.cutoffPlan).startByMs);
+ f.docs.get(path.ledger).reserved.hosts=0;
+ const l=lifecycle(f);await assert.rejects(()=>l.run(callId,"trusted"),/DENIED/);assert.equal(l.effects.length,0);
+ const g=fixture("direct");await g.handler(g.call("accepted"));g.setTime(g.docs.get(path.cutoffPlan).capacityValidUntilMs);
+ const z=lifecycle(g);assert.equal((await z.run(callId,"trusted")).status,"cutoff-unconfirmed");
+ assert.equal(z.effects.length,0);assert.equal(z.observations.length,0);assert.ok(z.events.some(e=>e.reason==="cutoff-deadline-open"));
+});
+test("an unrelated reconciled reservation does not strand direct-call cutoff",async()=>{
+ const f=fixture("direct"),ledger=f.docs.get(path.ledger);
+ ledger.reserved.hosts=3;ledger.reserved.participantSeconds=60;ledger.reserved.downstreamBytes=1000;ledger.reservationIds=["other-call"];
+ await f.handler(f.call("accepted"));
+ const own=f.docs.get(path.reservation).reservation.quota;
+ f.docs.get(path.ledger).reserved={...own};f.docs.get(path.ledger).reservationIds=[callId];
+ f.setTime(f.docs.get(path.cutoffPlan).startByMs);
+ const l=lifecycle(f);
+ assert.equal((await l.run(callId,"trusted")).status,"independent-closure-recorded");
+ assert.equal(l.effects.length,2);
 });

@@ -17,6 +17,7 @@ import 'safety_center_screen.dart';
 import 'super_admin_screen.dart';
 import '../services/super_admin_security_service.dart';
 import '../widgets/premium_profile_effects.dart';
+import '../widgets/profile_member_block_controls.dart';
 
 String _profileText({required String ar, required String en, required String es, required String fr}) =>
     AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
@@ -40,9 +41,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   final MemberMediaUploadService _memberMedia = MemberMediaUploadService();
   bool _changingProfileMedia = false;
-  bool _targetBlockedByMe = false;
-  bool _loadingTargetBlock = false;
   bool _checkingEmailRenewal = false;
+  bool _openingSovereignControl = false;
   bool _isTransferringCoins = false;
   bool _isGiftingStoreItem = false;
   String? _pendingTransferKey;
@@ -77,9 +77,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     _profileFuture = _loadProfile();
     _sovereignAdmission = _checkOwnSovereignAdmission();
-    if (_profileSessionCurrent && widget.profileUserId != widget.currentUserId) {
-      _loadTargetBlockState();
-    }
   }
 
   @override
@@ -117,77 +114,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _openSovereignControl() async {
     // Recheck on selection; the destination checks again and every operation
     // remains server-authorized independently of this navigation hint.
-    if (!await _checkOwnSovereignAdmission() || !mounted) {
-      if (mounted) setState(() => _sovereignAdmission = Future.value(false));
-      return;
-    }
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SuperAdminScreen()),
-    );
-    if (mounted) setState(() => _sovereignAdmission = _checkOwnSovereignAdmission());
-  }
-
-  Future<void> _loadTargetBlockState() async {
-    if (_loadingTargetBlock) return;
-    setState(() => _loadingTargetBlock = true);
+    if (_openingSovereignControl || !_profileSessionCurrent ||
+        widget.profileUserId != _profileViewerUid) return;
+    setState(() => _openingSovereignControl = true);
     try {
-      final response = await FirebaseFunctions.instance
-          .httpsCallable('getMyBlockedUsers')
-          .call();
-      final data = Map<String, dynamic>.from(response.data as Map);
-      final blocked = (data['blockedUids'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .toSet();
-      if (mounted) setState(() => _targetBlockedByMe = blocked.contains(widget.profileUserId));
-    } catch (_) {
-      // The server still enforces block state for every message operation.
+      if (!await _checkOwnSovereignAdmission() || !mounted) {
+        if (mounted) setState(() => _sovereignAdmission = Future.value(false));
+        return;
+      }
+      if (!_profileSessionCurrent || widget.profileUserId != _profileViewerUid) return;
+      // A single profile-owned route, including while its admission is in flight.
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const SuperAdminScreen()),
+      );
+      if (mounted) setState(() => _sovereignAdmission = _checkOwnSovereignAdmission());
     } finally {
-      if (mounted) setState(() => _loadingTargetBlock = false);
+      if (mounted) setState(() => _openingSovereignControl = false);
     }
   }
 
-  Future<void> _toggleTargetBlock() async {
-    if (_loadingTargetBlock) return;
-    final nextBlocked = !_targetBlockedByMe;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(nextBlocked ? _profileText(ar: 'حظر هذا العضو؟', en: 'Block this member?', es: '¿Bloquear a este miembro?', fr: 'Bloquer ce membre ?') : _profileText(ar: 'إلغاء حظر هذا العضو؟', en: 'Unblock this member?', es: '¿Desbloquear a este miembro?', fr: 'Débloquer ce membre ?')),
-        content: Text(nextBlocked
-            ? _profileText(ar: 'لن تتمكن أنت وهذا العضو من تبادل الرسائل الخاصة. لا يتلقى العضو إشعاراً بالحظر.', en: 'You and this member will not be able to exchange private messages. The member will not be notified of the block.', es: 'Tú y este miembro no podréis intercambiar mensajes privados. El miembro no recibirá una notificación del bloqueo.', fr: 'Vous et ce membre ne pourrez plus échanger de messages privés. Le membre ne sera pas averti du blocage.')
-            : _profileText(ar: 'سيُسمح بتبادل الرسائل مجدداً إذا لم يوجد حظر متبادل أو قيد آخر.', en: 'Messaging will be allowed again unless a reciprocal block or another restriction applies.', es: 'Se permitirá volver a enviar mensajes salvo que exista un bloqueo mutuo u otra restricción.', fr: 'Les messages seront de nouveau autorisés, sauf en cas de blocage réciproque ou d’une autre restriction.')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(_profileText(ar: 'إلغاء', en: 'Cancel', es: 'Cancelar', fr: 'Annuler')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(nextBlocked ? _profileText(ar: 'تأكيد الحظر', en: 'Confirm block', es: 'Confirmar bloqueo', fr: 'Confirmer le blocage') : _profileText(ar: 'إلغاء الحظر', en: 'Unblock', es: 'Desbloquear', fr: 'Débloquer')),
-          ),
-        ],
+  bool _profileTargetCurrent(String targetUid) =>
+      mounted && _profileSessionCurrent &&
+      widget.profileUserId == targetUid && targetUid != _profileViewerUid;
+
+  Future<bool> _readTargetBlock(String targetUid) async {
+    if (!_profileTargetCurrent(targetUid)) throw StateError('PROFILE_SESSION_CHANGED');
+    final response = await FirebaseFunctions.instance
+        .httpsCallable('getMyBlockedUsers').call();
+    if (!_profileTargetCurrent(targetUid)) throw StateError('PROFILE_SESSION_CHANGED');
+    final data = response.data;
+    if (data is! Map ||
+        data['blockedUids'] is! List ||
+        !(data['blockedUids'] as List).every((uid) => uid is String)) {
+      throw StateError('BLOCK_LIST_UNCONFIRMED');
+    }
+    return (data['blockedUids'] as List).contains(targetUid);
+  }
+
+  Future<void> _setTargetBlock(String targetUid, bool blocked) async {
+    if (!_profileTargetCurrent(targetUid)) throw StateError('PROFILE_SESSION_CHANGED');
+    final response = await FirebaseFunctions.instance
+        .httpsCallable('setMemberBlock').call({
+      'targetUid': targetUid,
+      'blocked': blocked,
+    });
+    if (!_profileTargetCurrent(targetUid)) throw StateError('PROFILE_SESSION_CHANGED');
+    final data = response.data;
+    // The existing server returns both fields. Never claim success on an
+    // incomplete reply or one concerning a different member.
+    if (data is! Map || data['targetUid'] != targetUid ||
+        data['blocked'] != blocked) throw StateError('BLOCK_UPDATE_UNCONFIRMED');
+  }
+
+  Future<void> _openMemberMessage(String targetUid, String name) async {
+    if (!_profileTargetCurrent(targetUid)) throw StateError('PROFILE_SESSION_CHANGED');
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
+      builder: (_) => DirectChatScreen(
+        peerUid: targetUid,
+        peerName: name,
+        currentUserId: _profileViewerUid,
       ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _loadingTargetBlock = true);
-    try {
-      await FirebaseFunctions.instance.httpsCallable('setMemberBlock').call({
-        'targetUid': widget.profileUserId,
-        'blocked': nextBlocked,
-      });
-      if (!mounted) return;
-      setState(() => _targetBlockedByMe = nextBlocked);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(nextBlocked ? _profileText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _profileText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.'))),
-      );
-    } on FirebaseFunctionsException catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_profileText(ar: 'تعذر تحديث قائمة الحظر.', en: 'Could not update the block list.', es: 'No se pudo actualizar la lista de bloqueos.', fr: 'Impossible de mettre à jour la liste des blocages.'))),
-      );
-    } finally {
-      if (mounted) setState(() => _loadingTargetBlock = false);
-    }
+    ));
   }
 
   Future<void> _openSafetyCenter({String? targetUid}) async {
@@ -1241,7 +1229,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         )),
       );
     }
-    final isMyProfile = widget.currentUserId == widget.profileUserId;
+    final profileTargetUid = widget.profileUserId;
+    final isMyProfile = widget.currentUserId == profileTargetUid;
     return Scaffold(
       appBar: AppBar(
         title: FittedBox(
@@ -1753,13 +1742,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 FutureBuilder<bool>(
                   future: _sovereignAdmission,
                   builder: (context, admission) {
+                    // FutureBuilder retains old data when its future changes.
+                    // Never treat that old result as a new verified admission.
+                    if (admission.connectionState != ConnectionState.done ||
+                        !_profileSessionCurrent || widget.profileUserId != _profileViewerUid) {
+                      return const SizedBox.shrink();
+                    }
                     if (admission.data != true) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.admin_panel_settings_outlined),
                         label: Text(_profileText(ar: 'لوحة القيادة والتحكم والسيطرة', en: 'Sovereign command and control', es: 'Mando y control soberano', fr: 'Commandement et contrôle souverains')),
-                        onPressed: _openSovereignControl,
+                        onPressed: _openingSovereignControl ? null : _openSovereignControl,
                       ),
                     );
                   },
@@ -1885,33 +1880,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               if (!isMyProfile)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-                  child: OutlinedButton.icon(
-                    onPressed: _loadingTargetBlock ? null : _toggleTargetBlock,
-                    icon: _loadingTargetBlock
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Icon(_targetBlockedByMe ? Icons.check_circle_outline : Icons.block_outlined),
-                    label: Text(_targetBlockedByMe ? _profileText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre') : _profileText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre')),
-                  ),
-                ),
-              if (!isMyProfile && !_targetBlockedByMe)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.chat_bubble_outline),
-                    label: Text(_profileText(ar: 'مراسلة العضو', en: 'Message member', es: 'Enviar mensaje al miembro', fr: 'Envoyer un message au membre')),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
-                        builder: (_) => DirectChatScreen(
-                          peerUid: widget.profileUserId,
-                          peerName: name,
-                          currentUserId: widget.currentUserId,
-                        ),
-                      ),
-                    ),
-                  ),
+                ProfileMemberBlockControls(
+                  key: ValueKey('profile-block-${_profileViewerUid}-${profileTargetUid}'),
+                  targetUid: profileTargetUid,
+                  sessionCurrent: () => _profileTargetCurrent(profileTargetUid),
+                  readBlocked: _readTargetBlock,
+                  setBlocked: _setTargetBlock,
+                  openMessage: (targetUid) => _openMemberMessage(targetUid, name),
                 ),
               Padding(
                 padding: const EdgeInsets.all(16),
