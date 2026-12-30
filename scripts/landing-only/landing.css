@@ -62,3 +62,19 @@ html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#164db1,#682c87,#981
  .desktop-values .teal{color:#67d8b8}.desktop-values .violet{color:#c7a2fa}.desktop-values .cyan{color:#77ddf3}.desktop-values .gold{color:#f2bd52}
  .auth-field .icon{width:22px;height:22px;stroke-width:2}.action-gradient .icon{width:23px;height:23px}
 }
+
+/* Owner correction: one unobstructed Arabic identity line over the photograph,
+   and the desktop authentication rail reaches the marketing footer. No phone
+   layout, original artwork, header controls or account-access policy changes. */
+@media(min-width:1050px) and (min-aspect-ratio:4/3){
+ .landing-stage{padding-bottom:0}
+ .landing-column{align-self:stretch;justify-content:space-between;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+ .auth-panel{flex:1;justify-content:space-evenly}
+ .desktop-auth{flex:1;justify-content:space-evenly}
+ html[lang=ar] .identity{width:min(740px,70%);margin:clamp(85px,9vw,140px) 14px 0 0;padding:0 6px;container-type:inline-size}
+ /* The default system face was visually rejected by the owner for this
+    particular heading. Use available Arabic-capable system fallbacks only. */
+ html[lang=ar] .tagline{font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,system-ui,sans-serif;font-size:clamp(13px,2.8cqi,22px);font-weight:500;line-height:1.75;white-space:nowrap;max-width:none;text-wrap:nowrap;text-align:center;letter-spacing:normal}
+ html[lang=ar][data-theme=light] .tagline{--tag:linear-gradient(90deg,#075494 0%,#23318f 32%,#751998 63%,#9f145e 88%,#8c461b 100%);filter:drop-shadow(0 1px 0 #e8f6ff99)}
+ html[lang=ar][data-theme=dark] .tagline{--tag:linear-gradient(90deg,#78edff 0%,#a6b1ff 32%,#d1a3ff 57%,#ffb1e6 79%,#ffdd9c 100%);filter:drop-shadow(0 2px 3px #050919)}
+}
