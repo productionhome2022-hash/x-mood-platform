@@ -87,9 +87,7 @@ export function makePrivacyAcknowledgementCallables({ db, serverTimestamp }: {
     const snapshot = await ref.get();
     const data = snapshot.data() ?? {};
     return {
-      acknowledged: snapshot.exists && data.uid === uid &&
-        data.policyHash === PRIVACY_POLICY_HASH &&
-        data.actorType === (request.auth?.token.firebase &&
+      acknowledged: snapshot.exists && hasCurrentPrivacyAcknowledgement(data, uid, request.auth?.token.firebase &&
           typeof request.auth.token.firebase === "object" &&
           (request.auth.token.firebase as Record<string, unknown>).sign_in_provider === "anonymous"
           ? "guest" : "member"),

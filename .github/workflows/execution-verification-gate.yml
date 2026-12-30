@@ -300,3 +300,53 @@ jobs:
           path: ${{ runner.temp }}/xmood-independent-firestore-${{ github.run_attempt }}/
           if-no-files-found: error
           retention-days: 7
+
+  independent_firestore_privacy_business:
+    name: Isolated Firestore privacy acknowledgement handlers only (not Auth, Storage, or release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated privacy handlers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Reject unsafe and spoofed launcher conditions before runtime
+        run: node --test tool/isolated_firestore_privacy_business_preflight.test.cjs
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          force-download: true
+          verify-signature: true
+          cache-jdk: false
+          overwrite-settings: false
+      - name: Execute only canonical privacy handlers with injected isolated Firestore
+        id: isolated_privacy
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/run-isolated-firestore-privacy-business.sh "$SHA" "$RUNNER_TEMP/xmood-independent-privacy-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve exact-SHA scoped proof; no release authority
+        if: always() && (steps.isolated_privacy.outcome == 'success' || steps.isolated_privacy.outcome == 'failure' || steps.isolated_privacy.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-firestore-privacy-business-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-independent-privacy-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
