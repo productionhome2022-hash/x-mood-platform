@@ -9,8 +9,9 @@ import 'discovery_screen.dart';
 /// routes. The isolated presentation cannot initialize Firebase or open routes
 /// itself. No test provider configuration is included in this adapter.
 class ConversationsScreen extends StatelessWidget {
-  const ConversationsScreen({super.key, required this.currentUserId});
+  const ConversationsScreen({super.key, required this.currentUserId, required this.discoveryStageEpoch});
   final String currentUserId;
+  final int? Function() discoveryStageEpoch;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,8 @@ class ConversationsScreen extends StatelessWidget {
       discover: (viewContext) async {
         if (!sameMember()) return;
         await Navigator.of(viewContext).push(MaterialPageRoute<void>(
-          builder: (_) => DiscoveryScreen(currentUserId: currentUserId),
+          settings: const RouteSettings(name: 'member-inbox-discovery'),
+          builder: (_) => DiscoveryScreen(currentUserId:currentUserId,stageEpoch:discoveryStageEpoch),
         ));
       },
     );

@@ -297,7 +297,8 @@ class _MainUserScreenState extends State<MainUserScreen> {
       case MemberSection.notifications:
         return NotificationCenterScreen(currentUserId:widget.userId);
       case MemberSection.chats:
-        return ConversationsScreen(currentUserId: widget.userId);
+        return ConversationsScreen(currentUserId:widget.userId,discoveryStageEpoch:()=>_memberCanNavigate&&_selectedSection==MemberSection.chats&&
+          _stageTopNames[MemberSection.chats]=='member-inbox-discovery'?_incomingNavigationEpoch:null);
       case MemberSection.stores:
         return ShopScreen(userId: widget.userId);
       case MemberSection.ads:

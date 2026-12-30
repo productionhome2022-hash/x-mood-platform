@@ -22,3 +22,21 @@ test('directory rejects malformed rows and performs fresh admission before navig
   assert.match(view,/ListView.separated/);assert.match(view,/Search loaded members/);assert.match(view,/Promoted listing/);
   assert.doesNotMatch(view,/NetworkImage|Image.network|FirebaseAuth|FirebaseFunctions|FirebaseFirestore|socialLinks|avatarUrl|\['userId'\]/);
 });
+
+test('all production DiscoveryScreen callsites supply the live owning stage epoch',()=>{
+  const inbox=read('lib/screens/conversations_screen.dart'),shell=read('lib/screens/main_user_screen.dart');
+  assert.match(inbox,/required this.discoveryStageEpoch/);
+  assert.match(inbox,/RouteSettings\(name: 'member-inbox-discovery'\)/);
+  assert.match(inbox,/DiscoveryScreen\(currentUserId:currentUserId,stageEpoch:discoveryStageEpoch\)/);
+  assert.match(shell,/ConversationsScreen\(currentUserId:widget.userId,discoveryStageEpoch:.*_memberCanNavigate/);
+  assert.match(shell,/_stageTopNames\[MemberSection.chats\]=='member-inbox-discovery'\?_incomingNavigationEpoch:null/);
+  const paths=fs.readdirSync('lib/screens').filter(name=>name.endsWith('.dart'));
+  let count=0;
+  for(const name of paths){
+    const source=read('lib/screens/'+name);
+    for(const [,args] of source.matchAll(/(?<!const )DiscoveryScreen\(([^;]*?)(?:\);|\),)/gs)){
+      count++;assert.match(args,/stageEpoch:/,name);
+    }
+  }
+  assert.equal(count,2);
+});
