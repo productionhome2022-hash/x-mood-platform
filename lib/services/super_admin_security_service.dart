@@ -120,6 +120,9 @@ class SuperAdminSecurityService {
     required int capacity,
     required String planId,
     required int expectedPriceCoins,
+    required int expectedDurationDays,
+    required int expectedCatalogVersion,
+    required String expectedCurrency,
     required String requestId,
   }) async {
     final result = await _functions.httpsCallable('createRentedRoom').call({
@@ -127,6 +130,9 @@ class SuperAdminSecurityService {
       'capacity': capacity,
       'planId': planId,
       'expectedPriceCoins': expectedPriceCoins,
+      'expectedDurationDays': expectedDurationDays,
+      'expectedCatalogVersion': expectedCatalogVersion,
+      'expectedCurrency': expectedCurrency,
       'requestId': requestId,
     });
     return Map<String, dynamic>.from(result.data as Map);
@@ -136,12 +142,22 @@ class SuperAdminSecurityService {
     required String roomId,
     required String planId,
     required int expectedPriceCoins,
+    required int expectedDurationDays,
+    required int expectedCatalogVersion,
+    required String expectedCurrency,
+    required int expectedCapacity,
+    required int expectedPriorExpiry,
     required String requestId,
   }) async {
     final result = await _functions.httpsCallable('renewRoomRental').call({
       'roomId': roomId,
       'planId': planId,
       'expectedPriceCoins': expectedPriceCoins,
+      'expectedDurationDays': expectedDurationDays,
+      'expectedCatalogVersion': expectedCatalogVersion,
+      'expectedCurrency': expectedCurrency,
+      'expectedCapacity': expectedCapacity,
+      'expectedPriorExpiry': expectedPriorExpiry,
       'requestId': requestId,
     });
     return Map<String, dynamic>.from(result.data as Map);

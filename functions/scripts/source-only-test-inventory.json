@@ -102,6 +102,7 @@
   "room-events.test.js",
   "room-policy.test.js",
   "room-rental-catalog.test.js",
+  "room-rental-lifecycle.test.js",
   "room-rental-policy.test.js",
   "room-rental.test.js",
   "safe-emulator-suite-runner.test.js",

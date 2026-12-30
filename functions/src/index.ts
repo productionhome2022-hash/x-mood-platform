@@ -66,7 +66,8 @@ import { isStoreItemPurchasable, projectStoreCatalogItem, validateStoreCatalogIt
 import { calculateStorePurchaseBalance, isStoreEntitlementActive, isStorePurchasePriceCurrent, isStorePurchaseReplayCompatible, projectStoreEntitlementFeatures } from "./store-purchase";
 import { enforceChatMediaRetention, enforceProfileAlbumRetention, enforceStoryMediaRetention, enforceAvatarCoverRetention, enforceStickerMediaRetention, enforceChatTextRetention, enforceTemporaryChatRetention, enforceMediaOperationalAuditRetention, removeLateExpiredChatMediaDerivative } from "./retention";
 import { deleteMediaAssetForMessage, mediaBucket, requireVerifiedMediaResource } from "./media";
-import { DEFAULT_ROOM_RENTAL_PLANS, validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, isSupportedRoomRentalCapacity, type RoomRentalPlan } from "./room-rental";
+import { validateRoomRentalPlans, roomRentalExpiry, calculateRoomRentalBalance, isSupportedRoomRentalCapacity, readRoomRentalCatalog, nextRoomRentalCatalogVersion, validateRoomRentalQuoteIntent, selectRoomRentalQuote, readRoomRentalQuote, matchesRoomRentalQuoteIntent, matchesRoomRentalQuoteSnapshot, type RoomRentalQuote, type RoomRentalQuoteIntent, type RoomRentalPlan } from "./room-rental";
+import { ROOM_RENTAL_GRACE_MS, isRoomRentalLifecycleId, verifiedRoomRentalLifecycleBinding, canRenewVerifiedRoomRental } from "./room-rental-lifecycle";
 import { normalizeRoomEventInput, nextRoomEventStatus } from "./room-events";
 import { DEFAULT_STORE_CATALOG } from "./default-store-catalog";
 import { validateCoinPackages, validateAdPrices, currencyExponentForCode, EXPERIMENTAL_DEFAULT_COIN_PACKAGES, EXPERIMENTAL_DEFAULT_AD_PRICES, validateBilateralCallTariffs, defaultEmailVerificationRewardPolicy, validateEmailVerificationRewardPolicy } from "./economy-pricing";
@@ -7878,24 +7879,49 @@ export const setOwnerCapacityMediaManagement = onCall(async (request) => {
 
 const ROOM_RENTAL_SETTINGS = db.doc("platformSettings/roomRentals");
 
-async function readRoomRentalPlans(): Promise<ReturnType<typeof validateRoomRentalPlans>> {
-  const snapshot = await ROOM_RENTAL_SETTINGS.get();
-  const raw = snapshot.data()?.plans;
-  if (raw === undefined) return DEFAULT_ROOM_RENTAL_PLANS;
+function requireRoomRentalCatalog(snapshot: { exists: boolean; data(): unknown }) {
+  try { return readRoomRentalCatalog(snapshot.exists, snapshot.data()); }
+  catch { throw new HttpsError("failed-precondition", "إعدادات أسعار استئجار الغرف غير صالحة؛ راجع لوحة المالك."); }
+}
+
+function requireRoomRentalQuoteIntent(data: Record<string, unknown> | undefined, capacity: unknown): RoomRentalQuoteIntent {
   try {
-    return validateRoomRentalPlans(raw);
-  } catch {
-    throw new HttpsError("failed-precondition", "إعدادات أسعار استئجار الغرف غير صالحة؛ راجع لوحة المالك.");
-  }
+    return validateRoomRentalQuoteIntent({ planId: data?.planId, expectedPriceCoins: data?.expectedPriceCoins,
+      expectedDurationDays: data?.expectedDurationDays, expectedCatalogVersion: data?.expectedCatalogVersion,
+      expectedCurrency: data?.expectedCurrency, capacity });
+  } catch { throw new HttpsError("invalid-argument", "لقطة سعر ومدة وعملة وإصدار وسعة الاستئجار غير مكتملة؛ حدّث الأسعار قبل التأكيد."); }
+}
+
+function requireReplayRoomRentalQuote(data: Record<string, unknown>, intent: RoomRentalQuoteIntent): RoomRentalQuote {
+  const quote = readRoomRentalQuote(data.rentalQuote);
+  if (!quote) throw new HttpsError("failed-precondition", "إيصال الاستئجار السابق لا يتضمن لقطة تجارية موثقة؛ يلزم تدقيق مالي دون خصم جديد.");
+  if (!matchesRoomRentalQuoteIntent(quote, intent)) throw new HttpsError("already-exists", "معرف الطلب مستخدم ببيانات استئجار مختلفة.");
+  return quote;
+}
+
+function rentalQuoteTermsMatch(data: Record<string, unknown>, quote: RoomRentalQuote): boolean {
+  return data.planId === quote.planId && data.priceCoins === quote.priceCoins &&
+    data.durationDays === quote.durationDays && data.catalogVersion === quote.catalogVersion &&
+    data.currency === quote.currency && data.capacity === quote.capacity;
+}
+
+function roomRentalTimeMatches(data: Record<string, unknown>, quote: RoomRentalQuote): boolean {
+  try { return data.startsAt instanceof Timestamp && data.expiresAt instanceof Timestamp &&
+      roomRentalExpiry(data.startsAt.toMillis(), quote.durationDays) === data.expiresAt.toMillis(); }
+  catch { return false; }
+}
+
+function roomRentalQuoteReceipt(quote: RoomRentalQuote, roomId: string, rentalId: string, requestId: string, expiresAt: number, newBalance: number, idempotentReplay: boolean) {
+  return { roomId, rentalId, requestId, planId: quote.planId, priceCoins: quote.priceCoins,
+    durationDays: quote.durationDays, catalogVersion: quote.catalogVersion, currency: quote.currency,
+    capacity: quote.capacity, expiresAt, newBalance, idempotentReplay };
 }
 
 /** Public plan list: published plan prices are server-authored and versioned. */
 export const getRoomRentalPlans = onCall(async (request) => {
   requireAuthenticatedUid(request.auth?.uid);
-  const snapshot = await ROOM_RENTAL_SETTINGS.get();
-  const plans = snapshot.exists ? await readRoomRentalPlans() : DEFAULT_ROOM_RENTAL_PLANS;
-  const version = Number.isSafeInteger(snapshot.data()?.version) ? snapshot.data()!.version : 0;
-  return { plans: plans.filter((plan) => plan.active), version };
+  const catalog = requireRoomRentalCatalog(await ROOM_RENTAL_SETTINGS.get());
+  return { plans: catalog.plans.filter((plan) => plan.active), version: catalog.version, currency: catalog.currency };
 });
 
 /** Owner/MFA controls all room rental prices; every edit is versioned and audited. */
@@ -7909,7 +7935,9 @@ export const setRoomRentalPlans = onCall(async (request) => {
   }
   const result = await db.runTransaction(async (transaction) => {
     const previous = await transaction.get(ROOM_RENTAL_SETTINGS);
-    const version = (Number.isSafeInteger(previous.data()?.version) ? previous.data()!.version : 0) + 1;
+    let version: number;
+    try { version = nextRoomRentalCatalogVersion(previous.exists, previous.data()); }
+    catch { throw new HttpsError("failed-precondition", "إصدار كتالوج الاستئجار غير صالح؛ يلزم تدقيقه قبل تعديله."); }
     const now = FieldValue.serverTimestamp();
     transaction.set(ROOM_RENTAL_SETTINGS, { plans, version, updatedAt: now, updatedBy: actorUid });
     const auditRef = db.collection("adminAuditLogs").doc();
@@ -7928,14 +7956,12 @@ export const createRentedRoom = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const name = typeof request.data?.name === "string" ? request.data.name.trim() : "";
   const capacity = request.data?.capacity;
-  const planId = request.data?.planId;
-  const expectedPriceCoins = request.data?.expectedPriceCoins;
   const requestId = requireRequestId(request.data?.requestId);
-  if (name.length < 3 || name.length > 60 || !isSupportedRoomRentalCapacity(capacity) ||
-      typeof planId !== "string" ||
-      !Number.isSafeInteger(expectedPriceCoins)) {
+  if (name.length < 3 || name.length > 60 || !isSupportedRoomRentalCapacity(capacity)) {
     throw new HttpsError("invalid-argument", "بيانات الغرفة أو خطة الاستئجار غير صالحة.");
   }
+  const intent = requireRoomRentalQuoteIntent(request.data, capacity);
+  const { planId, priceCoins: expectedPriceCoins } = intent;
   const roomRef = db.collection("rooms").doc();
   const userRef = db.collection("users").doc(uid);
   const memberRef = roomRef.collection("members").doc(uid);
@@ -7956,6 +7982,7 @@ export const createRentedRoom = onCall(async (request) => {
           !(data.expiresAt instanceof Timestamp)) {
         throw new HttpsError("already-exists", "معرف طلب الاستئجار مستخدم لعملية أخرى أو ببيانات مختلفة.");
       }
+      const quote = requireReplayRoomRentalQuote(data, intent);
       const priorRoomRef = db.collection("rooms").doc(data.roomId);
       const priorMemberRef = priorRoomRef.collection("members").doc(uid);
       const [priorRoom, priorMember] = await Promise.all([
@@ -7963,69 +7990,73 @@ export const createRentedRoom = onCall(async (request) => {
       ]);
       const ledger = priorLedger.data() ?? {};
       const balanceSnapshotValid =
-        ledger.balanceBefore === undefined && ledger.balanceAfter === undefined ||
+        Number.isSafeInteger(data.balanceBefore) && data.balanceBefore >= 0 &&
         Number.isSafeInteger(ledger.balanceBefore) &&
         Number.isSafeInteger(ledger.balanceAfter) &&
         ledger.balanceBefore >= 0 &&
         ledger.balanceAfter === ledger.balanceBefore - data.priceCoins &&
         ledger.balanceAfter === data.newBalance &&
-        (data.balanceBefore === undefined || data.balanceBefore === ledger.balanceBefore);
+        data.balanceBefore === ledger.balanceBefore;
       const roomData = priorRoom.data() ?? {};
       if (!priorLedger.exists || !Number.isSafeInteger(data.priceCoins) || data.priceCoins <= 0 ||
           !Number.isSafeInteger(data.newBalance) || data.newBalance < 0 ||
           ledger.type !== "room_rental" || ledger.direction !== "debit" ||
           ledger.amount !== -data.priceCoins || ledger.roomId !== data.roomId ||
-          ledger.rentalId !== rentalRef.id || ledger.planId !== planId ||
+          ledger.rentalId !== rentalRef.id || data.rentalId !== rentalRef.id || ledger.planId !== planId ||
+          !rentalQuoteTermsMatch(data, quote) || ledger.durationDays !== quote.durationDays ||
+          ledger.catalogVersion !== quote.catalogVersion || ledger.currency !== quote.currency || ledger.capacity !== quote.capacity ||
+          !matchesRoomRentalQuoteSnapshot(ledger.rentalQuote, quote) ||
+          !roomRentalTimeMatches(data, quote) ||
           !balanceSnapshotValid || !priorRoom.exists || !priorMember.exists ||
           roomData.roomId !== data.roomId || roomData.name !== name ||
           roomData.capacity !== capacity || roomData.isRented !== true) {
         throw new HttpsError("failed-precondition", "طلب الاستئجار لا يطابق الغرفة أو قيد الخصم؛ يلزم تدقيق مالي.");
       }
-      return { roomId: data.roomId, rentalId: rentalRef.id, priceCoins: data.priceCoins,
-        expiresAt: data.expiresAt.toMillis(), idempotentReplay: true };
+      return roomRentalQuoteReceipt(quote, data.roomId, rentalRef.id, requestId, data.expiresAt.toMillis(), data.newBalance, true);
     }
     if (!user.exists || user.data()?.profileCompleted !== true ||
         !isMemberAccountInGoodStanding(user.data())) {
       throw new HttpsError("permission-denied", "حالة العضوية لا تسمح باستئجار غرفة.");
     }
-    const plans = settings.exists ? validateRoomRentalPlans(settings.data()?.plans) : DEFAULT_ROOM_RENTAL_PLANS;
-    const plan = plans.find((entry) => entry.planId === planId && entry.active);
-    if (!plan || plan.priceCoins !== expectedPriceCoins) {
-      throw new HttpsError("failed-precondition", "تغير سعر الخطة أو لم تعد متاحة؛ حدّث الأسعار قبل التأكيد.");
+    const quote = selectRoomRentalQuote(requireRoomRentalCatalog(settings), intent);
+    if (!quote) {
+      throw new HttpsError("failed-precondition", "تغيرت شروط خطة الاستئجار أو إصدار الكتالوج؛ حدّث العرض قبل التأكيد.");
     }
     const userData = user.data()!;
-    const newBalance = calculateRoomRentalBalance(userData.coins ?? 0, plan.priceCoins);
+    const newBalance = calculateRoomRentalBalance(userData.coins ?? 0, quote.priceCoins);
     if (newBalance === null) throw new HttpsError("failed-precondition", "رصيد BetaCoins غير كافٍ للاستئجار.");
     let audience;
     try { audience = audienceForAge(userData.age); }
     catch { throw new HttpsError("failed-precondition", "أكمل ملفك العمري قبل إنشاء غرفة."); }
-    const expiresAtMs = roomRentalExpiry(nowMs, plan.durationDays);
+    const expiresAtMs = roomRentalExpiry(nowMs, quote.durationDays);
     const expiresAt = Timestamp.fromMillis(expiresAtMs);
     const now = FieldValue.serverTimestamp();
     transaction.update(userRef, { coins: newBalance, updatedAt: now });
     transaction.create(roomRef, {
       roomId: roomRef.id, name, kind: "private", capacity, audience, ownerUid: uid,
       memberCount: 1, status: "active", isRented: true, rentalId: rentalRef.id,
-      rentalPlanId: plan.planId, rentalPriceCoins: plan.priceCoins,
-      rentalDurationDays: plan.durationDays, expiresAt, invitedUids: [],
+      rentalPlanId: quote.planId, rentalPriceCoins: quote.priceCoins,
+      rentalDurationDays: quote.durationDays, rentalCatalogVersion: quote.catalogVersion,
+      rentalCurrency: quote.currency, expiresAt, invitedUids: [],
       createdAt: now, updatedAt: now,
     });
     transaction.create(memberRef, { uid, role: "owner", joinedAt: now });
     transaction.create(rentalRef, {
-      rentalId: rentalRef.id, roomId: roomRef.id, ownerUid: uid, planId: plan.planId,
-      priceCoins: plan.priceCoins, durationDays: plan.durationDays, status: "active",
+      rentalId: rentalRef.id, roomId: roomRef.id, ownerUid: uid, planId: quote.planId,
+      priceCoins: quote.priceCoins, durationDays: quote.durationDays, status: "active",
+      catalogVersion: quote.catalogVersion, currency: quote.currency, capacity: quote.capacity, rentalQuote: quote,
       requestedName: name, requestedCapacity: capacity, requestedPriceCoins: expectedPriceCoins,
       balanceBefore: userData.coins ?? 0, newBalance,
       startsAt: Timestamp.fromMillis(nowMs), expiresAt, createdAt: now,
     });
     transaction.create(ledgerRef, {
-      type: "room_rental", direction: "debit", amount: -plan.priceCoins,
+      type: "room_rental", direction: "debit", amount: -quote.priceCoins,
       balanceBefore: userData.coins ?? 0, balanceAfter: newBalance,
-      roomId: roomRef.id, rentalId: rentalRef.id, planId: plan.planId,
-      durationDays: plan.durationDays, createdAt: now,
+      roomId: roomRef.id, rentalId: rentalRef.id, planId: quote.planId,
+      durationDays: quote.durationDays, catalogVersion: quote.catalogVersion, currency: quote.currency,
+      capacity: quote.capacity, rentalQuote: quote, createdAt: now,
     });
-    return { roomId: roomRef.id, rentalId: rentalRef.id, priceCoins: plan.priceCoins,
-      expiresAt: expiresAtMs, newBalance, idempotentReplay: false };
+    return roomRentalQuoteReceipt(quote, roomRef.id, rentalRef.id, requestId, expiresAtMs, newBalance, false);
   });
   return result;
 });
@@ -8034,17 +8065,18 @@ export const createRentedRoom = onCall(async (request) => {
 export const renewRoomRental = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const roomId = typeof request.data?.roomId === "string" ? request.data.roomId.trim() : "";
-  const planId = request.data?.planId;
-  const expectedPriceCoins = request.data?.expectedPriceCoins;
   const requestId = requireRequestId(request.data?.requestId);
-  if (!roomId || typeof planId !== "string" || !Number.isSafeInteger(expectedPriceCoins)) {
-    throw new HttpsError("invalid-argument", "بيانات تجديد الغرفة غير صالحة.");
+  if (!isRoomRentalLifecycleId(roomId)) throw new HttpsError("invalid-argument", "بيانات تجديد الغرفة غير صالحة.");
+  const intent = requireRoomRentalQuoteIntent(request.data, request.data?.expectedCapacity);
+  const expectedPriorExpiry = request.data?.expectedPriorExpiry;
+  if (typeof expectedPriorExpiry !== "number" || !Number.isSafeInteger(expectedPriorExpiry) || expectedPriorExpiry <= 0) {
+    throw new HttpsError("invalid-argument", "وقت انتهاء الاستئجار السابق غير صالح؛ حدّث الغرفة قبل التأكيد.");
   }
+  const { planId, priceCoins: expectedPriceCoins } = intent;
   const roomRef = db.collection("rooms").doc(roomId);
   const userRef = db.collection("users").doc(uid);
   const rentalRef = db.collection("roomRentals").doc(`${uid}_${requestId}`);
   const ledgerRef = userRef.collection("walletLedger").doc(`room_${uid}_${requestId}`);
-  const nowMs = Date.now();
   return db.runTransaction(async (transaction) => {
     const [room, user, settings, prior, priorLedger] = await Promise.all([
       transaction.get(roomRef), transaction.get(userRef), transaction.get(ROOM_RENTAL_SETTINGS),
@@ -8057,24 +8089,42 @@ export const renewRoomRental = onCall(async (request) => {
           !(data.expiresAt instanceof Timestamp)) {
         throw new HttpsError("already-exists", "معرف طلب التجديد مستخدم لعملية أخرى أو ببيانات مختلفة.");
       }
+      const quote = requireReplayRoomRentalQuote(data, intent);
+      if (data.previousExpiry !== expectedPriorExpiry) {
+        throw new HttpsError("already-exists", "معرف طلب التجديد مستخدم بوقت انتهاء سابق مختلف.");
+      }
       const ledger = priorLedger.data() ?? {};
       const balanceSnapshotValid =
-        ledger.balanceBefore === undefined && ledger.balanceAfter === undefined ||
+        Number.isSafeInteger(data.balanceBefore) && data.balanceBefore >= 0 &&
         Number.isSafeInteger(ledger.balanceBefore) &&
         Number.isSafeInteger(ledger.balanceAfter) &&
         ledger.balanceBefore >= 0 &&
         ledger.balanceAfter === ledger.balanceBefore - data.priceCoins &&
         ledger.balanceAfter === data.newBalance &&
-        (data.balanceBefore === undefined || data.balanceBefore === ledger.balanceBefore);
+        data.balanceBefore === ledger.balanceBefore;
       if (!priorLedger.exists || !Number.isSafeInteger(data.priceCoins) || data.priceCoins <= 0 ||
           !Number.isSafeInteger(data.newBalance) || data.newBalance < 0 ||
           ledger.type !== "room_rental_renewal" || ledger.direction !== "debit" ||
           ledger.amount !== -data.priceCoins || ledger.roomId !== roomId ||
-          ledger.rentalId !== rentalRef.id || ledger.planId !== planId ||
+          ledger.rentalId !== rentalRef.id || data.rentalId !== rentalRef.id || ledger.planId !== planId ||
+          !rentalQuoteTermsMatch(data, quote) || ledger.durationDays !== quote.durationDays ||
+          ledger.catalogVersion !== quote.catalogVersion || ledger.currency !== quote.currency || ledger.capacity !== quote.capacity ||
+          !matchesRoomRentalQuoteSnapshot(ledger.rentalQuote, quote) ||
+          !isRoomRentalLifecycleId(data.previousRentalId) ||
+          data.previousRentalId === rentalRef.id || ledger.previousRentalId !== data.previousRentalId ||
+          ledger.previousExpiry !== expectedPriorExpiry ||
+          !roomRentalTimeMatches(data, quote) ||
           !balanceSnapshotValid) {
         throw new HttpsError("failed-precondition", "طلب التجديد لا يطابق قيد الخصم؛ يلزم تدقيق مالي.");
       }
-      return { renewed: true, expiresAt: data.expiresAt.toMillis(), idempotentReplay: true };
+      const previousRental = await transaction.get(db.collection("roomRentals").doc(data.previousRentalId));
+      const previousData = previousRental.data() ?? {};
+      if (!previousRental.exists || previousData.rentalId !== data.previousRentalId || previousData.roomId !== roomId ||
+          previousData.status !== "renewed" || previousData.supersededByRentalId !== rentalRef.id ||
+          !(previousData.expiresAt instanceof Timestamp) || previousData.expiresAt.toMillis() !== expectedPriorExpiry) {
+        throw new HttpsError("failed-precondition", "علاقة إيصال التجديد بالسجل السابق غير موثقة؛ يلزم تدقيق مالي.");
+      }
+      return { renewed: true, previousExpiry: expectedPriorExpiry, ...roomRentalQuoteReceipt(quote, roomId, rentalRef.id, requestId, data.expiresAt.toMillis(), data.newBalance, true) };
     }
     if (!room.exists || room.data()?.ownerUid !== uid || room.data()?.isRented !== true ||
         !["active", "frozen"].includes(room.data()?.status)) {
@@ -8083,49 +8133,63 @@ export const renewRoomRental = onCall(async (request) => {
     if (!user.exists || !isMemberAccountInGoodStanding(user.data())) {
       throw new HttpsError("permission-denied", "حالة العضوية لا تسمح بالتجديد.");
     }
-    const plans = settings.exists ? validateRoomRentalPlans(settings.data()?.plans) : DEFAULT_ROOM_RENTAL_PLANS;
-    const plan = plans.find((entry) => entry.planId === planId && entry.active);
-    if (!plan || plan.priceCoins !== expectedPriceCoins) {
-      throw new HttpsError("failed-precondition", "تغير سعر التجديد؛ حدّث الأسعار قبل التأكيد.");
+    const quote = selectRoomRentalQuote(requireRoomRentalCatalog(settings), intent);
+    if (!quote || room.data()?.capacity !== quote.capacity) {
+      throw new HttpsError("failed-precondition", "تغيرت شروط التجديد أو سعة الغرفة أو إصدار الكتالوج؛ حدّث العرض قبل التأكيد.");
     }
-    const balance = calculateRoomRentalBalance(user.data()?.coins ?? 0, plan.priceCoins);
+    const balance = calculateRoomRentalBalance(user.data()?.coins ?? 0, quote.priceCoins);
     if (balance === null) throw new HttpsError("failed-precondition", "رصيد BetaCoins غير كافٍ للتجديد.");
-    const previousExpiry = room.data()?.expiresAt instanceof Timestamp
-      ? room.data()!.expiresAt.toMillis() : nowMs;
+    const previousExpiresAt = room.data()?.expiresAt;
     const previousRentalId = room.data()?.rentalId;
-    const previousRentalRef = typeof previousRentalId === "string"
-      ? db.collection("roomRentals").doc(previousRentalId) : null;
-    const previousRental = previousRentalRef ? await transaction.get(previousRentalRef) : null;
-    const startMs = Math.max(nowMs, previousExpiry);
-    const expiresAt = Timestamp.fromMillis(roomRentalExpiry(startMs, plan.durationDays));
-    const now = FieldValue.serverTimestamp();
-    if (previousRentalRef && previousRental?.exists &&
-        ["active", "grace_period"].includes(previousRental.data()?.status)) {
-      transaction.update(previousRentalRef, {
-        status: "renewed", supersededByRentalId: rentalRef.id, supersededAt: now,
-        updatedAt: now,
-      });
+    if (!(previousExpiresAt instanceof Timestamp) || previousExpiresAt.toMillis() !== expectedPriorExpiry || !isRoomRentalLifecycleId(previousRentalId) || previousRentalId === rentalRef.id) {
+      throw new HttpsError("failed-precondition", "تعذر إثبات علاقة الاستئجار الحالي بالتجديد؛ يلزم تدقيقه دون خصم جديد.");
     }
+    const previousRentalRef = db.collection("roomRentals").doc(previousRentalId);
+    const previousRental = await transaction.get(previousRentalRef);
+    const previousRentalData = previousRental.data() ?? {};
+    if (!previousRental.exists || previousRentalData.rentalId !== previousRentalId || previousRentalData.roomId !== roomId ||
+        !["active", "grace_period"].includes(previousRentalData.status) ||
+        !(previousRentalData.expiresAt instanceof Timestamp) || previousRentalData.expiresAt.toMillis() !== previousExpiresAt.toMillis()) {
+      throw new HttpsError("failed-precondition", "سجل الاستئجار الحالي لا يطابق الغرفة؛ يلزم تدقيقه دون خصم جديد.");
+    }
+    // Renewal and the expiry/transfer scheduler share one exact operative
+    // room/receipt binding. A stale active/frozen label cannot extend the
+    // constitutional 24-hour grace period or charge a mismatched receipt.
+    const binding=verifiedRoomRentalLifecycleBinding({roomId,rentalId:previousRentalRef.id,room:room.data(),rental:previousRentalData,state:room.data()?.status});
+    const transitionNowMs=Date.now();
+    if(!canRenewVerifiedRoomRental(binding,uid,expectedPriorExpiry,transitionNowMs)){
+      throw new HttpsError("failed-precondition","انتهت مهلة التجديد أو لم يعد الاستئجار مطابقاً للمالك الحالي؛ لم يُخصم أي رصيد.");
+    }
+    const startMs = Math.max(transitionNowMs, binding.expiresAtMs);
+    const expiresAt = Timestamp.fromMillis(roomRentalExpiry(startMs, quote.durationDays));
+    const now = FieldValue.serverTimestamp();
+    transaction.update(previousRentalRef, {
+      status: "renewed", supersededByRentalId: rentalRef.id, supersededAt: now,
+      updatedAt: now,
+    });
     transaction.update(userRef, { coins: balance, updatedAt: now });
     transaction.update(roomRef, {
-      status: "active", expiresAt, rentalId: rentalRef.id, rentalPlanId: plan.planId,
-      rentalPriceCoins: plan.priceCoins, rentalDurationDays: plan.durationDays,
+      status: "active", expiresAt, rentalId: rentalRef.id, rentalPlanId: quote.planId,
+      rentalPriceCoins: quote.priceCoins, rentalDurationDays: quote.durationDays,
+      rentalCatalogVersion: quote.catalogVersion, rentalCurrency: quote.currency,
       frozenAt: FieldValue.delete(), freezeExpiresAt: FieldValue.delete(), updatedAt: now,
     });
     transaction.create(rentalRef, {
-      rentalId: rentalRef.id, roomId, ownerUid: uid, planId: plan.planId,
-      priceCoins: plan.priceCoins, durationDays: plan.durationDays, status: "active",
-      requestedPriceCoins: expectedPriceCoins,
+      rentalId: rentalRef.id, roomId, ownerUid: uid, planId: quote.planId,
+      priceCoins: quote.priceCoins, durationDays: quote.durationDays, status: "active",
+      catalogVersion: quote.catalogVersion, currency: quote.currency, capacity: quote.capacity, rentalQuote: quote,
+      previousRentalId, previousExpiry: expectedPriorExpiry, requestedCapacity: quote.capacity, requestedPriceCoins: expectedPriceCoins,
       balanceBefore: user.data()?.coins ?? 0, newBalance: balance,
       startsAt: Timestamp.fromMillis(startMs), expiresAt, createdAt: now,
     });
     transaction.create(ledgerRef, {
-      type: "room_rental_renewal", direction: "debit", amount: -plan.priceCoins,
+      type: "room_rental_renewal", direction: "debit", amount: -quote.priceCoins,
       balanceBefore: user.data()?.coins ?? 0, balanceAfter: balance,
-      roomId, rentalId: rentalRef.id, planId: plan.planId,
-      durationDays: plan.durationDays, createdAt: now,
+      roomId, rentalId: rentalRef.id, planId: quote.planId,
+      durationDays: quote.durationDays, catalogVersion: quote.catalogVersion, currency: quote.currency,
+      capacity: quote.capacity, rentalQuote: quote, previousRentalId, previousExpiry: expectedPriorExpiry, createdAt: now,
     });
-    return { renewed: true, expiresAt: expiresAt.toMillis(), newBalance: balance, idempotentReplay: false };
+    return { renewed: true, previousExpiry: expectedPriorExpiry, ...roomRentalQuoteReceipt(quote, roomId, rentalRef.id, requestId, expiresAt.toMillis(), balance, false) };
   });
 });
 
@@ -8171,7 +8235,7 @@ export const transferRoomOwnership = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const roomId = typeof request.data?.roomId === "string" ? request.data.roomId.trim() : "";
   const newOwnerUid = typeof request.data?.newOwnerUid === "string" ? request.data.newOwnerUid.trim() : "";
-  if (!roomId || !newOwnerUid || newOwnerUid === uid) throw new HttpsError("invalid-argument", "بيانات نقل الملكية غير صالحة.");
+  if (!isRoomRentalLifecycleId(roomId) || !isRoomRentalLifecycleId(newOwnerUid) || newOwnerUid.length>128 || newOwnerUid === uid) throw new HttpsError("invalid-argument", "بيانات نقل الملكية غير صالحة.");
   const roomRef = db.collection("rooms").doc(roomId);
   const oldMemberRef = roomRef.collection("members").doc(uid);
   const newMemberRef = roomRef.collection("members").doc(newOwnerUid);
@@ -8185,12 +8249,27 @@ export const transferRoomOwnership = onCall(async (request) => {
     if (!newUser.exists || newUser.data()?.profileCompleted !== true ||
         !isMemberAccountInGoodStanding(newUser.data())) throw new HttpsError("failed-precondition", "المالك الجديد غير مؤهل.");
     if (!newMember.exists) throw new HttpsError("failed-precondition", "يجب أن ينضم المالك الجديد إلى الغرفة أولاً.");
+    let boundRentalRef: DocumentReference | null = null;
+    if (room.data()?.isRented === true) {
+      const roomData = room.data()!;
+      if (!isRoomRentalLifecycleId(roomData.rentalId) || oldMember.data()?.uid !== uid || oldMember.data()?.role !== "owner" ||
+          newMember.data()?.uid !== newOwnerUid) throw new HttpsError("failed-precondition", "يلزم تدقيق ربط ملكية الغرفة واستئجارها.");
+      boundRentalRef = db.collection("roomRentals").doc(roomData.rentalId);
+      const receipt = await transaction.get(boundRentalRef);
+      const binding = verifiedRoomRentalLifecycleBinding({roomId,rentalId:boundRentalRef.id,room:roomData,rental:receipt.data(),state:"active"});
+      if (!binding || binding.ownerUid !== uid || binding.expiresAtMs <= Date.now()) {
+        throw new HttpsError("failed-precondition", "الاستئجار غير نشط أو لا يطابق الملكية الحالية.");
+      }
+    }
+    // Preserve the receipt's payer ownerUid, and atomically bind the next
+    // operative owner before any future expiry or media authorization.
+    if (boundRentalRef) transaction.update(boundRentalRef, {currentRoomOwnerUid:newOwnerUid,currentRoomOwnerTransferredAt:Timestamp.fromMillis(Date.now()),updatedAt:FieldValue.serverTimestamp()});
     transaction.update(roomRef, { ownerUid: newOwnerUid, updatedAt: FieldValue.serverTimestamp() });
     transaction.update(newMemberRef, { role: "owner", ownershipTransferredAt: FieldValue.serverTimestamp() });
     transaction.update(oldMemberRef, { role: "member", ownershipTransferredAt: FieldValue.serverTimestamp() });
     const auditRef = db.collection("roomAuditLogs").doc();
     transaction.create(auditRef, { roomId, actorUid: uid, targetUid: newOwnerUid,
-      action: "room_ownership_transferred", createdAt: FieldValue.serverTimestamp() });
+      action: "room_ownership_transferred", ...(boundRentalRef?{rentalId:boundRentalRef.id}:{}), createdAt: FieldValue.serverTimestamp() });
   });
   return { roomId, ownerUid: newOwnerUid, transferred: true };
 });
@@ -8199,7 +8278,7 @@ export const transferRoomOwnership = onCall(async (request) => {
 export const closeOwnedRoom = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
   const roomId = typeof request.data?.roomId === "string" ? request.data.roomId.trim() : "";
-  if (!roomId) throw new HttpsError("invalid-argument", "معرف الغرفة غير صالح.");
+  if (!isRoomRentalLifecycleId(roomId)) throw new HttpsError("invalid-argument", "معرف الغرفة غير صالح.");
   const roomRef = db.collection("rooms").doc(roomId);
   await db.runTransaction(async (transaction) => {
     const room = await transaction.get(roomRef);
@@ -8207,13 +8286,18 @@ export const closeOwnedRoom = onCall(async (request) => {
         !["active", "frozen"].includes(room.data()?.status)) {
       throw new HttpsError("permission-denied", "إغلاق الغرفة متاح لمالكها فقط.");
     }
-    const rentalId = room.data()?.rentalId;
-    const rentalRef = typeof rentalId === "string" ? db.collection("roomRentals").doc(rentalId) : null;
-    const rental = rentalRef ? await transaction.get(rentalRef) : null;
+    const roomData=room.data()!;
+    let rentalRef: DocumentReference | null = null;
+    if(roomData.isRented===true){
+      if(!isRoomRentalLifecycleId(roomData.rentalId))throw new HttpsError("failed-precondition","يلزم تدقيق ربط الاستئجار قبل الإغلاق.");
+      rentalRef=db.collection("roomRentals").doc(roomData.rentalId);
+      const receipt=await transaction.get(rentalRef);
+      if(!verifiedRoomRentalLifecycleBinding({roomId,rentalId:rentalRef.id,room:roomData,rental:receipt.data(),state:roomData.status}))throw new HttpsError("failed-precondition","يلزم تدقيق ربط الاستئجار قبل الإغلاق.");
+    }
     const now = FieldValue.serverTimestamp();
     transaction.update(roomRef, { status: "closed", closedAt: now,
       closedBy: uid, updatedAt: now });
-    if (rentalRef && rental?.exists) {
+    if (rentalRef) {
       transaction.update(rentalRef, { status: "closed_by_owner", closedAt: now, updatedAt: now });
     }
     const auditRef = db.collection("roomAuditLogs").doc();
@@ -8225,71 +8309,57 @@ export const closeOwnedRoom = onCall(async (request) => {
 
 /** Freeze expired rentals for a 24-hour grace period, then close; no destructive room deletion. */
 export const processExpiredRoomRentals = onSchedule("every 15 minutes", async () => {
-  const now = Timestamp.now();
-  const expired = await db.collection("rooms").where("isRented", "==", true)
-    .where("status", "==", "active").where("expiresAt", "<=", now).limit(100).get();
-  for (const document of expired.docs) {
-    const data = document.data();
-    const frozen = await db.runTransaction(async (transaction) => {
-      const fresh = await transaction.get(document.ref);
-      if (!fresh.exists || fresh.data()?.status !== "active" ||
-          !(fresh.data()?.expiresAt instanceof Timestamp) ||
-          fresh.data()!.expiresAt.toMillis() > Date.now()) return false;
-      const rentalId = fresh.data()?.rentalId;
-      const rentalRef = typeof rentalId === "string" ? db.collection("roomRentals").doc(rentalId) : null;
-      const rental = rentalRef ? await transaction.get(rentalRef) : null;
-      const now = FieldValue.serverTimestamp();
-      transaction.update(document.ref, {
-        status: "frozen", frozenAt: now,
-        freezeExpiresAt: Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000),
-        updatedAt: now,
-      });
-      if (rentalRef && rental?.exists) transaction.update(rentalRef, { status: "grace_period", updatedAt: now });
-      const notificationRef = db.collection("notifications").doc();
-      transaction.create(notificationRef, {
-        userId: data.ownerUid, title: "انتهت مدة استئجار الغرفة",
-        body: "تم إيقاف الغرفة مؤقتاً لمدة 24 ساعة. يمكنك تجديدها من داخل التطبيق.",
-        timestamp: FieldValue.serverTimestamp(), read: false,
-      });
-      return true;
+  const now=Timestamp.now();
+  // The due clock is the immutable rental expiry, not a delayed scan time.
+  // Access is frozen at expiry by admission; the scheduler may not extend it.
+  const transition=async (roomRef:DocumentReference,state:"active"|"frozen") => {
+    const result=await db.runTransaction(async transaction=>{
+      const snapshot=await transaction.get(roomRef),room=snapshot.data();
+      if(!room||room.status!==state||room.isRented!==true)return null; // stale query: no transition
+      if(!isRoomRentalLifecycleId(room.rentalId))return {blocked:true} as const;
+      const rentalRef=db.collection("roomRentals").doc(room.rentalId);
+      const receipt=await transaction.get(rentalRef);
+      const binding=verifiedRoomRentalLifecycleBinding({roomId:roomRef.id,rentalId:rentalRef.id,room,rental:receipt.data(),state});
+      if(!binding)return {blocked:true} as const;
+      const due=state==="active"?binding.expiresAtMs:binding.graceEndsAtMs;
+      if(due>Date.now())return null;
+      const frozen=state==="active",type=frozen?"room_rental_frozen":"room_rental_closed";
+      const title=frozen?"انتهت مدة استئجار الغرفة":"أغلقت الغرفة لانتهاء الاستئجار";
+      const body=frozen?"تم إيقاف الغرفة مؤقتاً لمدة 24 ساعة. يمكنك تجديدها من داخل التطبيق.":"انتهت مهلة التجديد الإضافية. يمكنك التواصل مع الدعم عند الحاجة.";
+      const notificationId=type+"_"+createHash("sha256").update(JSON.stringify([roomRef.id,rentalRef.id,type])).digest("hex");
+      const notificationRef=db.collection("users").doc(binding.ownerUid).collection("notifications").doc(notificationId);
+      // A receipt/notification from an inconsistent partial transition must
+      // not be silently overwritten or used to authorize another transition.
+      if((await transaction.get(notificationRef)).exists)return {blocked:true} as const;
+      const changedAt=FieldValue.serverTimestamp(),graceExpiresAt=Timestamp.fromMillis(binding.graceEndsAtMs);
+      if(frozen){
+        transaction.update(roomRef,{status:"frozen",frozenAt:changedAt,freezeExpiresAt:graceExpiresAt,updatedAt:changedAt});
+        transaction.update(rentalRef,{status:"grace_period",graceExpiresAt,updatedAt:changedAt});
+      }else{
+        transaction.update(roomRef,{status:"closed",closedAt:changedAt,closeReason:"rental_expired",updatedAt:changedAt});
+        transaction.update(rentalRef,{status:"expired",closedAt:changedAt,updatedAt:changedAt});
+      }
+      transaction.create(notificationRef,{notificationId,type,roomId:roomRef.id,title,body,createdAt:changedAt,isRead:false});
+      return {blocked:false,ownerUid:binding.ownerUid,type,title,body} as const;
     });
-    if (frozen && typeof data.ownerUid === "string") {
-      await sendPushToMember(data.ownerUid, "انتهت مدة استئجار الغرفة",
-        "تم إيقاف الغرفة مؤقتاً لمدة 24 ساعة. يمكنك تجديدها من داخل التطبيق.",
-        { type: "room_rental_frozen", roomId: document.id });
+    if(!result)return;
+    if(result.blocked){
+      logger.warn("Room rental lifecycle blocked pending exact binding reconciliation",{phase:state,roomRefFingerprint:createHash("sha256").update(roomRef.id).digest("hex")});
+      return;
     }
-  }
-  const graceExpired = await db.collection("rooms").where("isRented", "==", true)
-    .where("status", "==", "frozen").where("freezeExpiresAt", "<=", now).limit(100).get();
-  for (const document of graceExpired.docs) {
-    const ownerUid = await db.runTransaction(async (transaction) => {
-      const fresh = await transaction.get(document.ref);
-      if (!fresh.exists || fresh.data()?.status !== "frozen" ||
-          !(fresh.data()?.freezeExpiresAt instanceof Timestamp) ||
-          fresh.data()!.freezeExpiresAt.toMillis() > Date.now()) return null;
-      const rentalId = fresh.data()?.rentalId;
-      const rentalRef = typeof rentalId === "string" ? db.collection("roomRentals").doc(rentalId) : null;
-      const rental = rentalRef ? await transaction.get(rentalRef) : null;
-      const now = FieldValue.serverTimestamp();
-      transaction.update(document.ref, { status: "closed", closedAt: now,
-        closeReason: "rental_expired", updatedAt: now });
-      if (rentalRef && rental?.exists) transaction.update(rentalRef, { status: "expired", closedAt: now, updatedAt: now });
-      const notificationRef = db.collection("notifications").doc();
-      transaction.create(notificationRef, {
-        userId: fresh.data()?.ownerUid, title: "أغلقت الغرفة لانتهاء الاستئجار",
-        body: "انتهت مهلة التجديد الإضافية. يمكنك التواصل مع الدعم عند الحاجة.",
-        timestamp: FieldValue.serverTimestamp(), read: false,
-      });
-      return typeof fresh.data()?.ownerUid === "string" ? fresh.data()!.ownerUid : null;
-    });
-    if (ownerUid) {
-      await sendPushToMember(ownerUid, "أغلقت الغرفة لانتهاء الاستئجار",
-        "انتهت مهلة التجديد الإضافية. يمكنك التواصل مع الدعم عند الحاجة.",
-        { type: "room_rental_closed", roomId: document.id });
-    }
-  }
+    // Push only the owner read inside the committed transaction, never the
+    // potentially stale member observed by the outer discovery query.
+    await sendPushToMember(result.ownerUid,result.title,result.body,{type:result.type,roomId:roomRef.id});
+  };
+  const expired=await db.collection("rooms").where("isRented","==",true)
+    .where("status","==","active").where("expiresAt","<=",now).limit(100).get();
+  for(const document of expired.docs)await transition(document.ref,"active");
+  // Canonical expiry+24h also visits older frozen rows whose legacy
+  // freezeExpiresAt was extended by a late scan. Recheck all bindings in tx.
+  const graceExpired=await db.collection("rooms").where("isRented","==",true)
+    .where("status","==","frozen").where("expiresAt","<=",Timestamp.fromMillis(now.toMillis()-ROOM_RENTAL_GRACE_MS)).limit(100).get();
+  for(const document of graceExpired.docs)await transition(document.ref,"frozen");
 });
-
 
 
 /** Public member-facing package catalogue; returns prices only, never payment or credit authority. */
@@ -13486,9 +13556,8 @@ export const giftStoreEntitlement = onCall(async (request) => {
 export const getOwnerRoomRentalPlans = onCall(async (request) => {
   requireOwner(request);
   const snapshot = await ROOM_RENTAL_SETTINGS.get();
-  const plans = await readRoomRentalPlans();
-  const version = Number.isSafeInteger(snapshot.data()?.version) ? snapshot.data()!.version : 0;
-  return { plans, version, configured: snapshot.exists };
+  const catalog = requireRoomRentalCatalog(snapshot);
+  return { plans: catalog.plans, version: catalog.version, currency: catalog.currency, configured: snapshot.exists };
 });
 
 /** Public plan list: published plan prices are server-authored and versioned. */

@@ -35,7 +35,7 @@ test('launcher stages exact narrow inputs and tests only within new namespaces a
   assert.match(src,/\"\$stage\/sdk\/bin\/flutter\" pub get --enforce-lockfile/);
   assert.match(inside,/flutter test --no-pub --machine test\/widgets\/profile_member_block_controls_test\.dart/);
   assert.match(inside,/store\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/store_purchase_recovery_notice_test\.dart/);
-  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,11);
+  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,12);
   assert.match(src,/store\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/store_purchase_recovery_notice\.dart lib\/services\/store_purchase_intent\.dart lib\/services\/app_language_service\.dart test\/widgets\/store_purchase_recovery_notice_test\.dart assets\)/);
   assert.match(src,/\*\) die unreviewed-suite/);
   assert.match(src,/--inside "\$sha" "\$uid" "\$gid" "\$outer_net" "\$outer_mnt" "\$outer_pid" "\$suite"/);
@@ -551,7 +551,7 @@ test('member notification literal suite rejects host namespace, arbitrary aliase
 
 test('member discovery suite stages only provider-free notice controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
-  const lane=workflow.slice(workflow.indexOf('  independent_discovery_ui_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  const lane=workflow.slice(workflow.indexOf('  independent_discovery_ui_widget:'),workflow.indexOf('  independent_room_renewal_widget:'));
   assert.match(lane,/needs: build_web/);
   assert.match(lane,/if: needs\.build_web\.result == 'success'/);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
@@ -599,5 +599,58 @@ test('member discovery literal suite rejects host namespace, arbitrary aliases a
   assert.equal(names.length,4);
   const verifier=read('scripts/verify-profile-widget-events.py');
   const expected=verifier.slice(verifier.indexOf('EXPECTED_DISCOVERY_UI ='),verifier.indexOf('def verify('));
+  for (const name of names) assert.ok(expected.includes('"'+name+'"'));
+});
+
+test('room renewal suite stages only provider-free notice controls and named dependency closure',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_room_renewal_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-room-renewal-widget-\$GITHUB_RUN_ATTEMPT" room_renewal/);
+  assert.match(lane,/name: isolated-room-renewal-widget-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_room_renewal_widget:')),/xmood-room-renewal-widget|isolated-room-renewal-widget/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  assert.match(src,/room_renewal\) prefix=ROOM_RENEWAL_WIDGET/);
+  assert.match(inside,/room_renewal\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/room_renewal_offer_test\.dart/);
+  assert.match(src,/room_renewal\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/room_renewal_offer\.dart lib\/services\/room_renewal_intent\.dart lib\/services\/room_entry_projection\.dart lib\/services\/app_language_service\.dart test\/widgets\/room_renewal_offer_test\.dart assets\)/);
+  assert.match(read('scripts/verify-profile-widget-events.py'),/expected, prefix = EXPECTED_ROOM_RENEWAL, "ROOM_RENEWAL_WIDGET"/);
+  const adapter=read('lib/screens/rooms_screen.dart');
+  assert.ok(adapter.includes('RoomRenewalOffer(plans:plans'));
+  assert.doesNotMatch(inside,/flutter test[^\n]*\$suite|flutter test[^\n]*\$[1-9]/);
+});
+test('room renewal literal suite rejects host namespace, arbitrary aliases and provider imports',()=>{
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const path=require('node:path');
+  const ns=kind=>execFileSync('stat',['-Lc','%i','/proc/self/ns/'+kind],{encoding:'utf8'}).trim();
+  const args=['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000',ns('net'),ns('mnt'),ns('pid')];
+  const host=spawnSync('bash',[...args,'room_renewal'],{encoding:'utf8'});
+  assert.equal(host.status,78);
+  assert.match(host.stderr,/ROOM_RENEWAL_WIDGET_BLOCKED:namespace-not-fresh/);
+  for(const name of ['room_renewal_offer_test.dart','room_renewal/../store','room-renewal','Room_renewal','room_renewal ']){
+    const rejected=spawnSync('bash',[...args,name],{encoding:'utf8'});
+    assert.equal(rejected.status,78);
+    assert.match(rejected.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+  }
+  const paths=['lib/widgets/room_renewal_offer.dart','lib/services/room_renewal_intent.dart','lib/services/room_entry_projection.dart','lib/services/app_language_service.dart','test/widgets/room_renewal_offer_test.dart'];
+  for(const file of paths){
+    for(const [,dependency] of read(file).matchAll(/(?:import|export|part)\s+'([^']+)'/g)){
+      assert.doesNotMatch(dependency,/firebase|cloud_functions|main_user_screen|auth_gate|main\.dart/);
+      assert.ok(['dart:async','dart:convert','package:flutter/foundation.dart','package:flutter/material.dart','package:flutter_test/flutter_test.dart','package:shared_preferences/shared_preferences.dart','package:x_mood_app/services/app_language_service.dart','package:x_mood_app/widgets/room_renewal_offer.dart','../services/app_language_service.dart','../services/room_renewal_intent.dart','room_entry_projection.dart','package:x_mood_app/services/room_entry_projection.dart','package:x_mood_app/services/room_renewal_intent.dart'].includes(dependency),file+' imports unreviewed '+dependency);
+      const local=dependency.startsWith('package:x_mood_app/')?'lib/'+dependency.slice('package:x_mood_app/'.length):
+        dependency.startsWith('package:')||dependency.startsWith('dart:')?null:path.posix.normalize(path.posix.join(path.posix.dirname(file),dependency));
+      if(local) assert.ok(paths.includes(local),file+' imports unreviewed '+local);
+    }
+  }
+  const names=[...read(paths.at(-1)).matchAll(/\btest(?:Widgets)?\('([^']+)'/g)].map(m=>m[1]);
+  assert.equal(names.length,4);
+  const verifier=read('scripts/verify-profile-widget-events.py');
+  const expected=verifier.slice(verifier.indexOf('EXPECTED_ROOM_RENEWAL ='),verifier.indexOf('def verify('));
   for (const name of names) assert.ok(expected.includes('"'+name+'"'));
 });

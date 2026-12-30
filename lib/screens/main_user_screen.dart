@@ -309,9 +309,11 @@ class _MainUserScreenState extends State<MainUserScreen> {
       case MemberSection.profile:
         return ProfileScreen(profileUserId: widget.userId, currentUserId: widget.userId);
       case MemberSection.publicRooms:
-        return RoomsScreen(userId: widget.userId, section: RoomSection.public);
+        return RoomsScreen(userId:widget.userId,section:RoomSection.public,stageEpoch:()=>_memberCanNavigate&&_selectedSection==MemberSection.publicRooms&&
+          _stageTopNames[MemberSection.publicRooms]=='member-root-publicRooms'?_incomingNavigationEpoch:null);
       case MemberSection.rentedRooms:
-        return RoomsScreen(userId: widget.userId, section: RoomSection.rentedPrivate);
+        return RoomsScreen(userId:widget.userId,section:RoomSection.rentedPrivate,stageEpoch:()=>_memberCanNavigate&&_selectedSection==MemberSection.rentedRooms&&
+          _stageTopNames[MemberSection.rentedRooms]=='member-root-rentedRooms'?_incomingNavigationEpoch:null);
       case MemberSection.mediaWorkspace:
         return const MediaWorkspaceScreen();
       case MemberSection.apps:

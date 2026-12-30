@@ -64,3 +64,99 @@ export function calculateRoomRentalBalance(balance: unknown, priceCoins: number)
       !Number.isSafeInteger(priceCoins) || priceCoins < 1 || balance < priceCoins) return null;
   return balance - priceCoins;
 }
+
+export const ROOM_RENTAL_CURRENCY = "BetaCoins" as const;
+
+export type RoomRentalCatalog = {
+  plans: RoomRentalPlan[];
+  version: number;
+  currency: typeof ROOM_RENTAL_CURRENCY;
+};
+
+/** Catalog version zero means no configured offers; persisted versions must be positive. */
+export function readRoomRentalCatalogVersion(exists: boolean, data: unknown): number {
+  if (!exists) return 0;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("INVALID_ROOM_RENTAL_CATALOG_VERSION");
+  const version = (data as Record<string, unknown>).version;
+  if (typeof version !== "number" || !Number.isSafeInteger(version) || version < 1) {
+    throw new Error("INVALID_ROOM_RENTAL_CATALOG_VERSION");
+  }
+  return version;
+}
+
+/** Parse prices and version from the same authoritative document snapshot. */
+export function readRoomRentalCatalog(exists: boolean, data: unknown): RoomRentalCatalog {
+  const version = readRoomRentalCatalogVersion(exists, data);
+  return {
+    version, currency: ROOM_RENTAL_CURRENCY,
+    plans: exists ? validateRoomRentalPlans((data as Record<string, unknown>).plans) : [...DEFAULT_ROOM_RENTAL_PLANS],
+  };
+}
+
+export function nextRoomRentalCatalogVersion(exists: boolean, data: unknown): number {
+  const version = readRoomRentalCatalogVersion(exists, data) + 1;
+  if (!Number.isSafeInteger(version)) throw new Error("ROOM_RENTAL_CATALOG_VERSION_OVERFLOW");
+  return version;
+}
+
+export type RoomRentalQuoteIntent = {
+  planId: string;
+  priceCoins: number;
+  durationDays: number;
+  catalogVersion: number;
+  currency: typeof ROOM_RENTAL_CURRENCY;
+  capacity: (typeof ROOM_RENTAL_CAPACITIES)[number];
+};
+export type RoomRentalQuote = RoomRentalQuoteIntent & { planName: string };
+
+/** Reject incomplete, guessed, malformed or old-client quote requests before debit. */
+export function validateRoomRentalQuoteIntent(args: {
+  planId: unknown; expectedPriceCoins: unknown; expectedDurationDays: unknown;
+  expectedCatalogVersion: unknown; expectedCurrency: unknown; capacity: unknown;
+}): RoomRentalQuoteIntent {
+  if (typeof args.planId !== "string" || !/^[a-z0-9][a-z0-9_-]{2,40}$/.test(args.planId) ||
+      typeof args.expectedPriceCoins !== "number" || !Number.isSafeInteger(args.expectedPriceCoins) ||
+      args.expectedPriceCoins < 1 || args.expectedPriceCoins > 100000000 ||
+      typeof args.expectedDurationDays !== "number" || !Number.isSafeInteger(args.expectedDurationDays) ||
+      args.expectedDurationDays < 1 || args.expectedDurationDays > 3650 ||
+      typeof args.expectedCatalogVersion !== "number" || !Number.isSafeInteger(args.expectedCatalogVersion) ||
+      args.expectedCatalogVersion < 1 || args.expectedCurrency !== ROOM_RENTAL_CURRENCY ||
+      !isSupportedRoomRentalCapacity(args.capacity)) throw new Error("INVALID_ROOM_RENTAL_QUOTE");
+  return { planId: args.planId, priceCoins: args.expectedPriceCoins, durationDays: args.expectedDurationDays,
+    catalogVersion: args.expectedCatalogVersion, currency: ROOM_RENTAL_CURRENCY, capacity: args.capacity };
+}
+
+/** Derive immutable terms from the current transaction's catalog, never from client price alone. */
+export function selectRoomRentalQuote(catalog: RoomRentalCatalog, intent: RoomRentalQuoteIntent): RoomRentalQuote | null {
+  const plan = catalog.plans.find(entry => entry.planId === intent.planId && entry.active);
+  if (!plan || catalog.version !== intent.catalogVersion || catalog.currency !== intent.currency ||
+      plan.priceCoins !== intent.priceCoins || plan.durationDays !== intent.durationDays) return null;
+  return { planId: plan.planId, planName: plan.name, priceCoins: plan.priceCoins,
+    durationDays: plan.durationDays, catalogVersion: catalog.version, currency: catalog.currency, capacity: intent.capacity };
+}
+
+/** No legacy receipt can be upgraded from guessed terms. Replay uses original exact snapshots only. */
+export function readRoomRentalQuote(value: unknown): RoomRentalQuote | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>;
+  const keys = ["planId", "planName", "priceCoins", "durationDays", "catalogVersion", "currency", "capacity"];
+  if (Object.keys(data).length !== keys.length || keys.some(key => !Object.hasOwn(data, key)) ||
+      typeof data.planName !== "string" || data.planName.trim() !== data.planName || data.planName.length < 3 || data.planName.length > 80) return null;
+  try {
+    const intent = validateRoomRentalQuoteIntent({ planId: data.planId,
+      expectedPriceCoins: data.priceCoins, expectedDurationDays: data.durationDays,
+      expectedCatalogVersion: data.catalogVersion, expectedCurrency: data.currency, capacity: data.capacity });
+    return { ...intent, planName: data.planName };
+  } catch { return null; }
+}
+
+export function matchesRoomRentalQuoteIntent(quote: RoomRentalQuote, intent: RoomRentalQuoteIntent): boolean {
+  return quote.planId === intent.planId && quote.priceCoins === intent.priceCoins &&
+    quote.durationDays === intent.durationDays && quote.catalogVersion === intent.catalogVersion &&
+    quote.currency === intent.currency && quote.capacity === intent.capacity;
+}
+
+export function matchesRoomRentalQuoteSnapshot(value: unknown, quote: RoomRentalQuote): boolean {
+  const parsed = readRoomRentalQuote(value);
+  return !!parsed && matchesRoomRentalQuoteIntent(parsed, quote) && parsed.planName === quote.planName;
+}

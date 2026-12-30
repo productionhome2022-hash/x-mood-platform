@@ -32,6 +32,7 @@ export function isActiveRentedPrivateRoom(
   const rental = rentalInput as Record<string, unknown>;
   const roomExpiry = timestampMillis(room.expiresAt);
   const rentalExpiry = timestampMillis(rental.expiresAt);
+  const operativeOwner = rental.currentRoomOwnerUid === undefined ? rental.ownerUid : rental.currentRoomOwnerUid;
   return room.status === "active" &&
     room.kind === "private" &&
     room.isRented === true &&
@@ -40,7 +41,8 @@ export function isActiveRentedPrivateRoom(
     typeof room.ownerUid === "string" && room.ownerUid.length > 0 &&
     rental.status === "active" &&
     rental.roomId === room.roomId &&
-    rental.ownerUid === room.ownerUid &&
+    typeof rental.ownerUid === "string" && rental.ownerUid.length > 0 && operativeOwner === room.ownerUid &&
+    (rental.currentRoomOwnerUid === undefined || timestampMillis(rental.currentRoomOwnerTransferredAt) !== null) &&
     rental.rentalId === room.rentalId &&
     roomExpiry !== null && roomExpiry > nowMs &&
     rentalExpiry !== null && rentalExpiry > nowMs;

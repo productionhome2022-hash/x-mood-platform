@@ -18,6 +18,7 @@ select_suite() {
     support_entry) prefix=SUPPORT_ENTRY_WIDGET ;;
     notification_ui) prefix=MEMBER_NOTIFICATION_WIDGET ;;
     discovery_ui) prefix=MEMBER_DISCOVERY_WIDGET ;;
+    room_renewal) prefix=ROOM_RENEWAL_WIDGET ;;
     *) die unreviewed-suite ;;
   esac
 }
@@ -118,6 +119,7 @@ if [[ "${1:-}" == --inside ]]; then
     support_entry) /sdk/bin/flutter test --no-pub --machine test/widgets/support_desk_unavailable_entry_test.dart > /work/widget-events.jsonl ;;
     notification_ui) /sdk/bin/flutter test --no-pub --machine test/widgets/member_notification_view_test.dart > /work/widget-events.jsonl ;;
     discovery_ui) /sdk/bin/flutter test --no-pub --machine test/widgets/member_discovery_view_test.dart > /work/widget-events.jsonl ;;
+    room_renewal) /sdk/bin/flutter test --no-pub --machine test/widgets/room_renewal_offer_test.dart > /work/widget-events.jsonl ;;
     *) die unreviewed-suite ;;
   esac
   sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
@@ -214,6 +216,7 @@ case "$suite" in
   support_entry) inputs=(pubspec.yaml pubspec.lock lib/widgets/support_desk_unavailable_entry.dart lib/widgets/service_unavailable_notice.dart lib/services/app_language_service.dart test/widgets/support_desk_unavailable_entry_test.dart assets) ;;
   notification_ui) inputs=(pubspec.yaml pubspec.lock lib/widgets/member_notification_view.dart lib/services/member_notification_projection.dart lib/services/app_language_service.dart test/widgets/member_notification_view_test.dart assets) ;;
   discovery_ui) inputs=(pubspec.yaml pubspec.lock lib/widgets/member_discovery_view.dart lib/services/app_language_service.dart test/widgets/member_discovery_view_test.dart assets) ;;
+  room_renewal) inputs=(pubspec.yaml pubspec.lock lib/widgets/room_renewal_offer.dart lib/services/room_renewal_intent.dart lib/services/room_entry_projection.dart lib/services/app_language_service.dart test/widgets/room_renewal_offer_test.dart assets) ;;
   *) die unreviewed-suite ;;
 esac
 git -C "$repo" archive "$sha" -- "${inputs[@]}" | tar -xf - -C "$stage/project"

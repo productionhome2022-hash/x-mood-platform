@@ -3,8 +3,8 @@ const fs=require('node:fs');const {test}=require('node:test');const assert=requi
 const read=p=>fs.readFileSync(p,'utf8');
 const screen=read('lib/screens/rooms_screen.dart'),view=read('lib/widgets/room_entry_actions.dart'),projection=read('lib/services/room_entry_projection.dart');
 test('real room screens use existing authenticated service adapters and fresh canonical navigation only',()=>{
-  assert.match(screen,/authStateChanges\(\).listen/);
-  assert.match(screen,/widget.userId == _memberUid && FirebaseAuth.instance.currentUser\?\.uid == _memberUid/);
+  assert.match(screen,/userChanges\(\).listen/);
+  assert.match(screen,/widget.userId == _memberUid && _verifiedMember\(FirebaseAuth.instance.currentUser\)/);
   assert.equal((screen.match(/if \(!_sessionCurrent\) throw FirebaseFunctionsException/g)||[]).length,2);
   assert.match(screen,/_callRoomService\(FirebaseFunctions\.instance\.httpsCallable\('listMemberRooms'\)\)/);
   assert.match(screen,/_callRoomService\(FirebaseFunctions\.instance\.httpsCallable\('joinRoom'\), \{'roomId': id\}\)/);
@@ -33,7 +33,7 @@ test('rental-triggered navigation uses fresh membership, not fabricated owner ro
   assert.match(screen,/RoomEntryProjection.exactInt\(receipt\['priceCoins'\]\) != values\['priceCoins'\]/);
   assert.match(screen,/_entries.run\(\{'roomId': roomId, 'kind': 'private'\}, RoomEntryAction.open\)/);
   assert.doesNotMatch(screen,/_openRoom\(\{'roomId': roomId[\s\S]*?'isRoomOwner': true/);
-  assert.match(screen,/_roomActionsBusy \|\| _rentalOutcomeUncertain \? null : _rentRoom/);
+  assert.match(screen,/_roomActionsBusy \|\| _rentalOutcomeUncertain \|\| _renewals.blocksNew \? null : _rentRoom/);
 });
 test('delayed room fixture has correctly typed async branches instead of mixed Future/value ternary',()=>{
   const fixture=read('test/widgets/room_entry_actions_test.dart');

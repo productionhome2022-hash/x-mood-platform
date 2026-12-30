@@ -7,7 +7,7 @@ class RoomEntryProjection {
 
   static bool validId(Object? value) => value is String && value.isNotEmpty &&
       value.length <= 128 && value.trim() == value && value != '.' && value != '..' &&
-      !RegExp(r'[/\x00-\x1f]').hasMatch(value);
+      !value.codeUnits.any((unit)=>unit==0x2f||unit==0x5c||unit<0x20||unit==0x7f);
 
   static int? exactInt(Object? value) => value is num && value.isFinite &&
       value >= 0 && value <= 9007199254740991 && value == value.truncate()

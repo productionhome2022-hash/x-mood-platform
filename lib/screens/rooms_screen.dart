@@ -1,6 +1,10 @@
 import '../widgets/language_switcher_button.dart';
 import '../services/app_language_service.dart';
 import 'dart:async';
+import 'dart:math';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/room_renewal_intent.dart';
+import '../widgets/room_renewal_offer.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/room_entry_projection.dart';
@@ -13,9 +17,10 @@ import 'room_moderation_screen.dart';
 enum RoomSection { all, public, rentedPrivate }
 
 class RoomsScreen extends StatefulWidget {
-  const RoomsScreen({super.key, required this.userId, this.section = RoomSection.all});
+  const RoomsScreen({super.key, required this.userId, this.section = RoomSection.all,required this.stageEpoch});
   final String userId;
   final RoomSection section;
+  final int? Function() stageEpoch;
 
   @override
   State<RoomsScreen> createState() => _RoomsScreenState();
@@ -25,19 +30,22 @@ class _RoomsScreenState extends State<RoomsScreen> {
   late Future<RoomEntryProjection> _roomsFuture;
   late final String _memberUid;
   late final RoomEntryCoordinator _entries;
+  late final RoomRenewalController _renewals;
   late final StreamSubscription<User?> _authSubscription;
   bool _sessionInvalidated = false;
   bool _joining = false;
   bool _rentalOutcomeUncertain = false;
   bool get _sessionCurrent => mounted && !_sessionInvalidated &&
-      widget.userId == _memberUid && FirebaseAuth.instance.currentUser?.uid == _memberUid;
-  bool get _roomActionsBusy => _joining || _entries.busy;
+      widget.userId == _memberUid && _verifiedMember(FirebaseAuth.instance.currentUser);
+  bool _verifiedMember(User? user)=>user!=null&&user.uid==_memberUid&&!user.isAnonymous&&user.emailVerified;
+  bool get _roomActionsBusy => _joining || _entries.busy || _renewals.busy;
+  bool get _roomStageCurrent=>_sessionCurrent&&ModalRoute.of(context)?.isCurrent==true&&TickerMode.of(context);
 
   @override
   void initState() {
     super.initState();
     _memberUid = widget.userId;
-    _sessionInvalidated = FirebaseAuth.instance.currentUser?.uid != _memberUid;
+    _sessionInvalidated = !_verifiedMember(FirebaseAuth.instance.currentUser);
     _entries = RoomEntryCoordinator(
       sessionCurrent: () => _sessionCurrent,
       readRooms: _loadRooms,
@@ -47,8 +55,20 @@ class _RoomsScreenState extends State<RoomsScreen> {
       nowMs: () => DateTime.now().millisecondsSinceEpoch,
     );
     _entries.addListener(_entryChanged);
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
-      (user) { if (user?.uid != _memberUid) _invalidateSession(); },
+    final renewalKey=RoomRenewalIntent.keyFor(_memberUid);
+    _renewals=RoomRenewalController(memberUid:_memberUid,sessionCurrent:()=>_sessionCurrent,stageEpoch:()=>_roomStageCurrent?widget.stageEpoch():null,
+      readRooms:_loadRooms,readPlans:()async=>(await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'))).data,
+      submit:(request)async=>(await _callRoomService(FirebaseFunctions.instance.httpsCallable('renewRoomRental'),request)).data,
+      readJournal:()async{final prefs=await SharedPreferences.getInstance();await prefs.reload();return prefs.getString(renewalKey);},
+      saveJournal:(raw)async{final prefs=await SharedPreferences.getInstance();await prefs.reload();
+        if(prefs.getString(renewalKey)!=null||!_roomStageCurrent||!await prefs.setString(renewalKey,raw))throw StateError('RENEWAL_JOURNAL_WRITE');},
+      clearJournal:()async{final prefs=await SharedPreferences.getInstance();await prefs.reload();
+        if(prefs.getString(renewalKey)!=_renewals.pending?.encode()||!_sessionCurrent||!await prefs.remove(renewalKey))throw StateError('RENEWAL_JOURNAL_CLEAR');},
+      newRequestId:(){final random=Random.secure();return 'room_renew_${List.generate(16,(_)=>random.nextInt(256).toRadixString(16).padLeft(2,'0')).join()}';});
+    _renewals.addListener(_entryChanged);
+    unawaited(_renewals.initialize());
+    _authSubscription = FirebaseAuth.instance.userChanges().listen(
+      (user) { if (!_verifiedMember(user)) _invalidateSession(); },
       onError: (Object _) => _invalidateSession(),
     );
     _roomsFuture = _sessionCurrent ? _loadRooms()
@@ -69,6 +89,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
     unawaited(_authSubscription.cancel());
     _entries.removeListener(_entryChanged);
     _entries.close();
+    _renewals.removeListener(_entryChanged);_renewals.close();
     super.dispose();
   }
 
@@ -98,21 +119,19 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 
   Future<void> _rentRoom() async {
-    if (!_sessionCurrent || _roomActionsBusy || _rentalOutcomeUncertain) return;
+    if (!_sessionCurrent || _roomActionsBusy || _rentalOutcomeUncertain || _renewals.blocksNew) return;
     var rentalSubmitted = false;
     setState(() => _joining = true);
     try {
       final response = await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'));
-      final data = Map<String, dynamic>.from(response.data as Map);
-      final plans = (data['plans'] as List<dynamic>? ?? const [])
-          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+      final plans=RoomRenewalPlan.parse(response.data);
       if (!_sessionCurrent || plans.isEmpty) return;
       final name = TextEditingController();
       int selectedCapacity = 50;
-      String selected = plans.first['planId'] as String;
+      String selected = plans.first.id;
       final values = await showDialog<Map<String, dynamic>>(context: context,
         builder: (ctx) => StatefulBuilder(builder: (ctx, update) {
-          final plan = plans.firstWhere((p) => p['planId'] == selected);
+          final plan = plans.firstWhere((p) => p.id == selected);
           return AlertDialog(
             title: const Text('استئجار غرفة خاصة'),
             content: SizedBox(width: 420, child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -129,36 +148,45 @@ class _RoomsScreenState extends State<RoomsScreen> {
                 initialValue: selected,
                 decoration: const InputDecoration(labelText: 'مدة الاستئجار والسعر'),
                 items: plans.map((p) => DropdownMenuItem<String>(
-                  value: p['planId'] as String,
-                  child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} BetaCoins'),
+                  value: p.id,
+                  child: Text('${p.name} • ${p.days} يوم • ${p.price} BetaCoins'),
                 )).toList(),
                 onChanged: (value) { if (value != null) update(() => selected = value); },
               ),
               const SizedBox(height: 8),
-              Text('السعر النهائي: ${plan['priceCoins']} BetaCoins'),
+              Text('السعر النهائي: ${plan.price} BetaCoins'),
             ])),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
               FilledButton(onPressed: () {
                 if (name.text.trim().length < 3) return;
                 Navigator.pop(ctx, {'name': name.text.trim(), 'capacity': selectedCapacity,
-                  'planId': selected, 'priceCoins': plan['priceCoins']});
+                  'planId': selected, 'priceCoins': plan.price, 'durationDays':plan.days, 'version':plan.version});
               }, child: const Text('تأكيد الاستئجار')),
             ],
           );
         }));
       name.dispose();
-      if (values == null || !_sessionCurrent) return;
+      if (values == null || !_roomStageCurrent) return;
+      final chosen=plans.firstWhere((plan)=>plan.id==values['planId']);
+      final fresh=RoomRenewalPlan.parse((await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'))).data);
+      if(!_roomStageCurrent||!fresh.any(chosen.same))return;
+      final random=Random.secure();
+      final requestId='room_rent_${List.generate(16,(_)=>random.nextInt(256).toRadixString(16).padLeft(2,'0')).join()}';
       rentalSubmitted = true;
       final result = await _callRoomService(FirebaseFunctions.instance.httpsCallable('createRentedRoom'), {
-        ...values,
-        'expectedPriceCoins': values['priceCoins'],
-        'requestId': 'room_rent_${DateTime.now().microsecondsSinceEpoch}',
+        'name':values['name'],'capacity':values['capacity'],'planId':chosen.id,
+        'expectedPriceCoins': chosen.price,'expectedDurationDays':chosen.days,'expectedCatalogVersion':chosen.version,
+        'expectedCurrency':'BetaCoins','requestId':requestId,
       });
       if (!_sessionCurrent) return;
       final receipt = result.data;
       if (receipt is! Map || !RoomEntryProjection.validId(receipt['roomId']) ||
-          !RoomEntryProjection.validId(receipt['rentalId']) ||
+          receipt['rentalId']!='${_memberUid}_$requestId' || receipt['requestId']!=requestId ||
+          receipt['planId']!=chosen.id || receipt['currency']!='BetaCoins' ||
+          RoomEntryProjection.exactInt(receipt['durationDays'])!=chosen.days ||
+          RoomEntryProjection.exactInt(receipt['catalogVersion'])!=chosen.version ||
+          RoomEntryProjection.exactInt(receipt['capacity'])!=values['capacity'] ||
           RoomEntryProjection.exactInt(receipt['priceCoins']) != values['priceCoins'] ||
           RoomEntryProjection.exactInt(receipt['newBalance']) == null ||
           (RoomEntryProjection.exactInt(receipt['expiresAt']) ?? 0) <= DateTime.now().millisecondsSinceEpoch ||
@@ -201,44 +229,27 @@ class _RoomsScreenState extends State<RoomsScreen> {
     }
   }
 
-  Future<void> _renewRoom(Map<String, dynamic> room) async {
-    try {
-      final response = await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'));
-      final data = Map<String, dynamic>.from(response.data as Map);
-      final plans = (data['plans'] as List<dynamic>? ?? const [])
-          .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      if (!_sessionCurrent || plans.isEmpty) return;
-      String selected = plans.first['planId'] as String;
-      final plan = await showDialog<Map<String, dynamic>>(context: context,
-        builder: (ctx) => StatefulBuilder(builder: (ctx, update) => AlertDialog(
-          title: const Text('تجديد استئجار الغرفة'),
-          content: DropdownButtonFormField<String>(
-            initialValue: selected,
-            items: plans.map((p) => DropdownMenuItem<String>(
-              value: p['planId'] as String,
-              child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} BetaCoins'),
-            )).toList(),
-            onChanged: (value) { if (value != null) update(() => selected = value); },
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-            FilledButton(onPressed: () => Navigator.pop(ctx,
-              plans.firstWhere((p) => p['planId'] == selected)), child: const Text('تأكيد')),
-          ],
-        )));
-      if (plan == null || !_sessionCurrent) return;
-      await _callRoomService(FirebaseFunctions.instance.httpsCallable('renewRoomRental'), {
-        'roomId': room['roomId'], 'planId': plan['planId'],
-        'expectedPriceCoins': plan['priceCoins'],
-        'requestId': 'room_renew_${DateTime.now().microsecondsSinceEpoch}',
-      });
-      if (!_sessionCurrent) return;
-      _refresh();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تجديد الغرفة.')));
-    } on FirebaseFunctionsException catch (error) {
-      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر تجديد الغرفة.')));
+  Future<void> _renewRoom(Map<String,dynamic> room)async{
+    if(!_roomStageCurrent||_roomActionsBusy||_rentalOutcomeUncertain||_renewals.blocksNew||
+      !RoomRenewalIntent.eligible(room))return;
+    final result=await _renewals.start(room['roomId'] as String,(plans,fresh)=>showDialog<RoomRenewalPlan>(
+      context:context,builder:(_)=>RoomRenewalOffer(plans:plans,roomName:fresh['name'] as String,capacity:fresh['capacity'] as int)));
+    if(_sessionCurrent)await _renewalResult(result);
+  }
+  Future<void> _retryRenewal()async{
+    if(!_roomStageCurrent||_roomActionsBusy||_rentalOutcomeUncertain)return;
+    final result=await _renewals.retry();
+    if(_sessionCurrent)await _renewalResult(result);
+  }
+  Future<void> _renewalResult(RoomRenewalResult result)async{
+    if(!_sessionCurrent||result==RoomRenewalResult.ignored||result==RoomRenewalResult.cancelled)return;
+    if(_roomStageCurrent){
+      final message=result==RoomRenewalResult.confirmed?AppLanguageService.tr(ar:'تم تجديد الغرفة والتحقق من انتهائها.',en:'Room renewal and expiry confirmed.',es:'Renovación y vencimiento confirmados.',fr:'Renouvellement et échéance confirmés.'):
+        result==RoomRenewalResult.uncertain?AppLanguageService.tr(ar:'نتيجة التجديد غير مؤكدة. لا تنشئ طلباً جديداً.',en:'Renewal is unconfirmed. Do not create a new request.',es:'Renovación no confirmada. No crees una nueva solicitud.',fr:'Renouvellement non confirmé. Ne créez pas de nouvelle demande.'):
+        AppLanguageService.tr(ar:'تغيرت شروط التجديد أو صلاحية الغرفة. حدّث القائمة.',en:'Renewal terms or access changed. Refresh the list.',es:'Cambió el acceso o las condiciones. Actualiza la lista.',fr:'Les conditions ou l’accès ont changé. Actualisez la liste.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
     }
+    _refresh();
   }
 
   Future<void> _closeRoom(Map<String, dynamic> room) async {
@@ -378,8 +389,8 @@ class _RoomsScreenState extends State<RoomsScreen> {
               if (value == 'close') _closeRoom(room);
             },
             itemBuilder: (_) => [
-              if (room['isRented'] == true)
-                const PopupMenuItem(value: 'renew', child: Text('تجديد الاستئجار')),
+              if (RoomRenewalIntent.eligible(room))
+                PopupMenuItem(value:'renew',enabled:!_renewals.blocksNew&&!_rentalOutcomeUncertain,child:const Text('تجديد الاستئجار')),
               const PopupMenuItem(value: 'transfer', child: Text('نقل الملكية')),
               const PopupMenuItem(value: 'close', child: Text('إغلاق الغرفة')),
             ],
@@ -396,7 +407,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
       }
     }
     actions.add(RoomEntryActions(room: room, joined: joined,
-      coordinator: _entries, onResult: _roomEntryResult, otherActionBusy: _joining));
+      coordinator: _entries, onResult: _roomEntryResult, otherActionBusy: _joining||_renewals.busy));
 
     final summary = ListTile(
       contentPadding: EdgeInsets.zero,
@@ -472,12 +483,14 @@ class _RoomsScreenState extends State<RoomsScreen> {
                   Expanded(child: Text('غرفي', style: Theme.of(context).textTheme.titleLarge)),
                   if (widget.section != RoomSection.public)
                   FilledButton.tonalIcon(
-                    onPressed: _roomActionsBusy || _rentalOutcomeUncertain ? null : _rentRoom,
+                    onPressed: _roomActionsBusy || _rentalOutcomeUncertain || _renewals.blocksNew ? null : _rentRoom,
                     icon: const Icon(Icons.add_home_work_outlined),
                     label: const Text('استئجار غرفة'),
                   ),
                 ],
               ),
+              if ((_renewals.pending!=null||_renewals.journalInvalid) && widget.section!=RoomSection.public)
+                RoomRenewalRecoveryNotice(busy:_roomActionsBusy,pending:_renewals.pending,invalid:_renewals.journalInvalid,onRetry:_retryRenewal),
               if (_rentalOutcomeUncertain && widget.section != RoomSection.public)
                 Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(AppLanguageService.tr(
                   ar: 'لم نتأكد من نتيجة الاستئجار. تحقّق من سجل الغرف والمحفظة قبل تقديم طلب آخر.',

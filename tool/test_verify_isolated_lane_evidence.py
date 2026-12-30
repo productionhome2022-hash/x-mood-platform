@@ -131,7 +131,7 @@ class Tests(unittest.TestCase):
             # array must be exact and count-bound when present.
             return
         with patch.object(v,"git",return_value=current):
-            self.assertEqual(v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")["preflight_count"],10)
+            self.assertEqual(v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")["preflight_count"],11)
         bad=current.replace(b'readonly expected_entries="${#test_entries[@]}"',b'readonly expected_entries="6"')
         with patch.object(v,"git",return_value=bad),self.assertRaisesRegex(ValueError,"ADMIN_EXECUTION_AND_EVIDENCE_INVENTORY_NOT_BOUND"):
             v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
