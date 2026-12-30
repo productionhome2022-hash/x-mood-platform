@@ -24,7 +24,10 @@ test('historical identical proof is no candidate only, even after expiry; no liv
 test('build, mapping, config, file mode and deployable byte changes need actual predecessor',()=>{
   for(const name of ['scripts/landing-only/build.cjs','scripts/landing-only/verify.cjs','.firebaserc',
     'scripts/landing-only/verified-visual-acceptance.json','scripts/landing-only/landing.js','web/manifest.json',
-    'assets/X-MOOD-PLATFORM-official-transparent.png']){
+    'assets/X-MOOD-PLATFORM-official-transparent.png',
+    'assets/X-MOOD-PLATFORM-official-horizontal-wordmark.png',
+    'scripts/landing-only/brand/derivatives.json','scripts/landing-only/brand/logo.png',
+    'scripts/landing-only/brand/wordmark.png']){
     assert.ok(h.closure.includes(name));
     requires(fixture(clone(),{blob:(source,file)=>source===current && file===name?'100644:'+'c'.repeat(40):'100644:'+'b'.repeat(40)}));
   }

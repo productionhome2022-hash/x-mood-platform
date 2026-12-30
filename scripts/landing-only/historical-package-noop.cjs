@@ -24,6 +24,14 @@ const closure=Object.freeze([
   'scripts/landing-only/verified-visual-acceptance.json',
   '.firebaserc',
   ...Object.values(builder.mapping),
+  // A derivative-based generator reads original brand bytes and the
+  // derivative manifest too, although those inputs are not deployed directly.
+  // Preserve closure for the reviewed legacy generator in historical fixtures.
+  ...(builder.mapping['brand/logo.png']==='scripts/landing-only/brand/logo.png' ||
+      builder.mapping['brand/wordmark.png']==='scripts/landing-only/brand/wordmark.png'
+    ? ['scripts/landing-only/brand/derivatives.json',
+       'assets/X-MOOD-PLATFORM-official-transparent.png',
+       'assets/X-MOOD-PLATFORM-official-horizontal-wordmark.png'] : []),
 ]);
 const check=(condition,reason)=>{if(!condition)throw Error(reason);};
 function historicalEvidence(record,current){
