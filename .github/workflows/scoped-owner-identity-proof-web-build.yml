@@ -1,0 +1,136 @@
+name: Scoped owner identity proof Web candidate build and evidence
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA; build only
+        required: true
+      verification_public_jwk:
+        description: Public P-256 JWK; never a private key
+        required: true
+      web_key_sha256:
+        description: Digest of verified official Firebase Web public key
+        required: true
+      recaptcha_key_sha256:
+        description: Digest of verified official reCAPTCHA public key
+        required: true
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-owner-web-proof-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+      XMOOD_OWNER_PROOF_VERIFICATION_JWK: ${{ inputs.verification_public_jwk }}
+      XMOOD_WEB_AUTH_DOMAIN: mawda-app-2026.firebaseapp.com
+      XMOOD_OWNER_PROOF_BUILD_MODE: SIGNED_GRANT_REQUIRED
+      WEB_HASH: ${{ inputs.web_key_sha256 }}
+      RECAPTCHA_HASH: ${{ inputs.recaptcha_key_sha256 }}
+    steps:
+      - name: Require authorized actor, current exact source, and governance/security gates
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          test "$GITHUB_REF" = refs/heads/main
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$WEB_HASH" =~ ^[a-f0-9]{64}$ && "$RECAPTCHA_HASH" =~ ^[a-f0-9]{64}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+          for name in 'Constitution Governance Gate' 'Dependency Security Audit' 'Flutter lockfile validation' 'CodeQL Static Security Analysis (read-only)'; do
+            jq -e --arg sha "$SHA" --arg name "$name" '[.workflow_runs[]|select(.head_sha==$sha and .head_branch=="main" and .name==$name)]|sort_by(.run_number)|last|.status=="completed" and .conclusion=="success"' <<< "$runs" >/dev/null
+          done
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify constitutional source, local locked SDK and candidate contracts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          node --test tool/owner_identity_web_artifact.test.cjs scripts/test_existing_owner_email_proof.mjs
+      - name: Build exact artifact with public verification key; no sign-in or publication
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(printf '%s' "$WEB_FIREBASE_API_KEY" | sha256sum | cut -d' ' -f1)" = "$WEB_HASH"
+          test "$(printf '%s' "$WEB_APP_CHECK_SITE_KEY" | sha256sum | cut -d' ' -f1)" = "$RECAPTCHA_HASH"
+          node scripts/build-owner-identity-proof-web.cjs build "$RUNNER_TEMP/owner-web-proof"
+          node scripts/build-owner-identity-proof-web.cjs verify "$RUNNER_TEMP/owner-web-proof"
+          (cd "$RUNNER_TEMP/owner-web-proof" && sha256sum -c artifact.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmood-owner-web-proof-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/owner-web-proof/
+          if-no-files-found: error
+          retention-days: 7
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      GH_TOKEN: ${{ github.token }}
+      XMOOD_OWNER_PROOF_VERIFICATION_JWK: ${{ inputs.verification_public_jwk }}
+      XMOOD_WEB_AUTH_DOMAIN: mawda-app-2026.firebaseapp.com
+      XMOOD_OWNER_PROOF_BUILD_MODE: SIGNED_GRANT_REQUIRED
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: xmood-owner-web-proof-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/owner-web-proof
+      - name: Independently reverify full immutable candidate and source
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          node scripts/build-owner-identity-proof-web.cjs verify "$RUNNER_TEMP/owner-web-proof"
+          (cd "$RUNNER_TEMP/owner-web-proof" && sha256sum -c artifact.sha256)
+      - name: Actual Chromium with official Firebase SDK and fully synthetic network only
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/owner-proof-browser" --save-exact --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          NODE_PATH="$RUNNER_TEMP/owner-proof-browser/node_modules" node --test tool/owner_identity_browser.test.cjs
+          node --test scripts/test_existing_owner_email_proof.mjs tool/owner_identity_web_artifact.test.cjs
+      - name: Preserve final source and no-release evidence
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          sha256sum "$RUNNER_TEMP/owner-web-proof/artifact.sha256"
+          echo 'NO_RELEASE; ACTUAL_OWNER_SIGNIN_NOT_RUN; NO_DATABASE_ACCESS'

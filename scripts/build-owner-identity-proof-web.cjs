@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),hash=b=>crypto.createHash('sha256').upda
 function exact(sha,p){const f=path.join(root,p);if(!fs.lstatSync(f).isFile())throw Error('NOT_REGULAR_SOURCE:'+p);const b=fs.readFileSync(f),c=execFileSync('git',['show',sha+':'+p],{cwd:root,maxBuffer:24*1024*1024});if(!b.equals(c))throw Error('SOURCE_NOT_COMMIT_EXACT:'+p);return b;}
 function plan(sha,config){
  if(!/^[a-f0-9]{40}$/.test(sha)||typeof config?.releaseEnabled!=='boolean')throw Error('INVALID_CANDIDATE_MODE');
- for(const p of ['scripts/build-owner-identity-proof-web.cjs','tool/security_identity_proof/assemble.cjs','scripts/test_existing_owner_email_proof.mjs','tool/owner_identity_web_artifact.test.cjs','functions/package-lock.json']) exact(sha,p);
+ for(const p of ['scripts/build-owner-identity-proof-web.cjs','tool/security_identity_proof/assemble.cjs','scripts/test_existing_owner_email_proof.mjs','tool/owner_identity_web_artifact.test.cjs','tool/owner_identity_browser.test.cjs','scripts/verify-owner-identity-proof-web-live.cjs','.github/workflows/scoped-owner-identity-proof-web-build.yml','.github/workflows/scoped-owner-identity-proof-web-hosting.yml','functions/package-lock.json']) exact(sha,p);
  const current=base.plan(sha,{apiKey:config.apiKey,siteKey:config.siteKey});
  const prior=Object.fromEntries(Object.entries(current.all).filter(([f])=>f.startsWith('site/')).map(([f,b])=>[f.slice(5),b]));
  const sources=Object.fromEntries(Object.entries(proof.sources).map(([out,src])=>[out,exact(sha,src)]));

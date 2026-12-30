@@ -17,6 +17,7 @@ if(u.origin===page.origin&&u.pathname===page.pathname&&(u.search||u.hash)){
 }
 function display(s){status.textContent=s}
 async function initialize(){
+ if(globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN===true||typeof globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN==='string')throw Error('UNAVAILABLE');
  if(PROOF_RELEASE_ENABLED!==true||!PUBLIC_CONFIG||PUBLIC_CONFIG.projectId!==PROJECT_ID||PUBLIC_CONFIG.appId!==APP_ID||
  !/^AIza[A-Za-z0-9_-]{35}$/.test(PUBLIC_CONFIG.apiKey??'')||!/^6[A-Za-z0-9_-]{20,100}$/.test(RECAPTCHA_SITE_KEY??'')||
  !PROOF_VERIFICATION_PUBLIC_JWK||u.origin!==page.origin||u.pathname!==page.pathname||u.hash||(!callback&&u.search))throw Error('UNAVAILABLE');

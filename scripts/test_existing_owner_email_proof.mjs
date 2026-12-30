@@ -49,7 +49,7 @@ test('start uses explicit action, no sign-in, a single email link with branded o
 test('no send if user action absent, wrong email, failed provider proof, wrong signature or wrong phase',async()=>{
  for(const args of [{explicitUserAction:false},{email:'other@example.invalid'},{authorizationCode:await grant({signupDisabledVerified:false})},{authorizationCode:await grant({brandedCallbackVerified:false})},{authorizationCode:await grant({},other.privateKey)},{authorizationCode:redeemGrant}]){
  const f=fixture(),r=await f.flow.start({email,authorizationCode:startGrant,explicitUserAction:true,...args});
- assert.equal(r.status,'PROOF_UNAVAILABLE');assert.ok(!f.calls.includes('send')&&!f.calls.includes('redeem'));
+ assert.equal(r.status,'PROOF_UNAVAILABLE');assert.ok(!f.calls.includes('send')&&!f.calls.includes('redeem')&&!f.calls.includes('appcheck'));
  }
 });
 test('fresh redeem independently verifies exact existing account, UID hash, token, gateway, and isolates signout',async()=>{

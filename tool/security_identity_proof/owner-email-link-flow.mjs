@@ -65,8 +65,11 @@ export function createExistingOwnerEmailProof({sdk,authorize,apiKey,origin,now=D
  let busy=false;
  const time=()=>{const t=now();if(!stamp(t))fail();return t};
  async function ask(phase,email,authorizationCode,id,userUid){
+ // Verify the exact signed private permit before obtaining any provider token.
+ // Malformed or unauthorized requests therefore cannot consume App Check exchanges.
+ const v=await authorize({phase,email,authorizationCode,flowId:id,userUid});
+ verifiedReceipt(v,phase,time(),id);
  const app=await sdk.getAppCheckToken(true);if(!str(app,16,8192))fail();
- const v=await authorize({phase,email,authorizationCode,flowId:id,appCheckToken:app,userUid});
  return verifiedReceipt(v,phase,time(),id);
  }
  function input(email,authorizationCode,userAction){

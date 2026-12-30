@@ -14,6 +14,8 @@ test('locked SDK actual bytes include local pinned auth import; old files and co
  assert.match(files['security-identity-proof/firebase-auth.js'].toString(),/\.\/firebase-app\.js/);
  assert.doesNotMatch(files['security-identity-proof/firebase-auth.js'].toString(),/https:\/\/www\.gstatic\.com\/firebasejs\/11\.10\.0\/firebase-app\.js/);
  assert.match(files['security-identity-proof/provider-config.mjs'].toString(),/PROOF_RELEASE_ENABLED=false/);
+ assert.doesNotMatch(files['security-identity-proof/proof.css'].toString(),/diff --git/);
+ assert.match(files['security-identity-proof/proof-runtime.mjs'].toString(),/FIREBASE_APPCHECK_DEBUG_TOKEN/);
  assert.equal(a.headers[0].source,'/security-identity-proof.html');
  const header=Object.fromEntries(a.headers[0].headers.map(x=>[x.key,x.value]));assert.equal(header['Cache-Control'],'no-store');assert.equal(header['Referrer-Policy'],'no-referrer');assert.match(header['Content-Security-Policy'],/frame-ancestors 'none'/);assert.doesNotMatch(header['Content-Security-Policy'],/unsafe-inline|unsafe-eval/);
 });

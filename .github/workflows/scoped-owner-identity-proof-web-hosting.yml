@@ -1,0 +1,147 @@
+name: Scoped owner identity proof accepted-artifact Hosting publication
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA for the no-data proof only
+        required: true
+      build_run_id:
+        description: Exact completed successful scoped proof build run ID
+        required: true
+      build_attempt:
+        description: Exact completed successful build attempt
+        required: true
+      artifact_manifest_sha256:
+        description: Owner accepted exact scoped proof manifest SHA256
+        required: true
+      acceptance_evidence_sha256:
+        description: SHA256 of explicit artifact-specific owner decision evidence
+        required: true
+      verification_public_jwk:
+        description: Exact public P-256 JWK from the accepted web build
+        required: true
+      scope_acceptance:
+        description: Publish only the signed-grant proof page; all protected services remain unavailable
+        required: true
+        type: choice
+        options:
+          - ACCEPT_EXACT_OWNER_IDENTITY_NO_DATA_PROOF_ONLY
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-production-hosting-branded-site
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Verify accepted proof artifact and publish only branded static Hosting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      BUILD_RUN: ${{ inputs.build_run_id }}
+      BUILD_ATTEMPT: ${{ inputs.build_attempt }}
+      DIGEST: ${{ inputs.artifact_manifest_sha256 }}
+      OWNER_EVIDENCE: ${{ inputs.acceptance_evidence_sha256 }}
+      ACCEPTANCE: ${{ inputs.scope_acceptance }}
+      GH_TOKEN: ${{ github.token }}
+      XMOOD_OWNER_PROOF_VERIFICATION_JWK: ${{ inputs.verification_public_jwk }}
+      XMOOD_WEB_AUTH_DOMAIN: mawda-app-2026.firebaseapp.com
+      XMOOD_OWNER_PROOF_BUILD_MODE: SIGNED_GRANT_REQUIRED
+    steps:
+      - name: Require authorized owner, exact source, actual executed independent successful build and decision fingerprint
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          test "$ACCEPTANCE" = ACCEPT_EXACT_OWNER_IDENTITY_NO_DATA_PROOF_ONLY
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$BUILD_RUN" =~ ^[1-9][0-9]*$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[a-f0-9]{64}$ && "$OWNER_EVIDENCE" =~ ^[a-f0-9]{64}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100" > "$RUNNER_TEMP/exact-gates.json"
+          for name in 'Constitution Governance Gate' 'Dependency Security Audit' 'CodeQL Static Security Analysis (read-only)' 'Flutter lockfile validation'; do
+            jq -e --arg sha "$SHA" --arg name "$name" '[.workflow_runs[]|select(.head_sha==$sha and .head_branch=="main" and .name==$name and (.event=="push" or .event=="workflow_run"))]|sort_by(.run_number)|last|.status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/exact-gates.json" >/dev/null
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT" > "$RUNNER_TEMP/proof-run.json"
+          jq -e --arg sha "$SHA" --arg run "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg repo "$GITHUB_REPOSITORY" '(.id|tostring)==$run and (.run_attempt|tostring)==$attempt and .head_sha==$sha and .head_branch=="main" and .event=="workflow_dispatch" and .path==".github/workflows/scoped-owner-identity-proof-web-build.yml" and .status=="completed" and .conclusion=="success" and .repository.full_name==$repo and .actor.login=="productionhome2022-hash"' "$RUNNER_TEMP/proof-run.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/proof-jobs.json"
+          jq -e --arg sha "$SHA" '.total_count==2 and ([.jobs[]|select(.head_sha==$sha and .conclusion=="success" and .status=="completed")]|length)==2 and ([.jobs[].steps[]|select(.name=="Actual Chromium with official Firebase SDK and fully synthetic network only" and .conclusion=="success")]|length)==1 and ([.jobs[].steps[]|select(.name=="Preserve final source and no-release evidence" and .conclusion=="success")]|length)==1' "$RUNNER_TEMP/proof-jobs.json" >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Download exact immutable artifact and verify GitHub archive hash
+        run: |
+          set -euo pipefail
+          artifact="xmood-owner-web-proof-$SHA-$BUILD_RUN-$BUILD_ATTEMPT"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/proof-artifacts.json"
+          row="$(jq -ce --arg name "$artifact" --arg sha "$SHA" --arg run "$BUILD_RUN" '[.artifacts[]|select(.name==$name and .expired==false and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run)]|if length==1 then .[0] else error("wrong or missing artifact") end' "$RUNNER_TEMP/proof-artifacts.json")"
+          id="$(jq -er .id <<< "$row")"; digest="$(jq -er .digest <<< "$row")"
+          [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/proof.zip"
+          test "$(sha256sum "$RUNNER_TEMP/proof.zip"|cut -d' ' -f1)" = "${digest#sha256:}"
+          python3 - "$RUNNER_TEMP/proof.zip" "$RUNNER_TEMP/proof" <<'PY'
+          import os,pathlib,stat,sys,zipfile
+          root=pathlib.Path(sys.argv[2]);root.mkdir(); z=zipfile.ZipFile(sys.argv[1]);seen=set(); total=0
+          for x in z.infolist():
+              n=x.filename; p=root/n; t=(x.external_attr>>16)&0o170000
+              assert n and not n.startswith('/') and '\\' not in n and '..' not in pathlib.PurePosixPath(n).parts and p.resolve().is_relative_to(root.resolve()) and n not in seen and t not in (stat.S_IFLNK,stat.S_IFCHR,stat.S_IFBLK,stat.S_IFIFO,stat.S_IFSOCK)
+              seen.add(n);total+=x.file_size;assert total<30*1024*1024
+              z.extract(x,root)
+          PY
+          test "$(sha256sum "$RUNNER_TEMP/proof/artifact.sha256"|cut -d' ' -f1)" = "$DIGEST"
+      - name: Independently reverify source, exact artifact, prior public landing and no-data scope
+        env:
+          WEB_FIREBASE_API_KEY: ${{ secrets.MAWDDA_PRODUCTION_WEB_FIREBASE_API_KEY }}
+          WEB_APP_CHECK_SITE_KEY: ${{ vars.MAWDA_PRODUCTION_APP_CHECK_WEB_SITE_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          node scripts/build-owner-identity-proof-web.cjs verify "$RUNNER_TEMP/proof"
+          node --test tool/owner_identity_web_artifact.test.cjs scripts/test_existing_owner_email_proof.mjs
+          jq -e '.scope=="NO_DATA_EXISTING_OWNER_IDENTITY_PROOF_ONLY" and .releaseAuthorized==false and .baseExistingFilesByteIdentical==true and .baseExistingFiles==23 and .publicProofEnabled==true and .databaseAccess=="NONE" and .iamGrants=="NONE" and .liveOwnerProof=="NOT_RUN" and .platformAdmission==false and .accountCreation==false' "$RUNNER_TEMP/proof/scope.json" >/dev/null
+          node scripts/verify-owner-identity-proof-web-live.cjs before "$RUNNER_TEMP/proof"
+      - name: Verify prior live site and publish only the exact accepted static proof artifact
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$FIREBASE_TOKEN"
+          npm install --global firebase-tools@15.37.0
+          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/channels-before.json"
+          jq -e '(.result.channels|length)==1 and .result.channels[0].name=="projects/mawda-app-2026/sites/x-mood-platform/channels/live" and .result.channels[0].release.name=="projects/mawda-app-2026/sites/x-mood-platform/channels/live/releases/1798599465539000" and .result.channels[0].release.version.name=="projects/mawda-app-2026/sites/x-mood-platform/versions/0b5be81146a00c67"' "$RUNNER_TEMP/channels-before.json" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          test "$(sha256sum "$RUNNER_TEMP/proof/artifact.sha256"|cut -d' ' -f1)" = "$DIGEST"
+          (cd "$RUNNER_TEMP/proof" && sha256sum -c artifact.sha256)
+          git show "$SHA:.firebaserc" > "$RUNNER_TEMP/proof/.firebaserc"
+          (cd "$RUNNER_TEMP/proof" && firebase deploy --config hosting.json --only hosting:branded --project mawda-app-2026 --non-interactive)
+          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/channels-after.json"
+          jq -e --slurpfile before "$RUNNER_TEMP/channels-before.json" '(.result.channels|length)==1 and .result.channels[0].name==$before[0].result.channels[0].name and .result.channels[0].release.name!=$before[0].result.channels[0].release.name' "$RUNNER_TEMP/channels-after.json" >/dev/null
+      - name: Verify actual live bytes and scoped security headers; no real App Check acceptance claim
+        run: |
+          set -euo pipefail
+          node scripts/verify-owner-identity-proof-web-live.cjs after "$RUNNER_TEMP/proof" > "$RUNNER_TEMP/proof-live-check.json"
+          cat "$RUNNER_TEMP/proof-live-check.json"
+          echo 'LIVE SIGNED-GRANT PROOF PAGE BYTES VERIFIED ONLY; actual owner sign-in and gateway acceptance remain NOT_RUN.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmood-owner-web-proof-live-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/proof-live-check.json
+            ${{ runner.temp }}/channels-before.json
+            ${{ runner.temp }}/channels-after.json
+          if-no-files-found: error
+          retention-days: 7
