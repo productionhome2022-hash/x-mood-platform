@@ -2,6 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const {randomUUID,randomBytes}=require("node:crypto");
 const {createIsolatedLiveKitCallAccessHandler:create}=require("../lib/livekit-call-provider-entrypoint");
+const {groupCutoffAuthorityDigest,createIsolatedLiveKitGroupCutoff}=require("../lib/livekit-group-cutoff");
 const {APPROVED_CALL_RESOURCES}=require("../lib/approved-call-provider-admission");
 const {LIVEKIT_JOIN_ENDPOINT}=require("../lib/livekit-join-token-adapter");
 const resource=APPROVED_CALL_RESOURCES.livekit;
@@ -19,12 +20,13 @@ function fixture(scope="room",mode="audio"){
     bounds:{participantSeconds:participants.length*120,downstreamBytes:100000,micros:0,cutoffAtMs:expiry,cutoffEnforcedRef:"fixture-cutoff",tariffRef:"fixture"},
     participantBindings:participants.map(uid=>({uid,opaqueId:randomUUID()})),
     ...(scope==="room"?{canonicalRoom:{roomId:"room",rentalId:"rental",ownerUid:"caller",callerUid:"caller",sourceVerified:true}}:{})});
-  if(scope==="direct") docs.set(path.cutoffPlan,{callId,providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,
+  docs.set(path.cutoffPlan,{callId,providerResourceId:resource.resourceId,endpoint:LIVEKIT_JOIN_ENDPOINT,
     roomId,roomSid:"RM_fixture",participantIds:docs.get(path.binding).participantBindings.map(x=>x.opaqueId),
     expiresAtMs:expiry,startByMs:expiry-5000,maxLatencyMs:5000,providerClockSkewMs:1000,quotaPeriodId:"fixture-period",
     controlReservationRef:"fixture-control-reservation",controlPolicyRef:"fixture-cutoff",accountReadbackRef:"fixture-account",
     capacityEvidenceRef:"fixture-control-capacity",capacityValidUntilMs:expiry+600000,plan:"Build",observedAtMs:now,validUntilMs:expiry,
-    removeOperationsReserved:2,independentObservationsReserved:2,
+    removeOperationsReserved:participants.length,independentObservationsReserved:participants.length,
+    ...(scope==='room'?{mode,authorityDigest:groupCutoffAuthorityDigest(docs.get(path.call),docs.get(path.binding)),participantScopedRemovalVerified:true,otherAuthorizedParticipantsUnchangedVerified:true}:{}),
     ...Object.fromEntries(["actualAccountReadbackVerified","noPaymentMethod","noDebt","noPaidAddons","noUpgrade","noOverage",
     "roomIdentityVerified","autoCreateDisabled","roomNeverReused","noHiddenOrExternalParticipants","noOtherRoomIssuance",
     "restrictedRoomBrokerVerified","explicitRevocationVerified","refreshCutoffVerified","providerClockBoundVerified",
@@ -297,4 +299,71 @@ test('current group media start must have exact signed internal canonical durati
    mutate(f.docs.get(path.call));await deny(f);
   }
  }
+});
+
+function groupLifecycle(f,override={}){
+ const effects=[],observations=[],events=[];
+ const run=createIsolatedLiveKitGroupCutoff({mode:'isolated_test',store:f.options.store,now:f.options.now,authorize:async()=>true,
+  removeExact:async e=>{effects.push(e);if(override.effect)await override.effect(e)},
+  readIndependentClosure:async ({plan:p,entry:e})=>{observations.push({p,e});return {providerResourceId:p.providerResourceId,roomId:p.roomId,roomSid:p.roomSid,identity:e.identity,operationId:e.operationId,revokeTokenTs:e.revokeTokenTs,
+   controlReservationRef:p.controlReservationRef,evidenceRef:'fixture-independent',observedAtMs:f.options.now(),mediaCeasedAtMs:f.options.now(),
+   independentAuthorizedReadback:true,exactParticipantNoActiveMedia:true,allRefreshTokensRejected:true,noRejoin:true,otherAuthorizedParticipantsUnchanged:true,roomNeverReused:true,noOtherIssuance:true,...override.evidence}},
+  attention:async(id,status)=>events.push({id,status}),...override.options});
+ return {run,effects,observations,events};
+}
+function acceptThird(f){f.docs.get(path.call).acceptedUids=['accepted','pending'];f.docs.set(path.call+'/providerConsents/pending',{...f.docs.get(path.call+'/providerConsents/accepted'),uid:'pending'})}
+test('group access requires exact participant-scoped cutoff capacity before any quota/token; cannot rebind stored plan',async()=>{
+ for(const field of ['participantScopedRemovalVerified','otherAuthorizedParticipantsUnchangedVerified','explicitRevocationVerified','atomicCapacityReserved','noPaymentMethod']){
+  const f=fixture();f.docs.get(path.cutoffPlan)[field]=false;await deny(f);
+ }
+ for(const mutate of [f=>f.docs.delete(path.cutoffPlan),f=>f.docs.get(path.cutoffPlan).removeOperationsReserved=2,f=>f.docs.get(path.cutoffPlan).independentObservationsReserved=2,f=>f.docs.get(path.cutoffPlan).authorityDigest='a'.repeat(64)]){const f=fixture();mutate(f);await deny(f);}
+ const f=fixture();await f.handler(f.call('accepted'));f.docs.get(path.reservation).groupCutoffPlan.roomSid='RM_foreign';
+ await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);assert.equal(f.docs.get(path.ledger).reserved.hosts,3);
+});
+test('departed accepted participant is independently revoked once while remaining authorized participants retain join and quota',async()=>{
+ const f=fixture();acceptThird(f);await f.handler(f.call('accepted'));await f.handler(f.call('pending'));
+ const p=f.docs.get(path.cutoffPlan),l=groupLifecycle(f);assert.equal((await l.run(callId,'trusted')).status,'not-due');
+ f.docs.get(path.call).leftUids=['accepted'];f.docs.delete('activeRoomGroupCallMemberLocks/accepted');f.setTime(now+100);
+ const outcomes=await Promise.all([l.run(callId,'trusted'),l.run(callId,'trusted')]);assert.ok(outcomes.some(x=>x.status==='participant-independent-closure-recorded'));
+ assert.equal(l.effects.length,1);assert.equal(l.effects[0].identity,p.participantIds[1]);assert.equal(l.observations.length,1);
+ assert.equal((await f.handler(f.call('pending'))).liveAuthorized,false);await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+ // Readding a departed identity cannot erase its committed cutoff even if a
+ // canonical update otherwise makes the call/membership valid again.
+ f.docs.get(path.call).leftUids=[];f.docs.set('activeRoomGroupCallMemberLocks/accepted',{callId,status:'active'});
+ await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);
+ assert.equal(f.docs.get(path.ledger).reserved.hosts,3);assert.equal(f.docs.get(path.call).status,'accepted');
+ assert.equal((await l.run(callId,'trusted')).status,'participant-independent-closure-recorded');assert.equal(l.effects.length,1);
+});
+test('pending invite without consent is not removed or evidence of installed media; added legitimate consent can join',async()=>{
+ const f=fixture();await f.handler(f.call('accepted'));const l=groupLifecycle(f);
+ assert.equal((await l.run(callId,'trusted')).status,'not-due');assert.equal(l.effects.length,0);
+ await assert.rejects(()=>f.handler(f.call('pending')),/DENIED/);acceptThird(f);assert.equal((await f.handler(f.call('pending'))).liveAuthorized,false);
+});
+test('whole group closes exact original opaque identities on due, invalid rental, changed authority, lost caller or no eligible peer',async()=>{
+ for(const mutate of [f=>f.setTime(f.docs.get(path.cutoffPlan).startByMs),f=>f.docs.get('roomRentals/rental').status='closed',f=>f.docs.get(path.call).targetId='other',f=>f.docs.delete(path.call),f=>f.docs.get('users/caller').accountStatus='suspended',f=>f.docs.get(path.call+'/providerConsents/accepted').providerResourceId='other']){
+  const f=fixture();await f.handler(f.call('accepted'));const ids=[...f.docs.get(path.cutoffPlan).participantIds];mutate(f);const l=groupLifecycle(f);
+  assert.equal((await l.run(callId,'trusted')).status,'group-independent-closure-recorded');assert.deepEqual(l.effects.map(e=>e.identity),ids);assert.equal(l.observations.length,3);
+  await assert.rejects(()=>f.handler(f.call('accepted')),/DENIED/);assert.equal(f.docs.get(path.ledger).reserved.hosts,3);
+  assert.equal((await l.run(callId,'trusted')).status,'group-independent-closure-recorded');assert.equal(l.effects.length,3);
+ }
+});
+test('ambiguous group effect cannot auto-retry or claim closure when independent proof is incomplete',async()=>{
+ const f=fixture();acceptThird(f);await f.handler(f.call('accepted'));await f.handler(f.call('pending'));f.docs.get(path.call).leftUids=['accepted'];
+ const l=groupLifecycle(f,{effect:async()=>{throw Error('uncertain')},evidence:{allRefreshTokensRejected:false}});
+ assert.equal((await l.run(callId,'trusted')).status,'group-cutoff-unconfirmed');assert.equal(l.effects.length,1);assert.equal(l.observations.length,1);
+ assert.equal((await l.run(callId,'trusted')).status,'group-cutoff-unconfirmed');assert.equal(l.effects.length,1);assert.equal(l.observations.length,1);
+ assert.equal(f.docs.get(path.ledger).reserved.hosts,3);assert.equal((await f.handler(f.call('pending'))).liveAuthorized,false);
+});
+test('group cutoff requires exact held quota and refuses any real-mode mutation',async()=>{
+ const f=fixture();await f.handler(f.call('accepted'));f.setTime(f.docs.get(path.cutoffPlan).startByMs);f.docs.get(path.ledger).reserved.hosts=0;
+ const l=groupLifecycle(f);await assert.rejects(()=>l.run(callId,'trusted'),/DENIED/);assert.equal(l.effects.length,0);
+ const g=fixture();await g.handler(g.call('accepted'));const real=groupLifecycle(g,{options:{mode:'production'}});await assert.rejects(()=>real.run(callId,'trusted'),/DENIED/);assert.equal(real.effects.length,0);
+});
+
+test('group independent proof records an actual early revocation latency miss rather than declaring timely cutoff',async()=>{
+ const f=fixture();acceptThird(f);await f.handler(f.call('accepted'));await f.handler(f.call('pending'));f.docs.get(path.call).leftUids=['accepted'];
+ const l=groupLifecycle(f,{effect:async()=>f.setTime(f.options.now()+6000)});
+ assert.equal((await l.run(callId,'trusted')).status,'participant-independent-closure-recorded');
+ const e=f.docs.get(path.reservation).groupCutoffState.entries[1];assert.equal(e.verified.revocationLatencyMissed,true);assert.equal(e.verified.deadlineMissed,false);
+ assert.ok(l.events.some(x=>x.status==='group-revocation-latency-missed'));assert.equal(l.effects.length,1);
 });

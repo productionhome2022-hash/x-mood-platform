@@ -1,0 +1,42 @@
+'use strict';
+const fs=require('node:fs');const {test}=require('node:test');const assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+const adapter=read('lib/screens/conversations_screen.dart'),screen=read('lib/widgets/private_inbox_view.dart'), projection=read('lib/services/direct_inbox_projection.dart');
+test('real inbox uses existing member-scoped callable and exact private route metadata',()=>{
+  assert.match(read('lib/screens/main_user_screen.dart'),/ConversationsScreen\(currentUserId: widget.userId\)/);
+  assert.match(adapter,/httpsCallable\('getMyDirectChats'\).call\(\)/);
+  assert.match(adapter,/RouteSettings\(name: DirectChatScreen.stageRouteName\)/);
+  assert.match(adapter,/currentUserId: currentUserId/);
+  assert.match(adapter,/chatId: confirmed\['chatId'\] as String/);
+  assert.doesNotMatch(adapter+screen,/SharedPreferences|FirebaseFirestore|sendDirectMessage|setMemberBlock/);
+  assert.match(adapter,/return PrivateInboxView\(/);
+  assert.match(adapter,/if \(!sameMember\(\)\) throw StateError\('DIRECT_INBOX_SESSION_CHANGED'\)/);
+  assert.doesNotMatch(screen,/package:firebase|cloud_functions|direct_chat_screen|discovery_screen|main\.dart/);
+  const api=read('functions/src/index.ts');const inbox=api.slice(api.indexOf('export const getMyDirectChats'),api.indexOf('export const deleteDirectMessageForMe'));
+  assert.match(inbox,/isDirectMemberIdentity/);assert.match(inbox,/exactDirectChatPeer/);assert.match(inbox,/directChatMembersEligible/);
+  assert.match(inbox,/freshUserSnapshot/);
+});
+test('auth change and late read invalidate immutable session; no old previews while access rechecked',()=>{
+  assert.match(adapter,/authStateChanges\(\).map/);
+  assert.match(screen,/widget.authChanges.listen/);
+  assert.match(screen,/if \(uid != _memberUid\) _invalidateSession\(\)/);
+  assert.match(screen,/_sessionInvalidated = true;\s*_items = const \[\]/);
+  assert.equal((screen.match(/if \(!_sessionCurrent\) throw StateError\('DIRECT_INBOX_SESSION_CHANGED'\)/g)||[]).length,2);
+  assert.match(screen,/setState\(\(\) \{ _opening = true; _items = const \[\];/);
+  assert.match(screen,/final fresh = await _loadConversations\(\)/);
+  assert.match(screen,/row\['chatId'\] == chatId && row\['peerUid'\] == peerUid/);
+  assert.match(screen,/if \(matches.length != 1\)/);
+  assert.match(screen,/ModalRoute.of\(context\)\?\.isCurrent != true/);
+  assert.match(screen,/!TickerMode.of\(context\)/);
+  assert.match(screen,/if \(!_sessionCurrent \|\| _opening \|\| _loading/);
+  assert.match(screen,/final returned = await _loadConversations\(\)/);
+});
+test('invalid projection cannot become successful empty inbox, validates unique peer/chat and bounds',()=>{
+  assert.match(projection,/raw\['chats'\] is! List/);
+  assert.match(projection,/rows.length > 50/);
+  assert.match(projection,/peer == member/);
+  assert.match(projection,/!chatIds.add\(id\) \|\| !peerIds.add\(peer\)/);
+  assert.match(projection,/time != time.truncate\(\)/);
+  assert.match(projection,/Map<String, dynamic>.unmodifiable/);
+  assert.match(screen,/if \(_failed\)/);
+});

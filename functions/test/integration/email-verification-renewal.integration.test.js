@@ -1,10 +1,68 @@
-const localRouting = require("../../scripts/local-emulator-routing.cjs");
-localRouting.requireInjectedAdminClient(["firestore","auth"]);
-
-const test = require("node:test");
-const assert = require("node:assert/strict");
+"use strict";
+// Exact-source auth-firestore email renewal lane only. Verify same-process isolation before
+// any SDK import, then inject the official default app/Firestore instance
+// before loading the actual production index module. No generic bypass.
+const {requireVerifiedAuthFirestoreRoute}=require("../../scripts/verified-auth-firestore-business-preflight.cjs");
+const route=requireVerifiedAuthFirestoreRoute();
+const fs=require("node:fs"),path=require("node:path"),test=require("node:test"),assert=require("node:assert/strict"),{randomUUID}=require("node:crypto"),{createRequire}=require("node:module");
+const root=path.resolve(__dirname,"../..");
+const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),"utf8"));
+const lock=read("package-lock.json");
+const exactPackage=(p)=>assert.equal(read(p+"/package.json").version,lock.packages[p].version);
+for(const p of ["node_modules/firebase-admin","node_modules/@google-cloud/firestore","node_modules/@google-cloud/firestore-api","node_modules/google-gax","node_modules/google-auth-library","node_modules/firebase-admin/node_modules/google-auth-library","node_modules/google-gax/node_modules/google-auth-library"])exactPackage(p);
+assert.equal(route.projectId,"mawda-app-2026");
+assert.deepEqual(route.endpoints,{firestore:{host:"127.0.0.1",port:8080},auth:{host:"127.0.0.1",port:9099}});
+let credentialAttempts=0;
+const attemptedMethods=[];
+function denyAttempt(label) {
+ return function() {
+  credentialAttempts+=1;
+  attemptedMethods.push(label);
+  throw new Error("FORBIDDEN_CREDENTIAL_DISCOVERY_OR_TOKEN_ATTEMPT");
+ };
+}
+// Throw-only sentinels detect an attempted credential discovery or fetch.
+// They never manufacture credentials, change the provider endpoint, return a
+// token or alter Admin SDK's official credential type. No fallback is allowed.
+const seen=new Set();
+for(const mod of ["firebase-admin/app","firebase-admin/auth","firebase-admin/firestore","@google-cloud/firestore","@google-cloud/firestore-api","google-gax","google-auth-library"]){
+ const req=createRequire(require.resolve(mod));
+ const resolved=req.resolve("google-auth-library");
+ if(seen.has(resolved))continue;
+ seen.add(resolved);
+ const {GoogleAuth}=req("google-auth-library");
+ for(const method of ["getApplicationDefault","getApplicationDefaultAsync","getClient","getAccessToken","getCredentials","getProjectId","getIdTokenClient","_getApplicationDefaultAsync"]){
+  if(typeof GoogleAuth.prototype[method]==="function")Object.defineProperty(GoogleAuth.prototype,method,{value:denyAttempt("GoogleAuth:"+mod+":"+method),writable:false,configurable:false});
+ }
+}
+assert.equal(seen.size,3,"All locked Firebase Admin/Firestore/GAX auth-library families must be guarded");
+const {initializeApp,applicationDefault,deleteApp}=require("firebase-admin/app");
+const {getFirestore}=require("firebase-admin/firestore");
+const {getApps}=require("firebase-admin/app");
+assert.equal(getApps().length,0,"No existing Admin client may be inherited");
+const credential=applicationDefault();
+for(const method of ["getAccessToken","getProjectId","getIDToken","getServiceAccountEmail","isComputeEngineCredential"]){
+ if(typeof credential[method]==="function")Object.defineProperty(credential,method,{value:denyAttempt("AdminADC:"+method),writable:false,configurable:false});
+}
+const app=initializeApp({projectId:route.projectId,credential});
+const injectedDb=getFirestore(app);
+injectedDb.settings({projectId:route.projectId,databaseId:"(default)",host:"127.0.0.1:8080",ssl:false,preferRest:false,universeDomain:"googleapis.com"});
+let networkAttempts=0;
+const localFetch=globalThis.fetch.bind(globalThis);
+Object.defineProperty(globalThis,"fetch",{value:async(url,init)=>{
+ const parsed=new URL(typeof url==="string"||url instanceof URL?String(url):url.url);
+ if(parsed.protocol!=="http:"||parsed.hostname!=="127.0.0.1"||!["8080","9099"].includes(parsed.port)||parsed.username||parsed.password){networkAttempts++;throw Error("FORBIDDEN_PROVIDER_FETCH");}
+ return localFetch(url,{...init,redirect:"error"});
+},writable:false,configurable:false});
+test.after(async()=>{
+ try {await injectedDb.terminate();await deleteApp(app);} finally {
+  assert.equal(credentialAttempts,0,"Any attempted credential discovery invalidates auth-firestore email renewal integration");
+  assert.equal(networkAttempts,0,"Any attempted non-emulator provider fetch invalidates integration");
+  console.log("AUTH_FIRESTORE_EMAIL_RENEWAL_CREDENTIAL_ATTEMPTS_ZERO");
+ }
+});
 const { getAuth } = require("firebase-admin/auth");
-const { getFirestore, Timestamp } = require("firebase-admin/firestore");
+const { Timestamp } = require("firebase-admin/firestore");
 const {
   startEmailVerificationRenewal,
   completeEmailVerificationRenewal,
@@ -16,7 +74,8 @@ const { EMAIL_VERIFICATION_GRACE_PERIOD_MS } = require("../../lib/email-verifica
 
 
 const db = getFirestore();
-const auth = getAuth();
+assert.strictEqual(db,injectedDb,"Actual index must reuse independently configured default Firestore");
+const auth = getAuth();assert.strictEqual(auth,getAuth(app));
 const enforcementCursorRef = db.collection("platformJobs").doc("emailVerificationEnforcementCursor");
 const request = (uid) => ({
   data: {},
@@ -24,12 +83,12 @@ const request = (uid) => ({
 });
 const suffix = () => `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
-test("fresh email link renewal credits 500 BetaCoins once and starts the next 90-day cycle", async () => {
+test("actual server renewal credits 500 BetaCoins once on changed local Auth verification state and starts the next 90-day cycle", async () => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Firestore emulator is required");
   assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, "Auth emulator is required");
   const tag = suffix();
   const uid = `email_renewal_${tag}`;
-  const email = `renewal_${tag}@example.test`;
+  const email = `renewal_${tag}@example.invalid`;
   const userRef = db.collection("users").doc(uid);
   const lastVerifiedAtMs = Date.now() - 1000;
   const ledgerIdPrefix = "email_verification_";
@@ -37,7 +96,7 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
   let ledgerRef;
   let auditRef;
 
-  await auth.createUser({ uid, email, password: "Test-only-password-123!", emailVerified: true });
+  await auth.createUser({ uid, email, emailVerified: true });
   await userRef.set({
     uid,
     email,
@@ -91,7 +150,7 @@ test("fresh email link renewal credits 500 BetaCoins once and starts the next 90
     );
     assert.equal((await userRef.get()).data().coins, 250);
 
-    // Simulate the Firebase Auth action link being redeemed by its owner.
+    // Local emulator fixture changes verified state. No actual action link, email delivery or sign-in is tested.
     await auth.updateUser(uid, { emailVerified: true });
     const completed = await completeEmailVerificationRenewal.run(request(uid));
     assert.equal(completed.rewardGranted, true);
@@ -150,13 +209,13 @@ test("email renewal suspends after the full grace period and cannot self-restore
   assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, "Auth emulator is required");
   const tag = suffix();
   const uid = `email_block_${tag}`;
-  const email = `blocked_${tag}@example.test`;
+  const email = `blocked_${tag}@example.invalid`;
   const userRef = db.collection("users").doc(uid);
   const expiryMs = Date.now() - EMAIL_VERIFICATION_GRACE_PERIOD_MS - 1000;
   const warningNotificationRef = userRef.collection("notifications").doc("email_verification_renewal_" + expiryMs);
   const blockedNotificationRef = userRef.collection("notifications").doc("email_verification_blocked_" + expiryMs);
 
-  await auth.createUser({ uid, email, password: "Test-only-password-123!", emailVerified: true });
+  await auth.createUser({ uid, email, emailVerified: true });
   await userRef.set({
     uid, email, emailVerified: true,
     emailVerifiedAt: Timestamp.fromMillis(expiryMs - 90 * 24 * 60 * 60 * 1000),
@@ -214,7 +273,7 @@ test("a challenge started during grace cannot restore or reward a suspended acco
   assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, "Auth emulator is required");
   const tag = suffix();
   const uid = `email_pending_deadline_${tag}`;
-  const email = `pending_deadline_${tag}@example.test`;
+  const email = `pending_deadline_${tag}@example.invalid`;
   const userRef = db.collection("users").doc(uid);
   const graceExpiry = Date.now() - 1000;
   const suspendedExpiry = Date.now() - EMAIL_VERIFICATION_GRACE_PERIOD_MS - 1000;
@@ -223,7 +282,7 @@ test("a challenge started during grace cannot restore or reward a suspended acco
   let ledgerRef;
   let auditRef;
   try {
-    await auth.createUser({ uid, email, password: "Test-only-password-123!", emailVerified: true });
+    await auth.createUser({ uid, email, emailVerified: true });
     await userRef.set({
       uid, email, emailVerified: true,
       emailVerifiedAt: Timestamp.fromMillis(graceExpiry - 90 * 24 * 60 * 60 * 1000),

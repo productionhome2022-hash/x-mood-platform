@@ -162,9 +162,24 @@ function assertExactIsolatedFirestorePreflight(source) {
   assert.doesNotMatch(source, /process\.env\.XMOOD_[A-Z_]+\s*===?\s*["']true["']/);
 }
 
+function assertExactCombinedAuthFirestorePreflight(source) {
+  const preflight = source.search(/const route\s*=\s*requireVerifiedAuthFirestoreRoute\(\)/);
+  const preflightImport = source.indexOf('require("../../scripts/verified-auth-firestore-business-preflight.cjs")');
+  const adminImport = source.search(/require\(["']firebase-admin\//);
+  const actualIndex = source.indexOf('require("../../lib/index")');
+  const configured = source.indexOf("injectedDb.settings(");
+  assert.ok(preflightImport >= 0 && preflight > preflightImport && adminImport > preflight);
+  assert.ok(actualIndex > preflight && configured > adminImport && configured < actualIndex);
+  assert.match(source, /assert.strictEqual\(db,injectedDb/);
+  assert.match(source, /assert.strictEqual\(auth,getAuth\(app\)\)/);
+  assert.match(source, /credentialAttempts,0/);assert.match(source, /networkAttempts,0/);
+  assert.doesNotMatch(source, /process\.env\.XMOOD_[A-Z_]+\s*===?\s*["']true["']/);
+}
+
 test("actual integration routing source has no alternate environment project literals", () => {
   const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js", "advertising-intake.integration.test.js", "direct-text-read.integration.test.js", "owner-control-negative.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
-  let isolatedBusinessCount=0;
+  const exactCombined=path.join(root,"functions/test/integration/email-verification-renewal.integration.test.js");
+  let isolatedBusinessCount=0,combinedCount=0;
   for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
     const source = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(source, /["']demo-x-mood-platform-[^"']+["']/);
@@ -172,9 +187,10 @@ test("actual integration routing source has no alternate environment project lit
     // Only these exact business entries use stronger same-process proof.
     // Every other integration retains the generic fail-closed interlock.
     if (exactBusinessEntries.has(file)) { isolatedBusinessCount++; assertExactIsolatedFirestorePreflight(source); }
+    else if(file===exactCombined){combinedCount++;assertExactCombinedAuthFirestorePreflight(source);}
     else assert.match(source, /requireInjectedAdminClient/);
   }
-  assert.equal(isolatedBusinessCount,exactBusinessEntries.size);
+  assert.equal(isolatedBusinessCount,exactBusinessEntries.size);assert.equal(combinedCount,1);
 });
 
 test("exact business source contracts reject missing, late or environment-only spoofed gate",()=>{
@@ -211,4 +227,11 @@ test("emulator backup/restore smoke test invokes the repository-pinned Firebase 
   assert.ok(source.includes('require.resolve("firebase-tools/lib/bin/firebase.js")'));
   assert.ok(source.includes("spawn(executable, cliArgs, {"));
   assert.ok(!source.includes('spawn(process.env.FIREBASE_CLI || "firebase"'));
+});
+
+
+test("exact combined entry rejects missing, late or environment-only spoofed gate",()=>{
+ const source=fs.readFileSync(path.join(root,"functions/test/integration/email-verification-renewal.integration.test.js"),"utf8"),gate="const route=requireVerifiedAuthFirestoreRoute();";
+ assert.doesNotThrow(()=>assertExactCombinedAuthFirestorePreflight(source));assert.ok(source.includes(gate));
+ for(const weakened of [source.replace(gate,""),source.replace(gate,"")+"\n"+gate,source.replace(gate,'const route=process.env.XMOOD_AUTH_FIRESTORE_BUSINESS_MODE === "true";'),source.replace('require("../../lib/index")','require("../../lib/other-index")'),source.replace("injectedDb.settings(","injectedDb.fakeSettings(")])assert.throws(()=>assertExactCombinedAuthFirestorePreflight(weakened));
 });

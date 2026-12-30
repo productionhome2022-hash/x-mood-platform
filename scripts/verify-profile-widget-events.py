@@ -32,6 +32,21 @@ EXPECTED_ADVERTISING = {
     "actual intake screen hides form while pending and shows only verified receipt",
 }
 
+EXPECTED_INBOX = {
+    "private projection rejects malformed, duplicate, self, and invalid timestamp rows",
+    "fresh eligibility loss never opens a stale private conversation",
+    "rapid taps open once with fresh peer and refresh the same inbox on return",
+    "logout and same UID re-entry invalidate late previews and pending navigation",
+    "malformed response is an error not a fabricated empty inbox; retry recovers at mobile width",
+}
+
+EXPECTED_ROOM = {
+    "strict member and discoverable projection cannot invent roles or private access",
+    "malformed join receipt or absent membership never opens a room",
+    "fresh role revocation blocks moderator navigation and stale session blocks late join",
+    "actual room entry controls share a single lock and open only freshly joined roles at mobile width",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -39,6 +54,10 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_STORE, "STORE_WIDGET"
     elif suite == "advertising":
         expected, prefix = EXPECTED_ADVERTISING, "ADVERTISING_WIDGET"
+    elif suite == "inbox":
+        expected, prefix = EXPECTED_INBOX, "INBOX_WIDGET"
+    elif suite == "room":
+        expected, prefix = EXPECTED_ROOM, "ROOM_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -84,6 +103,16 @@ def verify(data, suite="profile"):
                 "loading /work/test/widgets/advertising_intake_submission_test.dart",
             }:
                 raise ValueError("unexpected advertising suite loader")
+            if suite == "inbox" and record.get("name") not in {
+                "loading test/widgets/private_inbox_session_test.dart",
+                "loading /work/test/widgets/private_inbox_session_test.dart",
+            }:
+                raise ValueError("unexpected inbox suite loader")
+            if suite == "room" and record.get("name") not in {
+                "loading test/widgets/room_entry_actions_test.dart",
+                "loading /work/test/widgets/room_entry_actions_test.dart",
+            }:
+                raise ValueError("unexpected room suite loader")
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -97,5 +126,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

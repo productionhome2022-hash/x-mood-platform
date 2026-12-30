@@ -1,0 +1,60 @@
+name: Scoped Hosting read-only provider diagnostics
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main SHA for read-only metadata proof
+        required: true
+        type: string
+      scope_acceptance:
+        description: Existing Hosting credential only; no deploy or mutation
+        required: true
+        type: choice
+        options:
+          - VERIFY_HOSTING_METADATA_READ_ONLY
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SHA: ${{ inputs.source_sha }}
+      ACCEPTANCE: ${{ inputs.scope_acceptance }}
+    steps:
+      - name: Require authorized owner and exact current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$SHA" = "$GITHUB_SHA"
+          test "$ACCEPTANCE" = VERIFY_HOSTING_METADATA_READ_ONLY
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify checked-out source and install pinned CLI without credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          npm install --global firebase-tools@15.37.0
+      - name: Perform two metadata reads and emit only fixed safe diagnostic categories
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: python3 scripts/scoped_hosting_diagnostics.py probe

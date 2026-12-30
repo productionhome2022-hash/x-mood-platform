@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {X509Certificate} from 'node:crypto';
 import {rootCertificates} from 'node:tls';
 import {createGoogleFirebaseKeyResolver} from '../workers/google-firebase-public-keys.mjs';
-import disabled,{createPreparedSupabaseUserPrivacyRuntime,SUPABASE_USER_PRIVACY_ENDPOINT as endpoint} from '../workers/supabase-user-privacy-runtime-candidate.mjs';
+import disabled,{createPreparedSupabaseUserPrivacyRuntime,SUPABASE_USER_PRIVACY_ENDPOINT as endpoint,APPROVED_PRIVACY_RULES_SHA256 as rulesHash} from '../workers/supabase-user-privacy-runtime-candidate.mjs';
+import {createHostedSupabaseUserPrivacyRead} from '../workers/supabase-user-privacy-edge-runtime.mjs';
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
 import {IDENTITY as R} from '../workers/verified-callable-boundary.mjs';
 import {PRIVACY_POLICY_VERSION,PRIVACY_POLICY_HASH} from '../functions/src/privacy-acknowledgement.ts';
 const AUTH_KEYS='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',APP_KEYS='https://firebaseappcheck.googleapis.com/v1/jwks';
@@ -80,6 +84,7 @@ const digest='a'.repeat(64),apiKeyDigest=Buffer.from(await crypto.subtle.digest(
 const accepted=(at)=>({...R,scope:'OWN_CURRENT_PRIVACY_ACK_GET_READ_ONLY',endpoint,policyVersion:PRIVACY_POLICY_VERSION,policyHash:PRIVACY_POLICY_HASH,
  accepted:true,gatewayJwtVerificationEnabled:true,gatewayFirebaseTokenAccepted:true,firestoreAppCheckEnforced:true,
  ownCurrentRevisionGetOnlyVerified:true,noListOrWriteVerified:true,publicWebApiKeySha256:apiKeyDigest,
+ rulesContentSha256:rulesHash,providerFreeNoChargeVerified:true,quotaCapacityVerified:true,quotaEvidenceSha256:digest,
  ownerDecisionSha256:digest,rulesReadbackSha256:digest,gatewayAcceptanceSha256:digest,runtimeAcceptanceSha256:digest,verifiedAtMs:at,expiresAtMs:at+120000});
 function req({url=endpoint,headers={},data={},method='POST',id=idToken,appTokenValue=appToken}={}){
  return new Request(url,{method,headers:{Origin:R.brandedOrigin,'Content-Type':'application/json',Authorization:'Bearer '+id,'X-Firebase-AppCheck':appTokenValue,...headers},
@@ -87,18 +92,22 @@ function req({url=endpoint,headers={},data={},method='POST',id=idToken,appTokenV
 }
 function fixture(overrides={}){
  let now=start,revoked=false;const calls=[],checks=[];const activeId=overrides.id??idToken,activeApp=overrides.app??appToken;
- const handler=createPreparedSupabaseUserPrivacyRuntime({webApiKey:apiKey,now:()=>now,
-  verifyRuntimeAdmission:async expected=>{checks.push(expected);return revoked?undefined:(overrides.admission?.(now)??accepted(now))},
+ const opts={webApiKey:apiKey,now:()=>now,
+  verifyRuntimeAdmission:async expected=>{checks.push(expected);return revoked?undefined:(overrides.admission?.(now,checks.length)??accepted(now))},
   fetchImpl:async(url,opt)=>{
    calls.push({url,opt});assert.equal(opt.redirect,'error');assert.equal(opt.credentials,'omit');
    if(url===AUTH_KEYS)return response(url,{'auth-kid':testCertificate},{headers:{'cache-control':'max-age=120'}});
    if(url===APP_KEYS)return response(url,{keys:[jwk]},{headers:{'cache-control':'max-age=120'}});
    if(url===AUTH){assert.equal(opt.method,'POST');assert.equal(opt.headers.Authorization,undefined);assert.equal(opt.headers['X-Firebase-AppCheck'],activeApp);
-    assert.deepEqual(JSON.parse(opt.body),{idToken:activeId});return response(url,overrides.account??{users:[{localId:uid,validSince:String(t-60),emailVerified:true}]},{status:overrides.authStatus??200})}
+    assert.deepEqual(JSON.parse(opt.body),{idToken:activeId});return response(url,overrides.accountAt?.(calls.filter(x=>x.url===AUTH).length)??overrides.account??{users:[{localId:uid,validSince:String(t-60),emailVerified:true}]},{status:overrides.authStatus??200})}
    if(url===FIRE){assert.equal(opt.method,'GET');assert.equal(opt.body,undefined);assert.equal(opt.headers.Authorization,'Bearer '+activeId);assert.equal(opt.headers['X-Firebase-AppCheck'],activeApp);
     return response(url,overrides.record??{name,fields:baseFields},{status:overrides.fireStatus??200})}
    assert.fail('Unexpected outbound endpoint: '+url);
-  }});
+  }};
+ const sourceSha='a'.repeat(40),deploymentId='wlhgbskmmrqlhcksomwm_12345678-1234-1234-1234-123456789abc_1';
+ const config={...accepted(start),sourceSha,deploymentId,...overrides.hostedConfig};
+ const handler=overrides.hosted?createHostedSupabaseUserPrivacyRead({...opts,expectedSourceSha:sourceSha,deploymentId,projectUrl:'https://wlhgbskmmrqlhcksomwm.supabase.co',
+   readConfig:()=>revoked?null:JSON.stringify(config),...overrides.hostedRuntime}):createPreparedSupabaseUserPrivacyRuntime(opts);
  return{handler,calls,checks,revoke:()=>{revoked=true},advance:n=>{now+=n}};
 }
 test('default runtime and missing accepted deployment config do not perform network traffic',async()=>{
@@ -112,11 +121,11 @@ test('default runtime and missing accepted deployment config do not perform netw
 test('real signature verification, exact self end-user Auth lookup and own Firestore GET with same Firebase tokens',async()=>{
  const f=fixture(),res=await f.handler.fetch(req());assert.equal(res.status,200);assert.deepEqual(await res.json(),{result:policy});
  assert.equal(res.headers.get('access-control-allow-origin'),R.brandedOrigin);assert.match(res.headers.get('cache-control'),/no-store/);
- assert.equal(f.calls.length,4);assert.deepEqual(new Set(f.calls.slice(0,2).map(x=>x.url)),new Set([AUTH_KEYS,APP_KEYS]));
- assert.deepEqual(f.calls.slice(2).map(x=>x.url),[AUTH,FIRE]);assert.equal(f.checks.length,1);
+ assert.equal(f.calls.length,5);assert.deepEqual(new Set(f.calls.slice(0,2).map(x=>x.url)),new Set([AUTH_KEYS,APP_KEYS]));
+ assert.deepEqual(f.calls.slice(2).map(x=>x.url),[AUTH,FIRE,AUTH]);assert.equal(f.checks.length,4);
  // Keys may cache; account and document lookups never cache; admission checked each time.
- assert.equal((await f.handler.fetch(req())).status,200);assert.equal(f.calls.length,6);assert.equal(f.checks.length,2);
- f.revoke();assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.length,6);
+ assert.equal((await f.handler.fetch(req())).status,200);assert.equal(f.calls.length,8);assert.equal(f.checks.length,8);
+ f.revoke();assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.length,8);
 });
 test('foreign route/origin, native Supabase bearer override, client UID/body and methods rejected',async()=>{
  const f=fixture();
@@ -167,4 +176,49 @@ test('current Google, email link password-provider and anonymous paths require i
 test('missing App Check fails before any provider or key IO',async()=>{
  const f=fixture(); const request=req();request.headers.delete('X-Firebase-AppCheck');
  assert.notEqual((await f.handler.fetch(request)).status,200);assert.equal(f.calls.length,0);
+});
+
+test('deny changed approved rules content, unverified free quota and operator evidence change before or after self GET',async()=>{
+ for(const c of [{rulesContentSha256:'c'.repeat(64)},{providerFreeNoChargeVerified:false},{quotaCapacityVerified:false}]){
+  const f=fixture({admission:now=>({...accepted(now),...c})});assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.length,0);
+ }
+ for(const n of [2,3,4]){
+  const f=fixture({admission:(now,call)=>({...accepted(now),...(call>=n?{runtimeAcceptanceSha256:'b'.repeat(64)}:{})})});
+  assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.filter(x=>x.url===FIRE).length,n===2?0:1);
+ }
+});
+test('account revoked during self-only document GET cannot release earlier acknowledgement',async()=>{
+ const f=fixture({accountAt:n=>({users:[{localId:uid,validSince:String(n===1?t-60:t-59),emailVerified:true}]})});
+ assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.filter(x=>x.url===FIRE).length,1);assert.equal(f.calls.filter(x=>x.url===AUTH).length,2);
+});
+
+test('hosted exact slug and canonical routes issue only one self GET after actual signature verification; no other privileges',async()=>{
+ for(const url of [endpoint,'http://localhost:9000/firebase-callable/getPrivacyAcknowledgementStatus','https://edge-runtime.supabase.com/firebase-callable/getPrivacyAcknowledgementStatus']){
+  const f=fixture({hosted:true});const out=await f.handler.fetch(req({url}));assert.equal(out.status,200);assert.deepEqual(await out.json(),{result:policy});
+  assert.deepEqual(f.calls.slice(2).map(x=>x.url),[AUTH,FIRE,AUTH]);
+  f.revoke();assert.equal((await f.handler.fetch(req({url}))).status,404);assert.equal(f.calls.length,5);
+ }
+});
+test('unaccepted runtime, changed binding or rules, missing gateway or quota proof and unknown route deny before network',async()=>{
+ for(const opt of [{hostedConfig:{gatewayJwtVerificationEnabled:false}},{hostedConfig:{gatewayFirebaseTokenAccepted:false}},
+  {hostedConfig:{rulesContentSha256:'c'.repeat(64)}},{hostedConfig:{sourceSha:'b'.repeat(40)}},{hostedConfig:{deploymentId:'foreign'}},
+  {hostedConfig:{quotaCapacityVerified:false}},{hostedConfig:{extra:'forbidden'}},{hostedRuntime:{projectUrl:'https://foreign.invalid'}},
+  {hostedRuntime:{deploymentId:'invalid'}},{hostedRuntime:{readConfig:()=>undefined}}]){
+  const f=fixture({hosted:true,...opt});assert.equal((await f.handler.fetch(req())).status,404);assert.equal(f.calls.length,0);
+ }
+ const f=fixture({hosted:true});for(const url of [endpoint+'/write',endpoint+'?uid=other','http://localhost:9000/getPrivacyAcknowledgementStatus','https://foreign.invalid/firebase-callable/getPrivacyAcknowledgementStatus']){
+  assert.equal((await f.handler.fetch(req({url}))).status,404);assert.equal(f.calls.length,0);
+ }
+ f.advance(60001);assert.equal((await f.handler.fetch(req())).status,404);assert.equal(f.calls.length,0);
+});
+test('build-only artifact pins exact approved rule bytes, exact source and JWT enabled with no acceptance or deploy config',()=>{
+ const builder=createRequire(import.meta.url)('./build-user-privacy-read-edge.cjs');
+ const inputs=Object.fromEntries(builder.inputs.map(p=>[p,fs.readFileSync(path.join(builder.root,p))]));
+ const sha='a'.repeat(40),{out,manifest}=builder.assemble(sha,inputs);
+ assert.equal(manifest.liveGatewayAcceptance,'NOT_RUN');assert.equal(manifest.releaseAuthorized,false);assert.equal(manifest.writeAcknowledgement,false);assert.equal(manifest.rulesSha256,rulesHash);
+ assert.match(out['supabase/config.toml'].toString(),/verify_jwt = true/);assert.doesNotMatch(out['supabase/config.toml'].toString(),/false/);
+ assert.match(out['supabase/functions/firebase-callable/index.ts'].toString(),new RegExp(sha));assert.doesNotMatch(out['supabase/functions/firebase-callable/index.ts'].toString(),/SOURCE_SHA_BUILD_INJECTION_REQUIRED/);
+ assert.deepEqual(out,builder.assemble(sha,inputs).out);assert.ok(Object.keys(out).every(p=>!p.includes('.env')&&!p.includes('secret')));
+ assert.throws(()=>builder.assemble(sha,{...inputs,'firestore.rules':Buffer.from('forged')}),/APPROVED_RULES/);
+ assert.throws(()=>builder.assemble(sha,{...inputs,'workers/supabase-user-privacy-edge-entrypoint.ts':Buffer.from('changed')}),/CHANGED/);
 });

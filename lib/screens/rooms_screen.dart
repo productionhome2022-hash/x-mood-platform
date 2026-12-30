@@ -1,6 +1,10 @@
 import '../widgets/language_switcher_button.dart';
 import '../services/app_language_service.dart';
+import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/room_entry_projection.dart';
+import '../widgets/room_entry_actions.dart';
 import 'package:flutter/material.dart';
 import 'chat_room_screen.dart';
 import '../widgets/responsive_room_card.dart';
@@ -18,53 +22,91 @@ class RoomsScreen extends StatefulWidget {
 }
 
 class _RoomsScreenState extends State<RoomsScreen> {
-  late Future<Map<String, dynamic>> _roomsFuture;
+  late Future<RoomEntryProjection> _roomsFuture;
+  late final String _memberUid;
+  late final RoomEntryCoordinator _entries;
+  late final StreamSubscription<User?> _authSubscription;
+  bool _sessionInvalidated = false;
   bool _joining = false;
+  bool _rentalOutcomeUncertain = false;
+  bool get _sessionCurrent => mounted && !_sessionInvalidated &&
+      widget.userId == _memberUid && FirebaseAuth.instance.currentUser?.uid == _memberUid;
+  bool get _roomActionsBusy => _joining || _entries.busy;
 
   @override
   void initState() {
     super.initState();
-    _roomsFuture = _loadRooms();
+    _memberUid = widget.userId;
+    _sessionInvalidated = FirebaseAuth.instance.currentUser?.uid != _memberUid;
+    _entries = RoomEntryCoordinator(
+      sessionCurrent: () => _sessionCurrent,
+      readRooms: _loadRooms,
+      joinRoom: (id) async => (await _callRoomService(FirebaseFunctions.instance.httpsCallable('joinRoom'), {'roomId': id})).data,
+      openRoom: _openRoom,
+      openModeration: _openModeration,
+      nowMs: () => DateTime.now().millisecondsSinceEpoch,
+    );
+    _entries.addListener(_entryChanged);
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) { if (user?.uid != _memberUid) _invalidateSession(); },
+      onError: (Object _) => _invalidateSession(),
+    );
+    _roomsFuture = _sessionCurrent ? _loadRooms()
+        : Future.value(RoomEntryProjection.parse({'joined': [], 'discoverable': []}));
   }
 
-  Future<Map<String, dynamic>> _loadRooms() async {
-    final result = await FirebaseFunctions.instance
-        .httpsCallable('listMemberRooms')
-        .call();
-    return Map<String, dynamic>.from(result.data as Map);
+  void _entryChanged() { if (mounted) setState(() {}); }
+  void _invalidateSession() {
+    if (mounted && !_sessionInvalidated) setState(() => _sessionInvalidated = true);
   }
+  @override
+  void didUpdateWidget(covariant RoomsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if(widget.userId != _memberUid) _sessionInvalidated = true;
+  }
+  @override
+  void dispose() {
+    unawaited(_authSubscription.cancel());
+    _entries.removeListener(_entryChanged);
+    _entries.close();
+    super.dispose();
+  }
+
+  Future<HttpsCallableResult<dynamic>> _callRoomService(HttpsCallable callable, [Map<String,dynamic>? data]) async {
+    if (!_sessionCurrent) throw FirebaseFunctionsException(code: 'permission-denied', message: 'Session changed');
+    final response = await callable.call(data);
+    if (!_sessionCurrent) throw FirebaseFunctionsException(code: 'permission-denied', message: 'Session changed');
+    return response;
+  }
+
+  Future<RoomEntryProjection> _loadRooms() async =>
+      RoomEntryProjection.parse((await _callRoomService(FirebaseFunctions.instance.httpsCallable('listMemberRooms'))).data);
 
   void _refresh() {
-    setState(() => _roomsFuture = _loadRooms());
+    if (_sessionCurrent) setState(() => _roomsFuture = _loadRooms());
   }
 
-  Future<void> _join(Map<String, dynamic> room) async {
-    if (_joining) return;
-    setState(() => _joining = true);
-    try {
-      await FirebaseFunctions.instance.httpsCallable('joinRoom').call({
-        'roomId': room['roomId'],
-      });
-      if (!mounted) return;
-      _refresh();
-      await _openRoom(room);
-    } on FirebaseFunctionsException catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر الانضمام إلى الغرفة.')),
-      );
-    } finally {
-      if (mounted) setState(() => _joining = false);
+  Future<void> _roomEntryResult(RoomEntryResult result) async {
+    if (!_sessionCurrent) return;
+    if (result != RoomEntryResult.opened) {
+      final message = result == RoomEntryResult.unavailable
+        ? AppLanguageService.tr(ar: 'هذه الغرفة أو صلاحية الدخول غير متاحة الآن.', en: 'This room or its access is no longer available.', es: 'Esta sala o su acceso ya no está disponible.', fr: 'Ce salon ou son accès n’est plus disponible.')
+        : AppLanguageService.tr(ar: 'تعذر التحقق من الدخول. حدّث القائمة قبل إعادة المحاولة.', en: 'Could not verify room access. Refresh before trying again.', es: 'No se pudo verificar el acceso. Actualiza antes de reintentar.', fr: 'Impossible de vérifier l’accès. Actualisez avant de réessayer.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
+    _refresh();
   }
 
   Future<void> _rentRoom() async {
+    if (!_sessionCurrent || _roomActionsBusy || _rentalOutcomeUncertain) return;
+    var rentalSubmitted = false;
+    setState(() => _joining = true);
     try {
-      final response = await FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans').call();
+      final response = await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'));
       final data = Map<String, dynamic>.from(response.data as Map);
       final plans = (data['plans'] as List<dynamic>? ?? const [])
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      if (!mounted || plans.isEmpty) return;
+      if (!_sessionCurrent || plans.isEmpty) return;
       final name = TextEditingController();
       int selectedCapacity = 50;
       String selected = plans.first['planId'] as String;
@@ -106,48 +148,66 @@ class _RoomsScreenState extends State<RoomsScreen> {
           );
         }));
       name.dispose();
-      if (values == null || !mounted) return;
-      setState(() => _joining = true);
-      final result = await FirebaseFunctions.instance.httpsCallable('createRentedRoom').call({
+      if (values == null || !_sessionCurrent) return;
+      rentalSubmitted = true;
+      final result = await _callRoomService(FirebaseFunctions.instance.httpsCallable('createRentedRoom'), {
         ...values,
         'expectedPriceCoins': values['priceCoins'],
         'requestId': 'room_rent_${DateTime.now().microsecondsSinceEpoch}',
       });
-      if (!mounted) return;
-      final roomId = (result.data as Map)['roomId'] as String?;
+      if (!_sessionCurrent) return;
+      final receipt = result.data;
+      if (receipt is! Map || !RoomEntryProjection.validId(receipt['roomId']) ||
+          !RoomEntryProjection.validId(receipt['rentalId']) ||
+          RoomEntryProjection.exactInt(receipt['priceCoins']) != values['priceCoins'] ||
+          RoomEntryProjection.exactInt(receipt['newBalance']) == null ||
+          (RoomEntryProjection.exactInt(receipt['expiresAt']) ?? 0) <= DateTime.now().millisecondsSinceEpoch ||
+          receipt['idempotentReplay'] is! bool) {
+        setState(() => _rentalOutcomeUncertain = true);
+        await _roomEntryResult(RoomEntryResult.uncertain);
+        return;
+      }
+      final roomId = receipt['roomId'] as String;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم استئجار الغرفة وخصم BetaCoins ذرياً.')),
       );
-      _refresh();
-      if (roomId != null) {
-        await _openRoom({'roomId': roomId, 'kind': 'private', 'name': values['name'],
-          'isRoomOwner': true});
-      }
+      final entryResult = await _entries.run({'roomId': roomId, 'kind': 'private'}, RoomEntryAction.open);
+      if (_sessionCurrent && entryResult != RoomEntryResult.ignored) await _roomEntryResult(entryResult);
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message ?? 'تعذر استئجار الغرفة.')));
-    } finally { if (mounted) setState(() => _joining = false); }
+      if (_sessionCurrent && rentalSubmitted) {
+        setState(() => _rentalOutcomeUncertain = true);
+        await _roomEntryResult(RoomEntryResult.uncertain);
+      } else if (_sessionCurrent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'تعذر استئجار الغرفة.')));
+      }
+    } catch (_) {
+      if (_sessionCurrent) {
+        if (rentalSubmitted) setState(() => _rentalOutcomeUncertain = true);
+        await _roomEntryResult(RoomEntryResult.uncertain);
+      }
+    } finally { if (_sessionCurrent) setState(() => _joining = false); }
   }
 
   Future<void> _leaveRoom(Map<String, dynamic> room) async {
     try {
-      await FirebaseFunctions.instance.httpsCallable('leaveRoom').call({'roomId': room['roomId']});
-      if (!mounted) return;
+      await _callRoomService(FirebaseFunctions.instance.httpsCallable('leaveRoom'), {'roomId': room['roomId']});
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('غادرت الغرفة.')));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر مغادرة الغرفة.')));
     }
   }
 
   Future<void> _renewRoom(Map<String, dynamic> room) async {
     try {
-      final response = await FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans').call();
+      final response = await _callRoomService(FirebaseFunctions.instance.httpsCallable('getRoomRentalPlans'));
       final data = Map<String, dynamic>.from(response.data as Map);
       final plans = (data['plans'] as List<dynamic>? ?? const [])
           .whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-      if (!mounted || plans.isEmpty) return;
+      if (!_sessionCurrent || plans.isEmpty) return;
       String selected = plans.first['planId'] as String;
       final plan = await showDialog<Map<String, dynamic>>(context: context,
         builder: (ctx) => StatefulBuilder(builder: (ctx, update) => AlertDialog(
@@ -166,17 +226,17 @@ class _RoomsScreenState extends State<RoomsScreen> {
               plans.firstWhere((p) => p['planId'] == selected)), child: const Text('تأكيد')),
           ],
         )));
-      if (plan == null || !mounted) return;
-      await FirebaseFunctions.instance.httpsCallable('renewRoomRental').call({
+      if (plan == null || !_sessionCurrent) return;
+      await _callRoomService(FirebaseFunctions.instance.httpsCallable('renewRoomRental'), {
         'roomId': room['roomId'], 'planId': plan['planId'],
         'expectedPriceCoins': plan['priceCoins'],
         'requestId': 'room_renew_${DateTime.now().microsecondsSinceEpoch}',
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تجديد الغرفة.')));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر تجديد الغرفة.')));
     }
   }
@@ -190,14 +250,14 @@ class _RoomsScreenState extends State<RoomsScreen> {
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('إغلاق الغرفة')),
       ],
     ));
-    if (confirmed != true) return;
+    if (confirmed != true || !_sessionCurrent) return;
     try {
-      await FirebaseFunctions.instance.httpsCallable('closeOwnedRoom').call({'roomId': room['roomId']});
-      if (!mounted) return;
+      await _callRoomService(FirebaseFunctions.instance.httpsCallable('closeOwnedRoom'), {'roomId': room['roomId']});
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إغلاق الغرفة.')));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر إغلاق الغرفة.')));
     }
   }
@@ -217,20 +277,20 @@ class _RoomsScreenState extends State<RoomsScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !_sessionCurrent) return;
     try {
-      await FirebaseFunctions.instance.httpsCallable('setRoomAudience').call({
+      await _callRoomService(FirebaseFunctions.instance.httpsCallable('setRoomAudience'), {
         'roomId': room['roomId'],
         'audience': 'all_ages',
         'confirmGeneralAudienceModeration': true,
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم اعتماد الغرفة للجمهور العام والزوار.')),
       );
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر تغيير تصنيف الغرفة.')),
       );
     }
@@ -248,25 +308,26 @@ class _RoomsScreenState extends State<RoomsScreen> {
       ],
     ));
     controller.dispose();
-    if (uid == null || uid.isEmpty || !mounted) return;
+    if (uid == null || uid.isEmpty || !_sessionCurrent) return;
     try {
-      await FirebaseFunctions.instance.httpsCallable('transferRoomOwnership').call({
+      await _callRoomService(FirebaseFunctions.instance.httpsCallable('transferRoomOwnership'), {
         'roomId': room['roomId'], 'newOwnerUid': uid,
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم نقل ملكية الغرفة.')));
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (_sessionCurrent) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'تعذر نقل الملكية.')));
     }
   }
 
-  Future<void> _openRoom(Map<String, dynamic> room) async {
+  Future<bool> _openRoom(Map<String, dynamic> room) async {
+    if (!_sessionCurrent || ModalRoute.of(context)?.isCurrent != true || !TickerMode.of(context)) return false;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ChatRoomScreen(
         chatId: room['roomId'] as String,
-        currentUserId: widget.userId,
+        currentUserId: _memberUid,
         isPublicRoom: room['kind'] == 'public',
         isSuperAdmin: room['isSuperAdmin'] == true,
         isRoomOwner: room['isRoomOwner'] == true,
@@ -274,9 +335,11 @@ class _RoomsScreenState extends State<RoomsScreen> {
         peerName: room['name'] as String?,
       ),
     ));
+    return true;
   }
 
-  Future<void> _openModeration(Map<String, dynamic> room) async {
+  Future<bool> _openModeration(Map<String, dynamic> room) async {
+    if (!_sessionCurrent || ModalRoute.of(context)?.isCurrent != true || !TickerMode.of(context)) return false;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => RoomModerationScreen(
         roomId: room['roomId'] as String,
@@ -284,6 +347,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
         canAssignGuestApproval: room['isSuperAdmin'] == true,
       ),
     ));
+    return true;
   }
 
   Widget _roomCard(Map<String, dynamic> room, {required bool joined}) {
@@ -299,23 +363,15 @@ class _RoomsScreenState extends State<RoomsScreen> {
       if (room['canApproveGuestAccess'] == true && room['kind'] == 'public' && room['audience'] != 'all_ages') {
         actions.add(IconButton(
           tooltip: 'اعتماد دخول الضيوف إلى الغرفة',
-          onPressed: () => _enableGuestAudience(room),
+          onPressed: _roomActionsBusy ? null : () => _enableGuestAudience(room),
           icon: const Icon(Icons.verified_user_outlined),
         ));
-      }
-      if (room['isSuperAdmin'] == true || room['isRoomOwner'] == true) {
-        actions.add(
-          IconButton(
-            tooltip: 'إدارة مشرفي الغرفة',
-            onPressed: () => _openModeration(room),
-            icon: const Icon(Icons.admin_panel_settings_outlined),
-          ),
-        );
       }
       if (room['isRoomOwner'] == true) {
         actions.add(
           PopupMenuButton<String>(
             tooltip: 'خيارات الغرفة',
+            enabled: !_roomActionsBusy,
             onSelected: (value) {
               if (value == 'renew') _renewRoom(room);
               if (value == 'transfer') _transferRoom(room);
@@ -333,35 +389,14 @@ class _RoomsScreenState extends State<RoomsScreen> {
         actions.add(
           IconButton(
             tooltip: 'مغادرة الغرفة',
-            onPressed: () => _leaveRoom(room),
+            onPressed: _roomActionsBusy ? null : () => _leaveRoom(room),
             icon: const Icon(Icons.logout),
           ),
         );
       }
-      actions.add(
-        IconButton(
-          tooltip: 'فتح الغرفة',
-          onPressed: () => _openRoom(room),
-          icon: const Icon(Icons.arrow_forward_ios),
-        ),
-      );
-    } else {
-      if (room['isSuperAdmin'] == true) {
-        actions.add(
-          IconButton(
-            tooltip: 'إدارة مشرفي الغرفة',
-            onPressed: () => _openModeration(room),
-            icon: const Icon(Icons.admin_panel_settings_outlined),
-          ),
-        );
-      }
-      actions.add(
-        FilledButton(
-          onPressed: _joining ? null : () => _join(room),
-          child: const Text('انضمام'),
-        ),
-      );
     }
+    actions.add(RoomEntryActions(room: room, joined: joined,
+      coordinator: _entries, onResult: _roomEntryResult, otherActionBusy: _joining));
 
     final summary = ListTile(
       contentPadding: EdgeInsets.zero,
@@ -390,12 +425,15 @@ class _RoomsScreenState extends State<RoomsScreen> {
         actions: [
           IconButton(
             tooltip: 'تحديث',
-            onPressed: _refresh,
+            onPressed: _sessionCurrent && !_roomActionsBusy ? _refresh : null,
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      body: FutureBuilder<Map<String, dynamic>>(
+      body: !_sessionCurrent ? Center(child: Text(AppLanguageService.tr(
+        ar: 'انتهت صلاحية الجلسة. افتح الغرف بعد تسجيل الدخول.', en: 'This session is no longer valid. Open rooms after signing in.',
+        es: 'Esta sesión ya no es válida. Abre las salas después de iniciar sesión.', fr: 'Cette session n’est plus valide. Ouvrez les salons après connexion.')))
+      : FutureBuilder<RoomEntryProjection>(
         future: _roomsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -415,21 +453,13 @@ class _RoomsScreenState extends State<RoomsScreen> {
               ),
             );
           }
-          final data = snapshot.data ?? const <String, dynamic>{};
+          final data = snapshot.data!;
           bool includesRoom(Map<String, dynamic> room) =>
               widget.section == RoomSection.all ||
               (widget.section == RoomSection.public && room['kind'] == 'public') ||
               (widget.section == RoomSection.rentedPrivate && room['kind'] == 'private');
-          final joined = (data['joined'] as List<dynamic>? ?? const [])
-              .whereType<Map>()
-              .map((room) => Map<String, dynamic>.from(room))
-              .where(includesRoom)
-              .toList();
-          final discoverable = (data['discoverable'] as List<dynamic>? ?? const [])
-              .whereType<Map>()
-              .map((room) => Map<String, dynamic>.from(room))
-              .where(includesRoom)
-              .toList();
+          final joined = data.joined.where(includesRoom).toList();
+          final discoverable = data.discoverable.where(includesRoom).toList();
           return Align(
             alignment: AlignmentDirectional.topCenter,
             child: ConstrainedBox(
@@ -442,12 +472,18 @@ class _RoomsScreenState extends State<RoomsScreen> {
                   Expanded(child: Text('غرفي', style: Theme.of(context).textTheme.titleLarge)),
                   if (widget.section != RoomSection.public)
                   FilledButton.tonalIcon(
-                    onPressed: _joining ? null : _rentRoom,
+                    onPressed: _roomActionsBusy || _rentalOutcomeUncertain ? null : _rentRoom,
                     icon: const Icon(Icons.add_home_work_outlined),
                     label: const Text('استئجار غرفة'),
                   ),
                 ],
               ),
+              if (_rentalOutcomeUncertain && widget.section != RoomSection.public)
+                Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(AppLanguageService.tr(
+                  ar: 'لم نتأكد من نتيجة الاستئجار. تحقّق من سجل الغرف والمحفظة قبل تقديم طلب آخر.',
+                  en: 'Rental result is unconfirmed. Verify rooms and wallet records before another request.',
+                  es: 'El resultado del alquiler no está confirmado. Verifica las salas y la cartera antes de otra solicitud.',
+                  fr: 'Le résultat de location reste non confirmé. Vérifiez les salons et le portefeuille avant une autre demande.'))),
               const SizedBox(height: 8),
               if (joined.isEmpty)
                 const Padding(

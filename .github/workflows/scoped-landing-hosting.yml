@@ -160,16 +160,25 @@ jobs:
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
-          set -euo pipefail
+          set -eEuo pipefail
+          stage=credential
+          trap 'echo "BLOCKED_HOSTING_STAGE=$stage"; exit 1' ERR
           test -n "$FIREBASE_TOKEN" || { echo "BLOCKED: existing Firebase credential unavailable"; exit 1; }
+          stage=source_interlock
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          stage=artifact_reverification
           python3 scripts/verify_scoped_landing_release.py verify "$SHA" "$OUT" "$BUILD_RUN" "$BUILD_ATTEMPT" "$EXPECTED_DIGEST" "$RUNNER_TEMP/scoped-landing-attestation/scoped-landing-attestation.json"
-          firebase hosting:sites:list --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-sites.json"
+          stage=sites_metadata_read
+          python3 scripts/scoped_hosting_diagnostics.py sites "$RUNNER_TEMP/scoped-sites.json"
+          stage=site_identity
           jq -e '[..|objects|.name? // empty|select(.=="projects/mawda-app-2026/sites/x-mood-platform" or .=="projects/697303475139/sites/x-mood-platform")]|length==1' "$RUNNER_TEMP/scoped-sites.json" >/dev/null
           # Provider readback of live channel (pinned CLI list command is GET-only
           # on the already established Hosting resource). No preview channel.
-          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-before.json"
+          stage=channel_metadata_read
+          python3 scripts/scoped_hosting_diagnostics.py channels "$RUNNER_TEMP/scoped-channels-before.json"
+          stage=channel_identity
           jq -e '(.result.channels|length)==1 and (.result.channels[0].name|endswith("/channels/live"))' "$RUNNER_TEMP/scoped-channels-before.json" > /dev/null
+          stage=previous_release_and_live_bytes
           if [[ -z "$PRIOR_RELEASE_RUN$PRIOR_BUILD_RUN$PRIOR_SHA$PRIOR_MANIFEST" ]]; then
             jq -e '.result.channels[0].release == null' "$RUNNER_TEMP/scoped-channels-before.json" >/dev/null
             pre_status="$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' 'https://x-mood-platform.web.app/')"
@@ -186,6 +195,7 @@ jobs:
               cmp "$file" "$RUNNER_TEMP/previous-live-byte"
             done < <(find "$previous" -type f -print0)
           fi
+          stage=exact_artifact_staging
           deploy_dir="$RUNNER_TEMP/scoped-landing-deploy"
           mkdir "$deploy_dir"
           cp -a "$OUT/site" "$OUT/hosting.json" "$OUT/scope.json" "$OUT/artifact.sha256" "$deploy_dir/"
@@ -193,13 +203,16 @@ jobs:
           cmp .firebaserc "$deploy_dir/.firebaserc"
           (cd "$deploy_dir" && sha256sum -c artifact.sha256)
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          stage=channel_immediately_before
           # Recheck the provider channel immediately before publish.
-          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-immediately-before.json"
+          python3 scripts/scoped_hosting_diagnostics.py channels "$RUNNER_TEMP/scoped-channels-immediately-before.json"
           jq -e --slurpfile before "$RUNNER_TEMP/scoped-channels-before.json" '.result.channels[0].name==$before[0].result.channels[0].name and .result.channels[0].release==$before[0].result.channels[0].release' "$RUNNER_TEMP/scoped-channels-immediately-before.json" >/dev/null
           # No full firebase.json, no Firestore/Functions/Storage, no legacy
           # site, no SDK config, no credentials in artifact, no --force.
+          stage=exact_branded_publish
           (cd "$deploy_dir" && firebase deploy --config hosting.json --only hosting:branded --project mawda-app-2026 --non-interactive)
-          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-after.json"
+          stage=channel_readback
+          python3 scripts/scoped_hosting_diagnostics.py channels "$RUNNER_TEMP/scoped-channels-after.json"
           jq -e '(.result.channels|length)==1 and (.result.channels[0].name|endswith("/channels/live")) and (.result.channels[0].release.name|type=="string") and (.result.channels[0].release.version.name|type=="string")' "$RUNNER_TEMP/scoped-channels-after.json" >/dev/null
           jq '{channel:.result.channels[0].name,release:.result.channels[0].release.name,version:.result.channels[0].release.version.name}' "$RUNNER_TEMP/scoped-channels-after.json" > "$RUNNER_TEMP/scoped-hosting-release-identity.json"
       - name: Verify exact live bytes and deny protected paths; final device acceptance is separate

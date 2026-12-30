@@ -12,7 +12,9 @@ const FIRESTORE='https://firestore.googleapis.com/v1/';
 const ROOT='projects/'+IDENTITY.projectId+'/databases/(default)/documents/privacyAcknowledgements/';
 const fields=['uid','actorType','policyVersion','policyHash'];
 const mask=new URLSearchParams();for(const k of fields)mask.append('mask.fieldPaths',k);
-const SCOPE='OWN_CURRENT_PRIVACY_ACK_GET_READ_ONLY';
+export const USER_PRIVACY_SCOPE='OWN_CURRENT_PRIVACY_ACK_GET_READ_ONLY';
+export const APPROVED_PRIVACY_RULES_SHA256='8148618cc84e44ec5b202f83a47cff2a6eb16319939fba5fd85a6ef7e326395e';
+const SCOPE=USER_PRIVACY_SCOPE;
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const stamp=x=>Number.isSafeInteger(x)&&x>=0;
 const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -44,7 +46,8 @@ function exactAdmission(r,webApiKeySha256,at){
  if(!obj(r)||Object.entries(identity).some(([k,v])=>r[k]!==v)||
   r.accepted!==true||r.gatewayJwtVerificationEnabled!==true||r.gatewayFirebaseTokenAccepted!==true||
   r.firestoreAppCheckEnforced!==true||r.ownCurrentRevisionGetOnlyVerified!==true||r.noListOrWriteVerified!==true||
-  r.publicWebApiKeySha256!==webApiKeySha256||!digest(r.ownerDecisionSha256)||!digest(r.rulesReadbackSha256)||
+  r.rulesContentSha256!==APPROVED_PRIVACY_RULES_SHA256||r.providerFreeNoChargeVerified!==true||
+  r.quotaCapacityVerified!==true||!digest(r.quotaEvidenceSha256)||r.publicWebApiKeySha256!==webApiKeySha256||!digest(r.ownerDecisionSha256)||!digest(r.rulesReadbackSha256)||
   !digest(r.gatewayAcceptanceSha256)||!digest(r.runtimeAcceptanceSha256)||
   !stamp(r.verifiedAtMs)||r.verifiedAtMs>at||at-r.verifiedAtMs>60000||
   !stamp(r.expiresAtMs)||r.expiresAtMs<=at+1000||r.expiresAtMs-r.verifiedAtMs>300000)fail();
@@ -104,6 +107,7 @@ export function createPreparedSupabaseUserPrivacyRuntime({webApiKey,verifyRuntim
    const authQuery=new URLSearchParams({key:webApiKey,fields:'users(localId,validSince,disabled,emailVerified)'});
    // Official end-user Firebase account lookup: never an OAuth admin request
    // and never a client-supplied UID. Verify the revocation epoch before DB.
+   async function verifyAccount(){
    const accountReply=await providerJson(fetchImpl,AUTH+'?'+authQuery,{method:'POST',
     headers:{Accept:'application/json','Content-Type':'application/json','X-Firebase-AppCheck':appToken},body:JSON.stringify({idToken})},{timeout:timeout()});
    if(!Array.isArray(accountReply.data.users)||accountReply.data.users.length!==1)fail();
@@ -114,6 +118,15 @@ export function createPreparedSupabaseUserPrivacyRuntime({webApiKey,verifyRuntim
     principal.authTimeSeconds<Number(account.validSince)||
     (account.emailVerified!==undefined&&typeof account.emailVerified!=='boolean')||
     (principal.actorType==='member'&&(!principal.emailVerified||account.emailVerified!==true)))fail();
+   freshness(principal);
+   }
+   async function confirmAdmission(){
+    const current=exactAdmission(await verifyRuntimeAdmission(Object.freeze({...identity,publicWebApiKeySha256:keyDigest})),keyDigest,ms(now));
+    if(['ownerDecisionSha256','rulesReadbackSha256','gatewayAcceptanceSha256','runtimeAcceptanceSha256','quotaEvidenceSha256'].some(k=>current[k]!==admission[k]))fail();
+    freshness(principal);
+   }
+   await verifyAccount();
+   await confirmAdmission();
    // This is the ONLY Firestore path. The Firebase end-user ID token and
    // App Check token are forwarded, preserving Firebase Security Rules.
    // No general DB IAM identity or client-provided path is accepted.
@@ -127,7 +140,12 @@ export function createPreparedSupabaseUserPrivacyRuntime({webApiKey,verifyRuntim
     const values={};for(const k of fields){const value=record.data.fields[k]?.stringValue;if(typeof value==='string')values[k]=value}
     acknowledged=hasCurrentPrivacyAcknowledgement(values,principal.uid,principal.actorType);
    }
-   freshness(principal);
+   // An account or operator admission revoked while the read was in flight
+   // must not release an earlier valid result. No second database read and
+   // no admin token. Preserve the initial admission/token deadline.
+   await confirmAdmission();
+   await verifyAccount();
+   await confirmAdmission();
    return reply(200,{result:{acknowledged,policyVersion:PRIVACY_POLICY_VERSION,policyHash:PRIVACY_POLICY_HASH}},true);
   }catch{return blocked()}
  }});

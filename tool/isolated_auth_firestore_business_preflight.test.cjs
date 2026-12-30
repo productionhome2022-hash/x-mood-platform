@@ -1,0 +1,42 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{spawnSync}=require("node:child_process");
+const root=path.resolve(__dirname,".."),entry="functions/test/integration/email-verification-renewal.integration.test.js";
+const {planAuthFirestoreRoute,validateDaemonEnvironment}=require("../functions/scripts/verified-auth-firestore-business-preflight.cjs");
+const good=()=>({GCLOUD_PROJECT:"mawda-app-2026",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",FIREBASE_AUTH_EMULATOR_HOST:"127.0.0.1:9099",FIRESTORE_ENABLE_TRACING:"off"});
+test("combined scope requires exact official project and both precise emulator endpoints; never a Storage substitute",()=>{
+ assert.deepEqual(planAuthFirestoreRoute(good()).endpoints,{firestore:{host:"127.0.0.1",port:8080},auth:{host:"127.0.0.1",port:9099}});
+ for(const env of [{},{...good(),FIREBASE_AUTH_EMULATOR_HOST:undefined},{...good(),FIRESTORE_EMULATOR_HOST:undefined},{...good(),GCLOUD_PROJECT:""},{...good(),FIREBASE_PROJECT_ID:"other"},{...good(),FIRESTORE_EMULATOR_HOST:"127.0.0.1:9099"},{...good(),FIREBASE_AUTH_EMULATOR_HOST:"127.0.0.1:8080"},{...good(),FIREBASE_AUTH_EMULATOR_HOST:"auth.example:9099"},{...good(),GOOGLE_APPLICATION_CREDENTIALS:"present"},{...good(),FIREBASE_CONFIG:"{}"},{...good(),FIREBASE_STORAGE_EMULATOR_HOST:"127.0.0.1:9199"},{...good(),FIREBASE_DATABASE_EMULATOR_HOST:"127.0.0.1:9000"},{...good(),FUNCTIONS_EMULATOR_HOST:"127.0.0.1:5001"},{...good(),FIRESTORE_ENABLE_TRACING:"on"}])assert.throws(()=>planAuthFirestoreRoute(env));
+});
+test("real host combined entry and duplicate/spoofed daemon flags fail before any SDK import",()=>{
+ const file=path.join(root,entry),plain=spawnSync(process.execPath,[file],{env:good(),encoding:"utf8"});assert.notEqual(plain.status,0);assert.match(plain.stderr,/LAUNCHER_MODE_MISSING/);
+ const env={...good(),XMOOD_AUTH_FIRESTORE_BUSINESS_MODE:"same-process-local-only",XMOOD_FIRESTORE_JAVA_PID:String(process.pid),XMOOD_AUTH_DAEMON_PID:String(process.pid),XMOOD_PROOF_UID:String(process.getuid())};
+ for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
+ const duplicate=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(duplicate.status,0);assert.match(duplicate.stderr,/EMULATOR_PID_MISSING_OR_SAME/);
+ env.XMOOD_AUTH_DAEMON_PID=String(process.ppid);const spoof=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(spoof.status,0);assert.match(spoof.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
+ for(const r of [plain,duplicate,spoof])assert.doesNotMatch(r.stdout,/SAME_PROCESS_AUTH_FIRESTORE_BUSINESS_PREFLIGHT_PASS|AUTH_FIRESTORE_EMAIL_RENEWAL_CREDENTIAL_ATTEMPTS_ZERO/);
+});
+test("both daemons must prove exact command, env, namespace, UID and listener ownership",()=>{
+ const minimal="PATH=/usr/sbin:/usr/bin\0HOME=/home/sandbox\0LC_ALL=C\0";assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));assert.throws(()=>validateDaemonEnvironment(minimal+"HOME=/home/sandbox\0"));
+ const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-auth-firestore-business-preflight.cjs"),"utf8");
+ for(const marker of ["authDaemon !== expected","AUTH_DAEMON_COMMAND_MISMATCH","DAEMON_COMMAND_MISMATCH","DAEMON_LISTENER_NOT_OWNED","DAEMON_OR_PROCESS_UID_MISMATCH","CREDENTIAL_PATH_NOT_ISOLATED","EMULATOR_LISTENER_SCOPE_NOT_EXACT","READONLY_INPUT_NOT_PROVEN"])assert.ok(pre.includes(marker),marker);
+ assert.match(pre,/\["self", emulatorPid, authPid\]/);assert.match(pre,/\[\["0100007F:1F90",emulatorPid\],\["0100007F:238B",authPid\]\]/);
+});
+test("separate runner mounts, stages, hashes only fixed email renewal and verified daemon script; existing gates remain blocked",()=>{
+ const p=fs.readFileSync(path.join(root,"scripts/run-isolated-auth-firestore-business.sh"),"utf8"),pre=fs.readFileSync(path.join(root,"functions/scripts/verified-auth-firestore-business-preflight.cjs"),"utf8"),w=fs.readFileSync(path.join(root,".github/workflows/isolated-auth-firestore-business.yml"),"utf8");
+ for(const relative of [entry,"functions/scripts/isolated-auth-daemon.cjs","functions/scripts/verified-auth-firestore-business-preflight.cjs"]){
+  const absolute="/work/"+relative;assert.ok(p.includes(absolute+":*|"));assert.equal(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length,2);assert.equal(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length,4);assert.ok(pre.includes('"'+absolute+'"'));assert.ok(w.includes('"'+relative+'"'));
+ }
+ assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/integration\/email-verification-renewal.integration.test.js/);
+ assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);assert.match(p,/FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099/);
+ assert.match(p,/firebase-tools\/lib\/emulator\/auth\/index.js/);assert.match(p,/firebase-tools\/lib\/emulator\/auth\/server.js/);
+ assert.match(p,/release_authorized=false/);assert.match(p,/generic_admin_injection=NOT_RUN/);assert.match(p,/email_delivery_link_redemption=NOT_RUN/);assert.match(p,/storage=BLOCKED_OR_NOT_RUN/);
+ assert.match(w,/permissions:\n  contents: read/);assert.match(w,/persist-credentials: false/);assert.match(w,/ref: \$\{\{ github.sha \}\}/);assert.doesNotMatch(w,/id-token: write|secrets\.|firebase deploy|gcloud auth|billing/);
+ const generic=fs.readFileSync(path.join(root,"functions/scripts/verify-local-emulator-launch.cjs"),"utf8");assert.match(generic,/PRODUCTION_STORAGE_RESOURCE_ID_UNVERIFIED/);assert.match(generic,/ADMIN_EMULATOR_CLIENT_INJECTION_NOT_IMPLEMENTED/);
+});
+test("official Admin default app is injected after actual dual proof; fixture does not sign in or send email",()=>{
+ const s=fs.readFileSync(path.join(root,entry),"utf8");
+ assert.ok(s.indexOf("requireVerifiedAuthFirestoreRoute()")<s.indexOf('require("firebase-admin/app")'));assert.ok(s.indexOf("injectedDb.settings(")<s.indexOf('require("../../lib/index")'));
+ assert.match(s,/const credential=applicationDefault\(\)/);assert.match(s,/assert.strictEqual\(db,injectedDb/);assert.match(s,/assert.strictEqual\(auth,getAuth\(app\)\)/);assert.match(s,/credentialAttempts,0/);assert.match(s,/networkAttempts,0/);
+ assert.match(s,/auth.createUser\(\{ uid, email, emailVerified: true \}\)/);assert.doesNotMatch(s,/password:\s*["']|createCustomToken\(|signInWith|sendEmailVerification\(|sendSignInLinkToEmail/);
+ assert.match(s,/Local emulator fixture changes verified state/);
+});

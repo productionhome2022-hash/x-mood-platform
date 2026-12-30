@@ -35,7 +35,7 @@ test('launcher stages exact narrow inputs and tests only within new namespaces a
   assert.match(src,/\"\$stage\/sdk\/bin\/flutter\" pub get --enforce-lockfile/);
   assert.match(inside,/flutter test --no-pub --machine test\/widgets\/profile_member_block_controls_test\.dart/);
   assert.match(inside,/store\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/store_purchase_recovery_notice_test\.dart/);
-  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,3);
+  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,5);
   assert.match(src,/store\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/store_purchase_recovery_notice\.dart lib\/services\/store_purchase_intent\.dart lib\/services\/app_language_service\.dart test\/widgets\/store_purchase_recovery_notice_test\.dart assets\)/);
   assert.match(src,/\*\) die unreviewed-suite/);
   assert.match(src,/--inside "\$sha" "\$uid" "\$gid" "\$outer_net" "\$outer_mnt" "\$outer_pid" "\$suite"/);
@@ -92,7 +92,7 @@ test('arbitrary or explicitly empty suite is rejected before test launcher work'
 
 test('advertising suite stages its exact dependency closure and has a distinct diagnostic lane',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
-  const lane=workflow.slice(workflow.indexOf('  independent_advertising_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  const lane=workflow.slice(workflow.indexOf('  independent_advertising_widget:'),workflow.indexOf('  independent_inbox_widget:'));
   assert.match(lane,/needs: build_web/);
   assert.match(lane,/if: needs\.build_web\.result == 'success'/);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
@@ -169,4 +169,112 @@ test('Flutter tool package roots are resolved from the same exact lock in public
   assert.match(src,/sdk-tool-prep-lock-mutated/);
   assert.doesNotMatch(inside,/pub get(?! --offline)|--no-enforce-lockfile|PUB_HOSTED_URL=/);
   assert.ok(inside.indexOf('sdk-tool-source-mutated')<inside.indexOf('flutter test --no-pub'));
+});
+
+test('private inbox suite stages only provider-free presentation and named dependency closure',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_inbox_widget:'),workflow.indexOf('  independent_room_widget:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-inbox-widget-\$GITHUB_RUN_ATTEMPT" inbox/);
+  assert.match(lane,/name: isolated-inbox-widget-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_inbox_widget:')),/xmood-inbox-widget|isolated-inbox-widget/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  assert.match(src,/inbox\) prefix=INBOX_WIDGET/);
+  assert.match(inside,/inbox\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/private_inbox_session_test\.dart/);
+  assert.match(src,/inbox\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/private_inbox_view\.dart lib\/services\/direct_inbox_projection\.dart lib\/widgets\/language_switcher_button\.dart lib\/services\/app_language_service\.dart test\/widgets\/private_inbox_session_test\.dart assets\)/);
+  assert.match(read('scripts/verify-profile-widget-events.py'),/expected, prefix = EXPECTED_INBOX, "INBOX_WIDGET"/);
+  const adapter=read('lib/screens/conversations_screen.dart');
+  assert.match(adapter,/return PrivateInboxView\(/);
+  assert.match(adapter,/httpsCallable\('getMyDirectChats'\)/);
+  assert.doesNotMatch(inside,/flutter test[^\n]*\$suite|flutter test[^\n]*\$[1-9]/);
+});
+test('inbox literal suite rejects host namespace, arbitrary aliases and unreviewed dependency imports',()=>{
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const path=require('node:path');
+  const ns=kind=>execFileSync('stat',['-Lc','%i','/proc/self/ns/'+kind],{encoding:'utf8'}).trim();
+  const args=['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000',ns('net'),ns('mnt'),ns('pid')];
+  const host=spawnSync('bash',[...args,'inbox'],{encoding:'utf8'});
+  assert.equal(host.status,78);
+  assert.match(host.stderr,/INBOX_WIDGET_BLOCKED:namespace-not-fresh/);
+  for(const name of ['private_inbox_session_test.dart','inbox/../store','Inbox','inbox ']){
+    const rejected=spawnSync('bash',[...args,name],{encoding:'utf8'});
+    assert.equal(rejected.status,78);
+    assert.match(rejected.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+  }
+  const paths=['lib/widgets/private_inbox_view.dart','lib/services/direct_inbox_projection.dart',
+    'lib/widgets/language_switcher_button.dart','lib/services/app_language_service.dart','test/widgets/private_inbox_session_test.dart'];
+  for(const file of paths){
+    for(const [,dependency] of read(file).matchAll(/(?:import|export|part)\s+'([^']+)'/g)){
+      assert.doesNotMatch(dependency,/firebase|cloud_functions|direct_chat_screen|discovery_screen|main\.dart/);
+      const local=dependency.startsWith('package:x_mood_app/')?'lib/'+dependency.slice('package:x_mood_app/'.length):
+        dependency.startsWith('package:')||dependency.startsWith('dart:')?null:path.posix.normalize(path.posix.join(path.posix.dirname(file),dependency));
+      if(local) assert.ok(paths.includes(local),file+' imports unreviewed '+local);
+    }
+  }
+  const names=[...read(paths.at(-1)).matchAll(/\btest(?:Widgets)?\('([^']+)'/g)].map(m=>m[1]);
+  assert.equal(names.length,5);
+  const verifier=read('scripts/verify-profile-widget-events.py');
+  const expected=verifier.slice(verifier.indexOf('EXPECTED_INBOX ='),verifier.indexOf('def verify('));
+  for (const name of names) assert.ok(expected.includes('"'+name+'"'));
+});
+
+test('room suite stages only provider-free entry controls and named dependency closure',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_room_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-room-widget-\$GITHUB_RUN_ATTEMPT" room/);
+  assert.match(lane,/name: isolated-room-widget-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_room_widget:')),/xmood-room-widget|isolated-room-widget/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  assert.match(src,/room\) prefix=ROOM_WIDGET/);
+  assert.match(inside,/room\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/room_entry_actions_test\.dart/);
+  assert.match(src,/room\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/room_entry_actions\.dart lib\/services\/room_entry_projection\.dart lib\/services\/app_language_service\.dart test\/widgets\/room_entry_actions_test\.dart assets\)/);
+  assert.match(read('scripts/verify-profile-widget-events.py'),/expected, prefix = EXPECTED_ROOM, "ROOM_WIDGET"/);
+  const adapter=read('lib/screens/rooms_screen.dart');
+  assert.match(adapter,/RoomEntryActions\(room: room, joined: joined/);
+  assert.match(adapter,/_callRoomService\(FirebaseFunctions\.instance\.httpsCallable\('joinRoom'\), \{'roomId': id\}\)/);
+  assert.doesNotMatch(inside,/flutter test[^\n]*\$suite|flutter test[^\n]*\$[1-9]/);
+});
+test('room literal suite rejects host namespace, arbitrary aliases and provider imports',()=>{
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const path=require('node:path');
+  const ns=kind=>execFileSync('stat',['-Lc','%i','/proc/self/ns/'+kind],{encoding:'utf8'}).trim();
+  const args=['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000',ns('net'),ns('mnt'),ns('pid')];
+  const host=spawnSync('bash',[...args,'room'],{encoding:'utf8'});
+  assert.equal(host.status,78);
+  assert.match(host.stderr,/ROOM_WIDGET_BLOCKED:namespace-not-fresh/);
+  for(const name of ['room_entry_actions_test.dart','room/../store','rooms','Room','room ']){
+    const rejected=spawnSync('bash',[...args,name],{encoding:'utf8'});
+    assert.equal(rejected.status,78);
+    assert.match(rejected.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+  }
+  const paths=['lib/widgets/room_entry_actions.dart','lib/services/room_entry_projection.dart',
+    'lib/services/app_language_service.dart','test/widgets/room_entry_actions_test.dart'];
+  for(const file of paths){
+    for(const [,dependency] of read(file).matchAll(/(?:import|export|part)\s+'([^']+)'/g)){
+      assert.doesNotMatch(dependency,/firebase|cloud_functions|chat_room_screen|rooms_screen|room_moderation_screen|main\.dart/);
+      const local=dependency.startsWith('package:x_mood_app/')?'lib/'+dependency.slice('package:x_mood_app/'.length):
+        dependency.startsWith('package:')||dependency.startsWith('dart:')?null:path.posix.normalize(path.posix.join(path.posix.dirname(file),dependency));
+      if(local) assert.ok(paths.includes(local),file+' imports unreviewed '+local);
+    }
+  }
+  const names=[...read(paths.at(-1)).matchAll(/\btest(?:Widgets)?\('([^']+)'/g)].map(m=>m[1]);
+  assert.equal(names.length,4);
+  const verifier=read('scripts/verify-profile-widget-events.py');
+  const expected=verifier.slice(verifier.indexOf('EXPECTED_ROOM ='),verifier.indexOf('def verify('));
+  for (const name of names) assert.ok(expected.includes('"'+name+'"'));
 });
