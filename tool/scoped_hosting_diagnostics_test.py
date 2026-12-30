@@ -82,6 +82,9 @@ class Diagnostics(unittest.TestCase):
         self.assertNotIn('upload-artifact', text)
         self.assertNotIn('id-token: write', text)
         self.assertIn('persist-credentials: false', text)
+        self.assertIn('fetch-depth: 0', text)
+        self.assertIn('issues: read', text)
+        self.assertNotIn('issues: write', text)
 
 if __name__ == '__main__':
     unittest.main()
