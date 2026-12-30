@@ -75,7 +75,31 @@ html[data-theme=light] .tagline{--tag:linear-gradient(90deg,#164db1,#682c87,#981
  html[lang=ar] .identity{width:min(600px,57%);margin:clamp(85px,9vw,140px) 14px 0 0;padding:0 6px;container-type:inline-size}
  /* The default system face was visually rejected by the owner for this
     particular heading. Use available Arabic-capable system fallbacks only. */
- html[lang=ar] .tagline{font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,system-ui,sans-serif;font-size:clamp(12px,2.8cqi,22px);font-weight:650;line-height:1.75;white-space:nowrap;max-width:none;text-wrap:nowrap;text-align:center;letter-spacing:normal}
+ html[lang=ar] .tagline{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,system-ui,sans-serif;--identity-size:clamp(13px,3.35cqi,23px);font-size:var(--identity-size);font-weight:600;line-height:1.75;white-space:nowrap;max-width:none;text-wrap:nowrap;text-align:center;letter-spacing:normal}
  html[lang=ar][data-theme=light] .tagline{--tag:linear-gradient(90deg,#075494 0%,#23318f 32%,#751998 63%,#9f145e 88%,#8c461b 100%);filter:drop-shadow(0 1px 0 #e8f6ff99)}
  html[lang=ar][data-theme=dark] .tagline{--tag:linear-gradient(90deg,#78edff 0%,#a6b1ff 32%,#d1a3ff 57%,#ffb1e6 79%,#ffdd9c 100%);filter:drop-shadow(0 2px 3px #050919)}
+}
+
+/* Exact fit of locally available Arabic glyphs; never crop, wrap or overlap. */
+@media(min-width:1050px) and (min-aspect-ratio:4/3){
+ html[lang=ar] .tagline[data-fit="98"]{font-size:calc(var(--identity-size)*0.98)}
+ html[lang=ar] .tagline[data-fit="96"]{font-size:calc(var(--identity-size)*0.96)}
+ html[lang=ar] .tagline[data-fit="94"]{font-size:calc(var(--identity-size)*0.94)}
+ html[lang=ar] .tagline[data-fit="92"]{font-size:calc(var(--identity-size)*0.92)}
+ html[lang=ar] .tagline[data-fit="90"]{font-size:calc(var(--identity-size)*0.90)}
+ html[lang=ar] .tagline[data-fit="88"]{font-size:calc(var(--identity-size)*0.88)}
+ html[lang=ar] .tagline[data-fit="86"]{font-size:calc(var(--identity-size)*0.86)}
+ html[lang=ar] .tagline[data-fit="84"]{font-size:calc(var(--identity-size)*0.84)}
+ html[lang=ar] .tagline[data-fit="82"]{font-size:calc(var(--identity-size)*0.82)}
+ html[lang=ar] .tagline[data-fit="80"]{font-size:calc(var(--identity-size)*0.80)}
+ html[lang=ar] .tagline[data-fit="78"]{font-size:calc(var(--identity-size)*0.78)}
+ html[lang=ar] .tagline[data-fit="76"]{font-size:calc(var(--identity-size)*0.76)}
+ html[lang=ar] .tagline[data-fit="74"]{font-size:calc(var(--identity-size)*0.74)}
+ html[lang=ar] .tagline[data-fit="72"]{font-size:calc(var(--identity-size)*0.72)}
+ html[lang=ar] .tagline[data-fit="70"]{font-size:calc(var(--identity-size)*0.70)}
+ html[lang=ar] .tagline[data-fit="68"]{font-size:calc(var(--identity-size)*0.68)}
+ html[lang=ar] .tagline[data-fit="66"]{font-size:calc(var(--identity-size)*0.66)}
+ html[lang=ar] .tagline[data-fit="64"]{font-size:calc(var(--identity-size)*0.64)}
+ html[lang=ar] .tagline[data-fit="62"]{font-size:calc(var(--identity-size)*0.62)}
+ html[lang=ar] .tagline[data-fit="60"]{font-size:calc(var(--identity-size)*0.60)}
 }
