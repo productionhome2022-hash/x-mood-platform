@@ -3,7 +3,7 @@
 // candidates for Dart; this cannot prove semantic reachability or closure.
 // All inventory entries remain BLOCKED_UNMAPPED until separately reviewed.
 const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto"),{execFileSync}=require("node:child_process");
-const {callableTargets,buildCallableResolver,getUniqueNamedImport,directCallableFactoryProof}=require("./scoped-callable-static.cjs");
+const {callableTargets,buildCallableResolver,getUniqueNamedImport,directCallableFactoryProof,directObjectCallableFactoryProof,objectCallablePropertyImport}=require("./scoped-callable-static.cjs");
 const repo=path.resolve(process.argv[2]||".");
 const sha=process.argv[3]||"HEAD";
 const git=(...args)=>execFileSync("git",args,{cwd:repo,encoding:"utf8",maxBuffer:32*1024*1024,env:{...process.env,GIT_NO_LAZY_FETCH:"1"}});
@@ -83,10 +83,10 @@ for(const file of selected){
      const init=d.initializer,trigger=init&&ts.isCallExpression(init)?callName(init.expression):null;
      const factoryImport=init&&ts.isCallExpression(init)&&!init.questionDotToken&&ts.isIdentifier(init.expression)
       ?getUniqueNamedImport(ts,source,init.expression.text):null;
-     add(file,line(d),triggerKinds.has(trigger)?"BACKEND_TRIGGER":"EXPORTED_BINDING",d.name.text,d.getText(source),{trigger:triggerKinds.has(trigger)?trigger:null,aliasTarget:init&&ts.isIdentifier(init)?init.text:null,factoryImport});
+     add(file,line(d),triggerKinds.has(trigger)?"BACKEND_TRIGGER":"EXPORTED_BINDING",d.name.text,d.getText(source),{trigger:triggerKinds.has(trigger)?trigger:null,aliasTarget:init&&ts.isIdentifier(init)?init.text:null,factoryImport,factoryPropertyImport:objectCallablePropertyImport(ts,source,d)});
     }
    }
-  }else if(ts.isFunctionDeclaration(n)&&exported(n))add(file,line(n),"EXPORTED_FUNCTION",n.name?.text||"<anonymous>",n.getText(source),{directCallableFactory:directCallableFactoryProof(ts,source,n)});
+  }else if(ts.isFunctionDeclaration(n)&&exported(n))add(file,line(n),"EXPORTED_FUNCTION",n.name?.text||"<anonymous>",n.getText(source),{directCallableFactory:directCallableFactoryProof(ts,source,n),directObjectCallableFactory:directObjectCallableFactoryProof(ts,source,n)});
   else if(ts.isExportDeclaration(n)){
    if(n.exportClause&&ts.isNamedExports(n.exportClause))for(const e of n.exportClause.elements)add(file,line(e),"REEXPORT",e.name.text,e.getText(source),{sourceSymbol:e.propertyName?.text||e.name.text,moduleSpecifier:n.moduleSpecifier&&ts.isStringLiteralLike(n.moduleSpecifier)?n.moduleSpecifier.text:null});
    else add(file,line(n),"REEXPORT_WILDCARD","<wildcard>",n.getText(source));
@@ -110,7 +110,7 @@ const npmTests=Object.keys(p.scripts||{}).filter(n=>n==="test"||n.startsWith("te
 const counts={};for(const r of rows)counts[r.kind]=(counts[r.kind]||0)+1;
 // Follow only the canonical deployed entrypoint's explicit local definitions,
 // reexports and aliases. The finite lexical cases remain candidates, not proof.
-const resolveCallable=buildCallableResolver(rows);
+const resolveCallable=buildCallableResolver(rows,allPaths);
 const clientCandidates=rows.filter(r=>r.kind==="DART_CALLABLE_SITE").map(r=>{
  const targets=r.staticTargets||[];
  const targetMatches=targets.map(resolveCallable);

@@ -1,0 +1,41 @@
+'use strict';
+const fs=require('node:fs');const {test}=require('node:test');const assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+test('fixed member notification entry uses existing member-scoped callables and no arbitrary target UID',()=>{
+  const shell=read('lib/screens/main_user_screen.dart'),adapter=read('lib/screens/notification_center_screen.dart'),
+    handler=read('functions/src/member-notification-handlers.ts');
+  assert.match(shell,/NotificationCenterScreen\(currentUserId:widget.userId\)/);
+  assert.match(adapter,/MemberNotificationView\(memberUid:currentUserId/);
+  assert.match(adapter,/!user.isAnonymous&&user.emailVerified/);assert.match(adapter,/auth.userChanges\(\).map\(member\)/);
+  assert.match(adapter,/httpsCallable\('getMyNotifications'\).call\(\{'locale':locale\}\)/);
+  assert.match(adapter,/httpsCallable\('markNotificationRead'\).call\(\{'notificationId':id\}\)/);
+  assert.equal((adapter.match(/requireSession\(\);/g)||[]).length,4);
+  assert.doesNotMatch(adapter,/FirebaseFirestore|targetUid|senderUid|Navigator/);
+  assert.equal((handler.match(/db\.collection\("users"\)\.doc\(actor\.uid\)/g)||[]).length,2);
+  assert.match(handler,/const actor = authenticatedMember\(request\)/);
+  assert.match(handler,/const query = memberRef\.collection\("notifications"\)\.orderBy\("createdAt", "desc"\)\.limit\(50\)/);
+  assert.match(handler,/const notificationRef = memberRef\.collection\("notifications"\)\.doc\(notificationId\)/);
+  assert.match(handler,/assertCurrentMember\(member, actor\);\s*const notifications = await transaction\.get\(query\)/);
+  assert.match(handler,/assertCurrentMember\(member, actor\);\s*transaction\.update\(notificationRef/);
+  assert.doesNotMatch(handler,/request\.data\?\.(?:uid|targetUid|senderUid)/);
+  assert.match(handler,/return \{ notificationId, isRead: true \}/);
+});
+test('real notification view fails closed on malformed projection, no message preview, stale session or false receipt',()=>{
+  const view=read('lib/widgets/member_notification_view.dart'),projection=read('lib/services/member_notification_projection.dart');
+  assert.match(projection,/raw\['notifications'\] is! List/);
+  assert.match(projection,/rows.length>50/);assert.match(projection,/!seen.add/);
+  assert.match(projection,/raw.length==2/);
+  assert.match(projection,/!value.codeUnits.any\(\(unit\)=>unit==0x2f\|\|unit==0x5c\|\|unit<0x20\|\|unit==0x7f\)/);
+  assert.match(projection,/raw\['notificationId'\]==id&&raw\['isRead'\]==true/);
+  assert.match(projection,/title:privateMessage\?'':title/);
+  assert.match(projection,/body:privateMessage\?'':body/);
+  assert.match(view,/_invalidated=true;_readEpoch\+\+;_items=const \[\]/);
+  assert.match(view,/epoch!=_readEpoch\|\|locale!=AppLanguageService.languageCode/);
+  assert.match(view,/_marking=id;_unconfirmed=false/);
+  assert.match(view,/MemberNotificationProjection.exactReadReceipt\(reply,id\)/);
+  assert.match(view,/await _read\(force:true\)/);
+  assert.match(view,/if\(_mutation!=null\)return _mutation!/);
+  assert.match(view,/if\(!_loading&&_items.isEmpty\)/);
+  assert.match(view,/AppLanguageService.currentLocale.addListener/);
+  assert.doesNotMatch(view+projection,/FirebaseAuth|FirebaseFunctions|FirebaseFirestore|Navigator|print\(|debugPrint|SharedPreferences/);
+});

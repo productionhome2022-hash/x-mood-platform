@@ -17,6 +17,8 @@ on:
       - "functions/test/rules/firestore-notification-business.test.js"
       - "functions/src/member-notification-handlers.ts"
       - "functions/src/email-verification-enforcement.ts"
+      - "functions/src/member-access.ts"
+      - "functions/src/verification-reward-policy.ts"
       - "functions/src/shared/p02SecurityGuards.ts"
       - "functions/src/index.ts"
   workflow_dispatch:

@@ -28,7 +28,7 @@ test("daemon environment and immutable source are constrained; no generic interl
  assert.doesNotThrow(()=>validateDaemonEnvironment(minimal));assert.throws(()=>validateDaemonEnvironment(minimal+"EXTRA=present\0"));
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  assert.match(p,/FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY/);
- assert.match(p,/business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_ADVERTISING_INTAKE_DIRECT_TEXT_READ_OWNER_CONTROL_NEGATIVE_PUSH_TOKEN_ROOM_EVENTS_AND_WALLET_TRANSFER_MEMBER_ONLY/);
+ assert.match(p,/business_handler_injection=GUEST_PRIVACY_PREMIUM_PROFILE_ADVERTISING_INTAKE_DIRECT_TEXT_READ_OWNER_CONTROL_NEGATIVE_PUSH_TOKEN_ROOM_EVENTS_WALLET_TRANSFER_MEMBER_AND_DIRECT_CALL_SIGNALING_ONLY/);
  assert.match(p,/generic_admin_injection=NOT_RUN/);
  assert.match(p,/release_authorized=false/);
  assert.match(p,/--project_id mawda-app-2026 --single_project_mode true/);
@@ -85,7 +85,7 @@ test("compiled business inputs are commit-derived, read-only and hashed; exact r
  assert.match(p,/compiled-business-file-unverified/);assert.match(p,/record_digest "\$file" "work\/\$relative"/);
  const entries=p.match(/^  readonly -a test_entries=\(\n((?:    \/work\/functions\/test\/[A-Za-z0-9._/-]+\n)+)  \)$/m);
  assert.ok(entries);
- assert.deepEqual(entries[1].trim().split(/\s+/),["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js",...["guest-privacy","premium-profile","advertising-intake","direct-text-read","owner-control-negative","push-token","room-events","wallet-transfer-member"].map(n=>"/work/functions/test/integration/"+n+".integration.test.js")]);
+ assert.deepEqual(entries[1].trim().split(/\s+/),["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js",...["guest-privacy","premium-profile","advertising-intake","direct-text-read","owner-control-negative","push-token","room-events","wallet-transfer-member","direct-call-signaling"].map(n=>"/work/functions/test/integration/"+n+".integration.test.js")]);
  assert.match(p,/--test --test-concurrency=1 --test-reporter=tap "\$\{test_entries\[@\]\}"/);
  assert.match(p,/readonly expected_entries="\$\{#test_entries\[@\]\}"/);
  assert.match(p,/verify_admin_suite_tap "\$HOME\/results.tap" "\$expected_entries" "\$expected_tests"/);
@@ -258,4 +258,27 @@ test("wallet member lane covers exactly three legacy transfer cases, never the e
  for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
  const spoof=spawnSync(process.execPath,[path.join(root,relative)],{env,encoding:"utf8"});assert.notEqual(spoof.status,0);assert.match(spoof.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
  for(const r of [plain,spoof])assert.doesNotMatch(r.stdout,/SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS|WALLET_TRANSFER_MEMBER_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO/);
+});
+
+test("direct-call lane contains exactly four unchanged legacy direct cases plus a group-plane denial, not six blocked group/mixed cases",()=>{
+ const relative="functions/test/integration/direct-call-signaling.integration.test.js",absolute="/work/"+relative;
+ const source=fs.readFileSync(path.join(root,relative),"utf8"),legacy=fs.readFileSync(path.join(root,"functions/test/integration/call-signaling.integration.test.js"),"utf8");
+ const selected=['test("direct call lifecycle','test("expired ringing calls','test("server enforces rolling','test("server starts a non-resettable'];
+ const testBodies=text=>[...text.matchAll(/^test\("/gm)].map((hit,i,all)=>text.slice(hit.index,all[i+1]?.index??text.length).trimEnd());
+ const legacyCases=testBodies(legacy),candidateCases=testBodies(source);
+ assert.equal(legacyCases.length,10);assert.equal(candidateCases.length,5);
+ for(let i=0;i<selected.length;i++)assert.equal(candidateCases[i],legacyCases.find(body=>body.startsWith(selected[i])));
+ assert.match(candidateCases[4],/GROUP|group media plane remains unavailable/);assert.match(candidateCases[4],/SFU/);assert.match(candidateCases[4],/\[session,groupLock,quota\]/);
+ assert.match(source,/six group\/mixed provider-dependent cases remain BLOCKED/);assert.doesNotMatch(source,/GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED|platformOwner|sign_in_second_factor|requireInjectedAdminClient/);
+ assert.ok(source.indexOf('CALL_USAGE_POLICY_REF.delete()')<source.indexOf('injectedDb.terminate()'));
+ const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8"),pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8"),workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
+ assert.ok(p.includes(absolute+":*|"));assert.equal(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length,2);
+ assert.equal(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length,4);
+ assert.ok(pre.includes('"'+absolute+'"'));assert.ok(workflow.includes('"'+relative+'"'));
+ assert.match(p,/direct-call-signaling-injection-proof-missing/);
+ const plain=spawnSync(process.execPath,[path.join(root,relative)],{env:good(),encoding:"utf8"});assert.notEqual(plain.status,0);assert.match(plain.stderr,/LAUNCHER_MODE_MISSING/);
+ const env={...good(),XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE:"same-process-local-only",XMOOD_FIRESTORE_JAVA_PID:String(process.pid),XMOOD_PROOF_UID:String(process.getuid())};
+ for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
+ const spoof=spawnSync(process.execPath,[path.join(root,relative)],{env,encoding:"utf8"});assert.notEqual(spoof.status,0);assert.match(spoof.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
+ for(const r of [plain,spoof])assert.doesNotMatch(r.stdout,/SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS|DIRECT_CALL_SIGNALING_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO/);
 });

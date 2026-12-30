@@ -74,6 +74,15 @@ EXPECTED_SUPPORT_ENTRY = {
     "support entries show exact localized notice and retain stage at 768.0",
 }
 
+EXPECTED_NOTIFICATION_UI = {
+    "notification projection rejects malformed duplicate and oversized lists and hides private preview fields",
+    "malformed notification response is retryable error not empty list at mobile width",
+    "read action locks before reply and requires exact receipt plus fresh server projection",
+    "locale change supersedes pending read and private preview is never rendered",
+    "pull refresh remains pending until verified read completes and does not issue duplicate requests",
+    "logout and same UID relogin invalidate pending acknowledgment and redact prior notices",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -93,6 +102,8 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_INCOMING_CALL, "INCOMING_CALL_ROUTE"
     elif suite == "support_entry":
         expected, prefix = EXPECTED_SUPPORT_ENTRY, "SUPPORT_ENTRY_WIDGET"
+    elif suite == "notification_ui":
+        expected, prefix = EXPECTED_NOTIFICATION_UI, "MEMBER_NOTIFICATION_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -127,6 +138,7 @@ def verify(data, suite="profile"):
     direct_chat_loaders = 0
     incoming_call_loaders = 0
     support_entry_loaders = 0
+    notification_ui_loaders = 0
     for i, record in starts.items():
         result = finishes[i]
         if result.get("result") != "success" or result.get("skipped") is not False or result.get("retried") is True:
@@ -177,6 +189,13 @@ def verify(data, suite="profile"):
                 }:
                     raise ValueError("unexpected support entry suite loader")
                 support_entry_loaders += 1
+            if suite == "notification_ui":
+                if record.get("name") not in {
+                    "loading test/widgets/member_notification_view_test.dart",
+                    "loading /work/test/widgets/member_notification_view_test.dart",
+                }:
+                    raise ValueError("unexpected notification suite loader")
+                notification_ui_loaders += 1
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -187,6 +206,8 @@ def verify(data, suite="profile"):
         raise ValueError("incoming call suite loader inventory mismatch")
     if suite == "support_entry" and support_entry_loaders != 1:
         raise ValueError("support entry suite loader inventory mismatch")
+    if suite == "notification_ui" and notification_ui_loaders != 1:
+        raise ValueError("notification suite loader inventory mismatch")
     if len(passed) != len(expected) or set(passed) != expected:
         raise ValueError("reviewed widget test inventory mismatch")
     return {"status": prefix + "_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
@@ -196,5 +217,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call|support_entry]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call|support_entry|notification_ui]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

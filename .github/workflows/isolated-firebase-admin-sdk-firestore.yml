@@ -23,6 +23,8 @@ on:
       - "functions/test/integration/push-token.integration.test.js"
       - "functions/test/integration/room-events.integration.test.js"
       - "functions/test/integration/wallet-transfer-member.integration.test.js"
+      - "functions/test/integration/direct-call-signaling.integration.test.js"
+      - "functions/test/integration/call-signaling.integration.test.js"
       - "functions/test/integration/wallet-store.integration.test.js"
       - "functions/tsconfig.json"
       - "functions/src/**"

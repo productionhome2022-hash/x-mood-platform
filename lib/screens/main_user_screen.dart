@@ -295,7 +295,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       case MemberSection.home:
         return const _HomeDashboardPanel();
       case MemberSection.notifications:
-        return const NotificationCenterScreen();
+        return NotificationCenterScreen(currentUserId:widget.userId);
       case MemberSection.chats:
         return ConversationsScreen(currentUserId: widget.userId);
       case MemberSection.stores:
