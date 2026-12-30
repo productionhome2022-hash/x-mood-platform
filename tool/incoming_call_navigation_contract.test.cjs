@@ -1,0 +1,25 @@
+'use strict';
+const fs=require('node:fs');const {test}=require('node:test');const assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8');
+test('raw pushes dispatch only canonical transaction navigation proof; existing polling unchanged',()=>{
+  const ui=read('lib/screens/main_user_screen.dart'),guard=read('lib/services/incoming_call_route_guard.dart'),server=read('functions/src/index.ts'),domain=read('functions/src/incoming-call-navigation.ts');
+  const route=ui.slice(ui.indexOf('Future<void> _openIncomingCallTarget'),ui.indexOf('Future<void> _signOut'));
+  assert.match(route,/httpsCallable\('getActiveCall'\).call\(\{'navigationIntent':intent\}\)/);
+  assert.match(route,/proof\['roomKind'\]=='private'/);assert.match(route,/isPublicRoom:false/);
+  assert.doesNotMatch(route,/data\['targetId'\]|data\['scope'\]|_pushInStage|isSuperAdmin:|isModerator:|isRoomOwner:/);
+  assert.match(route,/_stageTopNames\[selected\]==top/);assert.match(route,/_incomingNavigationEpoch==epoch/);
+  assert.match(ui,/_incomingRoute.close\(\)/);
+  assert.match(ui,/currentUser\?\.isAnonymous==false/);
+  assert.match(guard,/raw\['navigationAllowed'\]!=true/);
+  assert.match(guard,/_opened.contains\(request\['callId'\]\)/);
+  const api=server.slice(server.indexOf('export const getActiveCall'),server.indexOf('export const cleanupExpiredCallSignals'));
+  const branch=api.slice(0,api.indexOf('const candidates'));
+  assert.match(branch,/db.runTransaction\(transaction => resolveIncomingCallNavigation/);
+  assert.match(branch,/transaction.get\(db.doc\(path\)\)/);
+  assert.match(branch,/appVerified:typeof request.app\?\.appId/);
+  assert.doesNotMatch(branch,/transaction\.(?:set|create|update|delete)|getMessaging|startCall|respondToCall/);
+  assert.match(domain,/hasExactRoomCallRentalBinding/);assert.match(domain,/directChatMembersEligible/);
+  assert.match(domain,/call.lockCollectionVersion!==2/);
+  assert.match(domain,/roomKind:"private" as const/);
+  assert.doesNotMatch(domain,/getFirestore|initializeApp|process.env|createToken|provider.*secret/);
+});

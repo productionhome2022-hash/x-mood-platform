@@ -8,7 +8,7 @@
   "firestoreRulesState": "LIVE_READBACK_VERIFIED",
   "billingState": "SPARK_NO_BILLING_VERIFIED",
   "functionsState": "ABSENT_OR_DISABLED_VERIFIED",
-  "newSiteState": "SCOPED_LANDING_LIVE_VERIFIED",
+  "newSiteState": "SCOPED_COMPOSITE_LIVE_VERIFIED",
   "legacyAndOldClients": "EXCLUDED_NOT_ASSERTED_DISABLED",
   "authProviderState": "NOT_ASSERTED_DISABLED_NO_ARTIFACT_CONSUMER",
   "protectedServicesScope": "NO_NEW_ACCESS_NO_PROVIDER_MUTATION",
@@ -53,5 +53,50 @@
   "privacySelfReadDecisionUtc": "2026-12-30T11:08:55.067989Z",
   "privacySelfReadApprovedSourceSha": "9b5ab455c37fb7671b36a04b7e760035533019c3",
   "privacySelfReadDecisionScope": "FIRESTORE_SELF_PRIVACY_GET_ONLY",
-  "priorLiveRulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f"
+  "priorLiveRulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
+  "scopedCompositeLiveReleaseEvidence": {
+    "scope": "PUBLIC_LANDING_PWA_COMPOSITE_REPLACEMENT_ONLY",
+    "sourceSha": "bacbfe4eaec939e931d26ff1ed11189095cb95d8",
+    "manifestSha256": "41aee4b2988662c9c2c4c2be644b497bc61d4d1c4cccd7fdf9f568917522cb4e",
+    "buildRunId": "52749036332",
+    "buildRunAttempt": "1",
+    "candidateArtifactId": "18238873997",
+    "candidateArtifactSha256": "4958bd77d3aa0d273e13900fe417a4ea6518bf14561145f7ac1ddadc2ee80805",
+    "attestationArtifactId": "18241215144",
+    "attestationArtifactSha256": "741ae5ee4fc53f7990ebe89ec5d4276593194a51524736774471fc5ec10baa43",
+    "ownerCompositeAcceptanceEvidenceSha256": "efc8574dba7ae25d089101d8dfd0dcffbc9c6c07b68965c6700d37db1e018944",
+    "releaseRunId": "52753211169",
+    "releaseRunAttempt": "1",
+    "liveEvidenceArtifactId": "18241687646",
+    "liveEvidenceArtifactSha256": "3985f05f856d0628efe5f57acd9eae883c956288a22720b2f3184ac2c1017911",
+    "observedAtUtc": "2026-12-30T12:49:52Z",
+    "predecessorHostingReleaseIdentity": {
+      "channel": "projects/mawda-app-2026/sites/x-mood-platform/channels/live",
+      "release": "projects/mawda-app-2026/sites/x-mood-platform/channels/live/releases/1798602732218000",
+      "version": "projects/mawda-app-2026/sites/x-mood-platform/versions/72553d07d1e6bda4"
+    },
+    "hostingReleaseIdentity": {
+      "channel": "projects/mawda-app-2026/sites/x-mood-platform/channels/live",
+      "release": "projects/mawda-app-2026/sites/x-mood-platform/channels/live/releases/1798634977870000",
+      "version": "projects/mawda-app-2026/sites/x-mood-platform/versions/b879b5793c1208de"
+    },
+    "changedFiles": [
+      "landing.js"
+    ],
+    "independentProofFilesPreserved": 17,
+    "before": {
+      "actualLiveIdenticalFiles": 32,
+      "allConfiguredHeadersExact": true,
+      "protectedRoutes": "404"
+    },
+    "after": {
+      "actualLiveIdenticalFiles": 32,
+      "allConfiguredHeadersExact": true,
+      "protectedRoutes": "404"
+    },
+    "actualUserDeviceAcceptance": "NOT_RUN",
+    "accountAuthentication": "NOT_RUN",
+    "databaseAccess": "NONE",
+    "gatewayAcceptance": "NOT_RUN"
+  }
 }

@@ -618,6 +618,126 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  independent_direct_chat_state:
+    # Component-only test lane. It cannot satisfy emulator, actual-device or
+    # final governance acceptance and cannot publish or promote a candidate.
+    name: Independent isolated direct chat state tests (not release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated state tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: false
+      - name: Review state-only procedure and reject invalid terminal events
+        run: |
+          bash -n scripts/run-isolated-profile-widget.sh
+          node --test tool/isolated_profile_widget_contract.test.cjs tool/direct_chat_block_state_contract.test.cjs
+          python3 -m unittest discover -s tool -p test_verify_profile_widget_events.py
+      - name: Recheck exact current SHA before isolated launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - name: Run reviewed direct chat state tests with no production configuration or routed network
+        id: isolated_direct_chat_state
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/run-isolated-profile-widget.sh "$SHA" "$RUNNER_TEMP/xmood-direct-chat-state-$GITHUB_RUN_ATTEMPT" direct_chat
+      - name: Preserve exact-SHA component-only diagnostic evidence
+        if: always() && (steps.isolated_direct_chat_state.outcome == 'success' || steps.isolated_direct_chat_state.outcome == 'failure' || steps.isolated_direct_chat_state.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-direct-chat-state-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-direct-chat-state-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent_incoming_call_route:
+    # Component-only test lane. It cannot satisfy emulator, actual-device or
+    # final governance acceptance and cannot publish or promote a candidate.
+    name: Independent isolated incoming call route tests (not release acceptance)
+    needs: build_web
+    if: needs.build_web.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact current SHA for isolated state tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: false
+      - name: Review state-only procedure and reject invalid terminal events
+        run: |
+          bash -n scripts/run-isolated-profile-widget.sh
+          node --test tool/isolated_profile_widget_contract.test.cjs tool/incoming_call_navigation_contract.test.cjs
+          python3 -m unittest discover -s tool -p test_verify_profile_widget_events.py
+      - name: Recheck exact current SHA before isolated launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          test "$(gh api "repos/$REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - name: Run reviewed incoming call route tests with no production configuration or routed network
+        id: isolated_incoming_call_route
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          bash scripts/run-isolated-profile-widget.sh "$SHA" "$RUNNER_TEMP/xmood-incoming-call-route-$GITHUB_RUN_ATTEMPT" incoming_call
+      - name: Preserve exact-SHA component-only diagnostic evidence
+        if: always() && (steps.isolated_incoming_call_route.outcome == 'success' || steps.isolated_incoming_call_route.outcome == 'failure' || steps.isolated_incoming_call_route.outcome == 'cancelled')
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-incoming-call-route-${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/xmood-incoming-call-route-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 7
+
   independent_firestore_rules:
     name: Isolated Firestore Rules only (not Storage, Admin, or release acceptance)
     needs: build_web

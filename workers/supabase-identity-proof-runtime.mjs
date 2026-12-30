@@ -12,17 +12,31 @@ export const identityProofUidDigest=(uidSalt,uid)=>{if(!salt(uidSalt)||typeof ui
 const unavailable=()=>new Response(JSON.stringify({error:'NOT_AVAILABLE'}),{status:404,headers:{'Cache-Control':'private, no-store, max-age=0','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'}});
 const disabled=()=>Object.freeze({configured:false,fetch:unavailable});
 function admission(raw,now){try{if(typeof raw!=='string'||raw.length>4096)throw Error();const v=JSON.parse(raw);if(!v||Array.isArray(v)||Object.keys(v).sort().join(',')!=='approvalEvidenceSha256,enabled,endpoint,expiresAtMs,gatewayVerifyJwt,notBeforeMs,ownerUidSalt,ownerUidSha256,projectId,scope,sourceSha,webApiKeySha256,webAppId'||v.scope!==scope||v.enabled!==true||v.gatewayVerifyJwt!==true||v.projectId!==IDENTITY.projectId||v.webAppId!==IDENTITY.webAppId||v.endpoint!==IDENTITY_PROOF_ENDPOINT||!sha(v.sourceSha)||!hex(v.approvalEvidenceSha256)||!hex(v.webApiKeySha256)||!salt(v.ownerUidSalt)||!hex(v.ownerUidSha256)||!stamp(v.notBeforeMs)||!stamp(v.expiresAtMs)||v.expiresAtMs<=v.notBeforeMs||v.expiresAtMs-v.notBeforeMs>maxDuration||!stamp(now)||now<v.notBeforeMs||now>=v.expiresAtMs)return null;return Object.freeze(v);}catch{return null;}}
-/** Startup injection only; values cannot come from an HTTP request. The
- * independently checked provider Verify JWT setting is mandatory outside code;
- * this handler independently checks the exact Firebase tokens and owner binding.
- * A valid proof is deliberately incapable of making an authorization claim. */
-export function createOwnerIdentityProofRuntime({configJson,webApiKey,expectedSourceSha,now=Date.now,fetchImpl=globalThis.fetch}={}){
- if(typeof now!=='function'||typeof fetchImpl!=='function'||typeof webApiKey!=='string'||! /^AIza[A-Za-z0-9_-]{35}$/.test(webApiKey))return disabled();
- const config=admission(configJson,now());if(!config||!sha(expectedSourceSha)||config.sourceSha!==expectedSourceSha)return disabled();
- const live=()=>{const t=now();return stamp(t)&&t>=config.notBeforeMs&&t<config.expiresAtMs;};
+/** Trusted in-process config reader only; never supplied by an HTTP request.
+ * Re-reading Deno.env detects changes visible to this instance. It cannot
+ * guarantee provider-wide hot secret propagation or cancel existing IO.
+ * The absolute configured expiry remains mandatory even if the environment
+ * is stale. No generic IAM, account role or database authority is created. */
+export function createOwnerIdentityProofRuntime({readConfig,webApiKey,expectedSourceSha,now=Date.now,fetchImpl=globalThis.fetch}={}){
+ if(typeof readConfig!=='function'||typeof now!=='function'||typeof fetchImpl!=='function'||typeof webApiKey!=='string'||! /^AIza[A-Za-z0-9_-]{35}$/.test(webApiKey)||!sha(expectedSourceSha))return disabled();
+ const current=()=>{try{const raw=readConfig(),config=admission(raw,now());return config&&config.sourceSha===expectedSourceSha?{raw,config}:null;}catch{return null;}};
  const keyHash=digest(webApiKey);
- const handler=createPreparedFirebaseIdentityProof({webApiKey,now,fetchImpl,verifyProofAdmission:async i=>live()&&i.endpoint===config.endpoint&&i.verifyJwt===true&&i.projectId===config.projectId&&i.scope==='NO_DATA_IDENTITY_PROOF_ONLY'&&await keyHash===config.webApiKeySha256,verifyOwnerBinding:async p=>live()&&await identityProofUidDigest(config.ownerUidSalt,p.uid)===config.ownerUidSha256});
- return Object.freeze({configured:true,async fetch(request){return live()?handler.fetch(request):unavailable();}});
+ return Object.freeze({get configured(){return current()!==null;},async fetch(request){
+  const first=current();if(!first)return unavailable();
+  const {raw,config}=first;
+  let previous=now(),revoked=false;
+  const readProofDeadline=()=>{
+   if(revoked)return null;
+   const fresh=current(),t=now();
+   if(!stamp(t)||!stamp(previous)||t<previous||!fresh||fresh.raw!==raw||t>=config.expiresAtMs){revoked=true;return null;}
+   previous=t;return config.expiresAtMs;
+  };
+  const handler=createPreparedFirebaseIdentityProof({webApiKey,now,fetchImpl,readProofDeadline,
+   verifyProofAdmission:async i=>readProofDeadline()!==null&&i.endpoint===config.endpoint&&i.verifyJwt===true&&i.projectId===config.projectId&&i.scope==='NO_DATA_IDENTITY_PROOF_ONLY'&&await keyHash===config.webApiKeySha256&&readProofDeadline()!==null,
+   verifyOwnerBinding:async p=>readProofDeadline()!==null&&await identityProofUidDigest(config.ownerUidSalt,p.uid)===config.ownerUidSha256&&readProofDeadline()!==null});
+  const result=await handler.fetch(request);
+  return readProofDeadline()!==null?result:unavailable();
+ }});
 }
 export const OWNER_IDENTITY_PROOF_SCOPE=scope;
 export default disabled();

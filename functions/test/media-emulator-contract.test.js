@@ -177,7 +177,7 @@ function assertExactCombinedAuthFirestorePreflight(source) {
 }
 
 test("actual integration routing source has no alternate environment project literals", () => {
-  const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js", "advertising-intake.integration.test.js", "direct-text-read.integration.test.js", "owner-control-negative.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
+  const exactBusinessEntries = new Set(["guest-privacy.integration.test.js", "premium-profile.integration.test.js", "advertising-intake.integration.test.js", "direct-text-read.integration.test.js", "owner-control-negative.integration.test.js","push-token.integration.test.js","room-events.integration.test.js"].map(name=>path.join(root,"functions/test/integration",name)));
   const exactCombined=path.join(root,"functions/test/integration/email-verification-renewal.integration.test.js");
   let isolatedBusinessCount=0,combinedCount=0;
   for (const file of listSourceFiles(path.join(root, "functions/test/integration"))) {
@@ -194,7 +194,7 @@ test("actual integration routing source has no alternate environment project lit
 });
 
 test("exact business source contracts reject missing, late or environment-only spoofed gate",()=>{
- for(const name of ["guest-privacy.integration.test.js","premium-profile.integration.test.js","advertising-intake.integration.test.js","direct-text-read.integration.test.js","owner-control-negative.integration.test.js"]){
+ for(const name of ["guest-privacy.integration.test.js","premium-profile.integration.test.js","advertising-intake.integration.test.js","direct-text-read.integration.test.js","owner-control-negative.integration.test.js","push-token.integration.test.js","room-events.integration.test.js"]){
  const source=fs.readFileSync(path.join(root,"functions/test/integration",name),"utf8");
  assert.doesNotThrow(()=>assertExactIsolatedFirestorePreflight(source));
  const gate="const route=requireVerifiedAdminSdkRoute();";

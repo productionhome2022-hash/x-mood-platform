@@ -119,6 +119,7 @@ jobs:
           done
           python3 scripts/verify_scoped_landing_release.py verify "$SHA" "$OUT" "$BUILD_RUN" "$BUILD_ATTEMPT" "$EXPECTED_DIGEST" "$RUNNER_TEMP/scoped-landing-attestation/scoped-landing-attestation.json"
           python3 scripts/verify_constitution_governance.py
+          jq -e '(.newSiteState!="SCOPED_COMPOSITE_LIVE_VERIFIED") and (has("scopedCompositeLiveReleaseEvidence")|not)' scripts/landing-only/verified-provider-state.json >/dev/null || { echo "BLOCKED_STANDALONE_LANDING_SUPERSEDED_BY_COMPOSITE"; exit 1; }
       - name: Verify the exact previously accepted live artifact for an update
         run: |
           set -euo pipefail

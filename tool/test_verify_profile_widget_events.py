@@ -9,10 +9,10 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 def events(suite="profile"):
-    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart","safety":"safety_report_submission_test.dart"}[suite]
+    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart","safety":"safety_report_submission_test.dart","direct_chat":"direct_chat_block_state_test.dart","incoming_call":"incoming_call_route_guard_test.dart"}[suite]
     rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/"+filename}},
             {"type":"testDone","testID":0,"result":"success","skipped":False,"hidden":True}]
-    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM,"safety":module.EXPECTED_SAFETY}[suite]),1):
+    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM,"safety":module.EXPECTED_SAFETY,"direct_chat":module.EXPECTED_DIRECT_CHAT,"incoming_call":module.EXPECTED_INCOMING_CALL}[suite]),1):
         rows += [{"type":"testStart","test":{"id":i,"name":name}},
                  {"type":"testDone","testID":i,"result":"success","skipped":False,"hidden":False}]
     return rows+[{"type":"done","success":True}]
@@ -146,3 +146,63 @@ class WidgetEvents(unittest.TestCase):
             elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):
                 module.verify(encode(rows),"safety")
+
+    def test_direct_chat_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("direct_chat")), "direct_chat")
+        self.assertEqual(outcome["status"],"DIRECT_CHAT_STATE_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],4)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        for other in ("profile","store","advertising","inbox","room","safety"):
+            with self.assertRaises(ValueError): module.verify(encode(events(other)),"direct_chat")
+            with self.assertRaises(ValueError): module.verify(encode(events("direct_chat")),other)
+    def test_direct_chat_skipped_retry_mixed_and_wrong_loader_rejected(self):
+        for mutation in ("skip","retry","mixed","missing","loader"):
+            rows=events("direct_chat")
+            if mutation=="skip": rows[3]["skipped"]=True
+            elif mutation=="retry": rows[3]["retried"]=True
+            elif mutation=="mixed": rows[2]["test"]["name"]=next(iter(module.EXPECTED_INBOX))
+            elif mutation=="missing": del rows[2:4]
+            elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                module.verify(encode(rows),"direct_chat")
+    def test_direct_chat_requires_exact_single_hidden_loader(self):
+        rows=events("direct_chat")
+        rows[0]["test"]["name"]="loading /work/test/widgets/direct_chat_block_state_test.dart"
+        self.assertEqual(module.verify(encode(rows),"direct_chat")["testCount"],4)
+        del rows[:2]
+        with self.assertRaises(ValueError): module.verify(encode(rows),"direct_chat")
+        rows=events("direct_chat")
+        rows.insert(2,{"type":"testStart","test":{"id":99,"name":"loading test/widgets/direct_chat_block_state_test.dart"}})
+        rows.insert(3,{"type":"testDone","testID":99,"result":"success","skipped":False,"hidden":True})
+        with self.assertRaises(ValueError): module.verify(encode(rows),"direct_chat")
+
+    def test_incoming_call_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("incoming_call")), "incoming_call")
+        self.assertEqual(outcome["status"],"INCOMING_CALL_ROUTE_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],3)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        for other in ("profile","store","advertising","inbox","room","safety","direct_chat"):
+            with self.assertRaises(ValueError): module.verify(encode(events(other)),"incoming_call")
+            with self.assertRaises(ValueError): module.verify(encode(events("incoming_call")),other)
+    def test_incoming_call_skipped_retry_mixed_and_wrong_loader_rejected(self):
+        for mutation in ("skip","retry","mixed","missing","loader"):
+            rows=events("incoming_call")
+            if mutation=="skip": rows[3]["skipped"]=True
+            elif mutation=="retry": rows[3]["retried"]=True
+            elif mutation=="mixed": rows[2]["test"]["name"]=next(iter(module.EXPECTED_INBOX))
+            elif mutation=="missing": del rows[2:4]
+            elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                module.verify(encode(rows),"incoming_call")
+    def test_incoming_call_requires_exact_single_hidden_loader(self):
+        rows=events("incoming_call")
+        rows[0]["test"]["name"]="loading /work/test/widgets/incoming_call_route_guard_test.dart"
+        self.assertEqual(module.verify(encode(rows),"incoming_call")["testCount"],3)
+        del rows[:2]
+        with self.assertRaises(ValueError): module.verify(encode(rows),"incoming_call")
+        rows=events("incoming_call")
+        rows.insert(2,{"type":"testStart","test":{"id":99,"name":"loading test/widgets/incoming_call_route_guard_test.dart"}})
+        rows.insert(3,{"type":"testDone","testID":99,"result":"success","skipped":False,"hidden":True})
+        with self.assertRaises(ValueError): module.verify(encode(rows),"incoming_call")

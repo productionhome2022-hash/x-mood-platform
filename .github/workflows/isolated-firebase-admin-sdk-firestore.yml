@@ -20,6 +20,8 @@ on:
       - "functions/test/integration/advertising-intake.integration.test.js"
       - "functions/test/integration/direct-text-read.integration.test.js"
       - "functions/test/integration/owner-control-negative.integration.test.js"
+      - "functions/test/integration/push-token.integration.test.js"
+      - "functions/test/integration/room-events.integration.test.js"
       - "functions/tsconfig.json"
       - "functions/src/**"
   workflow_dispatch:

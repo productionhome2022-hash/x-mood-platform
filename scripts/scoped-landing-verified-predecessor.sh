@@ -13,7 +13,7 @@ sys.path.insert(0,"scripts")
 from verify_scoped_landing_release import provider_state
 provider_state(Path.cwd(), sys.argv[1])
 PY
-jq -e '.newSiteState=="SCOPED_LANDING_LIVE_VERIFIED"' "$record" >/dev/null
+jq -e '.newSiteState=="SCOPED_LANDING_LIVE_VERIFIED" and (has("scopedCompositeLiveReleaseEvidence")|not)' "$record" >/dev/null
 prior_sha="$(jq -er .scopedLiveReleaseEvidence.sourceSha "$record")"
 prior_manifest="$(jq -er .scopedLiveReleaseEvidence.manifestSha256 "$record")"
 prior_release="$(jq -er .scopedLiveReleaseEvidence.releaseRunId "$record")"

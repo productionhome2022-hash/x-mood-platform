@@ -2,6 +2,7 @@ import '../widgets/language_switcher_button.dart';
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:file_picker/file_picker.dart';
@@ -12,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/member_media_upload_service.dart';
 import '../services/app_language_service.dart';
 import '../services/direct_message_page.dart';
+import '../services/direct_chat_block_state.dart';
 import '../widgets/chat_audio_controls.dart';
 import 'safety_center_screen.dart';
 import 'x_mood_call_screen.dart';
@@ -46,8 +48,16 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   late Future<Map<String, dynamic>> _messagesFuture;
   bool _sending = false;
   bool _refreshing = false;
-  bool _peerBlocked = false;
-  bool _loadingBlockStatus = true;
+  late final DirectChatBlockState _block;
+  late final StreamSubscription<User?> _sessionSubscription;
+  bool _sessionInvalidated=false;
+  bool _conversationVerified=false;
+  bool get _sessionCurrent=>mounted&&!_sessionInvalidated&&
+      FirebaseAuth.instance.currentUser?.uid==widget.currentUserId&&
+      FirebaseAuth.instance.currentUser?.isAnonymous==false;
+  bool get _canCommunicate=>_sessionCurrent&&_conversationVerified&&_block.clear;
+  bool get _peerBlocked=>_block.blocked==true;
+  bool get _loadingBlockStatus=>_block.busy||_block.blocked==null;
   String _resolvedPeerUid = '';
   Timer? _refreshTimer;
   Timer? _callCheckTimer;
@@ -64,16 +74,30 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   @override
   void initState() {
     super.initState();
+    _resolvedPeerUid=DirectChatBlockState.validUid(widget.peerUid)&&widget.peerUid!=widget.currentUserId?widget.peerUid:'';
+    _block=DirectChatBlockState(sessionCurrent:()=>_sessionCurrent,currentPeer:()=>_resolvedPeerUid);
+    _sessionInvalidated=!_sessionCurrent;
+    _sessionSubscription=FirebaseAuth.instance.authStateChanges().listen((user){
+      if(user?.uid!=widget.currentUserId||user?.isAnonymous!=false)_invalidateSession();
+    },onError:(Object _) => _invalidateSession());
     _messagesFuture = _loadMessages();
-    _loadBlockStatus();
+    unawaited(_loadBlockStatus(waitForMessages:true));
     _callCheckTimer = Timer.periodic(const Duration(seconds: 2), (_) => _checkIncomingCall());
     _refreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
-      if (mounted && !_sending) _refresh();
+      if (_sessionCurrent && !_sending && !_block.busy) _refresh();
     });
   }
 
   @override
+  void didUpdateWidget(covariant DirectChatScreen oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.currentUserId!=widget.currentUserId||oldWidget.peerUid!=widget.peerUid||oldWidget.chatId!=widget.chatId)_invalidateSession();
+  }
+
+  @override
   void dispose() {
+    unawaited(_sessionSubscription.cancel());
+    _block.invalidate();
     _refreshTimer?.cancel();
     _callCheckTimer?.cancel();
     _messageController.dispose();
@@ -81,40 +105,50 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     super.dispose();
   }
 
-  Future<void> _loadBlockStatus() async {
-    try {
-      await _messagesFuture;
-      final result = await FirebaseFunctions.instance
-          .httpsCallable('getMyBlockedUsers')
-          .call();
-      final data = Map<String, dynamic>.from(result.data as Map);
-      final blocked = (data['blockedUids'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .contains(_resolvedPeerUid);
-      if (mounted) setState(() {
-        _peerBlocked = blocked;
-        _loadingBlockStatus = false;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _loadingBlockStatus = false);
-    }
+  void _invalidateSession(){
+    if(_sessionInvalidated)return;
+    _sessionInvalidated=true;_conversationVerified=false;_block.invalidate();
+    _resolvedPeerUid='';_currentMessageData=null;_attachmentUrlFutures.clear();_messageController.clear();
+    if(mounted)setState((){});
+  }
+  Future<Object?> _readBlock()async{
+    if(!_sessionCurrent)throw StateError('CHAT_SESSION_CHANGED');
+    final response=await FirebaseFunctions.instance.httpsCallable('getMyBlockedUsers').call();
+    if(!_sessionCurrent)throw StateError('CHAT_SESSION_CHANGED');
+    return response.data;
+  }
+  Future<void> _loadBlockStatus({bool waitForMessages=false}) async {
+    if(waitForMessages){try{await _messagesFuture;}catch(_){/* known peer can still manage own block */}}
+    if(!_sessionCurrent||_block.busy)return;
+    final operation=_block.refresh(_readBlock);
+    if(mounted)setState((){});
+    await operation;
+    if(_sessionCurrent)setState((){});
+  }
+  Future<bool> _freshCommunication()async{
+    if(!_canCommunicate)return false;
+    await _loadBlockStatus();
+    return _canCommunicate;
+  }
+  void _requireSession(){
+    if(!_sessionCurrent)throw StateError('CHAT_SESSION_CHANGED');
   }
 
-
-
   Future<void> _checkIncomingCall() async {
-    if (!mounted || _showingIncomingCall || _peerBlocked) return;
+    if (!_canCommunicate || _showingIncomingCall || _sending) return;
     final chatId = (_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '';
     if (chatId.isEmpty) return;
     try {
       final response = await FirebaseFunctions.instance
           .httpsCallable('getActiveCall').call();
+      if (!_canCommunicate || _showingIncomingCall) return;
       final call = Map<String, dynamic>.from(response.data as Map);
       if (call['active'] != true || call['status'] != 'ringing' ||
           call['callerUid'] == widget.currentUserId ||
           call['scope'] != 'direct' || call['targetId'] != chatId) return;
       final callId = call['callId'] as String?;
       if (callId == null || callId.isEmpty || _promptedIncomingCallId == callId) return;
+      if(!await _freshCommunication()||_showingIncomingCall)return;
       _promptedIncomingCallId = callId;
       _showingIncomingCall = true;
       final mode = call['mode'] == 'video' ? 'video' : 'audio';
@@ -137,12 +171,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           ],
         ),
       );
-      if (!mounted) return;
+      if (!await _freshCommunication()) return;
       await FirebaseFunctions.instance.httpsCallable('respondToCall').call({
         'callId': callId,
         'response': accepted == true ? 'accept' : 'reject',
       });
-      if (accepted == true && mounted) {
+      if (accepted == true && _canCommunicate) {
         await Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => x_moodCallScreen(
             callId: callId,
@@ -164,7 +198,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   Future<void> _openCall(String mode) async {
     final chatId = (_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '';
-    if (chatId.isEmpty || _peerBlocked || _loadingBlockStatus) return;
+    if (chatId.isEmpty || _sending || !await _freshCommunication()) return;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => x_moodCallScreen(
         callId: const Uuid().v4(),
@@ -178,10 +212,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   }
 
   Future<void> _togglePeerBlock() async {
-    if (_sending || _loadingBlockStatus) return;
-    final nextBlocked = !_peerBlocked;
-    final confirmed = await showDialog<bool>(
+    if (_sending || !_block.available || _loadingBlockStatus) return;
+    final operation=_block.toggle(confirm:(nextBlocked)async{
+      final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator:false,
       builder: (dialogContext) => AlertDialog(
         title: Text(nextBlocked ? _directChatText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre') : _directChatText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre')),
         content: Text(nextBlocked
@@ -193,36 +228,26 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
-    setState(() => _loadingBlockStatus = true);
-    try {
-      await FirebaseFunctions.instance.httpsCallable('setMemberBlock').call({
-        'targetUid': _resolvedPeerUid,
-        'blocked': nextBlocked,
+      return confirmed==true;
+    },update:(targetUid,blocked)async{
+      _requireSession();
+      if(targetUid!=_resolvedPeerUid)throw StateError('CHAT_PEER_CHANGED');
+      final response=await FirebaseFunctions.instance.httpsCallable('setMemberBlock').call({
+        'targetUid':targetUid,'blocked':blocked,
       });
-      if (!mounted) return;
-      setState(() {
-        _peerBlocked = nextBlocked;
-        _loadingBlockStatus = false;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(nextBlocked ? _directChatText(ar: 'تم حظر العضو.', en: 'Member blocked.', es: 'Miembro bloqueado.', fr: 'Membre bloqué.') : _directChatText(ar: 'تم إلغاء الحظر.', en: 'Member unblocked.', es: 'Miembro desbloqueado.', fr: 'Membre débloqué.')),
-      ));
+      _requireSession();return response.data;
+    },read:_readBlock);
+    setState((){});
+    final confirmed=await operation;
+    if(!_sessionCurrent)return;
+    setState((){});
+    if(confirmed){
+      final blocked=_block.blocked==true;
+      if(blocked){_conversationVerified=false;_currentMessageData=null;_attachmentUrlFutures.clear();}
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(blocked
+        ?_directChatText(ar:'تم حظر العضو.',en:'Member blocked.',es:'Miembro bloqueado.',fr:'Membre bloqué.')
+        :_directChatText(ar:'تم إلغاء الحظر.',en:'Member unblocked.',es:'Miembro desbloqueado.',fr:'Membre débloqué.'))));
       await _refresh();
-    } on FirebaseFunctionsException catch (_) {
-      if (mounted) {
-        setState(() => _loadingBlockStatus = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_directChatText(ar: 'تعذر تحديث قائمة الحظر.', en: 'Could not update the block list.', es: 'No se pudo actualizar la lista de bloqueos.', fr: 'Impossible de mettre à jour la liste des blocages.'))),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _loadingBlockStatus = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_directChatText(ar: 'تعذر تحديث قائمة الحظر؛ لم يتم تأكيد نجاح العملية.', en: 'Could not update the block list; success was not confirmed.', es: 'No se pudo actualizar la lista de bloqueos; no se confirmó el éxito.', fr: 'Impossible de mettre à jour la liste des blocages ; la réussite n’a pas été confirmée.'))),
-        );
-      }
     }
   }
 
@@ -230,7 +255,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     String? chatId,
     List<Map<String, dynamic>> newMessages,
   ) async {
-    if (chatId == null ||
+    if (!_sessionCurrent || chatId == null ||
         !newMessages.any((message) => message['senderUid'] != widget.currentUserId)) {
       return;
     }
@@ -248,6 +273,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   }) async {
     _initialLoadInProgress = true;
     try {
+      _requireSession();
       final response = await FirebaseFunctions.instance
           .httpsCallable('getDirectMessages')
           .call(<String, dynamic>{
@@ -255,12 +281,21 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             if (widget.chatId == null) 'peerUid': widget.peerUid,
             'limit': 50,
           });
+      _requireSession();
       final data = Map<String, dynamic>.from(response.data as Map);
+      final returnedPeer=data['peerUid']??widget.peerUid;
+      if(!DirectChatBlockState.validUid(returnedPeer)||returnedPeer==widget.currentUserId||
+          (widget.peerUid.isNotEmpty&&returnedPeer!=widget.peerUid)||
+          (_resolvedPeerUid.isNotEmpty&&returnedPeer!=_resolvedPeerUid)||
+          (widget.chatId!=null&&data['chatId']!=widget.chatId)||data['chatId'] is! String||
+          !RegExp(r'^[a-f0-9]{64}$').hasMatch(data['chatId'] as String)||data['messages'] is! List){
+        throw const FormatException('CHAT_PROJECTION_UNCONFIRMED');
+      }
       final messages = (data['messages'] as List<dynamic>? ?? const [])
           .whereType<Map>()
           .map((message) => Map<String, dynamic>.from(message))
           .toList(growable: false);
-      _resolvedPeerUid = data['peerUid'] as String? ?? widget.peerUid;
+      _resolvedPeerUid = returnedPeer as String;
       _latestMessagePageToken = data['latestMessagePageToken'] as String?;
       _olderPageToken = data['nextPageToken'] as String?;
       _hasOlderMessages = data['hasMore'] == true;
@@ -281,15 +316,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         currentUserId: widget.currentUserId,
         peerLastReadAt: data['peerLastReadAt'],
       );
+      _requireSession();
+      _conversationVerified=true;
       _currentMessageData = {...data, 'messages': normalized};
       return _currentMessageData!;
+    } catch(_){
+      _conversationVerified=false;
+      rethrow;
     } finally {
       _initialLoadInProgress = false;
     }
   }
 
   Future<void> _refresh() async {
-    if (!mounted || _refreshing || _initialLoadInProgress) return;
+    if (!_sessionCurrent || _refreshing || _initialLoadInProgress || _block.busy) return;
     setState(() => _refreshing = true);
     try {
       final current = _currentMessageData;
@@ -297,12 +337,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         final next = _loadMessages();
         setState(() => _messagesFuture = next);
         await next;
+        await _loadBlockStatus();
         return;
       }
 
       final chatId = current['chatId'] as String? ?? widget.chatId;
       final request = <String, dynamic>{'limit': 50};
-      if (chatId != null) {
+      if (chatId != null && current['retentionMode'] != null) {
         request['chatId'] = chatId;
       } else {
         request['peerUid'] = _resolvedPeerUid.isNotEmpty ? _resolvedPeerUid : widget.peerUid;
@@ -315,6 +356,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           .httpsCallable('getDirectMessages')
           .call(request);
       final data = Map<String, dynamic>.from(response.data as Map);
+      _requireSession();
+      if(data['chatId']!=chatId||(data['peerUid']??request['peerUid'])!=_resolvedPeerUid||data['messages'] is! List)throw const FormatException('CHAT_PROJECTION_UNCONFIRMED');
       final revisionValue = data['messageDeletionRevision'];
       final revision = revisionValue is num ? revisionValue.toInt() : 0;
       if (revision != _messageDeletionRevision) {
@@ -352,6 +395,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (latestToken is String && latestToken.isNotEmpty) {
         _latestMessagePageToken = latestToken;
       }
+      _requireSession();
+      _conversationVerified=true;
       _currentMessageData = {
         ...current,
         ...data,
@@ -361,14 +406,16 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         setState(() => _messagesFuture = Future.value(_currentMessageData!));
       }
     } catch (error) {
-      if (mounted) setState(() => _messagesFuture = Future.error(error));
+      _conversationVerified=false;
+      _currentMessageData=null;_attachmentUrlFutures.clear();
+      if (_sessionCurrent) setState(() => _messagesFuture = Future.error(error));
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
   }
 
   Future<void> _loadOlderMessages() async {
-    if (!mounted || _loadingOlderMessages || !_hasOlderMessages ||
+    if (!_sessionCurrent || !_conversationVerified || _loadingOlderMessages || !_hasOlderMessages ||
         _olderPageToken == null) {
       return;
     }
@@ -386,6 +433,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             'limit': 50,
           });
       final data = Map<String, dynamic>.from(response.data as Map);
+      _requireSession();
+      if(data['chatId']!=chatId||data['peerUid']!=_resolvedPeerUid||data['messages'] is! List)throw const FormatException('CHAT_PROJECTION_UNCONFIRMED');
       final olderMessages = (data['messages'] as List<dynamic>? ?? const [])
           .whereType<Map>()
           .map((message) => Map<String, dynamic>.from(message))
@@ -411,22 +460,27 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         'peerLastReadAt': peerReadAt,
         'messages': updatedMessages,
       };
-      if (mounted) {
+      if (_sessionCurrent) {
         setState(() => _messagesFuture = Future.value(_currentMessageData!));
       }
     } catch (error) {
-      if (mounted) {
+      if(error is FirebaseFunctionsException&&['permission-denied','not-found'].contains(error.code)){
+        _conversationVerified=false;_currentMessageData=null;_attachmentUrlFutures.clear();
+      }
+      if (_sessionCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(_directChatText(ar: 'تعذر تحميل الرسائل الأقدم؛ يمكنك المحاولة مجدداً.', en: 'Could not load older messages. You can try again.', es: 'No se pudieron cargar los mensajes anteriores. Puedes volver a intentarlo.', fr: 'Impossible de charger les anciens messages. Vous pouvez réessayer.'))),
         );
       }
     } finally {
-      if (mounted) setState(() => _loadingOlderMessages = false);
+      if (_sessionCurrent) setState(() => _loadingOlderMessages = false);
     }
   }
 
   Future<String?> _retentionModeForFirstMessage() async {
+    _requireSession();
     final conversation = await _messagesFuture;
+    _requireSession();
     final messages = conversation['messages'];
     final existingMode = conversation['retentionMode'];
     if (messages is List && messages.isNotEmpty) {
@@ -463,57 +517,61 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
-    if (text.isEmpty || _sending) return;
+    if (text.isEmpty || _sending || !_canCommunicate) return;
     setState(() => _sending = true);
     try {
       final retentionMode = await _retentionModeForFirstMessage();
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       final conversation = await _messagesFuture;
       final existingMessages = conversation['messages'];
       if ((existingMessages is! List || existingMessages.isEmpty) && retentionMode == null &&
           !(conversation['retentionMode'] == 'temporary' || conversation['retentionMode'] == 'normal' || conversation['retentionMode'] == 'important')) return;
+      if(!await _freshCommunication())return;
       await FirebaseFunctions.instance.httpsCallable('sendDirectMessage').call({
         'recipientUid': _resolvedPeerUid,
         'text': text,
         'clientMessageId': const Uuid().v4(),
         if (retentionMode != null) 'retentionMode': retentionMode,
       });
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       _messageController.clear();
       _refresh();
     } on FirebaseFunctionsException catch (_) {
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الرسالة.', en: 'Could not send the message.', es: 'No se pudo enviar el mensaje.', fr: 'Impossible d’envoyer le message.'))),
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'حدث خطأ أثناء إرسال الرسالة.', en: 'An error occurred while sending the message.', es: 'Se produjo un error al enviar el mensaje.', fr: 'Une erreur s’est produite lors de l’envoi du message.'))),
       );
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (_sessionCurrent) setState(() => _sending = false);
     }
   }
 
   Future<void> _pickAndSendImage() async {
-    if (_sending) return;
+    if (_sending || !_canCommunicate) return;
     final file = await _imagePicker.pickImage(
       source: ImageSource.gallery,
       imageQuality: 90,
       maxWidth: 2048,
       maxHeight: 2048,
     );
-    if (file == null || !mounted) return;
+    if (file == null || !_canCommunicate || _sending) return;
     final retentionMode = await _retentionModeForFirstMessage();
-    if (!mounted) return;
+    if (!_sessionCurrent) return;
     final conversation = await _messagesFuture;
     final existingMessages = conversation['messages'];
     if ((existingMessages is! List || existingMessages.isEmpty) && retentionMode == null &&
         !(conversation['retentionMode'] == 'temporary' || conversation['retentionMode'] == 'normal' || conversation['retentionMode'] == 'important')) return;
+    if (_sending || !_canCommunicate) return;
     setState(() => _sending = true);
     try {
+      if(!await _freshCommunication())return;
       final mediaId = await _mediaService.uploadImage(file: file, purpose: 'chat');
+      if(!await _freshCommunication())return;
       await _mediaService.sendChatImageAttachment(
         scope: 'direct',
         recipientUid: _resolvedPeerUid,
@@ -521,28 +579,28 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         clientMessageId: const Uuid().v4(),
         retentionMode: retentionMode,
       );
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       await _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'أُرسلت الصورة بعد اجتياز فحص الأمان.', en: 'The image was sent after passing the security scan.', es: 'La imagen se envió tras superar el análisis de seguridad.', fr: 'L’image a été envoyée après avoir passé le contrôle de sécurité.'))),
       );
     } on FirebaseFunctionsException catch (_) {
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الصورة.', en: 'Could not send the image.', es: 'No se pudo enviar la imagen.', fr: 'Impossible d’envoyer l’image.'))),
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال الصورة.', en: 'Could not send the image.', es: 'No se pudo enviar la imagen.', fr: 'Impossible d’envoyer l’image.'))),
       );
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (_sessionCurrent) setState(() => _sending = false);
     }
   }
 
   Future<void> _pickAndSendAttachment() async {
-    if (_sending) return;
+    if (_sending || !_canCommunicate) return;
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const [
@@ -552,7 +610,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       allowMultiple: false,
       withData: kIsWeb,
     );
-    if (picked == null || picked.files.isEmpty || !mounted) return;
+    if (picked == null || picked.files.isEmpty || !_canCommunicate || _sending) return;
     final selected = picked.files.single;
     final path = selected.path;
     final XFile? selectedFile = path != null && path.isNotEmpty
@@ -567,17 +625,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       return;
     }
     final retentionMode = await _retentionModeForFirstMessage();
-    if (!mounted) return;
+    if (!_sessionCurrent) return;
     final conversation = await _messagesFuture;
     final existingMessages = conversation['messages'];
     if ((existingMessages is! List || existingMessages.isEmpty) && retentionMode == null &&
         !(conversation['retentionMode'] == 'temporary' || conversation['retentionMode'] == 'normal' || conversation['retentionMode'] == 'important')) return;
+    if (_sending || !_canCommunicate) return;
     setState(() => _sending = true);
     try {
+      if(!await _freshCommunication())return;
       final mediaId = await _mediaService.uploadChatAttachment(
         file: selectedFile,
         scope: 'direct',
       );
+      if(!await _freshCommunication())return;
       await _mediaService.sendChatMediaAttachment(
         scope: 'direct',
         recipientUid: _resolvedPeerUid,
@@ -585,18 +646,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         clientMessageId: const Uuid().v4(),
         retentionMode: retentionMode,
       );
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       await _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'تم إرسال المرفق بعد الفحص والمعالجة الآمنة.', en: 'The attachment was sent after secure scanning and processing.', es: 'El archivo adjunto se envió tras el análisis y procesamiento seguros.', fr: 'La pièce jointe a été envoyée après analyse et traitement sécurisés.'))),
       );
     } catch (_) {
-      if (!mounted) return;
+      if (!_sessionCurrent) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_directChatText(ar: 'تعذر إرسال المرفق.', en: 'Could not send the attachment.', es: 'No se pudo enviar el archivo adjunto.', fr: 'Impossible d’envoyer la pièce jointe.'))),
       );
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (_sessionCurrent) setState(() => _sending = false);
     }
   }
 
@@ -980,13 +1041,14 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if(!_sessionCurrent)return const SizedBox.shrink();
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.peerName.isEmpty ? _directChatText(ar: 'إدارة X-MOOD PLATFORM', en: 'X-MOOD PLATFORM administration', es: 'Administración de X-MOOD PLATFORM', fr: 'Administration de X-MOOD PLATFORM') : widget.peerName),
         actions: [
           IconButton(
             tooltip: _directChatText(ar: 'مكالمة صوتية', en: 'Voice call', es: 'Llamada de voz', fr: 'Appel vocal'),
-            onPressed: _peerBlocked || _loadingBlockStatus ||
+            onPressed: !_canCommunicate || _sending ||
                 ((_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '').isEmpty
                 ? null
                 : () => _openCall('audio'),
@@ -994,7 +1056,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           ),
           IconButton(
             tooltip: _directChatText(ar: 'مكالمة مرئية', en: 'Video call', es: 'Videollamada', fr: 'Appel vidéo'),
-            onPressed: _peerBlocked || _loadingBlockStatus ||
+            onPressed: !_canCommunicate || _sending ||
                 ((_currentMessageData?['chatId'] as String?) ?? widget.chatId ?? '').isEmpty
                 ? null
                 : () => _openCall('video'),
@@ -1002,15 +1064,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           ),
           IconButton(
             tooltip: _directChatText(ar: 'الإبلاغ عن العضو', en: 'Report member', es: 'Denunciar miembro', fr: 'Signaler le membre'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            onPressed: !DirectChatBlockState.validUid(_resolvedPeerUid) ? null : () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => SafetyCenterScreen(initialTargetUid: _resolvedPeerUid),
             )),
             icon: const Icon(Icons.flag_outlined),
           ),
           IconButton(
-            tooltip: _peerBlocked ? _directChatText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre') : _directChatText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre'),
-            onPressed: _loadingBlockStatus ? null : _togglePeerBlock,
-            icon: Icon(_peerBlocked ? Icons.person_remove_outlined : Icons.block_outlined),
+            tooltip: _block.blocked==null ? _directChatText(ar:'إعادة التحقق من الحظر',en:'Retry block verification',es:'Reintentar verificación del bloqueo',fr:'Réessayer la vérification du blocage') : _peerBlocked ? _directChatText(ar: 'إلغاء حظر العضو', en: 'Unblock member', es: 'Desbloquear miembro', fr: 'Débloquer le membre') : _directChatText(ar: 'حظر العضو', en: 'Block member', es: 'Bloquear miembro', fr: 'Bloquer le membre'),
+            onPressed: _block.busy || _sending ? null : (_block.blocked==null ? () => _loadBlockStatus() : _togglePeerBlock),
+            icon: Icon(_block.blocked==null ? Icons.refresh : (_peerBlocked ? Icons.person_remove_outlined : Icons.block_outlined)),
           ),
           IconButton(
             tooltip: _directChatText(ar: 'تحديث الرسائل', en: 'Refresh messages', es: 'Actualizar mensajes', fr: 'Actualiser les messages'),
@@ -1048,6 +1110,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     ),
                   );
                 }
+                if(!_conversationVerified||_peerBlocked)return Center(child:TextButton(onPressed:_refresh,child:Text(_directChatText(ar:'المحادثة غير متاحة حالياً؛ أعد المحاولة.',en:'Conversation unavailable. Retry.',es:'Conversación no disponible. Reintentar.',fr:'Conversation indisponible. Réessayer.'))));
                 final data = snapshot.data ?? const <String, dynamic>{};
                 final messages = (data['messages'] as List<dynamic>? ?? const [])
                     .whereType<Map>()
@@ -1096,6 +1159,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               },
             ),
           ),
+          if(_loadingBlockStatus&&!_block.busy)
+            Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),child:Text(_directChatText(ar:'تعذر التحقق من الحظر؛ أعد المحاولة من الشريط العلوي.',en:'Could not verify block status. Retry using the top bar.',es:'No se pudo verificar el bloqueo. Reintenta desde la barra superior.',fr:'Impossible de vérifier le blocage. Réessayez depuis la barre supérieure.'))),
           SafeArea(
             top: false,
             child: Padding(
@@ -1104,18 +1169,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 children: [
                   IconButton(
                     tooltip: _directChatText(ar: 'إرفاق صورة', en: 'Attach image', es: 'Adjuntar imagen', fr: 'Joindre une image'),
-                    onPressed: _sending ? null : _pickAndSendImage,
+                    onPressed: _sending || !_canCommunicate ? null : _pickAndSendImage,
                     icon: const Icon(Icons.image_outlined),
                   ),
                   IconButton(
                     tooltip: _directChatText(ar: 'إرفاق GIF أو صوت أو فيديو', en: 'Attach GIF, audio or video', es: 'Adjuntar GIF, audio o vídeo', fr: 'Joindre un GIF, un audio ou une vidéo'),
-                    onPressed: _sending ? null : _pickAndSendAttachment,
+                    onPressed: _sending || !_canCommunicate ? null : _pickAndSendAttachment,
                     icon: const Icon(Icons.attach_file),
                   ),
                   ChatAudioComposerButton(
                     scope: 'direct',
                     recipientUid: _resolvedPeerUid,
-                    enabled: !_sending,
+                    enabled: !_sending && _canCommunicate,
+                    communicationAllowed:()=>_canCommunicate,
+                    onRequestRetentionMode:()async{if(!await _freshCommunication())return null;return _retentionModeForFirstMessage();},
                     onBusyChanged: (busy) {
                       if (mounted && _sending != busy) setState(() => _sending = busy);
                     },
@@ -1129,6 +1196,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      enabled:_canCommunicate&&!_sending,
                       minLines: 1,
                       maxLines: 5,
                       maxLength: 4000,
@@ -1144,7 +1212,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                   const SizedBox(width: 8),
                   IconButton.filled(
                     tooltip: _directChatText(ar: 'إرسال', en: 'Send', es: 'Enviar', fr: 'Envoyer'),
-                    onPressed: _sending ? null : _sendMessage,
+                    onPressed: _sending || !_canCommunicate ? null : _sendMessage,
                     icon: _sending
                         ? const SizedBox(
                             width: 18,

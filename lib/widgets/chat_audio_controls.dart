@@ -24,6 +24,7 @@ class ChatAudioComposerButton extends StatefulWidget {
     required this.onBusyChanged,
     required this.onError,
     this.enabled = true,
+    this.communicationAllowed,
     this.recipientUid,
     this.roomId,
     this.onRequestRetentionMode,
@@ -37,6 +38,8 @@ class ChatAudioComposerButton extends StatefulWidget {
   final ValueChanged<bool> onBusyChanged;
   final ValueChanged<String> onError;
   final bool enabled;
+  final bool Function()? communicationAllowed;
+  bool get admitted => communicationAllowed?.call() ?? true;
 
   @override
   State<ChatAudioComposerButton> createState() => _ChatAudioComposerButtonState();
@@ -67,12 +70,13 @@ class _ChatAudioComposerButtonState extends State<ChatAudioComposerButton> {
   }
 
   Future<void> _start() async {
-    if (_recording || _uploading || _stopping) return;
+    if (_recording || _uploading || _stopping || !widget.enabled || !widget.admitted) return;
     try {
       if (!await _recorder.hasPermission()) {
         widget.onError(_chatAudioText(ar: 'لم يتم منح إذن الميكروفون. يمكنك تفعيله من إعدادات الجهاز.', en: 'Microphone permission was not granted. You can enable it in device settings.', es: 'No se concedió permiso para el micrófono. Puedes activarlo en los ajustes del dispositivo.', fr: 'L’autorisation du microphone n’a pas été accordée. Vous pouvez l’activer dans les paramètres de l’appareil.'));
         return;
       }
+      if(!mounted||!widget.admitted)return;
       _pcm.clear();
       final stream = await _recorder.startStream(const RecordConfig(
         encoder: AudioEncoder.pcm16bits,
@@ -115,6 +119,7 @@ class _ChatAudioComposerButtonState extends State<ChatAudioComposerButton> {
       await _subscription?.cancel();
       _subscription = null;
       final pcmBytes = _pcm.takeBytes();
+      if(!mounted||!widget.admitted)return;
       if (mounted) setState(() => _recording = false);
       if (pcmBytes.lengthInBytes < 2048) {
         throw const FormatException('AUDIO_TOO_SHORT');
@@ -126,6 +131,7 @@ class _ChatAudioComposerButtonState extends State<ChatAudioComposerButton> {
           ? await widget.onRequestRetentionMode?.call()
           : null;
       if (widget.scope == "direct" && retentionMode == null) return;
+      if(!mounted||!widget.admitted)return;
       _setBusy(true);
       final wav = encodePcm16MonoToWav(pcmBytes, sampleRate: 16000);
       final file = XFile.fromData(
@@ -135,6 +141,7 @@ class _ChatAudioComposerButtonState extends State<ChatAudioComposerButton> {
       );
       media = MemberMediaUploadService();
       final mediaId = await media.uploadChatAttachment(file: file, scope: widget.scope);
+      if(!mounted||!widget.admitted)return;
       await media.sendChatMediaAttachment(
         scope: widget.scope,
         mediaId: mediaId,

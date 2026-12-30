@@ -31,7 +31,7 @@ function historicalEvidence(record,current){
     record.scopeDecisionEvidenceSha256===DECISION &&
     record.rulesCorrectionDecisionEvidenceSha256===RULE_DECISION &&
     record.projectId===PROJECT && record.projectNumber==='697303475139' &&
-    record.siteId===SITE && record.newSiteState==='SCOPED_LANDING_LIVE_VERIFIED',
+    record.siteId===SITE && record.newSiteState==='SCOPED_LANDING_LIVE_VERIFIED' && !Object.hasOwn(record,'scopedCompositeLiveReleaseEvidence'),
     'HISTORICAL_RECORD_IDENTITY_NOT_PROVEN');
   const e=record.scopedLiveReleaseEvidence;
   check(e && Object.keys(e).sort().join(',')===

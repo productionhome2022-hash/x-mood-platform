@@ -48,6 +48,7 @@
   "group-call-settlement.test.js",
   "guest-sessions.test.js",
   "imagekit-delivery-signer.test.js",
+  "incoming-call-navigation.test.js",
   "isolated-admin-route-plan.test.js",
   "legal-portal-access.test.js",
   "link-policy.test.js",

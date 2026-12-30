@@ -50,6 +50,7 @@ import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PRO
 import { featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
+import { resolveIncomingCallNavigation } from "./incoming-call-navigation";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit, hasExactRoomCallRentalBinding, associatedRoomCallParticipants, areRoomCallProfilesEligible } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
@@ -2631,8 +2632,20 @@ export const completeEmailVerificationRenewal = onCall(async (request) => {
 });
 
 /** Registers a member-owned FCM token; token values are never returned to clients. */
-export const registerPushToken = onCall(async (request) => {
+/** Push token writes require a verified non-guest Firebase session. Revocation of
+ * an already-owned registration remains available after account suspension. */
+function requirePushTokenMemberSession(request: { auth?: { uid: string; token: Record<string, unknown> } | null }): string {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  const firebase = request.auth?.token.firebase;
+  const provider = firebase && typeof firebase === "object" ?
+    (firebase as Record<string, unknown>).sign_in_provider : undefined;
+  if (typeof provider !== "string" || !provider || provider === "anonymous") {
+    throw new HttpsError("permission-denied", "الإشعارات متاحة للأعضاء المسجلين فقط.");
+  }
+  return uid;
+}
+export const registerPushToken = onCall(async (request) => {
+  const uid = requirePushTokenMemberSession(request);
   const token = typeof request.data?.token === "string" ? request.data.token.trim() : "";
   const platform = request.data?.platform;
   if (token.length < 100 || token.length > 4096 ||
@@ -2640,26 +2653,47 @@ export const registerPushToken = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "رمز الإشعارات أو نوع الجهاز غير صالح.");
   }
   const userRef = db.collection("users").doc(uid);
-  const user = await userRef.get();
-  if (!user.exists || user.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(user.data())) {
-    throw new HttpsError("permission-denied", "تسجيل الإشعارات متاح للأعضاء الفعالين فقط.");
-  }
   const tokenId = createHash("sha256").update(token).digest("hex");
-  await userRef.collection("pushTokens").doc(tokenId).set({
-    token, platform, active: true, updatedAt: FieldValue.serverTimestamp(), createdAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  const tokenRef = userRef.collection("pushTokens").doc(tokenId);
+  await db.runTransaction(async (transaction) => {
+    const [user, existing] = await Promise.all([transaction.get(userRef), transaction.get(tokenRef)]);
+    if (!user.exists || user.data()?.profileCompleted !== true || !isMemberAccountInGoodStanding(user.data())) {
+      throw new HttpsError("permission-denied", "تسجيل الإشعارات متاح للأعضاء الفعالين فقط.");
+    }
+    const previous = existing.data();
+    // Reject conflicting existing identity. Old inactive tombstones without
+    // raw token are repairable by the same authenticated owner only.
+    if (existing.exists && previous?.token !== token &&
+        !(previous?.token === undefined && previous?.active === false)) {
+      throw new HttpsError("failed-precondition", "سجل رمز الإشعارات غير متطابق.");
+    }
+    if (previous && previous.token === token && previous.active === true &&
+        previous.platform === platform && previous.createdAt instanceof Timestamp) return;
+    transaction.set(tokenRef, {
+      token, platform, active: true, updatedAt: FieldValue.serverTimestamp(),
+      ...(previous?.createdAt instanceof Timestamp ? {} : { createdAt: FieldValue.serverTimestamp() }),
+      deactivatedAt: FieldValue.delete(), invalidatedAt: FieldValue.delete(),
+    }, { merge: true });
+  });
   return { registered: true, tokenId };
 });
 
-/** Deactivates only the authenticated member's exact FCM token. */
+/** Deactivates only an existing exact FCM registration belonging to this caller.
+ * Absence, inactive replay or a foreign caller cannot create a new record. */
 export const unregisterPushToken = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
+  const uid = requirePushTokenMemberSession(request);
   const token = typeof request.data?.token === "string" ? request.data.token.trim() : "";
   if (token.length < 100 || token.length > 4096) throw new HttpsError("invalid-argument", "رمز الإشعارات غير صالح.");
   const tokenId = createHash("sha256").update(token).digest("hex");
-  await db.collection("users").doc(uid).collection("pushTokens").doc(tokenId).set({
-    active: false, deactivatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  const tokenRef = db.collection("users").doc(uid).collection("pushTokens").doc(tokenId);
+  await db.runTransaction(async (transaction) => {
+    const existing = await transaction.get(tokenRef);
+    if (!existing.exists || existing.data()?.active !== true) return;
+    if (existing.data()?.token !== token) {
+      throw new HttpsError("failed-precondition", "سجل رمز الإشعارات غير متطابق.");
+    }
+    transaction.update(tokenRef, { active: false, deactivatedAt: FieldValue.serverTimestamp() });
+  });
   return { registered: false };
 });
 /** Returns the caller's own block list only. */
@@ -5439,13 +5473,71 @@ export const markNotificationRead = onCall(memberNotificationHandlers.markNotifi
  * Room messages are written only through trusted callables. Membership and
  * room-scoped moderation permissions are checked on every operation.
  */
-/**
- * Creates a scheduled room event. Only the room owner or platform owner may publish.
- */
-export const createRoomEvent = onCall(async (request) => {
+/** Members-only room event routes; never promote an anonymous guest session. */
+function requireRoomEventMemberSession(request: { auth?: { uid: string; token: Record<string, unknown> } | null }): string {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  const firebase = request.auth?.token.firebase;
+  const provider = firebase && typeof firebase === "object" ?
+    (firebase as Record<string, unknown>).sign_in_provider : undefined;
+  if (typeof provider !== "string" || !provider || provider === "anonymous") {
+    throw new HttpsError("permission-denied", "أحداث الغرف متاحة للأعضاء المسجلين فقط.");
+  }
+  return uid;
+}
+function isRoomEventDocumentId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+}
+async function requireRoomEventAccess(
+  transaction: Transaction, roomRef: DocumentReference, uid: string, ownerSession: boolean,
+  allowPlatformOwnerWithoutMembership: boolean,
+): Promise<{ room: FirebaseFirestore.DocumentData; rentalDeadline: number | null }> {
+  const [roomSnapshot, userSnapshot, membershipSnapshot] = await Promise.all([
+    transaction.get(roomRef),
+    transaction.get(db.collection("users").doc(uid)),
+    transaction.get(roomRef.collection("members").doc(uid)),
+  ]);
+  const room = roomSnapshot.data();
+  const user = userSnapshot.data();
+  const membership = membershipSnapshot.data();
+  if (!roomSnapshot.exists || !room || room.roomId !== roomRef.id || room.status !== "active" ||
+      !userSnapshot.exists || user?.profileCompleted !== true || !isMemberAccountInGoodStanding(user) ||
+      ((!membershipSnapshot.exists || membership?.uid !== uid ||
+        membership?.role === "guest" || membership?.accountType === "guest") &&
+        !(ownerSession && allowPlatformOwnerWithoutMembership))) {
+    throw new HttpsError("permission-denied", "لا تملك عضوية صالحة للوصول إلى أحداث الغرفة.");
+  }
+  let rentalDeadline: number | null = null;
+  if (room.kind === "private") {
+    if (!isRoomEventDocumentId(room.rentalId)) {
+      throw new HttpsError("permission-denied", "الغرفة الخاصة غير مستأجرة بصورة صالحة.");
+    }
+    const rental = await transaction.get(db.collection("roomRentals").doc(room.rentalId));
+    const data = rental.data();
+    if (!rental.exists || !isActiveRentedPrivateRoom(room, data, Date.now()) ||
+        !(room.expiresAt instanceof Timestamp) || !(data?.expiresAt instanceof Timestamp)) {
+      throw new HttpsError("permission-denied", "انتهت صلاحية استئجار الغرفة الخاصة.");
+    }
+    rentalDeadline = Math.min(room.expiresAt.toMillis(), data.expiresAt.toMillis());
+  } else if (room.kind !== "public") {
+    throw new HttpsError("permission-denied", "نوع الغرفة لا يسمح بالأحداث.");
+  }
+  const invited = room.ownerUid === uid || ownerSession ||
+    (Array.isArray(room.invitedUids) && room.invitedUids.includes(uid));
+  if (!canJoinRoom({ memberAge: user.age, roomAudience: room.audience, roomKind: room.kind, invited })) {
+    throw new HttpsError("permission-denied", "فئة العمر أو دعوة الغرفة لا تسمح بالوصول.");
+  }
+  return { room, rentalDeadline };
+}
+function assertRoomEventRentalDeadline(rentalDeadline: number | null): void {
+  if (rentalDeadline !== null && rentalDeadline <= Date.now()) {
+    throw new HttpsError("permission-denied", "انتهت صلاحية استئجار الغرفة الخاصة.");
+  }
+}
+/** Creates a scheduled room event. Only the room owner or platform owner may publish. */
+export const createRoomEvent = onCall(async (request) => {
+  const uid = requireRoomEventMemberSession(request);
   const roomId = request.data?.roomId;
-  if (typeof roomId !== "string" || roomId.length < 1 || roomId.length > 128) {
+  if (!isRoomEventDocumentId(roomId)) {
     throw new HttpsError("invalid-argument", "معرف الغرفة غير صالح.");
   }
   let input: ReturnType<typeof normalizeRoomEventInput>;
@@ -5455,7 +5547,6 @@ export const createRoomEvent = onCall(async (request) => {
     throw new HttpsError("invalid-argument", error instanceof Error ? error.message : "بيانات الحدث غير صالحة.");
   }
   const roomRef = db.collection("rooms").doc(roomId);
-  const userRef = db.collection("users").doc(uid);
   const eventRef = db.collection("roomEvents").doc();
   const ownerSession = hasPlatformOwnerSession(
     (request.auth?.token ?? {}) as Record<string, unknown>,
@@ -5463,29 +5554,12 @@ export const createRoomEvent = onCall(async (request) => {
     uid,
   );
   await db.runTransaction(async (transaction) => {
-    const [roomSnapshot, userSnapshot, membershipSnapshot] = await Promise.all([
-      transaction.get(roomRef),
-      transaction.get(userRef),
-      transaction.get(roomRef.collection("members").doc(uid)),
-    ]);
-    if (!roomSnapshot.exists || roomSnapshot.data()?.status !== "active") {
-      throw new HttpsError("not-found", "الغرفة غير موجودة أو غير نشطة.");
-    }
-    const room = roomSnapshot.data()!;
+    const { room, rentalDeadline } = await requireRoomEventAccess(transaction, roomRef, uid, ownerSession, true);
     if (room.ownerUid !== uid && !ownerSession) {
       throw new HttpsError("permission-denied", "إنشاء أحداث الغرفة متاح لمالكها فقط.");
     }
-    if (!userSnapshot.exists || !isMemberAccountInGoodStanding(userSnapshot.data()) ||
-        (!membershipSnapshot.exists && !ownerSession)) {
-      throw new HttpsError("permission-denied", "لا تملك عضوية صالحة لإدارة أحداث الغرفة.");
-    }
-    if (!canJoinRoom({
-      memberAge: userSnapshot.data()?.age,
-      roomAudience: room.audience,
-      roomKind: room.kind,
-      invited: true,
-    })) {
-      throw new HttpsError("permission-denied", "فئة العمر لا تطابق جمهور الغرفة.");
+    if (rentalDeadline !== null && input.startsAtMs + input.durationMinutes * 60 * 1000 > rentalDeadline) {
+      throw new HttpsError("failed-precondition", "لا يمكن جدولة حدث يتجاوز مدة استئجار الغرفة.");
     }
     const eventCapacity = input.capacity ?? room.capacity;
     if (!Number.isSafeInteger(eventCapacity) || eventCapacity < 1 ||
@@ -5517,74 +5591,43 @@ export const createRoomEvent = onCall(async (request) => {
 
 /** Lists events only to age-eligible room members. */
 export const listRoomEvents = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
+  const uid = requireRoomEventMemberSession(request);
   const roomId = request.data?.roomId;
-  if (typeof roomId !== "string" || roomId.length < 1 || roomId.length > 128) {
+  if (!isRoomEventDocumentId(roomId)) {
     throw new HttpsError("invalid-argument", "معرف الغرفة غير صالح.");
   }
   const roomRef = db.collection("rooms").doc(roomId);
-  const userRef = db.collection("users").doc(uid);
-  const [roomSnapshot, userSnapshot, membershipSnapshot] = await Promise.all([
-    roomRef.get(),
-    userRef.get(),
-    roomRef.collection("members").doc(uid).get(),
-  ]);
-  if (!roomSnapshot.exists || roomSnapshot.data()?.status !== "active" ||
-      !userSnapshot.exists || !isMemberAccountInGoodStanding(userSnapshot.data())) {
-    throw new HttpsError("permission-denied", "لا يمكن عرض أحداث هذه الغرفة.");
-  }
-  const room = roomSnapshot.data()!;
   const ownerSession = hasPlatformOwnerSession(
-    (request.auth?.token ?? {}) as Record<string, unknown>,
-    undefined,
-    uid,
-  );
-  if (!membershipSnapshot.exists && room.ownerUid !== uid && !ownerSession) {
-    throw new HttpsError("permission-denied", "انضم إلى الغرفة قبل عرض أحداثها.");
-  }
-  if (!canJoinRoom({
-    memberAge: userSnapshot.data()?.age,
-    roomAudience: room.audience,
-    roomKind: room.kind,
-    invited: true,
-  })) {
-    throw new HttpsError("permission-denied", "فئة العمر لا تطابق جمهور الغرفة.");
-  }
-  const snapshot = await db.collection("roomEvents")
-    .where("roomId", "==", roomId)
-    .orderBy("startsAt", "desc")
-    .limit(50)
-    .get();
-  const events = await Promise.all(snapshot.docs.map(async (document) => {
-    const event = document.data();
-    const attendee = await document.ref.collection("attendees").doc(uid).get();
-    const startsAt = event.startsAt instanceof Timestamp ? event.startsAt.toMillis() : 0;
-    const endsAt = event.endsAt instanceof Timestamp ? event.endsAt.toMillis() : 0;
-    return {
-      eventId: document.id,
-      title: event.title,
-      description: event.description,
-      eventType: event.eventType,
-      streamUrl: event.streamUrl ?? null,
-      startsAtMs: startsAt,
-      endsAtMs: endsAt,
-      durationMinutes: event.durationMinutes,
-      status: event.status,
-      attendeeCount: event.attendeeCount ?? 0,
-      capacity: event.capacity ?? room.capacity,
-      isFull: (event.attendeeCount ?? 0) >= (event.capacity ?? room.capacity),
-      isAttending: attendee.exists,
-      canManage: room.ownerUid === uid || ownerSession,
-    };
-  }));
-  return { events };
+    (request.auth?.token ?? {}) as Record<string, unknown>, undefined, uid);
+  return db.runTransaction(async (transaction) => {
+    const { room, rentalDeadline } = await requireRoomEventAccess(transaction, roomRef, uid, ownerSession, true);
+    const snapshot = await transaction.get(db.collection("roomEvents")
+      .where("roomId", "==", roomId).orderBy("startsAt", "desc").limit(50));
+    const events = await Promise.all(snapshot.docs.map(async (document) => {
+      const event = document.data();
+      const attendee = await transaction.get(document.ref.collection("attendees").doc(uid));
+      const startsAt = event.startsAt instanceof Timestamp ? event.startsAt.toMillis() : 0;
+      const endsAt = event.endsAt instanceof Timestamp ? event.endsAt.toMillis() : 0;
+      return {
+        eventId: document.id, title: event.title, description: event.description,
+        eventType: event.eventType, streamUrl: event.streamUrl ?? null,
+        startsAtMs: startsAt, endsAtMs: endsAt, durationMinutes: event.durationMinutes,
+        status: event.status, attendeeCount: event.attendeeCount ?? 0,
+        capacity: event.capacity ?? room.capacity,
+        isFull: (event.attendeeCount ?? 0) >= (event.capacity ?? room.capacity),
+        isAttending: attendee.exists, canManage: room.ownerUid === uid || ownerSession,
+      };
+    }));
+    assertRoomEventRentalDeadline(rentalDeadline);
+    return { events };
+  }, { readOnly: true });
 });
 
 /** Records one RSVP per member and enforces the room's age audience. */
 export const rsvpRoomEvent = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
+  const uid = requireRoomEventMemberSession(request);
   const eventId = request.data?.eventId;
-  if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 128) {
+  if (!isRoomEventDocumentId(eventId)) {
     throw new HttpsError("invalid-argument", "معرف الحدث غير صالح.");
   }
   const eventRef = db.collection("roomEvents").doc(eventId);
@@ -5592,38 +5635,21 @@ export const rsvpRoomEvent = onCall(async (request) => {
     const eventSnapshot = await transaction.get(eventRef);
     if (!eventSnapshot.exists) throw new HttpsError("not-found", "الحدث غير موجود.");
     const event = eventSnapshot.data()!;
+    if (!isRoomEventDocumentId(event.roomId)) throw new HttpsError("failed-precondition", "معرف غرفة الحدث غير صالح.");
     const roomRef = db.collection("rooms").doc(event.roomId);
-    const userRef = db.collection("users").doc(uid);
-    const membershipRef = roomRef.collection("members").doc(uid);
     const attendeeRef = eventRef.collection("attendees").doc(uid);
-    const [roomSnapshot, userSnapshot, membershipSnapshot, attendeeSnapshot] = await Promise.all([
-      transaction.get(roomRef),
-      transaction.get(userRef),
-      transaction.get(membershipRef),
-      transaction.get(attendeeRef),
+    const [{ room, rentalDeadline }, attendeeSnapshot] = await Promise.all([
+      requireRoomEventAccess(transaction, roomRef, uid, false, false), transaction.get(attendeeRef),
     ]);
     if (event.status !== "scheduled" && event.status !== "live") {
       throw new HttpsError("failed-precondition", "لم يعد التسجيل متاحاً لهذا الحدث.");
     }
-    if (!roomSnapshot.exists || roomSnapshot.data()?.status !== "active" ||
-        !userSnapshot.exists || !isMemberAccountInGoodStanding(userSnapshot.data()) ||
-        !membershipSnapshot.exists) {
-      throw new HttpsError("permission-denied", "يجب أن تكون عضواً نشطاً في الغرفة.");
-    }
-    const room = roomSnapshot.data()!;
-    if (!canJoinRoom({
-      memberAge: userSnapshot.data()?.age,
-      roomAudience: room.audience,
-      roomKind: room.kind,
-      invited: true,
-    })) {
-      throw new HttpsError("permission-denied", "فئة العمر لا تطابق جمهور الغرفة.");
-    }
+    assertRoomEventRentalDeadline(rentalDeadline);
     // Replayed RSVPs remain idempotent even when the event has since filled.
     if (attendeeSnapshot.exists) return;
     const eventCapacity = event.capacity ?? room.capacity;
     const attendeeCount = event.attendeeCount ?? 0;
-    if (!Number.isSafeInteger(eventCapacity) || eventCapacity < 1 ||
+    if (!Number.isSafeInteger(eventCapacity) || eventCapacity < 1 || !Number.isSafeInteger(room.capacity) || eventCapacity > room.capacity ||
         !Number.isSafeInteger(attendeeCount) || attendeeCount < 0) {
       throw new HttpsError("failed-precondition", "بيانات سعة الحدث غير صالحة؛ تم إيقاف التسجيل احترازياً.");
     }
@@ -5644,9 +5670,9 @@ export const rsvpRoomEvent = onCall(async (request) => {
 
 /** Allows a member to release their event seat before the event starts. */
 export const cancelRoomEventRsvp = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
+  const uid = requireRoomEventMemberSession(request);
   const eventId = request.data?.eventId;
-  if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 128) {
+  if (!isRoomEventDocumentId(eventId)) {
     throw new HttpsError("invalid-argument", "معرف الحدث غير صالح.");
   }
   const eventRef = db.collection("roomEvents").doc(eventId);
@@ -5657,29 +5683,13 @@ export const cancelRoomEventRsvp = onCall(async (request) => {
     if (event.status !== "scheduled") {
       throw new HttpsError("failed-precondition", "يمكن إلغاء التسجيل قبل بدء الحدث فقط.");
     }
+    if (!isRoomEventDocumentId(event.roomId)) throw new HttpsError("failed-precondition", "معرف غرفة الحدث غير صالح.");
     const roomRef = db.collection("rooms").doc(event.roomId);
-    const userRef = db.collection("users").doc(uid);
     const attendeeRef = eventRef.collection("attendees").doc(uid);
-    const [roomSnapshot, userSnapshot, membershipSnapshot, attendeeSnapshot] = await Promise.all([
-      transaction.get(roomRef),
-      transaction.get(userRef),
-      transaction.get(roomRef.collection("members").doc(uid)),
-      transaction.get(attendeeRef),
+    const [{ rentalDeadline }, attendeeSnapshot] = await Promise.all([
+      requireRoomEventAccess(transaction, roomRef, uid, false, false), transaction.get(attendeeRef),
     ]);
-    if (!roomSnapshot.exists || roomSnapshot.data()?.status !== "active" ||
-        !userSnapshot.exists || !isMemberAccountInGoodStanding(userSnapshot.data()) ||
-        !membershipSnapshot.exists) {
-      throw new HttpsError("permission-denied", "يجب أن تكون عضواً نشطاً في الغرفة.");
-    }
-    const room = roomSnapshot.data()!;
-    if (!canJoinRoom({
-      memberAge: userSnapshot.data()?.age,
-      roomAudience: room.audience,
-      roomKind: room.kind,
-      invited: true,
-    })) {
-      throw new HttpsError("permission-denied", "فئة العمر لا تطابق جمهور الغرفة.");
-    }
+    assertRoomEventRentalDeadline(rentalDeadline);
     if (!attendeeSnapshot.exists) return { eventId, attending: false, idempotentReplay: true };
     const attendeeCount = event.attendeeCount ?? 0;
     if (!Number.isSafeInteger(attendeeCount) || attendeeCount < 1) {
@@ -5696,10 +5706,10 @@ export const cancelRoomEventRsvp = onCall(async (request) => {
 
 /** Owner-controlled event transitions: scheduled -> live/cancelled -> completed. */
 export const setRoomEventStatus = onCall(async (request) => {
-  const uid = requireAuthenticatedUid(request.auth?.uid);
+  const uid = requireRoomEventMemberSession(request);
   const eventId = request.data?.eventId;
   const nextStatus = request.data?.status;
-  if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 128 ||
+  if (!isRoomEventDocumentId(eventId) ||
       !["live", "completed", "cancelled"].includes(String(nextStatus))) {
     throw new HttpsError("invalid-argument", "معرف الحدث أو الحالة غير صالح.");
   }
@@ -5708,15 +5718,12 @@ export const setRoomEventStatus = onCall(async (request) => {
     const eventSnapshot = await transaction.get(eventRef);
     if (!eventSnapshot.exists) throw new HttpsError("not-found", "الحدث غير موجود.");
     const event = eventSnapshot.data()!;
+    if (!isRoomEventDocumentId(event.roomId)) throw new HttpsError("failed-precondition", "معرف غرفة الحدث غير صالح.");
     const roomRef = db.collection("rooms").doc(event.roomId);
-    const roomSnapshot = await transaction.get(roomRef);
     const ownerSession = hasPlatformOwnerSession(
-      (request.auth?.token ?? {}) as Record<string, unknown>,
-      undefined,
-      uid,
-    );
-    if (!roomSnapshot.exists ||
-        (roomSnapshot.data()?.ownerUid !== uid && !ownerSession)) {
+      (request.auth?.token ?? {}) as Record<string, unknown>, undefined, uid);
+    const { room, rentalDeadline } = await requireRoomEventAccess(transaction, roomRef, uid, ownerSession, true);
+    if (room.ownerUid !== uid && !ownerSession) {
       throw new HttpsError("permission-denied", "إدارة الحدث متاحة لمالك الغرفة فقط.");
     }
     let actualNext: ReturnType<typeof nextRoomEventStatus>;
@@ -5734,6 +5741,7 @@ export const setRoomEventStatus = onCall(async (request) => {
     if (actualNext === "live" && now > endsAtMs) {
       throw new HttpsError("failed-precondition", "انتهى وقت الحدث المجدول.");
     }
+    assertRoomEventRentalDeadline(rentalDeadline);
     transaction.update(eventRef, {
       status: actualNext,
       startedAt: actualNext === "live" ? FieldValue.serverTimestamp() : event.startedAt ?? null,
@@ -12768,6 +12776,21 @@ export const getCallIceConfiguration = onCall(
 
 export const getActiveCall = onCall(async (request) => {
   const uid = requireAuthenticatedUid(request.auth?.uid);
+  // The navigation intent is separate from the existing active-call polling
+  // contract. Old clients are unchanged; old servers cannot produce this
+  // exact proof. No cleanup writes or media allocation occur in this branch.
+  if (request.data && Object.hasOwn(request.data, "navigationIntent")) {
+    if (Object.keys(request.data).length !== 1) return {navigationAllowed:false};
+    return db.runTransaction(transaction => resolveIncomingCallNavigation(
+      request.data.navigationIntent, {uid, token:request.auth?.token,
+        appVerified:typeof request.app?.appId === "string" && request.app.appId.length>0},
+      async path => {
+        const snapshot=await transaction.get(db.doc(path));
+        return snapshot.exists ? snapshot.data() ?? null : null;
+      }, Date.now, directChatAccessExpired,
+    ));
+  }
+
   const candidates = [
     { lockRef: ACTIVE_DIRECT_CALL_MEMBER_LOCKS.doc(uid), order: 0 },
     { lockRef: ACTIVE_ROOM_GROUP_CALL_MEMBER_LOCKS.doc(uid), order: 1 },

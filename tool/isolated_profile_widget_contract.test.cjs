@@ -35,7 +35,7 @@ test('launcher stages exact narrow inputs and tests only within new namespaces a
   assert.match(src,/\"\$stage\/sdk\/bin\/flutter\" pub get --enforce-lockfile/);
   assert.match(inside,/flutter test --no-pub --machine test\/widgets\/profile_member_block_controls_test\.dart/);
   assert.match(inside,/store\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/store_purchase_recovery_notice_test\.dart/);
-  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,6);
+  assert.equal((src.match(/flutter test --no-pub/g)||[]).length,8);
   assert.match(src,/store\) inputs=\(pubspec\.yaml pubspec\.lock lib\/widgets\/store_purchase_recovery_notice\.dart lib\/services\/store_purchase_intent\.dart lib\/services\/app_language_service\.dart test\/widgets\/store_purchase_recovery_notice_test\.dart assets\)/);
   assert.match(src,/\*\) die unreviewed-suite/);
   assert.match(src,/--inside "\$sha" "\$uid" "\$gid" "\$outer_net" "\$outer_mnt" "\$outer_pid" "\$suite"/);
@@ -281,7 +281,7 @@ test('room literal suite rejects host namespace, arbitrary aliases and provider 
 
 test('safety suite stages only provider-free entry controls and named dependency closure',()=>{
   const workflow=read('.github/workflows/execution-verification-gate.yml');
-  const lane=workflow.slice(workflow.indexOf('  independent_safety_widget:'),workflow.indexOf('  independent_firestore_rules:'));
+  const lane=workflow.slice(workflow.indexOf('  independent_safety_widget:'),workflow.indexOf('  independent_direct_chat_state:'));
   assert.match(lane,/needs: build_web/);
   assert.match(lane,/if: needs\.build_web\.result == 'success'/);
   assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
@@ -330,5 +330,113 @@ test('safety literal suite rejects host namespace, arbitrary aliases and provide
   assert.equal(names.length,6);
   const verifier=read('scripts/verify-profile-widget-events.py');
   const expected=verifier.slice(verifier.indexOf('EXPECTED_SAFETY ='),verifier.indexOf('def verify('));
+  for (const name of names) assert.ok(expected.includes('"'+name+'"'));
+});
+
+test('direct chat suite stages only provider-free state and named dependency closure',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_direct_chat_state:'),workflow.indexOf('  independent_incoming_call_route:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-direct-chat-state-\$GITHUB_RUN_ATTEMPT" direct_chat/);
+  assert.match(lane,/name: isolated-direct-chat-state-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_direct_chat_state:')),/xmood-direct-chat-state|isolated-direct-chat-state/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  assert.match(src,/direct_chat\) prefix=DIRECT_CHAT_STATE/);
+  assert.match(inside,/direct_chat\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/direct_chat_block_state_test\.dart/);
+  assert.match(src,/direct_chat\) inputs=\(pubspec\.yaml pubspec\.lock lib\/services\/direct_chat_block_state\.dart test\/widgets\/direct_chat_block_state_test\.dart assets\)/);
+  assert.match(read('scripts/verify-profile-widget-events.py'),/expected, prefix = EXPECTED_DIRECT_CHAT, "DIRECT_CHAT_STATE"/);
+  const adapter=read('lib/screens/direct_chat_screen.dart');
+  assert.match(adapter,/DirectChatBlockState\(/);
+  assert.match(adapter,/httpsCallable\('getMyBlockedUsers'\)/);
+  assert.doesNotMatch(inside,/flutter test[^\n]*\$suite|flutter test[^\n]*\$[1-9]/);
+});
+test('direct chat literal suite rejects host namespace, arbitrary aliases and provider imports',()=>{
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const path=require('node:path');
+  const ns=kind=>execFileSync('stat',['-Lc','%i','/proc/self/ns/'+kind],{encoding:'utf8'}).trim();
+  const args=['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000',ns('net'),ns('mnt'),ns('pid')];
+  const host=spawnSync('bash',[...args,'direct_chat'],{encoding:'utf8'});
+  assert.equal(host.status,78);
+  assert.match(host.stderr,/DIRECT_CHAT_STATE_BLOCKED:namespace-not-fresh/);
+  for(const name of ['direct_chat_block_state_test.dart','direct_chat/../store','direct-chat','Direct_chat','direct_chat ']){
+    const rejected=spawnSync('bash',[...args,name],{encoding:'utf8'});
+    assert.equal(rejected.status,78);
+    assert.match(rejected.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+  }
+  const paths=['lib/services/direct_chat_block_state.dart','test/widgets/direct_chat_block_state_test.dart'];
+  for(const file of paths){
+    for(const [,dependency] of read(file).matchAll(/(?:import|export|part)\s+'([^']+)'/g)){
+      assert.doesNotMatch(dependency,/firebase|cloud_functions|direct_chat_screen|auth_gate|main\.dart/);
+      assert.ok(['dart:async','package:flutter_test/flutter_test.dart','package:x_mood_app/services/direct_chat_block_state.dart'].includes(dependency),file+' imports unreviewed '+dependency);
+      const local=dependency.startsWith('package:x_mood_app/')?'lib/'+dependency.slice('package:x_mood_app/'.length):
+        dependency.startsWith('package:')||dependency.startsWith('dart:')?null:path.posix.normalize(path.posix.join(path.posix.dirname(file),dependency));
+      if(local) assert.ok(paths.includes(local),file+' imports unreviewed '+local);
+    }
+  }
+  const names=[...read(paths.at(-1)).matchAll(/\btest(?:Widgets)?\('([^']+)'/g)].map(m=>m[1]);
+  assert.equal(names.length,4);
+  const verifier=read('scripts/verify-profile-widget-events.py');
+  const expected=verifier.slice(verifier.indexOf('EXPECTED_DIRECT_CHAT ='),verifier.indexOf('def verify('));
+  for (const name of names) assert.ok(expected.includes('"'+name+'"'));
+});
+
+test('incoming call suite stages only provider-free state and named dependency closure',()=>{
+  const workflow=read('.github/workflows/execution-verification-gate.yml');
+  const lane=workflow.slice(workflow.indexOf('  independent_incoming_call_route:'),workflow.indexOf('  independent_firestore_rules:'));
+  assert.match(lane,/needs: build_web/);
+  assert.match(lane,/if: needs\.build_web\.result == 'success'/);
+  assert.match(lane,/ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.match(lane,/persist-credentials: false/);
+  assert.match(lane,/flutter-version: "3\.47\.9"/);
+  assert.equal((lane.match(/test "\$\(gh api "repos\/\$REPOSITORY\/commits\/main" --jq \.sha\)" = "\$SHA"/g)||[]).length,2);
+  assert.match(lane,/bash scripts\/run-isolated-profile-widget\.sh "\$SHA" "\$RUNNER_TEMP\/xmood-incoming-call-route-\$GITHUB_RUN_ATTEMPT" incoming_call/);
+  assert.match(lane,/name: isolated-incoming-call-route-\$\{\{ github\.event\.workflow_run\.head_sha \}\}/);
+  assert.doesNotMatch(lane,/secrets\.|vars\.|continue-on-error|release_authorized=true|x-mood-test-receipt|deploy|emulators:(?:exec|start)/);
+  assert.doesNotMatch(workflow.slice(workflow.indexOf('  independent_profile_widget:'),workflow.indexOf('  independent_incoming_call_route:')),/xmood-incoming-call-route|isolated-incoming-call-route/);
+  const src=read('scripts/run-isolated-profile-widget.sh');
+  const inside=src.slice(src.indexOf('== --inside'),src.indexOf('== --setup'));
+  assert.match(src,/incoming_call\) prefix=INCOMING_CALL_ROUTE/);
+  assert.match(inside,/incoming_call\) \/sdk\/bin\/flutter test --no-pub --machine test\/widgets\/incoming_call_route_guard_test\.dart/);
+  assert.match(src,/incoming_call\) inputs=\(pubspec\.yaml pubspec\.lock lib\/services\/incoming_call_route_guard\.dart test\/widgets\/incoming_call_route_guard_test\.dart assets\)/);
+  assert.match(read('scripts/verify-profile-widget-events.py'),/expected, prefix = EXPECTED_INCOMING_CALL, "INCOMING_CALL_ROUTE"/);
+  const adapter=read('lib/screens/main_user_screen.dart');
+  assert.match(adapter,/IncomingCallRouteGuard\(/);
+  assert.match(adapter,/httpsCallable\('getActiveCall'\)/);
+  assert.doesNotMatch(inside,/flutter test[^\n]*\$suite|flutter test[^\n]*\$[1-9]/);
+});
+test('incoming call literal suite rejects host namespace, arbitrary aliases and provider imports',()=>{
+  const {spawnSync,execFileSync}=require('node:child_process');
+  const path=require('node:path');
+  const ns=kind=>execFileSync('stat',['-Lc','%i','/proc/self/ns/'+kind],{encoding:'utf8'}).trim();
+  const args=['scripts/run-isolated-profile-widget.sh','--inside','0'.repeat(40),'1000','1000',ns('net'),ns('mnt'),ns('pid')];
+  const host=spawnSync('bash',[...args,'incoming_call'],{encoding:'utf8'});
+  assert.equal(host.status,78);
+  assert.match(host.stderr,/INCOMING_CALL_ROUTE_BLOCKED:namespace-not-fresh/);
+  for(const name of ['incoming_call_route_guard_test.dart','incoming_call/../store','incoming-call','Incoming_call','incoming_call ']){
+    const rejected=spawnSync('bash',[...args,name],{encoding:'utf8'});
+    assert.equal(rejected.status,78);
+    assert.match(rejected.stderr,/PROFILE_WIDGET_BLOCKED:unreviewed-suite/);
+  }
+  const paths=['lib/services/incoming_call_route_guard.dart','test/widgets/incoming_call_route_guard_test.dart'];
+  for(const file of paths){
+    for(const [,dependency] of read(file).matchAll(/(?:import|export|part)\s+'([^']+)'/g)){
+      assert.doesNotMatch(dependency,/firebase|cloud_functions|main_user_screen|auth_gate|main\.dart/);
+      assert.ok(['dart:async','package:flutter_test/flutter_test.dart','package:x_mood_app/services/incoming_call_route_guard.dart'].includes(dependency),file+' imports unreviewed '+dependency);
+      const local=dependency.startsWith('package:x_mood_app/')?'lib/'+dependency.slice('package:x_mood_app/'.length):
+        dependency.startsWith('package:')||dependency.startsWith('dart:')?null:path.posix.normalize(path.posix.join(path.posix.dirname(file),dependency));
+      if(local) assert.ok(paths.includes(local),file+' imports unreviewed '+local);
+    }
+  }
+  const names=[...read(paths.at(-1)).matchAll(/\btest(?:Widgets)?\('([^']+)'/g)].map(m=>m[1]);
+  assert.equal(names.length,3);
+  const verifier=read('scripts/verify-profile-widget-events.py');
+  const expected=verifier.slice(verifier.indexOf('EXPECTED_INCOMING_CALL ='),verifier.indexOf('def verify('));
   for (const name of names) assert.ok(expected.includes('"'+name+'"'));
 });

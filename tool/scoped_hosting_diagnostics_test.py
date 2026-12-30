@@ -5,11 +5,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 spec = importlib.util.spec_from_file_location('diagnostics', ROOT / 'scripts/scoped_hosting_diagnostics.py')
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
@@ -54,7 +56,7 @@ class Diagnostics(unittest.TestCase):
         self.assertFalse(d.check_sites(raw({'result': [{'name': site}, {'name': site}]})))
         self.assertFalse(d.check_sites(raw({'result': [{'name': 'projects/another/sites/x-mood-platform'}]})))
         self.assertFalse(d.check_sites(raw({'result': [{'name': []}]})))
-        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        expected = d.active_hosting_identity(json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text()))
         channel = {'name': expected['channel'], 'release': {'name': expected['release'], 'version': {'name': expected['version']}}}
         self.assertTrue(d.check_channels(raw({'result': {'channels': [channel]}}), expected))
         self.assertFalse(d.check_channels(raw({'result': {'channels': [channel, channel]}}), expected))
@@ -63,7 +65,7 @@ class Diagnostics(unittest.TestCase):
 
 
     def test_mismatch_diagnostics_normalize_without_gate_bypass(self):
-        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        expected = d.active_hosting_identity(json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text()))
         channel = {'name': expected['channel'].replace(d.PROJECT, '697303475139'),
                    'updateTime': '2026-12-30T01:52:00.123456789Z',
                    'release': {'name': expected['release'].replace('projects/' + d.PROJECT + '/', ''),
@@ -85,7 +87,7 @@ class Diagnostics(unittest.TestCase):
         self.assertFalse(d.check_channels(raw, expected))
 
     def test_mismatch_diagnostics_changed_ids_and_malformed_fields(self):
-        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        expected = d.active_hosting_identity(json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text()))
         channel = {'name': expected['channel'], 'updateTime': '2026-02-31T01:52:00Z',
                    'release': {'name': expected['release'].rsplit('/', 1)[0] + '/1798595580999999',
                                'releaseTime': 'password-sensitive',
@@ -114,7 +116,7 @@ class Diagnostics(unittest.TestCase):
 
 
     def test_probe_mismatch_diagnostic_still_blocks_release(self):
-        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        expected = d.active_hosting_identity(json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text()))
         site = {'status': 'success', 'result': [{'name': next(iter(d.SITE_NAMES))}]}
         channels = {'status': 'success', 'result': {'channels': [{
             'name': expected['channel'], 'release': {'name': expected['release'],
@@ -138,7 +140,7 @@ class Diagnostics(unittest.TestCase):
             cli.assert_not_called()
 
     def test_only_exact_commands_and_no_publication_claim(self):
-        expected = json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        expected = d.active_hosting_identity(json.loads((ROOT / 'scripts/landing-only/verified-provider-state.json').read_text()))
         site = {'status':'success','result':[{'name': next(iter(d.SITE_NAMES))}]}
         channels = {'status':'success','result':{'channels':[{'name':expected['channel'],'release':{'name':expected['release'],'version':{'name':expected['version']}}}]}}
         cli_results = [subprocess.CompletedProcess([], 0, json.dumps(x).encode(), b'') for x in (site,channels)]

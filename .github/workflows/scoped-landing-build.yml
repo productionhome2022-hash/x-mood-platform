@@ -84,6 +84,12 @@ jobs:
             exit 0
           fi
           test "$GITHUB_EVENT_NAME" = workflow_run
+          if jq -e '.newSiteState=="SCOPED_COMPOSITE_LIVE_VERIFIED" or has("scopedCompositeLiveReleaseEvidence")' scripts/landing-only/verified-provider-state.json >/dev/null; then
+            python3 -c 'import json,sys;sys.path.insert(0,"scripts");from scoped_composite_live_record import validate_composite_record;validate_composite_record(json.load(open("scripts/landing-only/verified-provider-state.json")))'
+            echo "candidate_required=false" >> "$GITHUB_OUTPUT"
+            echo "STANDALONE_LANDING_LANE_NOT_APPLICABLE_COMPOSITE_ACTIVE; NO_ARTIFACT_OR_RELEASE_CANDIDATE; CURRENT_LIVE_STATE_NOT_CHECKED"
+            exit 0
+          fi
           # Identical exact historical source closure + accepted manifest is an
           # early no-candidate result only. No present state or live proof.
           node scripts/landing-only/historical-package-noop.cjs > "$RUNNER_TEMP/scoped-landing-historical-package.json"

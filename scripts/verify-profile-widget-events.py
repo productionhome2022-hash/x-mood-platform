@@ -56,6 +56,19 @@ EXPECTED_SAFETY = {
     "same UID relogin clears stale report form and ignores late acknowledgement",
 }
 
+EXPECTED_DIRECT_CHAT = {
+    "unknown and malformed own block state fail closed until exact read",
+    "exact acknowledgement plus fresh list required and ambiguous replay never unlocks actions",
+    "block mutation locks before confirmation and same UID relogin invalidates late callbacks",
+    "delayed block read from previous peer cannot authorize another peer",
+}
+
+EXPECTED_INCOMING_CALL = {
+    "raw push cannot open a route; exact canonical proof only",
+    "room route requires explicit canonical private kind and rejects unsolicited role fields",
+    "same call duplicate and delayed reply after route or auth change cannot navigate",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -69,6 +82,10 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_ROOM, "ROOM_WIDGET"
     elif suite == "safety":
         expected, prefix = EXPECTED_SAFETY, "SAFETY_WIDGET"
+    elif suite == "direct_chat":
+        expected, prefix = EXPECTED_DIRECT_CHAT, "DIRECT_CHAT_STATE"
+    elif suite == "incoming_call":
+        expected, prefix = EXPECTED_INCOMING_CALL, "INCOMING_CALL_ROUTE"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -100,6 +117,8 @@ def verify(data, suite="profile"):
     if set(starts) != set(finishes):
         raise ValueError("incomplete test event set")
     passed = []
+    direct_chat_loaders = 0
+    incoming_call_loaders = 0
     for i, record in starts.items():
         result = finishes[i]
         if result.get("result") != "success" or result.get("skipped") is not False or result.get("retried") is True:
@@ -129,10 +148,28 @@ def verify(data, suite="profile"):
                 "loading /work/test/widgets/safety_report_submission_test.dart",
             }:
                 raise ValueError("unexpected safety suite loader")
+            if suite == "direct_chat":
+                if record.get("name") not in {
+                    "loading test/widgets/direct_chat_block_state_test.dart",
+                    "loading /work/test/widgets/direct_chat_block_state_test.dart",
+                }:
+                    raise ValueError("unexpected direct chat suite loader")
+                direct_chat_loaders += 1
+            if suite == "incoming_call":
+                if record.get("name") not in {
+                    "loading test/widgets/incoming_call_route_guard_test.dart",
+                    "loading /work/test/widgets/incoming_call_route_guard_test.dart",
+                }:
+                    raise ValueError("unexpected incoming call suite loader")
+                incoming_call_loaders += 1
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
         passed.append(record["name"])
+    if suite == "direct_chat" and direct_chat_loaders != 1:
+        raise ValueError("direct chat suite loader inventory mismatch")
+    if suite == "incoming_call" and incoming_call_loaders != 1:
+        raise ValueError("incoming call suite loader inventory mismatch")
     if len(passed) != len(expected) or set(passed) != expected:
         raise ValueError("reviewed widget test inventory mismatch")
     return {"status": prefix + "_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
@@ -142,5 +179,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from scoped_composite_live_record import active_hosting_identity
 
 PROJECT = 'mawda-app-2026'
 SITE = 'x-mood-platform'
@@ -192,7 +193,11 @@ def main():
         channels = query('channels', cwd)
         if channels is None:
             return 1
-        expected = json.loads((Path(__file__).parent / 'landing-only/verified-provider-state.json').read_text())['scopedLiveReleaseEvidence']['hostingReleaseIdentity']
+        try:
+            expected = active_hosting_identity(json.loads((Path(__file__).parent / 'landing-only/verified-provider-state.json').read_text()))
+        except (ValueError, KeyError, TypeError):
+            emit('active_hosting_record', 'UNPROVEN')
+            return 1
         if not check_channels(channels, expected):
             emit('previous_live_identity', 'MISSING_OR_MISMATCH')
             diagnose_channels(channels, expected)

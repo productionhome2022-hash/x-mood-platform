@@ -6,11 +6,12 @@ const b=require('../scripts/landing-only/build.cjs');
 const h=require('../scripts/landing-only/historical-package-noop.cjs');
 const record=JSON.parse(fs.readFileSync('scripts/landing-only/verified-provider-state.json'));
 const current='a'.repeat(40);
-const clone=()=>JSON.parse(JSON.stringify(record));
+const clone=()=>{const r=JSON.parse(JSON.stringify(record));r.newSiteState='SCOPED_LANDING_LIVE_VERIFIED';delete r.scopedCompositeLiveReleaseEvidence;return r;};
 const fixture=(row=clone(), overrides={})=>h.result(current,()=>row,
   overrides.ancestor||(()=>true),overrides.blob||(()=>'100644:'+'b'.repeat(40)),
   overrides.files||(()=>({})),overrides.manifest||(()=>row.scopedLiveReleaseEvidence.manifestSha256));
 const requires=value=>assert.deepEqual(value,{status:'REQUIRES_ACTUAL_PREDECESSOR_CHECK',releaseAuthorized:false});
+test('active composite cannot inherit stale standalone historical no-op evidence',()=>{requires(fixture(record));const r=clone();r.scopedCompositeLiveReleaseEvidence=record.scopedCompositeLiveReleaseEvidence;requires(fixture(r));});
 test('historical identical proof is no candidate only, even after expiry; no live claim',()=>{
   const row=clone();
   row.observedAtUtc='2020-01-01T00:00:00Z'; row.siteStateObservedAtUtc='2020-01-01T00:00:00Z';

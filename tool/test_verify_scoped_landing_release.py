@@ -38,10 +38,10 @@ class Tests(unittest.TestCase):
     with self.assertRaises(ValueError):self.provider(row)
  def test_self_privacy_rule_decision_and_readback_are_bound_to_actual_approved_bytes(self):
   record=json.loads((ROOT/v.PROVIDER_RECORD).read_bytes());rules=(ROOT/'firestore.rules').read_bytes()
-  blob=record['rulesBlob'];now=dt.datetime(2026,12,30,11,15,tzinfo=dt.timezone.utc)
+  blob=record['rulesBlob'];now=dt.datetime(2026,12,30,12,50,tzinfo=dt.timezone.utc)
   self.assertEqual(v.digest_bytes(rules),v.PRIVACY_SELF_READ_RULES_SHA)
   self.assertEqual(self.provider(record,rules,v.BASELINE_RULES_SHA,blob,now),v.digest_bytes(json.dumps(record).encode()))
-  for key,val in [("privacySelfReadDecisionEvidenceSha256","0"*64),("privacySelfReadDecisionScope","GENERAL_DATABASE_READ"),("privacySelfReadApprovedSourceSha","0"*40),("rulesObservedAtUtc","2026-12-30T11:00:00Z"),("rulesVerificationRecordedAtUtc","2026-12-30T12:00:00Z"),("priorLiveRulesSha256","0"*64)]:
+  for key,val in [("privacySelfReadDecisionEvidenceSha256","0"*64),("privacySelfReadDecisionScope","GENERAL_DATABASE_READ"),("privacySelfReadApprovedSourceSha","0"*40),("rulesObservedAtUtc","2026-12-30T11:00:00Z"),("rulesVerificationRecordedAtUtc","2026-12-30T13:00:00Z"),("priorLiveRulesSha256","0"*64)]:
    with self.subTest(key=key):
     row=dict(record);row[key]=val
     with self.assertRaises(ValueError):self.provider(row,rules,v.BASELINE_RULES_SHA,blob,now)

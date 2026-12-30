@@ -15,6 +15,7 @@ import '../widgets/x_mood_app_downloads.dart';
 import '../services/auth_service.dart';
 import '../services/app_language_service.dart';
 import '../services/push_notification_service.dart';
+import '../services/incoming_call_route_guard.dart';
 import 'profile_screen.dart';
 import 'discovery_screen.dart';
 import 'shop_screen.dart';
@@ -54,20 +55,22 @@ class _MainUserScreenState extends State<MainUserScreen> {
   final Map<MemberSection, GlobalKey<NavigatorState>> _stageNavigators = {};
   final Map<MemberSection, _MemberStageObserver> _stageObservers = {};
   final Map<MemberSection, String?> _stageTopNames = {};
+  int _incomingNavigationEpoch=0;
   late final StreamSubscription<User?> _memberAuthSubscription;
   bool _memberSessionInvalidated = false;
   bool _profileAllowed = false;
   bool _restoredSection = false;
   Map<String, dynamic>? _pendingOpenedMessage;
   final PushNotificationService _pushNotifications = PushNotificationService();
+  final IncomingCallRouteGuard _incomingRoute=IncomingCallRouteGuard();
 
   @override
   void initState() {
     super.initState();
-    _memberSessionInvalidated = FirebaseAuth.instance.currentUser?.uid != widget.userId;
+    _memberSessionInvalidated = FirebaseAuth.instance.currentUser?.uid != widget.userId || FirebaseAuth.instance.currentUser?.isAnonymous != false;
     _memberAuthSubscription = FirebaseAuth.instance.authStateChanges().listen(
       (user) {
-        if (user?.uid != widget.userId) _invalidateMemberSession();
+        if (user?.uid != widget.userId || user?.isAnonymous != false) _invalidateMemberSession();
       },
       onError: (Object _) => _invalidateMemberSession(),
     );
@@ -80,7 +83,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       onForegroundMessage: (message) {
         if (!mounted || !_memberCanNavigate) return;
         if (message.data['type'] == 'incoming_call') {
-          _openIncomingCallTarget(message.data);
+          unawaited(_openIncomingCallTarget(message.data));
           return;
         }
         final title = message.notification?.title ?? _mainText(ar: 'إشعار جديد من X-MOOD PLATFORM', en: 'New notification from X-MOOD PLATFORM', es: 'Nueva notificación de X-MOOD PLATFORM', fr: 'Nouvelle notification de X-MOOD PLATFORM');
@@ -89,7 +92,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       },
       onOpenedMessage: (message) {
         if (!mounted || _memberSessionInvalidated ||
-            FirebaseAuth.instance.currentUser?.uid != widget.userId) return;
+            FirebaseAuth.instance.currentUser?.uid != widget.userId || FirebaseAuth.instance.currentUser?.isAnonymous != false) return;
         if (!_memberCanNavigate) {
           // A notification tap can start the app before the server gate has
           // resolved. Queue only in memory and never open a protected screen
@@ -106,33 +109,49 @@ class _MainUserScreenState extends State<MainUserScreen> {
   void _handleOpenedMessage(Map<String, dynamic> data) {
     if (!_memberCanNavigate) return;
     if (data['type'] == 'incoming_call') {
-      _openIncomingCallTarget(data);
+      unawaited(_openIncomingCallTarget(data));
     } else {
       _selectSection(MemberSection.notifications);
     }
   }
 
-  void _openIncomingCallTarget(Map<String, dynamic> data) {
-    final targetId = data['targetId'];
-    final scope = data['scope'];
-    if (targetId is! String || targetId.isEmpty || !_memberCanNavigate) return;
-    if (scope == 'direct') {
-      _pushInStage(MaterialPageRoute<void>(
-        settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
-        builder: (_) => DirectChatScreen(
-          chatId: targetId,
-          peerName: _mainText(ar: 'مكالمة واردة', en: 'Incoming call', es: 'Llamada entrante', fr: 'Appel entrant'),
-          currentUserId: widget.userId,
-        ),
-      ));
-    } else if (scope == 'room') {
-      _pushInStage(MaterialPageRoute<void>(
-        builder: (_) => ChatRoomScreen(
-          chatId: targetId,
-          currentUserId: widget.userId,
-        ),
-      ));
-    }
+  Future<void> _openIncomingCallTarget(Map<String, dynamic> data) async {
+    if (!_memberCanNavigate) return;
+    final selected=_selectedSection;
+    final stage=_stageNavigators[selected]?.currentState;
+    final top=_stageTopNames[selected];
+    final epoch=_incomingNavigationEpoch;
+    final memberUid=widget.userId;
+    bool routeCurrent()=>_memberCanNavigate&&widget.userId==memberUid&&_incomingNavigationEpoch==epoch&&_selectedSection==selected&&
+        stage!=null&&stage.mounted&&_stageNavigators[selected]?.currentState==stage&&
+        _stageTopNames[selected]==top;
+    if(!routeCurrent())return;
+    await _incomingRoute.open(data,memberUid:memberUid,
+      sessionCurrent:routeCurrent,
+      readProof:(intent)async{
+        if(!routeCurrent())return null;
+        final result=await FirebaseFunctions.instance.httpsCallable('getActiveCall').call({'navigationIntent':intent});
+        return result.data;
+      },now:()=>DateTime.now().millisecondsSinceEpoch,
+      navigate:(proof){
+        if(!routeCurrent())return false;
+        final targetId=proof['targetId'] as String;
+        // Never defer an already checked proof until a later frame or a new
+        // stage. The canonical callable proved only this member and target.
+        if(proof['scope']=='direct'){
+          stage!.push(MaterialPageRoute<void>(
+            settings:const RouteSettings(name: DirectChatScreen.stageRouteName),
+            builder:(_)=>DirectChatScreen(chatId:targetId,peerUid:proof['peerUid'] as String,
+              peerName:_mainText(ar:'مكالمة واردة',en:'Incoming call',es:'Llamada entrante',fr:'Appel entrant'),
+              currentUserId:memberUid),
+          ));
+        }else if(proof['scope']=='room'&&proof['roomKind']=='private'){
+          stage!.push(MaterialPageRoute<void>(
+            builder:(_)=>ChatRoomScreen(chatId:targetId,currentUserId:memberUid,isPublicRoom:false),
+          ));
+        }else{return false;}
+        return true;
+      });
   }
 
   Future<void> _signOut() async {
@@ -160,8 +179,8 @@ class _MainUserScreenState extends State<MainUserScreen> {
     MemberSection.gaming, MemberSection.liveAudio, MemberSection.digitalTechnology,
   };
 
-  bool get _memberCanNavigate => mounted && !_memberSessionInvalidated &&
-      _profileAllowed && FirebaseAuth.instance.currentUser?.uid == widget.userId;
+  bool get _memberCanNavigate => mounted && !_memberSessionInvalidated && !_signingOut &&
+      _profileAllowed && FirebaseAuth.instance.currentUser?.uid == widget.userId&&FirebaseAuth.instance.currentUser?.isAnonymous==false;
 
   void _invalidateMemberSession() {
     if (!mounted || _memberSessionInvalidated) return;
@@ -170,6 +189,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       _profileAllowed = false;
       _pendingOpenedMessage = null;
     });
+    _incomingRoute.close();
     unawaited(_forgetSection());
   }
 
@@ -214,6 +234,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
         bottomNavigationHeight: memberNavigationNoticeClearance);
       return;
     }
+    _incomingNavigationEpoch++;
     setState(() {
       _selectedSection = section;
       _visitedSections.add(section);
@@ -225,6 +246,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
       _stageNavigators.putIfAbsent(section, () => GlobalKey<NavigatorState>());
   _MemberStageObserver _stageObserver(MemberSection section) =>
       _stageObservers.putIfAbsent(section, () => _MemberStageObserver((name) {
+        if(section==_selectedSection)_incomingNavigationEpoch++;
         // User-initiated transitions must hide the ad control before painting
         // a private chat. Only initial route construction may occur in build.
         void update() {
@@ -343,8 +365,15 @@ class _MainUserScreenState extends State<MainUserScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant MainUserScreen oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.userId!=widget.userId)_invalidateMemberSession();
+  }
+
+  @override
   void dispose() {
     unawaited(_memberAuthSubscription.cancel());
+    _incomingRoute.close();
     unawaited(_pushNotifications.dispose());
     super.dispose();
   }

@@ -78,16 +78,16 @@ function req({id=idToken,app=appToken,url=endpoint,headers={},method='POST',data
  return new Request(url,{method,headers:{Origin:R.brandedOrigin,'Content-Type':'application/json',Authorization:'Bearer '+id,'X-Firebase-AppCheck':app,...headers},...(method==='POST'?{body:JSON.stringify(data)}:{})});
 }
 const expected={status:'VERIFIED_EXISTING_FIREBASE_ACCOUNT_ONLY',appAuthenticityVerified:true,accountTokenVerified:true,accountRevocationChecked:true,platformAdmission:false};
-function fixture({admission=true,owner=true,runtimeConfig,clock=()=>start,account={users:[{localId:uid,validSince:String(t-60),emailVerified:true}]},id=idToken}={}){
+function fixture({admission=true,owner=true,runtimeConfig,readConfig,onFetch=()=>{},onOwnerBinding=()=>{},clock=()=>start,account={users:[{localId:uid,validSince:String(t-60),emailVerified:true}]},id=idToken}={}){
  const calls=[],checks=[];
  const fetchImpl=async(url,opt)=>{
- calls.push(url);assert.equal(opt.redirect,'error');assert.equal(opt.credentials,'omit');
+ calls.push(url);assert.equal(opt.redirect,'error');assert.equal(opt.credentials,'omit');const override=await onFetch(url,opt);if(override)return override;
  if(url===AUTH_KEYS)return response(url,{'auth-kid':testCertificate},{headers:{'cache-control':'max-age=120'}});
  if(url===APP_KEYS)return response(url,{keys:[jwk]},{headers:{'cache-control':'max-age=120'}});
  if(url===AUTH){assert.equal(opt.method,'POST');assert.equal(opt.headers.Authorization,undefined);assert.equal(opt.headers['X-Firebase-AppCheck'],appToken);assert.deepEqual(JSON.parse(opt.body),{idToken:id});return response(url,account);}
  assert.fail('Unexpected outbound endpoint: '+url);
  };
- const handler=runtimeConfig!==undefined ? createOwnerIdentityProofRuntime({configJson:runtimeConfig,webApiKey:apiKey,expectedSourceSha:'a'.repeat(40),now:clock,fetchImpl}) : createPreparedFirebaseIdentityProof({webApiKey:apiKey,now:clock,verifyProofAdmission:async x=>{checks.push(x);return admission;},verifyOwnerBinding:async principal=>owner&&principal.uid===uid,fetchImpl});
+ const handler=runtimeConfig!==undefined||readConfig!==undefined ? createOwnerIdentityProofRuntime({readConfig:readConfig??(()=>runtimeConfig),webApiKey:apiKey,expectedSourceSha:'a'.repeat(40),now:clock,fetchImpl}) : createPreparedFirebaseIdentityProof({webApiKey:apiKey,now:clock,readProofDeadline:()=>start+120000,verifyProofAdmission:async x=>{checks.push(x);return admission;},verifyOwnerBinding:async principal=>{await onOwnerBinding();return owner&&principal.uid===uid;},fetchImpl});
  return{handler,calls,checks};
 }
 test('default and missing explicit server admission are unavailable, no IO',async()=>{
@@ -151,6 +151,55 @@ const keyHash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new
 const secureConfig={scope:OWNER_IDENTITY_PROOF_SCOPE,enabled:true,gatewayVerifyJwt:true,projectId:R.projectId,webAppId:R.webAppId,endpoint,sourceSha:'a'.repeat(40),approvalEvidenceSha256:'b'.repeat(64),webApiKeySha256:keyHash,ownerUidSalt:uidSalt,ownerUidSha256:await identityProofUidDigest(uidSalt,uid),notBeforeMs:start-1000,expiresAtMs:start+120000};
 test('private runtime requires exact owner digest and rejects other owners before account API',async()=>{const f=fixture({runtimeConfig:JSON.stringify(secureConfig)});assert.equal((await f.handler.fetch(req())).status,200);assert.deepEqual(f.calls,[AUTH_KEYS,APP_KEYS,AUTH]);const wrong=fixture({runtimeConfig:JSON.stringify({...secureConfig,ownerUidSha256:await identityProofUidDigest(uidSalt,'different-user')})});assert.equal((await wrong.handler.fetch(req())).status,400);assert.deepEqual(wrong.calls,[AUTH_KEYS,APP_KEYS]);});
 test('expired, missing, oversized, foreign scope or wrong key config cannot contact providers',async()=>{for(const cfg of [{...secureConfig,expiresAtMs:start},{...secureConfig,gatewayVerifyJwt:false},{...secureConfig,projectId:'foreign'},{...secureConfig,sourceSha:'bad'},{...secureConfig,sourceSha:'c'.repeat(40)}, {...secureConfig,unexpected:true},{...secureConfig,expiresAtMs:start+31*60*1000}]){const f=fixture({runtimeConfig:JSON.stringify(cfg)});assert.equal((await f.handler.fetch(req())).status,404);assert.deepEqual(f.calls,[]);}const wrong=fixture({runtimeConfig:JSON.stringify({...secureConfig,webApiKeySha256:'a'.repeat(64)})});assert.equal((await wrong.handler.fetch(req())).status,400);assert.deepEqual(wrong.calls,[]);let clock=start;const exp=fixture({runtimeConfig:JSON.stringify(secureConfig),clock:()=>clock});clock=start+120001;assert.equal((await exp.handler.fetch(req())).status,404);assert.deepEqual(exp.calls,[]);});
+
+
+test('operator expiry during public-key fetch or own account lookup never returns positive proof',async()=>{
+ for(const phase of [AUTH_KEYS,APP_KEYS,AUTH]){
+  let clock=start;const f=fixture({runtimeConfig:JSON.stringify(secureConfig),clock:()=>clock,onFetch:async url=>{if(url===phase)clock=secureConfig.expiresAtMs;}});
+  const result=await f.handler.fetch(req());assert.notEqual(result.status,200);assert.doesNotMatch(await result.text(),/VERIFIED_EXISTING|synthetic-user/);
+  if(phase!==AUTH)assert.ok(!f.calls.includes(AUTH));
+  else assert.equal(f.calls.filter(x=>x===AUTH).length,1);
+ }
+});
+test('operator expiry during owner-binding await or account response body fails closed',async()=>{
+ let time=start;let f=fixture({clock:()=>time,onOwnerBinding:async()=>{time=start+120000;}});
+ assert.notEqual((await f.handler.fetch(req())).status,200);assert.ok(!f.calls.includes(AUTH));
+ time=start;f=fixture({runtimeConfig:JSON.stringify(secureConfig),clock:()=>time,onFetch:async(url)=>{
+  if(url!==AUTH)return;
+  const body=new ReadableStream({pull(controller){time=secureConfig.expiresAtMs;controller.enqueue(new TextEncoder().encode(JSON.stringify({users:[{localId:uid,validSince:String(t-60),emailVerified:true}]})));controller.close();}});
+  const r=new Response(body,{status:200,headers:{'content-type':'application/json'}});
+  Object.defineProperties(r,{url:{value:url},redirected:{value:false}});return r;
+ }});
+ assert.notEqual((await f.handler.fetch(req())).status,200);assert.equal(f.calls.filter(x=>x===AUTH).length,1);
+});
+test('current local operator config removal, replacement and backwards clock cannot authorize in-flight proof',async()=>{
+ for(const [phase,change] of [[AUTH_KEYS,'disable'],[AUTH,'disable'],[AUTH,'replace'],[AUTH,'backwards']]){
+  let raw=JSON.stringify(secureConfig),clock=start;
+  const f=fixture({readConfig:()=>raw,clock:()=>clock,onFetch:async url=>{if(url!==phase)return;if(change==='disable')raw='{"enabled":false}';if(change==='replace')raw=JSON.stringify({...secureConfig,approvalEvidenceSha256:'c'.repeat(64)});if(change==='backwards')clock=start-1;}});
+  assert.equal(f.handler.configured,true);
+  const result=await f.handler.fetch(req());assert.notEqual(result.status,200);assert.doesNotMatch(await result.text(),/VERIFIED_EXISTING|synthetic-user/);
+  if(phase!==AUTH)assert.ok(!f.calls.includes(AUTH));
+  if(change==='disable')assert.equal(f.handler.configured,false);
+ }
+});
+test('fresh local reader may become unavailable after a successful proof; no default startup fallback',async()=>{
+ let raw=JSON.stringify(secureConfig);const f=fixture({readConfig:()=>raw});
+ assert.equal((await f.handler.fetch(req())).status,200);
+ raw='{"enabled":false}';assert.equal(f.handler.configured,false);
+ const oldCalls=f.calls.length;assert.equal((await f.handler.fetch(req())).status,404);assert.equal(f.calls.length,oldCalls);
+ const disabled=createOwnerIdentityProofRuntime({configJson:JSON.stringify(secureConfig),webApiKey:apiKey,expectedSourceSha:'a'.repeat(40)});
+ assert.equal((await disabled.fetch(req())).status,404);
+});
+
+
+test('preflight cannot succeed after a delayed operator admission check',async()=>{
+ let time=start,checks=0,traffic=0;
+ const f=createPreparedFirebaseIdentityProof({webApiKey:apiKey,now:()=>time,readProofDeadline:()=>start+10,
+  verifyProofAdmission:async()=>{checks++;time=start+10;return true;},verifyOwnerBinding:async()=>true,
+  fetchImpl:async()=>{traffic++;throw Error('unexpected');}});
+ const r=await f.fetch(new Request(endpoint,{method:'OPTIONS',headers:{Origin:R.brandedOrigin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type,x-firebase-appcheck'}}));
+ assert.notEqual(r.status,204);assert.equal(checks,1);assert.equal(traffic,0);
+});
 
 const hostedEnv={projectUrl:'https://wlhgbskmmrqlhcksomwm.supabase.co',deploymentId:'wlhgbskmmrqlhcksomwm_7549dcb2-aba2-4594-a165-f0acecebbd6d_3'};
 const preflight=(url,headers={})=>new Request(url,{method:'OPTIONS',headers:{Origin:R.brandedOrigin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type,x-firebase-appcheck',...headers}});
