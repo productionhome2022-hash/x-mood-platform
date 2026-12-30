@@ -86,13 +86,12 @@ export function requireExactAuditArchiveBucketMetadata(metadata: unknown, name: 
   if (record.name !== name || String(record.projectNumber ?? "") !== PRODUCTION_PROJECT_NUMBER) throw new Error("AUDIT_ARCHIVE_BUCKET_IDENTITY_UNVERIFIED");
 }
 
-/** Source-only provider emulator gates require an exact local endpoint and
- * reject inconsistent production project identifiers. Network isolation
- * remains separately mandatory in the verified emulator launcher. */
-export function providerEmulatorSessionAvailable(env: RuntimeEnv): boolean {
+/** Pure route identity check ONLY. It does not authorize SDK/provider operations
+ * or prove a loopback listener belongs to an isolated emulator. */
+export function providerEmulatorRouteIdentityMatches(env: RuntimeEnv): boolean {
   const endpoint = /^127\.0\.0\.1:([1-9]\d{0,4})$/.exec(env.FIRESTORE_EMULATOR_HOST ?? "");
   if (!endpoint || Number(endpoint[1]) > 65535) return false;
-  const projects = [env.GCLOUD_PROJECT, env.GCP_PROJECT, env.GOOGLE_CLOUD_PROJECT]
+  const projects = [env.GCLOUD_PROJECT, env.GCP_PROJECT, env.GOOGLE_CLOUD_PROJECT, env.FIREBASE_PROJECT, env.FIREBASE_PROJECT_ID]
     .filter((value): value is string => value !== undefined);
   if (env.FIREBASE_CONFIG !== undefined) {
     try {
@@ -106,7 +105,17 @@ export function providerEmulatorSessionAvailable(env: RuntimeEnv): boolean {
       }
     } catch { return false; }
   }
-  return projects.every(project => project === PRODUCTION_PROJECT_ID);
+  return projects.length > 0 && projects.every(project => project === PRODUCTION_PROJECT_ID);
+}
+
+/** No verified same-process provider integration launcher exists. Even exact
+ * routing, a loopback endpoint, or an isolation-looking environment flag does
+ * not establish process/daemon isolation. Keep all provider emulator runtime
+ * capabilities and writes unavailable until independently verified launch proof
+ * is implemented for these specific call/ads/settlement paths. */
+export function providerEmulatorSessionAvailable(env: RuntimeEnv): boolean {
+  if (!providerEmulatorRouteIdentityMatches(env)) return false;
+  return false; // Deliberate fail-closed interlock; never replace with an env flag.
 }
 
 /** Featured-ad HTTP/event sessions also require the Functions Emulator. */

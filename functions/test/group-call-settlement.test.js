@@ -1,4 +1,4 @@
-const test=require("node:test"),assert=require("node:assert/strict");const{GROUP_CALL_BILLING_COLLECTION_ENABLED,evaluateGroupCallSettlement,evaluateGroupCallSettlementForEmulator,groupCallSettlementLedgerDebitAmount}=require("../lib/group-call-settlement");
+const test=require("node:test"),assert=require("node:assert/strict");const{GROUP_CALL_BILLING_COLLECTION_ENABLED,evaluateGroupCallSettlement,evaluateGroupCallSettlementForEmulator,calculateGroupCallSettlementCandidate,groupCallSettlementLedgerDebitAmount}=require("../lib/group-call-settlement");
 const p={policyId:"group_call_policy_1",version:3,active:true,audioCoinsPerMinute:60,videoCoinsPerMinute:120,updatedAtMs:1800000000000};
 const b={callId:"call_20261212_00000001",status:"ended",mode:"audio",initiatorUid:"owner",participantUids:["owner","member"],acceptedUids:["member"],leftUids:[],rejectedUids:[],connectedAtMs:1800000000000,endedAtMs:1800000120000,maxDurationMs:300000,pricingPolicy:p,billingConsents:{owner:{consented:true,policyId:p.policyId,policyVersion:3,consentedAtMs:1799999999000},member:{consented:true,policyId:p.policyId,policyVersion:3,consentedAtMs:1799999999000}},mediaPlaneDeploymentId:"x_mood_sfu_emulator_2026",providerIntervals:[{participantUid:"owner",connectionId:"owner_conn_001",deploymentId:"x_mood_sfu_emulator_2026",provider:"x_mood_platform_sfu_v1",status:"disconnected",startedAtMs:1800000000000,endedAtMs:1800000120000},{participantUid:"member",connectionId:"member_conn_001",deploymentId:"x_mood_sfu_emulator_2026",provider:"x_mood_platform_sfu_v1",status:"disconnected",startedAtMs:1800000000000,endedAtMs:1800000120000}]};
 test("hard-disabled collection remains blocked even with synthetic complete evidence",()=>{assert.equal(GROUP_CALL_BILLING_COLLECTION_ENABLED,false);assert.deepEqual(evaluateGroupCallSettlement(b),{eligible:false,reason:"collection_disabled"});});
@@ -27,17 +27,21 @@ test("rejects non-canonical internal provider and emulator deployment identifier
 });
 
 
-test("emulator settlement planning is explicitly isolated and does not change the production collection gate",()=>{
- const prior=process.env.FIRESTORE_EMULATOR_HOST;
+test("runtime settlement fails closed without verified same-process proof; pure planning stays deterministic",()=>{
+ const keys=["FIRESTORE_EMULATOR_HOST","GCLOUD_PROJECT","XMOOD_EMULATOR_ISOLATED"], prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
  try {
-  delete process.env.FIRESTORE_EMULATOR_HOST;
+  for(const key of keys) delete process.env[key];
   assert.throws(()=>evaluateGroupCallSettlementForEmulator(b),/GROUP_CALL_EMULATOR_ONLY/);
   process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080";
+  assert.throws(()=>evaluateGroupCallSettlementForEmulator(b),/GROUP_CALL_EMULATOR_ONLY/);
+  process.env.GCLOUD_PROJECT="mawda-app-2026";
+  process.env.XMOOD_EMULATOR_ISOLATED="true";
+  assert.throws(()=>evaluateGroupCallSettlementForEmulator(b),/GROUP_CALL_EMULATOR_ONLY/);
   assert.equal(GROUP_CALL_BILLING_COLLECTION_ENABLED,false);
-  const result=evaluateGroupCallSettlementForEmulator(b);
+  const result=calculateGroupCallSettlementCandidate(b);
   assert.equal(result.eligible,true);
   if(result.eligible){assert.equal(result.plan.mediaPlaneDeploymentId,"x_mood_sfu_emulator_2026");assert.equal(result.plan.totalAmount,120);}
- } finally { if(prior===undefined)delete process.env.FIRESTORE_EMULATOR_HOST;else process.env.FIRESTORE_EMULATOR_HOST=prior; }
+ } finally {for(const key of keys){if(prior[key]===undefined)delete process.env[key];else process.env[key]=prior[key];}}
 });
 
 test("provider intervals may start before group media start but billable duration is clamped to that start", () => {
@@ -49,17 +53,10 @@ test("provider intervals may start before group media start but billable duratio
   ],
  };
  assert.equal(evaluateGroupCallSettlement(preJoin).reason, "collection_disabled");
- const prior = process.env.FIRESTORE_EMULATOR_HOST;
- try {
-  process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
-  const result = evaluateGroupCallSettlementForEmulator(preJoin);
-  assert.equal(result.eligible, true);
-  if (result.eligible) {
-   assert.equal(result.plan.participants.find(x => x.uid === "owner").connectedDurationMs, b.endedAtMs - b.connectedAtMs);
-   assert.equal(result.plan.participants.find(x => x.uid === "member").connectedDurationMs, b.endedAtMs - b.connectedAtMs);
-  }
- } finally {
-  if (prior === undefined) delete process.env.FIRESTORE_EMULATOR_HOST;
-  else process.env.FIRESTORE_EMULATOR_HOST = prior;
+ const result = calculateGroupCallSettlementCandidate(preJoin);
+ assert.equal(result.eligible, true);
+ if (result.eligible) {
+  assert.equal(result.plan.participants.find(x => x.uid === "owner").connectedDurationMs, preJoin.endedAtMs - preJoin.connectedAtMs);
+  assert.equal(result.plan.participants.find(x => x.uid === "member").connectedDurationMs, preJoin.endedAtMs - preJoin.connectedAtMs);
  }
 });

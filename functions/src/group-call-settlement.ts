@@ -36,10 +36,15 @@ export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCal
  return evaluateGroupCallSettlementInternal(i,false);
 }
 
-/** TEST-only settlement planning; it cannot run without the Firestore Emulator. */
+/** Pure deterministic calculation for source-only testing; this returns a
+ * candidate plan, not an authorized runtime/session or permission to write. */
+export function calculateGroupCallSettlementCandidate(i:GroupCallSettlementInput):GroupCallSettlementDecision{
+ return evaluateGroupCallSettlementInternal(i,true);
+}
+/** TEST-only runtime settlement planning; it requires verified isolation. */
 export function evaluateGroupCallSettlementForEmulator(i:GroupCallSettlementInput):GroupCallSettlementDecision{
  if(!providerEmulatorSessionAvailable(process.env))throw new Error("GROUP_CALL_EMULATOR_ONLY");
- return evaluateGroupCallSettlementInternal(i,true);
+ return calculateGroupCallSettlementCandidate(i);
 }
 
 export function groupCallSettlementLedgerDebitAmount(amount: number): number {

@@ -177,3 +177,58 @@ test("failure or corrupt page cannot advance cursor; lag alert never grants rele
  assert.ok(f.attention.some(x=>x.reason==="retention-sweep-cycle-lag"));
  assert.ok(f.attention.some(x=>x.reason==="retention-sweep-page-unconfirmed"));
 });
+
+async function queueTask(t){
+ const {supplementalQueueGeneration}=await load();
+ const op=require("node:crypto").createHash("sha256").update("xmood-private-retention-v1\0"+t.provider+"\0"+t.objectId).digest("hex");
+ return {exact:{ref:t.objectId,kind:"direct-media",generation:supplementalQueueGeneration(t),
+   cleanupOperationId:op,mediaSentAtMs:t.sentAt},due:t.deleteBy,expires:t.deleteBy+300000};
+}
+function dueTicket(id){return ticket(id,{linkedScope:"direct",sentAt:baseTime-4*3600000,deleteBy:baseTime});}
+async function bridge(w,now=()=>baseTime){
+ const {makeSupplementalQueueBridge}=await import("../storage/supplemental-queue-bridge.mjs");
+ return makeSupplementalQueueBridge({worker:w,now});
+}
+test("queue bridge and periodic worker share exact lease, no second deletion, partial evidence only",async()=>{
+ const id=randomUUID(),t=dueTicket(id),f=fixture(new Map([[id,t]])),a=await f.make(),b=await f.make({workerId:"worker-b"});
+ const q=await bridge(a),task=await queueTask(t);
+ await Promise.allSettled([q.executeExact(task),b.processObject(id)]);
+ assert.equal(f.effects.length,1);assert.equal(f.records.get(id).state,"deleted");
+ const partial=await q.readPersistedPartialEvidence(task);
+ assert.equal(partial.operationId,task.exact.cleanupOperationId);assert.equal(partial.objectAbsent,true);
+ assert.equal(await q.readIndependentEvidence(task),null);
+ await q.executeExact(task);assert.equal(f.effects.length,1);
+});
+test("queue bridge rejects wrong identity, changed generation/digest/deadline, unmapped scope and expiry before effect",async()=>{
+ for(const patch of [{generation:'"other"'},{sha256:"b".repeat(64)},{deleteBy:baseTime-1},{provider:"tigris"},{linkedScope:"room"}]){
+  const id=randomUUID(),t=dueTicket(id),f=fixture(new Map([[id,{...t,...patch}]])),w=await f.make(),q=await bridge(w);
+  await assert.rejects(q.executeExact(await queueTask(t)),/UNCONFIRMED/);assert.equal(f.effects.length,0);
+  assert.equal(f.records.get(id).cleanupLease,undefined);
+ }
+ const id=randomUUID(),t=dueTicket(id),f=fixture(new Map([[id,t]])),w=await f.make(),q=await bridge(w),task=await queueTask(t);
+ await assert.rejects(q.executeExact({...task,exact:{...task.exact,cleanupOperationId:"f".repeat(64)}}),/UNCONFIRMED/);
+ await assert.rejects(q.executeExact({...task,exact:{...task.exact,kind:"temporary-chat"}}),/BRIDGE_DENIED/);
+ await assert.rejects(q.executeExact({...task,expires:baseTime}),/BRIDGE_DENIED/);
+ assert.equal(f.effects.length,0);
+});
+test("generation changes between queue's lease and effect fence, or provider effect uncertain, fail closed",async()=>{
+ const id=randomUUID(),t=dueTicket(id),f=fixture(new Map([[id,t]]));
+ const w=await f.make({issueCleanupProof:async p=>{f.records.set(id,{...f.records.get(id),generation:'"changed"'});return p;}});
+ await assert.rejects((await bridge(w)).executeExact(await queueTask(t)),/UNCONFIRMED/);
+ assert.equal(f.effects.length,0);assert.equal(f.records.get(id).cleanupLease.attemptStartedAt,undefined);
+ const id2=randomUUID(),t2=dueTicket(id2),g=fixture(new Map([[id2,t2]]));
+ const bad=await g.make({storage:{destroy:async proof=>{g.effects.push(proof);throw Error("uncertain");}}}),q=await bridge(bad),task=await queueTask(t2);
+ await assert.rejects(q.executeExact(task),/UNCONFIRMED/);
+ await assert.rejects(q.executeExact(task),/UNCONFIRMED/);
+ const periodic=await g.make({workerId:"worker-b"});
+ assert.equal((await periodic.processObject(id2)).reason,"reconciliation-required");
+ assert.equal(g.effects.length,1);assert.equal(await q.readPersistedPartialEvidence(task),null);
+});
+
+test("queue signal expiry during proof issuance blocks effect in shared start transaction",async()=>{
+ const id=randomUUID(),t=dueTicket(id),f=fixture(new Map([[id,t]]));
+ f.setClock(baseTime+280000);
+ const w=await f.make({issueCleanupProof:async p=>{f.setClock(baseTime+300000);return p;}});
+ await assert.rejects((await bridge(w,()=>baseTime+280000)).executeExact(await queueTask(t)),/UNCONFIRMED/);
+ assert.equal(f.effects.length,0);assert.equal(f.records.get(id).cleanupLease.attemptStartedAt,undefined);
+});

@@ -76,7 +76,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   for target in / /tmp /run /home /root /work /input /runtime /etc /dev; do
     "$awk_bin" -v target="$target" '$5==target && $0 ~ / - tmpfs / {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-isolated:$target"
   done
-  for target in /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh /input/runtime-manifest.sha256 /runtime/node /runtime/java /runtime/firestore.jar /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/node_modules /work/functions/test/rules/firestore-private-composition.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-private-composition-preflight.cjs /work/functions/storage/private-storage.mjs /work/functions/storage/firestore-quota-ledger.mjs /work/functions/storage/supabase-private-service.mjs /work/functions/storage/supabase-rest-transport.mjs /work/functions/storage/private-retention-worker.mjs; do
+  for target in /usr/bin /usr/sbin /usr/lib /usr/lib64 /input/proof.sh /input/runtime-manifest.sha256 /runtime/node /runtime/java /runtime/firestore.jar /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/node_modules /work/functions/test/rules/firestore-private-composition.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-private-composition-preflight.cjs /work/functions/storage/private-storage.mjs /work/functions/storage/firestore-quota-ledger.mjs /work/functions/storage/supabase-private-service.mjs /work/functions/storage/supabase-rest-transport.mjs /work/functions/storage/private-retention-worker.mjs /work/functions/storage/supabase-canonical-adapter.mjs /work/functions/src/media-quota.ts; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "mount-not-readonly:$target"
   done
   # Only selected runtime executables/native modules may execute; all are
@@ -84,7 +84,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   for target in /runtime/node /runtime/java /work/functions/node_modules; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)ro(,|$)/ && $6 ~ /(^|,)nosuid(,|$)/ && $6 ~ /(^|,)nodev(,|$)/ && $6 !~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "runtime-mount-execution-flags:$target"
   done
-  for target in /runtime/firestore.jar /input/runtime-manifest.sha256 /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/test/rules/firestore-private-composition.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-private-composition-preflight.cjs /work/functions/storage/private-storage.mjs /work/functions/storage/firestore-quota-ledger.mjs /work/functions/storage/supabase-private-service.mjs /work/functions/storage/supabase-rest-transport.mjs /work/functions/storage/private-retention-worker.mjs; do
+  for target in /runtime/firestore.jar /input/runtime-manifest.sha256 /work/firebase.json /work/firestore.rules /work/functions/package.json /work/functions/package-lock.json /work/functions/test/rules/firestore-private-composition.test.js /work/functions/scripts/local-emulator-routing.cjs /work/functions/scripts/verified-firestore-private-composition-preflight.cjs /work/functions/storage/private-storage.mjs /work/functions/storage/firestore-quota-ledger.mjs /work/functions/storage/supabase-private-service.mjs /work/functions/storage/supabase-rest-transport.mjs /work/functions/storage/private-retention-worker.mjs /work/functions/storage/supabase-canonical-adapter.mjs /work/functions/src/media-quota.ts; do
     "$awk_bin" -v target="$target" '$5==target && $6 ~ /(^|,)noexec(,|$)/ {ok=1} END{exit !ok}' /proc/self/mountinfo || fail "data-input-executable:$target"
   done
   # Only the expected read-only system binaries and the source-bound proof
@@ -93,7 +93,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   [[ -n "$mount_rows" ]] || fail "mount-inventory-empty"
   while read -r target kind; do
     case "$target:$kind" in
-      /:tmpfs|/tmp:tmpfs|/run:tmpfs|/home:tmpfs|/root:tmpfs|/work:tmpfs|/input:tmpfs|/runtime:tmpfs|/etc:tmpfs|/dev:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/input/proof.sh:*|/input/runtime-manifest.sha256:*|/runtime/node:*|/runtime/java:*|/runtime/firestore.jar:*|/work/firebase.json:*|/work/firestore.rules:*|/work/functions/package.json:*|/work/functions/package-lock.json:*|/work/functions/node_modules:*|/work/functions/test/rules/firestore-private-composition.test.js:*|/work/functions/scripts/local-emulator-routing.cjs:*|/work/functions/scripts/verified-firestore-private-composition-preflight.cjs:*|/work/functions/storage/private-storage.mjs:*|/work/functions/storage/firestore-quota-ledger.mjs:*|/work/functions/storage/supabase-private-service.mjs:*|/work/functions/storage/supabase-rest-transport.mjs:*|/work/functions/storage/private-retention-worker.mjs:*|/dev/null:*|/dev/random:*|/dev/urandom:*) ;;
+      /:tmpfs|/tmp:tmpfs|/run:tmpfs|/home:tmpfs|/root:tmpfs|/work:tmpfs|/input:tmpfs|/runtime:tmpfs|/etc:tmpfs|/dev:tmpfs|/proc:proc|/usr/bin:*|/usr/sbin:*|/usr/lib:*|/usr/lib64:*|/input/proof.sh:*|/input/runtime-manifest.sha256:*|/runtime/node:*|/runtime/java:*|/runtime/firestore.jar:*|/work/firebase.json:*|/work/firestore.rules:*|/work/functions/package.json:*|/work/functions/package-lock.json:*|/work/functions/node_modules:*|/work/functions/test/rules/firestore-private-composition.test.js:*|/work/functions/scripts/local-emulator-routing.cjs:*|/work/functions/scripts/verified-firestore-private-composition-preflight.cjs:*|/work/functions/storage/private-storage.mjs:*|/work/functions/storage/firestore-quota-ledger.mjs:*|/work/functions/storage/supabase-private-service.mjs:*|/work/functions/storage/supabase-rest-transport.mjs:*|/work/functions/storage/private-retention-worker.mjs:*|/work/functions/storage/supabase-canonical-adapter.mjs:*|/work/functions/src/media-quota.ts:*|/dev/null:*|/dev/random:*|/dev/urandom:*) ;;
       *) fail "unexpected-mount:$target";;
     esac
   done <<< "$mount_rows"
@@ -154,7 +154,7 @@ if [[ "${1:-}" == "--inside" ]]; then
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
   # credential exclusions and listener before importing Firebase Admin SDK.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIRESTORE_PRIVATE_COMPOSITION_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-reporter=tap /work/functions/test/rules/firestore-private-composition.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firestore-private-composition-suite-failed"; }
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIRESTORE_PRIVATE_COMPOSITION_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --experimental-strip-types --test --test-reporter=tap /work/functions/test/rules/firestore-private-composition.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firestore-private-composition-suite-failed"; }
   /usr/bin/cat "$HOME/results.tap"
   expected_tests="$(/usr/bin/grep -c '^test("' /work/functions/test/rules/firestore-private-composition.test.js)"
   [[ "$expected_tests" -gt 0 ]] || fail "private-composition-probe-test-inventory-empty"
@@ -202,7 +202,7 @@ if [[ "${1:-}" == "--setup" ]]; then
   : > "$rootfs/input/proof.sh"
   /usr/bin/mount --bind "$SELF" "$rootfs/input/proof.sh"
   /usr/bin/mount -o remount,bind,ro,nosuid,nodev,noexec "$rootfs/input/proof.sh"
-  mkdir -p "$rootfs/work/functions/test/rules" "$rootfs/work/functions/scripts" "$rootfs/work/functions/storage" "$rootfs/work/functions/node_modules" "$rootfs/runtime/java"
+  mkdir -p "$rootfs/work/functions/test/rules" "$rootfs/work/functions/scripts" "$rootfs/work/functions/storage" "$rootfs/work/functions/src" "$rootfs/work/functions/node_modules" "$rootfs/runtime/java"
   bind_ro_file() {
     [[ -f "$1" && ! -L "$1" ]] || fail "runtime-file-missing"
     : > "$rootfs/$2"
@@ -216,7 +216,7 @@ if [[ "${1:-}" == "--setup" ]]; then
   bind_ro_file "$stage/runtime-manifest.sha256" input/runtime-manifest.sha256
   bind_ro_file "$stage/node" runtime/node
   bind_ro_file "$stage/firestore.jar" runtime/firestore.jar
-  for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs; do
+  for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs functions/storage/supabase-canonical-adapter.mjs functions/src/media-quota.ts; do
     bind_ro_file "$stage/source/$relative" "work/$relative"
   done
   for spec in "java runtime/java" "source/functions/node_modules work/functions/node_modules"; do
@@ -269,7 +269,7 @@ outer_pid="$(stat -Lc %i /proc/self/ns/pid)"
 # Stage verified public runtime material outside the restricted namespace.
 # No Firebase CLI, SDK, provider project API, secrets, or npm install scripts.
 stage="$(mktemp -d /tmp/xmood-firestore-private-composition-stage.XXXXXXXX)"
-mkdir -p "$stage/source/functions/test/rules" "$stage/source/functions/scripts" "$stage/source/functions/storage" "$stage/java" "$stage/public-cache" "$stage/public-home"
+mkdir -p "$stage/source/functions/test/rules" "$stage/source/functions/scripts" "$stage/source/functions/storage" "$stage/source/functions/src" "$stage/java" "$stage/public-cache" "$stage/public-home"
 # npm rejects loading the same config inode for the user and global layers.
 # Use separate empty, private regular files; never load runner npm settings.
 user_npmrc="$stage/public-home/user.npmrc"
@@ -277,10 +277,10 @@ global_npmrc="$stage/public-home/global.npmrc"
 /usr/bin/install -m 0600 /dev/null "$user_npmrc"
 /usr/bin/install -m 0600 /dev/null "$global_npmrc"
 [[ -f "$user_npmrc" && ! -L "$user_npmrc" && ! -s "$user_npmrc" && -f "$global_npmrc" && ! -L "$global_npmrc" && ! -s "$global_npmrc" && "$(stat -c '%d:%i' "$user_npmrc")" != "$(stat -c '%d:%i' "$global_npmrc")" ]] || fail "public-npm-config-not-distinct-and-empty"
-for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs tool/isolated_firestore_private_composition_preflight.test.cjs; do
+for relative in "$REL" "$WORKFLOW" "$SYMLINK_VERIFIER" firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs functions/storage/supabase-canonical-adapter.mjs functions/src/media-quota.ts tool/isolated_firestore_private_composition_preflight.test.cjs; do
   git -C "$repo" show "$expected_sha:$relative" | cmp -s - "$repo/$relative" || fail "runtime-input-not-commit-exact:$relative"
 done
-for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs; do
+for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs functions/storage/supabase-canonical-adapter.mjs functions/src/media-quota.ts; do
   git -C "$repo" show "$expected_sha:$relative" > "$stage/source/$relative"
 done
 host_node="$(realpath -e -- "$(command -v node)")"
@@ -329,7 +329,7 @@ record_digest "$stage/node" runtime/node
 record_digest "$stage/java/bin/java" runtime/java/bin/java
 record_digest "$stage/java/release" runtime/java/release
 record_digest "$stage/firestore.jar" runtime/firestore.jar
-for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs; do record_digest "$stage/source/$relative" "work/$relative"; done
+for relative in firebase.json firestore.rules functions/package.json functions/package-lock.json functions/test/rules/firestore-private-composition.test.js functions/scripts/local-emulator-routing.cjs functions/scripts/verified-firestore-private-composition-preflight.cjs functions/storage/private-storage.mjs functions/storage/firestore-quota-ledger.mjs functions/storage/supabase-private-service.mjs functions/storage/supabase-rest-transport.mjs functions/storage/private-retention-worker.mjs functions/storage/supabase-canonical-adapter.mjs functions/src/media-quota.ts; do record_digest "$stage/source/$relative" "work/$relative"; done
 record_digest "$stage/source/functions/node_modules/firebase-tools/package.json" work/functions/node_modules/firebase-tools/package.json
 record_digest "$stage/source/functions/node_modules/@google-cloud/firestore/package.json" work/functions/node_modules/@google-cloud/firestore/package.json
 record_digest "$stage/source/functions/node_modules/@google-cloud/firestore-api/package.json" work/functions/node_modules/@google-cloud/firestore-api/package.json

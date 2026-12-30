@@ -24,10 +24,10 @@ test("daemon has the minimal environment and the same exact namespace and listen
  const p=fs.readFileSync(path.join(root,"functions/scripts/verified-firestore-private-composition-preflight.cjs"),"utf8");
  for(const marker of ["DAEMON_COMMAND_MISMATCH","DAEMON_LISTENER_NOT_OWNED","DAEMON_OR_PROCESS_UID_MISMATCH","CREDENTIAL_PATH_NOT_ISOLATED","NONLOCAL_IPV4_ROUTE","NONLOCAL_IPV6_ROUTE","READONLY_INPUT_NOT_PROVEN"])assert.match(p,new RegExp(marker));
 });
-test("runner binds the five committed implementation files only and never qualifies provider access",()=>{
+test("runner binds the exact committed implementation files only and never qualifies provider access",()=>{
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firestore-private-composition.sh"),"utf8");
- for(const f of ["private-storage.mjs","firestore-quota-ledger.mjs","supabase-private-service.mjs","supabase-rest-transport.mjs","private-retention-worker.mjs"]){
-  const absolute="/work/functions/storage/"+f,relative="functions/storage/"+f;
+ for(const f of ["storage/private-storage.mjs","storage/firestore-quota-ledger.mjs","storage/supabase-private-service.mjs","storage/supabase-rest-transport.mjs","storage/private-retention-worker.mjs","storage/supabase-canonical-adapter.mjs","src/media-quota.ts"]){
+  const relative="functions/"+f,absolute="/work/"+relative;
   assert.ok(p.includes(absolute+":*|"));assert.ok(p.split("\n").filter(l=>l.includes("for target in")&&l.includes(absolute)).length===2);
   assert.ok(p.split("\n").filter(l=>l.includes("for relative in")&&l.includes(relative)).length===4);
  }

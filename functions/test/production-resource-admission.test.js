@@ -2,19 +2,45 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { requireVerifiedMediaBucketName, featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket, requireExactAuditArchiveBucketMetadata } = require("../lib/production-resource-admission");
-test("provider emulator rejects foreign hosts, malformed endpoints and conflicting project identity",()=>{
-  const local={FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"};
-  assert.equal(providerEmulatorSessionAvailable(local),true);
-  assert.equal(providerEmulatorSessionAvailable({...local,GCLOUD_PROJECT:"mawda-app-2026",FIREBASE_CONFIG:'{"projectId":"mawda-app-2026"}'}),true);
-  for(const env of [{},{FIRESTORE_EMULATOR_HOST:"localhost:8080"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:0"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:65536"},{FIRESTORE_EMULATOR_HOST:" evil:8080"},
-    {...local,GCLOUD_PROJECT:"foreign"},{...local,GCP_PROJECT:"foreign"},{...local,GOOGLE_CLOUD_PROJECT:"foreign"},
+const { requireVerifiedMediaBucketName, featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, providerEmulatorRouteIdentityMatches, requireVerifiedAuditArchiveBucketName, verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket, requireExactAuditArchiveBucketMetadata } = require("../lib/production-resource-admission");
+test("provider route identity requires exact local endpoint and at least one exact project",()=>{
+  const local={FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"}, project="mawda-app-2026";
+  for(const name of ["GCLOUD_PROJECT","GCP_PROJECT","GOOGLE_CLOUD_PROJECT","FIREBASE_PROJECT","FIREBASE_PROJECT_ID"]){
+    assert.equal(providerEmulatorRouteIdentityMatches({...local,[name]:project}),true);
+    for(const value of [""," ","foreign"])assert.equal(providerEmulatorRouteIdentityMatches({...local,[name]:value}),false);
+    if(name!=="GCLOUD_PROJECT") assert.equal(providerEmulatorRouteIdentityMatches({...local,GCLOUD_PROJECT:project,[name]:"foreign"}),false);
+  }
+  assert.equal(providerEmulatorRouteIdentityMatches({...local,FIREBASE_CONFIG:JSON.stringify({projectId:project})}),true);
+  assert.equal(providerEmulatorRouteIdentityMatches({...local,FIREBASE_CONFIG:JSON.stringify({project_id:project})}),true);
+  assert.equal(providerEmulatorRouteIdentityMatches({...local,GCLOUD_PROJECT:project,FIREBASE_CONFIG:JSON.stringify({projectId:project,project_id:project})}),true);
+  for(const env of [{},local,{FIRESTORE_EMULATOR_HOST:"localhost:8080"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:0"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:65536"},{FIRESTORE_EMULATOR_HOST:" evil:8080"},
+    {...local,FIREBASE_CONFIG:'{}'},{...local,FIREBASE_CONFIG:'{"storageBucket":"fixture-only"}'},{...local,FIREBASE_CONFIG:'{"projectId":""}'},
     {...local,FIREBASE_CONFIG:'{"project_id":"foreign"}'},{...local,FIREBASE_CONFIG:"[]"},
     {...local,FIREBASE_CONFIG:"bad-json"},{...local,FIREBASE_CONFIG:'{"projectId":1}'},
-    {...local,GCLOUD_PROJECT:"mawda-app-2026",GCP_PROJECT:"foreign"}]){
-    assert.equal(providerEmulatorSessionAvailable(env),false);
-    assert.equal(featuredAdEmulatorSessionAvailable({...env,FUNCTIONS_EMULATOR:"true"}),false);
+    {...local,GCLOUD_PROJECT:project,FIREBASE_CONFIG:JSON.stringify({projectId:project,project_id:"foreign"})}]){
+    assert.equal(providerEmulatorRouteIdentityMatches(env),false);
   }
+});
+test("correct environment route, forged proof flags or another bounded lane cannot authorize provider runtime",()=>{
+ const local={FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",GCLOUD_PROJECT:"mawda-app-2026",FUNCTIONS_EMULATOR:"true"};
+ for(const env of [{},local,{...local,XMOOD_EMULATOR_ISOLATED:"true",XMOOD_OUTER_NETNS:"1"},{...local,XMOOD_FIRESTORE_PRIVATE_COMPOSITION_MODE:"same-process-local-only",XMOOD_PROOF_INNER_NET:"2",XMOOD_FIRESTORE_JAVA_PID:"123"}]){
+  assert.equal(providerEmulatorSessionAvailable(env),false);
+  assert.equal(featuredAdEmulatorSessionAvailable(env),false);
+ }
+});
+test("actual provider callbacks and simulated settlement deny before any SDK operation",async()=>{
+ const {applyCallMediaProviderEvent}=require("../lib/call-media-provider");
+ const {applyFeaturedAdProviderEvent}=require("../lib/featured-ad-provider");
+ const {settleEndedGroupCallInEmulator,commitGroupCallSettlementInEmulatorTransaction}=require("../lib/group-call-settlement");
+ const values={FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",GCLOUD_PROJECT:"mawda-app-2026",FUNCTIONS_EMULATOR:"true",XMOOD_EMULATOR_ISOLATED:"true"};
+ const prior=Object.fromEntries(Object.keys(values).map(k=>[k,process.env[k]]));
+ try {
+  Object.assign(process.env,values);
+  await assert.rejects(applyCallMediaProviderEvent({event:{},payloadHash:"a".repeat(64)}),/CALL_MEDIA_PROVIDER_EMULATOR_ONLY/);
+  await assert.rejects(applyFeaturedAdProviderEvent({event:{},payloadHash:"a".repeat(64),nowMs:Date.now()}),/provider_emulator_only/);
+  await assert.rejects(settleEndedGroupCallInEmulator("local_fixture_call_001"),/GROUP_CALL_EMULATOR_ONLY/);
+  assert.throws(()=>commitGroupCallSettlementInEmulatorTransaction(undefined),/GROUP_CALL_EMULATOR_ONLY/);
+ } finally {for(const key of Object.keys(values)){if(prior[key]===undefined)delete process.env[key];else process.env[key]=prior[key];}}
 });
 const production = { GCLOUD_PROJECT: "mawda-app-2026" };
 const fixture = "fixture-only-media-name"; // pure test string; never configured as a live resource
@@ -44,8 +70,8 @@ test("unsafe bucket formats rejected",()=>{
   for(const name of ["gs://fixture-only","https://fixture-only","fixture/path","bad..name","127.0.0.1","BAD","ab"])
     assert.throws(()=>requireVerifiedMediaBucketName(name,record({bucketName:name}),production),/MEDIA_BUCKET_UNVERIFIED/);
 });
-test("featured session requires both exact existing local emulator indicators",()=>{
-  assert.equal(featuredAdEmulatorSessionAvailable({FUNCTIONS_EMULATOR:"true",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"}),true);
+test("featured session remains blocked even with both exact local emulator indicators",()=>{
+  assert.equal(featuredAdEmulatorSessionAvailable({FUNCTIONS_EMULATOR:"true",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080",GCLOUD_PROJECT:"mawda-app-2026"}),false);
   for(const env of [{},{FUNCTIONS_EMULATOR:"true"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"},
     {FUNCTIONS_EMULATOR:"false",FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"},
     {FUNCTIONS_EMULATOR:"true",FIRESTORE_EMULATOR_HOST:"prod.example:8080"},

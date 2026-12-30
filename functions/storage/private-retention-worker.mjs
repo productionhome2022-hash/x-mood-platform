@@ -21,7 +21,30 @@ const safeId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const int=x=>Number.isSafeInteger(x)&&x>0;
 const opId=(p,o)=>createHash('sha256').update('xmood-private-retention-v1\0'+p+'\0'+o).digest('hex');
-const sameLease=(a,b)=>a&&b&&['leaseId','operationId','workerId','expiresAt'].every(k=>a[k]===b[k]);
+// The queue token is a commitment to exact raw generation/digest/deadline.
+export function supplementalQueueGeneration(t){
+ if(!t||t.provider!=='supabase'||!objectId(t.objectId)||typeof t.generation!=='string'||
+   !t.generation.length||t.generation.length>256||!hash(t.sha256)||!int(t.deleteBy))
+   throw Error('INVALID_SUPPLEMENTAL_QUEUE_GENERATION');
+ return createHash('sha256').update(JSON.stringify(['xmood-supplemental-queue-generation-v1',
+   t.provider,t.objectId,t.generation,t.sha256,t.deleteBy])).digest('hex');
+}
+const queueFields=['provider','objectId','operationId','generationFingerprint','deleteBy','sentAt','linkedScope','signalExpiresAt'];
+const sameQueue=(a,b)=>a===undefined&&b===undefined||!!a&&!!b&&queueFields.every(k=>a[k]===b[k]);
+const sameLease=(a,b)=>a&&b&&['leaseId','operationId','workerId','expiresAt'].every(k=>a[k]===b[k])&&sameQueue(a.queueExpected,b.queueExpected);
+export function matchesSupplementalQueueExpectation(t,q,clock){
+ if(!q||!t||q.provider!=='supabase'||q.provider!==t.provider||q.objectId!==t.objectId||
+   !objectId(q.objectId)||!hash(q.operationId)||q.operationId!==opId(t.provider,t.objectId)||
+   !int(q.deleteBy)||q.deleteBy!==t.deleteBy||q.deleteBy>clock||!int(q.sentAt)||
+   q.sentAt>q.deleteBy||!int(q.signalExpiresAt)||q.signalExpiresAt!==q.deleteBy+300_000||
+   !['direct','room'].includes(q.linkedScope)||
+   !hash(q.generationFingerprint))return false;
+ try{if(supplementalQueueGeneration(t)!==q.generationFingerprint)return false;}catch{return false;}
+ // Terminal tombstones intentionally retain no target/linked content fields.
+ if(t.state==='deleted')return t.cleanupLease?.operationId===q.operationId;
+ return clock<q.signalExpiresAt&&['private-media','room-media','recorded-voice','recorded-video'].includes(t.kind)&&
+   t.linkedScope===q.linkedScope&&t.sentAt===q.sentAt;
+}
 const blocked=reason=>Object.freeze({status:'blocked',reason});
 function validTicket(t,id,now){
  return t&&t.objectId===id&&['supabase','tigris'].includes(t.provider)&&
@@ -60,11 +83,12 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
     typeof issueCleanupProof!=='function'||typeof now!=='function'||!safeId(workerId)||
     typeof onAttention!=='function')throw Error('PRIVATE_RETENTION_WORKER_UNAVAILABLE');
  const refFor=id=>{if(!objectId(id))throw Error('INVALID_SUPPLEMENTAL_OBJECT_ID');return firestore.doc(COLLECTION+'/'+id);};
- async function lease(id){
+ async function lease(id,queueExpected){
   const ref=refFor(id);
   return firestore.runTransaction(async tx=>{
    const snap=await tx.get(ref),t=snap.exists?snap.data():null,clock=now();
    if(!int(clock)||!t)return blocked('missing-record');
+   if(queueExpected&&!matchesSupplementalQueueExpectation(t,queueExpected,clock))return blocked('queue-exact-expectation-denied');
    if(t.state==='deleted')return t.cleanupLease&&int(t.cleanupLease.attemptStartedAt)&&
       verifiedCompletion(t,t.cleanupLease,{generation:t.generation,sha256:t.sha256},clock)
       ?{status:'deleted-confirmed'}:blocked('reconciliation-required');
@@ -76,7 +100,8 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
    if(previous&&(!safeId(previous.leaseId)||!safeId(previous.workerId)||
       previous.operationId!==opId(t.provider,id)||!int(previous.expiresAt)))return blocked('lease-evidence-invalid');
    if(previous&&previous.expiresAt>clock)return blocked('lease-busy');
-   const acquired={leaseId:randomUUID(),operationId:opId(t.provider,id),workerId,expiresAt:clock+LEASE_MS};
+   const acquired={leaseId:randomUUID(),operationId:opId(t.provider,id),workerId,expiresAt:clock+LEASE_MS,
+    ...(queueExpected?{queueExpected}: {})};
    tx.update(ref,{cleanupLease:acquired});
    return {status:'leased',ticket:{provider:t.provider,objectId:id,kind:t.kind,target:t.target},lease:acquired};
   });
@@ -86,7 +111,8 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
   return firestore.runTransaction(async tx=>{
    const snap=await tx.get(ref),t=snap.exists?snap.data():null,clock=now();
    if(!t||!int(clock)||activeHold(t)||hasCrossedEffect(t)||!validTicket(t,id,clock)||!isDue(t,clock)||
-      !sameLease(t.cleanupLease,expected)||expected.expiresAt<=clock)return blocked('lease-recheck-denied');
+      !sameLease(t.cleanupLease,expected)||expected.expiresAt<=clock||
+      (expected.queueExpected&&!matchesSupplementalQueueExpectation(t,expected.queueExpected,clock)))return blocked('lease-recheck-denied');
    const started={...expected,attemptStartedAt:clock};
    // Irreversible attempt fence before leaving the database. Composition
    // claimCleanup consumes the quota allocation and marks deleting itself.
@@ -100,12 +126,15 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
   // may already be consumed. A separate verified authority supplies durable
   // receipt or independently approved/budgeted reconciliation.
   const snapshot=await ref.get(),t=snapshot.exists?snapshot.data():null;
-  if(verifiedCompletion(t,lease,expected,now()))return {status:'deleted-confirmed'};
+  if(verifiedCompletion(t,lease,expected,now())&&(!lease.queueExpected||matchesSupplementalQueueExpectation(t,lease.queueExpected,now())))return {status:'deleted-confirmed'};
   await onAttention({objectId:id,operationId:lease.operationId,reason:'physical-absence-unconfirmed'});
   return blocked('reconciliation-required');
  }
- async function processObject(id){
-  const acquired=await lease(id);
+ async function processObject(id,queueExpected){
+  // Copy immutable expectation before any await. The worker remains the sole
+  // canonical claim path for both periodic sweep and queue.
+  const expectation=queueExpected===undefined?undefined:Object.freeze(Object.fromEntries(queueFields.map(k=>[k,queueExpected?.[k]])));
+  const acquired=await lease(id,expectation);
   if(acquired.status!=='leased'){
    if(acquired.reason==='reconciliation-required')await onAttention({objectId:id,reason:'prior-attempt-requires-reconciliation'});
    return acquired;
@@ -157,7 +186,21 @@ export function makePrivateRetentionWorker({firestore,storage,issueCleanupProof,
   }
   return Object.freeze({results,nextCursor:page.size===limit?page.docs.at(-1).id:null});
  }
- return Object.freeze({processObject,runBatch});
+ // Exact readback, no provider operation and no broad Firestore query.
+ async function readExactCompletion(id,queueExpected){
+  const snapshot=await refFor(id).get(),t=snapshot.exists?snapshot.data():null,clock=now();
+  if(!int(clock)||!matchesSupplementalQueueExpectation(t,queueExpected,clock)||
+     !int(t.cleanupLease?.attemptStartedAt)||!verifiedCompletion(t,t.cleanupLease,{generation:t.generation,sha256:t.sha256},clock))
+   return null;
+  const p=t.deletionReceipt;
+  // Do not infer previews/copies/references from derivedAbsent. Only expose
+  // the existing bounded persisted evidence contract (no user fields).
+  return Object.freeze({operationId:p.cleanupOperationId,generation:t.generation,sha256:t.sha256,
+    reservationRef:p.cleanupReservationRef,evidenceRef:p.evidenceRef,checkedAt:p.checkedAt,
+    authorizedListing:p.authorizedListing,objectAbsent:p.objectAbsent,derivedAbsent:p.derivedAbsent,
+    versionsAbsent:p.versionsAbsent,cacheAbsent:p.cacheAbsent});
+ }
+ return Object.freeze({processObject,runBatch,readExactCompletion});
 }
 
 

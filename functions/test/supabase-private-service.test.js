@@ -268,3 +268,42 @@ test("actual canonical adapter prepares server intent and member quota, composes
  const saved=await adapter.readAttachment(caller,binding,"unit-save-valid",clock+4*3600000,true);
  assert.deepEqual(saved.body,body);
 });
+
+async function queueBridgeHarness(mutateBeforeClaim=false){
+ const h=await harness({kind:"private-media",temporary:true});
+ const {makePrivateRetentionWorker,supplementalQueueGeneration}=await import("../storage/private-retention-worker.mjs");
+ const {makeSupplementalQueueBridge}=await import("../storage/supplemental-queue-bridge.mjs");
+ await h.upload();await h.release();h.sent();
+ const chatPath="directChats/"+h.req.target;
+ h.f.seed(chatPath,{...h.f.get(chatPath),temporaryRetentionStartedAt:ts(clock-4*3600000+30000),temporaryRetentionExpiresAt:ts(clock+30000)});
+ await h.api.confirmCanonicalSent(h.req.objectId);
+ const t=h.f.get(h.ticketPath());
+ assert.equal(t.deleteBy,clock+30000);
+ h.state.now=clock+31000;
+ const task={exact:{ref:t.objectId,kind:"direct-media",generation:supplementalQueueGeneration(t),
+    cleanupOperationId:createHash("sha256").update("xmood-private-retention-v1\0supabase\0"+t.objectId).digest("hex"),
+    mediaSentAtMs:t.sentAt},due:t.deleteBy,expires:t.deleteBy+300000};
+ const storage=mutateBeforeClaim?{destroy:async p=>{
+  h.f.seed(h.ticketPath(),{...h.f.get(h.ticketPath()),generation:'"replacement"'});
+  return h.api.destroy(p);}}:h.api;
+ const worker=makePrivateRetentionWorker({firestore:h.f.db,storage,issueCleanupProof:async p=>({...p,leaseExpiresAt:p.expiresAt,systemAuthenticated:true}),
+  now:()=>h.state.now,workerId:"queue-worker",onAttention:async()=>{}});
+ return {h,worker,task,q:makeSupplementalQueueBridge({worker,now:()=>h.state.now})};
+}
+test("actual composed queue bridge consumes original cleanup reservation and persists bounded absence once",async()=>{
+ const {h,q,worker,task}=await queueBridgeHarness();
+ await q.executeExact(task);
+ assert.equal((await q.readPersistedPartialEvidence(task)).objectAbsent,true);
+ assert.equal(await q.readIndependentEvidence(task),null);
+ assert.equal((await worker.processObject(h.req.objectId)).status,"deleted-confirmed");
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ assert.equal(h.f.get(h.ticketPath()).cleanupReceipt.cleanupReserveConsumed,true);
+});
+test("actual shared cleanup claim rejects generation changed AFTER worker attempt fence; no provider effect",async()=>{
+ const {h,q,worker,task}=await queueBridgeHarness(true);
+ await assert.rejects(q.executeExact(task),/UNCONFIRMED/);
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
+ assert.equal(h.f.get(h.ticketPath()).cleanupReceipt,undefined);
+ assert.ok(h.f.get(h.ticketPath()).cleanupLease.attemptStartedAt);
+ assert.equal((await worker.processObject(h.req.objectId)).reason,"reconciliation-required");
+});

@@ -1,3 +1,4 @@
+import {matchesSupplementalQueueExpectation} from "./private-retention-worker.mjs";
 import { privateStorage, RESOURCES, messageDeadline } from './private-storage.mjs';
 import { createFirestoreQuotaLedger } from './firestore-quota-ledger.mjs';
 import { createSupabaseStorageTransport } from './supabase-rest-transport.mjs';
@@ -121,7 +122,8 @@ function cleanupLease(t,p,now){
  if(!l||!same(l,p,['leaseId','operationId','workerId'])||
    l.expiresAt!==p.leaseExpiresAt||!int(l.expiresAt)||l.expiresAt<=now||
    !int(l.attemptStartedAt)||l.attemptStartedAt>now||
-   !id(l.leaseId)||!id(l.operationId)||!id(l.workerId))fail();
+   !id(l.leaseId)||!id(l.operationId)||!id(l.workerId)||
+   (l.queueExpected!==undefined&&!matchesSupplementalQueueExpectation(t,l.queueExpected,now)))fail();
  return l;
 }
 function absenceEvidence(p,t,now) {
@@ -394,8 +396,10 @@ export function createSupabasePrivateMediaService({
     verifyCanonicalAsset(asset,t);
     if(asset.legalHoldStatus==='active'||chat?.legalHoldStatus==='active'||message?.legalHoldStatus==='active')fail();
    }
+   if(t.cleanupLease.queueExpected!==undefined&&!matchesSupplementalQueueExpectation(t,t.cleanupLease.queueExpected,now()))fail();
    const cleanupReceipt=await quotaWithin(firestore,tx,now).consumeCleanup(r,{...t,operationId:p.operationId,
     originReservationRef:t.uploadReceipt.reservationRef});
+   if(t.cleanupLease.queueExpected!==undefined&&!matchesSupplementalQueueExpectation(t,t.cleanupLease.queueExpected,now()))fail();
    const next={...t,state:'deleting',cleanupReceipt,accessRevokedAt:t.accessRevokedAt??time,cleanupClaimedAt:time};
    tx.set(ref,next);return next;
   });

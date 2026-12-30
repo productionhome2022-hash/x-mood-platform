@@ -15,3 +15,50 @@ The injected `makePrivateRetentionSweep` controller leases one bounded page and 
 A 15-minute scan-cycle warning is an operational attention threshold, never permission to extend the four-hour media life or proof of enough capacity. Actual scheduling frequency, load, quota, provider absence, retention performance and failure response must be verified before admission. This source does not register a scheduler, initialize any production Firestore record, enable a service, mint a real system proof, grant IAM, or contact external providers. Deterministic unit fixtures are not actual Firestore/provider execution. The existing private-composition isolated CI lane includes an additional actual Firestore cursor/deletion integration test with synthetic provider only; actual provider physical deletion remains unverified.
 
 Validation: cd functions && node --test test/private-retention-worker.test.js. No remote writes.
+
+## Supplemental queue bridge (local candidate, APPROVED-003)
+
+`supplemental-queue-bridge.mjs` composes the existing worker; it is not a
+second deletion route and is not connected to any Cloudflare account, worker,
+queue binding, endpoint, or IAM. A separately accepted canonical resolver must
+use the exact supplemental object UUID as the queue task's private `exact.ref`,
+the worker's original stable cleanup operation ID as `exact.cleanupOperationId`,
+and `supplementalQueueGeneration(ticket)` as the opaque `exact.generation`.
+This fingerprint commits to provider, object UUID, exact raw generation,
+SHA-256 digest and authoritative deleteBy. These are server-side fields; none
+belongs in the external queue body, which contains only a random task UUID.
+
+The worker compares the commitment, sentAt, linked media scope, operation ID,
+canonical deadline and signal expiry inside the existing object lease
+transaction and again at the existing irreversible attempt fence. The
+Supabase composition validates the persisted expectation in the SAME
+transaction that consumes the original one-shot quota allocation and marks
+deleting, including after asynchronous authority and quota reads. No separate
+queue lease authorizes provider access. A completed atomic canonical claim must
+finish/reconcile under the existing exact deletion protocol, not be refunded or
+repeated if the signal expires later. The independent periodic worker sees the
+same cleanupLease and attempt fence; ambiguous effects are never retried.
+
+Only Supabase supplemental linked-message media is in scope. A room's exact
+canonical type and linked resource must be established by the trusted resolver
+before scheduling; the supplemental ticket verifies direct/room linkage.
+Tigris, Backblaze, native Firebase/GCS and whole temporary-chat cleanup are
+NOT covered by this bridge. Non-message assets and missing/mismatched clocks
+remain denied. Existing five-minute media and one-minute temporary-chat
+reconciliation paths are unchanged.
+
+`readExactCompletion` verifies the same persisted terminal tombstone and
+independent object/derived/version/cache absence receipt with exact binding.
+It returns a limited server-only receipt. Existing composition does not
+explicitly persist every previews/copies/references absence field required
+by the queue candidate; its `readIndependentEvidence` therefore deliberately
+returns null, not a synthetic complete proof. No queue completion or resource
+release is authorized by this partial evidence. Completion requires an
+independently accepted full evidence adapter and durable task ledger. No
+additional provider read/list/delete is initiated by receipt readback.
+
+Synthetic tests exercise the worker plus actual Supabase composition/REST
+adapter using isolated mock data and no provider network: queue-versus-sweep
+race, changed generation before lease/start and after attempt fence,
+uncertain effect, unknown/mismatched scope/generation/digest/deadline,
+signal expiry during proof issuance, and incomplete evidence.

@@ -146,7 +146,7 @@ async function harness(options,run){
   if(!options.missingEvidence)await seed(evidenceRef,{schema:1,verified:true,source:"verified-provider-control-plane",provider:"supabase",account,
    verificationRef:r.verificationRef,usage:r.usage,noChargeProof:r.noChargeProof,caps:{storageBytes:r.storageCap,uncachedBytes:r.egressCap}});
   if(messageKind){
-   await seed(assetRef,{ownerUid:uid,storageBackend:"supplemental-supabase",mediaPurpose:"chat",status:"upload_authorized"});
+   if(!options.adapter)await seed(assetRef,{ownerUid:uid,storageBackend:"supplemental-supabase",mediaPurpose:"chat",status:"upload_authorized"});
    if(options.temporary)await seed(chatRef,{retentionMode:"temporary",firstMessageId:"local-fixture-first",lastMessageId:"local-fixture-first",
       temporaryRetentionStartedAt:Timestamp.fromMillis(clock-4*3600000+45000),temporaryRetentionExpiresAt:Timestamp.fromMillis(clock+45000)});
   }
@@ -165,7 +165,7 @@ async function harness(options,run){
     return deadline;
    });
   };
-  await run({db,clock,state,api,deps,req,reserve,upload,release,ticket,accountData,ops,allocs,tickets,worker,attention,sent,atomicSent,assetRef,chatRef,messageRef});
+  await run({db,clock,state,api,deps,req,reserve,upload,release,ticket,accountData,ops,allocs,tickets,worker,attention,sent,atomicSent,assetRef,chatRef,messageRef,fixtureId,target,messageId,uid,track});
  }finally{
   try{
    if(freshFixture){
@@ -290,4 +290,68 @@ test("real Firestore durable retention checkpoint paginates exact private ledger
   assert.equal((await control.get()).data().lease,null);
   assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
  }finally{await control.delete();await malformed.delete();}
+}));
+
+test("real isolated Firestore canonical adapter composes exact intent, member quota, send, expiry, tombstone and supplemental deletion once",async()=>harness({kind:"private-media",temporary:true,adapter:true},async h=>{
+ // Actual source modules, not the native Storage backend. Authority, scanner,
+ // provider transport and independent absence are explicitly synthetic only.
+ // No real provider credentials, objects, quota or legal hold records are accessed.
+ const {createCanonicalSupabaseServerAdapter,readCanonicalSupplementalIntentInTransaction}=await import("../../storage/supabase-canonical-adapter.mjs");
+ const {reserveMediaQuota,releaseMediaQuota}=await import("../../src/media-quota.ts");
+ const authority=h.deps.authority;
+ authority.intentInTransaction=(tx,a,p)=>readCanonicalSupplementalIntentInTransaction(h.db,tx,a,p,()=>h.state.now);
+ authority.prepareCanonicalIntentInTransaction=async(tx,caller,intent)=>({...intent,provider:"supabase",project:route.projectId,projectNumber:"697303475139",
+  uid:caller.uid,deviceId:h.fixtureId+"-device",revision:h.fixtureId+"-admission",policyRef:"local-fixture-retention",evidenceRef:"local-fixture-intent-authority",checkedAt:h.state.now,
+  currentMemberVerified:true,deviceBound:true,nonceVerified:true,consented:true,permitted:h.state.permission,serverIntentVerified:true,currentPolicyVerified:true,
+  supabaseRouteAllowed:true,revoked:false,policyDeleteBy:h.state.now+86400000,stagingDeleteBy:h.state.now+7200000});
+ authority.inspectCanonicalInTransaction=async(tx,caller,b,t)=>({...t,currentPermissionVerified:h.state.permission&&caller.uid===t.uid,deviceBound:true,consented:true,revoked:false,
+  evidenceRef:"local-fixture-inspect-authority",checkedAt:h.state.now,mediaSaverEntitlementVerified:false});
+ const adapter=createCanonicalSupabaseServerAdapter({firestore:h.db,service:h.api,authority,verifyRuntimeBinding:async()=>null,
+  reserveMemberMediaQuota:(q,b)=>reserveMediaQuota(q,b,h.state.now),releaseMemberMediaQuota:releaseMediaQuota,
+  timestampFromMillis:n=>Timestamp.fromMillis(n),now:()=>h.state.now});
+ const caller={uid:h.uid},intent={scope:"direct",target:h.target,messageId:h.messageId,purpose:"chat",contentType:"image/png",bytes:body.length,operationId:h.req.operationId};
+ const quota=h.track(h.db.doc("mediaUploadQuotas/"+caller.uid));
+ const intentRef=h.track(h.db.doc("canonicalSupplementalIntentsV1/"+createHash("sha256").update(JSON.stringify([caller.uid,intent.operationId])).digest("hex")));
+ assert.equal((await quota.get()).exists,false);assert.equal((await intentRef.get()).exists,false);
+ const created=await adapter.createIntent(caller,intent);
+ const asset=h.track(h.db.doc("mediaAssets/"+created.mediaId));h.req.objectId=created.objectId;h.track(h.tickets.doc(created.objectId));
+ const binding={mediaId:created.mediaId,objectId:created.objectId,ownerUid:caller.uid,scope:"direct",target:intent.target,messageId:intent.messageId};
+ const reserved=(await quota.get()).data(),prepared=(await intentRef.get()).data(),a=(await asset.get()).data();
+ assert.equal(reserved.activeUploads,1);assert.equal(reserved.activeBytes,body.length);assert.equal(prepared.mediaId,created.mediaId);
+ assert.equal(a.storageBackend,"supplemental-supabase");assert.equal(a.supplementalObjectId,created.objectId);assert.equal(a.objectPath,undefined);
+ await assert.rejects(adapter.createIntent(caller,intent),/UNAVAILABLE/);
+ assert.equal((await quota.get()).data().activeUploads,1);assert.equal(h.state.calls.length,0);
+ const finalized=await adapter.finalizeBytes(caller,binding,intent.operationId,body);
+ assert.equal(finalized.status,"pending_security_scan");assert.equal((await quota.get()).data().activeUploads,0);
+ assert.equal((await quota.get()).data().dailyUploads,1);assert.equal((await quota.get()).data().activeBytes,0);
+ await assert.rejects(adapter.inspectSendable(caller,binding),/UNAVAILABLE/);
+ await h.release();const safe=await adapter.inspectSendable(caller,binding);assert.equal(safe.sha256,sha);
+ const sendPlan={...binding,sentAtMs:h.clock,deleteByMs:h.clock+4*3600000,retentionMode:"temporary",firstMessageAtMs:h.clock-4*3600000+45000};
+ const message=h.track(h.messageRef);
+ const send=abort=>h.db.runTransaction(async tx=>{
+  const expiry=await adapter.bindSuccessfulSendInTransaction(tx,caller,sendPlan);
+  if(abort)throw Error("local canonical send deliberately aborted");
+  tx.create(message,{mediaId:created.mediaId,senderUid:caller.uid,attachmentStatus:"ready",createdAt:Timestamp.fromMillis(h.clock)});
+  tx.update(asset,{linkedMessageId:intent.messageId,linkedConversationId:intent.target,linkedScope:"direct",mediaSentAt:Timestamp.fromMillis(h.clock),retentionExpiresAt:Timestamp.fromMillis(expiry),deliveryState:"ready"});
+  return expiry;
+ });
+ await assert.rejects(send(true),/deliberately aborted/);assert.equal((await message.get()).exists,false);assert.equal((await h.ticket()).sentAt,undefined);
+ const expiry=await send(false);assert.equal(expiry,h.clock+45000);assert.equal((await h.ticket()).deleteBy,expiry);
+ const received=await adapter.readAttachment(caller,binding,"local-canonical-adapter-read",expiry,false);assert.deepEqual(received.body,body);assert.equal(received.sha256,sha);
+ let calls=h.state.calls.length;h.state.permission=false;
+ await assert.rejects(adapter.readAttachment(caller,binding,"local-canonical-adapter-denied",expiry,false),/UNAVAILABLE/);assert.equal(h.state.calls.length,calls);
+ h.state.permission=true;h.state.now=expiry;
+ await assert.rejects(adapter.readAttachment(caller,binding,"local-canonical-adapter-expired",expiry,false),/UNAVAILABLE/);assert.equal(h.state.calls.length,calls);
+ // The canonical tombstone and ticket revocation are committed together; no
+ // provider operation occurs inside the Firestore transaction.
+ await h.db.runTransaction(async tx=>{
+  await adapter.tombstoneInTransaction(tx,{mediaId:created.mediaId,objectId:created.objectId,ownerUid:caller.uid,purpose:"chat"});
+  tx.update(asset,{status:"manual_deletion_pending",deliveryState:"deletion_pending"});
+  tx.update(message,{mediaDeletionPending:true,attachmentStatus:"deletion_pending"});
+ });
+ assert.equal((await h.ticket()).state,"cleanup-pending");assert.equal(h.state.calls.length,calls);
+ const worker=h.worker(),result=await worker.processObject(created.objectId);assert.equal(result.status,"deleted-confirmed");
+ assert.equal((await asset.get()).data().status,"manually_deleted");assert.equal((await asset.get()).data().supplementalDeletionReceipt.objectId,created.objectId);
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);assert.equal((await worker.processObject(created.objectId)).status,"deleted-confirmed");assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ assert.equal(h.state.objects.has(created.objectId),false);assert.equal((await h.accountData()).pendingCleanup.uncachedBytes,0);
 }));

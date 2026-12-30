@@ -20,6 +20,8 @@ on:
       - "functions/storage/supabase-private-service.mjs"
       - "functions/storage/supabase-rest-transport.mjs"
       - "functions/storage/private-retention-worker.mjs"
+      - "functions/storage/supabase-canonical-adapter.mjs"
+      - "functions/src/media-quota.ts"
   workflow_dispatch:
 
 permissions:
