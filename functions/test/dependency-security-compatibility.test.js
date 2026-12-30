@@ -78,7 +78,7 @@ test("Firebase SDK security baseline and transitive overrides remain pinned", ()
     glob: "14.0.7",
     "google-gax": "6.17.0",
     "googleapis-common": "9.3.1",
-    minimatch: "11.0.10",
+    minimatch: "11.0.25",
     rimraf: "6.1.4",
     uuid: "11.1.1",
     "zip-stream": "7.0.5",
@@ -102,7 +102,7 @@ test("Firebase SDK security baseline and transitive overrides remain pinned", ()
     glob: "14.0.7",
     "google-gax": "6.17.0",
     "googleapis-common": "9.3.1",
-    minimatch: "11.0.10",
+    minimatch: "11.0.25",
     uuid: "11.1.1",
     "zip-stream": "7.0.5",
     "@grpc/grpc-js": "1.14.7",
@@ -168,7 +168,7 @@ test("read-only dependency candidate keeps minimatch patched and self-checks wor
     "../../.github/workflows/dependency-remediation-candidate.yml",
   );
   const workflow = fs.readFileSync(workflowPath, "utf8");
-  assert.ok(workflow.includes('"minimatch": "11.0.10"'));
-  assert.ok(workflow.includes('"minimatch": "11.0.10"'));
+  assert.ok(workflow.includes('"minimatch": "11.0.25"'));
+  assert.ok(workflow.includes('"minimatch": "11.0.25"'));
   assert.ok(workflow.includes('.github/workflows/dependency-remediation-candidate.yml'));
 });

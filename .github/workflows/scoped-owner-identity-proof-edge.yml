@@ -1,0 +1,119 @@
+name: Scoped independent owner identity proof edge deployment
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main source explicitly approved for scope
+        required: true
+      manifest_sha256:
+        description: Owner-approved SHA256 of artifact.sha256
+        required: true
+      approval_evidence_sha256:
+        description: Digest of exact owner authorization receipt
+        required: true
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-owner-identity-proof-edge
+  cancel-in-progress: false
+jobs:
+  scoped-deployment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      EXPECTED_MANIFEST: ${{ inputs.manifest_sha256 }}
+      APPROVAL_DIGEST: ${{ inputs.approval_evidence_sha256 }}
+      GH_TOKEN: ${{ github.token }}
+      PROJECT_REF: wlhgbskmmrqlhcksomwm
+    steps:
+      - name: Require authorized actor and completed exact-source governance and static security checks
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_MANIFEST" =~ ^[a-f0-9]{64}$ && "$APPROVAL_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          test "$GITHUB_SHA" = "$SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
+          for name in 'Constitution Governance Gate' 'Dependency Security Audit' 'Flutter lockfile validation' 'CodeQL Static Security Analysis (read-only)'; do
+            row="$(jq -c --arg name "$name" --arg sha "$SHA" '[.workflow_runs[]|select(.head_sha==$sha and .head_branch=="main" and .name==$name)]|sort_by(.run_number)|last' <<< "$runs")"
+            jq -e '.status=="completed" and .conclusion=="success"' <<< "$row" >/dev/null
+            id="$(jq -r .id <<< "$row")"; attempt="$(jq -r .run_attempt <<< "$row")"
+            jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/$attempt/jobs?per_page=100")"
+            jq -e '.total_count>0 and ([.jobs[]|select(.status!="completed" or .conclusion!="success")]|length)==0' <<< "$jobs" >/dev/null
+          done
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Rebuild and verify exact no-data artifact without credentials
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          node --experimental-strip-types --test scripts/test_supabase_firebase_identity_proof_candidate.mjs
+          node --test tool/owner_identity_edge_artifact.test.cjs
+          node --test scripts/test_existing_owner_email_proof.mjs
+          node scripts/build-owner-identity-proof-edge.cjs build "$RUNNER_TEMP/owner-identity-edge"
+          node scripts/build-owner-identity-proof-edge.cjs verify "$RUNNER_TEMP/owner-identity-edge"
+          test "$(sha256sum "$RUNNER_TEMP/owner-identity-edge/artifact.sha256" | cut -d' ' -f1)" = "$EXPECTED_MANIFEST"
+          (cd "$RUNNER_TEMP/owner-identity-edge" && sha256sum -c artifact.sha256)
+          jq -e --arg sha "$SHA" --arg project "$PROJECT_REF" '.sourceSha==$sha and .projectRef==$project and .functionName=="firebase-identity-proof" and .gatewayVerifyJwt==true and .databaseAccess=="NONE" and .iamGrants=="NONE" and .platformAdmission==false and .accountCreation==false and .releaseAuthorized==false' "$RUNNER_TEMP/owner-identity-edge/proof-scope.json" >/dev/null
+      - name: Install exact verified official Supabase CLI with no installation scripts
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/supabase-cli" --save-exact --ignore-scripts --no-audit --no-fund supabase@3.8.0
+          node - "$RUNNER_TEMP/supabase-cli/package-lock.json" <<'JS'
+          const l=require(process.argv[2]);
+          if(l.packages['node_modules/supabase'].integrity!=='sha512-vn7R4bNzeyVPfnFHEGx6oGkOxUwCD/A1Pt6pPyYkRDTgHK1vVK6PjRUFKwx7CHmUAn1CTuniZPMwOKspXWlVdg=='||l.packages['node_modules/@supabase/cli-linux-x64'].integrity!=='sha512-Q2D/0aJbegBa2KYcF683AocbbUX+B3idCBY+ptFdpCM8QMoU7v57iIBJJwWoU2ntYI5bu3TAsS1I5OSX2Yu77Q==')process.exit(1)
+          JS
+          test "$(SUPABASE_TELEMETRY_DISABLED=1 "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version)" = 3.8.0
+      - name: Deploy exact single proof function in default-deny mode, retain Verify JWT
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.XMOOD_SUPABASE_EDGE_PROOF_DEPLOY_PAT }}
+          SUPABASE_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          [[ "$SUPABASE_ACCESS_TOKEN" == sbp_fc* ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          cli="$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase"
+          dir="$RUNNER_TEMP/owner-identity-edge"
+          # No link, database connection, secrets management, prune, JWT downgrade or paid operation.
+          status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-before.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
+          [[ "$status" == 404 ]]
+          (cd "$dir" && sha256sum -c artifact.sha256)
+          "$cli" functions deploy firebase-identity-proof --workdir "$dir" --remote="$PROJECT_REF" --use-api --yes
+          status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-after.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
+          [[ "$status" == 200 ]]
+          jq -e '.slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true' "$RUNNER_TEMP/owner-edge-after.json" >/dev/null
+          mkdir -p "$RUNNER_TEMP/owner-proof-evidence"
+          jq '{id,slug,status,version,verify_jwt,source_sha256,ezbr_sha256}' "$RUNNER_TEMP/owner-edge-after.json" > "$RUNNER_TEMP/owner-proof-evidence/provider-readback.json"
+      - name: Smoke-test unintended caller denial; do not claim owner sign-in or database access
+        run: |
+          set -euo pipefail
+          endpoint="https://$PROJECT_REF.supabase.co/functions/v1/firebase-identity-proof"
+          for test in no_token malformed_token; do
+            headers=(); if [[ "$test" == malformed_token ]]; then headers=(-H 'Authorization: Bearer invalid'); fi
+            status="$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' "${headers[@]}" --data '{}' "$endpoint")"
+            [[ "$status" =~ ^(401|403|404)$ ]]
+            printf '%s %s\n' "$test" "$status" >> "$RUNNER_TEMP/owner-proof-evidence/negative-probes.txt"
+          done
+          jq -n --arg source "$SHA" --arg manifest "$EXPECTED_MANIFEST" --arg approval "$APPROVAL_DIGEST" '{scope:"NO_DATA_EXISTING_OWNER_IDENTITY_PROOF_ONLY",sourceSha:$source,manifestSha256:$manifest,approvalEvidenceSha256:$approval,platformAdmission:false,databaseAccess:"NONE",actualOwnerSignIn:"NOT_RUN",actualGatewayAcceptance:"NOT_RUN",proofConfigEnabled:false}' > "$RUNNER_TEMP/owner-proof-evidence/scope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmood-owner-edge-proof-${{ inputs.source_sha }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/owner-proof-evidence/
+          if-no-files-found: error
+          retention-days: 7

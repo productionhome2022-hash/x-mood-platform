@@ -223,6 +223,7 @@ jobs:
           node --experimental-strip-types --test scripts/test_supabase_firebase_identity_proof_candidate.mjs
           node --test tool/owner_identity_edge_artifact.test.cjs
           node --test scripts/test_existing_owner_email_proof.mjs
+          node --test tool/owner_identity_web_artifact.test.cjs
       - name: Run explicit source-only procedural checks and classify blocked dependencies
         run: |
           set -euo pipefail
