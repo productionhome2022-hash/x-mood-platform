@@ -67,7 +67,7 @@ def provider_state(repo,source,now=None):
     require(row.get("firestoreRulesState")=="LIVE_READBACK_VERIFIED"
       and row.get("billingState")=="SPARK_NO_BILLING_VERIFIED"
       and row.get("functionsState")=="ABSENT_OR_DISABLED_VERIFIED"
-      and row.get("newSiteState")=="RESERVED_NO_RELEASE_VERIFIED"
+      and row.get("newSiteState") in ("RESERVED_NO_RELEASE_VERIFIED","SCOPED_LANDING_LIVE_VERIFIED")
       and row.get("legacyAndOldClients")=="EXCLUDED_NOT_ASSERTED_DISABLED"
       and row.get("authProviderState")=="NOT_ASSERTED_DISABLED_NO_ARTIFACT_CONSUMER"
       and row.get("protectedServicesScope")=="NO_NEW_ACCESS_NO_PROVIDER_MUTATION",
@@ -91,6 +91,17 @@ def provider_state(repo,source,now=None):
     observed=dt.datetime.fromisoformat(str(row.get("observedAtUtc","")).replace("Z","+00:00"))
     now=now or dt.datetime.now(dt.timezone.utc)
     require(observed.tzinfo is not None and observed<=now and now-observed<=dt.timedelta(hours=24),"PROVIDER_READBACK_STALE_OR_FUTURE")
+    if row["newSiteState"]=="SCOPED_LANDING_LIVE_VERIFIED":
+      evidence=row.get("scopedLiveReleaseEvidence")
+      require(isinstance(evidence,dict) and set(evidence)=={"sourceSha","manifestSha256","buildRunId","releaseRunId","liveEvidenceArtifactId","liveEvidenceArtifactSha256","hostingReleaseIdentity"},"PREVIOUS_LIVE_EVIDENCE_MISSING")
+      sha(evidence.get("sourceSha")); number(evidence.get("buildRunId"));number(evidence.get("releaseRunId"));number(evidence.get("liveEvidenceArtifactId"))
+      require(DIGEST.fullmatch(evidence.get("manifestSha256","")) and DIGEST.fullmatch(evidence.get("liveEvidenceArtifactSha256","")),"PREVIOUS_LIVE_FINGERPRINT_INVALID")
+      ident=evidence.get("hostingReleaseIdentity",{});channel=f"projects/{PROJECT}/sites/{SITE}/channels/live"
+      require(ident.get("channel")==channel and re.fullmatch(re.escape(channel)+r"/releases/[0-9]+",ident.get("release","")) and re.fullmatch(r"projects/mawda-app-2026/sites/x-mood-platform/versions/[a-f0-9]+",ident.get("version","")),"PREVIOUS_LIVE_IDENTITY_INVALID")
+      live_observed=dt.datetime.fromisoformat(str(row.get("siteStateObservedAtUtc","")).replace("Z","+00:00"))
+      require(live_observed.tzinfo is not None and observed<=live_observed<=now and now-live_observed<=dt.timedelta(hours=24),"PREVIOUS_LIVE_READBACK_STALE_OR_FUTURE")
+    else:
+      require("scopedLiveReleaseEvidence" not in row,"INITIAL_SITE_RECORD_CONTRADICTORY")
     return digest_bytes(raw)
 def verify_rules_lane(repo,source,archive,run,jobs,artifact):
     # Independently validate the existing exact-source actual emulator lane,

@@ -1,6 +1,7 @@
 (() => {
   let deferredPrompt = null;
-  let pendingPrompt = null;
+  let promptInFlight = null;
+  let installedByEvent = false;
   let installedState = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
   const isStandalone = () =>
@@ -37,11 +38,12 @@
   }
 
   const installedStateReady = detectInstalledPwa().then((installed) => {
-    installedState = installed || isStandalone();
+    // A native event is authoritative; a late startup probe must not overwrite it.
+    installedState = installedByEvent || isStandalone() || (installed && !deferredPrompt && !promptInFlight);
     notifyInstallStateChange();
     return installedState;
   }).catch(() => {
-    installedState = isStandalone();
+    installedState = installedByEvent || isStandalone();
     return installedState;
   });
 
@@ -55,6 +57,7 @@
 
   function requestInstall() {
     if (isStandalone() || installedState) return Promise.resolve("already-installed");
+    if (promptInFlight) return promptInFlight;
     if (!deferredPrompt) return Promise.resolve(instructions());
     const event = deferredPrompt;
     deferredPrompt = null;
@@ -65,10 +68,13 @@
     } catch (_) {
       return Promise.resolve(instructions());
     }
-    return Promise.resolve(promptResult)
-      .then(() => event.userChoice)
-      .then((choice) => choice && choice.outcome === "accepted" ? "accepted" : "dismissed")
-      .catch(() => instructions());
+    promptInFlight = Promise.resolve(promptResult)
+      .then((result) => result && result.outcome ? result : event.userChoice)
+      .then((choice) => installedState || isStandalone() ? "already-installed" :
+        choice && choice.outcome === "accepted" ? "accepted" : "dismissed")
+      .catch(() => instructions())
+      .finally(() => { promptInFlight = null; notifyInstallStateChange(); });
+    return promptInFlight;
   }
 
   function openPwa() {
@@ -79,18 +85,18 @@
 
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
-    pendingPrompt = event;
-    installedStateReady.then((installed) => {
-      if (!installed) deferredPrompt = pendingPrompt;
-      pendingPrompt = null;
-      notifyInstallStateChange();
-    });
+    // Capture immediately. Waiting for getInstalledRelatedApps() can strand
+    // a real browser prompt during the first user click.
+    if (installedByEvent || isStandalone()) return;
+    installedState = false;
+    deferredPrompt = event;
+    notifyInstallStateChange();
   });
 
   window.addEventListener("appinstalled", () => {
+    installedByEvent = true;
     installedState = true;
     deferredPrompt = null;
-    pendingPrompt = null;
     notifyInstallStateChange();
   });
 

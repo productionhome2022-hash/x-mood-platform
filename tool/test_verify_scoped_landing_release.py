@@ -36,6 +36,14 @@ class Tests(unittest.TestCase):
    with self.subTest(key=key):
     row=provider_fixture();row[key]=val
     with self.assertRaises(ValueError):self.provider(row)
+ def test_successor_provider_readback_is_exact_and_never_grants_full_release(self):
+  row=provider_fixture();row["newSiteState"]="SCOPED_LANDING_LIVE_VERIFIED";row["siteStateObservedAtUtc"]=NOW.isoformat()
+  with self.assertRaises(ValueError):self.provider(row)
+  channel="projects/mawda-app-2026/sites/x-mood-platform/channels/live"
+  row["scopedLiveReleaseEvidence"]={"sourceSha":"d"*40,"manifestSha256":"e"*64,"buildRunId":"13","releaseRunId":"14","liveEvidenceArtifactId":"15","liveEvidenceArtifactSha256":"f"*64,"hostingReleaseIdentity":{"channel":channel,"release":channel+"/releases/123","version":"projects/mawda-app-2026/sites/x-mood-platform/versions/abc"}}
+  self.assertEqual(self.provider(row),v.digest_bytes(json.dumps(row).encode()))
+  row["scopedLiveReleaseEvidence"]["hostingReleaseIdentity"]["version"]="projects/mawda-app-2026/sites/legacy/versions/abc"
+  with self.assertRaises(ValueError):self.provider(row)
  def test_no_claim_global_legacy_auth_denial(self):
   for key,val in [("legacyAndOldClients","DISABLED"),("authProviderState","DISABLED"),("newSiteState","LIVE"),("functionsState","PASS"),("storageState","ACTIVE"),("rtdbRules",{"rules":{".read":True,".write":False}})]:
    with self.subTest(key=key):

@@ -29,6 +29,22 @@ on:
         description: SHA-256 of actual owner-reviewed exact artifact visual/PWA readiness acceptance evidence, not a bare PASS
         required: true
         type: string
+      prior_release_run_id:
+        description: Previous successful scoped Hosting release run; empty only for first release
+        required: false
+        type: string
+      prior_build_run_id:
+        description: Previous successful scoped build run; required for updates
+        required: false
+        type: string
+      prior_source_sha:
+        description: Previous accepted live artifact source SHA; required for updates
+        required: false
+        type: string
+      prior_manifest_sha256:
+        description: Previous accepted live artifact manifest SHA-256; required for updates
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -38,7 +54,7 @@ permissions:
 # Same exact-SHA interlock as the existing full Hosting workflow; do not
 # disable that workflow, mark any global test passing, or deploy other targets.
 concurrency:
-  group: x-mood-production-hosting-release-${{ inputs.source_sha }}
+  group: x-mood-production-hosting-branded-site
   cancel-in-progress: false
 
 jobs:
@@ -52,6 +68,10 @@ jobs:
       EXPECTED_DIGEST: ${{ inputs.artifact_manifest_sha256 }}
       OWNER_ACCEPTANCE_EVIDENCE_SHA256: ${{ inputs.artifact_acceptance_evidence_sha256 }}
       SCOPE_ACCEPTANCE: ${{ inputs.scope_acceptance }}
+      PRIOR_RELEASE_RUN: ${{ inputs.prior_release_run_id }}
+      PRIOR_BUILD_RUN: ${{ inputs.prior_build_run_id }}
+      PRIOR_SHA: ${{ inputs.prior_source_sha }}
+      PRIOR_MANIFEST: ${{ inputs.prior_manifest_sha256 }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Initialize isolated artifact directory after runner allocation
@@ -101,6 +121,42 @@ jobs:
           done
           python3 scripts/verify_scoped_landing_release.py verify "$SHA" "$OUT" "$BUILD_RUN" "$BUILD_ATTEMPT" "$EXPECTED_DIGEST" "$RUNNER_TEMP/scoped-landing-attestation/scoped-landing-attestation.json"
           python3 scripts/verify_constitution_governance.py
+      - name: Verify the exact previously accepted live artifact for an update
+        run: |
+          set -euo pipefail
+          if [[ -z "$PRIOR_RELEASE_RUN$PRIOR_BUILD_RUN$PRIOR_SHA$PRIOR_MANIFEST" ]]; then
+            echo "First public release; no predecessor supplied"
+            exit 0
+          fi
+          [[ "$PRIOR_RELEASE_RUN" =~ ^[1-9][0-9]*$ && "$PRIOR_BUILD_RUN" =~ ^[1-9][0-9]*$ && "$PRIOR_SHA" =~ ^[a-f0-9]{40}$ && "$PRIOR_MANIFEST" =~ ^[a-f0-9]{64}$ && "$PRIOR_SHA" != "$SHA" ]]
+          git merge-base --is-ancestor "$PRIOR_SHA" "$SHA"
+          jq -e --arg sha "$PRIOR_SHA" --arg manifest "$PRIOR_MANIFEST" --arg build "$PRIOR_BUILD_RUN" --arg release "$PRIOR_RELEASE_RUN" '.newSiteState=="SCOPED_LANDING_LIVE_VERIFIED" and .scopedLiveReleaseEvidence.sourceSha==$sha and .scopedLiveReleaseEvidence.manifestSha256==$manifest and .scopedLiveReleaseEvidence.buildRunId==$build and .scopedLiveReleaseEvidence.releaseRunId==$release' scripts/landing-only/verified-provider-state.json >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_RELEASE_RUN" > "$RUNNER_TEMP/previous-hosting-run.json"
+          jq -e --arg sha "$PRIOR_SHA" --arg run "$PRIOR_RELEASE_RUN" --arg repo "$GITHUB_REPOSITORY" '(.id|tostring)==$run and .head_sha==$sha and .head_branch=="main" and .event=="workflow_dispatch" and .path==".github/workflows/scoped-landing-hosting.yml" and .repository.full_name==$repo and .status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/previous-hosting-run.json" >/dev/null
+          previous_attempt="$(jq -er .run_attempt "$RUNNER_TEMP/previous-hosting-run.json")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_RELEASE_RUN/attempts/$previous_attempt/jobs?per_page=100" > "$RUNNER_TEMP/previous-hosting-jobs.json"
+          jq -e --arg sha "$PRIOR_SHA" --arg run "$PRIOR_RELEASE_RUN" '.total_count==1 and (.jobs[0].run_id|tostring)==$run and .jobs[0].head_sha==$sha and .jobs[0].status=="completed" and .jobs[0].conclusion=="success" and ([.jobs[0].steps[]|select(.name=="Verify exact live bytes and deny protected paths; final device acceptance is separate" and .conclusion=="success")]|length)==1' "$RUNNER_TEMP/previous-hosting-jobs.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_BUILD_RUN" > "$RUNNER_TEMP/previous-build-run.json"
+          build_attempt="$(jq -er .run_attempt "$RUNNER_TEMP/previous-build-run.json")"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR_BUILD_RUN/attempts/$build_attempt/jobs?per_page=100" > "$RUNNER_TEMP/previous-build-jobs.json"
+          python3 scripts/verify_scoped_landing_release.py run "$RUNNER_TEMP/previous-build-run.json" "$RUNNER_TEMP/previous-build-jobs.json" "$PRIOR_SHA" "$PRIOR_BUILD_RUN" "$build_attempt"
+          download_previous() {
+            local run="$1" name="$2" target="$3" row id digest
+            gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" > "$RUNNER_TEMP/previous-list.json"
+            row="$(jq -ce --arg name "$name" --arg sha "$PRIOR_SHA" --arg run "$run" '[.[]|.artifacts[]|select(.name==$name and .expired==false and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run)]|if length==1 then .[0] else error("missing exact predecessor evidence") end' "$RUNNER_TEMP/previous-list.json")"
+            id="$(jq -r .id <<< "$row")"; digest="$(jq -r .digest <<< "$row")"
+            [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            if [[ "$name" == scoped-landing-live-evidence-* ]]; then
+              jq -e --arg id "$id" --arg digest "${digest#sha256:}" '.scopedLiveReleaseEvidence.liveEvidenceArtifactId==$id and .scopedLiveReleaseEvidence.liveEvidenceArtifactSha256==$digest' scripts/landing-only/verified-provider-state.json >/dev/null
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/previous.zip"
+            python3 scripts/verify_scoped_landing_release.py unpack "$RUNNER_TEMP/previous.zip" "$target" "${digest#sha256:}"
+          }
+          download_previous "$PRIOR_RELEASE_RUN" "scoped-landing-live-evidence-$PRIOR_SHA-$PRIOR_RELEASE_RUN-$previous_attempt" "$RUNNER_TEMP/previous-live-evidence"
+          download_previous "$PRIOR_BUILD_RUN" "scoped-landing-candidate-$PRIOR_SHA-$PRIOR_BUILD_RUN-$build_attempt" "$RUNNER_TEMP/previous-candidate"
+          python3 scripts/verify_scoped_landing_successor.py "$RUNNER_TEMP/previous-live-evidence/evidence.json" "$RUNNER_TEMP/previous-candidate" "$PRIOR_SHA" "$PRIOR_MANIFEST"
+          jq -e --slurpfile provider scripts/landing-only/verified-provider-state.json '.hostingReleaseIdentity==$provider[0].scopedLiveReleaseEvidence.hostingReleaseIdentity' "$RUNNER_TEMP/previous-live-evidence/evidence.json" >/dev/null
+          echo "Exact prior artifact and actual successful publication evidence verified"
       - name: Install same pinned Firebase CLI used by existing approved Hosting workflow
         run: npm install --global firebase-tools@15.37.0
       - name: Verify actual branded site and deploy ONLY exact accepted static Hosting artifact
@@ -117,11 +173,22 @@ jobs:
           # on the already established Hosting resource). No preview channel.
           firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-before.json"
           jq -e '(.result.channels|length)==1 and (.result.channels[0].name|endswith("/channels/live"))' "$RUNNER_TEMP/scoped-channels-before.json" > /dev/null
-          jq -e '.result.channels[0].release == null' "$RUNNER_TEMP/scoped-channels-before.json" > /dev/null
-          # First public release only: if prior branded content exists, stop
-          # rather than overwrite or attempt an unauthorized rollback.
-          pre_status="$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' 'https://x-mood-platform.web.app/')"
-          test "$pre_status" = "404" || { echo "BLOCKED: branded site is not empty"; exit 1; }
+          if [[ -z "$PRIOR_RELEASE_RUN$PRIOR_BUILD_RUN$PRIOR_SHA$PRIOR_MANIFEST" ]]; then
+            jq -e '.result.channels[0].release == null' "$RUNNER_TEMP/scoped-channels-before.json" >/dev/null
+            pre_status="$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' 'https://x-mood-platform.web.app/')"
+            test "$pre_status" = "404" || { echo "BLOCKED: branded site is not empty"; exit 1; }
+          else
+            # Verify provider identity and every previous live byte before replacing.
+            jq -e --slurpfile evidence "$RUNNER_TEMP/previous-live-evidence/evidence.json" '.result.channels[0].name==$evidence[0].hostingReleaseIdentity.channel and .result.channels[0].release.name==$evidence[0].hostingReleaseIdentity.release and .result.channels[0].release.version.name==$evidence[0].hostingReleaseIdentity.version' "$RUNNER_TEMP/scoped-channels-before.json" >/dev/null
+            previous="$RUNNER_TEMP/previous-candidate/site"
+            curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' 'https://x-mood-platform.web.app/' -o "$RUNNER_TEMP/previous-live-byte"
+            cmp "$previous/index.html" "$RUNNER_TEMP/previous-live-byte"
+            while IFS= read -r -d '' file; do
+              rel="${file#"$previous/"}"
+              curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://x-mood-platform.web.app/$rel" -o "$RUNNER_TEMP/previous-live-byte"
+              cmp "$file" "$RUNNER_TEMP/previous-live-byte"
+            done < <(find "$previous" -type f -print0)
+          fi
           deploy_dir="$RUNNER_TEMP/scoped-landing-deploy"
           mkdir "$deploy_dir"
           cp -a "$OUT/site" "$OUT/hosting.json" "$OUT/scope.json" "$OUT/artifact.sha256" "$deploy_dir/"
@@ -129,6 +196,9 @@ jobs:
           cmp .firebaserc "$deploy_dir/.firebaserc"
           (cd "$deploy_dir" && sha256sum -c artifact.sha256)
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          # Recheck the provider channel immediately before publish.
+          firebase hosting:channel:list --site x-mood-platform --json --project mawda-app-2026 > "$RUNNER_TEMP/scoped-channels-immediately-before.json"
+          jq -e --slurpfile before "$RUNNER_TEMP/scoped-channels-before.json" '.result.channels[0].name==$before[0].result.channels[0].name and .result.channels[0].release==$before[0].result.channels[0].release' "$RUNNER_TEMP/scoped-channels-immediately-before.json" >/dev/null
           # No full firebase.json, no Firestore/Functions/Storage, no legacy
           # site, no SDK config, no credentials in artifact, no --force.
           (cd "$deploy_dir" && firebase deploy --config hosting.json --only hosting:branded --project mawda-app-2026 --non-interactive)

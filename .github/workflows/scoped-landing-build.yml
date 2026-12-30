@@ -103,8 +103,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SHA"
-          node --test tool/landing_only.test.cjs
-          python3 -m unittest discover -s tool -p test_verify_scoped_landing_release.py
+          node --test tool/landing_only.test.cjs tool/pwa_install_contract.test.cjs tool/pwa_prompt_runtime.test.cjs
+          python3 -m unittest discover -s tool -p "test_verify_scoped_landing*.py"
           node scripts/landing-only/verify.cjs "$OUT"
           (cd "$OUT" && sha256sum -c artifact.sha256)
       - name: Render and exercise desktop and mobile in actual isolated Chromium
@@ -114,6 +114,7 @@ jobs:
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/scoped-browser" --no-save --ignore-scripts playwright@1.58.2
           NODE_PATH="$RUNNER_TEMP/scoped-browser/node_modules" node tool/scoped_landing_browser.test.cjs "$OUT"
+          NODE_PATH="$RUNNER_TEMP/scoped-browser/node_modules" node tool/scoped_landing_install_browser.test.cjs "$OUT"
       - uses: actions/upload-artifact@v4
         with:
           name: scoped-landing-screenshots-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}

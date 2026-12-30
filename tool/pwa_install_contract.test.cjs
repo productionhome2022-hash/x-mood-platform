@@ -21,7 +21,7 @@ test("Dart and JavaScript install bridge names match", () => {
 
 test("Native prompt is invoked synchronously in the user click call stack", () => {
   const call = prompt.indexOf("promptResult = event.prompt();");
-  const promise = prompt.indexOf("return Promise.resolve(promptResult)", call);
+  const promise = prompt.indexOf("promptInFlight = Promise.resolve(promptResult)", call);
   assert.ok(call > 0 && promise > call);
   assert.ok(!prompt.slice(prompt.lastIndexOf("function requestInstall()"), call).includes("await "));
   assert.ok(prompt.includes('window.addEventListener("beforeinstallprompt"'));
@@ -56,7 +56,7 @@ test("Branded dark startup shell and install listener load before Flutter", () =
   assert.ok(/navigator\.serviceWorker\s*\.register\("\/firebase-messaging-sw\.js",\s*\{\s*scope:\s*"\/"\s*\}\)/.test(html));
   assert.ok(html.includes('id="x-mood-web-bootstrap"'));
   assert.ok(html.includes('window.addEventListener("flutter-first-frame"'));
-  assert.ok(html.includes("background: #071A2B"));
+  assert.match(html, /background: #0a0e20;/i);
 });
 
 test("Localized browser guidance remains present", () => {

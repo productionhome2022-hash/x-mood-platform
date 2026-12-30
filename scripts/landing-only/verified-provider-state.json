@@ -8,7 +8,7 @@
   "firestoreRulesState": "LIVE_READBACK_VERIFIED",
   "billingState": "SPARK_NO_BILLING_VERIFIED",
   "functionsState": "ABSENT_OR_DISABLED_VERIFIED",
-  "newSiteState": "RESERVED_NO_RELEASE_VERIFIED",
+  "newSiteState": "SCOPED_LANDING_LIVE_VERIFIED",
   "legacyAndOldClients": "EXCLUDED_NOT_ASSERTED_DISABLED",
   "authProviderState": "NOT_ASSERTED_DISABLED_NO_ARTIFACT_CONSUMER",
   "protectedServicesScope": "NO_NEW_ACCESS_NO_PROVIDER_MUTATION",
@@ -16,7 +16,7 @@
   "rulesBlob": "baecf9f87f3c6328e3540ce692015bc2e10e4b8b",
   "rulesSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
   "liveRulesReadbackSha256": "aa4788689954ad9327ef13cd6a95cd9a3b0eadba29da9216585dc342da752d0f",
-  "liveRulesRevisionLabel": "Today • 11:39 PM",
+  "liveRulesRevisionLabel": "Today \u2022 11:39 PM",
   "liveRulesReadbackMethod": "DASHBOARD_RELOAD_EXACT_TEXT",
   "independentReadbackRef": "Production Firebase console Firestore (default) published starred revision; editor exact 34 lines before publish, exact independent page reload and no unpublished changes. Prior permissive rules replaced only after explicit scope approval. Rules-only run/job/archive and tracked manifests independently checked. No raw provider ruleset ID visible. Separate read-only RTDB, Functions, Storage, Hosting and Spark console checks confirmed. No native application, legacy Hosting target, user data, credentials, billing or provider resource other than the separately authorized Firestore rules changed.",
   "observedAtUtc": "2026-12-29T22:41:56Z",
@@ -32,5 +32,19 @@
       ".write": false
     }
   },
-  "storageState": "SPARK_BILLING_REQUIRED_NO_BUCKET_ACCESS_VERIFIED"
+  "storageState": "SPARK_BILLING_REQUIRED_NO_BUCKET_ACCESS_VERIFIED",
+  "siteStateObservedAtUtc": "2026-12-30T01:18:44Z",
+  "scopedLiveReleaseEvidence": {
+    "sourceSha": "c6b1190dcbff6ec9a0939a85d4462e1408440c82",
+    "manifestSha256": "90038b901e9820248ea151c80ea343f2cbcc2db735b40e4eee329b6db076d6eb",
+    "buildRunId": "52652536271",
+    "releaseRunId": "52653160060",
+    "liveEvidenceArtifactId": "18199318996",
+    "liveEvidenceArtifactSha256": "f14fe054095d73e7559c32b13bb083b5b186ad877a0ff9ca3f69eb3e2a9462e1",
+    "hostingReleaseIdentity": {
+      "channel": "projects/mawda-app-2026/sites/x-mood-platform/channels/live",
+      "release": "projects/mawda-app-2026/sites/x-mood-platform/channels/live/releases/1798593476897000",
+      "version": "projects/mawda-app-2026/sites/x-mood-platform/versions/1693ab324b3894a9"
+    }
+  }
 }

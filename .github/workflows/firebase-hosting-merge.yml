@@ -13,7 +13,7 @@ permissions:
   checks: read
 
 concurrency:
-  group: x-mood-production-hosting-release-${{ github.event.workflow_run.head_sha }}
+  group: x-mood-production-hosting-branded-site
   cancel-in-progress: false
 
 jobs:
