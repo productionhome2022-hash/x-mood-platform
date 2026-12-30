@@ -1,0 +1,157 @@
+name: Scoped landing composite successor build only
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main source; same as independently built static component
+        required: true
+        type: string
+      component_build_run:
+        description: Actual successful manually dispatched standalone landing build run
+        required: true
+        type: string
+      component_build_attempt:
+        description: Exact successful component attempt
+        required: true
+        type: string
+      component_manifest_sha256:
+        description: Exact independently verified standalone component manifest
+        required: true
+        type: string
+      component_attestation_archive_sha256:
+        description: Immutable independent component attestation archive digest
+        required: true
+        type: string
+      allowed_landing_changes:
+        description: Exact comma-separated changed landing paths; no proof paths or config changes
+        required: true
+        type: string
+      scope:
+        description: Build-only scope; does not authorize publication
+        required: true
+        type: choice
+        options:
+          - BUILD_COMPOSITE_SUCCESSOR_NO_PUBLICATION
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-landing-composite-successor-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: Build exact scoped landing composite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      manifest: ${{ steps.compose.outputs.manifest }}
+    env:
+      SHA: ${{ inputs.source_sha }}
+      COMPONENT_RUN: ${{ inputs.component_build_run }}
+      COMPONENT_ATTEMPT: ${{ inputs.component_build_attempt }}
+      COMPONENT_MANIFEST: ${{ inputs.component_manifest_sha256 }}
+      COMPONENT_ATTESTATION: ${{ inputs.component_attestation_archive_sha256 }}
+      CHANGES: ${{ inputs.allowed_landing_changes }}
+      SCOPE: ${{ inputs.scope }}
+    steps:
+      - name: Require authorized owner and build-only scope
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          test "$SCOPE" = BUILD_COMPOSITE_SUCCESSOR_NO_PUBLICATION
+          test "$GITHUB_SHA" = "$SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify actual active archived predecessor and exact independently verified component
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/scoped-landing-composite-successor-lineage.sh "$SHA" "$COMPONENT_RUN" "$COMPONENT_ATTEMPT" "$COMPONENT_MANIFEST" "$COMPONENT_ATTESTATION" "$RUNNER_TEMP/lineage"
+      - name: Compose only explicitly enumerated changed landing bytes, no release authority
+        id: compose
+        run: |
+          set -euo pipefail
+          python3 -m unittest tool/scoped_landing_composite_successor_test.py
+          l="$RUNNER_TEMP/lineage"
+          python3 scripts/build-scoped-landing-composite-successor.py --predecessor "$l/base.zip" --previous-live "$l/base-live.zip" --previous-attestation "$l/base-attestation.zip" --landing "$l/candidate.zip" --landing-attestation "$l/attestation.zip" --component "$l/component.json" --source "$SHA" --allow-changes "$CHANGES" --out "$RUNNER_TEMP/composite"
+          (cd "$RUNNER_TEMP/composite" && sha256sum -c artifact.sha256 >/dev/null)
+          digest="$(sha256sum "$RUNNER_TEMP/composite/artifact.sha256"|cut -d' ' -f1)"
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
+          echo "manifest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: scoped-landing-composite-successor-candidate-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/composite/
+          if-no-files-found: error
+          retention-days: 7
+
+  independent:
+    name: Independent scoped landing composite verification
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SHA: ${{ inputs.source_sha }}
+      COMPONENT_RUN: ${{ inputs.component_build_run }}
+      COMPONENT_ATTEMPT: ${{ inputs.component_build_attempt }}
+      COMPONENT_MANIFEST: ${{ inputs.component_manifest_sha256 }}
+      COMPONENT_ATTESTATION: ${{ inputs.component_attestation_archive_sha256 }}
+      CHANGES: ${{ inputs.allowed_landing_changes }}
+      SCOPE: ${{ inputs.scope }}
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+      ARTIFACT_DIGEST: ${{ needs.build.outputs.artifact_digest }}
+      MANIFEST: ${{ needs.build.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Independently re-download exact lineage and verify composite determinism; no release authority
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$SCOPE" = BUILD_COMPOSITE_SUCCESSOR_NO_PUBLICATION
+          l="$RUNNER_TEMP/lineage"
+          bash scripts/scoped-landing-composite-successor-lineage.sh "$SHA" "$COMPONENT_RUN" "$COMPONENT_ATTEMPT" "$COMPONENT_MANIFEST" "$COMPONENT_ATTESTATION" "$l"
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ && "$MANIFEST" =~ ^[a-f0-9]{64}$ ]]
+          name="scoped-landing-composite-successor-candidate-$SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/meta.json"
+          jq -e --arg id "$ARTIFACT_ID" --arg digest "sha256:$ARTIFACT_DIGEST" --arg name "$name" --arg sha "$SHA" --arg run "$GITHUB_RUN_ID" '(.id|tostring)==$id and .name==$name and .digest==$digest and .expired==false and .workflow_run.head_sha==$sha and .workflow_run.head_branch=="main" and (.workflow_run.id|tostring)==$run and .workflow_run.repository_id==1446343181' "$RUNNER_TEMP/meta.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/composite.zip"
+          python3 scripts/verify_scoped_landing_release.py unpack "$RUNNER_TEMP/composite.zip" "$RUNNER_TEMP/download" "$ARTIFACT_DIGEST"
+          python3 scripts/build-scoped-landing-composite-successor.py --predecessor "$l/base.zip" --previous-live "$l/base-live.zip" --previous-attestation "$l/base-attestation.zip" --landing "$l/candidate.zip" --landing-attestation "$l/attestation.zip" --component "$l/component.json" --source "$SHA" --allow-changes "$CHANGES" --out "$RUNNER_TEMP/rebuilt"
+          diff -r --no-dereference "$RUNNER_TEMP/download" "$RUNNER_TEMP/rebuilt" >/dev/null
+          test "$(sha256sum "$RUNNER_TEMP/rebuilt/artifact.sha256"|cut -d' ' -f1)" = "$MANIFEST"
+          (cd "$RUNNER_TEMP/rebuilt" && sha256sum -c artifact.sha256 >/dev/null)
+          jq -e --arg sha "$SHA" '.sourceSha==$sha and .releaseAuthorized==false and .ownerCompositeAcceptance=="NOT_RECORDED" and .actualLiveCompositeAcceptance=="NOT_RUN" and .proofConfigurationRegenerated==false and (.changedFiles|length)>0 and (.preservedFiles+(.changedFiles|length))==32 and .independentProofFilesPreserved==17 and (.files|length)==32' "$RUNNER_TEMP/rebuilt/scope.json" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          jq -n --arg sha "$SHA" --arg manifest "$MANIFEST" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg id "$ARTIFACT_ID" --arg digest "$ARTIFACT_DIGEST" --slurpfile scope "$RUNNER_TEMP/rebuilt/scope.json" '{sourceSha:$sha,manifestSha256:$manifest,releaseAuthorized:false,independentVerification:"PASS",predecessorArtifactId:$scope[0].predecessor.candidateArtifactId,replacementArtifactId:$scope[0].replacement.candidateArtifactId,predecessorRecordSha256:$scope[0].predecessorRecordSha256,changedFiles:$scope[0].changedFiles,buildRun:$run,buildAttempt:$attempt,candidateArtifactId:$id,candidateArchiveSha256:$digest,ownerCompositeAcceptance:"NOT_RECORDED",actualLiveCompositeAcceptance:"NOT_RUN",fullReleaseGateSatisfied:false}' > "$RUNNER_TEMP/scoped-landing-composite-attestation.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-composite-successor-attestation-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/scoped-landing-composite-attestation.json
+          if-no-files-found: error
+          retention-days: 7

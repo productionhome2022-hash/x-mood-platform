@@ -1,0 +1,128 @@
+name: Scoped landing composite successor accepted artifact Hosting release
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact current main source and successor build SHA
+        required: true
+        type: string
+      build_run_id:
+        description: Successful independently verified successor build run
+        required: true
+        type: string
+      build_attempt:
+        description: Exact successful build attempt
+        required: true
+        type: string
+      artifact_manifest_sha256:
+        description: Owner accepted exact successor manifest digest
+        required: true
+        type: string
+      attestation_archive_sha256:
+        description: Owner accepted exact independent successor attestation archive digest
+        required: true
+        type: string
+      owner_composite_acceptance_evidence_sha256:
+        description: Fresh actual owner decision evidence digest (not proof by itself)
+        required: true
+        type: string
+      owner_approval_fingerprint:
+        description: SHA256 of canonical approval binding for the exact owner decision and active predecessor
+        required: true
+        type: string
+      scope_acceptance:
+        description: Owner explicitly approves the exact enumerated successor changes only
+        required: true
+        type: choice
+        options:
+          - ACCEPT_EXACT_COMPOSITE_SUCCESSOR_AND_NO_OTHER_SCOPE
+permissions:
+  contents: read
+  actions: read
+  issues: read
+concurrency:
+  group: x-mood-production-hosting-branded-site
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Verify accepted composite, publish only branded Hosting, verify every live file
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SHA: ${{ inputs.source_sha }}
+      BUILD_RUN: ${{ inputs.build_run_id }}
+      BUILD_ATTEMPT: ${{ inputs.build_attempt }}
+      MANIFEST: ${{ inputs.artifact_manifest_sha256 }}
+      ATTESTATION: ${{ inputs.attestation_archive_sha256 }}
+      OWNER_EVIDENCE: ${{ inputs.owner_composite_acceptance_evidence_sha256 }}
+      FINGERPRINT: ${{ inputs.owner_approval_fingerprint }}
+      ACCEPTANCE: ${{ inputs.scope_acceptance }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Require authorized owner and exact current main
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          test "$ACCEPTANCE" = ACCEPT_EXACT_COMPOSITE_SUCCESSOR_AND_NO_OTHER_SCOPE
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$MANIFEST" =~ ^[a-f0-9]{64}$ && "$ATTESTATION" =~ ^[a-f0-9]{64}$ && "$OWNER_EVIDENCE" =~ ^[a-f0-9]{64}$ && "$FINGERPRINT" =~ ^[a-f0-9]{64}$ && "$BUILD_RUN" =~ ^[1-9][0-9]*$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          test "$SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Require actual successful exact successor build and independent verification
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SHA"
+          python3 scripts/verify_constitution_governance.py
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT" > "$RUNNER_TEMP/successor-run.json"
+          jq -e --arg sha "$SHA" --arg run "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg repo "$GITHUB_REPOSITORY" '(.id|tostring)==$run and (.run_attempt|tostring)==$attempt and .head_sha==$sha and .head_branch=="main" and .event=="workflow_dispatch" and .path==".github/workflows/scoped-landing-composite-successor-build.yml" and .repository.full_name==$repo and .actor.login=="productionhome2022-hash" and .status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/successor-run.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/attempts/$BUILD_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/successor-jobs.json"
+          jq -e --arg sha "$SHA" --arg run "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" '.total_count==2 and (.jobs|length)==2 and ([.jobs[]|select(.head_sha==$sha and (.run_id|tostring)==$run and (.run_attempt|tostring)==$attempt and .status=="completed" and .conclusion=="success")]|length)==2 and ([.jobs[]|select(.name=="Build exact scoped landing composite")]|length)==1 and ([.jobs[]|select(.name=="Independent scoped landing composite verification")|.steps[]|select(.name=="Independently re-download exact lineage and verify composite determinism; no release authority" and .conclusion=="success")]|length)==1' "$RUNNER_TEMP/successor-jobs.json" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100" > "$RUNNER_TEMP/successor-gates.json"
+          for name in 'Constitution Governance Gate' 'Dependency Security Audit' 'CodeQL Static Security Analysis (read-only)' 'Flutter lockfile validation'; do
+            jq -e --arg sha "$SHA" --arg name "$name" '[.workflow_runs[]|select(.head_sha==$sha and .head_branch=="main" and .name==$name and (.event=="push" or .event=="workflow_run"))]|sort_by(.run_number)|last|.status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/successor-gates.json" >/dev/null
+          done
+      - name: Retrieve and independently reconstruct the exact accepted successor; no provider credentials
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/successor-artifacts.json"
+          for role in candidate attestation; do
+            name="scoped-landing-composite-successor-$role-$SHA-$BUILD_RUN-$BUILD_ATTEMPT"
+            row="$(jq -ce --arg name "$name" --arg sha "$SHA" --arg run "$BUILD_RUN" '[.[]|.artifacts[]|select(.name==$name and .expired==false and .workflow_run.head_sha==$sha and .workflow_run.head_branch=="main" and .workflow_run.repository_id==1446343181 and (.workflow_run.id|tostring)==$run)]|if length==1 then .[0] else error("missing duplicate or stale artifact") end' "$RUNNER_TEMP/successor-artifacts.json")"
+            id="$(jq -er .id <<< "$row")"; digest="$(jq -er .digest <<< "$row")"
+            [[ "$id" =~ ^[1-9][0-9]*$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+            if [[ "$role" == attestation ]]; then test "${digest#sha256:}" = "$ATTESTATION"; fi
+            printf '%s\n' "$id" > "$RUNNER_TEMP/successor-$role-id"
+            printf '%s\n' "${digest#sha256:}" > "$RUNNER_TEMP/successor-$role-digest"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/successor-$role.zip"
+            python3 scripts/verify_scoped_landing_release.py unpack "$RUNNER_TEMP/successor-$role.zip" "$RUNNER_TEMP/successor-$role" "${digest#sha256:}"
+          done
+          test "$(find "$RUNNER_TEMP/successor-attestation" -type f | wc -l)" = 1
+          scope="$RUNNER_TEMP/successor-candidate/scope.json"
+          bash scripts/scoped-landing-composite-successor-lineage.sh "$SHA" "$(jq -er .replacement.buildRunId "$scope")" "$(jq -er .replacement.buildAttempt "$scope")" "$(jq -er .replacement.manifestSha256 "$scope")" "$(jq -er .replacement.attestationArchiveSha256 "$scope")" "$RUNNER_TEMP/successor-lineage"
+          python3 -m unittest tool/scoped_landing_composite_successor_test.py tool/scoped_composite_successor_publication_test.py tool/scoped_composite_publication_test.py
+          bash scripts/scoped-composite-successor-publication.sh verify
+      - name: Install original pinned Firebase CLI without credentials
+        run: npm install --global firebase-tools@15.37.0
+      - name: Exact predecessor and current main interlock, publish only accepted composite and verify all live bytes
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: bash scripts/scoped-composite-successor-publication.sh publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scoped-landing-composite-successor-live-evidence-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/composite-live-evidence.json
+          if-no-files-found: error
+          retention-days: 7

@@ -92,7 +92,18 @@ def lane_details(repo,source_sha,lane):
         # reviewed allowlists. No arbitrary source/receipt-selected test paths.
         entries=re.findall(r"^.* /runtime/node --test --test-concurrency=1 --test-reporter=tap (.+?) >\"\$HOME/results.tap\" ",content,re.M)
         need(len(entries)==1,"UNSUPPORTED_ADMIN_TEST_COMMAND_SCHEMA")
-        paths=entries[0].split()
+        if entries[0]=='"${test_entries[@]}"':
+            arrays=re.findall(r"^  readonly -a test_entries=\(\n((?:    /work/functions/test/[A-Za-z0-9._/-]+\n)+)  \)$",content,re.M)
+            need(len(arrays)==1,"UNSUPPORTED_ADMIN_TEST_ARRAY_SCHEMA")
+            paths=arrays[0].split()
+            need('readonly expected_entries="${#test_entries[@]}"' in content and
+                 'for entry in "${test_entries[@]}"; do' in content and
+                 'verify_admin_suite_tap "$HOME/results.tap" "$expected_entries" "$expected_tests"' in content,
+                 "ADMIN_EXECUTION_AND_EVIDENCE_INVENTORY_NOT_BOUND")
+        else:
+            # Previously published exact-source archive variants used literals
+            # directly in the command. No fabricated count or arbitrary entry.
+            paths=entries[0].split()
         need(paths[:1]==["/work/"+names[0]],"ADMIN_BASE_PROBE_MISSING")
         business=tuple(Path(x).name for x in paths[1:])
         need(paths[1:]==["/work/functions/test/integration/"+name for name in business] and business in ADMIN_VARIANTS,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY")

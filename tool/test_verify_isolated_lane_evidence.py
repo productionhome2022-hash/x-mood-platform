@@ -100,39 +100,40 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.evaluate("firestore-chat-text-retention",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"physical_media_deletion=NOT_RUN",b"physical_media_deletion=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
     def test_temporary_metadata_scope_cannot_claim_unbounded_or_physical_storage(self):
         self.assertEqual(self.evaluate("firestore-temporary-chat-retention",lambda d,r,j,a:d.update({"status.txt":d["status.txt"].replace(b"unbounded_conversations=BLOCKED",b"unbounded_conversations=PASS")}))["reason"],"STATUS_SCOPE_MISMATCH")
+    def admin_schema_fixture(self, business):
+        # Pure historical command-schema fixture. Exact current committed array
+        # and earlier actual archives are handled by the real source reader.
+        paths=["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js"]+["/work/functions/test/integration/"+name for name in business]
+        return ("  /runtime/node --test --test-concurrency=1 --test-reporter=tap "+" ".join(paths)+' >"$HOME/results.tap" 2>&1\n').encode()
     def test_reviewed_push_token_variant_uses_exact_source_list_not_fixed_count(self):
-        original=v.git(REPO,SOURCE,"scripts/run-isolated-firebase-admin-sdk-firestore.sh")
-        old=b"/work/functions/test/integration/owner-control-negative.integration.test.js >"
-        new=b"/work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/test/integration/push-token.integration.test.js >"
-        # Both currently reviewed source versions are valid. These are schema
-        # fixtures only, not purported historic or future hosted artifacts.
-        base_source=original.replace(b"/work/functions/test/integration/push-token.integration.test.js /work/functions/test/integration/room-events.integration.test.js >",b"/work/functions/test/integration/push-token.integration.test.js >").replace(new,old)
-        next_source=base_source.replace(old,new)
-        self.assertNotEqual(base_source,next_source)
-        with patch.object(v,"git",return_value=base_source):
-            base_details=v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
-            self.assertEqual(base_details["preflight_count"],6)
-            self.assertNotIn("functions/test/integration/push-token.integration.test.js",base_details["names"])
-        with patch.object(v,"git",return_value=next_source):
-            details=v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
-            self.assertEqual(details["preflight_count"],7)
-            self.assertIn("functions/test/integration/push-token.integration.test.js",details["names"])
-            self.assertIn("# PUSH_TOKEN_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO",details["credential_markers"])
-        alien_source=next_source.replace(b"/work/functions/test/integration/push-token.integration.test.js >",b"/work/functions/test/integration/unreviewed.integration.test.js >")
-        with patch.object(v,"git",return_value=alien_source),self.assertRaisesRegex(ValueError,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY"):
+        names=list(v.ADMIN_BUSINESS)
+        for count in (5,6):
+            with patch.object(v,"git",return_value=self.admin_schema_fixture(names[:count])):
+                details=v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
+                self.assertEqual(details["preflight_count"],count+1)
+                self.assertEqual("functions/test/integration/push-token.integration.test.js" in details["names"],count==6)
+        alien=self.admin_schema_fixture(names[:5]+["unreviewed.integration.test.js"])
+        with patch.object(v,"git",return_value=alien),self.assertRaisesRegex(ValueError,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY"):
             v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
     def test_reviewed_room_events_variant_uses_exact_eight_entries(self):
-        original=v.git(REPO,SOURCE,"scripts/run-isolated-firebase-admin-sdk-firestore.sh")
-        old=b"/work/functions/test/integration/owner-control-negative.integration.test.js >"
-        push=b"/work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/test/integration/push-token.integration.test.js >"
-        room=b"/work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/test/integration/push-token.integration.test.js /work/functions/test/integration/room-events.integration.test.js >"
-        source=original.replace(old,room).replace(push,room)
-        with patch.object(v,"git",return_value=source):
+        names=list(v.ADMIN_BUSINESS)
+        with patch.object(v,"git",return_value=self.admin_schema_fixture(names)):
             details=v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
             self.assertEqual(details["preflight_count"],8)
             self.assertIn("functions/test/integration/room-events.integration.test.js",details["names"])
             self.assertIn("# ROOM_EVENTS_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO",details["credential_markers"])
-        with patch.object(v,"git",return_value=source.replace(b"/work/functions/test/integration/room-events.integration.test.js >",b"/work/functions/test/integration/unreviewed.integration.test.js >")),self.assertRaisesRegex(ValueError,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY"):
+        with patch.object(v,"git",return_value=self.admin_schema_fixture(names[:-1]+["unreviewed.integration.test.js"])),self.assertRaisesRegex(ValueError,"UNREVIEWED_ADMIN_BUSINESS_INVENTORY"):
+            v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
+    def test_current_array_schema_requires_exact_expansion_and_count_binding(self):
+        current=(REPO/"scripts/run-isolated-firebase-admin-sdk-firestore.sh").read_bytes()
+        if b'readonly -a test_entries=(' not in current:
+            # Source fixture for old checked-out versions; the actual current
+            # array must be exact and count-bound when present.
+            return
+        with patch.object(v,"git",return_value=current):
+            self.assertEqual(v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")["preflight_count"],8)
+        bad=current.replace(b'readonly expected_entries="${#test_entries[@]}"',b'readonly expected_entries="6"')
+        with patch.object(v,"git",return_value=bad),self.assertRaisesRegex(ValueError,"ADMIN_EXECUTION_AND_EVIDENCE_INVENTORY_NOT_BOUND"):
             v.lane_details(REPO,SOURCE,"firebase-admin-sdk-firestore")
     def test_admin_requires_every_exact_entry_marker(self):
         def modify(d,r,j,a):d["proof.txt"]=d["proof.txt"].replace(b"# DIRECT_TEXT_READ_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO",b"missing")

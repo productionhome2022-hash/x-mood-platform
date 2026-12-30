@@ -75,7 +75,7 @@ test("existing guest-privacy integration refuses spoofed exact identifiers and n
  for(const n of ["net","mnt","pid"]){const inode=fs.readlinkSync("/proc/self/ns/"+n).match(/^\w+:\[(\d+)\]$/)[1];env["XMOOD_PROOF_OUTER_"+n.toUpperCase()]=inode;env["XMOOD_PROOF_INNER_"+n.toUpperCase()]=inode;}
  const r=spawnSync(process.execPath,[file],{env,encoding:"utf8"});assert.notEqual(r.status,0);assert.match(r.stderr,/NAMESPACE_NOT_SHARED_AND_FRESH/);
 });
-test("compiled business inputs are commit-derived, read-only and hashed; exact six test entrypoints only",()=>{
+test("compiled business inputs are commit-derived, read-only and hashed; exact reviewed test entrypoints only",()=>{
  const p=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
  const pre=fs.readFileSync(path.join(root,"functions/scripts/verified-firebase-admin-sdk-preflight.cjs"),"utf8");
  const workflow=fs.readFileSync(path.join(root,".github/workflows/isolated-firebase-admin-sdk-firestore.yml"),"utf8");
@@ -83,7 +83,12 @@ test("compiled business inputs are commit-derived, read-only and hashed; exact s
  assert.match(p,/node_modules\/typescript\/bin\/tsc --project tsconfig.json/);
  assert.match(p,/mount -o remount,bind,ro,nosuid,nodev,noexec "\$rootfs\/work\/functions\/lib"/);
  assert.match(p,/compiled-business-file-unverified/);assert.match(p,/record_digest "\$file" "work\/\$relative"/);
- assert.match(p,/--test --test-concurrency=1 --test-reporter=tap \/work\/functions\/test\/rules\/firebase-admin-sdk-firestore.test.js \/work\/functions\/test\/integration\/guest-privacy.integration.test.js \/work\/functions\/test\/integration\/premium-profile.integration.test.js \/work\/functions\/test\/integration\/advertising-intake.integration.test.js \/work\/functions\/test\/integration\/direct-text-read.integration.test.js \/work\/functions\/test\/integration\/owner-control-negative.integration.test.js \/work\/functions\/test\/integration\/push-token.integration.test.js \/work\/functions\/test\/integration\/room-events.integration.test.js/);
+ const entries=p.match(/^  readonly -a test_entries=\(\n((?:    \/work\/functions\/test\/[A-Za-z0-9._/-]+\n)+)  \)$/m);
+ assert.ok(entries);
+ assert.deepEqual(entries[1].trim().split(/\s+/),["/work/functions/test/rules/firebase-admin-sdk-firestore.test.js",...["guest-privacy","premium-profile","advertising-intake","direct-text-read","owner-control-negative","push-token","room-events"].map(n=>"/work/functions/test/integration/"+n+".integration.test.js")]);
+ assert.match(p,/--test --test-concurrency=1 --test-reporter=tap "\$\{test_entries\[@\]\}"/);
+ assert.match(p,/readonly expected_entries="\$\{#test_entries\[@\]\}"/);
+ assert.match(p,/verify_admin_suite_tap "\$HOME\/results.tap" "\$expected_entries" "\$expected_tests"/);
  assert.match(p,/guest-privacy-injection-proof-missing/);assert.match(p,/premium-profile-injection-proof-missing/);assert.match(p,/advertising-intake-injection-proof-missing/);assert.match(p,/direct-text-read-injection-proof-missing/);assert.match(p,/owner-control-negative-zero-attempts-proof-missing/);assert.match(pre,/DAEMON_LISTENER_NOT_OWNED/);
  assert.match(workflow,/functions\/src\/\*\*/);assert.match(workflow,/persist-credentials: false/);assert.match(workflow,/contents: read/);
 });
@@ -211,4 +216,27 @@ test("room-event exact entry staged, verified, readonly/noexec, hashed and workf
  }
  assert.match(src,/isActiveRentedPrivateRoom\(room, data, Date.now\(\)\)/);
  assert.match(src,/readOnly: true/);
+});
+
+
+test("actual launcher TAP verifier derives eight entry proofs and rejects missing, duplicate, substring or conflicting summaries",()=>{
+ const runner=fs.readFileSync(path.join(root,"scripts/run-isolated-firebase-admin-sdk-firestore.sh"),"utf8");
+ const fn=runner.match(/# BEGIN_ADMIN_TAP_VERIFIER\n([\s\S]*?)# END_ADMIN_TAP_VERIFIER/)[1];
+ const entries=runner.match(/^  readonly -a test_entries=\(\n((?:    \/work\/functions\/test\/[A-Za-z0-9._/-]+\n)+)  \)$/m)[1].trim().split(/\s+/);
+ const expectedTests=entries.reduce((n,f)=>n+fs.readFileSync(path.join(root,f.slice(6)),"utf8").split("\n").filter(l=>l.startsWith('test("')).length,0);
+ const markers=[...fn.matchAll(/^    ([A-Z_]+_CREDENTIAL_ATTEMPTS_ZERO):[a-z-]+$/gm)].map(m=>"# "+m[1]);
+ assert.equal(markers.length,entries.length);
+ const pre="# SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS";
+ const goodTap=[...Array(entries.length).fill(pre),...markers,"# OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS","# tests "+expectedTests,"# pass "+expectedTests,"# fail 0","# skipped 0","# cancelled 0","# todo 0"].join("\n")+"\n";
+ const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"xmood-admin-tap-test-"));
+ try{
+  const file=path.join(dir,"tap");
+  const check=(raw,entriesArg=entries.length,testsArg=expectedTests)=>{fs.writeFileSync(file,raw);return spawnSync("/usr/bin/bash",["-c",'set -Eeuo pipefail; fail(){ printf "%s\\n" "$1" >&2; exit 78; }\n'+fn+'\nverify_admin_suite_tap "$1" "$2" "$3"',"verify",file,String(entriesArg),String(testsArg)],{encoding:"utf8"});};
+  assert.equal(check(goodTap).status,0);
+  for(const [text,reason] of [[goodTap.replace(pre,"missing"),"child-proof-marker-missing"],[goodTap+pre+"\n","child-proof-marker-missing"],[goodTap.replace(pre,pre+" counterfeit"),"child-proof-marker-missing"],[goodTap.replace(markers[1],"missing"),"guest-privacy-injection-proof-missing"],[goodTap+markers[1]+"\n","guest-privacy-injection-proof-missing"],[goodTap+"# fail 1\n","duplicate-or-conflicting-admin-sdk-terminal-summary"],[goodTap+"# pass "+expectedTests+"\n","required-admin-sdk-probe-results-incomplete"]]){
+   const result=check(text);assert.equal(result.status,78,reason);assert.match(result.stderr,new RegExp(reason));
+  }
+  assert.equal(check(goodTap,6).status,78);
+  assert.equal(check(goodTap,entries.length,expectedTests-1).status,78);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

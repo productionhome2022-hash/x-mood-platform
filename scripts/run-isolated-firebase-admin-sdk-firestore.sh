@@ -11,6 +11,38 @@ fail() {
   exit 78
 }
 trap 'fail "unexpected failure at line $LINENO"' ERR
+# BEGIN_ADMIN_TAP_VERIFIER
+# Pure receipt verifier; actual launcher must first prove isolation and execute.
+# Test inventory count is passed from the identical reviewed literal array.
+verify_admin_suite_tap() {
+  local tap="$1" expected_entries="$2" expected_tests="$3" marker reason actual
+  local -a entry_markers=(
+    FIREBASE_ADMIN_SDK_CREDENTIAL_ATTEMPTS_ZERO:credential-zero-proof-missing
+    GUEST_PRIVACY_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:guest-privacy-injection-proof-missing
+    PREMIUM_PROFILE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:premium-profile-injection-proof-missing
+    ADVERTISING_INTAKE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:advertising-intake-injection-proof-missing
+    DIRECT_TEXT_READ_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:direct-text-read-injection-proof-missing
+    OWNER_CONTROL_NEGATIVE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:owner-control-negative-injection-proof-missing
+    PUSH_TOKEN_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:push-token-injection-proof-missing
+    ROOM_EVENTS_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO:room-events-injection-proof-missing
+  )
+  [[ "$expected_entries" =~ ^[1-9][0-9]*$ && "$expected_tests" =~ ^[1-9][0-9]*$ &&
+     "$expected_entries" == "${#entry_markers[@]}" ]] || fail "admin-sdk-probe-entry-marker-inventory-mismatch"
+  [[ "$(/usr/bin/grep -Fxc '# SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$tap")" == "$expected_entries" ]] || fail "child-proof-marker-missing"
+  for actual in "${entry_markers[@]}"; do
+    marker="${actual%%:*}"; reason="${actual#*:}"
+    [[ "$(/usr/bin/grep -Fxc "# $marker" "$tap")" == 1 ]] || fail "$reason"
+  done
+  [[ "$(/usr/bin/grep -Fxc '# OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS' "$tap")" == 1 ]] || fail "owner-control-negative-zero-attempts-proof-missing"
+  # Exact terminal summary cardinality, not substring or success by presence.
+  for marker in "# tests $expected_tests" "# pass $expected_tests" '# fail 0' '# skipped 0' '# cancelled 0' '# todo 0'; do
+    [[ "$(/usr/bin/grep -Fxc "$marker" "$tap")" == 1 ]] || fail "required-admin-sdk-probe-results-incomplete"
+  done
+  for marker in tests pass fail skipped cancelled todo; do
+    [[ "$(/usr/bin/grep -Ec "^# $marker [0-9]+$" "$tap")" == 1 ]] || fail "duplicate-or-conflicting-admin-sdk-terminal-summary"
+  done
+}
+# END_ADMIN_TAP_VERIFIER
 readonly SELF="$(/usr/bin/realpath -e -- "$0")"
 readonly REL="scripts/run-isolated-firebase-admin-sdk-firestore.sh"
 readonly WORKFLOW=".github/workflows/isolated-firebase-admin-sdk-firestore.yml"
@@ -153,21 +185,31 @@ if [[ "${1:-}" == "--inside" ]]; then
   # Environment is explicitly constructed after pre-start proof. The Node test
   # process proves its own namespaces, daemon namespaces, capabilities, mounts,
   # credential exclusions and listener before importing Firebase Admin SDK.
-  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/test/integration/push-token.integration.test.js /work/functions/test/integration/room-events.integration.test.js >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firebase-admin-sdk-firestore-suite-failed"; }
+  # Single reviewed literal inventory for execution and all count gates.
+  readonly -a test_entries=(
+    /work/functions/test/rules/firebase-admin-sdk-firestore.test.js
+    /work/functions/test/integration/guest-privacy.integration.test.js
+    /work/functions/test/integration/premium-profile.integration.test.js
+    /work/functions/test/integration/advertising-intake.integration.test.js
+    /work/functions/test/integration/direct-text-read.integration.test.js
+    /work/functions/test/integration/owner-control-negative.integration.test.js
+    /work/functions/test/integration/push-token.integration.test.js
+    /work/functions/test/integration/room-events.integration.test.js
+  )
+  readonly expected_entries="${#test_entries[@]}"
+  [[ "$expected_entries" -gt 0 ]] || fail "admin-sdk-probe-entry-inventory-empty"
+  expected_tests=0
+  declare -A seen_entries=()
+  for entry in "${test_entries[@]}"; do
+    [[ -z "${seen_entries[$entry]:-}" && -f "$entry" && ! -L "$entry" ]] || fail "admin-sdk-probe-entry-invalid-or-duplicate"
+    seen_entries["$entry"]=1
+    entry_tests="$(/usr/bin/grep -c '^test("' "$entry")" || fail "admin-sdk-probe-entry-test-inventory-empty"
+    [[ "$entry_tests" =~ ^[1-9][0-9]*$ ]] || fail "admin-sdk-probe-entry-test-inventory-empty"
+    expected_tests=$((expected_tests + entry_tests))
+  done
+  /usr/bin/env -i PATH=/usr/sbin:/usr/bin HOME=/home/sandbox LC_ALL=C GCLOUD_PROJECT=mawda-app-2026 FIREBASE_PROJECT_ID=mawda-app-2026 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIRESTORE_ENABLE_TRACING=off XMOOD_FIREBASE_ADMIN_SDK_FIRESTORE_MODE=same-process-local-only XMOOD_FIRESTORE_JAVA_PID="$emulator_pid" XMOOD_PROOF_UID="$expected_uid" XMOOD_PROOF_OUTER_NET="$outer_net" XMOOD_PROOF_OUTER_MNT="$outer_mnt" XMOOD_PROOF_OUTER_PID="$outer_pid" XMOOD_PROOF_INNER_NET="$inner_net" XMOOD_PROOF_INNER_MNT="$inner_mnt" XMOOD_PROOF_INNER_PID="$inner_pid" /usr/bin/timeout --kill-after=15s 120s /runtime/node --test --test-concurrency=1 --test-reporter=tap "${test_entries[@]}" >"$HOME/results.tap" 2>&1 || { /usr/bin/cat "$HOME/results.tap"; fail "firebase-admin-sdk-firestore-suite-failed"; }
   /usr/bin/cat "$HOME/results.tap"
-  expected_tests="$(/usr/bin/grep -h '^test("' /work/functions/test/rules/firebase-admin-sdk-firestore.test.js /work/functions/test/integration/guest-privacy.integration.test.js /work/functions/test/integration/premium-profile.integration.test.js /work/functions/test/integration/advertising-intake.integration.test.js /work/functions/test/integration/direct-text-read.integration.test.js /work/functions/test/integration/owner-control-negative.integration.test.js /work/functions/test/integration/push-token.integration.test.js /work/functions/test/integration/room-events.integration.test.js | /usr/bin/wc -l)"
-  [[ "$expected_tests" -gt 0 ]] || fail "admin-sdk-probe-test-inventory-empty"
-  [[ "$(/usr/bin/grep -Fc 'SAME_PROCESS_FIREBASE_ADMIN_SDK_PREFLIGHT_PASS' "$HOME/results.tap")" == 6 ]] || fail "child-proof-marker-missing"
-  [[ "$(/usr/bin/grep -Fc 'GUEST_PRIVACY_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "guest-privacy-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'PREMIUM_PROFILE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "premium-profile-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'ADVERTISING_INTAKE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "advertising-intake-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'DIRECT_TEXT_READ_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "direct-text-read-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'OWNER_CONTROL_NEGATIVE_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "owner-control-negative-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'OWNER_CONTROL_NEGATIVE_ZERO_DATA_PROVIDER_ATTEMPTS' "$HOME/results.tap")" == 1 ]] || fail "owner-control-negative-zero-attempts-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'PUSH_TOKEN_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "push-token-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'ROOM_EVENTS_ADMIN_INJECTION_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "room-events-injection-proof-missing"
-  [[ "$(/usr/bin/grep -Fc 'FIREBASE_ADMIN_SDK_CREDENTIAL_ATTEMPTS_ZERO' "$HOME/results.tap")" == 1 ]] || fail "credential-zero-proof-missing"
-  /usr/bin/grep -Fxq "# tests $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq "# pass $expected_tests" "$HOME/results.tap" && /usr/bin/grep -Fxq '# fail 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# skipped 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# cancelled 0' "$HOME/results.tap" && /usr/bin/grep -Fxq '# todo 0' "$HOME/results.tap" || fail "required-admin-sdk-probe-results-incomplete"
+  verify_admin_suite_tap "$HOME/results.tap" "$expected_entries" "$expected_tests"
   kill -0 "$emulator_pid" 2>/dev/null || fail "daemon-died-during-tests"
   printf 'FIREBASE_ADMIN_SDK_FIRESTORE_SAME_NAMESPACE_PASS_ONLY tests=%s release_authorized=false\n' "$expected_tests"
   exit 0
