@@ -64,6 +64,9 @@ test("only direct and room message documents are eligible for mode-aware text de
 test("active media legal holds suspend exact-asset deletion fail-closed", () => {
   assert.equal(shouldSuspendMediaDeletion({ legalHoldStatus: "active", activeLegalHoldId: "hold-1" }), true);
   assert.equal(shouldSuspendMediaDeletion({ legalHoldStatus: "active" }), true);
+  assert.equal(shouldSuspendMediaDeletion({ activeLegalHoldId: "hold-1" }), true);
+  assert.equal(shouldSuspendMediaDeletion({ legalHoldStatus: "released", activeLegalHoldId: "hold-1" }), true);
+  assert.equal(shouldSuspendMediaDeletion({ activeLegalHoldId: null }), false);
   assert.equal(shouldSuspendMediaDeletion({ legalHoldStatus: "released" }), false);
   assert.equal(shouldSuspendMediaDeletion({}), false);
 });

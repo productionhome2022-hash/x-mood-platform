@@ -19,7 +19,7 @@ const retentionProductionProjectId = defineString("x_mood_RETENTION_PRODUCTION_P
 
 /** Fail closed when a specific media asset is under a documented active hold. */
 export function shouldSuspendMediaDeletion(asset: Record<string, unknown>): boolean {
-  return asset.legalHoldStatus === "active";
+  return asset.legalHoldStatus === "active" || Boolean(asset.activeLegalHoldId);
 }
 
 /** Only delete the original upload object belonging to this exact media asset. */
@@ -325,7 +325,7 @@ export async function runChatMediaRetentionSweep(
                 transaction.get(assetDoc.ref),
                 userRef ? transaction.get(userRef) : Promise.resolve(null),
               ]);
-              if (!freshAsset.exists || freshAsset.data()?.legalHoldStatus !== "active" ||
+              if (!freshAsset.exists || !shouldSuspendMediaDeletion(freshAsset.data() ?? {}) ||
                   freshAsset.data()?.defaultFallbackAppliedAt) return;
               const fresh = freshAsset.data() ?? {};
               const expiry = fresh.retentionExpiresAt;
@@ -699,7 +699,7 @@ async function handleLateExpiredChatMediaDerivative(event: Parameters<typeof onO
   if (asset.storageBackend === "supplemental-supabase") return;
   if (asset.ownerUid !== ownerUid ||
       !["chat", "room", "profile_album", "story", "avatar_cover", "sticker"].includes(String(asset.mediaPurpose)) ||
-      asset.legalHoldStatus === "active" ||
+      shouldSuspendMediaDeletion(asset) ||
       !isKnownDeletedMediaObjectPath(asset, objectPath, ownerUid, mediaId)) return;
 
   const manualDeletionState = ["manual_deletion_pending", "manually_deleted", "rejected"].includes(String(asset.status));
