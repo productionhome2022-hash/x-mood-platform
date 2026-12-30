@@ -1,4 +1,7 @@
-/* Local fixture only; no credential loading, provider transport, or writes. */
+/* Retired historical nonproduction fixture. No credential loading, provider transport, or writes.
+ * Do not provision its illustrative IAM permissions or connect it to runtime.
+ * User-scoped production candidate: supabase-user-privacy-runtime-candidate.mjs.
+ */
 import {IDENTITY} from './verified-callable-boundary.mjs';
 import {PRIVACY_POLICY_VERSION,PRIVACY_POLICY_HASH,hasCurrentPrivacyAcknowledgement} from '../functions/src/privacy-acknowledgement.ts';
 const AUTH='https://identitytoolkit.googleapis.com/v1/projects/'+IDENTITY.projectId+'/accounts:lookup';

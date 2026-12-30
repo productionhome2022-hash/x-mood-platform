@@ -111,7 +111,17 @@ test("Firestore persistence, status response and Flutter gate use one policy has
     "utf8",
   );
   assert.match(backendEntry, /policyHash:\s*acknowledgement\.policyHash/);
-  assert.match(backendEntry, /data\.policyHash\s*===\s*PRIVACY_POLICY_HASH/);
+  const canonicalPolicy = fs.readFileSync(
+    path.join(__dirname, "../src/privacy-acknowledgement.ts"), "utf8",
+  );
+  const productionEntry = fs.readFileSync(
+    path.join(__dirname, "../src/index.ts"), "utf8",
+  );
+  assert.match(backendEntry, /snapshot\.exists\s*&&\s*hasCurrentPrivacyAcknowledgement\(data, uid,/);
+  assert.match(canonicalPolicy, /record\.policyHash\s*===\s*PRIVACY_POLICY_HASH/);
+  assert.match(canonicalPolicy, /record\.policyVersion\s*===\s*PRIVACY_POLICY_VERSION/);
+  assert.match(productionEntry, /export const getPrivacyAcknowledgementStatus\s*=\s*privacyAcknowledgementCallables\.getPrivacyAcknowledgementStatus/);
+  assert.match(productionEntry, /makePrivacyAcknowledgementCallables\(\{ db, serverTimestamp:/);
   assert.match(backendEntry, /policyHash:\s*PRIVACY_POLICY_HASH/);
   assert.match(flutterGate, /data\['policyHash'\]\s*==\s*x_moodPrivacyPolicyHash/);
   assert.match(flutterGate, /'policyHash':\s*x_moodPrivacyPolicyHash/);

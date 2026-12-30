@@ -219,6 +219,7 @@ jobs:
           node scripts/test_public_advisory_kv.mjs
           node scripts/test_private_control_worker.mjs
           node --experimental-strip-types --test scripts/test_supabase_callable_fixture.mjs
+          node --experimental-strip-types --test scripts/test_supabase_user_privacy_runtime_candidate.mjs
       - name: Run explicit source-only procedural checks and classify blocked dependencies
         run: |
           set -euo pipefail

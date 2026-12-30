@@ -24,6 +24,50 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
+    // Firebase self-token only: exact current privacy acknowledgement.
+    // Keep these revision constants synchronized with the canonical policy
+    // module; the isolated source preflight checks them byte-for-byte.
+    match /privacyAcknowledgements/{acknowledgementId} {
+      function privacyPolicyVersion() {
+        return '2026-12-08.1';
+      }
+      function privacyPolicyHash() {
+        return 'cf41fa8256fda0e75b00d7ea86982541b9d3ac7d9fadc378f1f2e28a0e5155df';
+      }
+      function anonymousPrivacyActor() {
+        return request.auth.token.firebase.sign_in_provider == 'anonymous';
+      }
+      function verifiedPrivacyMember() {
+        return request.auth.token.email_verified == true &&
+          request.auth.token.firebase.sign_in_provider in ['google.com', 'password'];
+      }
+      function ownCurrentPrivacyRecord() {
+        let data = resource.data;
+        // A direct Firestore get exposes the whole document, even if a REST
+        // caller chooses a field mask. Reject unexpected fields and types.
+        return data.keys().hasOnly([
+          'uid', 'actorType', 'policyVersion', 'policyHash', 'locale',
+          'appVersion', 'acknowledgedAt', 'createdAt'
+        ]) &&
+          data.uid == request.auth.uid &&
+          data.policyVersion == privacyPolicyVersion() &&
+          data.policyHash == privacyPolicyHash() &&
+          ((anonymousPrivacyActor() && data.actorType == 'guest') ||
+           (verifiedPrivacyMember() && data.actorType == 'member')) &&
+          (!('locale' in data) || data.locale in ['ar', 'en', 'fr', 'es']) &&
+          (!('appVersion' in data) ||
+            (data.appVersion is string && data.appVersion.matches('^[A-Za-z0-9.+_-]{1,32}$'))) &&
+          (!('acknowledgedAt' in data) || data.acknowledgedAt is timestamp) &&
+          (!('createdAt' in data) || data.createdAt is timestamp);
+      }
+      allow get: if database == '(default)' && signedIn() &&
+        acknowledgementId == request.auth.uid + '_' + privacyPolicyVersion() &&
+        (anonymousPrivacyActor() || verifiedPrivacyMember()) &&
+        (!exists(/databases/$(database)/documents/privacyAcknowledgements/$(acknowledgementId)) ||
+          ownCurrentPrivacyRecord());
+      allow list, create, update, delete: if false;
+    }
+
     // Platform financial records, settings, owner audit logs and
     // all not-yet-implemented collections are server-only / denied.
     match /{document=**} {

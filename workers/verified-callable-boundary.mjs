@@ -33,13 +33,28 @@ async function jwt(token,kind,resolver,now){
  if(kind==='auth'){
   if(c.iss!=='https://securetoken.google.com/'+IDENTITY.projectId||c.aud!==IDENTITY.projectId||
     typeof c.sub!=='string'||!uid.test(c.sub)||(c.user_id!==undefined&&c.user_id!==c.sub)||
-    !stamp(c.auth_time)||c.auth_time>c.iat||c.exp-c.iat>3600||!obj(c.firebase)||
+    !stamp(c.auth_time)||c.auth_time>c.iat||c.exp-c.iat>3600||!obj(c.firebase)||c.firebase.tenant!==undefined||
     !['anonymous','google.com','password'].includes(c.firebase.sign_in_provider)||
     (c.firebase.sign_in_provider!=='anonymous'&&c.email_verified!==true))fail();
  }else if(h.typ!=='JWT'||c.iss!=='https://firebaseappcheck.googleapis.com/'+IDENTITY.projectNumber||
   !Array.isArray(c.aud)||!c.aud.includes('projects/'+IDENTITY.projectNumber)||c.sub!==IDENTITY.webAppId||
   (c.app_id!==undefined&&c.app_id!==IDENTITY.webAppId))fail();
  return c;
+}
+/** Shared credential verification; not membership or service authorization. */
+export async function verifyFirebaseCallerTokens({idToken,appCheckToken,resolveTrustedPublicKey,now=Date.now}={}){
+ try{
+  if(typeof resolveTrustedPublicKey!=='function'||typeof now!=='function')fail();
+  const t=now();if(!stamp(t))fail();
+  const [claims,app]=await Promise.all([
+   jwt(idToken,'auth',resolveTrustedPublicKey,Math.floor(t/1000)),
+   jwt(appCheckToken,'appcheck',resolveTrustedPublicKey,Math.floor(t/1000)),
+  ]);
+  const end=now(),expiresAtMs=Math.min(claims.exp,app.exp)*1000;
+  if(!stamp(end)||end<t||!Number.isSafeInteger(expiresAtMs)||end>=expiresAtMs)fail();
+  return Object.freeze({uid:claims.sub,actorType:claims.firebase.sign_in_provider==='anonymous'?'guest':'member',
+   authTimeSeconds:claims.auth_time,expiresAtMs,emailVerified:claims.email_verified===true});
+ }catch{fail()}
 }
 function reply(body,status,cors=false){
  return new Response(JSON.stringify(body),{status,headers:{

@@ -222,3 +222,116 @@ test("supplemental storage, retention and call provider records deny direct clie
     }
   }
 });
+
+/* Exact current privacy self-read only; all account claims are synthetic
+ * official Rules SDK contexts, never real users or credentials. */
+const privacyVersion="2026-12-08.1";
+const privacyHash="cf41fa8256fda0e75b00d7ea86982541b9d3ac7d9fadc378f1f2e28a0e5155df";
+const privacyPath=(uid,version=privacyVersion)=>"privacyAcknowledgements/"+uid+"_"+version;
+const privacyRecord=(uid,actorType="member",overrides={})=>({
+  uid,actorType,policyVersion:privacyVersion,policyHash:privacyHash,...overrides
+});
+const memberPrivacy=(uid,provider="google.com",verified=true)=>env.authenticatedContext(uid,{
+  firebase:{sign_in_provider:provider},email_verified:verified
+}).firestore();
+const guestPrivacy=uid=>env.authenticatedContext(uid,{
+  firebase:{sign_in_provider:"anonymous"},email_verified:false
+}).firestore();
+async function seedPrivacy(path,data){
+  await env.withSecurityRulesDisabled(context=>setDoc(doc(context.firestore(),path),data));
+}
+
+test("privacy member can get only own exact current acknowledgement with verified Google or email link token",async()=>{
+  await seedPrivacy(privacyPath("alice"),privacyRecord("alice","member",{locale:"ar",appVersion:"1.0",createdAt:new Date(),acknowledgedAt:new Date()}));
+  await seedPrivacy(privacyPath("bob"),privacyRecord("bob"));
+  for(const provider of ["google.com","password"]){
+    const alice=memberPrivacy("alice",provider);
+    const snapshot=await assertSucceeds(getDoc(doc(alice,privacyPath("alice"))));
+    assert.equal(snapshot.exists(),true);
+    assert.equal(snapshot.data().uid,"alice");
+    await assertFails(getDoc(doc(alice,privacyPath("bob"))));
+  }
+  await assertFails(getDoc(doc(memberPrivacy("bob"),privacyPath("alice"))));
+});
+
+test("privacy get denies unauthenticated, unverified, unsupported provider and owner-looking claims",async()=>{
+  await seedPrivacy(privacyPath("alice"),privacyRecord("alice"));
+  for(const db of [env.unauthenticatedContext().firestore(),
+    memberPrivacy("alice","google.com",false),memberPrivacy("alice","password",false),
+    memberPrivacy("alice","phone"),memberPrivacy("alice","custom"),memberPrivacy("alice","apple.com"),
+    env.authenticatedContext("alice",{email_verified:true,role:"super_owner",superOwner:true}).firestore()]){
+    await assertFails(getDoc(doc(db,privacyPath("alice"))));
+  }
+  const owner=env.authenticatedContext("owner",{firebase:{sign_in_provider:"google.com"},email_verified:true,role:"super_owner",superOwner:true}).firestore();
+  await assertFails(getDoc(doc(owner,privacyPath("alice"))));
+});
+
+test("privacy guest can get own canonical guest record, never member actor or another guest",async()=>{
+  await seedPrivacy(privacyPath("guest-a"),privacyRecord("guest-a","guest"));
+  await seedPrivacy(privacyPath("guest-b"),privacyRecord("guest-b","guest"));
+  await seedPrivacy(privacyPath("alice"),privacyRecord("alice","member"));
+  const guest=guestPrivacy("guest-a");
+  const own=await assertSucceeds(getDoc(doc(guest,privacyPath("guest-a"))));
+  assert.equal(own.data().actorType,"guest");
+  await assertFails(getDoc(doc(guest,privacyPath("guest-b"))));
+  await assertFails(getDoc(doc(guestPrivacy("alice"),privacyPath("alice"))));
+  await assertFails(getDoc(doc(memberPrivacy("guest-a"),privacyPath("guest-a"))));
+});
+
+test("privacy missing exact own document is readable as nonexistent only for canonical eligible actors",async()=>{
+  for(const db of [memberPrivacy("absent"),memberPrivacy("absent","password"),guestPrivacy("absent")]){
+    const snapshot=await assertSucceeds(getDoc(doc(db,privacyPath("absent"))));
+    assert.equal(snapshot.exists(),false);
+    await assertFails(getDoc(doc(db,privacyPath("other-absent"))));
+    await assertFails(getDoc(doc(db,privacyPath("absent","old"))));
+  }
+  for(const db of [env.unauthenticatedContext().firestore(),memberPrivacy("absent","google.com",false),memberPrivacy("absent","custom")]){
+    await assertFails(getDoc(doc(db,privacyPath("absent"))));
+  }
+});
+
+test("privacy corrupt own path cannot leak foreign UID, wrong revision/hash/actor, extra data or malformed metadata",async()=>{
+  const variants=[
+    {uid:"bob"}, {actorType:"guest"},{policyVersion:"old"},{policyHash:"0".repeat(64)},
+    {internalSecret:"foreign-sensitive"},{appVersion:{foreign:"private"}},{locale:"private"},
+    {acknowledgedAt:"private"},{createdAt:{private:true}}
+  ];
+  for(const [index,overrides] of variants.entries()){
+    const uid="bad-"+index;
+    await seedPrivacy(privacyPath(uid),privacyRecord(uid,"member",overrides));
+    await assertFails(getDoc(doc(memberPrivacy(uid),privacyPath(uid))));
+  }
+  await seedPrivacy(privacyPath("old-user","old"),privacyRecord("old-user","member"));
+  await assertFails(getDoc(doc(memberPrivacy("old-user"),privacyPath("old-user","old"))));
+  await seedPrivacy(privacyPath("missing-revision"),{uid:"missing-revision",actorType:"member",policyHash:privacyHash});
+  await assertFails(getDoc(doc(memberPrivacy("missing-revision"),privacyPath("missing-revision"))));
+});
+
+test("privacy collection list, exact query, create, update and delete are denied for every eligible actor",async()=>{
+  await seedPrivacy(privacyPath("alice"),privacyRecord("alice"));
+  await seedPrivacy(privacyPath("guest-a"),privacyRecord("guest-a","guest"));
+  const {query,where,documentId,updateDoc}=require("firebase/firestore");
+  for(const [uid,db,actor] of [["alice",memberPrivacy("alice"),"member"],["guest-a",guestPrivacy("guest-a"),"guest"]]){
+    const existing=doc(db,privacyPath(uid));
+    await assertFails(getDocs(collection(db,"privacyAcknowledgements")));
+    await assertFails(getDocs(query(collection(db,"privacyAcknowledgements"),where(documentId(),"==",uid+"_"+privacyVersion))));
+    await assertFails(setDoc(doc(db,privacyPath(uid,"old")),privacyRecord(uid,actor)));
+    await assertFails(setDoc(existing,privacyRecord(uid,actor)));
+    await assertFails(updateDoc(existing,{policyVersion:"other"}));
+    await assertFails(deleteDoc(existing));
+  }
+  for(const [uid,db,actor] of [["new-member",memberPrivacy("new-member"),"member"],["new-guest",guestPrivacy("new-guest"),"guest"]]){
+    await assertFails(setDoc(doc(db,privacyPath(uid)),privacyRecord(uid,actor)));
+  }
+});
+
+test("privacy self-read grants no access to nested acknowledgement records or other server-only collections",async()=>{
+  await seedPrivacy(privacyPath("alice"),privacyRecord("alice"));
+  await seedPrivacy(privacyPath("alice")+"/private/secret",{uid:"alice"});
+  const alice=memberPrivacy("alice");
+  await assertSucceeds(getDoc(doc(alice,privacyPath("alice"))));
+  await assertFails(getDoc(doc(alice,privacyPath("alice")+"/private/secret")));
+  await assertFails(getDocs(collection(alice,privacyPath("alice")+"/private")));
+  await assertFails(getDoc(doc(alice,"platformSettings/registration")));
+  await assertFails(getDoc(doc(alice,"adminAuditLogs/secret")));
+});
