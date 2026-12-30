@@ -1,3 +1,4 @@
+import { providerEmulatorSessionAvailable, featuredAdEmulatorSessionAvailable } from "./production-resource-admission";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
@@ -155,7 +156,7 @@ export async function applyFeaturedAdProviderEvent(args: {
   payloadHash: string;
   nowMs: number;
 }): Promise<{ accepted: true; duplicate: boolean; sequence: number }> {
-  if (!process.env.FIRESTORE_EMULATOR_HOST) {
+  if (!providerEmulatorSessionAvailable(process.env)) {
     throw new FeaturedAdProviderEventError("provider_emulator_only");
   }
   if (!/^[a-f0-9]{64}$/.test(args.payloadHash) ||
@@ -350,7 +351,7 @@ export const receiveFeaturedAdProviderEvent = onRequest(
       response.status(405).json({ error: "method_not_allowed" });
       return;
     }
-    if (process.env.FUNCTIONS_EMULATOR !== "true" || !process.env.FIRESTORE_EMULATOR_HOST) {
+    if (!featuredAdEmulatorSessionAvailable(process.env)) {
       response.status(403).json({ error: "emulator_only" });
       return;
     }

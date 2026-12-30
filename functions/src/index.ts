@@ -46,13 +46,13 @@ import { defaultFeaturedAdRewardPolicy, validateFeaturedAdRewardPolicy, decideFe
 import { assertMessageLinksAllowed, BIOMETRIC_APPROVED_HOSTS, canSendApprovedPlatformLinks } from "./link-policy";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
-import { featuredAdEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
+import { featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
 import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit, hasExactRoomCallRentalBinding, associatedRoomCallParticipants, areRoomCallProfilesEligible } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
 import { isGuestSessionActive } from "./guest-sessions";
-import { hasPlatformOwnerSession } from "./owner-access";
+import { hasPlatformOwnerSession, verifyOwnerProviderAccount } from "./owner-access";
 import { makeMemberTotpStatusCallable, assertNewMembershipAdmissionReady } from "./member-totp-admission";
 import { makeOwnerAdmissionStatusCallable } from "./owner-admission-status";
 import { calculateOwnerAuditHash, verifyOwnerAuditChain } from "./owner-audit-chain";
@@ -6751,7 +6751,7 @@ export const listRoomMembers = onCall(async (request) => {
 export const getOwnerAdmissionStatus = makeOwnerAdmissionStatusCallable({
   readRegistry: async () => (await db.doc("platformSettings/platformOwner").get()).data(),
   readProfile: async (uid) => (await db.collection("users").doc(uid).get()).data(),
-  readAccount: async (uid) => getAuth().getUser(uid),
+  readAccount: (uid, request) => verifyOwnerProviderAccount(uid, request.rawRequest.headers.authorization, request.app?.appId, getAuth()),
 });
 
 /** Owner operations overview: aggregate counts only, never member secrets. */
@@ -9800,7 +9800,7 @@ function campaignMatchesTimedAdAudience(
 
 function timedAdRewardEvidenceEnabled(): boolean {
   return canUseTimedAdRewardEvidence(
-    typeof process.env.FIRESTORE_EMULATOR_HOST === "string" && process.env.FIRESTORE_EMULATOR_HOST.trim().length > 0,
+    providerEmulatorSessionAvailable(process.env),
     process.env.XMOOD_TIMED_AD_REWARD_EMULATOR_ENABLED === "true",
   );
 }
@@ -11846,7 +11846,7 @@ async function expireCallIfDurationElapsed(callRef: DocumentReference): Promise<
       });
     }
   }
-  if (status === "duration_expired" && process.env.FIRESTORE_EMULATOR_HOST) {
+  if (status === "duration_expired" && providerEmulatorSessionAvailable(process.env)) {
     try { await settleEndedGroupCallInEmulator(callRef.id); }
     catch (error) { logger.error("Emulator group-call settlement retry deferred after duration expiry", { callId: callRef.id, error: String(error) }); }
   }
@@ -11860,7 +11860,7 @@ export const startCall = onCall(async (request) => {
   catch { throw new HttpsError("invalid-argument", "بيانات المكالمة غير صالحة."); }
   if (!canStartCallWithTransport(
     input.scope,
-    Boolean(process.env.FIRESTORE_EMULATOR_HOST),
+    providerEmulatorSessionAvailable(process.env),
     process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED === "true",
   )) {
     throw new HttpsError(
@@ -12172,7 +12172,7 @@ export const startCall = onCall(async (request) => {
       groupCallPricingSnapshot: immutableGroupCallPricingSnapshot,
       testPricingSnapshot,
       usagePolicySnapshot: usagePolicy,
-      ...(process.env.FIRESTORE_EMULATOR_HOST && process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED === "true"
+      ...(providerEmulatorSessionAvailable(process.env) && process.env.GROUP_CALL_MEDIA_PLANE_EMULATOR_ENABLED === "true"
         ? { mediaPlaneDeploymentId: CALL_MEDIA_EMULATOR_DEPLOYMENT_ID, mediaPlaneProvider: CALL_MEDIA_PROVIDER_ID, mediaPlaneEnvironment: "emulator" }
         : {}),
       usagePolicyVersion: usagePolicyRecord.version,
@@ -12679,7 +12679,7 @@ export const endCall = onCall(async (request) => {
       });
     }
   }
-  if (result.status === "ended" && process.env.FIRESTORE_EMULATOR_HOST) {
+  if (result.status === "ended" && providerEmulatorSessionAvailable(process.env)) {
     try { await settleEndedGroupCallInEmulator(callId); }
     catch (error) { logger.error("Emulator group-call settlement retry deferred after endCall", { callId, error: String(error) }); }
   }
@@ -13005,7 +13005,7 @@ export const setOwnerFeaturedAdRewardPolicy = onCall(async (request) => {
   } catch {
     throw new HttpsError("invalid-argument", "إعدادات سياسة مكافآت الإعلانات غير صالحة.");
   }
-  if (policy.enabled && (process.env.FUNCTIONS_EMULATOR !== "true" || !process.env.FIRESTORE_EMULATOR_HOST)) {
+  if (policy.enabled && (!featuredAdEmulatorSessionAvailable(process.env))) {
     throw new HttpsError(
       "failed-precondition",
       "لا يمكن تفعيل مكافآت الإعلانات قبل اعتماد مزود إثبات إنتاجي؛ مزود الأدلة الحالي محصور في Functions وFirestore Emulator.",
@@ -14476,8 +14476,7 @@ export const completeFeaturedAdViewingSession = onCall(async (request) => {
     );
     const sameCampaignRewardedViewsToday = retainedCampaignRewardTimestamps.filter((value) =>
       value >= utcDayStartMs).length;
-    const emulatorEvidenceAvailable = process.env.FUNCTIONS_EMULATOR === "true" &&
-      Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+    const emulatorEvidenceAvailable = featuredAdEmulatorSessionAvailable(process.env);
     const decision = decideFeaturedAdReward(effectivePolicy, {
       nowMs: now, campaignEligible: (session.creativeType === "image" || session.creativeType === "video") &&
         campaignRewardConfigured && currentPolicy.enabled &&

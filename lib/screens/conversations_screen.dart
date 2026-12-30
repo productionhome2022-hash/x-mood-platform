@@ -59,6 +59,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
     if (peerUid.isEmpty || chatId.isEmpty) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
         builder: (_) => DirectChatScreen(
           peerUid: peerUid,
           peerName: peerName,

@@ -192,6 +192,7 @@ class _CoinPurchaseScreenState extends State<CoinPurchaseScreen> {
               if (item['chatId'] is String && FirebaseAuth.instance.currentUser?.uid != null)
                 Align(alignment: Alignment.centerLeft, child: TextButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                    settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
                     builder: (_) => DirectChatScreen(
                       chatId: item['chatId'] as String,
                       currentUserId: FirebaseAuth.instance.currentUser!.uid,

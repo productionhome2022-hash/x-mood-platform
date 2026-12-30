@@ -19,6 +19,8 @@ import 'x_mood_call_screen.dart';
 String _directChatText({required String ar, required String en, required String es, required String fr}) => AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class DirectChatScreen extends StatefulWidget {
+  /// Used only by the member shell to suppress ads in private conversation UI.
+  static const stageRouteName = 'member-private-chat';
   const DirectChatScreen({
     super.key,
     this.peerUid = '',

@@ -6,7 +6,7 @@ void main() {
   testWidgets('the source-derived images form one official accessible identity',
       (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
+    try {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: PlatformBrandLockup())),
     );
@@ -22,6 +22,9 @@ void main() {
         findsOneWidget);
     expect(find.text(PlatformBrandLockup.officialName), findsNothing);
     expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('physical logo then complete wordmark fit bounded LTR and RTL layouts',

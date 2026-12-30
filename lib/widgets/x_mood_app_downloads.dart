@@ -8,8 +8,10 @@ import '../services/app_language_service.dart';
 import '../services/web_install_prompt.dart' as web_install;
 
 class MawddaAppDownloads extends StatefulWidget {
-  const MawddaAppDownloads({super.key, this.isLight = true});
+  const MawddaAppDownloads({super.key, this.isLight = true, this.launchExternal});
   final bool isLight;
+  // Injectable only at the UI boundary; the official URL is validated first.
+  final Future<bool> Function(Uri)? launchExternal;
   static const officialWebAppUrl = 'https://x-mood-platform.web.app/';
   static const webAppUrl = String.fromEnvironment(
     'x_mood_WEB_APP_URL',
@@ -132,7 +134,8 @@ class _MawddaAppDownloadsState extends State<MawddaAppDownloads> {
       return;
     }
     try {
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final opened = await (widget.launchExternal?.call(uri) ??
+          launchUrl(uri, mode: LaunchMode.externalApplication));
       if (context.mounted && !opened) _message(context, _tr(ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.', en: 'Could not open the web app. Open the official website in your browser.', es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.', fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.'));
     } catch (_) {
       if (context.mounted) _message(context, _tr(ar: 'تعذر فتح نسخة الويب. افتح الموقع الرسمي من المتصفح.', en: 'Could not open the web app. Open the official website in your browser.', es: 'No se pudo abrir la aplicación web. Abra el sitio oficial en el navegador.', fr: 'Impossible d’ouvrir l’application Web. Ouvrez le site officiel dans votre navigateur.'));

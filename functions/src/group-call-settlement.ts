@@ -1,3 +1,4 @@
+import { providerEmulatorSessionAvailable } from "./production-resource-admission";
 import {FieldValue,Timestamp,getFirestore,type DocumentReference,type DocumentSnapshot,type Transaction} from "firebase-admin/firestore";
 import {calculateGroupCallFinalSettlement,validateGroupCallPricingPolicy,type GroupCallMode} from "./group-call-economy";
 import {GROUP_AUDIO_CALL_DURATION_MS,GROUP_VIDEO_CALL_DURATION_MS} from "./call-usage-policy";
@@ -37,7 +38,7 @@ export function evaluateGroupCallSettlement(i:GroupCallSettlementInput):GroupCal
 
 /** TEST-only settlement planning; it cannot run without the Firestore Emulator. */
 export function evaluateGroupCallSettlementForEmulator(i:GroupCallSettlementInput):GroupCallSettlementDecision{
- if(!process.env.FIRESTORE_EMULATOR_HOST)throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ if(!providerEmulatorSessionAvailable(process.env))throw new Error("GROUP_CALL_EMULATOR_ONLY");
  return evaluateGroupCallSettlementInternal(i,true);
 }
 
@@ -66,7 +67,7 @@ export function commitGroupCallSettlementInTransaction(i:GroupCallAtomicInput):{
  * permanently disabled by GROUP_CALL_BILLING_COLLECTION_ENABLED.
  */
 export function commitGroupCallSettlementInEmulatorTransaction(i:GroupCallAtomicInput):{settled:true;idempotentReplay:false}|{settled:false;reason:"receipt_conflict"}{
- if(!process.env.FIRESTORE_EMULATOR_HOST)throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ if(!providerEmulatorSessionAvailable(process.env))throw new Error("GROUP_CALL_EMULATOR_ONLY");
  if(!i.callSnapshot.exists||i.receiptSnapshot.exists||i.callSnapshot.data()?.status!=="ended"||i.callSnapshot.data()?.callId!==i.plan.callId||i.walletEntries.length!==i.plan.participants.length)return{settled:false,reason:"receipt_conflict"};
  const map=new Map(i.walletEntries.map(e=>[e.uid,e]));if(map.size!==i.walletEntries.length||i.plan.participants.some(p=>!map.has(p.uid)))return{settled:false,reason:"receipt_conflict"};
  const writes:Array<{e:GroupCallWalletEntry;before:number;after:number;amount:number}>=[];
@@ -91,7 +92,7 @@ function settlementTimestampMillis(value: unknown): number | null {
 export async function settleEndedGroupCallInEmulator(callId: string): Promise<
  {settled:true;idempotentReplay:boolean} | {settled:false;reason:string}
 > {
- if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("GROUP_CALL_EMULATOR_ONLY");
+ if (!providerEmulatorSessionAvailable(process.env)) throw new Error("GROUP_CALL_EMULATOR_ONLY");
  if (typeof callId !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(callId)) return {settled:false,reason:"invalid_call_identity"};
  const firestore=getFirestore();
  const callRef=firestore.collection("callSessions").doc(callId);

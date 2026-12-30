@@ -66,10 +66,22 @@ class _PrivacyAcknowledgementGateState
     _status = _loadStatus();
   }
 
+  bool _sessionMatches() {
+    final user = _auth.currentUser;
+    return user != null && user.uid == widget.userId &&
+        (widget.actorType == 'guest' ? user.isAnonymous :
+          !user.isAnonymous && user.emailVerified);
+  }
+
   Future<bool> _loadStatus() async {
+    if (!_sessionMatches()) throw StateError('PRIVACY_SESSION_CHANGED');
     final response = await FirebaseFunctions.instance
         .httpsCallable('getPrivacyAcknowledgementStatus')
         .call();
+    if (!mounted || !_sessionMatches()) {
+      throw StateError('PRIVACY_SESSION_CHANGED');
+    }
+    if (response.data is! Map) throw StateError('PRIVACY_STATUS_INVALID');
     final data = Map<String, dynamic>.from(response.data as Map);
     return data['acknowledged'] == true &&
         data['policyVersion'] == x_moodPrivacyPolicyVersion &&
@@ -77,7 +89,7 @@ class _PrivacyAcknowledgementGateState
   }
 
   Future<void> _accept() async {
-    if (_saving) return;
+    if (_saving || !_sessionMatches()) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -93,8 +105,13 @@ class _PrivacyAcknowledgementGateState
         'actorType': widget.actorType,
         'appVersion': x_moodAppVersion,
       });
-      if (!mounted) return;
-      setState(() => _status = Future<bool>.value(true));
+      if (!mounted || !_sessionMatches()) return;
+      // A successful write response alone does not grant session access.
+      // Re-read the canonical server-owned record for this exact identity.
+      final verified = await _loadStatus();
+      if (!mounted || !_sessionMatches()) return;
+      if (!verified) throw StateError('PRIVACY_READBACK_NOT_VERIFIED');
+      setState(() => _status = Future<bool>.value(verified));
     } on FirebaseFunctionsException catch (error) {
       if (mounted) setState(() => _error = error.message ?? _authText(ar: 'تعذر حفظ الإقرار.', en: 'Could not save the acknowledgement.', es: 'No se pudo guardar la confirmación.', fr: 'Impossible d’enregistrer l’accusé de réception.'));
     } catch (_) {
@@ -156,10 +173,11 @@ class _PrivacyAcknowledgementGateState
               ),
             );
           }
-          if (snapshot.data == true) {
+          if (snapshot.data == true && _sessionMatches()) {
             return widget.actorType == 'guest'
                 ? const GuestSessionScreen()
                 : _OwnerMfaGate(
+                    userId: widget.userId,
                     child: MemberActivityMeter(child: MainUserScreen(userId: widget.userId)),
                   );
           }
@@ -237,8 +255,9 @@ class _EmailVerificationScreenState extends State<_EmailVerificationScreen> {
 /// server admission. A factor being enrolled is not proof of an MFA sign-in.
 /// The absent canonical adapter is an interlock, not a way to bypass MFA.
 class _OwnerMfaGate extends StatefulWidget {
-  const _OwnerMfaGate({required this.child});
+  const _OwnerMfaGate({required this.child, required this.userId});
   final Widget child;
+  final String userId;
 
   @override
   State<_OwnerMfaGate> createState() => _OwnerMfaGateState();
@@ -255,9 +274,13 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
 
   Future<bool> _isOwnerAccessBlocked() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return true;
+    if (user == null || user.uid != widget.userId ||
+        user.isAnonymous || !user.emailVerified) return true;
     final token = await user.getIdTokenResult(true);
-    if (FirebaseAuth.instance.currentUser?.uid != user.uid) return true;
+    final current = FirebaseAuth.instance.currentUser;
+    if (current == null || current.uid != widget.userId ||
+        current.uid != user.uid || current.isAnonymous ||
+        !current.emailVerified) return true;
     // Even an inconsistent legacy owner claim must fail closed, not fall
     // through as ordinary membership. Existing ordinary accounts are unchanged.
     return token.claims?['platformOwner'] == true ||
@@ -301,6 +324,11 @@ class _OwnerMfaGateState extends State<_OwnerMfaGate> {
                 ),
               ),
             );
+          }
+          final current = FirebaseAuth.instance.currentUser;
+          if (current == null || current.uid != widget.userId ||
+              current.isAnonymous || !current.emailVerified) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
           if (snapshot.data != false) {
             return const OwnerMfaEnrollmentScreen();

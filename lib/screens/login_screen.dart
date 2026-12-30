@@ -299,23 +299,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _continueAsGuest() async {
-    if (_busy) return;
-    setState(() { _busy = true; _message = null; });
-    try {
-      if (kIsWeb) {
-        await FirebaseAuth.instance.setPersistence(Persistence.SESSION);
-      }
-      await _auth.signInAsGuest();
-    } on FirebaseAuthException catch (error) {
-      if (mounted) setState(() => _message = _friendlyError(error));
-    } catch (_) {
-      if (mounted) setState(() => _message = _tr(ar: 'تعذر بدء جلسة الضيف. تحقق من الاتصال وإعدادات المصادقة.', en: 'The guest session could not start. Check your connection and authentication settings.', es: 'No se pudo iniciar la sesión de invitado. Comprueba la conexión y la configuración de autenticación.', fr: 'La session invité n’a pas pu démarrer. Vérifiez la connexion et les paramètres d’authentification.'));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   String _friendlyError(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use': return _tr(ar: 'هذا البريد مرتبط بحساب موجود.', en: 'This email is already associated with an account.', es: 'Este correo ya está asociado a una cuenta.', fr: 'Cette adresse e-mail est déjà associée à un compte.');
@@ -378,315 +361,45 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _showPreAuthAccessNotice({
-    required String ar,
-    required String en,
-    required String es,
-    required String fr,
-  }) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_tr(ar: ar, en: en, es: es, fr: fr))),
-    );
-  }
-
-  Future<void> _scrollTo(GlobalKey key) async {
-    final target = key.currentContext;
-    if (target == null) return;
-    await Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 320), curve: Curves.easeInOut, alignment: 0.12);
-  }
-
-  Future<void> _showCommunityEntry() async {
-    final continueAsGuest = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(_tr(ar: 'استكشف المجتمع', en: 'Explore the community', es: 'Explora la comunidad', fr: 'Explorer la communauté')),
-        content: Text(_tr(
-          ar: 'يمكنك الدخول كضيف إلى المساحات المتاحة للضيوف، أو تسجيل الدخول للوصول إلى المساحات المرتبطة بحسابك.',
-          en: 'Continue as a guest to enter guest-enabled spaces, or sign in to access spaces linked to your account.',
-          es: 'Continúa como invitado para acceder a los espacios habilitados, o inicia sesión para acceder a los espacios de tu cuenta.',
-          fr: 'Continuez en invité pour accéder aux espaces autorisés, ou connectez-vous pour accéder aux espaces liés à votre compte.',
-        )),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(_tr(ar: 'تسجيل الدخول', en: 'Sign in', es: 'Iniciar sesión', fr: 'Se connecter'))),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(_tr(ar: 'الدخول كضيف', en: 'Continue as guest', es: 'Entrar como invitado', fr: 'Continuer en invité'))),
-        ],
-      ),
-    );
+  void _showUpcoming() {
     if (!mounted) return;
-    if (continueAsGuest == true) {
-      await _continueAsGuest();
-    } else if (continueAsGuest == false) {
-      await _scrollTo(_loginCardKey);
-    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_tr(
+      ar: 'قريباً، سيتم تفعيل الخدمة.', en: 'This service will be available soon.',
+      es: 'Este servicio estará disponible pronto.', fr: 'Ce service sera bientôt disponible.',
+    ))));
   }
 
-  Widget _preAuthNavButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback? onPressed,
-    required bool isLight,
-    bool selected = false,
-  }) {
-    final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 3),
-      child: TextButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-          textDirection: AppLanguageService.isRtl() ? TextDirection.rtl : TextDirection.ltr),
-        style: TextButton.styleFrom(
-          foregroundColor: foreground,
-          backgroundColor: selected ? (isLight ? const Color(0xFFDBF1FF) : const Color(0xFF126CDE)) : Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
-          minimumSize: const Size(0, 42),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-        ),
-      ),
+  Widget _brandStatement({required bool compact}) {
+    const palette = LinearGradient(colors: [Color(0xFF67D8F9), Color(0xFFB8B8FF), Color(0xFFFF87C9)]);
+    final text = ShaderMask(
+      shaderCallback: palette.createShader,
+      blendMode: BlendMode.srcIn,
+      child: const PlatformBrandTagline(textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800, height: 1.25)),
     );
+    return compact ? text : FittedBox(fit: BoxFit.scaleDown, child: text);
   }
 
-  Widget _buildPreAuthNavigationBar({required bool isLight}) {
-    final handheldWeb = kIsWeb &&
-        (Theme.of(context).platform == TargetPlatform.android ||
-            Theme.of(context).platform == TargetPlatform.iOS);
-    if (handheldWeb) {
-      final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
-      Widget compactAction({
-        required String tooltip,
-        required IconData icon,
-        required VoidCallback onPressed,
-      }) => IconButton(
-        tooltip: tooltip,
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
-        onPressed: onPressed,
-        icon: Icon(icon, color: foreground, size: 21),
-      );
-      return Container(
-        decoration: BoxDecoration(
-          color: isLight ? const Color(0xF4FFFFFF) : const Color(0xE6101F35),
-          border: Border(bottom: BorderSide(
-            color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
-          )),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Wrap(
-              alignment: WrapAlignment.spaceEvenly,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const ThemeSwitcherButton(),
-                compactAction(
-                  tooltip: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'),
-                  icon: Icons.home_rounded,
-                  onPressed: () => _landingScrollController.animateTo(
-                    0, duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  ),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'الغرف العامة والخاصة', en: 'Public & Private Rooms', es: 'Salas públicas y privadas', fr: 'Salons publics et privés'),
-                  icon: Icons.meeting_room_outlined,
-                  onPressed: _showCommunityEntry,
-                ),
-                compactAction(
-                  tooltip: 'Media Workspace',
-                  icon: Icons.perm_media_outlined,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'مساحة العمل الإعلامي تتطلب تسجيل الدخول والصلاحية المناسبة.',
-                    en: 'Media Workspace requires sign-in and the appropriate permission.',
-                    es: 'Media Workspace requiere iniciar sesión y el permiso adecuado.',
-                    fr: 'Media Workspace nécessite une connexion et l’autorisation appropriée.',
-                  ),
-                ),
-                compactAction(
-                  tooltip: 'Ads',
-                  icon: Icons.campaign_outlined,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
-                    en: 'Advertising requires an account and approved advertiser permission.',
-                    es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
-                    fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
-                  ),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
-                  icon: Icons.account_balance_wallet_outlined,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
-                    en: 'Sign in to access the store, wallet and economy.',
-                    es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
-                    fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
-                  ),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'الملف الشخصي', en: 'Profile', es: 'Perfil', fr: 'Profil'),
-                  icon: Icons.person_outline,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'سجّل الدخول لفتح ملفك الشخصي.',
-                    en: 'Sign in to open your profile.',
-                    es: 'Inicia sesión para abrir tu perfil.',
-                    fr: 'Connectez-vous pour ouvrir votre profil.',
-                  ),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'المحادثات', en: 'Chats', es: 'Chats', fr: 'Discussions'),
-                  icon: Icons.chat_bubble_outline,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'سجّل الدخول لفتح محادثاتك.',
-                    en: 'Sign in to open your chats.',
-                    es: 'Inicia sesión para abrir tus chats.',
-                    fr: 'Connectez-vous pour ouvrir vos discussions.',
-                  ),
-                ),
-                compactAction(
-                  tooltip: _tr(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
-                  icon: Icons.notifications_none_outlined,
-                  onPressed: () => _showPreAuthAccessNotice(
-                    ar: 'سجّل الدخول لعرض إشعاراتك.',
-                    en: 'Sign in to view your notifications.',
-                    es: 'Inicia sesión para ver tus notificaciones.',
-                    fr: 'Connectez-vous pour voir vos notifications.',
-                  ),
-                ),
-                const LanguageSwitcherButton(),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    final foreground = isLight ? const Color(0xFF123B63) : Colors.white;
-    final separator = Container(
-      width: 1, height: 28,
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
-    );
+  Widget _buildPreAuthNavigationBar({required bool handheld}) {
     return Container(
-      decoration: BoxDecoration(
-        color: isLight ? const Color(0xF4FFFFFF) : const Color(0xE6101F35),
-        border: Border(bottom: BorderSide(color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF))),
-        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const ThemeSwitcherButton(), separator,
-              _preAuthNavButton(icon: Icons.home_rounded,
-                label: _tr(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil'),
-                onPressed: () => _landingScrollController.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
-                isLight: isLight, selected: true),
-              separator,
-              _preAuthNavButton(icon: Icons.meeting_room_outlined,
-                label: _tr(ar: 'الغرف العامة والخاصة', en: 'Public & Private Rooms', es: 'Salas públicas y privadas', fr: 'Salons publics et privés'),
-                onPressed: _showCommunityEntry, isLight: isLight),
-              separator,
-              _preAuthNavButton(icon: Icons.perm_media_outlined,
-                label: 'Media Workspace',
-                onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'مساحة العمل الإعلامي تتطلب تسجيل الدخول والصلاحية المناسبة.',
-                  en: 'Media Workspace requires sign-in and the appropriate permission.',
-                  es: 'Media Workspace requiere iniciar sesión y el permiso adecuado.',
-                  fr: 'Media Workspace nécessite une connexion et l’autorisation appropriée.',
-                ), isLight: isLight),
-              separator,
-              _preAuthNavButton(icon: Icons.campaign_outlined,
-                label: 'Ads',
-                onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'مركز الإعلانات يتطلب حساباً وصلاحية معلن معتمدة.',
-                  en: 'Advertising requires an account and approved advertiser permission.',
-                  es: 'La publicidad requiere una cuenta y permiso de anunciante aprobado.',
-                  fr: 'La publicité nécessite un compte et une autorisation annonceur approuvée.',
-                ), isLight: isLight),
-              _preAuthNavButton(icon: Icons.account_balance_wallet_outlined,
-                label: _tr(ar: 'المتاجر الخاصة والاقتصاد', en: 'Private Stores & Economy', es: 'Tiendas privadas y economía', fr: 'Boutiques privées et économie'),
-                onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'تسجيل الدخول مطلوب للوصول إلى المتجر والمحفظة والاقتصاد.',
-                  en: 'Sign in to access the store, wallet and economy.',
-                  es: 'Inicia sesión para acceder a la tienda, la cartera y la economía.',
-                  fr: 'Connectez-vous pour accéder à la boutique, au portefeuille et à l’économie.',
-                ), isLight: isLight),
-              separator,
-              Tooltip(message: _tr(ar: 'الملف الشخصي — يتطلب تسجيل الدخول', en: 'Profile — sign-in required', es: 'Perfil — requiere iniciar sesión', fr: 'Profil — connexion requise'),
-                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'سجّل الدخول لفتح ملفك الشخصي.', en: 'Sign in to open your profile.',
-                  es: 'Inicia sesión para abrir tu perfil.', fr: 'Connectez-vous pour ouvrir votre profil.',
-                ), icon: Icon(Icons.person_outline, color: foreground))),
-              Tooltip(message: _tr(ar: 'المحادثات — يتطلب تسجيل الدخول', en: 'Chats — sign-in required', es: 'Chats — requiere iniciar sesión', fr: 'Discussions — connexion requise'),
-                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'سجّل الدخول لفتح محادثاتك.', en: 'Sign in to open your chats.',
-                  es: 'Inicia sesión para abrir tus chats.', fr: 'Connectez-vous pour ouvrir vos discussions.',
-                ), icon: Icon(Icons.chat_bubble_outline, color: foreground))),
-              Tooltip(message: _tr(ar: 'الإشعارات — يتطلب تسجيل الدخول', en: 'Notifications — sign-in required', es: 'Notificaciones — requiere iniciar sesión', fr: 'Notifications — connexion requise'),
-                child: IconButton(onPressed: () => _showPreAuthAccessNotice(
-                  ar: 'سجّل الدخول لعرض إشعاراتك.', en: 'Sign in to view your notifications.',
-                  es: 'Inicia sesión para ver tus notificaciones.', fr: 'Connectez-vous pour voir vos notifications.',
-                ), icon: Icon(Icons.notifications_none_outlined, color: foreground))),
-              _preAuthNavButton(
-                icon: Icons.logout,
-                label: _tr(ar: 'تسجيل الخروج', en: 'Log Out', es: 'Cerrar sesión', fr: 'Déconnexion'),
-                onPressed: null,
-                isLight: isLight,
-              ),
-              separator,
-              const LanguageSwitcherButton(),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeroIntro({
-    required bool isLight,
-    required bool handheldPlatform,
-  }) {
-    final brandColor = isLight ? const Color(0xFF123B78) : Colors.white;
-    final veryNarrowHandheld = handheldPlatform &&
-        MediaQuery.sizeOf(context).width < 280;
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        handheldPlatform ? 8 : 12,
-        handheldPlatform ? 4 : 12,
-        handheldPlatform ? 8 : 12,
-        handheldPlatform ? 7 : 18,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          PlatformBrandLockup(
-            prominent: !handheldPlatform,
-            lightForeground: !isLight,
-            alignment: MainAxisAlignment.center,
-          ),
-          SizedBox(height: handheldPlatform ? 6 : 10),
-          PlatformBrandTagline(
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: brandColor,
-              fontSize: veryNarrowHandheld ? 11 : (handheldPlatform ? 14 : 22),
-              height: veryNarrowHandheld ? 1.15 : (handheldPlatform ? 1.2 : 1.35),
-              fontWeight: FontWeight.w800,
-              shadows: isLight
-                  ? const [
-                      Shadow(color: Color(0x99FFFFFF), blurRadius: 8),
-                      Shadow(color: Color(0x667A27C8), blurRadius: 10),
-                    ]
-                  : const [Shadow(color: Color(0xCC000000), blurRadius: 14)],
-            ),
-          ),
-        ],
+      key: const ValueKey('landing-dark-header'),
+      color: const Color(0xFF0A0E20),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(children: [
+          Flexible(flex: handheld ? 1 : 0,
+            child: SizedBox(width: handheld ? 200 : 235,
+              child: const PlatformBrandLockup(compact: true, lightForeground: true))),
+          if (!handheld) ...[
+            const SizedBox(width: 14),
+            Expanded(child: _brandStatement(compact: false)),
+            const SizedBox(width: 14),
+            const LanguageSwitcherButton(),
+          ] else const Spacer(),
+          const ThemeSwitcherButton(compact: true),
+          const IconButton(onPressed: null, icon: Icon(Icons.logout, color: Color(0xFF9BAAC5))),
+        ]),
       ),
     );
   }
@@ -695,7 +408,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final handheldWeb = kIsWeb &&
         (Theme.of(context).platform == TargetPlatform.android ||
             Theme.of(context).platform == TargetPlatform.iOS);
-    final foreground = isLight ? const Color(0xFF173B63) : Colors.white;
+    const foreground = Colors.white;
     final benefits = <(IconData, String)>[
       (Icons.verified_user_outlined, _tr(ar: 'أمان وخصوصية عالية', en: 'High Security & Privacy', es: 'Alta seguridad y privacidad', fr: 'Sécurité et confidentialité élevées')),
       (Icons.bolt, _tr(ar: 'تواصل فوري وآمن', en: 'Instant & Secure Communication', es: 'Comunicación instantánea y segura', fr: 'Communication instantanée et sécurisée')),
@@ -707,7 +420,7 @@ class _LoginScreenState extends State<LoginScreen> {
       key: _marketingStripKey,
       height: handheldWeb ? 58 : 76,
       decoration: BoxDecoration(
-        color: isLight ? const Color(0xEAF5FBFF) : const Color(0xE6101F35),
+        color: const Color(0xFF0A0E20),
         border: Border(
           top: BorderSide(
             color: isLight ? const Color(0x8876BFEF) : const Color(0x6676D9FF),
@@ -813,13 +526,12 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(_tr(ar: 'تسجيل الدخول أو إنشاء الحساب', en: 'Sign in or create an account', es: 'Iniciar sesión o crear una cuenta', fr: 'Se connecter ou créer un compte'), textAlign: TextAlign.center, style: TextStyle(color: foreground, fontSize: 19, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              gradientAction(label: 'Google Sign-In', icon: Icons.login, onTap: null),
+              gradientAction(label: 'Google Sign-In', icon: Icons.login, onTap: _showUpcoming),
               const SizedBox(height: 8),
-              gradientAction(label: 'Email Secure Link', icon: Icons.mail_outline, onTap: null),
+              gradientAction(label: 'Email Secure Link', icon: Icons.mail_outline, onTap: _showUpcoming),
               const SizedBox(height: 8),
-              Text(_tr(ar: 'وسيلتا الدخول غير متاحتين حتى اكتمال التحقق من الربط الخادمي. لا يتم إنشاء حساب أو جلسة عضو.', en: 'These sign-in methods are unavailable until server integration is verified. No member account or session is created.', es: 'Estos métodos no están disponibles hasta verificar la integración del servidor. No se crea ninguna cuenta ni sesión de miembro.', fr: 'Ces modes sont indisponibles jusqu’à la vérification de l’intégration serveur. Aucun compte ni session de membre n’est créé.'), textAlign: TextAlign.center, style: TextStyle(color: foreground)),
-              const SizedBox(height: 12),
-              gradientAction(label: _tr(ar: 'الدخول كضيف', en: 'Continue as Guest', es: 'Ingresar como invitado', fr: 'Continuer en tant qu’invité'), icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _continueAsGuest),
+              const SizedBox(height: 8),
+              gradientAction(label: _tr(ar: 'الدخول كضيف', en: 'Continue as Guest', es: 'Ingresar como invitado', fr: 'Continuer en tant qu’invité'), icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _showUpcoming),
               const SizedBox(height: 10),
               MawddaAppDownloads(isLight: isLight),
               Wrap(alignment: WrapAlignment.center, children: [
@@ -959,10 +671,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 7),
                 if (!_register) ...[
                   gradientAction(label: _tr(ar: 'إنشاء حساب جديد', en: 'Create a New Account', es: 'Crear una nueva cuenta', fr: 'Créer un nouveau compte'),
-                    icon: Icons.person_add_alt_1, onTap: _busy ? null : () => setState(() { _register = true; _message = null; })),
+                    icon: Icons.person_add_alt_1, onTap: _busy ? null : _showUpcoming),
                   const SizedBox(height: 8),
                   gradientAction(label: _tr(ar: 'الدخول كضيف', en: 'Continue as Guest', es: 'Ingresar como invitado', fr: 'Continuer en tant qu’invité'),
-                    icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _continueAsGuest),
+                    icon: Icons.supervised_user_circle_outlined, onTap: _busy ? null : _showUpcoming),
                   const SizedBox(height: 10),
                   MawddaAppDownloads(isLight: isLight),
                 ] else ...[
@@ -992,176 +704,64 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context, locale, _) => ValueListenableBuilder<ThemeMode>(
         valueListenable: AppThemeService.currentMode,
         builder: (context, mode, _) {
-        final isLight = mode == ThemeMode.light;
-        final isArabic = locale.languageCode.toLowerCase() == 'ar';
-        // Device class and viewport orientation are independent of the
-        // browser's requested desktop CSS viewport. Android/iOS devices retain
-        // a handheld composition in portrait, but may use the cinematic
-        // two-column composition in landscape when real width is available.
-        final handheldPlatform =
-            Theme.of(context).platform == TargetPlatform.android ||
-            Theme.of(context).platform == TargetPlatform.iOS;
-        final heroAsset = isLight
-            ? 'assets/landing_cinematic_hero.webp'
-            : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png';
-        final handheldPortraitViewport = handheldPlatform &&
-            MediaQuery.sizeOf(context).height >= MediaQuery.sizeOf(context).width;
-        return Scaffold(
-          backgroundColor: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Transform.flip(
-                flipX: !isArabic,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Image.asset(
-                  key: const ValueKey('landing-cinematic-background'),
-                  heroAsset,
-                  width: handheldPortraitViewport
-                      ? MediaQuery.sizeOf(context).width
-                      : null,
-                  fit: handheldPortraitViewport ? BoxFit.fitWidth : BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) => ColoredBox(
-                    color: isLight ? const Color(0xFFBFE8FF) : const Color(0xFF071A2B),
-                  ),
-                  ),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: isLight
-                        ? const [Color(0x10071020), Color(0x080B1427), Color(0x22071020)]
-                        : const [Color(0xD9071020), Color(0xA90B1427), Color(0xE6071020)],
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _buildPreAuthNavigationBar(isLight: isLight),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final handheldPortrait = handheldPlatform &&
-                              constraints.maxHeight >= constraints.maxWidth;
-                          final wide = handheldPlatform
-                               ? (!handheldPortrait && constraints.maxWidth >= 780)
-                               : constraints.maxWidth >= 980;
-                           final compactHandheldWide = handheldPlatform && wide;
-                          final hero = _buildHeroIntro(
-                            isLight: isLight,
-                            handheldPlatform: handheldPlatform,
-                          );
-                          final loginCard = _buildLoginCard(isLight: isLight, handheldPlatform: handheldPlatform);
-                          return SingleChildScrollView(
-                            controller: _landingScrollController,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compactHandheldWide ? 8 : (wide ? 36 : 16),
-                              vertical: 20,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: constraints.maxHeight - 40,
-                              ),
-                              child: wide
-                                  ? Directionality(
-                                      // Keep the visual columns independent of the
-                                      // localized text direction. Arabic places the
-                                      // account/services panel on the right; LTR
-                                      // languages place it on the left.
-                                      textDirection: TextDirection.ltr,
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                        children: isArabic
-                                            ? [
-                                                Expanded(
-                                                  flex: compactHandheldWide ? 1 : 7,
-                                                  child: Directionality(
-                                                    textDirection: TextDirection.rtl,
-                                                    child: hero,
-                                                  ),
-                                                ),
-                                                SizedBox(width: compactHandheldWide ? 12 : 28),
-                                                Expanded(
-                                                  flex: compactHandheldWide ? 1 : 3,
-                                                  child: Align(
-                                                    alignment: Alignment.centerRight,
-                                                    child: Directionality(
-                                                      textDirection: TextDirection.rtl,
-                                                      child: loginCard,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ]
-                                            : [
-                                                Expanded(
-                                                  flex: compactHandheldWide ? 1 : 3,
-                                                  child: Align(
-                                                    alignment: Alignment.centerLeft,
-                                                    child: Directionality(
-                                                      textDirection: TextDirection.ltr,
-                                                      child: loginCard,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 28),
-                                                Expanded(
-                                                  flex: compactHandheldWide ? 1 : 7,
-                                                  child: Directionality(
-                                                    textDirection: TextDirection.ltr,
-                                                    child: hero,
-                                                  ),
-                                                ),
-                                              ],
-                                      ),
-                                    )
-                                  : Column(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        if (handheldPortrait)
-                                          SizedBox(height: 190, child: hero)
-                                        else
-                                          Directionality(
-                                            textDirection: isArabic
-                                                ? TextDirection.rtl
-                                                : TextDirection.ltr,
-                                            child: hero,
-                                          ),
-                                        SizedBox(height: handheldPortrait ? 4 : 10),
-                                        Center(
-                                          child: SizedBox(
-                                            width: constraints.maxWidth < 430
-                                                ? constraints.maxWidth
-                                                : 430,
-                                            child: Directionality(
-                                              textDirection: isArabic
-                                                  ? TextDirection.rtl
-                                                  : TextDirection.ltr,
-                                              child: loginCard,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    _buildLandingMarketingBar(isLight: isLight),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
+          final isLight = mode == ThemeMode.light;
+          final isArabic = locale.languageCode == 'ar';
+          final platform = Theme.of(context).platform;
+          final handheld = platform == TargetPlatform.android || platform == TargetPlatform.iOS;
+          final wide = !handheld && MediaQuery.sizeOf(context).width >= 780;
+          final heroAsset = isLight
+              ? 'assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-desktop-day-1672x941.png'
+              : 'assets/production_cinematic/initial-scope-resolution-exception/X-MOOD-PLATFORM-desktop-night-1672x941.png';
+          final card = _buildLoginCard(isLight: isLight, handheldPlatform: handheld);
+          return Scaffold(
+            backgroundColor: const Color(0xFF0A0E20),
+            body: SafeArea(child: Column(children: [
+              _buildPreAuthNavigationBar(handheld: !wide),
+              Expanded(child: wide
+                  ? Directionality(textDirection: TextDirection.ltr, child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (!isArabic) _wideAccountPanel(card, isArabic),
+                        Expanded(child: Image.asset(heroAsset,
+                          key: const ValueKey('landing-cinematic-background'),
+                          fit: BoxFit.cover, alignment: Alignment.center,
+                          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF111827)))),
+                        if (isArabic) _wideAccountPanel(card, isArabic),
+                      ],
+                    ))
+                  : SingleChildScrollView(
+                      controller: _landingScrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      child: Column(children: [
+                        Center(child: const LanguageSwitcherButton()),
+                        const SizedBox(height: 12),
+                        _brandStatement(compact: true),
+                        const SizedBox(height: 16),
+                        Center(child: card),
+                      ]),
+                    )),
+              _buildLandingMarketingBar(isLight: isLight),
+            ])),
+          );
         },
+      ),
+    );
+  }
+
+  Widget _wideAccountPanel(Widget card, bool isArabic) {
+    return SizedBox(
+      key: const ValueKey('landing-full-height-account-panel'),
+      width: 366,
+      child: ColoredBox(
+        color: const Color(0xFF101A2D),
+        child: Directionality(
+          textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+          child: SingleChildScrollView(
+            controller: _landingScrollController,
+            padding: const EdgeInsets.all(8),
+            child: card,
+          ),
+        ),
       ),
     );
   }

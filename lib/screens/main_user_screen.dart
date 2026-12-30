@@ -5,10 +5,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../widgets/member_navigation_shell.dart';
+import '../widgets/x_mood_app_downloads.dart';
 
 import '../services/auth_service.dart';
 import '../services/app_language_service.dart';
-import '../services/app_theme_service.dart';
 import '../services/push_notification_service.dart';
 import 'profile_screen.dart';
 import 'discovery_screen.dart';
@@ -44,13 +48,28 @@ class MainUserScreen extends StatefulWidget {
 class _MainUserScreenState extends State<MainUserScreen> {
   late Future<bool> _profileFuture;
   bool _signingOut = false;
-  int _selectedNavigationIndex = 0;
-  Widget? _activeServicePage;
+  MemberSection _selectedSection = MemberSection.home;
+  final Set<MemberSection> _visitedSections = {MemberSection.home};
+  final Map<MemberSection, GlobalKey<NavigatorState>> _stageNavigators = {};
+  final Map<MemberSection, _MemberStageObserver> _stageObservers = {};
+  final Map<MemberSection, String?> _stageTopNames = {};
+  late final StreamSubscription<User?> _memberAuthSubscription;
+  bool _memberSessionInvalidated = false;
+  bool _profileAllowed = false;
+  bool _restoredSection = false;
+  Map<String, dynamic>? _pendingOpenedMessage;
   final PushNotificationService _pushNotifications = PushNotificationService();
 
   @override
   void initState() {
     super.initState();
+    _memberSessionInvalidated = FirebaseAuth.instance.currentUser?.uid != widget.userId;
+    _memberAuthSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) {
+        if (user?.uid != widget.userId) _invalidateMemberSession();
+      },
+      onError: (Object _) => _invalidateMemberSession(),
+    );
     _profileFuture = _hasCompletedProfile();
     _initializePushNotifications();
   }
@@ -58,7 +77,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
   Future<void> _initializePushNotifications() async {
     await _pushNotifications.initialize(
       onForegroundMessage: (message) {
-        if (!mounted) return;
+        if (!mounted || !_memberCanNavigate) return;
         if (message.data['type'] == 'incoming_call') {
           _openIncomingCallTarget(message.data);
           return;
@@ -68,25 +87,37 @@ class _MainUserScreenState extends State<MainUserScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$title — $body')));
       },
       onOpenedMessage: (message) {
-        if (!mounted) return;
-        if (message.data['type'] == 'incoming_call') {
-          _openIncomingCallTarget(message.data);
+        if (!mounted || _memberSessionInvalidated ||
+            FirebaseAuth.instance.currentUser?.uid != widget.userId) return;
+        if (!_memberCanNavigate) {
+          // A notification tap can start the app before the server gate has
+          // resolved. Queue only in memory and never open a protected screen
+          // unless this same authenticated member subsequently passes it.
+          _pendingOpenedMessage = Map<String, dynamic>.from(message.data);
           return;
         }
-        Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => const NotificationCenterScreen(),
-        ));
+        _handleOpenedMessage(message.data);
       },
     );
   }
 
 
+  void _handleOpenedMessage(Map<String, dynamic> data) {
+    if (!_memberCanNavigate) return;
+    if (data['type'] == 'incoming_call') {
+      _openIncomingCallTarget(data);
+    } else {
+      _selectSection(MemberSection.notifications);
+    }
+  }
+
   void _openIncomingCallTarget(Map<String, dynamic> data) {
     final targetId = data['targetId'];
     final scope = data['scope'];
-    if (targetId is! String || targetId.isEmpty) return;
+    if (targetId is! String || targetId.isEmpty || !_memberCanNavigate) return;
     if (scope == 'direct') {
-      Navigator.of(context).push(MaterialPageRoute(
+      _pushInStage(MaterialPageRoute<void>(
+        settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
         builder: (_) => DirectChatScreen(
           chatId: targetId,
           peerName: _mainText(ar: 'مكالمة واردة', en: 'Incoming call', es: 'Llamada entrante', fr: 'Appel entrant'),
@@ -94,7 +125,7 @@ class _MainUserScreenState extends State<MainUserScreen> {
         ),
       ));
     } else if (scope == 'room') {
-      Navigator.of(context).push(MaterialPageRoute(
+      _pushInStage(MaterialPageRoute<void>(
         builder: (_) => ChatRoomScreen(
           chatId: targetId,
           currentUserId: widget.userId,
@@ -107,14 +138,10 @@ class _MainUserScreenState extends State<MainUserScreen> {
     if (_signingOut) return;
     setState(() => _signingOut = true);
     try {
-      // Push-token cleanup is best-effort: a network failure must never keep
-      // an authenticated member or owner signed in.
-      try {
-        await _pushNotifications.unregister();
-      } catch (_) {
-        // Firebase Auth sign-out remains mandatory even when token cleanup fails.
-      }
+      // AuthService owns bounded best-effort token cleanup. Do not wait on a
+      // second unregistration request before explicit Firebase sign-out.
       await AuthService().signOut();
+      unawaited(_forgetSection());
       // AuthGate observes FirebaseAuth state and returns to the entry screen.
     } catch (error) {
       if (!mounted) return;
@@ -126,355 +153,286 @@ class _MainUserScreenState extends State<MainUserScreen> {
     }
   }
 
-  void _navigateToTab(int index) {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return;
-    final Widget? destination;
-    switch (index) {
-      case 0:
-        destination = null;
-        break;
-      case 1:
-        destination = DiscoveryScreen(currentUserId: user.uid);
-        break;
-      case 2:
-        destination = ConversationsScreen(currentUserId: user.uid);
-        break;
-      case 3:
-        destination = RoomsScreen(userId: user.uid);
-        break;
-      default:
-        return;
+  String get _routePreferenceKey => 'x_mood_member_root_route_${widget.userId}';
+  static const _unavailableSections = {
+    MemberSection.technicalSupport, MemberSection.customerService,
+    MemberSection.gaming, MemberSection.liveAudio, MemberSection.digitalTechnology,
+  };
+
+  bool get _memberCanNavigate => mounted && !_memberSessionInvalidated &&
+      _profileAllowed && FirebaseAuth.instance.currentUser?.uid == widget.userId;
+
+  void _invalidateMemberSession() {
+    if (!mounted || _memberSessionInvalidated) return;
+    setState(() {
+      _memberSessionInvalidated = true;
+      _profileAllowed = false;
+      _pendingOpenedMessage = null;
+    });
+    unawaited(_forgetSection());
+  }
+
+  Future<void> _forgetSection() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(_routePreferenceKey);
+    } catch (_) {
+      // Navigation persistence must never be an authentication dependency.
+    }
+  }
+
+  Future<void> _rememberSection(MemberSection section) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (!_memberCanNavigate || _selectedSection != section) return;
+      await preferences.setString(_routePreferenceKey, section.name);
+    } catch (_) {}
+  }
+
+  Future<void> _restoreSection() async {
+    if (_restoredSection) return;
+    _restoredSection = true;
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      if (_memberSessionInvalidated || FirebaseAuth.instance.currentUser?.uid != widget.userId) return;
+      final root = preferences.getString(_routePreferenceKey);
+      for (final section in MemberSection.values) {
+        if (section.name == root && !_unavailableSections.contains(section)) {
+          _selectedSection = section;
+          _visitedSections.add(section);
+          break;
+        }
+      }
+    } catch (_) {}
+  }
+
+  void _selectSection(MemberSection section) {
+    if (!_memberCanNavigate) return;
+    if (_unavailableSections.contains(section)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_mainText(ar: 'قريباً — هذه الخدمة لم تُفعّل بعد.', en: 'Coming soon — this service is not active yet.', es: 'Próximamente — este servicio aún no está activo.', fr: 'Bientôt — ce service n’est pas encore actif.')),
+      ));
+      return;
     }
     setState(() {
-      _selectedNavigationIndex = index;
-      _activeServicePage = destination;
+      _selectedSection = section;
+      _visitedSections.add(section);
+    });
+    unawaited(_rememberSection(section));
+  }
+
+  GlobalKey<NavigatorState> _stageKey(MemberSection section) =>
+      _stageNavigators.putIfAbsent(section, () => GlobalKey<NavigatorState>());
+  _MemberStageObserver _stageObserver(MemberSection section) =>
+      _stageObservers.putIfAbsent(section, () => _MemberStageObserver((name) {
+        // User-initiated transitions must hide the ad control before painting
+        // a private chat. Only initial route construction may occur in build.
+        void update() {
+          if (!mounted || _stageTopNames[section] == name) return;
+          setState(() => _stageTopNames[section] = name);
+        }
+        if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => update());
+        } else {
+          update();
+        }
+      }));
+
+  void _pushInStage(Route<void> route) {
+    if (!_memberCanNavigate) return;
+    final destination = _selectedSection;
+    final state = _stageNavigators[destination]?.currentState;
+    if (state != null) {
+      state.push(route);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_memberCanNavigate && _selectedSection == destination) {
+        _stageNavigators[destination]?.currentState?.push(route);
+      }
     });
   }
 
-  void _showInCentralStage(Widget page) {
-    setState(() {
-      _activeServicePage = page;
-      _selectedNavigationIndex = 0;
-    });
+  void _openFeaturedAds() {
+    if (!_memberCanNavigate ||
+        _stageTopNames[_selectedSection] == DirectChatScreen.stageRouteName) return;
+    // Open over the existing stage history, not as a destructive switch to
+    // Home. The existing reward/player server checks are unmodified.
+    if (_selectedSection == MemberSection.featuredAds ||
+        _stageTopNames[_selectedSection] == 'member-featured-ads') return;
+    _pushInStage(MaterialPageRoute<void>(
+      settings: const RouteSettings(name: 'member-featured-ads'),
+      builder: (_) => const FeaturedAdsScreen(),
+    ));
   }
 
-  void _openDrawerPage(Widget page) {
-    Navigator.of(context).pop();
-    _showInCentralStage(page);
+  Widget _destination(MemberSection section) {
+    // All callable-backed screens retain their existing server-side checks.
+    switch (section) {
+      case MemberSection.home:
+        return const _HomeDashboardPanel();
+      case MemberSection.notifications:
+        return const NotificationCenterScreen();
+      case MemberSection.chats:
+        return ConversationsScreen(currentUserId: widget.userId);
+      case MemberSection.stores:
+        return ShopScreen(userId: widget.userId);
+      case MemberSection.ads:
+        return const _MemberAdsHub();
+      case MemberSection.members:
+        return DiscoveryScreen(currentUserId: widget.userId);
+      case MemberSection.profile:
+        return ProfileScreen(profileUserId: widget.userId, currentUserId: widget.userId);
+      case MemberSection.publicRooms:
+        return RoomsScreen(userId: widget.userId, section: RoomSection.public);
+      case MemberSection.rentedRooms:
+        return RoomsScreen(userId: widget.userId, section: RoomSection.rentedPrivate);
+      case MemberSection.mediaWorkspace:
+        return const MediaWorkspaceScreen();
+      case MemberSection.apps:
+        return const _MemberAppCenter();
+      case MemberSection.stories:
+        return StoriesScreen(currentUserId: widget.userId);
+      case MemberSection.wallet:
+        return WalletScreen(userId: widget.userId);
+      case MemberSection.contracts:
+        return const MyContractsScreen();
+      case MemberSection.watchAds:
+        return const AdViewingScreen();
+      case MemberSection.featuredAds:
+        return const FeaturedAdsScreen();
+      case MemberSection.rewards:
+        return const RewardCenterScreen();
+      case MemberSection.advertisingRequest:
+        return const AdvertisingIntakeScreen(kind: 'direct_advertiser');
+      case MemberSection.safety:
+        return const SafetyCenterScreen();
+      case MemberSection.language:
+        return const _MemberLanguageScreen();
+      default:
+        // Unimplemented sections never expose a fabricated screen or callable.
+        return const SizedBox.shrink();
+    }
   }
 
-  Widget _buildSideNavigation() {
-    final user = FirebaseAuth.instance.currentUser;
-    return Drawer(
-      child: SafeArea(
-        child: FutureBuilder<bool>(
-          future: _profileFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.data != true || user == null) {
-              return ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(bottom: 16),
-                    child: PlatformBrandLockup(),
-                  ),
-                  SizedBox(height: 16),
-                  Text(_mainText(ar: 'أكمل ملف العضوية أولاً للوصول إلى أقسام المنصة.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
-                ],
-              );
-            }
-            return ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                const DrawerHeader(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF102B49), Color(0xFF3A1E4D)],
-                    ),
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.bottomStart,
-                    child: PlatformBrandLockup(compact: true, lightForeground: true),
-                  ),
+  Widget _buildStage() {
+    final sections = _visitedSections.toList(growable: false);
+    return IndexedStack(
+      key: const ValueKey('member-stage-history'),
+      index: sections.indexOf(_selectedSection),
+      children: [
+        for (final section in sections)
+          TickerMode(
+            key: ValueKey('member-stage-${section.name}'),
+            enabled: section == _selectedSection,
+            child: NavigatorPopHandler<Object?>(
+              enabled: section == _selectedSection,
+              onPopWithResult: (_) => _stageKey(section).currentState?.maybePop(),
+              child: Navigator(
+                key: _stageKey(section),
+                observers: [_stageObserver(section)],
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  settings: RouteSettings(name: 'member-root-${section.name}'),
+                  builder: (_) => _destination(section),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: Text(_mainText(ar: 'ملفي الشخصي', en: 'My profile', es: 'Mi perfil', fr: 'Mon profil')),
-                  onTap: () => _openDrawerPage(ProfileScreen(
-                    profileUserId: user.uid,
-                    currentUserId: user.uid,
-                  )),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.auto_awesome_motion_outlined),
-                  title: Text(_mainText(ar: 'القصص', en: 'Stories', es: 'Historias', fr: 'Stories')),
-                  onTap: () => _openDrawerPage(StoriesScreen(currentUserId: user.uid)),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.storefront_outlined),
-                  title: Text(_mainText(ar: 'المتجر', en: 'Shop', es: 'Tienda', fr: 'Boutique')),
-                  onTap: () => _openDrawerPage(ShopScreen(userId: user.uid)),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.account_balance_wallet_outlined),
-                  title: Text(_mainText(ar: 'المحفظة', en: 'Wallet', es: 'Cartera', fr: 'Portefeuille')),
-                  onTap: () => _openDrawerPage(WalletScreen(userId: user.uid)),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.card_giftcard_outlined),
-                  title: Text(_mainText(ar: 'مركز المكافآت', en: 'Rewards center', es: 'Centro de recompensas', fr: 'Centre des récompenses')),
-                  onTap: () => _openDrawerPage(const RewardCenterScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.campaign_outlined),
-                  title: const Text('Watch Ads'),
-                  onTap: () => _openDrawerPage(const AdViewingScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.campaign_outlined),
-                  title: const Text('Ads'),
-                  subtitle: Text(_mainText(ar: 'طلب إعلان مباشر', en: 'Direct advertising request', es: 'Solicitud de publicidad directa', fr: 'Demande de publicité directe')),
-                  onTap: () => _openDrawerPage(
-                    const AdvertisingIntakeScreen(kind: 'direct_advertiser'),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.description_outlined),
-                  title: const Text('Contracts'),
-                  subtitle: Text(_mainText(ar: 'عقودي واتفاقياتي', en: 'My contracts and agreements', es: 'Mis contratos y acuerdos', fr: 'Mes contrats et accords')),
-                  onTap: () => _openDrawerPage(const MyContractsScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.video_library_outlined),
-                  title: const Text('Media Workspace'),
-                  onTap: () => _openDrawerPage(const MediaWorkspaceScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.stars_outlined),
-                  title: Text(_mainText(ar: 'الإعلانات المميزة', en: 'Featured ads', es: 'Anuncios destacados', fr: 'Publicités à la une')),
-                  onTap: () => _openDrawerPage(const FeaturedAdsScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.notifications_outlined),
-                  title: Text(_mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications')),
-                  onTap: () => _openDrawerPage(const NotificationCenterScreen()),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.shield_outlined),
-                  title: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité')),
-                  onTap: () => _openDrawerPage(const SafetyCenterScreen()),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
   @override
   void dispose() {
+    unawaited(_memberAuthSubscription.cancel());
     unawaited(_pushNotifications.dispose());
     super.dispose();
   }
 
   Future<bool> _hasCompletedProfile() async {
     final uid = widget.userId.trim();
-    if (uid.isEmpty || FirebaseAuth.instance.currentUser?.uid != uid) {
+    if (_memberSessionInvalidated || uid.isEmpty || FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('MEMBER_SESSION_CHANGED');
     }
-    // Transport/permission errors are not evidence of a missing membership.
-    // Let the existing retry/error screen handle them, never registration.
-    final snapshot = await FirebaseFirestore.instance.collection('users').doc(uid).get();
-    if (FirebaseAuth.instance.currentUser?.uid != uid) {
+    // Never use a cached completion flag as the first admission to the shell.
+    final snapshot = await FirebaseFirestore.instance.collection('users').doc(uid)
+        .get(const GetOptions(source: Source.server));
+    if (_memberSessionInvalidated || FirebaseAuth.instance.currentUser?.uid != uid) {
       throw StateError('MEMBER_SESSION_CHANGED');
     }
-    if (!snapshot.exists) return false;
-    return snapshot.data()?['profileCompleted'] == true;
+    final complete = snapshot.exists && snapshot.data()?['profileCompleted'] == true;
+    if (complete) await _restoreSection();
+    if (_memberSessionInvalidated || FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw StateError('MEMBER_SESSION_CHANGED');
+    }
+    _profileAllowed = complete;
+    final pending = _pendingOpenedMessage;
+    _pendingOpenedMessage = null;
+    if (complete && pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_memberCanNavigate) _handleOpenedMessage(pending);
+      });
+    }
+    return complete;
   }
 
   void _refreshProfile() {
-    setState(() => _profileFuture = _hasCompletedProfile());
+    setState(() {
+      _profileAllowed = false;
+      _profileFuture = _hasCompletedProfile();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      drawer: _buildSideNavigation(),
-      bottomNavigationBar: FutureBuilder<bool>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          final profileComplete = snapshot.data == true;
-          return NavigationBar(
-            labelBehavior: MediaQuery.sizeOf(context).width < 420
-                ? NavigationDestinationLabelBehavior.onlyShowSelected
-                : NavigationDestinationLabelBehavior.alwaysShow,
-            selectedIndex: profileComplete ? _selectedNavigationIndex : 0,
-            onDestinationSelected: (index) {
-              if (!profileComplete && index != 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(_mainText(ar: 'أكمل ملف العضوية أولاً لفتح هذا القسم.', en: 'Complete your member profile first to access platform sections.', es: 'Completa primero tu perfil de miembro para acceder a las secciones de la plataforma.', fr: 'Complétez d’abord votre profil de membre pour accéder aux sections de la plateforme.')),
-                  ),
-                );
-                return;
-              }
-              _navigateToTab(index);
-            },
-            destinations: [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: _mainText(ar: 'الرئيسية', en: 'Home', es: 'Inicio', fr: 'Accueil')),
-              NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: _mainText(ar: 'اكتشف', en: 'Discover', es: 'Descubrir', fr: 'Découvrir')),
-              NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: _mainText(ar: 'المحادثات', en: 'Chats', es: 'Chats', fr: 'Discussions')),
-              NavigationDestination(icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: _mainText(ar: 'الغرف', en: 'Rooms', es: 'Salas', fr: 'Salons')),
-            ],
-          );
-        },
-      ),
-      appBar: AppBar(
-        leading: Builder(
-          builder: (context) => IconButton(
-            tooltip: _mainText(ar: 'القائمة الجانبية', en: 'Navigation menu', es: 'Menú de navegación', fr: 'Menu de navigation'),
-            icon: const Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
-        title: const PlatformBrandLockup(compact: true),
-        actions: [
-          if (MediaQuery.sizeOf(context).width > 720) ...[
-            const ThemeSwitcherButton(compact: true),
-            const LanguageSwitcherButton(),
-            IconButton(
-              tooltip: _mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'),
-              onPressed: () => _showInCentralStage(const NotificationCenterScreen()),
-              icon: const Icon(Icons.notifications_outlined),
-            ),
-            IconButton(
-              tooltip: _mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'),
-              onPressed: () => _showInCentralStage(const SafetyCenterScreen()),
-              icon: const Icon(Icons.shield_outlined),
-            ),
-            IconButton(
-              tooltip: _mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
-              onPressed: _signingOut ? null : _signOut,
-              icon: _signingOut
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.logout),
-            ),
-          ] else
-            PopupMenuButton<String>(
-              tooltip: _mainText(ar: 'الإعدادات والإجراءات', en: 'Settings and actions', es: 'Ajustes y acciones', fr: 'Paramètres et actions'),
-              onSelected: (value) {
-                if (value.startsWith('language:')) {
-                  unawaited(AppLanguageService.setLanguage(value.substring('language:'.length)));
-                  return;
-                }
-                switch (value) {
-                  case 'theme:light':
-                    unawaited(AppThemeService.setMode(ThemeMode.light));
-                    break;
-                  case 'theme:dark':
-                    unawaited(AppThemeService.setMode(ThemeMode.dark));
-                    break;
-                  case 'theme:system':
-                    unawaited(AppThemeService.setMode(ThemeMode.system));
-                    break;
-                  case 'notifications':
-                    _showInCentralStage(const NotificationCenterScreen());
-                    break;
-                  case 'safety':
-                    _showInCentralStage(const SafetyCenterScreen());
-                    break;
-                  case 'sign-out':
-                    if (!_signingOut) unawaited(_signOut());
-                    break;
-                }
-              },
-              itemBuilder: (context) => <PopupMenuEntry<String>>[
-                PopupMenuItem(value: 'language:ar', child: Text('العربية')),
-                PopupMenuItem(value: 'language:en', child: Text('English')),
-                PopupMenuItem(value: 'language:es', child: Text('Español')),
-                PopupMenuItem(value: 'language:fr', child: Text('Français')),
-                const PopupMenuDivider(),
-                PopupMenuItem(value: 'theme:light', child: Text(_mainText(ar: 'المظهر الفاتح', en: 'Light appearance', es: 'Apariencia clara', fr: 'Apparence claire'))),
-                PopupMenuItem(value: 'theme:dark', child: Text(_mainText(ar: 'المظهر الداكن', en: 'Dark appearance', es: 'Apariencia oscura', fr: 'Apparence sombre'))),
-                PopupMenuItem(value: 'theme:system', child: Text(_mainText(ar: 'النظام (داكن دائماً)', en: 'System (always dark)', es: 'Sistema (siempre oscuro)', fr: 'Système (toujours sombre)'))),
-                const PopupMenuDivider(),
-                PopupMenuItem(value: 'notifications', child: Text(_mainText(ar: 'الإشعارات', en: 'Notifications', es: 'Notificaciones', fr: 'Notifications'))),
-                PopupMenuItem(value: 'safety', child: Text(_mainText(ar: 'مركز الأمان والخصوصية', en: 'Safety and privacy center', es: 'Centro de seguridad y privacidad', fr: 'Centre de sécurité et de confidentialité'))),
-                PopupMenuItem(
-                  value: 'sign-out',
-                  enabled: !_signingOut,
-                  child: Text(_mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter')),
+    if (_memberSessionInvalidated || FirebaseAuth.instance.currentUser?.uid != widget.userId) {
+      return const Scaffold(body: Center(child: Text('X-MOOD PLATFORM')));
+    }
+    return FutureBuilder<bool>(
+      future: _profileFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasError || snapshot.data != true || !_memberCanNavigate) {
+          // No authenticated service buttons before actual eligibility.
+          return Scaffold(
+            appBar: AppBar(
+              title: const PlatformBrandLockup(compact: true),
+              actions: [
+                const LanguageSwitcherButton(),
+                const ThemeSwitcherButton(compact: true),
+                IconButton(
+                  onPressed: _signingOut ? null : _signOut,
+                  icon: const Icon(Icons.logout),
+                  tooltip: _mainText(ar: 'تسجيل الخروج', en: 'Sign out', es: 'Cerrar sesión', fr: 'Se déconnecter'),
                 ),
               ],
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Icon(Icons.more_vert),
-              ),
             ),
-        ],
-      ),
-      floatingActionButton: FutureBuilder<bool>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          if (snapshot.data != true) return const SizedBox.shrink();
-          return FloatingActionButton.extended(
-            tooltip: _mainText(ar: 'الإعلانات التجارية المميزة', en: 'Featured commercial ads', es: 'Anuncios comerciales destacados', fr: 'Publicités commerciales à la une'),
-            onPressed: () => _showInCentralStage(const FeaturedAdsScreen()),
-            icon: const Icon(Icons.stars_rounded),
-            label: Text(_mainText(ar: 'إعلانات مميزة', en: 'Featured ads', es: 'Anuncios destacados', fr: 'Publicités à la une')),
+            body: snapshot.hasError
+                ? _MessagePanel(
+                    message: _mainText(ar: 'تعذر تحميل ملف العضوية. تحقق من الاتصال ثم أعد المحاولة.', en: 'Could not load your member profile. Check your connection and try again.', es: 'No se pudo cargar tu perfil de miembro. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de charger votre profil de membre. Vérifiez votre connexion et réessayez.'),
+                    actionLabel: _mainText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer'),
+                    onAction: _refreshProfile,
+                  )
+                : _MemberProfileForm(onCompleted: _refreshProfile),
           );
-        },
-      ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            AppThemeService.currentMode.value == ThemeMode.light
-                ? 'assets/landing_cinematic_hero.webp'
-                : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png',
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) =>
-                const ColoredBox(color: Color(0xFF071A2B)),
+        }
+        return Scaffold(
+          body: MemberNavigationShell(
+            selected: _selectedSection,
+            stage: _buildStage(),
+            onSelect: _selectSection,
+            onSignOut: _signOut,
+            signingOut: _signingOut,
+            onFeaturedAds: _openFeaturedAds,
+            hideFeaturedAds: _stageTopNames[_selectedSection] == DirectChatScreen.stageRouteName,
+            isHomeScene: _selectedSection == MemberSection.home &&
+                (_stageTopNames[_selectedSection] == null ||
+                    _stageTopNames[_selectedSection] == 'member-root-home'),
           ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xB8071020),
-                  Color(0x9910182B),
-                  Color(0xD9071020),
-                ],
-              ),
-            ),
-          ),
-          SafeArea(child: FutureBuilder<bool>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return _MessagePanel(
-              message: _mainText(ar: 'تعذر تحميل ملف العضوية. تحقق من الاتصال ثم أعد المحاولة.', en: 'Could not load your member profile. Check your connection and try again.', es: 'No se pudo cargar tu perfil de miembro. Comprueba la conexión e inténtalo de nuevo.', fr: 'Impossible de charger votre profil de membre. Vérifiez votre connexion et réessayez.'),
-              actionLabel: _mainText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer'),
-              onAction: _refreshProfile,
-            );
-          }
-          if (snapshot.data == true) {
-            return _activeServicePage ?? _HomeDashboardPanel(userId: widget.userId);
-          }
-          return _MemberProfileForm(onCompleted: _refreshProfile);
-        },
-      )),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -761,202 +719,106 @@ class _MemberProfileFormState extends State<_MemberProfileForm> {
   }
 }
 
+class _MemberStageObserver extends NavigatorObserver {
+  _MemberStageObserver(this.onTopChanged);
+  final ValueChanged<String?> onTopChanged;
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    super.didChangeTop(topRoute, previousTopRoute);
+    onTopChanged(topRoute.settings.name);
+  }
+}
+
+/// Home cannot use a design reference, the obsolete globe artwork, or a
+/// landing-only resolution exception as an accepted production asset.
 class _HomeDashboardPanel extends StatelessWidget {
-  const _HomeDashboardPanel({required this.userId});
-  final String userId;
+  const _HomeDashboardPanel();
 
   @override
-  Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    return SingleChildScrollView(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 920),
-            child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        AppThemeService.currentMode.value == ThemeMode.light
-                            ? 'assets/landing_cinematic_hero.webp'
-                            : 'assets/file_000000006c9c8210a6de5d8d15df75c3.png',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const ColoredBox(color: Color(0xFF071A2B)),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x11000000), Color(0xCC061522)],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Align(
-                          alignment: AlignmentDirectional.bottomStart,
-                          child: PlatformBrandLockup(
-                            compact: MediaQuery.sizeOf(context).width < 600,
-                            lightForeground: true,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                _mainText(
-                  ar: 'عالمك للتعارف والتواصل الاجتماعي وبوابتك للإعلان والاقتصاد والتكنولوجيا الرقمية',
-                  en: 'Your world for social discovery and connection, and your gateway to advertising, the economy, and digital technology.',
-                  es: 'Tu mundo para conocer y conectar socialmente, y tu puerta de entrada a la publicidad, la economía y la tecnología digital.',
-                  fr: 'Votre univers de rencontres et de liens sociaux, et votre porte d’entrée vers la publicité, l’économie et la technologie numérique.',
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(user?.email ?? '', textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 20),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  _mainText(ar: 'الوصول السريع إلى خدمات المنصة', en: 'Quick access to platform services', es: 'Acceso rápido a los servicios de la plataforma', fr: 'Accès rapide aux services de la plateforme'),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (user != null)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.person_outline),
-                      label: Text(_mainText(ar: 'ملفي الشخصي', en: 'My profile', es: 'Mi perfil', fr: 'Mon profil')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ProfileScreen(
-                            profileUserId: user.uid,
-                            currentUserId: user.uid,
-                          ),
-                        ),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.chat_bubble_outline),
-                      label: Text(_mainText(ar: 'الرسائل', en: 'Messages', es: 'Mensajes', fr: 'Messages')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ConversationsScreen(currentUserId: user.uid),
-                        ),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.auto_awesome_motion_outlined),
-                      label: Text(_mainText(ar: 'القصص', en: 'Stories', es: 'Historias', fr: 'Stories')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => StoriesScreen(currentUserId: user.uid),
-                        ),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.explore_outlined),
-                      label: Text(_mainText(ar: 'اكتشف الأعضاء', en: 'Discover members', es: 'Descubrir miembros', fr: 'Découvrir les membres')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => DiscoveryScreen(currentUserId: user.uid),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.campaign_outlined),
-                              label: Text(_mainText(ar: 'مشاهدة الإعلانات', en: 'Watch ads', es: 'Ver anuncios', fr: 'Regarder les publicités')),
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const AdViewingScreen(),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.video_library_outlined),
-                              label: const Text('Media Workspace'),
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const MediaWorkspaceScreen(),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.card_giftcard_outlined),
-                      label: Text(_mainText(ar: 'مركز المكافآت', en: 'Rewards center', es: 'Centro de recompensas', fr: 'Centre des récompenses')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const RewardCenterScreen()),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: Text(_mainText(ar: 'المحفظة', en: 'Wallet', es: 'Cartera', fr: 'Portefeuille')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => WalletScreen(userId: user.uid),
-                        ),
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.meeting_room_outlined),
-                      label: Text(_mainText(ar: 'الغرف والمجتمعات', en: 'Rooms and communities', es: 'Salas y comunidades', fr: 'Salons et communautés')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => RoomsScreen(userId: userId),
-                        ),
-                      ),
-                    ),
+  Widget build(BuildContext context) => Semantics(
+    label: _mainText(ar: 'المشهد الرئيسي بانتظار أصل تشغيلي معتمد', en: 'Home scene awaiting an approved production asset', es: 'Escena de inicio pendiente de un recurso aprobado', fr: 'Scène d’accueil en attente d’un élément approuvé'),
+    child: ColoredBox(
+      key: const ValueKey('member-home-awaiting-approved-production-scene'),
+      color: Theme.of(context).brightness == Brightness.light
+          ? const Color(0xFFE4EDF4) : const Color(0xFF101A2D),
+      child: const SizedBox.expand(),
+    ),
+  );
+}
 
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.storefront_outlined),
-                      label: Text(_mainText(ar: 'المتجر', en: 'Shop', es: 'Tienda', fr: 'Boutique')),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ShopScreen(userId: user.uid),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+class _MemberAdsHub extends StatelessWidget {
+  const _MemberAdsHub();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(destinationFor(MemberSection.ads).label)),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final pair in <(MemberSection, Widget)>[
+          (MemberSection.watchAds, const AdViewingScreen()),
+          (MemberSection.featuredAds, const FeaturedAdsScreen()),
+          (MemberSection.advertisingRequest, const AdvertisingIntakeScreen(kind: 'direct_advertiser')),
+          (MemberSection.rewards, const RewardCenterScreen()),
+        ])
+          Card(child: ListTile(
+            leading: Icon(destinationFor(pair.$1).icon),
+            title: Text(destinationFor(pair.$1).label),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              settings: RouteSettings(name: pair.$1 == MemberSection.featuredAds ? 'member-featured-ads' : pair.$1.name),
+              builder: (_) => pair.$2,
+            )),
+          )),
+      ],
+    ),
+  );
+}
 
-              ],
-            ),
-          ),
-        ),
+class _MemberAppCenter extends StatelessWidget {
+  const _MemberAppCenter();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(destinationFor(MemberSection.apps).label)),
+    body: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(16),
+        children: [
+          MawddaAppDownloads(isLight: Theme.of(context).brightness == Brightness.light),
+          const SizedBox(height: 16),
+          Text(_mainText(
+            ar: 'خدمات صناعة التطبيقات والمنتجات الرقمية: قريباً.',
+            en: 'Application creation and digital product services: coming soon.',
+            es: 'Creación de aplicaciones y productos digitales: próximamente.',
+            fr: 'Création d’applications et produits numériques : bientôt.',
+          ), textAlign: TextAlign.center),
+        ],
       ),
-    );
-  }
+    )),
+  );
+}
+
+class _MemberLanguageScreen extends StatelessWidget {
+  const _MemberLanguageScreen();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(destinationFor(MemberSection.language).label)),
+    body: ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguageService.currentLocale,
+      builder: (context, locale, _) => ListView(
+        children: [
+          for (final option in AppLanguageService.supportedLocales)
+            ListTile(
+              title: Text(AppLanguageService.labelFor(option.languageCode)),
+              selected: locale.languageCode == option.languageCode,
+              trailing: locale.languageCode == option.languageCode ? const Icon(Icons.check) : null,
+              onTap: () => AppLanguageService.setLanguage(option.languageCode),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _MessagePanel extends StatelessWidget {

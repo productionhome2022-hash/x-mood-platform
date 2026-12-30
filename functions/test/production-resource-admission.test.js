@@ -2,7 +2,20 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { requireVerifiedMediaBucketName, featuredAdEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket, requireExactAuditArchiveBucketMetadata } = require("../lib/production-resource-admission");
+const { requireVerifiedMediaBucketName, featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, verifiedMediaTriggerBucket, requireVerifiedMediaEventBucket, requireExactAuditArchiveBucketMetadata } = require("../lib/production-resource-admission");
+test("provider emulator rejects foreign hosts, malformed endpoints and conflicting project identity",()=>{
+  const local={FIRESTORE_EMULATOR_HOST:"127.0.0.1:8080"};
+  assert.equal(providerEmulatorSessionAvailable(local),true);
+  assert.equal(providerEmulatorSessionAvailable({...local,GCLOUD_PROJECT:"mawda-app-2026",FIREBASE_CONFIG:'{"projectId":"mawda-app-2026"}'}),true);
+  for(const env of [{},{FIRESTORE_EMULATOR_HOST:"localhost:8080"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:0"},{FIRESTORE_EMULATOR_HOST:"127.0.0.1:65536"},{FIRESTORE_EMULATOR_HOST:" evil:8080"},
+    {...local,GCLOUD_PROJECT:"foreign"},{...local,GCP_PROJECT:"foreign"},{...local,GOOGLE_CLOUD_PROJECT:"foreign"},
+    {...local,FIREBASE_CONFIG:'{"project_id":"foreign"}'},{...local,FIREBASE_CONFIG:"[]"},
+    {...local,FIREBASE_CONFIG:"bad-json"},{...local,FIREBASE_CONFIG:'{"projectId":1}'},
+    {...local,GCLOUD_PROJECT:"mawda-app-2026",GCP_PROJECT:"foreign"}]){
+    assert.equal(providerEmulatorSessionAvailable(env),false);
+    assert.equal(featuredAdEmulatorSessionAvailable({...env,FUNCTIONS_EMULATOR:"true"}),false);
+  }
+});
 const production = { GCLOUD_PROJECT: "mawda-app-2026" };
 const fixture = "fixture-only-media-name"; // pure test string; never configured as a live resource
 const record = (overrides={}) => JSON.stringify({

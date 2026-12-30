@@ -1,6 +1,7 @@
 import '../widgets/language_switcher_button.dart';
 import '../services/app_language_service.dart';
 import 'biometric_verification_screen.dart';
+import 'dart:async';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -49,13 +50,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late Future<Map<String, dynamic>> _profileFuture;
   late Future<bool> _sovereignAdmission;
   final SuperAdminSecurityService _ownerSecurity = SuperAdminSecurityService();
+  late final String _profileViewerUid;
+  late final StreamSubscription<User?> _profileAuthSubscription;
+  bool _profileSessionInvalidated = false;
+
+  bool get _profileSessionCurrent => !_profileSessionInvalidated &&
+      _profileViewerUid.isNotEmpty &&
+      widget.currentUserId == _profileViewerUid &&
+      FirebaseAuth.instance.currentUser?.uid == _profileViewerUid;
+
+  void _invalidateProfileSession() {
+    if (!mounted || _profileSessionInvalidated) return;
+    setState(() => _profileSessionInvalidated = true);
+  }
 
   @override
   void initState() {
     super.initState();
+    _profileViewerUid = widget.currentUserId;
+    _profileSessionInvalidated = FirebaseAuth.instance.currentUser?.uid != _profileViewerUid;
+    _profileAuthSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) {
+        if (user?.uid != _profileViewerUid) _invalidateProfileSession();
+      },
+      onError: (Object _) => _invalidateProfileSession(),
+    );
     _profileFuture = _loadProfile();
     _sovereignAdmission = _checkOwnSovereignAdmission();
-    if (widget.profileUserId != widget.currentUserId) {
+    if (_profileSessionCurrent && widget.profileUserId != widget.currentUserId) {
       _loadTargetBlockState();
     }
   }
@@ -63,8 +85,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void didUpdateWidget(covariant ProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.currentUserId != widget.currentUserId ||
-        oldWidget.profileUserId != widget.profileUserId) {
+    if (oldWidget.currentUserId != widget.currentUserId) {
+      _profileSessionInvalidated = true;
+      return;
+    }
+    if (_profileSessionCurrent && oldWidget.profileUserId != widget.profileUserId) {
       _profileFuture = _loadProfile();
       _sovereignAdmission = _checkOwnSovereignAdmission();
     }
@@ -74,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// avoids an unnecessary probe for ordinary members; it never grants access.
   Future<bool> _checkOwnSovereignAdmission() async {
     final uid = widget.currentUserId;
-    if (widget.profileUserId != uid) return false;
+    if (!_profileSessionCurrent || widget.profileUserId != uid) return false;
     final account = FirebaseAuth.instance.currentUser;
     if (account == null || account.uid != uid) return false;
     try {
@@ -82,7 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (token.claims?['platformOwner'] != true ||
           token.claims?['platformOwnerUid'] != uid) return false;
       final admitted = await _ownerSecurity.hasCanonicalOwnerAdmission();
-      return admitted && mounted && widget.currentUserId == uid &&
+      return admitted && mounted && _profileSessionCurrent && widget.currentUserId == uid &&
           widget.profileUserId == uid && FirebaseAuth.instance.currentUser?.uid == uid;
     } catch (_) {
       return false;
@@ -771,19 +796,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<Map<String, dynamic>> _loadProfile() async {
+    if (!_profileSessionCurrent) return <String, dynamic>{};
+    final targetUid = widget.profileUserId;
     final callable = FirebaseFunctions.instance.httpsCallable('getMemberProfile');
     final response = await callable.call(<String, dynamic>{
-      'userId': widget.profileUserId,
+      'userId': targetUid,
     });
+    if (!_profileSessionCurrent || widget.profileUserId != targetUid) {
+      return <String, dynamic>{};
+    }
     final profile = Map<String, dynamic>.from(response.data as Map);
     for (final slot in const ['avatar', 'cover']) {
       try {
         profile['${slot}Url'] = await _memberMedia.getSafeProfileImageUrl(
-          userId: widget.profileUserId,
+          userId: targetUid,
           slot: slot,
         );
       } catch (_) {
         profile['${slot}Url'] = null;
+      }
+      if (!_profileSessionCurrent || widget.profileUserId != targetUid) {
+        return <String, dynamic>{};
       }
     }
     return profile;
@@ -791,6 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
+    unawaited(_profileAuthSubscription.cancel());
     _memberMedia.close();
     super.dispose();
   }
@@ -1085,13 +1119,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à débiter'), _profileText(ar: '${quote.grossAmount} بيتاكوينز', en: '${quote.grossAmount} BetaCoins', es: '${quote.grossAmount} BetaCoins', fr: '${quote.grossAmount} BetaCoins')),
+              _summaryRow(_profileText(ar: 'المبلغ الذي سيُخصم منك', en: 'Amount to be deducted', es: 'Importe que se descontará', fr: 'Montant à débiter'), _profileText(ar: '${quote.grossAmount} BetaCoins', en: '${quote.grossAmount} BetaCoins', es: '${quote.grossAmount} BetaCoins', fr: '${quote.grossAmount} BetaCoins')),
               _summaryRow(
                 _profileText(ar: 'عمولة المنصة (${quote.commissionPercent.toStringAsFixed(2)}%)', en: 'Platform commission (${quote.commissionPercent.toStringAsFixed(2)}%)', es: 'Comisión de la plataforma (${quote.commissionPercent.toStringAsFixed(2)}%)', fr: 'Commission de la plateforme (${quote.commissionPercent.toStringAsFixed(2)}%)'),
-                _profileText(ar: '${quote.commissionAmount} بيتاكوينز', en: '${quote.commissionAmount} BetaCoins', es: '${quote.commissionAmount} BetaCoins', fr: '${quote.commissionAmount} BetaCoins'),
+                _profileText(ar: '${quote.commissionAmount} BetaCoins', en: '${quote.commissionAmount} BetaCoins', es: '${quote.commissionAmount} BetaCoins', fr: '${quote.commissionAmount} BetaCoins'),
               ),
               const Divider(),
-              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que le membre recevra'), _profileText(ar: '${quote.netAmount} بيتاكوينز', en: '${quote.netAmount} BetaCoins', es: '${quote.netAmount} BetaCoins', fr: '${quote.netAmount} BetaCoins')),
+              _summaryRow(_profileText(ar: 'الصافي الذي سيصل للعضو', en: 'Net amount the member will receive', es: 'Importe neto que recibirá el miembro', fr: 'Montant net que le membre recevra'), _profileText(ar: '${quote.netAmount} BetaCoins', en: '${quote.netAmount} BetaCoins', es: '${quote.netAmount} BetaCoins', fr: '${quote.netAmount} BetaCoins')),
             ],
           ),
           actions: [
@@ -1125,7 +1159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _profileText(ar: 'تم التحويل: وصل ${receipt.netAmount} بيتاكوينز، وعمولة المنصة ${receipt.commissionAmount} بيتاكوينز. رقم العملية: ${receipt.transferId}', en: 'Transfer complete: ${receipt.netAmount} BetaCoins received by the member; platform commission ${receipt.commissionAmount} BetaCoins. Transaction ID: ${receipt.transferId}', es: 'Transferencia completada: el miembro recibió ${receipt.netAmount} BetaCoins; comisión de la plataforma ${receipt.commissionAmount} BetaCoins. ID de transacción: ${receipt.transferId}', fr: 'Transfert terminé : le membre a reçu ${receipt.netAmount} BetaCoins ; commission de la plateforme ${receipt.commissionAmount} BetaCoins. Identifiant de transaction : ${receipt.transferId}'),
+            _profileText(ar: 'تم التحويل: وصل ${receipt.netAmount} BetaCoins، وعمولة المنصة ${receipt.commissionAmount} BetaCoins. رقم العملية: ${receipt.transferId}', en: 'Transfer complete: ${receipt.netAmount} BetaCoins received by the member; platform commission ${receipt.commissionAmount} BetaCoins. Transaction ID: ${receipt.transferId}', es: 'Transferencia completada: el miembro recibió ${receipt.netAmount} BetaCoins; comisión de la plataforma ${receipt.commissionAmount} BetaCoins. ID de transacción: ${receipt.transferId}', fr: 'Transfert terminé : le membre a reçu ${receipt.netAmount} BetaCoins ; commission de la plateforme ${receipt.commissionAmount} BetaCoins. Identifiant de transaction : ${receipt.transferId}'),
           ),
         ),
       );
@@ -1189,10 +1223,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_profileSessionCurrent) {
+      // Do not display cached private profile data or actions across identities.
+      return Scaffold(
+        appBar: AppBar(title: const Text('X-MOOD PLATFORM')),
+        body: Center(child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            _profileText(
+              ar: 'انتهت جلسة عرض الملف. افتح الملف مجدداً بعد تسجيل الدخول.',
+              en: 'This profile session has ended. Reopen the profile after signing in.',
+              es: 'La sesión del perfil ha terminado. Vuelve a abrirlo después de iniciar sesión.',
+              fr: 'La session du profil est terminée. Rouvrez le profil après connexion.',
+            ),
+            textAlign: TextAlign.center,
+          ),
+        )),
+      );
+    }
     final isMyProfile = widget.currentUserId == widget.profileUserId;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_profileText(ar: 'الملف الشخصي | X-MOOD PLATFORM', en: 'Profile | X-MOOD PLATFORM', es: 'Perfil | X-MOOD PLATFORM', fr: 'Profil | X-MOOD PLATFORM')),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(_profileText(ar: 'الملف الشخصي | X-MOOD PLATFORM', en: 'Profile | X-MOOD PLATFORM', es: 'Perfil | X-MOOD PLATFORM', fr: 'Profil | X-MOOD PLATFORM')),
+        ),
         backgroundColor: Colors.black87,
         actions: [
           if (isMyProfile)
@@ -1224,7 +1280,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(
-                      onPressed: () => setState(() {}),
+                      onPressed: () => setState(() {
+                        _profileFuture = _loadProfile();
+                        _sovereignAdmission = _checkOwnSovereignAdmission();
+                      }),
                       child: Text(_profileText(ar: 'إعادة المحاولة', en: 'Retry', es: 'Reintentar', fr: 'Réessayer')),
                     ),
                   ],
@@ -1276,13 +1335,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           return Container(
             color: hasProfileTheme ? const Color(0xFFF3EAF8) : null,
-            child: ListView(
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: ListView(
+            key: ValueKey('member-profile-' + widget.profileUserId),
             padding: const EdgeInsets.only(bottom: 32),
             children: [
               Stack(
                 children: [
                   Container(
-                    height: 170,
+                    height: MediaQuery.sizeOf(context).width >= 900
+                        ? 230 : 170,
                     width: double.infinity,
                     color: Colors.blueGrey.shade900,
                     child: data['coverUrl'] is String
@@ -1487,7 +1553,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Chip(
                           avatar: const Icon(Icons.monetization_on_outlined, size: 18),
-                          label: Text(_profileText(ar: 'الرصيد: ${(data['coins'] as num).toInt()} بيتاكوينز', en: 'Balance: ${(data['coins'] as num).toInt()} BetaCoins', es: 'Saldo: ${(data['coins'] as num).toInt()} BetaCoins', fr: 'Solde : ${(data['coins'] as num).toInt()} BetaCoins')),
+                          label: Text(_profileText(ar: 'الرصيد: ${(data['coins'] as num).toInt()} BetaCoins', en: 'Balance: ${(data['coins'] as num).toInt()} BetaCoins', es: 'Saldo: ${(data['coins'] as num).toInt()} BetaCoins', fr: 'Solde : ${(data['coins'] as num).toInt()} BetaCoins')),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -1794,7 +1860,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.monetization_on),
-                    label: Text(_isTransferringCoins ? _profileText(ar: 'جارٍ التحويل...', en: 'Transferring...', es: 'Transfiriendo...', fr: 'Transfert en cours...') : _profileText(ar: 'إهداء بيتاكوينز', en: 'Gift BetaCoins', es: 'Regalar BetaCoins', fr: 'Offrir des BetaCoins')),
+                    label: Text(_isTransferringCoins ? _profileText(ar: 'جارٍ التحويل...', en: 'Transferring...', es: 'Transfiriendo...', fr: 'Transfert en cours...') : _profileText(ar: 'إهداء BetaCoins', en: 'Gift BetaCoins', es: 'Regalar BetaCoins', fr: 'Offrir des BetaCoins')),
                     onPressed: _isTransferringCoins ? null : _showGiftCoinsDialog,
                   ),
                 ),
@@ -1837,6 +1903,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label: Text(_profileText(ar: 'مراسلة العضو', en: 'Message member', es: 'Enviar mensaje al miembro', fr: 'Envoyer un message au membre')),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(
+                        settings: const RouteSettings(name: DirectChatScreen.stageRouteName),
                         builder: (_) => DirectChatScreen(
                           peerUid: widget.profileUserId,
                           peerName: name,
@@ -1855,16 +1922,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ],
-          ),
+                  ),
+                ),
+              ),
+            ),
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const BiometricVerificationScreen()),
-        ),
-        icon: const Icon(Icons.fingerprint),
-        label: Text(_profileText(ar: 'التحقق البيومتري', en: 'Biometric verification', es: 'Verificación biométrica', fr: 'Vérification biométrique')),
-      ));
+    );
   }
 }

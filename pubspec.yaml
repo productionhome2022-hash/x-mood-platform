@@ -38,4 +38,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/production_cinematic/initial-scope-resolution-exception/
 

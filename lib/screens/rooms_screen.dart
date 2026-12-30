@@ -1,13 +1,17 @@
 import '../widgets/language_switcher_button.dart';
+import '../services/app_language_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'chat_room_screen.dart';
 import '../widgets/responsive_room_card.dart';
 import 'room_moderation_screen.dart';
 
+enum RoomSection { all, public, rentedPrivate }
+
 class RoomsScreen extends StatefulWidget {
-  const RoomsScreen({super.key, required this.userId});
+  const RoomsScreen({super.key, required this.userId, this.section = RoomSection.all});
   final String userId;
+  final RoomSection section;
 
   @override
   State<RoomsScreen> createState() => _RoomsScreenState();
@@ -84,12 +88,12 @@ class _RoomsScreenState extends State<RoomsScreen> {
                 decoration: const InputDecoration(labelText: 'مدة الاستئجار والسعر'),
                 items: plans.map((p) => DropdownMenuItem<String>(
                   value: p['planId'] as String,
-                  child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} كوين'),
+                  child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} BetaCoins'),
                 )).toList(),
                 onChanged: (value) { if (value != null) update(() => selected = value); },
               ),
               const SizedBox(height: 8),
-              Text('السعر النهائي: ${plan['priceCoins']} كوين'),
+              Text('السعر النهائي: ${plan['priceCoins']} BetaCoins'),
             ])),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
@@ -152,7 +156,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
             initialValue: selected,
             items: plans.map((p) => DropdownMenuItem<String>(
               value: p['planId'] as String,
-              child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} كوين'),
+              child: Text('${p['name']} • ${p['durationDays']} يوم • ${p['priceCoins']} BetaCoins'),
             )).toList(),
             onChanged: (value) { if (value != null) update(() => selected = value); },
           ),
@@ -378,7 +382,11 @@ class _RoomsScreenState extends State<RoomsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الغرف والمجتمعات'),
+        title: Text(widget.section == RoomSection.public
+            ? AppLanguageService.tr(ar: 'الغرف العامة', en: 'Public rooms', es: 'Salas públicas', fr: 'Salons publics')
+            : widget.section == RoomSection.rentedPrivate
+                ? AppLanguageService.tr(ar: 'الغرف الخاصة المستأجرة', en: 'Rented private rooms', es: 'Salas privadas alquiladas', fr: 'Salons privés loués')
+                : AppLanguageService.tr(ar: 'الغرف والمجتمعات', en: 'Rooms and communities', es: 'Salas y comunidades', fr: 'Salons et communautés')),
         actions: [
           IconButton(
             tooltip: 'تحديث',
@@ -408,13 +416,19 @@ class _RoomsScreenState extends State<RoomsScreen> {
             );
           }
           final data = snapshot.data ?? const <String, dynamic>{};
+          bool includesRoom(Map<String, dynamic> room) =>
+              widget.section == RoomSection.all ||
+              (widget.section == RoomSection.public && room['kind'] == 'public') ||
+              (widget.section == RoomSection.rentedPrivate && room['kind'] == 'private');
           final joined = (data['joined'] as List<dynamic>? ?? const [])
               .whereType<Map>()
               .map((room) => Map<String, dynamic>.from(room))
+              .where(includesRoom)
               .toList();
           final discoverable = (data['discoverable'] as List<dynamic>? ?? const [])
               .whereType<Map>()
               .map((room) => Map<String, dynamic>.from(room))
+              .where(includesRoom)
               .toList();
           return Align(
             alignment: AlignmentDirectional.topCenter,
@@ -426,6 +440,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
               Row(
                 children: [
                   Expanded(child: Text('غرفي', style: Theme.of(context).textTheme.titleLarge)),
+                  if (widget.section != RoomSection.public)
                   FilledButton.tonalIcon(
                     onPressed: _joining ? null : _rentRoom,
                     icon: const Icon(Icons.add_home_work_outlined),
@@ -441,16 +456,18 @@ class _RoomsScreenState extends State<RoomsScreen> {
                 )
               else
                 ...joined.map((room) => _roomCard(room, joined: true)),
-              const SizedBox(height: 20),
-              Text('غرف عامة متاحة', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              if (discoverable.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text('لا توجد غرف عامة مناسبة متاحة حالياً.'),
-                )
-              else
-                ...discoverable.map((room) => _roomCard(room, joined: false)),
+              if (widget.section != RoomSection.rentedPrivate) ...[
+                const SizedBox(height: 20),
+                Text('غرف عامة متاحة', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                if (discoverable.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Text('لا توجد غرف عامة مناسبة متاحة حالياً.'),
+                  )
+                else
+                  ...discoverable.map((room) => _roomCard(room, joined: false)),
+              ],
                 ],
               ),
             ),

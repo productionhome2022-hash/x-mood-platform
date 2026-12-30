@@ -1,5 +1,8 @@
 import '../widgets/language_switcher_button.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/owner_workspace_sections.dart';
+import '../services/app_language_service.dart';
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -24,6 +27,9 @@ import 'owner_advertising_intake_screen.dart';
 import 'owner_production_applications_screen.dart';
 import 'capacity_media_management_screen.dart';
 import 'call_usage_policy_screen.dart';
+
+String _ownerLayoutText(String ar, String en, String es, String fr) =>
+    AppLanguageService.tr(ar: ar, en: en, es: es, fr: fr);
 
 class SuperAdminScreen extends StatefulWidget {
   const SuperAdminScreen({super.key});
@@ -69,17 +75,43 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
   int _minimumAge = 16;
   String? _error;
   late Future<bool> _ownerEntry;
+  late final StreamSubscription<User?> _ownerAuthSubscription;
+  bool _ownerSessionInvalidated = false;
+  String? _admittedOwnerUid;
+  String? _entryOwnerUid;
 
   @override
   void initState() {
     super.initState();
+    _entryOwnerUid = FirebaseAuth.instance.currentUser?.uid;
+    _ownerAuthSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      (user) {
+        if (user?.uid != _entryOwnerUid) _invalidateOwnerSession();
+      },
+      onError: (Object _) => _invalidateOwnerSession(),
+    );
     _ownerEntry = _verifyOwnerEntry();
+  }
+
+  void _invalidateOwnerSession() {
+    // A cached sovereign page is never reused across sessions, even if the
+    // original UID later signs back in. Reopen through the verified profile.
+    if (!mounted || _ownerSessionInvalidated) return;
+    setState(() {
+      _ownerSessionInvalidated = true;
+      _admittedOwnerUid = null;
+    });
   }
 
   Future<bool> _verifyOwnerEntry() async {
     try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (_ownerSessionInvalidated || uid == null || uid != _entryOwnerUid) return false;
       final admitted = await _service.hasCanonicalOwnerAdmission();
-      if (!mounted || !admitted) return false;
+      if (!mounted || _ownerSessionInvalidated || !admitted || FirebaseAuth.instance.currentUser?.uid != uid) {
+        return false;
+      }
+      _admittedOwnerUid = uid;
       _loadOverview();
       _loadCatalog();
       return true;
@@ -90,6 +122,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
 
   @override
   void dispose() {
+    unawaited(_ownerAuthSubscription.cancel());
     _memberUidController.dispose();
     _commissionPercentController.dispose();
     super.dispose();
@@ -970,7 +1003,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('تأكيد إعدادات تحويل الكوينز'),
+        title: const Text('تأكيد إعدادات تحويل BetaCoins'),
         content: Text(
           'الحالة الجديدة: ${_transferEnabled ? 'التحويلات مفعّلة' : 'التحويلات متوقفة'}\n'
           'عمولة المنصة: ${percent.toStringAsFixed(2)}%.\n'
@@ -999,7 +1032,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
       await _loadOverview();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ إعدادات تحويل الكوينز وتسجيلها في سجل التدقيق.')),
+        const SnackBar(content: Text('تم حفظ إعدادات تحويل BetaCoins وتسجيلها في سجل التدقيق.')),
       );
     } on FirebaseFunctionsException catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
@@ -1378,27 +1411,60 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<bool>(
-    future: _ownerEntry,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
-      if (snapshot.data != true) {
-        return const Scaffold(body: Center(child: Text('الوصول غير متاح حتى اكتمال التحقق الخادمي.')));
-      }
-      return _buildAdmittedDashboard(context);
-    },
+      future: _ownerEntry,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        // Never display cached owner data after the authenticated identity
+        // changes. The independent server admission and action checks remain.
+        if (_ownerSessionInvalidated || snapshot.data != true ||
+            _admittedOwnerUid == null ||
+            FirebaseAuth.instance.currentUser?.uid != _admittedOwnerUid) {
+          return Scaffold(body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _ownerLayoutText('الوصول غير متاح حتى اكتمال التحقق الخادمي.', 'Access is unavailable until server verification succeeds.', 'Acceso no disponible hasta completar la verificación del servidor.', 'Accès indisponible jusqu’à la vérification serveur.'),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  if (!_ownerSessionInvalidated && _entryOwnerUid != null && FirebaseAuth.instance.currentUser?.uid == _entryOwnerUid)
+                    OutlinedButton(
+                      onPressed: () => setState(() {
+                        _admittedOwnerUid = null;
+                        _ownerEntry = _verifyOwnerEntry();
+                      }),
+                      child: Text(_ownerLayoutText('إعادة التحقق','Verify again','Verificar otra vez','Vérifier à nouveau')),
+                    ),
+                ],
+              ),
+            ),
+          ));
+        }
+        return _buildAdmittedDashboard(context);
+      },
   );
 
-  Widget _buildAdmittedDashboard(BuildContext context) => Scaffold(
+  Widget _buildAdmittedDashboard(BuildContext context) {
+    final viewport = MediaQuery.sizeOf(context);
+    return Scaffold(
     appBar: AppBar(
-      title: const Text('غرفة عمليات مالك X-MOOD PLATFORM'),
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(_ownerLayoutText('Super Owner | X-MOOD PLATFORM', 'Super Owner | X-MOOD PLATFORM', 'Super Owner | X-MOOD PLATFORM', 'Super Owner | X-MOOD PLATFORM')),
+      ),
       actions: [
         IconButton(
           tooltip: 'تسجيل خروج المالك',
           onPressed: _signOutOwner,
           icon: const Icon(Icons.logout),
         ),
+        if (viewport.width >= 840) ...[
         IconButton(
           tooltip: 'مراجعة البلاغات والاستئنافات',
           onPressed: () => Navigator.of(context).push(MaterialPageRoute(
@@ -1420,6 +1486,28 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
           )),
           icon: const Icon(Icons.storage_outlined),
         ),
+        ] else
+          PopupMenuButton<String>(
+            tooltip: _ownerLayoutText('عمليات سريعة','Quick operations','Operaciones rápidas','Opérations rapides'),
+            onSelected: (action) {
+              switch (action) {
+                case 'reports':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SafetyReviewScreen()));
+                  break;
+                case 'broadcast':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OwnerRoomLiveStreamScreen()));
+                  break;
+                case 'capacity':
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CapacityMediaManagementScreen()));
+                  break;
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'reports', child: Text(_ownerLayoutText('مراجعة البلاغات والاستئنافات','Reports and appeals','Informes y apelaciones','Signalements et recours'))),
+              PopupMenuItem(value: 'broadcast', child: Text(_ownerLayoutText('إرسال بث مباشر إلى غرفة','Live room broadcast','Emisión en directo a sala','Diffusion en direct en salon'))),
+              PopupMenuItem(value: 'capacity', child: Text(_ownerLayoutText('إدارة السعة وحصص الوسائط','Media capacity and quotas','Capacidad y cuotas de medios','Capacité et quotas média'))),
+            ],
+          ),
         IconButton(
           tooltip: 'تحديث المؤشرات',
           onPressed: _loadingOverview ? null : _loadOverview,
@@ -1427,9 +1515,70 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
         ),
       ],
     ),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
+    body: SafeArea(
+      child: OwnerWorkspaceSections(
+        sections: [
+          OwnerWorkspaceSection(
+            id: 'overview',
+            label: _ownerLayoutText('نظرة عامة', 'Overview', 'Resumen', 'Vue d’ensemble'),
+            icon: Icons.dashboard_outlined,
+            children: _sectionOverview(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'rooms',
+            label: _ownerLayoutText('الغرف والمجتمعات والخدمات', 'Rooms, communities and services', 'Salas, comunidades y servicios', 'Salons, communautés et services'),
+            icon: Icons.meeting_room_outlined,
+            children: _sectionRooms(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'cloud',
+            label: _ownerLayoutText('السحابة ودورة حياة البيانات', 'Cloud and data lifecycle', 'Nube y ciclo de datos', 'Cloud et cycle des données'),
+            icon: Icons.cloud_outlined,
+            children: _sectionCloud(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'store',
+            label: _ownerLayoutText('كتالوج المتجر', 'Store catalog', 'Catálogo de tienda', 'Catalogue de boutique'),
+            icon: Icons.storefront_outlined,
+            children: _sectionStore(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'registration',
+            label: _ownerLayoutText('التسجيل والأهلية', 'Registration and eligibility', 'Registro y elegibilidad', 'Inscription et admissibilité'),
+            icon: Icons.how_to_reg_outlined,
+            children: _sectionRegistration(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'media',
+            label: _ownerLayoutText('مراجعة ملفات الأعضاء والضيوف', 'Member and guest media', 'Archivos de miembros e invitados', 'Fichiers des membres et invités'),
+            icon: Icons.perm_media_outlined,
+            children: _sectionMedia(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'finance',
+            label: _ownerLayoutText('الإعدادات المالية', 'Financial settings', 'Ajustes financieros', 'Paramètres financiers'),
+            icon: Icons.account_balance_wallet_outlined,
+            children: _sectionFinance(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'members',
+            label: _ownerLayoutText('إدارة وصول الأعضاء', 'Member access', 'Acceso de miembros', 'Accès des membres'),
+            icon: Icons.manage_accounts_outlined,
+            children: _sectionMembers(context),
+          ),
+          OwnerWorkspaceSection(
+            id: 'security',
+            label: _ownerLayoutText('الضوابط والتدقيق', 'Security and audit', 'Seguridad y auditoría', 'Sécurité et audit'),
+            icon: Icons.verified_user_outlined,
+            children: _sectionSecurity(context),
+          ),
+        ],
+      ),
+    ),
+    );
+  }
+
+  List<Widget> _sectionOverview(BuildContext context) => [
         const PlatformBrandLockup(compact: true),
         const SizedBox(height: 12),
         Card(
@@ -1460,11 +1609,26 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             child: CircularProgressIndicator(),
           ))
         else if (_overview != null) ...[
-          _metric('الأعضاء المسجلون', _overview!['memberCount'], Icons.people_outline),
-          _metric('الغرف', _overview!['roomCount'], Icons.forum_outlined),
-          _metric('عمليات تحويل الكوينز', _overview!['transferCount'], Icons.account_balance_wallet_outlined),
+          LayoutBuilder(builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 740
+                ? 3
+                : constraints.maxWidth >= 480 ? 2 : 1;
+            const gap = 8.0;
+            final cardWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                SizedBox(width: cardWidth, child: _metric('الأعضاء المسجلون', _overview!['memberCount'], Icons.people_outline)),
+                SizedBox(width: cardWidth, child: _metric('الغرف', _overview!['roomCount'], Icons.forum_outlined)),
+                SizedBox(width: cardWidth, child: _metric('عمليات تحويل BetaCoins', _overview!['transferCount'], Icons.account_balance_wallet_outlined)),
+              ],
+            );
+          }),
         ],
-        const SizedBox(height: 16),
+      ];
+
+  List<Widget> _sectionRooms(BuildContext context) => [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1493,7 +1657,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
                       builder: (_) => const EconomyPricingScreen(),
                     )),
                     icon: const Icon(Icons.account_balance_outlined),
-                    label: const Text('إدارة أسعار الكوينز والإعلانات'),
+                    label: const Text('إدارة أسعار BetaCoins والإعلانات'),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1570,7 +1734,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
                       builder: (_) => const OwnerCoinPurchaseScreen(),
                     )),
                     icon: const Icon(Icons.payments_outlined),
-                    label: const Text('طلبات شراء الكوينز والتحقق اليدوي'),
+                    label: const Text('طلبات شراء BetaCoins والتحقق اليدوي'),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1621,7 +1785,9 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+      ];
+
+  List<Widget> _sectionCloud(BuildContext context) => [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1684,7 +1850,9 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+      ];
+
+  List<Widget> _sectionStore(BuildContext context) => [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1723,7 +1891,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(item['name'] as String? ?? item['itemId'] as String? ?? 'عنصر'),
                   subtitle: Text(
-                    '${item['priceCoins'] ?? 0} كوين • '
+                    '${item['priceCoins'] ?? 0} BetaCoins • '
                     '${item['active'] == true ? 'منشور' : 'غير منشور'} • '
                     '${item['purchaseEnabled'] == true && item['fulfillmentReady'] == true ? 'الشراء مفعّل' : 'الشراء معطّل'}',
                   ),
@@ -1737,7 +1905,9 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ),
-        const Divider(height: 32),
+      ];
+
+  List<Widget> _sectionRegistration(BuildContext context) => [
         Text('سياسة التسجيل والأهلية', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Card(
@@ -1785,7 +1955,9 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ),
-        const Divider(height: 32),
+      ];
+
+  List<Widget> _sectionMedia(BuildContext context) => [
         Text('مراجعة ملفات الأعضاء والضيوف', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Card(
@@ -1933,8 +2105,10 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ),
-        const Divider(height: 32),
-        Text('التحكم المالي وتحويل الكوينز', style: Theme.of(context).textTheme.titleMedium),
+      ];
+
+  List<Widget> _sectionFinance(BuildContext context) => [
+        Text('التحكم المالي وتحويل BetaCoins', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -1944,7 +2118,7 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('السماح بتحويل الكوينز'),
+                  title: const Text('السماح بتحويل BetaCoins'),
                   subtitle: const Text('إيقاف التحويلات الجديدة من الخادم فور حفظ الإعداد.'),
                   value: _transferEnabled,
                   onChanged: _savingTransferSettings ? null : (value) {
@@ -1973,14 +2147,16 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
                   ),
                 ),
                 const Text(
-                  'هذا التحكم يخص تحويلات الأعضاء فقط. شحن الكوينز والمشتريات والاسترداد لا تُعرض كعمليات فعّالة قبل بناء وربط بواباتها الموثوقة.',
+                  'هذا التحكم يخص تحويلات الأعضاء فقط. شحن BetaCoins والمشتريات والاسترداد لا تُعرض كعمليات فعّالة قبل بناء وربط بواباتها الموثوقة.',
                   style: TextStyle(fontSize: 12),
                 ),
               ],
             ),
           ),
         ),
-        const Divider(height: 32),
+      ];
+
+  List<Widget> _sectionMembers(BuildContext context) => [
         Text('إدارة وصول الأعضاء', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         TextField(
@@ -2132,7 +2308,9 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
             ),
           ),
         ],
-        const Divider(height: 32),
+      ];
+
+  List<Widget> _sectionSecurity(BuildContext context) => [
         Text('ضوابط المالك', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         SizedBox(
@@ -2160,9 +2338,8 @@ class _SuperAdminScreenState extends State<SuperAdminScreen> {
           title: Text('صلاحيات المشرفين محدودة بالغرف'),
           subtitle: Text('لا يستطيع مشرف الغرفة منح نفسه صلاحيات مالك المنصة أو إدارة أقسامها.'),
         ),
-      ],
-    ),
-  );
+      ];
+
 }
 
 

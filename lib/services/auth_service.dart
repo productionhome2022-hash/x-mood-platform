@@ -13,10 +13,17 @@ class AuthService {
   Future<UserCredential> signInWithEmail({required String email, required String password}) =>
       _firebaseAuth.signInWithEmailAndPassword(email: email.trim(), password: password);
 
+  // Account creation must be authorized before the provider creates a UID.
+  // There is no verified canonical pre-creation adapter in this release.
+  // Keep the entry points explicit and fail closed instead of creating orphan
+  // accounts or bypassing the one-device/guest admission requirements.
   Future<UserCredential> signUpWithEmail({required String email, required String password}) =>
-      _firebaseAuth.createUserWithEmailAndPassword(email: email.trim(), password: password);
+      Future.error(FirebaseAuthException(code: 'admission-unavailable',
+        message: 'Canonical membership admission is not available.'));
 
-  Future<UserCredential> signInAsGuest() => _firebaseAuth.signInAnonymously();
+  Future<UserCredential> signInAsGuest() =>
+      Future.error(FirebaseAuthException(code: 'admission-unavailable',
+        message: 'Canonical guest admission is not available.'));
 
   /// End the guest session first, then return to the external landing screen.
   /// Membership registration is independent and must not link this UID.
@@ -60,7 +67,14 @@ class AuthService {
 
   Future<void> signOut() async {
     // Deactivate this device's server-side FCM token before invalidating auth.
-    await PushNotificationService().unregister();
-    await _firebaseAuth.signOut();
+    final uid = _firebaseAuth.currentUser?.uid;
+    try {
+      await PushNotificationService().unregister().timeout(const Duration(seconds: 3));
+    } catch (_) {
+      // Notification transport failure must not block explicit sign-out.
+    }
+    if (_firebaseAuth.currentUser?.uid == uid) {
+      await _firebaseAuth.signOut();
+    }
   }
 }

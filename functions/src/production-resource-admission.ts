@@ -86,8 +86,30 @@ export function requireExactAuditArchiveBucketMetadata(metadata: unknown, name: 
   if (record.name !== name || String(record.projectNumber ?? "") !== PRODUCTION_PROJECT_NUMBER) throw new Error("AUDIT_ARCHIVE_BUCKET_IDENTITY_UNVERIFIED");
 }
 
-/** Existing featured ads evidence provider is local emulator-only. */
-export function featuredAdEmulatorSessionAvailable(env: RuntimeEnv): boolean {
+/** Source-only provider emulator gates require an exact local endpoint and
+ * reject inconsistent production project identifiers. Network isolation
+ * remains separately mandatory in the verified emulator launcher. */
+export function providerEmulatorSessionAvailable(env: RuntimeEnv): boolean {
   const endpoint = /^127\.0\.0\.1:([1-9]\d{0,4})$/.exec(env.FIRESTORE_EMULATOR_HOST ?? "");
-  return env.FUNCTIONS_EMULATOR === "true" && endpoint !== null && Number(endpoint[1]) <= 65535;
+  if (!endpoint || Number(endpoint[1]) > 65535) return false;
+  const projects = [env.GCLOUD_PROJECT, env.GCP_PROJECT, env.GOOGLE_CLOUD_PROJECT]
+    .filter((value): value is string => value !== undefined);
+  if (env.FIREBASE_CONFIG !== undefined) {
+    try {
+      const cfg = JSON.parse(env.FIREBASE_CONFIG);
+      if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) return false;
+      for (const key of ["projectId", "project_id"]) {
+        if (cfg[key] !== undefined) {
+          if (typeof cfg[key] !== "string") return false;
+          projects.push(cfg[key]);
+        }
+      }
+    } catch { return false; }
+  }
+  return projects.every(project => project === PRODUCTION_PROJECT_ID);
+}
+
+/** Featured-ad HTTP/event sessions also require the Functions Emulator. */
+export function featuredAdEmulatorSessionAvailable(env: RuntimeEnv): boolean {
+  return env.FUNCTIONS_EMULATOR === "true" && providerEmulatorSessionAvailable(env);
 }

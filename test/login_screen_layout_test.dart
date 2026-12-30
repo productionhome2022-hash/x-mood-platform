@@ -5,442 +5,158 @@ import 'package:x_mood_app/services/app_language_service.dart';
 import 'package:x_mood_app/services/app_theme_service.dart';
 import 'package:x_mood_app/widgets/language_switcher_button.dart';
 import 'package:x_mood_app/widgets/platform_brand_lockup.dart';
+import 'package:x_mood_app/widgets/platform_brand_tagline.dart';
 import 'package:x_mood_app/widgets/theme_switcher_button.dart';
 import 'package:x_mood_app/widgets/x_mood_app_downloads.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('pre-auth landing renders public controls, login fields, in-card distribution and five static marketing benefits', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('en');
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
+  Future<void> boot(WidgetTester tester, Size size, TargetPlatform platform,
+      {String locale = 'en', ThemeMode mode = ThemeMode.dark,
+      double pixelRatio = 1, FakeViewPadding padding = const FakeViewPadding()}) async {
+    final oldLocale = AppLanguageService.currentLocale.value;
+    final oldMode = AppThemeService.currentMode.value;
+    AppLanguageService.currentLocale.value = Locale(locale);
+    AppThemeService.currentMode.value = mode;
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = pixelRatio;
+    tester.view.padding = padding;
     addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
+      AppLanguageService.currentLocale.value = oldLocale;
+      AppThemeService.currentMode.value = oldMode;
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
+      tester.view.resetPadding();
     });
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(platform: platform),
+      home: const LoginScreen(),
+    ));
     await tester.pumpAndSettle();
-    expect(find.text('Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('wide landing uses the approved dark header, one identity statement and no protected navigation', (tester) async {
+    await boot(tester, const Size(1440, 900), TargetPlatform.linux);
+    expect(find.byKey(const ValueKey('landing-dark-header')), findsOneWidget);
+    expect(find.byType(PlatformBrandLockup), findsOneWidget);
+    expect(find.byType(PlatformBrandTagline), findsOneWidget);
+    expect(find.byType(LanguageSwitcherButton), findsOneWidget);
+    expect(find.byType(ThemeSwitcherButton), findsOneWidget);
     expect(find.byIcon(Icons.logout), findsOneWidget);
-    expect(find.text('Public & Private Rooms'), findsOneWidget);
-    expect(find.text('Media Workspace'), findsOneWidget);
-    expect(find.text('Private Stores & Economy'), findsOneWidget);
-    expect(find.text('Ads'), findsOneWidget);
+    expect(find.text('Public & Private Rooms'), findsNothing);
+    expect(find.text('Media Workspace'), findsNothing);
+    expect(find.text('Ads'), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.byType(MawddaAppDownloads), findsOneWidget);
-    expect(find.ancestor(of: find.byType(MawddaAppDownloads), matching: find.byType(Form)), findsOneWidget);
     expect(find.text('High Security & Privacy'), findsOneWidget);
-    expect(find.text('Instant & Secure Communication'), findsOneWidget);
-    expect(find.text('A Diverse Global Community'), findsOneWidget);
     expect(find.text('A Fully Integrated Digital Economy'), findsOneWidget);
     expect(find.text('Unique Features & Exceptional Experience'), findsOneWidget);
-    expect(find.text('Terms — pending approval'), findsOneWidget);
-    expect(find.text('Support — pending activation'), findsOneWidget);
+    final header = tester.getRect(find.byKey(const ValueKey('landing-dark-header')));
+    final logo = tester.getRect(find.byType(PlatformBrandLockup));
+    expect(logo.left, lessThan(header.center.dx));
+    expect(header.contains(logo.center), isTrue);
+    expect(header.contains(tester.getCenter(find.byType(PlatformBrandTagline))), isTrue);
   });
 
-  testWidgets('Arabic desktop landing keeps the cinematic scene left and account panel right', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
-    await tester.pumpAndSettle();
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(hero.center.dx, lessThan(account.center.dx));
-  });
+  for (final l in ['ar', 'en', 'es', 'fr']) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('desktop $l ${mode.name} keeps logo left and account panel full height', (tester) async {
+        await boot(tester, const Size(1440, 900), TargetPlatform.linux, locale: l, mode: mode);
+        final hero = tester.getRect(find.byKey(const ValueKey('landing-cinematic-background')));
+        final panel = tester.getRect(find.byKey(const ValueKey('landing-full-height-account-panel')));
+        expect(panel.top, hero.top);
+        expect(panel.bottom, hero.bottom);
+        expect((l == 'ar') ? panel.center.dx > hero.center.dx : panel.center.dx < hero.center.dx, isTrue);
+        final image = tester.widget<Image>(find.byKey(const ValueKey('landing-cinematic-background')));
+        final path = (image.image as AssetImage).assetName;
+        expect(path, contains(mode == ThemeMode.light ? 'desktop-day-1672x941' : 'desktop-night-1672x941'));
+        expect(tester.getCenter(find.byType(PlatformBrandLockup)).dx, lessThan(350));
+        final header = tester.widget<Container>(find.byKey(const ValueKey('landing-dark-header')));
+        expect(header.color, const Color(0xFF0A0E20));
+      });
+    }
+  }
 
-  testWidgets('LTR desktop landing places the account panel left and keeps the scene right', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('en');
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
+  for (final profile in <(Size, TargetPlatform, double)>[
+    (const Size(393, 852), TargetPlatform.android, 1),
+    (const Size(720, 1624), TargetPlatform.android, 3),
+    (const Size(1624, 720), TargetPlatform.android, 3),
+    (const Size(980, 2200), TargetPlatform.android, 1),
+    (const Size(852, 393), TargetPlatform.android, 1),
+    (const Size(980, 1800), TargetPlatform.android, 1),
+    (const Size(1024, 1366), TargetPlatform.iOS, 1),
+    (const Size(1366, 768), TargetPlatform.iOS, 1),
+  ]) {
+    testWidgets('handheld ${profile.$1} ${profile.$2.name} has no scene or password form', (tester) async {
+      await boot(tester, profile.$1, profile.$2, locale: 'ar', pixelRatio: profile.$3,
+          padding: const FakeViewPadding(top: 18));
+      expect(find.byKey(const ValueKey('landing-cinematic-background')), findsNothing);
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.byType(PlatformBrandLockup), findsOneWidget);
+      expect(find.byType(LanguageSwitcherButton), findsOneWidget);
+      expect(find.text('Google Sign-In'), findsOneWidget);
+      expect(find.text('Email Secure Link'), findsOneWidget);
+      expect(find.text('الدخول كضيف'), findsOneWidget);
+      expect(find.byType(MawddaAppDownloads), findsOneWidget);
+      final header = tester.getRect(find.byKey(const ValueKey('landing-dark-header')));
+      final logo = tester.getRect(find.byType(PlatformBrandLockup));
+      expect(header.top, greaterThan(0));
+      expect(logo.left, greaterThanOrEqualTo(0));
+      expect(logo.center.dx, lessThan(header.center.dx));
+      expect(tester.getCenter(find.byType(LanguageSwitcherButton)).dx,
+          closeTo(profile.$1.width / profile.$3 / 2, 2));
     });
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
-    await tester.pumpAndSettle();
-    final account = tester.getRect(find.text('Log In to Your Account'));
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    expect(account.center.dx, lessThan(hero.center.dx));
-  });
+  }
 
-  testWidgets('desktop pre-auth navigation keeps Media Workspace immediately beside Ads', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('en');
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(home: const LoginScreen()));
-    await tester.pumpAndSettle();
-    final media = tester.getCenter(find.text('Media Workspace'));
-    final ads = tester.getCenter(find.text('Ads'));
-    final stores = tester.getCenter(find.text('Private Stores & Economy'));
-    expect(ads.dx, greaterThan(media.dx));
-    expect(stores.dx, greaterThan(ads.dx));
-  });
-
-  testWidgets('language selector opens and applies the selected locale', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(
-      ValueListenableBuilder<Locale>(
-        valueListenable: AppLanguageService.currentLocale,
-        builder: (context, locale, _) => MaterialApp(
-          locale: locale,
-          home: const LoginScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byType(LanguageSwitcherButton));
-    await tester.pumpAndSettle();
+  testWidgets('language selector changes the displayed locale and repositions the desktop account panel', (tester) async {
+    await boot(tester, const Size(1440, 900), TargetPlatform.linux, locale: 'ar');
+    final panel = find.byKey(const ValueKey('landing-full-height-account-panel'));
+    final scene = find.byKey(const ValueKey('landing-cinematic-background'));
+    expect(tester.getCenter(panel).dx, greaterThan(tester.getCenter(scene).dx));
     await tester.tap(find.byType(LanguageSwitcherButton));
     await tester.pumpAndSettle();
-    expect(find.text('English'), findsOneWidget);
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     expect(AppLanguageService.languageCode, 'en');
     expect(find.text('Log In to Your Account'), findsOneWidget);
+    expect(tester.getCenter(panel).dx, lessThan(tester.getCenter(scene).dx));
   });
 
-  testWidgets('theme selector opens and applies light mode', (tester) async {
-    final previousMode = AppThemeService.currentMode.value;
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppThemeService.currentMode.value = ThemeMode.dark;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppThemeService.currentMode.value = previousMode;
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
-    await tester.pumpAndSettle();
+  testWidgets('theme selector changes the approved scene while both chrome bars remain dark', (tester) async {
+    await boot(tester, const Size(1440, 900), TargetPlatform.linux, locale: 'ar');
     await tester.tap(find.byType(ThemeSwitcherButton));
     await tester.pumpAndSettle();
-    expect(find.text('فاتح'), findsOneWidget);
     await tester.tap(find.text('فاتح'));
     await tester.pumpAndSettle();
     expect(AppThemeService.currentMode.value, ThemeMode.light);
+    final image = tester.widget<Image>(find.byKey(const ValueKey('landing-cinematic-background')));
+    expect((image.image as AssetImage).assetName, contains('desktop-day-1672x941'));
+    expect(tester.widget<Container>(find.byKey(const ValueKey('landing-dark-header'))).color, const Color(0xFF0A0E20));
   });
 
-  testWidgets('handheld portrait keeps the cinematic source image proportional and the full login flow visible', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(681, 1536);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final heroImage = tester.widget<Image>(
-      find.byKey(const ValueKey('landing-cinematic-background')),
-    );
-    expect(heroImage.fit, BoxFit.fitWidth);
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول الآمن'), findsOneWidget);
-    expect(find.text('إنشاء حساب جديد'), findsOneWidget);
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-    expect(find.byType(MawddaAppDownloads), findsOneWidget);
-    expect(find.byIcon(Icons.meeting_room_outlined), findsOneWidget);
+  testWidgets('unavailable Google and guest entries show only a small truthful notice, no provider access', (tester) async {
+    await boot(tester, const Size(393, 852), TargetPlatform.android);
+    for (final action in ['Google Sign-In', 'Email Secure Link', 'Continue as Guest']) {
+      await tester.ensureVisible(find.text(action));
+      await tester.tap(find.text(action));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('This service will be available soon.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    }
   });
 
-  testWidgets('Android desktop-site viewport uses the handheld landing composition', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(980, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    expect(card.top, greaterThan(hero.top));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.byIcon(Icons.meeting_room_outlined), findsOneWidget);
-  });
-
-  testWidgets('iOS desktop-site viewport keeps login card within the screen width', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('en');
-    tester.view.physicalSize = const Size(1024, 1366);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.iOS),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final card = tester.getRect(find.text('Log In to Your Account'));
-    expect(card.left, greaterThanOrEqualTo(0));
-    expect(card.right, lessThanOrEqualTo(1024));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-  });
-
-
-  testWidgets('Android portrait landing keeps login fields and actions inside viewport', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(393, 852);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(card.left, greaterThanOrEqualTo(0));
-    expect(card.right, lessThanOrEqualTo(393));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-  });
-
-  testWidgets('Android landscape landing uses a balanced two-column composition when width permits', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(852, 393);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final card = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(card.left, greaterThanOrEqualTo(0));
-    expect(card.right, lessThanOrEqualTo(852));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.byType(LanguageSwitcherButton), findsOneWidget);
-    expect(find.byType(ThemeSwitcherButton), findsOneWidget);
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    expect(hero.center.dx, lessThan(card.center.dx));
-  });
-
-  testWidgets('Android landscape desktop-site viewport restores the two-column cinematic layout', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1536, 681);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(hero.center.dx, lessThan(account.center.dx));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-  });
-
-  testWidgets('Android portrait desktop-site viewport keeps the full landing flow stacked', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(681, 1536);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(account.top, greaterThan(hero.top));
-    expect(account.left, greaterThanOrEqualTo(0));
-    expect(account.right, lessThanOrEqualTo(681));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-  });
-
-  testWidgets('iOS landscape desktop-site viewport keeps English account panel on the left', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('en');
-    tester.view.physicalSize = const Size(1366, 768);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.iOS),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final account = tester.getRect(find.text('Log In to Your Account'));
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    expect(account.center.dx, lessThan(hero.center.dx));
-    expect(find.byType(TextFormField), findsNWidgets(2));
-  });
-
-  testWidgets('Infinix X6852 Chrome portrait keeps the full login flow reachable at device pixel ratio 3', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(720, 1624);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول الآمن'), findsOneWidget);
-    expect(find.text('إنشاء حساب جديد'), findsOneWidget);
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-    expect(find.byType(MawddaAppDownloads), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Infinix X6852 Chrome landscape keeps login controls reachable', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1624, 720);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Infinix X6852 Chrome Desktop Site portrait keeps the landing flow stacked without overflow', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(980, 2200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    final hero = tester.getRect(find.byType(PlatformBrandLockup));
-    final account = tester.getRect(find.text('تسجيل الدخول إلى حسابك'));
-    expect(account.top, greaterThan(hero.top));
+  testWidgets('new desktop membership is not opened before canonical admission', (tester) async {
+    await boot(tester, const Size(1280, 900), TargetPlatform.linux);
+    await tester.ensureVisible(find.text('Create a New Account'));
+    await tester.tap(find.text('Create a New Account'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('This service will be available soon.'), findsOneWidget);
+    expect(find.text('Log In to Your Account'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('Infinix X6852 installed PWA portrait keeps login controls reachable', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(720, 1624);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Infinix X6852 installed PWA landscape keeps login controls reachable', (tester) async {
-    final previousLocale = AppLanguageService.currentLocale.value;
-    AppLanguageService.currentLocale.value = const Locale('ar');
-    tester.view.physicalSize = const Size(1624, 720);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      AppLanguageService.currentLocale.value = previousLocale;
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    await tester.pumpWidget(MaterialApp(
-      theme: ThemeData(platform: TargetPlatform.android),
-      home: const LoginScreen(),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('الدخول كضيف'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
 }

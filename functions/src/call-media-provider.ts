@@ -1,3 +1,4 @@
+import { providerEmulatorSessionAvailable, featuredAdEmulatorSessionAvailable } from "./production-resource-admission";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { callMaxDurationEnd, validateCallUsagePolicy } from "./call-usage-policy";
@@ -190,7 +191,7 @@ export async function applyCallMediaProviderEvent(args: {
   payloadHash: string;
 }): Promise<{ accepted: true; duplicate: boolean }> {
   const { event, payloadHash } = args;
-  if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error("CALL_MEDIA_PROVIDER_EMULATOR_ONLY");
+  if (!providerEmulatorSessionAvailable(process.env)) throw new Error("CALL_MEDIA_PROVIDER_EMULATOR_ONLY");
   if (!/^[a-f0-9]{64}$/.test(payloadHash)) throw new Error("CALL_MEDIA_EVENT_INVALID");
   const callRef = db().collection("callSessions").doc(event.callId);
   const eventRef = callRef.collection("providerMediaEvents").doc(callMediaProviderEventDocumentId(event));
@@ -346,7 +347,7 @@ export const receiveCallMediaProviderEvent = onRequest(
       response.status(405).json({ error: "method_not_allowed" });
       return;
     }
-    if (process.env.FUNCTIONS_EMULATOR !== "true" || !process.env.FIRESTORE_EMULATOR_HOST) {
+    if (!featuredAdEmulatorSessionAvailable(process.env)) {
       response.status(403).json({ error: "emulator_only" });
       return;
     }

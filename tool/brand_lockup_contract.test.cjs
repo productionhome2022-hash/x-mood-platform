@@ -334,16 +334,16 @@ test('profile gallery copy is localized and the grid adapts to wider screens', (
 
 test('main navigation and membership onboarding copy is localized in four languages', () => {
   const main = read('lib/screens/main_user_screen.dart');
+  const nav = read('lib/widgets/member_navigation_shell.dart');
+  const combined = main + nav;
   assert.ok(main.includes("import '../services/app_language_service.dart';"));
   assert.ok(main.includes('AppLanguageService.tr('));
   for (const copy of [
     'New notification from X-MOOD PLATFORM', 'Incoming call',
     'My profile', 'Rewards center', 'Direct advertising request',
-    'My contracts and agreements', 'Safety and privacy center',
-    'Super Owner dashboard', 'Navigation menu', 'Featured commercial ads',
-    'Complete your member profile first to access platform sections.',
-    'Home', 'Discover', 'Chats', 'Rooms', 'Retry', 'Notifications', 'Sign out',
-    'Shop', 'Wallet', 'Stories', 'Featured ads', 'Complete membership',
+    'Contracts', 'Safety and privacy center', 'Services', 'Featured commercial ads',
+    'Home', 'Members', 'Chats', 'Public rooms', 'Retry', 'Notifications', 'Sign out',
+    'Stores', 'Wallet', 'Stories', 'Featured ads', 'Complete membership',
     'Complete your membership details to continue.',
     'Username must be 3 to 20 characters', 'Age must be at least 16',
     'Select your gender and marital status.', 'Choose at least one interest.',
@@ -352,13 +352,14 @@ test('main navigation and membership onboarding copy is localized in four langua
     'Friendship', 'Social connection', 'Dating (16+)', 'Marriage intention (18+)',
     '500 BetaCoins are granted after the first successful email verification',
     'every 90 days', 'cada 90 días', 'tous les 90 jours',
-    'X-MOOD PLATFORM', 'Quick access to platform services', 'Discover members',
-    'Watch ads', 'Rooms and communities',
+    'X-MOOD PLATFORM', 'Watch Ads', 'Rented private rooms',
     'Nueva notificación de X-MOOD PLATFORM', 'Centro de recompensas',
     'Nom complet', 'Objectifs d’adhésion',
   ]) {
-    assert.ok(main.includes(copy), `main screen localization missing: ${copy}`);
+    assert.ok(combined.includes(copy), `main screen localization missing: ${copy}`);
   }
+  assert.ok(!main.includes('SuperAdminScreen'), 'sovereign entry remains profile-only');
+  assert.match(read('lib/screens/profile_screen.dart'), /_checkOwnSovereignAdmission/);
   assert.ok(!main.includes('ثلاثة أشهر تقويمية'), 'stale calendar-month Arabic reward copy must not return');
   assert.ok(!main.includes('three calendar months'), 'stale calendar-month English reward copy must not return');
   assert.ok(!main.includes('tres meses naturales'), 'stale calendar-month Spanish reward copy must not return');
@@ -514,20 +515,20 @@ test('privacy, email-verification and owner-MFA gates use four-locale copy', () 
 });
 
 
-test('authenticated members land on the home dashboard, not a completion or welcome screen', () => {
+test('authenticated members reach their preserved stage only after profile verification', () => {
   const main = read('lib/screens/main_user_screen.dart');
-  assert.ok(main.includes('return _activeServicePage ?? _HomeDashboardPanel(userId: widget.userId);'));
-  assert.ok(main.includes('Widget? _activeServicePage;'));
-  assert.ok(main.includes('_showInCentralStage(page);'));
-  assert.ok(main.includes('class _HomeDashboardPanel extends StatelessWidget'));
-  assert.ok(main.includes('maxWidth: 920'), 'home dashboard should use a responsive desktop content width');
-  assert.ok(main.includes('child: PlatformBrandLockup()'), 'incomplete-profile drawer must retain the approved logo-and-name lockup');
-  assert.ok(main.includes('PlatformBrandLockup('), 'home dashboard must use the approved complete logo-and-name lockup');
-  assert.ok(main.includes("assets/landing_cinematic_hero.webp"), 'home dashboard must use the approved light cinematic scene');
-  assert.ok(main.includes("assets/file_000000006c9c8210a6de5d8d15df75c3.png"), 'home dashboard must use the approved dark/system cinematic scene');
-  assert.ok(!main.includes('Icon(Icons.hub_outlined'), 'generic icon must not replace the approved brand artwork');
-  assert.ok(main.includes('Your world for social discovery and connection'));
-  assert.ok(!main.includes('_CompletedProfilePanel'));
+  const nav = read('lib/widgets/member_navigation_shell.dart');
+  assert.match(main, /MemberSection _selectedSection = MemberSection.home/);
+  assert.match(main, /return const _HomeDashboardPanel\(\)/);
+  assert.match(main, /MemberNavigationShell\(/);
+  assert.match(main, /Source.server/);
+  assert.match(main, /_memberCanNavigate/);
+  assert.match(main, /IndexedStack\(/);
+  assert.match(main, /member-home-awaiting-approved-production-scene/);
+  assert.ok(nav.includes('PlatformBrandLockup('));
+  assert.ok(!main.includes('assets/landing_cinematic_hero.webp'));
+  assert.ok(!main.includes('assets/file_000000006c9c8210a6de5d8d15df75c3.png'));
+  assert.ok(!main.includes('Your world for social discovery and connection'));
   assert.ok(!main.includes('Your X-MOOD PLATFORM membership is complete'));
   assert.ok(!main.includes('Your profile was created by the trusted server.'));
   const formStart = main.indexOf('class _MemberProfileFormState');
@@ -541,21 +542,19 @@ test('authenticated members land on the home dashboard, not a completion or welc
 });
 
 
-test('authenticated member navigation adapts its actions and labels to narrow screens', () => {
+test('authenticated member navigation follows fixed mobile groups and distinct wide layout', () => {
   const main = read('lib/screens/main_user_screen.dart');
+  const nav = read('lib/widgets/member_navigation_shell.dart');
   const theme = read('lib/widgets/theme_switcher_button.dart');
-  assert.ok(main.includes('MediaQuery.sizeOf(context).width > 720'));
-  assert.ok(main.includes('MediaQuery.sizeOf(context).width < 420'));
-  assert.ok(main.includes('NavigationDestinationLabelBehavior.onlyShowSelected'));
-  assert.ok(main.includes('PopupMenuButton<String>'));
-  for (const action of [
-    'language:ar', 'language:en', 'language:es', 'language:fr',
-    'theme:light', 'theme:dark', 'theme:system',
-    "'notifications'", "'safety'", "'sign-out'",
-    'Settings and actions', 'Paramètres et actions',
-  ]) {
-    assert.ok(main.includes(action), `compact member menu is missing ${action}`);
-  }
+  assert.match(nav, /mobileTopFixed = \[MemberSection.notifications, MemberSection.chats\]/);
+  assert.match(nav, /mobileBottomFixed = \[MemberSection.ads, MemberSection.stores\]/);
+  assert.match(nav, /PageView.builder/);
+  assert.match(nav, /crossAxisCount: 3/);
+  assert.match(nav, /member-services-list/);
+  assert.match(nav, /ThemeSwitcherButton\(compact: true\)/);
+  assert.match(main, /MemberSection.language/);
+  assert.match(main, /AppLanguageService.supportedLocales/);
+  assert.match(main, /DirectChatScreen.stageRouteName/);
   assert.ok(theme.includes('AppLanguageService.tr'));
   for (const copy of [
     'Change appearance', 'Cambiar apariencia', 'Changer l’apparence',
