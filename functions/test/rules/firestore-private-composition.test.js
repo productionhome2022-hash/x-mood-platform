@@ -96,7 +96,7 @@ async function harness(options,run){
  };
  const verifyScanner=async p=>p;
  const verifyCleanup=async p=>p;
- const verifyAbsent=async t=>({...t,authorizedListing:true,objectAbsent:state.absenceAllowed&&!state.objects.has(t.objectId),derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,evidenceRef:"local-fixture-absence",checkedAt:state.now});
+ const verifyAbsent=async t=>{if(state.beforeAbsence)await state.beforeAbsence();return {...t,authorizedListing:true,objectAbsent:state.absenceAllowed&&!state.objects.has(t.objectId),derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,evidenceRef:"local-fixture-absence",checkedAt:state.now};};
  const resolveCredential=async q=>{const tokenId=randomUUID();return {apiKey:"sb_publishable_"+"synthetic_fixture_only_123456789",accessToken:tokenValue(state.now,q,tokenId),proof:{
   ...q,credentialKind:"restricted-server-workload-jwt",serverOnly:true,scopeVerified:true,signatureVerified:true,rlsEnforced:true,
   noBypassRls:true,noClientToken:true,noOtherGrants:true,providerPolicyVerified:true,policyRef:"local-fixture-policy",authorizationRef:"local-fixture-auth",reservationRef:"local-fixture-reserve",tokenId,credentialRef:"local-fixture-credential",evidenceRef:"local-fixture-credential-proof",
@@ -424,4 +424,73 @@ test("real isolated Firestore task index, reservation attachment and queue fence
  // This is a synthetic provider deletion in existing canonical worker. No
  // queue status or partial receipt is elevated to real physical deletion.
  assert.equal((await h.ticket()).state,"deleted");
+}));
+
+// Independently staged exact closure fixture. The separate real Firestore
+// temporary sweep lane proves the actual producer transaction; here the
+// actual Supabase service/worker consumes the persisted protocol. Only the
+// provider HTTP and authority are synthetic, never production activation.
+async function closeTemporaryFixture(h,{omitAudit=false,tamper=false,recreate=false}={}){
+ await h.upload();await h.release();await h.sent();await h.api.confirmCanonicalSent(h.req.objectId);
+ const t=await h.ticket(),ticketRef=h.tickets.doc(t.objectId),asset=(await h.assetRef.get()).data(),first=(await h.chatRef.get()).data().temporaryRetentionStartedAt.toMillis();
+ h.state.now=t.deleteBy;
+ const auditId=h.target+"_"+first,auditRef=h.track(h.db.doc("chatRetentionDeletionAudit/"+auditId));
+ const fields=[auditId,h.target,h.messageId,t.canonicalAssetId,t.objectId,t.generation,t.sha256,t.sentAt,first,t.deleteBy,h.state.now];
+ const closureId=createHash("sha256").update(JSON.stringify(["xmood-supplemental-temporary-closure-v1",...fields])).digest("hex");
+ const closure={schema:1,scope:"temporary-chat-canonical-metadata-closure",closureId,auditId,chatId:h.target,messageId:h.messageId,mediaId:t.canonicalAssetId,objectId:t.objectId,
+  generation:t.generation,sha256:t.sha256,sentAtMs:t.sentAt,firstMessageAtMs:first,deleteByMs:t.deleteBy,closedAtMs:h.state.now};
+ await h.db.runTransaction(async tx=>{
+  await Promise.all([tx.get(ticketRef),tx.get(h.assetRef),tx.get(h.chatRef),tx.get(h.messageRef),tx.get(auditRef)]);
+  tx.update(ticketRef,{state:"cleanup-pending",canonicalRetentionClosure:closure,cleanupRequiredAt:h.state.now,accessRevokedAt:h.state.now});
+  tx.update(h.assetRef,{status:"manual_deletion_pending",deletionReason:"temporary_chat_full_expiry",retentionExpiresAt:Timestamp.fromMillis(t.deleteBy),
+   supplementalRetentionClosure:tamper?{...closure,closureId:"b".repeat(64)}:closure});
+  if(!omitAudit)tx.create(auditRef,{chatId:h.target,auditId,retentionMode:"temporary",firstMessageAt:Timestamp.fromMillis(first),
+   deletedAt:Timestamp.fromMillis(h.state.now),outcome:"conversation_data_deleted_media_queued",queuedMediaCount:1,supplementalClosureRefs:[closureId]});
+  tx.delete(h.messageRef);tx.delete(h.chatRef);
+ });
+ if(recreate)await h.chatRef.set({retentionMode:"temporary",temporaryRetentionStartedAt:Timestamp.fromMillis(first)});
+ return {ticketRef,auditRef,closure,t,asset};
+}
+
+test("real isolated Supabase composition accepts exact durable temporary closure once, not absent canonical docs alone",async()=>{
+ await harness({kind:"private-media",temporary:true},async h=>{
+  await h.upload();await h.release();await h.sent();await h.api.confirmCanonicalSent(h.req.objectId);
+  h.state.now=(await h.ticket()).deleteBy;
+  await h.chatRef.delete();await h.messageRef.delete(); // No closure authority.
+  const result=await h.worker().processObject(h.req.objectId);
+  assert.equal(result.reason,"reconciliation-required");assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
+  assert.equal((await h.ticket()).cleanupReceipt,undefined);assert.ok(h.state.objects.has(h.req.objectId));
+ });
+ await harness({kind:"private-media",temporary:true},async h=>{
+  await closeTemporaryFixture(h);
+  const w=h.worker(),result=await w.processObject(h.req.objectId);
+  assert.equal(result.status,"deleted-confirmed");assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+  assert.equal((await h.assetRef.get()).data().status,"self_destructed");
+  assert.equal((await h.ticket()).deletionReceipt.objectAbsent,true);
+  assert.equal((await w.processObject(h.req.objectId)).status,"deleted-confirmed");
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ });
+});
+
+test("real isolated Supabase closure mismatch, absent audit, recreated chat or active hold fails before provider deletion",async()=>{
+ for(const options of [{omitAudit:true},{tamper:true},{recreate:true},{hold:true}])await harness({kind:"private-media",temporary:true},async h=>{
+  await closeTemporaryFixture(h,options);
+  if(options.hold)await h.assetRef.update({activeLegalHoldId:"local-hold"});
+  const result=await h.worker().processObject(h.req.objectId);
+  assert.equal(result.reason,"reconciliation-required");
+  assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);assert.equal((await h.ticket()).cleanupReceipt,undefined);
+  assert.ok(h.state.objects.has(h.req.objectId));
+ });
+});
+
+test("real isolated Supabase final confirmation rechecks canonical closure after provider effect; newly recreated message is reconciliation only",async()=>harness({kind:"private-media",temporary:true},async h=>{
+ await closeTemporaryFixture(h);
+ h.state.beforeAbsence=async()=>h.messageRef.set({mediaId:(await h.ticket()).canonicalAssetId,legalHoldStatus:"active"});
+ const w=h.worker(),result=await w.processObject(h.req.objectId);
+ assert.equal(result.reason,"reconciliation-required");assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
+ assert.equal((await h.ticket()).state,"deleting");assert.equal((await h.ticket()).deletionReceipt,undefined);
+ assert.ok((await h.ticket()).cleanupReceipt);
+ h.state.now+=60_000;
+ assert.equal((await w.processObject(h.req.objectId)).reason,"reconciliation-required");
+ assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);
 }));

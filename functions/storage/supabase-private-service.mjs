@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import {matchesSupplementalQueueExpectation} from "./private-retention-worker.mjs";
 import { privateStorage, RESOURCES, messageDeadline } from './private-storage.mjs';
 import { createFirestoreQuotaLedger } from './firestore-quota-ledger.mjs';
@@ -71,6 +72,60 @@ function verifyCanonicalAsset(asset,t,{pending=false}={}) {
    asset.supplementalObjectId!==t.objectId||asset.mediaPurpose!==(t.linkedScope==='direct'?'chat':'room')||
    asset.objectPath!=null)fail();
  if(pending&&asset.linkedMessageId!=null)fail();
+}
+const activeHold=x=>x?.legalHoldStatus==='active'||Boolean(x?.activeLegalHoldId);
+const closureFields=['schema','scope','closureId','auditId','chatId','messageId','mediaId','objectId','generation','sha256','sentAtMs','firstMessageAtMs','deleteByMs','closedAtMs'];
+function exactClosureFingerprint(c){
+ return createHash('sha256').update(JSON.stringify(['xmood-supplemental-temporary-closure-v1',
+   c.auditId,c.chatId,c.messageId,c.mediaId,c.objectId,c.generation,c.sha256,c.sentAtMs,
+   c.firstMessageAtMs,c.deleteByMs,c.closedAtMs])).digest('hex');
+}
+async function verifyCanonicalCleanupContext(db,tx,t,clock){
+ const assetRef=canonicalAssetRef(db,t),chatRef=canonicalChatRef(db,t);
+ const [assetSnap,chatSnap,messageSnap]=await Promise.all([tx.get(assetRef),tx.get(chatRef),tx.get(chatRef.collection('messages').doc(t.messageId))]);
+ const asset=data(assetSnap),chat=data(chatSnap),message=data(messageSnap);
+ verifyCanonicalAsset(asset,t);
+ if(activeHold(t)||activeHold(asset)||activeHold(chat)||activeHold(message))fail();
+ const closure=t.canonicalRetentionClosure;
+ if(closure!==undefined){
+  // If either exact canonical doc reappears after recorded deletion, the
+  // old closure no longer authorizes any new effect or terminal evidence.
+  if(chat||message||t.linkedScope!=='direct'||!closure||!asset.supplementalRetentionClosure||
+    Object.keys(closure).length!==closureFields.length||
+    Object.keys(asset.supplementalRetentionClosure).length!==closureFields.length||
+    !same(closure,asset.supplementalRetentionClosure,closureFields)||
+    closure.schema!==1||closure.scope!=='temporary-chat-canonical-metadata-closure'||
+    closure.chatId!==t.target||closure.messageId!==t.messageId||closure.mediaId!==t.canonicalAssetId||
+    closure.objectId!==t.objectId||closure.generation!==t.generation||closure.sha256!==t.sha256||
+    closure.sentAtMs!==t.sentAt||closure.deleteByMs!==t.deleteBy||
+    !int(closure.firstMessageAtMs)||closure.firstMessageAtMs>closure.sentAtMs||
+    closure.deleteByMs>closure.firstMessageAtMs+FOUR_HOURS||
+    !int(closure.closedAtMs)||closure.closedAtMs<closure.deleteByMs||closure.closedAtMs>clock||
+    closure.auditId!==t.target+'_'+closure.firstMessageAtMs||closure.closureId!==exactClosureFingerprint(closure)||
+    asset.status!=='manual_deletion_pending'||asset.deletionReason!=='temporary_chat_full_expiry'||
+    asset.linkedMessageId!==t.messageId||asset.linkedConversationId!==t.target||asset.linkedScope!==t.linkedScope||
+    timestamp(asset.mediaSentAt)!==t.sentAt||timestamp(asset.retentionExpiresAt)!==t.deleteBy)fail();
+  const audit=data(await tx.get(db.doc('chatRetentionDeletionAudit/'+closure.auditId)));
+  if(!audit||activeHold(audit)||audit.chatId!==t.target||audit.auditId!==closure.auditId||
+    audit.retentionMode!=='temporary'||timestamp(audit.firstMessageAt)!==closure.firstMessageAtMs||
+    audit.outcome!=='conversation_data_deleted_media_queued'||!int(audit.queuedMediaCount)||
+    !Array.isArray(audit.supplementalClosureRefs)||audit.supplementalClosureRefs.length>audit.queuedMediaCount||
+    audit.supplementalClosureRefs.filter(x=>x===closure.closureId).length!==1||
+    timestamp(audit.deletedAt)<closure.firstMessageAtMs)fail();
+ }else if(t.sentAt!=null){
+  // A sent object's canonical parent/message cannot disappear without the
+  // atomic closure receipt. Exact matching live docs retain hold authority.
+  if(!chat||!message||asset.supplementalRetentionClosure!==undefined||
+    asset.linkedMessageId!==t.messageId||asset.linkedConversationId!==t.target||
+    asset.linkedScope!==t.linkedScope||message.mediaId!==t.canonicalAssetId||
+    message.senderUid!==t.uid||timestamp(asset.mediaSentAt)!==t.sentAt||
+    timestamp(message.createdAt)!==t.sentAt)fail();
+ }else {
+  // Unsent staging may legitimately have no parent or message. No sent
+  // reference may exist; canonical asset still has to be exact and unheld.
+  if(message||asset.linkedMessageId!=null||asset.supplementalRetentionClosure!==undefined)fail();
+ }
+ return {assetRef,asset};
 }
 async function canonicalInfo(db,tx,t,now) {
  const ref=canonicalChatRef(db,t);
@@ -378,7 +433,7 @@ export function createSupabasePrivateMediaService({
  async function claimCleanup(p,r,at){
   return transaction(async tx=>{
    const ref=ticketRef(firestore,p.objectId),t=checkTicket(data(await tx.get(ref)),p.objectId),time=now();
-   if(p.provider!==PROVIDER||p.systemAuthenticated!==true||!SHA.test(t.sha256)||
+   if(p.provider!==PROVIDER||p.systemAuthenticated!==true||!SHA.test(t.sha256)||activeHold(t)||
       (!cleanupStates.has(t.state)&&!(DUE_STATES.has(t.state)&&t.deleteBy<=time)))fail();
    cleanupLease(t,p,time);
    const eligibility=await authority.cleanupEligibilityInTransaction(tx,Object.freeze({...t}),Object.freeze({...p}));
@@ -386,16 +441,7 @@ export function createSupabasePrivateMediaService({
      eligibility.currentRecordVerified!==true||eligibility.noActiveLegalHold!==true||
      eligibility.cleanupAuthorized!==true||!id(eligibility.evidenceRef)||!int(eligibility.checkedAt)||
      eligibility.checkedAt>time||time-eligibility.checkedAt>30_000)fail();
-   if(messages.has(t.kind)){
-    const c=canonicalChatRef(firestore,t);
-    const [assetSnap,chatSnap,messageSnap]=await Promise.all([tx.get(canonicalAssetRef(firestore,t)),tx.get(c),tx.get(c.collection('messages').doc(t.messageId))]);
-    const asset=data(assetSnap),chat=data(chatSnap),message=data(messageSnap);
-    // Missing canonical records are not proof of no legal hold. If ordinary
-    // retention intentionally removed them, the separate trusted authority
-    // must supply a verified reconciliation path; do not guess here.
-    verifyCanonicalAsset(asset,t);
-    if(asset.legalHoldStatus==='active'||chat?.legalHoldStatus==='active'||message?.legalHoldStatus==='active')fail();
-   }
+   if(messages.has(t.kind))await verifyCanonicalCleanupContext(firestore,tx,t,time);
    if(t.cleanupLease.queueExpected!==undefined&&!matchesSupplementalQueueExpectation(t,t.cleanupLease.queueExpected,now()))fail();
    const cleanupReceipt=await quotaWithin(firestore,tx,now).consumeCleanup(r,{...t,operationId:p.operationId,
     originReservationRef:t.uploadReceipt.reservationRef});
@@ -412,11 +458,10 @@ export function createSupabasePrivateMediaService({
      (fresh.generation!=null&&fresh.generation!==t.generation)||!id(fresh.cleanupLease?.leaseId))fail();
    absenceEvidence(proof,t,at);
    let canonicalRef,canonicalAsset;
+   if(activeHold(fresh))fail();
    if(messages.has(fresh.kind)){
-    canonicalRef=canonicalAssetRef(firestore,fresh);
-    canonicalAsset=data(await tx.get(canonicalRef));
-    verifyCanonicalAsset(canonicalAsset,fresh);
-    if(canonicalAsset.legalHoldStatus==='active')fail();
+    const context=await verifyCanonicalCleanupContext(firestore,tx,fresh,at);
+    canonicalRef=context.assetRef;canonicalAsset=context.asset;
    }
    const deletionReceipt={provider:PROVIDER,objectId:t.objectId,generation:t.generation,sha256:t.sha256,
      authorizedListing:true,objectAbsent:true,derivedAbsent:true,versionsAbsent:true,cacheAbsent:true,
@@ -431,7 +476,7 @@ export function createSupabasePrivateMediaService({
     // absence, not merely a queue/state or the incumbent GCS sweep.
     tx.set(canonicalRef,{mediaId:fresh.canonicalAssetId,ownerUid:fresh.uid,mediaPurpose:canonicalAsset.mediaPurpose,
       storageBackend:'supplemental-supabase',supplementalObjectId:fresh.objectId,
-      status:canonicalAsset.status==='manual_deletion_pending'?'manually_deleted':'self_destructed',
+      status:canonicalAsset.status==='manual_deletion_pending'&&canonicalAsset.deletionReason!=='temporary_chat_full_expiry'?'manually_deleted':'self_destructed',
       retentionPolicyStatus:'supplemental_provider_absence_verified',retentionDeletedAtMs:at,
       supplementalDeletionReceipt:deletionReceipt});
    }

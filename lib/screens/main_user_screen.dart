@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../widgets/member_navigation_shell.dart';
 import '../widgets/service_unavailable_notice.dart';
+import '../widgets/support_desk_unavailable_entry.dart';
 import '../widgets/x_mood_app_downloads.dart';
 
 import '../services/auth_service.dart';
@@ -798,6 +799,8 @@ class _MemberAdsHub extends StatelessWidget {
               builder: (_) => pair.$2,
             )),
           )),
+        const SupportDeskUnavailableEntry(desk:UnavailableSupportDesk.ads,
+          bottomNavigationHeight:memberNavigationNoticeClearance),
       ],
     ),
   );

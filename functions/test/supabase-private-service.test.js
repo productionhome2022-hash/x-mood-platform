@@ -308,3 +308,29 @@ test("actual shared cleanup claim rejects generation changed AFTER worker attemp
  assert.ok(h.f.get(h.ticketPath()).cleanupLease.attemptStartedAt);
  assert.equal((await worker.processObject(h.req.objectId)).reason,"reconciliation-required");
 });
+
+test("expired supplemental media with closed canonical records requires matching atomic closure and audit, never absence alone",async()=>{
+ for(const mode of ["absent","tampered","recreated","valid"]){
+  const h=await harness({kind:"private-media",temporary:true});await h.upload();await h.release();h.sent();
+  const chatPath="directChats/"+h.req.target,first=clock-4*3600000+30000;
+  h.f.seed(chatPath,{...h.f.get(chatPath),temporaryRetentionStartedAt:ts(first),temporaryRetentionExpiresAt:ts(first+4*3600000)});
+  await h.api.confirmCanonicalSent(h.req.objectId);
+  const t=h.f.get(h.ticketPath()),assetPath="mediaAssets/"+h.canonicalAssetId,messagePath=chatPath+"/messages/"+t.messageId;
+  h.state.now=t.deleteBy+1000;
+  // Seed the exact atomic-closure schema produced by the separately tested sweep.
+  const auditId=t.target+"_"+first,fields=[auditId,t.target,t.messageId,t.canonicalAssetId,t.objectId,t.generation,t.sha256,t.sentAt,first,t.deleteBy,h.state.now];
+  const closureId=createHash("sha256").update(JSON.stringify(["xmood-supplemental-temporary-closure-v1",...fields])).digest("hex");
+  const c={schema:1,scope:"temporary-chat-canonical-metadata-closure",closureId,auditId,chatId:t.target,messageId:t.messageId,mediaId:t.canonicalAssetId,objectId:t.objectId,generation:t.generation,sha256:t.sha256,sentAtMs:t.sentAt,firstMessageAtMs:first,deleteByMs:t.deleteBy,closedAtMs:h.state.now};
+  h.f.seed(messagePath,undefined);h.f.seed(chatPath,undefined);
+  h.f.seed(assetPath,{...h.f.get(assetPath),status:"manual_deletion_pending",deletionReason:"temporary_chat_full_expiry",retentionExpiresAt:ts(t.deleteBy),...(mode!=="absent"?{supplementalRetentionClosure:c}:{})});
+  h.f.seed(h.ticketPath(),{...t,state:"cleanup-pending",...(mode!=="absent"?{canonicalRetentionClosure:c}:{})});
+  if(mode!=="absent")h.f.seed("chatRetentionDeletionAudit/"+auditId,{auditId,chatId:t.target,retentionMode:"temporary",firstMessageAt:ts(first),deletedAt:ts(h.state.now),queuedMediaCount:1,supplementalClosureRefs:[mode==="tampered"?"bad":closureId],outcome:"conversation_data_deleted_media_queued"});
+  if(mode==="recreated")h.f.seed(chatPath,{retentionMode:"temporary",temporaryRetentionStartedAt:ts(first)});
+  const lease=h.lease();
+  if(mode!=="valid"){
+   await assert.rejects(h.api.destroy(lease),/UNAVAILABLE/);assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,0);
+  }else{
+   await h.api.destroy(lease);assert.equal(h.state.calls.filter(x=>x.method==="DELETE").length,1);assert.equal(h.f.get(assetPath).status,"self_destructed");
+  }
+ }
+});

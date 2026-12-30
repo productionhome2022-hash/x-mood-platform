@@ -9,10 +9,10 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 def events(suite="profile"):
-    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart","safety":"safety_report_submission_test.dart","direct_chat":"direct_chat_block_state_test.dart","incoming_call":"incoming_call_route_guard_test.dart"}[suite]
+    filename = {"profile":"profile_member_block_controls_test.dart","store":"store_purchase_recovery_notice_test.dart","advertising":"advertising_intake_submission_test.dart","inbox":"private_inbox_session_test.dart","room":"room_entry_actions_test.dart","safety":"safety_report_submission_test.dart","direct_chat":"direct_chat_block_state_test.dart","incoming_call":"incoming_call_route_guard_test.dart","support_entry":"support_desk_unavailable_entry_test.dart"}[suite]
     rows = [{"type":"testStart","test":{"id":0,"name":"loading test/widgets/"+filename}},
             {"type":"testDone","testID":0,"result":"success","skipped":False,"hidden":True}]
-    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM,"safety":module.EXPECTED_SAFETY,"direct_chat":module.EXPECTED_DIRECT_CHAT,"incoming_call":module.EXPECTED_INCOMING_CALL}[suite]),1):
+    for i,name in enumerate(sorted({"profile":module.EXPECTED,"store":module.EXPECTED_STORE,"advertising":module.EXPECTED_ADVERTISING,"inbox":module.EXPECTED_INBOX,"room":module.EXPECTED_ROOM,"safety":module.EXPECTED_SAFETY,"direct_chat":module.EXPECTED_DIRECT_CHAT,"incoming_call":module.EXPECTED_INCOMING_CALL,"support_entry":module.EXPECTED_SUPPORT_ENTRY}[suite]),1):
         rows += [{"type":"testStart","test":{"id":i,"name":name}},
                  {"type":"testDone","testID":i,"result":"success","skipped":False,"hidden":False}]
     return rows+[{"type":"done","success":True}]
@@ -206,3 +206,33 @@ class WidgetEvents(unittest.TestCase):
         rows.insert(2,{"type":"testStart","test":{"id":99,"name":"loading test/widgets/incoming_call_route_guard_test.dart"}})
         rows.insert(3,{"type":"testDone","testID":99,"result":"success","skipped":False,"hidden":True})
         with self.assertRaises(ValueError): module.verify(encode(rows),"incoming_call")
+
+    def test_support_entry_exact_inventory_and_distinct_status(self):
+        outcome=module.verify(encode(events("support_entry")), "support_entry")
+        self.assertEqual(outcome["status"],"SUPPORT_ENTRY_WIDGET_TEST_EVENTS_PASS_ONLY")
+        self.assertEqual(outcome["testCount"],2)
+        self.assertFalse(outcome["releaseAuthorized"])
+        self.assertEqual(outcome["actualDeviceAcceptance"],"NOT_RUN")
+        for other in ("profile","store","advertising","inbox","room","safety","direct_chat","incoming_call"):
+            with self.assertRaises(ValueError): module.verify(encode(events(other)),"support_entry")
+            with self.assertRaises(ValueError): module.verify(encode(events("support_entry")),other)
+    def test_support_entry_skipped_retry_mixed_and_wrong_loader_rejected(self):
+        for mutation in ("skip","retry","mixed","missing","loader"):
+            rows=events("support_entry")
+            if mutation=="skip": rows[3]["skipped"]=True
+            elif mutation=="retry": rows[3]["retried"]=True
+            elif mutation=="mixed": rows[2]["test"]["name"]=next(iter(module.EXPECTED_INBOX))
+            elif mutation=="missing": del rows[2:4]
+            elif mutation=="loader": rows[0]["test"]["name"]="loading test/widgets/unreviewed.dart"
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                module.verify(encode(rows),"support_entry")
+    def test_support_entry_requires_exact_single_hidden_loader(self):
+        rows=events("support_entry")
+        rows[0]["test"]["name"]="loading /work/test/widgets/support_desk_unavailable_entry_test.dart"
+        self.assertEqual(module.verify(encode(rows),"support_entry")["testCount"],2)
+        del rows[:2]
+        with self.assertRaises(ValueError): module.verify(encode(rows),"support_entry")
+        rows=events("support_entry")
+        rows.insert(2,{"type":"testStart","test":{"id":99,"name":"loading test/widgets/support_desk_unavailable_entry_test.dart"}})
+        rows.insert(3,{"type":"testDone","testID":99,"result":"success","skipped":False,"hidden":True})
+        with self.assertRaises(ValueError): module.verify(encode(rows),"support_entry")

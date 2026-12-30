@@ -1,4 +1,5 @@
 import '../widgets/language_switcher_button.dart';
+import '../widgets/support_desk_unavailable_entry.dart';
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -537,7 +538,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Wrap(alignment: WrapAlignment.center, children: [
                 TextButton(onPressed: _showPrivacyNotice, child: Text(_tr(ar: 'الخصوصية', en: 'Privacy Policy', es: 'Privacidad', fr: 'Confidentialité'))),
                 TextButton(onPressed: null, child: Text(_tr(ar: 'الشروط — بانتظار الاعتماد', en: 'Terms — pending approval', es: 'Términos — pendientes de aprobación', fr: 'Conditions — en attente d’approbation'))),
-                TextButton(onPressed: null, child: Text(_tr(ar: 'الدعم — بانتظار التفعيل', en: 'Support — pending activation', es: 'Soporte — pendiente de activación', fr: 'Assistance — activation en attente'))),
+                const SupportDeskUnavailableEntry(desk:UnavailableSupportDesk.external,bottomNavigationHeight:0),
               ]),
             ]),
           ),
@@ -686,8 +687,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(onPressed: _showPrivacyNotice, child: Text(_tr(ar: 'الخصوصية', en: 'Privacy Policy', es: 'Privacidad', fr: 'Confidentialité'))),
                   Tooltip(message: _tr(ar: 'لم تُعتمد الشروط القانونية بعد', en: 'Terms are not approved yet', es: 'Los términos aún no están aprobados', fr: 'Les conditions ne sont pas encore approuvées'),
                     child: TextButton(onPressed: null, child: Text(_tr(ar: 'الشروط — بانتظار الاعتماد', en: 'Terms — pending approval', es: 'Términos — pendientes de aprobación', fr: 'Conditions — en attente d’approbation')))),
-                  Tooltip(message: _tr(ar: 'قناة الدعم الموثقة لم تُفعّل بعد', en: 'The verified support channel is not active yet', es: 'El canal de soporte verificado aún no está activo', fr: 'Le canal d’assistance vérifié n’est pas encore actif'),
-                    child: TextButton(onPressed: null, child: Text(_tr(ar: 'الدعم — بانتظار التفعيل', en: 'Support — pending activation', es: 'Soporte — pendiente de activación', fr: 'Assistance — activation en attente')))),
+                  const SupportDeskUnavailableEntry(desk:UnavailableSupportDesk.external,bottomNavigationHeight:0),
                 ]),
               ]),
             ),

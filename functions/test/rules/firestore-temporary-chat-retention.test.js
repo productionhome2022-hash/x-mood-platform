@@ -139,3 +139,52 @@ test("real dedicated asset hold preserves whole conversation metadata and all ot
  assert.equal((await a.get()).data().status,"security_approved");assert.equal((await b.get()).data().legalHoldStatus,"active");
  assert.equal((await chatRef.get()).data().retentionDeletionStatus,"legal_hold_blocked");assert.equal((await auditRef.get()).exists,false);
 }));
+
+async function supplementalClosureFixture(h,options={}){
+ const {db,first,participants,chatRef,createChat,seed}=h;
+ const mediaId=randomUUID(),objectId=randomUUID(),messageId=require("node:crypto").createHash("sha256").update(objectId).digest("hex");
+ const sentAtMs=first.toMillis()+60_000,canonical=first.toMillis()+TEMPORARY_CHAT_RETENTION_MS;
+ const sha256="a".repeat(64),generation='"local-generation"';
+ await createChat({temporaryRetentionExpiresAt:Timestamp.fromMillis(canonical+60000),lastMessageId:messageId});
+ const message=await seed(chatRef.collection("messages").doc(messageId),{mediaId,senderUid:participants[0],createdAt:Timestamp.fromMillis(sentAtMs)});
+ const asset=await seed(db.collection("mediaAssets").doc(mediaId),{mediaId,ownerUid:participants[0],mediaPurpose:"chat",storageBackend:"supplemental-supabase",supplementalObjectId:objectId,
+  linkedScope:"direct",linkedConversationId:chatRef.id,linkedMessageId:messageId,mediaSentAt:Timestamp.fromMillis(sentAtMs),retentionExpiresAt:Timestamp.fromMillis(canonical+50000),status:"security_approved"});
+ const ticketRef=db.collection("supplementalPrivateMediaV1").doc(objectId);
+ if(!options.missing)await seed(ticketRef,{provider:"supabase",objectId,canonicalAssetId:mediaId,uid:participants[0],target:chatRef.id,linkedScope:"direct",kind:"private-media",messageId,
+  sentAt:sentAtMs,createdAt:sentAtMs-1000,deleteBy:canonical+40000,sha256,generation,state:"released",...options.ticket});
+ return {message,asset,ticketRef,canonical,mediaId,objectId,messageId,sha256,generation};
+}
+
+test("actual isolated temporary sweep atomically binds exact supplemental ticket, earlier deadline and content-free audit before metadata deletion",async()=>fixture(async h=>{
+ const f=await supplementalClosureFixture(h);
+ const result=await finalizeTemporaryChatWithFirestore(h.db,h.chatRef);
+ assert.equal(result.chats,1);assert.equal(result.mediaAssets,1);
+ assert.equal((await h.chatRef.get()).exists,false);assert.equal((await f.message.get()).exists,false);
+ const t=(await f.ticketRef.get()).data(),asset=(await f.asset.get()).data(),audit=(await h.auditRef.get()).data();
+ assert.equal(t.state,"cleanup-pending");assert.equal(t.deleteBy,f.canonical);assert.equal(asset.retentionExpiresAt.toMillis(),f.canonical);
+ assert.deepEqual(t.canonicalRetentionClosure,asset.supplementalRetentionClosure);
+ assert.equal(t.canonicalRetentionClosure.messageId,f.messageId);assert.equal(t.canonicalRetentionClosure.objectId,f.objectId);
+ assert.equal(t.canonicalRetentionClosure.auditId,h.auditRef.id);
+ assert.deepEqual(audit.supplementalClosureRefs,[t.canonicalRetentionClosure.closureId]);
+ assert.equal(t.canonicalRetentionClosure.uid,undefined);assert.equal(t.canonicalRetentionClosure.text,undefined);
+ assert.equal(t.cleanupReceipt,undefined);assert.equal(t.deletionReceipt,undefined);
+}));
+
+test("actual isolated temporary sweep refuses missing or mismatched supplemental ticket before any metadata deletion",async()=>{
+ for(const options of [{missing:true},{ticket:{canonicalAssetId:randomUUID()}},{ticket:{sha256:"bad"}}])await fixture(async h=>{
+  const f=await supplementalClosureFixture(h,options);
+  await assert.rejects(finalizeTemporaryChatWithFirestore(h.db,h.chatRef),/SUPPLEMENTAL_TEMPORARY_CLOSURE_TICKET_BINDING_INVALID/);
+  assert.equal((await h.chatRef.get()).exists,true);assert.equal((await f.message.get()).exists,true);
+  assert.equal((await f.asset.get()).data().status,"security_approved");assert.equal((await h.auditRef.get()).exists,false);
+ });
+});
+
+test("actual isolated temporary sweep retains held or effect-fenced supplemental metadata, never declares absence",async()=>{
+ for(const [ticket,status] of [[{activeLegalHoldId:"local-active-hold"},"legal_hold_blocked"],[{state:"deleting",cleanupLease:{attemptStartedAt:Date.now()-1}},"deletion_pending"]])await fixture(async h=>{
+  const f=await supplementalClosureFixture(h,{ticket});
+  const result=await finalizeTemporaryChatWithFirestore(h.db,h.chatRef);
+  assert.equal(result.chats,0);assert.equal((await h.chatRef.get()).data().retentionDeletionStatus,status);
+  assert.equal((await f.message.get()).exists,true);assert.equal((await f.asset.get()).data().status,"security_approved");
+  assert.equal((await h.auditRef.get()).exists,false);assert.equal((await f.ticketRef.get()).data().canonicalRetentionClosure,undefined);
+ });
+});

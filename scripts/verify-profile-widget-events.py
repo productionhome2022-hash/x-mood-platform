@@ -69,6 +69,11 @@ EXPECTED_INCOMING_CALL = {
     "same call duplicate and delayed reply after route or auth change cannot navigate",
 }
 
+EXPECTED_SUPPORT_ENTRY = {
+    "support entries show exact localized notice and retain stage at 320.0",
+    "support entries show exact localized notice and retain stage at 768.0",
+}
+
 def verify(data, suite="profile"):
     if suite == "profile":
         expected, prefix = EXPECTED, "PROFILE_WIDGET"
@@ -86,6 +91,8 @@ def verify(data, suite="profile"):
         expected, prefix = EXPECTED_DIRECT_CHAT, "DIRECT_CHAT_STATE"
     elif suite == "incoming_call":
         expected, prefix = EXPECTED_INCOMING_CALL, "INCOMING_CALL_ROUTE"
+    elif suite == "support_entry":
+        expected, prefix = EXPECTED_SUPPORT_ENTRY, "SUPPORT_ENTRY_WIDGET"
     else:
         raise ValueError("unreviewed widget suite")
     starts, finishes, done = {}, {}, []
@@ -119,6 +126,7 @@ def verify(data, suite="profile"):
     passed = []
     direct_chat_loaders = 0
     incoming_call_loaders = 0
+    support_entry_loaders = 0
     for i, record in starts.items():
         result = finishes[i]
         if result.get("result") != "success" or result.get("skipped") is not False or result.get("retried") is True:
@@ -162,6 +170,13 @@ def verify(data, suite="profile"):
                 }:
                     raise ValueError("unexpected incoming call suite loader")
                 incoming_call_loaders += 1
+            if suite == "support_entry":
+                if record.get("name") not in {
+                    "loading test/widgets/support_desk_unavailable_entry_test.dart",
+                    "loading /work/test/widgets/support_desk_unavailable_entry_test.dart",
+                }:
+                    raise ValueError("unexpected support entry suite loader")
+                support_entry_loaders += 1
             continue
         if result.get("hidden") is not False or record.get("name") not in expected:
             raise ValueError("unexpected test")
@@ -170,6 +185,8 @@ def verify(data, suite="profile"):
         raise ValueError("direct chat suite loader inventory mismatch")
     if suite == "incoming_call" and incoming_call_loaders != 1:
         raise ValueError("incoming call suite loader inventory mismatch")
+    if suite == "support_entry" and support_entry_loaders != 1:
+        raise ValueError("support entry suite loader inventory mismatch")
     if len(passed) != len(expected) or set(passed) != expected:
         raise ValueError("reviewed widget test inventory mismatch")
     return {"status": prefix + "_TEST_EVENTS_PASS_ONLY", "testCount": len(passed),
@@ -179,5 +196,5 @@ def verify(data, suite="profile"):
 
 if __name__ == "__main__":
     if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call]")
+        raise SystemExit("usage: verify-profile-widget-events.py EVENTS.jsonl [profile|store|advertising|inbox|room|safety|direct_chat|incoming_call|support_entry]")
     print(json.dumps(verify(Path(sys.argv[1]).read_text(), sys.argv[2] if len(sys.argv)==3 else "profile"), indent=2))

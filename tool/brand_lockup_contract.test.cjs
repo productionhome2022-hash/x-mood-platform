@@ -421,7 +421,16 @@ test('direct chat audio recording and playback controls are localized', () => {
 });
 
 test('conversations list empty, loading and retry states are localized', () => {
-  const screen = read('lib/screens/conversations_screen.dart');
+  const adapter = read('lib/screens/conversations_screen.dart');
+  assert.match(adapter, /import '\.\.\/widgets\/private_inbox_view\.dart';/);
+  assert.match(adapter, /return PrivateInboxView\(/);
+  // The actual production presentation moved to the isolated, real view.
+  // Keep the entire approved copy inventory and check the wired view.
+  const screen = read('lib/widgets/private_inbox_view.dart');
+  assert.match(screen, /CircularProgressIndicator\(/);
+  assert.match(screen, /انتهت صلاحية هذه الجلسة/);
+  assert.match(screen, /This session is no longer valid/);
+  assert.match(screen, /This conversation is no longer available\./);
   assert.ok(screen.includes("import '../services/app_language_service.dart';"));
   assert.ok(screen.includes('AppLanguageService.tr('));
   for (const copy of [

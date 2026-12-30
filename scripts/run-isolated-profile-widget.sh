@@ -15,6 +15,7 @@ select_suite() {
     safety) prefix=SAFETY_WIDGET ;;
     direct_chat) prefix=DIRECT_CHAT_STATE ;;
     incoming_call) prefix=INCOMING_CALL_ROUTE ;;
+    support_entry) prefix=SUPPORT_ENTRY_WIDGET ;;
     *) die unreviewed-suite ;;
   esac
 }
@@ -112,6 +113,7 @@ if [[ "${1:-}" == --inside ]]; then
     safety) /sdk/bin/flutter test --no-pub --machine test/widgets/safety_report_submission_test.dart > /work/widget-events.jsonl ;;
     direct_chat) /sdk/bin/flutter test --no-pub --machine test/widgets/direct_chat_block_state_test.dart > /work/widget-events.jsonl ;;
     incoming_call) /sdk/bin/flutter test --no-pub --machine test/widgets/incoming_call_route_guard_test.dart > /work/widget-events.jsonl ;;
+    support_entry) /sdk/bin/flutter test --no-pub --machine test/widgets/support_desk_unavailable_entry_test.dart > /work/widget-events.jsonl ;;
     *) die unreviewed-suite ;;
   esac
   sha256sum -c --strict /input/source.sha256 >/dev/null || die post-test-source-mutated
@@ -205,6 +207,7 @@ case "$suite" in
   safety) inputs=(pubspec.yaml pubspec.lock lib/widgets/safety_report_form.dart lib/services/safety_report_submission.dart lib/services/app_language_service.dart test/widgets/safety_report_submission_test.dart assets) ;;
   direct_chat) inputs=(pubspec.yaml pubspec.lock lib/services/direct_chat_block_state.dart test/widgets/direct_chat_block_state_test.dart assets) ;;
   incoming_call) inputs=(pubspec.yaml pubspec.lock lib/services/incoming_call_route_guard.dart test/widgets/incoming_call_route_guard_test.dart assets) ;;
+  support_entry) inputs=(pubspec.yaml pubspec.lock lib/widgets/support_desk_unavailable_entry.dart lib/widgets/service_unavailable_notice.dart lib/services/app_language_service.dart test/widgets/support_desk_unavailable_entry_test.dart assets) ;;
   *) die unreviewed-suite ;;
 esac
 git -C "$repo" archive "$sha" -- "${inputs[@]}" | tar -xf - -C "$stage/project"

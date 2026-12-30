@@ -1,5 +1,7 @@
 import '../widgets/language_switcher_button.dart';
 import '../widgets/platform_brand_lockup.dart';
+import '../widgets/member_navigation_shell.dart' show memberNavigationNoticeClearance;
+import '../widgets/support_desk_unavailable_entry.dart';
 import '../services/app_language_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -39,6 +41,8 @@ class MediaWorkspaceScreen extends StatelessWidget {
               style: TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 16),
+            const SupportDeskUnavailableEntry(desk:UnavailableSupportDesk.mediaWorkspace,
+              bottomNavigationHeight:memberNavigationNoticeClearance),
             _WorkspaceEntry(
               icon: Icons.assignment_outlined,
               title: _mediaWorkspaceText(ar: 'عقودي واتفاقياتي', en: 'My contracts and agreements', es: 'Mis contratos y acuerdos', fr: 'Mes contrats et accords'),

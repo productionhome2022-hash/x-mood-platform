@@ -8,6 +8,10 @@ on:
       manifest_sha256:
         description: Owner-approved SHA256 of artifact.sha256
         required: true
+      predecessor_version:
+        description: Fresh independently read exact existing function version, prior source and bundle pinned
+        required: true
+        type: string
       approval_evidence_sha256:
         description: Digest of exact owner authorization receipt
         required: true
@@ -26,6 +30,7 @@ jobs:
       SHA: ${{ inputs.source_sha }}
       EXPECTED_MANIFEST: ${{ inputs.manifest_sha256 }}
       APPROVAL_DIGEST: ${{ inputs.approval_evidence_sha256 }}
+      PREDECESSOR_VERSION: ${{ inputs.predecessor_version }}
       GH_TOKEN: ${{ github.token }}
       PROJECT_REF: wlhgbskmmrqlhcksomwm
     steps:
@@ -36,7 +41,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           test "$GITHUB_ACTOR" = productionhome2022-hash
           test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
-          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_MANIFEST" =~ ^[a-f0-9]{64}$ && "$APPROVAL_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ && "$EXPECTED_MANIFEST" =~ ^[a-f0-9]{64}$ && "$APPROVAL_DIGEST" =~ ^[a-f0-9]{64}$ && "$PREDECESSOR_VERSION" =~ ^[1-9][0-9]*$ ]]
           test "$GITHUB_SHA" = "$SHA"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
           runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100")"
@@ -66,6 +71,7 @@ jobs:
           node --experimental-strip-types --test scripts/test_supabase_firebase_identity_proof_candidate.mjs
           node --test tool/owner_identity_edge_artifact.test.cjs
           node --test scripts/test_existing_owner_email_proof.mjs
+          python3 -m unittest tool/owner_identity_edge_readback_test.py
           node scripts/build-owner-identity-proof-edge.cjs build "$RUNNER_TEMP/owner-identity-edge"
           node scripts/build-owner-identity-proof-edge.cjs verify "$RUNNER_TEMP/owner-identity-edge"
           test "$(sha256sum "$RUNNER_TEMP/owner-identity-edge/artifact.sha256" | cut -d' ' -f1)" = "$EXPECTED_MANIFEST"
@@ -91,20 +97,43 @@ jobs:
           cli="$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase"
           dir="$RUNNER_TEMP/owner-identity-edge"
           # No link, database connection, secrets management, prune, JWT downgrade or paid operation.
-          status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-before.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
-          [[ "$status" == 200 ]]
-          jq -e '.id=="7549dcb2-aba2-4594-a165-f0acecebbd6d" and .slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true and .source_sha256=="3fd9feae38fb73cecf9580ad1672862d4ec383bfc3c1b71207392bc2c18dead7"' "$RUNNER_TEMP/owner-edge-before.json" >/dev/null
-          (cd "$dir" && sha256sum -c artifact.sha256)
-          "$cli" functions deploy firebase-identity-proof --workdir "$dir" --remote="$PROJECT_REF" --use-api --yes
-          status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/owner-edge-after.json" --write-out '%{http_code}' -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$PROJECT_REF/functions/firebase-identity-proof")
-          [[ "$status" == 200 ]]
-          jq -e --slurpfile previous "$RUNNER_TEMP/owner-edge-before.json" '.id==$previous[0].id and .slug=="firebase-identity-proof" and .status=="ACTIVE" and .verify_jwt==true and .version>$previous[0].version' "$RUNNER_TEMP/owner-edge-after.json" >/dev/null
+          # Preserve the disabled, no-data boundary before touching provider source.
+          endpoint="https://$PROJECT_REF.supabase.co/functions/v1/firebase-identity-proof"
+          for origin in https://x-mood-platform.web.app https://example.invalid; do
+            status="$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' -X OPTIONS -H "Origin: $origin" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type,x-firebase-appcheck' "$endpoint")"
+            [[ "$status" == 404 ]]
+          done
+          python3 scripts/verify-owner-identity-edge-readback.py before --expected-version "$PREDECESSOR_VERSION" --output "$RUNNER_TEMP/owner-edge-before.json"
+          (cd "$dir" && sha256sum -c artifact.sha256 >/dev/null)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+          # A single scoped deploy. On ambiguous result stop, never retry. No raw CLI logs.
+          private="$(mktemp -d)"; trap 'rm -rf -- "$private"' EXIT
+          mkdir -p "$private/home" "$private/download/supabase"
+          cp "$dir/supabase/config.toml" "$private/download/supabase/config.toml"
+          if ! HOME="$private/home" XDG_CONFIG_HOME="$private/home" "$cli" functions deploy firebase-identity-proof --workdir "$dir" --remote="$PROJECT_REF" --use-api --yes > "$private/deploy.log" 2>&1; then
+            echo 'BLOCKED_OWNER_EDGE_DEPLOY_NO_RAW_OUTPUT'; exit 1
+          fi
+          python3 scripts/verify-owner-identity-edge-readback.py after --expected-version "$PREDECESSOR_VERSION" --before "$RUNNER_TEMP/owner-edge-before.json" --output "$RUNNER_TEMP/owner-edge-after.json"
+          # Official API-based unbundle reads only the named function. If source
+          # layout or exact bytes cannot be reconstructed, fail closed.
+          if ! HOME="$private/home" XDG_CONFIG_HOME="$private/home" "$cli" functions download firebase-identity-proof --workdir "$private/download" --remote="$PROJECT_REF" --use-api > "$private/download.log" 2>&1; then
+            echo 'BLOCKED_OWNER_EDGE_SOURCE_DOWNLOAD_NO_RAW_OUTPUT'; exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/owner-proof-evidence"
-          jq '{id,slug,status,version,verify_jwt,source_sha256,ezbr_sha256}' "$RUNNER_TEMP/owner-edge-after.json" > "$RUNNER_TEMP/owner-proof-evidence/provider-readback.json"
+          python3 scripts/verify-owner-identity-edge-readback.py source --approved "$dir" --downloaded "$private/download" --output "$RUNNER_TEMP/owner-proof-evidence/source-byte-readback.json"
+          # Recheck the same metadata after source verification to detect races.
+          python3 scripts/verify-owner-identity-edge-readback.py after --expected-version "$PREDECESSOR_VERSION" --before "$RUNNER_TEMP/owner-edge-before.json" --output "$RUNNER_TEMP/owner-edge-after-confirm.json"
+          cmp -s "$RUNNER_TEMP/owner-edge-after.json" "$RUNNER_TEMP/owner-edge-after-confirm.json"
+          cp "$RUNNER_TEMP/owner-edge-after.json" "$RUNNER_TEMP/owner-proof-evidence/provider-readback.json"
       - name: Smoke-test unintended caller denial; do not claim owner sign-in or database access
         run: |
           set -euo pipefail
           endpoint="https://$PROJECT_REF.supabase.co/functions/v1/firebase-identity-proof"
+          for origin in https://x-mood-platform.web.app https://example.invalid; do
+            status="$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' -X OPTIONS -H "Origin: $origin" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type,x-firebase-appcheck' "$endpoint")"
+            [[ "$status" == 404 ]]
+          done
+          printf 'disabled_branded_and_foreign_preflight 404\n' > "$RUNNER_TEMP/owner-proof-evidence/negative-probes.txt"
           for test in no_token malformed_token; do
             headers=(); if [[ "$test" == malformed_token ]]; then headers=(-H 'Authorization: Bearer invalid'); fi
             status="$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' -H 'Content-Type: application/json' "${headers[@]}" --data '{}' "$endpoint")"

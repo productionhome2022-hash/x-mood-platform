@@ -67,3 +67,36 @@ test("current first clock not due or mode changed never deletes despite stale ex
    assert.equal((await finalizeTemporaryChatWithFirestore(f.db,f.chatRef)).chats,0);assert.equal(f.operations.length,0);
  }
 });
+function supplementalFixture({ticketOverride={},omitTicket=false}={}){
+ const mediaId="11111111-1111-4111-8111-111111111111",objectId="22222222-2222-4222-8222-222222222222",cap=first.toMillis()+4*3600000, sentAt=first.toMillis()+1000;
+ const assetPath="mediaAssets/"+mediaId,ticketPath="supplementalPrivateMediaV1/"+objectId;
+ const rows={[chatPath]:chat,[messagePath]:{createdAt:Timestamp.fromMillis(sentAt),mediaId,senderUid:"alice"},
+   [assetPath]:{mediaPurpose:"chat",linkedScope:"direct",linkedConversationId:"local-chat",linkedMessageId:"first",ownerUid:"alice",status:"security_approved",storageBackend:"supplemental-supabase",supplementalObjectId:objectId,mediaSentAt:Timestamp.fromMillis(sentAt),retentionExpiresAt:Timestamp.fromMillis(cap-1000)}};
+ if(!omitTicket)rows[ticketPath]={provider:"supabase",objectId,canonicalAssetId:mediaId,uid:"alice",target:"local-chat",linkedScope:"direct",kind:"private-media",messageId:"first",sentAt,createdAt:sentAt-1,deleteBy:cap+5000,sha256:"a".repeat(64),generation:'"gen"',state:"released",...ticketOverride};
+ return {...fixture(rows),assetPath,ticketPath,cap};
+}
+test("supplemental full expiry commits matching content-free closure before canonical metadata deletion",async()=>{
+ const f=supplementalFixture();await finalizeTemporaryChatWithFirestore(f.db,f.chatRef);
+ const a=f.operations.find(o=>o[0]==="update"&&o[1]===f.assetPath)[2];
+ const t=f.operations.find(o=>o[0]==="update"&&o[1]===f.ticketPath)[2];
+ const audit=f.operations.find(o=>o[0]==="set"&&o[1].startsWith("chatRetentionDeletionAudit/"))[2];
+ assert.deepEqual(t.canonicalRetentionClosure,a.supplementalRetentionClosure);
+ assert.equal(t.deleteBy,f.cap-1000);assert.equal(a.retentionExpiresAt.toMillis(),f.cap-1000);
+ assert.equal(t.state,"cleanup-pending");assert.equal(a.status,"manual_deletion_pending");
+ assert.deepEqual(audit.supplementalClosureRefs,[t.canonicalRetentionClosure.closureId]);
+ assert.ok(f.operations.findIndex(o=>o[1]===f.ticketPath)<f.operations.findIndex(o=>o[0]==="delete"&&o[1]===chatPath));
+ assert.equal("uid" in t.canonicalRetentionClosure,false);
+});
+test("supplemental full expiry rejects missing and conflicting canonical tickets without writes",async()=>{
+ for(const options of [{omitTicket:true},{ticketOverride:{uid:"bob"}},{ticketOverride:{sentAt:0}}]){
+  const f=supplementalFixture(options);await assert.rejects(finalizeTemporaryChatWithFirestore(f.db,f.chatRef),/SUPPLEMENTAL_TEMPORARY_CLOSURE_TICKET_BINDING_INVALID/);
+  assert.deepEqual(f.operations,[]);
+ }
+});
+test("supplemental full expiry preserves held or already fenced canonical evidence",async()=>{
+ for(const ticketOverride of [{activeLegalHoldId:"hold"},{state:"deleting",cleanupLease:{attemptStartedAt:1}}]){
+  const f=supplementalFixture({ticketOverride});assert.equal((await finalizeTemporaryChatWithFirestore(f.db,f.chatRef)).chats,0);
+  assert.equal(f.operations.length,1);assert.equal(f.operations[0][1],chatPath);
+  assert.equal(f.operations[0][2].retentionDeletionStatus,ticketOverride.activeLegalHoldId?"legal_hold_blocked":"deletion_pending");
+ }
+});
