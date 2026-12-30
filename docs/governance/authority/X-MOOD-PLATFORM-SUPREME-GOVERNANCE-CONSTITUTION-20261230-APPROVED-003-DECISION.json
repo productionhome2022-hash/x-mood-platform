@@ -1,0 +1,17 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-003",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-DRAFT-003",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-DRAFT.md",
+  "source_commit": "e67ebcc3050c2c9616b3e8aec88ff8cf83dedb22",
+  "source_blob": "09905d98bb9eaabb79f3a50007720f6d277b5075",
+  "approval_utc": "2026-12-30T09:02:28Z",
+  "scope_confirmation_utc": "2026-12-30T09:02:28Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "1b7d45350d1268cfb8bce6602c5c4bc2e03a5b19",
+  "description": "Verified explicit Super Owner approval at 2026-12-30T11:58:14+03:00 (2026-12-30T08:58:14Z) of exact additive clause 16.1.152.108.1, SHA-256 689d1bbe5daada1bf1c71d7d8da90eef8c09627365af1883dcc0ed0ad09c3dee, authorizing complementary Cloudflare Queues scheduling exclusively for constitutional deletion within the verified free quota and EU queue jurisdiction, without card, billing, overage or general database read permissions; and exact source/publication confirmation at 2026-12-30T12:02:28+03:00 (2026-12-30T09:02:28Z) of local immutable candidate e67ebcc3050c2c9616b3e8aec88ff8cf83dedb22 / 09905d98bb9eaabb79f3a50007720f6d277b5075, full SHA-256 f42503be0ed93952ca1e8ff2e5ad9ccde1d60cb730ba4bd015f7ba1640ad870c. Firebase Auth and Cloud Firestore remain the sole canonical identity/data authority; immutable deadlines, legal hold, exact-object deletion and independently verified reconciliation remain mandatory. No resource creation, runtime activation, credential issuance, backend acceptance, financial authorization or product publication was approved. Source retained only in immutable Git history; no physical draft on published main. Predecessor X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-002 at 1b7d45350d1268cfb8bce6602c5c4bc2e03a5b19. Governance and Issue #102 synchronization authorized. This public-safe record describes the authenticated decisions, not a cryptographic owner signature. Publication evidence is recorded only after actual publication.",
+  "initial_body_approval_utc": "2026-12-30T08:58:14Z",
+  "approved_body_sha256": "689d1bbe5daada1bf1c71d7d8da90eef8c09627365af1883dcc0ed0ad09c3dee",
+  "source_file_sha256": "f42503be0ed93952ca1e8ff2e5ad9ccde1d60cb730ba4bd015f7ba1640ad870c"
+}
