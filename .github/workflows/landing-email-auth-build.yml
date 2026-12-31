@@ -2,7 +2,7 @@ name: Landing email authentication candidate
 on:
   push:
     branches: [main]
-    paths: ['scripts/landing-auth/**', '.github/workflows/landing-email-auth-build.yml']
+    paths: ['scripts/landing-auth/**', '.github/workflows/landing-email-auth-build.yml', '.github/workflows/landing-email-auth-release.yml']
 permissions:
   contents: read
   issues: read
