@@ -1,0 +1,12 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-001",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-DRAFT-006",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-DRAFT.md",
+  "source_commit": "3cad566ff3a60805abf33e245d35f41e35b8cab8",
+  "source_blob": "b6d3857b844b5f83b5cabf059c4b72e0810f51e4",
+  "approval_utc": "2026-12-31T03:29:17Z",
+  "scope_confirmation_utc": "2026-12-31T03:29:17Z",
+  "effect_condition": "actual-publication-on-main",
+  "description": "Explicit Super Owner approval of the complete DRAFT-006 at the exact source Commit 3cad566ff3a60805abf33e245d35f41e35b8cab8 and Blob b6d3857b844b5f83b5cabf059c4b72e0810f51e4, with effect at actual publication on main. Approval and scope confirmation observed at 2026-12-31T06:29:17+03:00 (Asia/Damascus), 2026-12-31T03:29:17Z (UTC). The decision covers the full constitutional text; it does not authorize billing, bypass of release gates, or protected resource activation. Exact reviewed source is preserved in the historical archive and Git history. This is a record of the authenticated conversation decision, not a cryptographic signature."
+}

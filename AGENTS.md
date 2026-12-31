@@ -1,7 +1,7 @@
 # Mandatory instructions for X-MOOD PLATFORM
 
-**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-004.md
-**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-004
+**Supreme Constitution:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-APPROVED-001.md
+**Release:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-001
 **Execution record:** GitHub Issue #102
 **Repository:** productionhome2022-hash/x-mood-platform
 **Branch:** main only

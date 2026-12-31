@@ -1,7 +1,7 @@
 # خط الأساس التنفيذي الحالي لمنصة X-MOOD PLATFORM
 
-**المرجعية العليا:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-30-APPROVED-004.md — الدستور الأعلى لمنصة X-MOOD PLATFORM، النافذ بعد تحقق النشر وبدء النفاذ وفق سجل الاعتماد والنفاذ في الدستور.
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261230-APPROVED-004
+**المرجعية العليا:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-APPROVED-001.md — الدستور الأعلى لمنصة X-MOOD PLATFORM، النافذ بعد تحقق النشر وبدء النفاذ وفق سجل الاعتماد والنفاذ في الدستور.
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-001
 **المستودع:** productionhome2022-hash/x-mood-platform
 **الفرع:** main فقط
 **بيئة التشغيل:** Production الفعلية ومعرفاتها ومواردها الأصلية
