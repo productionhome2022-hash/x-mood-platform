@@ -1,16 +1,21 @@
 <!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->
-# هوية إصدار دستور X-MOOD PLATFORM
+# هوية إصدار مسودة دستور X-MOOD PLATFORM
 
-**الاسم الرسمي:** X-MOOD PLATFORM
-**اسم الوثيقة:** X-MOOD PLATFORM — الدستور الأعلى للحوكمة
-**معرّف الإصدار المقترح:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-DRAFT-005
-**تاريخ إنشاء الإصدار الحالي بتوقيت دمشق:** 2026-12-31T05:37:10+03:00
-**تاريخ آخر تعديل بتوقيت دمشق:** 2026-12-31T05:37:10+03:00
-**وقت التحرير المقابل بتوقيت UTC:** 2026-12-31T02:37:10Z
-**مسار الإصدار المقترح:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-DRAFT.md
-**الحالة:** مقترح للمراجعة، غير معتمد وغير نافذ؛ لا يحل محل الإصدار APPROVED-004.
-**المصدر:** Commit 109a37d10ab58bcd256b7a9adcbb383133ad1d05، Blob e65c6afcdfb4e52c9a4396adb78ae89b2f9ea43d.
-**الاعتماد والنفاذ:** يتطلبان قرار Super Owner المستقل وفق المادة 21.1 بعد مراجعة الإصدار وتدقيقه.
+**الاسم الرسمي:** X-MOOD PLATFORM  
+**اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-DRAFT-006  
+**تاريخ إنشاء الإصدار الحالي:** 2026-12-31T05:45:51+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2026-12-31T05:45:51+03:00
+**وقت التحرير المقابل بتوقيت UTC:** 2026-12-31T02:45:51Z
+**منطقة التوقيت المرجعية:** Asia/Damascus  
+**المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
+**الفرع:** main  
+**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-DRAFT.md  
+**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  
+**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA ووقت Commit الفعلي يسجلون بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.
+
+---
+
 <!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->
 
 ## الديباجة الدستورية العليا

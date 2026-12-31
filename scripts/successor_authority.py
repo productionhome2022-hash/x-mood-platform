@@ -35,6 +35,28 @@ def direct_shape(m):
     require(mode==DIRECT_TRANSITION and m["source"].get("retention")==DIRECT_RETENTION and "historical_archive" not in m["source"],"Unrecognized direct amendment transition/retention")
     return True
 
+def verify_current_review_draft(v,sha,adopting_commit,source_path):
+    """A later review draft is not an adopted authority or an adoption-time artifact."""
+    from refresh_constitutional_version import DRAFT_NAME,validate_header,file_record,previous_version,next_revision,PREFIX
+    paths=[p for p in v.committed_paths(sha) if v.CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)]
+    if not paths:return None
+    require(len(paths)==1,"At most one non-operative review draft is permitted")
+    path=paths[0]
+    require(path.startswith("docs/governance/drafts/") and DRAFT_NAME.fullmatch(path.rsplit("/",1)[-1]) and path!=source_path,
+            "Historical source/archive cannot be restored as a current review draft")
+    raw=v.read_at(sha,path)
+    identity=validate_header(raw.decode("utf-8"),path)
+    record=file_record(sha,path)
+    commit=record["document_commit_sha"]
+    require(commit!=adopting_commit,"Review draft cannot be part of adoption")
+    subprocess.run(["git","-C",str(v.ROOT),"merge-base","--is-ancestor",adopting_commit,commit],check=True)
+    edited=identity["modified_at"]; committed=datetime.fromisoformat(record["commit_time_utc"])
+    require(edited<=committed and edited.date()==committed.astimezone(v.DAMASCUS).date(),"Review draft timestamp mismatch")
+    require(identity["revision"]==next_revision(previous_version(commit),identity["day"]),"Review draft revision mismatch")
+    structure=v.hierarchy(raw)
+    return {**record,"status":"draft-not-operative","version":PREFIX+identity["day"]+"-DRAFT-"+format(identity["revision"],"03d"),
+            "chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"]}
+
 def verify_direct_lineage(v,sha,doc_commit,m):
     p=m["previous"];src=m["source"];ap=m["approved"]
     c,k,a=p["main_commit"],src["commit"],doc_commit
@@ -43,7 +65,8 @@ def verify_direct_lineage(v,sha,doc_commit,m):
     require(changes(v,c,k)=={path:"A"},"Hidden candidate must add only exact canonical source; no unrelated changes")
     require(v.approved_pointer(k)==v.approved_pointer(c),"Hidden candidate may not alter authority")
     require(not any(v.CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(x) for x in v.committed_paths(c)),"Published predecessor has a physical constitutional draft")
-    require(not any(v.CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(x) for x in v.committed_paths(a)) and not any(v.CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(x) for x in v.committed_paths(sha)),"Direct adoption must leave zero live constitutional drafts")
+    require(not any(v.CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(x) for x in v.committed_paths(a)),"Direct adoption must leave zero live constitutional drafts")
+    verify_current_review_draft(v,sha,a,src["path"])
     delta=changes(v,k,a)
     mandatory={path:"D",ap["path"]:"A",manifest_path(ap["release"]):"A",decision_path(ap["release"]):"A",m["previous_issue_archive"]["path"]:"A",SCOPE_PATH:"M","AGENTS.md":"M"}
     require(all(delta.get(x)==status for x,status in mandatory.items()),"Missing atomic adoption evidence/pointer/source retirement")
@@ -256,6 +279,6 @@ def resolve_successor(v,sha):
     require(readme!=approved and b"X-MOOD PLATFORM" in readme and v.START.encode() not in readme and "## المادة ".encode() not in readme,"Root README must remain independent product overview")
     structure=v.hierarchy(approved)
     visual_inventories=validate_visual_reference_chain(v,sha,doc_commit,approved_body,m,previous)
-    active=None if direct else v.verify_active_draft_after_adoption(sha,source,src["path"],src["commit"],src["historical_archive"])
+    active=verify_current_review_draft(v,sha,doc_commit,src["path"]) if direct else v.verify_active_draft_after_adoption(sha,source,src["path"],src["commit"],src["historical_archive"])
     arch=m["previous_issue_archive"];raw=v.read_at(sha,arch["path"]);require(v.dig(raw)==arch["file_sha256"],"Previous Issue archive file changed")
     return {"status":"approved-operative-pointer","version":release,"path":path,"blob_sha":ap["blob"],"main_sha":sha,"document_commit":doc_commit,"document_commit_utc":commit_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),"approval_utc":d["approval_utc"],"approval_damascus":v.field(h,"وقت الاعتماد بتوقيت دمشق"),"confirmation_utc":d["scope_confirmation_utc"],"editorial_utc":v.field(h,"وقت التحرير المقابل بتوقيت UTC"),"editorial_damascus":v.field(h,"تاريخ آخر تعديل لهذا الإصدار"),"effect_condition":"actual-publication-on-main","source_commit":src["commit"],"source_blob":src["blob"],"source_path":src["path"],"chapters":structure["chapters"],"articles":structure["articles"],"definitions":structure["definitions"],"references":structure["references"],"active_draft":active,"previous_authority":p,"previous_issue_archive":arch,"visual_reference_inventories":visual_inventories,"visual_reference_retirement":m.get("visual_reference_retirement"),**({"direct_amendment_transition":direct} if direct else {})}

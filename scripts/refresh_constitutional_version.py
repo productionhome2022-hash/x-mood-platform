@@ -284,6 +284,22 @@ def file_record(head: str, relative: str) -> dict:
             "commit_time_damascus": commit_at.astimezone(DAMASCUS).isoformat(timespec="seconds")}
 
 
+def prior_review_revision(header: str, relative: str, blob_sha: str) -> tuple[str, int]:
+    """Recognize only the exact previously published review header for its correction.
+    This is not an operative identity and does not relax validation of the new file.
+    """
+    if VERSION_RE.search(header):
+        return revision_of(header)
+    require(blob_sha == "cf86d0d6b0226ecb562aaf441d5803022e74f2c0",
+            "Unrecognized noncanonical predecessor draft")
+    require(relative == draft_path("2026-12-31") and
+            "**معرّف الإصدار المقترح:** " + PREFIX + "20261231-DRAFT-005" in header and
+            "**مسار الإصدار المقترح:** " + relative in header and
+            "**الحالة:** مقترح للمراجعة، غير معتمد وغير نافذ؛ لا يحل محل الإصدار APPROVED-004." in header,
+            "Unexpected proposed predecessor identity")
+    return ("20261231", 5)
+
+
 def previous_version(file_commit: str) -> tuple[str, int] | None:
     # The preceding tracked draft is discovered in the parent tree, including across renames.
     parents = git("show", "-s", "--format=%P", file_commit).split()
@@ -297,7 +313,7 @@ def previous_version(file_commit: str) -> tuple[str, int] | None:
     if prior is None:
         return None
     header, _ = split_identity(git_bytes("show", f"{parent}:{prior}").decode("utf-8"))
-    return revision_of(header)
+    return prior_review_revision(header, prior, git("rev-parse", f"{parent}:{prior}"))
 
 
 def check(quiet: bool = False) -> dict:
@@ -427,6 +443,8 @@ def main() -> None:
         from verify_approved_adoption import current_is_new, resolve as resolve_approved, self_test as adoption_self_test
         if args.self_test:
             adoption_self_test()
+            subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "scripts"),
+                            "-p", "test_successor_review.py"], cwd=ROOT, check=True)
         else:
             head = git("rev-parse","HEAD")
             if current_is_new(head):
