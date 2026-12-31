@@ -24,6 +24,16 @@ export function creditMemberWalletInTransaction(input: MemberWalletCreditInput):
   balanceAfter: number;
 } {
   const { transaction, userRef, ledgerRef, userSnapshot, ledgerSnapshot } = input;
+  // The transaction's verified snapshots and write targets must reference the
+  // same member and its own canonical ledger. Reject wiring mistakes before
+  // using a balance or issuing either write.
+  if (!/^users\/[^/]+$/.test(userRef.path) ||
+      ledgerRef.parent.id !== "walletLedger" ||
+      !ledgerRef.parent.parent?.isEqual(userRef) ||
+      !userSnapshot.ref.isEqual(userRef) ||
+      !ledgerSnapshot.ref.isEqual(ledgerRef)) {
+    throw new Error("WALLET_CREDIT_REFERENCE_MISMATCH");
+  }
   if (!userSnapshot.exists) throw new Error("WALLET_CREDIT_MEMBER_MISSING");
   if (ledgerSnapshot.exists) throw new Error("WALLET_CREDIT_IDEMPOTENCY_CONFLICT");
   if (!Number.isSafeInteger(input.amount) || input.amount <= 0 ||
@@ -41,8 +51,8 @@ export function creditMemberWalletInTransaction(input: MemberWalletCreditInput):
 
   const userUpdates = input.userUpdates ?? {};
   if (!userUpdates || typeof userUpdates !== "object" || Array.isArray(userUpdates) ||
-      Object.prototype.hasOwnProperty.call(userUpdates, "coins") ||
-      Object.prototype.hasOwnProperty.call(userUpdates, "walletUpdatedAt")) {
+      Object.keys(userUpdates).some(key =>
+        ["coins", "walletUpdatedAt"].includes(key.split(".")[0]))) {
     throw new Error("WALLET_CREDIT_RESERVED_FIELD_OVERRIDE");
   }
   transaction.update(userRef, {

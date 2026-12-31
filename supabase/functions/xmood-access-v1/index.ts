@@ -24,7 +24,9 @@ export async function hash(s: string) {
 const random = (n=32) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 export async function deviceKey(j: any) {
  if (!j || j.kty!=='EC'||j.crv!=='P-256'||j.d!==undefined||typeof j.x!=='string'||typeof j.y!=='string'||
-     unb64(j.x).length!==32||unb64(j.y).length!==32) return fail('DEVICE_KEY_INVALID');
+     !/^[A-Za-z0-9_-]{43}$/.test(j.x)||!/^[A-Za-z0-9_-]{43}$/.test(j.y)) return fail('DEVICE_KEY_INVALID');
+ const x=unb64(j.x),y=unb64(j.y);
+ if(x.length!==32||y.length!==32||b64u(x)!==j.x||b64u(y)!==j.y) return fail('DEVICE_KEY_INVALID');
  const publicKey={kty:'EC',crv:'P-256',x:j.x,y:j.y};
  const key=await crypto.subtle.importKey('jwk',publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
  const keyHash=await hash(JSON.stringify({crv:'P-256',kty:'EC',x:j.x,y:j.y}));

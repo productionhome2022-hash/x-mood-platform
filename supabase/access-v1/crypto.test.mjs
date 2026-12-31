@@ -36,3 +36,23 @@ test('endpoint denies untrusted origin and missing bearer before database access
  assert.equal((await handle(new Request('https://example.invalid',{method:'POST',headers:{Origin:'https://evil.example'},body:'{}'}),env)).status,403);
  assert.equal((await handle(new Request('https://example.invalid',{method:'POST',headers:{Origin:'https://x-mood-platform.web.app'},body:'{}'}),env)).status,401);
 });
+
+test('device fingerprint rejects noncanonical base64url tail aliases without changing canonical hash',async()=>{
+ const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+ const pub=await crypto.subtle.exportKey('jwk',pair.publicKey);
+ const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+ const canonical=await deviceKey(pub);
+ assert.equal(canonical.keyHash,await hash(JSON.stringify({crv:'P-256',kty:'EC',x:pub.x,y:pub.y})));
+ for(const field of ['x','y']){
+  const end=abc.indexOf(pub[field].at(-1));
+  assert.equal(end%4,0);
+  for(let i=1;i<=3;i++){
+   const alias={...pub,[field]:pub[field].slice(0,-1)+abc[end+i]};
+   assert.deepEqual(unb64(alias[field]),unb64(pub[field]));
+   await assert.rejects(()=>deviceKey(alias),/DEVICE_KEY_INVALID/);
+  }
+  for(const value of [pub[field]+'=',pub[field].slice(0,-1),'!'.repeat(43)]){
+   await assert.rejects(()=>deviceKey({...pub,[field]:value}),/DEVICE_KEY_INVALID/);
+  }
+ }
+});
