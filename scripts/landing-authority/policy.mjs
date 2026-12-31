@@ -24,3 +24,21 @@ export function authErrorKey(error) {
  if (['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/user-disabled'].includes(code)) return 'invalid';
  return 'genericError';
 }
+
+/** Presentation routing only; no membership or device authorization is granted here. */
+export function identityRoute(user, identity, explicitRegistration = false) {
+ if (!user || typeof user.uid !== 'string' || !user.uid) return 'denied';
+ if (user.isAnonymous === true) {
+  if (identity?.kind === 'guest') return 'guest';
+  if (identity?.kind === 'unregistered') return 'guest-pending';
+  return 'denied';
+ }
+ if (user.isAnonymous !== false || user.emailVerified !== true) return 'denied';
+ if (identity?.kind === 'member' || identity?.kind === 'owner') return identity.kind;
+ if (identity?.kind === 'unregistered') return explicitRegistration === true ? 'enroll' : 'registration-required';
+ return 'denied';
+}
+export function canSubmitMemberEnrollment(user, enrollmentUid) {
+ return typeof enrollmentUid === 'string' && enrollmentUid.length > 0 &&
+  user?.uid === enrollmentUid && user.isAnonymous === false && user.emailVerified === true;
+}

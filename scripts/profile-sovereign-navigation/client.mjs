@@ -5,7 +5,7 @@ import {
  isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,
  signInAnonymously,signOut,onAuthStateChanged,reload
 } from 'firebase/auth';
-import {normalizeEmail,isExpectedConfig} from '../landing-authority/policy.mjs';
+import {normalizeEmail,isExpectedConfig,identityRoute,canSubmitMemberEnrollment} from '../landing-authority/policy.mjs';
 import {profileRows,roleName,canOpenOwner} from './profile-view.mjs';
 import {loadSession,storeSession,deleteSession} from '../landing-connection-repair/session-vault.mjs';
 const $=id=>document.getElementById(id);
@@ -36,13 +36,14 @@ const messages={
  DEVICE_IN_USE:'هذا المفتاح مرتبط بحساب آخر على الجهاز.',
  GUEST_COOLDOWN:'جلسة الضيف محدودة مرة كل 24 ساعة لهذا الجهاز.',
  GUEST_EXPIRED:'انتهت جلسة الضيف.',
+ ACTIVE_GUEST_SESSION:'يجب تسجيل الخروج صراحةً من جلسة الضيف قبل إنشاء حساب عضو أو تسجيل الدخول.',
  TRIAL_CAPACITY:'بلغت التجربة سعة 50 جهازاً.',
  RATE_LIMIT:'محاولات كثيرة. انتظر قليلاً.',
  SESSION_INVALID:'انتهت الجلسة. سجّل الدخول مجدداً.',
  CANNOT_REVOKE_CURRENT_DEVICE:'لا يمكن إلغاء الجهاز الحالي من هذه الشاشة.',
  AUTHORITY_UNAVAILABLE:'خادم المصادقة غير متاح الآن.'
 };
-let auth,session=null,keyPair=null,publicKey=null,linkPending=false,flow='',totpPurpose='',pendingAction=null,busy=false;
+let auth,session=null,keyPair=null,publicKey=null,linkPending=false,flow='',totpPurpose='',pendingAction=null,busy=false,enrollmentUid=null;
 function msg(s){$('access-message').textContent=s||'';$('auth-result').textContent=s||'';$('auth-result').hidden=!s;}
 function errorText(e){
  if(messages[e?.message])return messages[e.message];
@@ -62,7 +63,7 @@ function show(section,title){
  $('access-title').textContent=title||'';msg('');
  if(!$('access-dialog').open)$('access-dialog').showModal();
 }
-function closeDialog(){if($('access-dialog').open)$('access-dialog').close();msg('');}
+function closeDialog(){enrollmentUid=null;if($('access-dialog').open)$('access-dialog').close();msg('');}
 function openPrivacy(){if(!$('privacy-dialog').open)$('privacy-dialog').showModal();}
 function readKey(){return new Promise((resolve,reject)=>{
  const r=indexedDB.open('xmood-device-v1',1);
@@ -145,8 +146,22 @@ async function restore(){
   throw e;
  }
 }
-async function enterIdentity(){
+// Support may create an anonymous technical identity, not a guest admission.
+ // Ask explicitly before ending that identity. Never replace an admitted
+ // guest or an unresolved session through a member authentication button.
+async function requireAnonymousExit(){
+ if(!auth.currentUser?.isAnonymous)return;
+ const uid=auth.currentUser.uid;
+ if(session)throw Error('ACTIVE_GUEST_SESSION');
+ const who=await api({action:'identify'});
+ if(auth.currentUser?.uid!==uid||who.kind!=='unregistered')throw Error('ACTIVE_GUEST_SESSION');
+ if(!confirm('إنهاء هوية الدعم المؤقتة الحالية قبل متابعة تسجيل الدخول؟'))throw Error('ACTIVE_GUEST_SESSION');
+ await signOut(auth);
+}
+async function enterIdentity(explicitRegistration=false){
+ enrollmentUid=null;
  if(!auth.currentUser)return;
+ const uid=auth.currentUser.uid;
  if(!auth.currentUser.isAnonymous&&!auth.currentUser.emailVerified){
   show('access-email','التحقق من البريد');msg(messages.EMAIL_VERIFICATION_REQUIRED);
   $('access-email-input').value=auth.currentUser.email||'';$('access-email-input').readOnly=true;
@@ -155,14 +170,23 @@ async function enterIdentity(){
  }
  if(await restore())return;
  const who=await api({action:'identify'});
- if(who.kind==='owner'){await ownerFlow();return;}
- if(who.kind==='guest'){await guestResume();return;}
- if(who.kind==='member'){
+ if(auth.currentUser?.uid!==uid)throw Error('ACCOUNT_REJECTED');
+ const route=identityRoute(auth.currentUser,who,explicitRegistration);
+ if(route==='owner'){await ownerFlow();return;}
+ if(route==='guest'){await guestResume();return;}
+ if(route==='member'){
   try{const v=await prove('member_session');await saveSession(v.result,v.keyHash);renderAccount(v.result);}
   catch(e){if(e.message==='FACTOR_REQUIRED'||e.message==='NEW_DEVICE_REQUIRES_APPROVAL'){totpPurpose='member_session';show('access-totp','تحقق الجهاز الجديد');}
    else throw e;}return;
  }
- show('access-member',tr().register);
+ if(route==='enroll'){
+  enrollmentUid=uid;
+  show('access-member',tr().register);return;
+ }
+ closeDialog();
+ if(route==='guest-pending'){msg('اختر الدخول كضيف إذا أردت بدء جلسة ضيف.');return;}
+ if(route==='registration-required'){msg('إذا أردت إنشاء عضوية جديدة اختر «إنشاء حساب جديد» صراحةً.');return;}
+ throw Error('ACCOUNT_REJECTED');
 }
 async function ownerFlow(){
  const p=await prove('owner_pending');
@@ -201,6 +225,7 @@ async function sendLink(email){
 function formData(form){return Object.fromEntries(new FormData(form).entries());}
 const consent={consent:true,privacyVersion:PRIVACY_VERSION,privacyHash:PRIVACY_HASH};
 async function logout(){
+ enrollmentUid=null;
  if(session&&auth.currentUser)try{await prove('logout',{sessionToken:session.token});}catch{}
  await clearSession();await signOut(auth);$('auth-profile').hidden=true;$('auth-public').hidden=false;closeDialog();
 }
@@ -260,8 +285,13 @@ async function boot(){
  auth=initializeAuth(initializeApp(cfg),{persistence:browserLocalPersistence});
  labelsRefresh();document.addEventListener('change',labelsRefresh);
  $('email-open').onclick=()=>emailForm('login');
- $('register-open').onclick=()=>emailForm('register');
+ $('register-open').onclick=()=>run(async()=>{
+  await requireAnonymousExit();
+  if(auth.currentUser?.emailVerified){await enterIdentity(true);return;}
+  emailForm('register');
+ });
  $('google-open').onclick=()=>run(async()=>{
+  await requireAnonymousExit();
   const r=await signInWithPopup(auth,new GoogleAuthProvider());linkPending=false;await enterIdentity();
  });
  $('guest-open').onclick=()=>{flow='guest';show('access-guest',tr().guest);};
@@ -272,12 +302,14 @@ async function boot(){
   await sendLink(email);
  });};
  $('access-password').onsubmit=e=>{e.preventDefault();run(async()=>{
+  await requireAnonymousExit();
   try{await signInWithEmailAndPassword(auth,normalizeEmail($('password-email').value),$('password-value').value);}
   finally{$('password-value').value='';}
   await enterIdentity();
  });};
  $('password-reset').onclick=()=>run(async()=>{await sendPasswordResetEmail(auth,normalizeEmail($('password-email').value));msg('إذا كان الحساب مؤهلاً فستصلك رسالة الاستعادة.');});
  $('access-link').onsubmit=e=>{e.preventDefault();run(async()=>{
+  await requireAnonymousExit();
   const email=normalizeEmail($('confirm-email').value);
   await signInWithEmailLink(auth,email,location.href);
   history.replaceState(null,'','/');linkPending=false;
@@ -285,6 +317,7 @@ async function boot(){
   await enterIdentity();
  });};
  $('access-member').onsubmit=e=>{e.preventDefault();run(async()=>{
+  if(!canSubmitMemberEnrollment(auth.currentUser,enrollmentUid))throw Error('ACCOUNT_REJECTED');
   const d=formData(e.currentTarget),profile={...d,age:Number(d.age),interests:String(d.interests).split(/[,،]/).map(x=>x.trim()).filter(Boolean),goals:[d.goal]};
   delete profile.goal;delete profile.consent;
   const v=await prove('member_session',{...consent,profile});await saveSession(v.result,v.keyHash);renderAccount(v.result);
