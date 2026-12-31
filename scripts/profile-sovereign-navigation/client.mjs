@@ -121,7 +121,7 @@ function renderAccount(a){
   dt.textContent=label;dd.textContent=value;root.append(dt,dd);
  }
  $('owner-panel-open').hidden=!canOpenOwner(a);
- $('owner-panel-open').hidden=a.kind!=='owner';$('mfa-open').hidden=a.kind!=='member';
+ $('mfa-open').hidden=a.kind!=='member';
  closeDialog();
 }
 async function restore(){
