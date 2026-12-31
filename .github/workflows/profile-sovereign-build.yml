@@ -1,0 +1,70 @@
+name: Profile sovereign navigation candidate
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/profile-sovereign-navigation/**', '.github/workflows/profile-sovereign-build.yml', '.github/workflows/profile-sovereign-release.yml']
+permissions:
+  contents: read
+  actions: read
+  issues: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify pinned predecessor artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18329357683" |
+            jq -e '.name=="landing-connection-da36bd2fb9cbc096b7d9ce96c75421eef33a226f-52963676318-1" and .expired==false and .digest=="sha256:d25699fd91177e8254bcb88e4df87732ddd4a5fa610b910e8cce0e0b786d47a7" and .workflow_run.id==52963676318 and .workflow_run.head_sha=="da36bd2fb9cbc096b7d9ce96c75421eef33a226f"' >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '18329357683'
+          run-id: '52963676318'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prior
+      - name: Install locked dependencies
+        working-directory: scripts/landing-authority
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm audit --audit-level=high
+      - name: Validate source and build scoped repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_constitution_governance.py --preflight-local
+          node --test scripts/profile-sovereign-navigation/*.test.mjs
+          node scripts/profile-sovereign-navigation/build.mjs "$RUNNER_TEMP/prior" "$RUNNER_TEMP/candidate"
+          node scripts/profile-sovereign-navigation/verify.mjs "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
+          sha256sum "$RUNNER_TEMP/candidate/scope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-sovereign-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile-sovereign-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate
+      - name: Independently verify exact repair
+        run: |
+          node --test scripts/profile-sovereign-navigation/*.test.mjs
+          node scripts/profile-sovereign-navigation/verify.mjs candidate "$GITHUB_SHA"
