@@ -1,0 +1,119 @@
+name: Owner-approved landing authority release
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Exact current main SHA
+        required: true
+      scope:
+        description: SHA256 of candidate scope.json
+        required: true
+      run:
+        description: Successful candidate build run ID
+        required: true
+      attempt:
+        description: Successful build run attempt
+        required: true
+      artifact:
+        description: Candidate artifact ID
+        required: true
+      digest:
+        description: Candidate archive SHA256
+        required: true
+      approval:
+        description: Owner-approved exact release fingerprint
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: x-mood-production-hosting-branded-site
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require owner and exact source
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_ACTOR" = productionhome2022-hash
+          test "$GITHUB_TRIGGERING_ACTOR" = productionhome2022-hash
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          test "$GITHUB_SHA" = "$SOURCE"
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$SOURCE"
+        env:
+          SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify build run, artifact and independent gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+          RUN: ${{ inputs.run }}
+          ATTEMPT: ${{ inputs.attempt }}
+          ARTIFACT: ${{ inputs.artifact }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[1-9][0-9]*$ && "$ATTEMPT" =~ ^[1-9][0-9]*$ && "$ARTIFACT" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT" |
+            jq -e --arg sha "$SOURCE" '.head_sha==$sha and .head_branch=="main" and (.event=="push" or .event=="workflow_run") and .path==".github/workflows/landing-authority-build.yml" and .status=="completed" and .conclusion=="success"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" |
+            jq -e '.total_count==2 and ([.jobs[]|select(.status=="completed" and .conclusion=="success")]|length)==2' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" |
+            jq -e --arg sha "$SOURCE" --arg run "$RUN" --arg digest "sha256:$DIGEST" --arg name "landing-authority-$SOURCE-$RUN-$ATTEMPT" '.name==$name and .expired==false and .digest==$digest and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run' >/dev/null
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE&per_page=100" | jq 'add' > "$RUNNER_TEMP/runs.json"
+          # Security workflows are triggered by the successful governance push,
+          # not directly by push. Require their exact paths and event, and
+          # reject skipped jobs even if the overall workflow reports success.
+          verify_gate() {
+            local path="$1" event="$2" required="$3" selected run_id attempt
+            selected="$(jq -ce --arg p "$path" --arg e "$event" --arg s "$SOURCE" --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[] | select(.path==$p and .event==$e and .head_sha==$s
+                and .head_branch=="main" and .head_repository.full_name==$repo
+                and .repository.full_name==$repo)]
+              | sort_by(.run_number, .run_attempt) | last
+              | select(.status=="completed" and .conclusion=="success")
+              | {id,run_attempt}
+            ' "$RUNNER_TEMP/runs.json")"
+            run_id="$(jq -er '.id' <<< "$selected")"
+            attempt="$(jq -er '.run_attempt' <<< "$selected")"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/attempts/$attempt/jobs?per_page=100" |
+              jq -e --argjson required "$required" '
+                .total_count==($required|length)
+                and ([.jobs[] | select(.status=="completed" and .conclusion=="success") | .name] | sort)==($required|sort)
+              ' >/dev/null
+          }
+          verify_gate '.github/workflows/constitution-governance.yml' push '["Read-only constitutional preflight","Synchronize only authorized Issue","Verify supreme constitution and lifecycle alignment"]'
+          verify_gate '.github/workflows/dependency-security-audit.yml' workflow_run '["Functions dependency audit (Node 22)"]'
+          verify_gate '.github/workflows/codeql-analysis.yml' workflow_run '["CodeQL — actions","CodeQL — javascript-typescript"]'
+      - uses: actions/download-artifact@v4
+        with:
+          name: landing-authority-${{ inputs.source }}-${{ inputs.run }}-${{ inputs.attempt }}
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Install pinned Firebase CLI
+        run: npm install --global firebase-tools@15.37.0
+      - name: Publish only the exact owner-approved Hosting artifact and verify live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          SOURCE: ${{ inputs.source }}
+          SCOPE: ${{ inputs.scope }}
+          RUN: ${{ inputs.run }}
+          ATTEMPT: ${{ inputs.attempt }}
+          ARTIFACT: ${{ inputs.artifact }}
+          DIGEST: ${{ inputs.digest }}
+          APPROVAL: ${{ inputs.approval }}
+        run: |
+          set -euo pipefail
+          python3 scripts/landing-authority/release.py --source "$SOURCE" --scope "$SCOPE" --run "$RUN" --attempt "$ATTEMPT" --artifact "$ARTIFACT" --digest "$DIGEST" --approval "$APPROVAL" --candidate "$PWD/candidate"

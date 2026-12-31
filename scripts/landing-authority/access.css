@@ -1,0 +1,14 @@
+[hidden]{display:none!important}
+.access-buttons{display:grid;gap:.5rem;width:100%}
+.access-buttons button{width:100%;position:relative}
+#access-dialog,#privacy-dialog{width:min(94vw,520px);max-height:90dvh;overflow:auto;border:1px solid #887ac4;border-radius:18px;padding:1.2rem;background:#141d33;color:#f2f1ff}
+#access-dialog::backdrop,#privacy-dialog::backdrop{background:#080c1bbb}
+#access-dialog form{display:grid;gap:.65rem}
+#access-dialog label{display:grid;gap:.25rem}
+#access-dialog label.consent{display:flex;align-items:center}
+#access-dialog input:not([type=checkbox]),#access-dialog select,#access-dialog textarea{width:100%;padding:.55rem;border:1px solid #8091a6;border-radius:8px;background:#10192d;color:#fff}
+#access-dialog code,#device-list code{display:block;overflow-wrap:anywhere;direction:ltr;user-select:all;padding:.5rem}
+#access-message,#auth-result{white-space:pre-wrap;overflow-wrap:anywhere}
+#privacy-notice{font:inherit;white-space:pre-wrap;line-height:1.65}
+#device-list>div{padding:.6rem;border-bottom:1px solid #68758b}
+#auth-profile{padding:1rem;overflow-wrap:anywhere}

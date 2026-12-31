@@ -5,7 +5,7 @@ const ORIGIN = 'https://x-mood-platform.web.app';
 const JWKS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const PURPOSES = new Set(['owner_pending','owner_state','factor_start','owner_session',
  'member_session','guest_session','session_check','member_factor_start','member_factor_confirm',
- 'device_list','device_approve','device_revoke','logout']);
+ 'device_list','device_approve','device_revoke','logout','support_submit','support_mine','support_list','support_reply','owner_members','owner_member_status']);
 const ERRORS = new Set(['RATE_LIMIT','CHALLENGE_INVALID','OWNER_NOT_AUTHORIZED','DEVICE_REJECTED',
  'FACTOR_EXISTS','FACTOR_REPLAY','FACTOR_REQUIRED','OWNER_PATH_REQUIRED','ACCOUNT_REJECTED',
  'NEW_DEVICE_REQUIRES_APPROVAL','DEVICE_IN_USE','GUEST_COOLDOWN','GUEST_EXPIRED','TRIAL_CAPACITY',
@@ -124,8 +124,8 @@ function profile(v:any, guest=false) {
  bio,interests,goals:v.goals,privacyVersion:'2026-12-08.1'};
 }
 function safeHash(x:any) {if(typeof x!=='string'||!/^[a-f0-9]{64}$/.test(x))return fail('DEVICE_KEY_INVALID');return x;}
-async function rpc(op:string,p:any,env:any) {
- const r=await fetch(env.url+'/rest/v1/rpc/xmood_access_v1_op',{method:'POST',headers:{
+async function rpc(op:string,p:any,env:any,fn='xmood_access_v1_op') {
+ const r=await fetch(env.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{
   'Content-Type':'application/json',apikey:env.key,Authorization:'Bearer '+env.key},
   body:JSON.stringify({op,p}),signal:AbortSignal.timeout(15000)});
  const data=await r.json();
@@ -216,6 +216,40 @@ export async function handle(req:Request,env:any) {
    await rpc('factor_attempt',base,env);
    const factor=await rpc('factor_get',base,env);
    step=await verifyTotp(await unseal(factor.cipher,env.key),body.code);
+  }
+  if(action==='owner_members'||action==='owner_member_status') {
+   freshOwner(identity);
+   const tokenHash=await hash(str(body.sessionToken,32,128));
+   const session=await rpc('session_check',{...base,tokenHash},env);
+   if(session.kind!=='owner')return fail('OWNER_REQUIRED');
+   const data:any={...base};
+   if(action==='owner_member_status'){
+    data.targetUid=str(body.targetUid,1,128);
+    if(!['active','suspended'].includes(body.status))return fail('PROFILE_INVALID');
+    data.status=body.status;
+   }
+   return reply(await rpc(action==='owner_members'?'members':'member_status',data,env,'xmood_owner_v1_op'));
+  }
+  if(action.startsWith('support_')) {
+   const supportOp=action.slice('support_'.length);
+   let data:any={...base};
+   if(supportOp==='submit') {
+    if(body.consent!==true||body.privacyVersion!=='2026-12-08.1'||
+      body.privacyHash!=='cf41fa8256fda0e75b00d7ea86982541b9d3ac7d9fadc378f1f2e28a0e5155df')return fail('CONSENT_REQUIRED');
+    if(!['technical','complaint'].includes(body.category))return fail('PROFILE_INVALID');
+    data.category=body.category;data.message=str(body.message,10,2000);
+   }
+   if(supportOp==='list'||supportOp==='reply') {
+    freshOwner(identity);
+    const tokenHash=await hash(str(body.sessionToken,32,128));
+    const session=await rpc('session_check',{...base,tokenHash},env);
+    if(session.kind!=='owner')return fail('OWNER_REQUIRED');
+    if(supportOp==='reply'){
+     if(typeof body.ticketId!=='string'||!/^[a-f0-9-]{36}$/i.test(body.ticketId))return fail('BAD_REQUEST');
+     data.id=body.ticketId;data.message=str(body.message,2,2000);
+    }
+   }
+   return reply(await rpc(supportOp,data,env,'xmood_support_v1_op'));
   }
   if(action==='member_session'||action==='guest_session'||action==='owner_session') {
    if(action==='guest_session'?!anonymous:anonymous)return fail('ACCOUNT_REJECTED');

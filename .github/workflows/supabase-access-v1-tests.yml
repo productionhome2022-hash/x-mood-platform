@@ -39,4 +39,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
           psql -v ON_ERROR_STOP=1 -f supabase/access-v1/schema.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/access-v1/upgrade-capacity.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/access-v1/support.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/access-v1/owner-ops.sql
           psql -v ON_ERROR_STOP=1 -f supabase/access-v1/authority.test.sql

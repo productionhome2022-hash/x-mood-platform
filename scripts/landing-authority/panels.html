@@ -1,0 +1,82 @@
+<section id="auth-profile" class="framed auth-panel" hidden>
+ <h2 data-ui="profile">الملف الشخصي</h2>
+ <p id="account-name" dir="auto"></p><p id="account-id" dir="auto"></p>
+ <p id="account-kind"></p>
+ <button id="owner-panel-open" class="action-gradient" type="button" hidden data-ui="ownerPanel">لوحة السوبر أونر</button>
+ <button id="mfa-open" class="text-action" type="button" hidden data-ui="security">المصادقة بخطوتين</button>
+ <button id="account-logout" class="action-gradient" type="button" data-ui="logout">تسجيل الخروج</button>
+</section>
+<dialog id="access-dialog" aria-labelledby="access-title">
+ <h2 id="access-title"></h2>
+ <p id="access-message" role="status" aria-live="polite"></p>
+ <form id="access-email" hidden>
+  <label><span data-ui="email">البريد الإلكتروني</span><input id="access-email-input" type="email" autocomplete="email" required></label>
+  <button type="submit" class="action-gradient" data-ui="sendLink">إرسال رابط الدخول</button>
+ </form>
+ <form id="access-password" hidden>
+  <label><span data-ui="email">البريد الإلكتروني</span><input id="password-email" type="email" autocomplete="username" required></label>
+  <label><span data-ui="password">كلمة المرور</span><input id="password-value" type="password" autocomplete="current-password" required></label>
+  <button type="submit" class="action-gradient" data-ui="login">الدخول الآمن</button>
+  <button id="password-reset" type="button" class="text-action" data-ui="forgot">نسيت كلمة المرور؟</button>
+ </form>
+ <form id="access-link" hidden>
+  <label><span data-ui="confirmEmail">أكد البريد الذي استلم الرابط</span><input id="confirm-email" type="email" autocomplete="email" required></label>
+  <button type="submit" class="action-gradient" data-ui="login">الدخول الآمن</button>
+ </form>
+ <form id="access-member" hidden>
+  <label>الاسم الكامل<input name="fullName" required minlength="2" maxlength="80"></label>
+  <label>اسم المستخدم<input name="username" required pattern="[a-z0-9_]{3,20}" autocomplete="username"></label>
+  <label>العمر<input name="age" type="number" min="16" max="120" required></label>
+  <label>المهنة<input name="profession" required minlength="2" maxlength="80"></label>
+  <label>الدولة<input name="country" required minlength="2" maxlength="80"></label>
+  <label>المنطقة<input name="region" required minlength="2" maxlength="80"></label>
+  <label>الجنس<select name="gender" required><option value="">اختر</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
+  <label>الحالة الاجتماعية<select name="maritalStatus" required><option value="">اختر</option><option value="single">أعزب</option><option value="married">متزوج</option><option value="divorced">مطلق</option><option value="widowed">أرمل</option></select></label>
+  <label>الاهتمامات، مفصولة بفواصل<input name="interests" required maxlength="300"></label>
+  <label>الهدف<select name="goal" required><option value="">اختر</option><option value="friendship">الصداقة</option><option value="social_connection">التواصل الاجتماعي</option><option value="romantic_dating">التعارف العاطفي</option><option value="marriage">الزواج</option></select></label>
+  <label>نبذة اختيارية<textarea name="bio" maxlength="500"></textarea></label>
+  <label class="consent"><input name="consent" type="checkbox" required> قرأت إشعار الخصوصية وأوافق عليه</label>
+  <button type="button" class="text-action" data-privacy data-ui="privacy">إشعار الخصوصية</button>
+  <button type="submit" class="action-gradient" data-ui="register">إنشاء حساب جديد</button>
+ </form>
+ <form id="access-guest" hidden>
+  <label>اسم الضيف<input name="username" required minlength="3" maxlength="24"></label>
+  <label>الدولة<input name="country" required minlength="2" maxlength="60"></label>
+  <label>الجنس<select name="gender" required><option value="">اختر</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
+  <label class="consent"><input name="consent" type="checkbox" required> قرأت إشعار الخصوصية وأوافق عليه</label>
+  <button type="button" class="text-action" data-privacy data-ui="privacy">إشعار الخصوصية</button>
+  <button type="submit" class="action-gradient" data-ui="guest">الدخول كضيف</button>
+ </form>
+ <section id="access-pending" hidden>
+  <p>هذا الجهاز بانتظار اعتماد المالك. بصمة مفتاح المتصفح:</p>
+  <code id="device-fingerprint" dir="ltr"></code>
+  <button id="pending-refresh" type="button" class="text-action">تحديث حالة الاعتماد</button>
+ </section>
+ <form id="access-totp" hidden>
+  <p id="totp-help"></p><code id="totp-secret" dir="ltr" hidden></code>
+  <a id="totp-uri" hidden>فتح تطبيق المصادقة</a>
+  <label>رمز المصادقة من 6 أرقام<input id="totp-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+  <button type="submit" class="action-gradient">تأكيد المصادقة</button>
+ </form>
+ <form id="access-support" hidden>
+  <label>نوع الطلب<select name="category" required><option value="technical">دعم تقني</option><option value="complaint">شكوى أو بلاغ</option></select></label>
+  <label>تفاصيل الطلب<textarea name="message" minlength="10" maxlength="2000" required></textarea></label>
+  <label class="consent"><input type="checkbox" required> قرأت إشعار الخصوصية وأوافق على إرسال الطلب</label>
+  <button type="button" class="text-action" data-privacy>إشعار الخصوصية</button>
+  <button type="submit" class="action-gradient">إرسال الطلب</button>
+  <button id="support-mine" type="button" class="text-action">طلباتي السابقة</button>
+ </form>
+ <section id="access-members" hidden><div id="member-list"></div></section>
+ <section id="access-tickets" hidden><div id="ticket-list"></div></section>
+ <section id="access-devices" hidden><h3>الأجهزة المعتمدة والمعلقة</h3><div id="device-list"></div>
+  <button id="owner-members" type="button" class="action-gradient">إدارة الأعضاء</button>
+  <button id="owner-support" type="button" class="action-gradient">طلبات الدعم والشكاوى</button>
+ </section>
+ <button id="access-close" type="button" class="text-action" data-ui="close">إغلاق</button>
+</dialog>
+<dialog id="privacy-dialog" aria-labelledby="privacy-title">
+ <h2 id="privacy-title">إشعار خصوصية X-MOOD PLATFORM</h2>
+ <pre id="privacy-notice"></pre>
+ <button id="privacy-close" type="button" class="action-gradient" data-ui="close">إغلاق</button>
+</dialog>
+<p id="auth-result" role="status" aria-live="polite" hidden></p>

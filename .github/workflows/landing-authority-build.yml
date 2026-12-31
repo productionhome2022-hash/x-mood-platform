@@ -1,0 +1,76 @@
+name: Landing authority candidate
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/landing-authority/**', '.github/workflows/landing-authority-build.yml', '.github/workflows/landing-authority-release.yml']
+permissions:
+  contents: read
+  issues: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install locked dependencies and audit
+        working-directory: scripts/landing-authority
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+      - name: Governance and source validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/verify_constitution_governance.py --preflight-local
+          node --test scripts/landing-authority/auth.test.mjs
+      - name: Build exact candidate and verify scope
+        run: |
+          node scripts/landing-authority/build.mjs "$RUNNER_TEMP/candidate"
+          node scripts/landing-authority/verify.mjs "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
+          sha256sum "$RUNNER_TEMP/candidate/scope.json"
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-authority-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record exact release fingerprint for owner review
+        env:
+          ARTIFACT: ${{ steps.upload.outputs.artifact-id }}
+          DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          SCOPE="$(sha256sum "$RUNNER_TEMP/candidate/scope.json" | cut -d' ' -f1)"
+          FP="$(python3 scripts/landing-authority/release.py --source "$GITHUB_SHA" --scope "$SCOPE" --run "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --artifact "$ARTIFACT" --digest "$DIGEST" --approval unused --candidate "$RUNNER_TEMP/candidate" --fingerprint-only)"
+          printf 'Source: %s\nScope SHA256: %s\nArtifact: %s\nArchive SHA256: %s\nApproval fingerprint: %s\n' "$GITHUB_SHA" "$SCOPE" "$ARTIFACT" "$DIGEST" "$FP" >> "$GITHUB_STEP_SUMMARY"
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: landing-authority-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate
+      - name: Install locked build dependencies
+        working-directory: scripts/landing-authority
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Independently verify exact artifact and record fingerprint
+        run: |
+          node scripts/landing-authority/verify.mjs "$PWD/candidate" "$GITHUB_SHA"
+          node scripts/landing-authority/build.mjs "$RUNNER_TEMP/rebuilt"
+          cmp candidate/scope.json "$RUNNER_TEMP/rebuilt/scope.json"
+          sha256sum candidate/scope.json
