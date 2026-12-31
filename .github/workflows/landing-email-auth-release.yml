@@ -71,9 +71,30 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" |
             jq -e --arg sha "$SOURCE" --arg run "$RUN" --arg digest "sha256:$DIGEST" --arg name "landing-email-auth-$SOURCE-$RUN-$ATTEMPT" '.name==$name and .expired==false and .digest==$digest and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run' >/dev/null
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE&per_page=100" | jq 'add' > "$RUNNER_TEMP/runs.json"
-          for gate in 'Constitution Governance Gate' 'Dependency Security Audit' 'CodeQL Static Security Analysis (read-only)'; do
-            jq -e --arg n "$gate" --arg s "$SOURCE" '[.workflow_runs[]|select(.name==$n and .head_sha==$s and .head_branch=="main" and .event=="push")]|sort_by(.run_number)|last|.status=="completed" and .conclusion=="success"' "$RUNNER_TEMP/runs.json" >/dev/null
-          done
+          # Security workflows are triggered by the successful governance push,
+          # not directly by push. Require their exact paths and event, and
+          # reject skipped jobs even if the overall workflow reports success.
+          verify_gate() {
+            local path="$1" event="$2" required="$3" selected run_id attempt
+            selected="$(jq -ce --arg p "$path" --arg e "$event" --arg s "$SOURCE" --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[] | select(.path==$p and .event==$e and .head_sha==$s
+                and .head_branch=="main" and .head_repository.full_name==$repo
+                and .repository.full_name==$repo)]
+              | sort_by(.run_number, .run_attempt) | last
+              | select(.status=="completed" and .conclusion=="success")
+              | {id,run_attempt}
+            ' "$RUNNER_TEMP/runs.json")"
+            run_id="$(jq -er '.id' <<< "$selected")"
+            attempt="$(jq -er '.run_attempt' <<< "$selected")"
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/attempts/$attempt/jobs?per_page=100" |
+              jq -e --argjson required "$required" '
+                .total_count==($required|length)
+                and ([.jobs[] | select(.status=="completed" and .conclusion=="success") | .name] | sort)==($required|sort)
+              ' >/dev/null
+          }
+          verify_gate '.github/workflows/constitution-governance.yml' push '["Read-only constitutional preflight","Synchronize only authorized Issue","Verify supreme constitution and lifecycle alignment"]'
+          verify_gate '.github/workflows/dependency-security-audit.yml' workflow_run '["Functions dependency audit (Node 22)"]'
+          verify_gate '.github/workflows/codeql-analysis.yml' workflow_run '["CodeQL — actions","CodeQL — javascript-typescript"]'
       - uses: actions/download-artifact@v4
         with:
           name: landing-email-auth-${{ inputs.source }}-${{ inputs.run }}-${{ inputs.attempt }}
