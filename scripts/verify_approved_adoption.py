@@ -116,6 +116,13 @@ HISTORY_RETIREMENT="docs/governance/authority/HISTORICAL-REVISION-RETIREMENT.jso
 CONSTITUTIONAL_DRAFT_PATTERN=re.compile(r"docs/governance/(?:drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT\.md|archive/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-\d{4}-\d{2}-\d{2}-DRAFT-\d+-HISTORICAL-NON-OPERATIVE\.md)\Z")
 def committed_paths(sha):
     return set(git("ls-tree","-r","--name-only",sha).decode().splitlines())
+def verify_retirement_inventory(listed,before,at_cleanup,current):
+    # The retirement decision applies to the cleanup commit, not every future
+    # tree. A later review draft must be verified separately, never restored
+    # from the retired paths or treated as operative authority.
+    require(listed==before and not at_cleanup,"Retirement must exactly remove all constitutional draft paths at the cleanup commit")
+    require(not (listed & current) and len(current)<=1,"Retired draft restored or multiple current drafts")
+
 def verify_history_only_retirement(sha,source_commit=None,source_path=None,source_blob=None):
     paths=committed_paths(sha)
     if HISTORY_RETIREMENT not in paths:return None
@@ -147,7 +154,8 @@ def verify_history_only_retirement(sha,source_commit=None,source_path=None,sourc
     subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",retired_source_commit,base],check=True)
     require(blob(read_at(retired_source_commit,retired_source_path))==retired_source_blob,"Approved source Git history unavailable")
     before={p for p in committed_paths(base) if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
-    after={p for p in paths if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
+    after_cleanup={p for p in committed_paths(cleanup) if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
+    current={p for p in paths if CONSTITUTIONAL_DRAFT_PATTERN.fullmatch(p)}
     rows=record.get("files");require(isinstance(rows,list) and rows,"Missing exact predecessor draft inventory")
     listed=set()
     for row in rows:
@@ -159,7 +167,11 @@ def verify_history_only_retirement(sha,source_commit=None,source_path=None,sourc
         require(blob(old)==row["blob"] and old==history and gt("log","-1","--format=%H",sc,"--",sp)==sc,"Removed path is not exact immutable source history: "+path)
         subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",sc,base],check=True)
         listed.add(path)
-    require(listed==before and not after,"Retirement must exactly remove all and only constitutional draft paths from current active tree")
+    verify_retirement_inventory(listed,before,after_cleanup,current)
+    if current:
+        from successor_authority import verify_current_review_draft
+        require(verify_current_review_draft(sys.modules[__name__],sha,cleanup,retired_source_path) is not None,
+                "Later review draft failed independent non-operative validation")
     require(any(row["source_commit"]==retired_source_commit and row["blob"]==retired_source_blob for row in rows),"Retirement omitted historical approved source")
     # The contract draft is a distinct, explicitly approved additional scope;
     # preserve its exact bytes at the pinned prior tree and change only the

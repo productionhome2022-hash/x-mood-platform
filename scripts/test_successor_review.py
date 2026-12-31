@@ -51,7 +51,6 @@ class ReviewDraftTests(unittest.TestCase):
         self.record["document_commit_sha"] = "a"*40
         with self.assertRaises(ValueError): self.check()
 
-if __name__ == "__main__": unittest.main()
 
 class PriorReviewIdentityTests(unittest.TestCase):
     def test_pinned_proposal_only(self):
@@ -63,3 +62,19 @@ class PriorReviewIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError): refresh.prior_review_revision(header, path, "0"*40)
         with self.assertRaises(ValueError): refresh.prior_review_revision(header, path+"x", "cf86d0d6b0226ecb562aaf441d5803022e74f2c0")
         with self.assertRaises(ValueError): refresh.prior_review_revision(header.replace("005","006"), path, "cf86d0d6b0226ecb562aaf441d5803022e74f2c0")
+
+class RetirementInventoryTests(unittest.TestCase):
+    def test_historical_cleanup_with_later_draft(self):
+        from verify_approved_adoption import verify_retirement_inventory as check
+        check({"old"}, {"old"}, set(), {"new"})
+        check({"old"}, {"old"}, set(), set())
+    def test_incomplete_cleanup_rejected(self):
+        from verify_approved_adoption import verify_retirement_inventory as check
+        with self.assertRaises(ValueError): check({"old"}, {"old", "other"}, set(), set())
+        with self.assertRaises(ValueError): check({"old"}, {"old"}, {"old"}, set())
+    def test_restoration_and_multiple_drafts_rejected(self):
+        from verify_approved_adoption import verify_retirement_inventory as check
+        with self.assertRaises(ValueError): check({"old"}, {"old"}, set(), {"old"})
+        with self.assertRaises(ValueError): check({"old"}, {"old"}, set(), {"new", "another"})
+
+if __name__ == "__main__": unittest.main()
