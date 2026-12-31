@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           [[ "$RUN" =~ ^[1-9][0-9]*$ && "$ATTEMPT" =~ ^[1-9][0-9]*$ && "$ARTIFACT" =~ ^[1-9][0-9]*$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT" |
-            jq -e --arg sha "$SOURCE" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .path==".github/workflows/landing-email-auth-build.yml" and .status=="completed" and .conclusion=="success"' >/dev/null
+            jq -e --arg sha "$SOURCE" '.head_sha==$sha and .head_branch=="main" and (.event=="push" or .event=="workflow_run") and .path==".github/workflows/landing-email-auth-build.yml" and .status=="completed" and .conclusion=="success"' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" |
             jq -e '.total_count==2 and ([.jobs[]|select(.status=="completed" and .conclusion=="success")]|length)==2' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" |
