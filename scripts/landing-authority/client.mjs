@@ -193,6 +193,19 @@ async function devices(){
     if(pendingAction.action==='device_approve'){showFactor('device_approve');}
     else run(async()=>{await prove('device_revoke',{sessionToken:session.token,targetKeyHash:item.keyHash});await devices();});
    };row.append(b);
+   if(item.status==='pending'){
+    const select=document.createElement('select'),placeholder=document.createElement('option');
+    placeholder.value='';placeholder.textContent='اختر الجهاز المراد استبداله';select.append(placeholder);
+    for(const old of v.result.filter(x=>x.status==='approved')){
+     const opt=document.createElement('option');opt.value=old.keyHash;opt.textContent=old.keyHash;select.append(opt);
+    }
+    const replace=document.createElement('button');replace.type='button';replace.textContent='اعتماد واستبدال الجهاز المحدد';
+    replace.onclick=()=>{
+     if(!select.value||!confirm('تأكيد اعتماد الجهاز الجديد وسحب صلاحيات الجهاز المحدد فوراً؟'))return;
+     pendingAction={action:'device_approve',targetKeyHash:item.keyHash,replaceKeyHash:select.value};
+     showFactor('device_approve');
+    };row.append(select,replace);
+   }
   }
   root.append(row);
  }
@@ -266,7 +279,7 @@ async function boot(){
    } else if(totpPurpose==='member_factor_confirm'){
     await prove(totpPurpose,{code,sessionToken:session.token});closeDialog();msg('تم تفعيل المصادقة بخطوتين.');
    } else if(totpPurpose==='device_approve'){
-    await prove(totpPurpose,{code,sessionToken:session.token,targetKeyHash:pendingAction.targetKeyHash});pendingAction=null;await devices();
+    await prove(totpPurpose,{code,sessionToken:session.token,targetKeyHash:pendingAction.targetKeyHash,replaceKeyHash:pendingAction.replaceKeyHash});pendingAction=null;await devices();
    }
   }finally{$('totp-code').value='';}
  });};
@@ -297,6 +310,7 @@ async function boot(){
   form.reset();msg('تم إرسال الطلب بنجاح. يمكنك متابعة الرد من هذه المتصفحة.');
  });};
  $('access-close').onclick=()=>{closeDialog();if(linkPending){linkPending=false;history.replaceState(null,'','/');}};
+ $('access-dialog').addEventListener('cancel',()=>{if(linkPending){linkPending=false;history.replaceState(null,'','/');}});
  $('privacy-open').onclick=openPrivacy;
  for(const b of document.querySelectorAll('[data-privacy]'))b.onclick=openPrivacy;
  $('privacy-close').onclick=()=>$('privacy-dialog').close();
