@@ -1,0 +1,12 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-002",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-DRAFT-008",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-DRAFT.md",
+  "source_commit": "1734aee2416e3d8c20d4e523ea528fa47c1a183a",
+  "source_blob": "c7ccad4e4e5687d0c4c1e6ab00941cffdf0c0ee0",
+  "approval_utc": "2026-12-31T13:33:29Z",
+  "scope_confirmation_utc": "2026-12-31T13:33:29Z",
+  "effect_condition": "actual-publication-on-main",
+  "description": "Explicit Super Owner approval of exact DRAFT-008 source 1734aee2416e3d8c20d4e523ea528fa47c1a183a / c7ccad4e4e5687d0c4c1e6ab00941cffdf0c0ee0, with effect upon actual publication on main. Decision observed at 2026-12-31T16:33:29+03:00 (Asia/Damascus), 2026-12-31T13:33:29Z (UTC). This record documents the conversation decision; it is not a cryptographic signature. No additional product release, billing, or resource activation is authorized."
+}

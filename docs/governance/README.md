@@ -1,7 +1,7 @@
 # دليل الحوكمة — X-MOOD PLATFORM
 
-**المرجعية العليا الوحيدة:** [الدستور الأعلى المعتمد](X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-APPROVED-001.md)  
-**معرّف الإصدار:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-001`  
+**المرجعية العليا الوحيدة:** [الدستور الأعلى المعتمد](X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2026-12-31-APPROVED-002.md)  
+**معرّف الإصدار:** `X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20261231-APPROVED-002`  
 **الحالة:** مرجع نافذ بعد تحقق النشر وبدء النفاذ وفق سجل الاعتماد والنفاذ في الدستور.  
 **المستودع:** `productionhome2022-hash/x-mood-platform`  
 **الفرع الوحيد:** `main`  
