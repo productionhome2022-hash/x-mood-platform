@@ -6,8 +6,32 @@ const modules=['google-firebase-public-keys.mjs','verified-callable-boundary.mjs
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),json=x=>JSON.stringify(x,null,2)+'\n';
 const head=()=>execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 function exact(sha,p){const file=path.join(root,p);if(!fs.lstatSync(file).isFile())throw Error('NOT_REGULAR_SOURCE:'+p);const b=fs.readFileSync(file),old=execFileSync('git',['show',sha+':'+p],{cwd:root,maxBuffer:16*1024*1024});if(!b.equals(old))throw Error('NOT_COMMIT_EXACT:'+p);return b;}
+// This artifact is scoped to ONE Edge Function. The repository TOML also
+// contains other functions with independent gateway policies. Never infer the
+// target's setting from a file-wide match or ship unrelated function config.
+// Accept only the small, unambiguous TOML subset used by this repository;
+// unknown syntax, duplicate keys/tables and missing target settings fail closed.
+function scopedGatewayConfig(bytes) {
+ const sections=new Map();let section='root';sections.set(section,new Map());
+ for(const raw of bytes.toString('utf8').split(/\r?\n/)){
+  const line=raw.trim();if(!line||line.startsWith('#'))continue;
+  const table=/^\[functions\.([a-z0-9][a-z0-9-]*)\]$/.exec(line);
+  if(table){section=table[1];if(sections.has(section))throw Error('DUPLICATE_CONFIG_TABLE');sections.set(section,new Map());continue;}
+  const pair=/^(project_id|verify_jwt|entrypoint)\s*=\s*(true|false|"[^"\r\n]*")$/.exec(line);
+  if(!pair)throw Error('UNSUPPORTED_CONFIG_SYNTAX');
+  const fields=sections.get(section);if(fields.has(pair[1]))throw Error('DUPLICATE_CONFIG_KEY');
+  fields.set(pair[1],pair[2]);
+ }
+ const rootConfig=sections.get('root'),target=sections.get('firebase-identity-proof');
+ if(rootConfig.size!==1||rootConfig.get('project_id')!=='"wlhgbskmmrqlhcksomwm"'||
+    !target||target.size!==2||target.get('verify_jwt')!=='true'||
+    target.get('entrypoint')!=='"./functions/firebase-identity-proof/index.ts"')
+   throw Error('GATEWAY_NOT_REQUIRED');
+ return Buffer.from('# Scoped no-data identity-proof artifact only.\nproject_id = "wlhgbskmmrqlhcksomwm"\n'+
+  '[functions.firebase-identity-proof]\nverify_jwt = true\nentrypoint = "./functions/firebase-identity-proof/index.ts"\n');
+}
 function assemble(sha,inputs){if(!/^[a-f0-9]{40}$/.test(sha))throw Error('INVALID_SHA');const out={};const manifest={schema:'xmood-owner-identity-proof-edge-v1',scope:'NO_DATA_EXISTING_OWNER_IDENTITY_PROOF_ONLY',sourceSha:sha,projectRef:'wlhgbskmmrqlhcksomwm',functionName:'firebase-identity-proof',gatewayVerifyJwt:true,accountCreation:false,platformAdmission:false,databaseAccess:'NONE',iamGrants:'NONE',releaseAuthorized:false,liveGatewayAcceptance:'NOT_RUN',files:[]};
- const configText=inputs[config].toString();if(!/^\s*verify_jwt\s*=\s*true\s*$/m.test(configText)||/verify_jwt\s*=\s*false/i.test(configText))throw Error('GATEWAY_NOT_REQUIRED');out[config]=inputs[config];
+ out[config]=scopedGatewayConfig(inputs[config]);
  const source=inputs[entry].toString(),old="'../../../workers/supabase-identity-proof-runtime.mjs'",marker='SOURCE_SHA_BUILD_INJECTION_REQUIRED';if(source.split(old).length!==2||source.split(marker).length!==2)throw Error('ENTRYPOINT_CHANGED');out[entry]=Buffer.from(source.replace(old,"'../_shared/supabase-identity-proof-runtime.mjs'").replace(marker,sha));
  for(const name of modules)out['supabase/functions/_shared/'+name]=inputs['workers/'+name];
  for(const [f,b]of Object.entries(out).sort(([a],[b])=>a.localeCompare(b)))manifest.files.push({path:f,bytes:b.length,sha256:hash(b)});
