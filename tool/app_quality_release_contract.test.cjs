@@ -164,7 +164,13 @@ test("Native repairs and production builds remain deferred until documented UI a
       assert.deepEqual(gitRead(prior.source_commit, prior.source_path), original, "Retired draft must remain exact in immutable source Commit");
       assert.equal(blobSha(original), prior.blob);
       assert.equal(canonical, null, "Retirement must leave no canonical active draft");
-      assert.equal(resolved.active_draft, null, "Retirement must leave no active draft");
+      // Retirement removed the exact historical files at its commit. A later
+      // review-only draft is independently validated below, never operative.
+      if (resolved.active_draft) {
+        assert.equal(resolved.active_draft.status, "draft-not-operative");
+        assert.ok(!retirement.files.some(row => row.path === resolved.active_draft.path),
+          "A retired historical draft must not be restored");
+      }
     } else {
       assert.deepEqual(canonical, original, "Missing immutable DRAFT-156 archive after source advancement without explicit retirement");
     }
