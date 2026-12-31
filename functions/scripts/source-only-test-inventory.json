@@ -82,6 +82,7 @@
   "owner-audit-export.test.js",
   "owner-bootstrap-plan.test.js",
   "owner-chat-review.test.js",
+  "owner-firebase-core-records.test.js",
   "owner-live-stream.test.js",
   "owner-provider-evidence.test.js",
   "owner-security-alert-plan.test.js",
