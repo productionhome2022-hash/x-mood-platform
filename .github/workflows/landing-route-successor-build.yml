@@ -1,0 +1,75 @@
+name: Landing route guard successor candidate
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/landing-route-successor/**', '.github/workflows/landing-route-successor-build.yml', '.github/workflows/landing-route-successor-release.yml', 'scripts/profile-sovereign-navigation/**', 'scripts/landing-connection-repair/**', 'scripts/landing-authority/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify exact source and immutable live predecessor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          python3 -B scripts/landing-route-successor/verify_inputs.py
+          python3 -B -m unittest discover -s scripts/landing-route-successor -p 'test_*.py'
+          node --test scripts/landing-authority/route-policy.test.mjs scripts/profile-sovereign-navigation/profile-view.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '18337188640'
+          run-id: '52983137755'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/old
+      - working-directory: scripts/landing-authority
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm audit --audit-level=high
+      - name: Bundle and verify only auth-client.js changes
+        run: |
+          set -euo pipefail
+          node scripts/landing-route-successor/bundle.mjs "$RUNNER_TEMP/auth-client.js"
+          node --check "$RUNNER_TEMP/auth-client.js"
+          python3 -B scripts/landing-route-successor/lineage.py build "$RUNNER_TEMP/old" "$RUNNER_TEMP/auth-client.js" "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
+          sha256sum "$RUNNER_TEMP/candidate/scope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-route-successor-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: landing-route-successor-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate
+      - working-directory: scripts/landing-authority
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm audit --audit-level=high
+      - name: Independently rebuild and verify exact candidate
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts/landing-route-successor -p 'test_*.py'
+          node --test scripts/landing-authority/route-policy.test.mjs scripts/profile-sovereign-navigation/profile-view.test.mjs
+          node scripts/landing-route-successor/bundle.mjs "$RUNNER_TEMP/auth-client.js"
+          node --check "$RUNNER_TEMP/auth-client.js"
+          python3 -B scripts/landing-route-successor/lineage.py verify candidate "$GITHUB_SHA" "$RUNNER_TEMP/auth-client.js"

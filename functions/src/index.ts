@@ -49,7 +49,7 @@ import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createFeaturedAdProviderNonce, FEATURED_AD_PROVIDER_ID, FEATURED_AD_PROVIDER_DEPLOYMENT_ID, FEATURED_AD_PROVIDER_ENVIRONMENT, FEATURED_AD_PROVIDER_CREDENTIAL_VERSION } from "./featured-ad-provider";
 import { featuredAdEmulatorSessionAvailable, providerEmulatorSessionAvailable, requireVerifiedAuditArchiveBucketName, requireExactAuditArchiveBucketMetadata } from "./production-resource-admission";
 import { creditMemberWalletInTransaction } from "./wallet-ledger";
-import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission } from "./room-policy";
+import { audienceForAge, canJoinRoom, canJoinGuestRoom, normalizeModeratorPermissions, hasSuperOwnerGuestApprovalPermission, canRemoveRoomMemberWithoutRevokingProtectedModerator } from "./room-policy";
 import { resolveIncomingCallNavigation } from "./incoming-call-navigation";
 import { isActiveRentedPrivateRoom, areRoomCallParticipantsMembers, areDirectCallParticipantsEligible, roomCallParticipantLimit, hasExactRoomCallRentalBinding, associatedRoomCallParticipants, areRoomCallProfilesEligible } from "./room-call-policy";
 import { callMaxDurationEnd, validateCallUsagePolicy, callModeQuotaLimit } from "./call-usage-policy";
@@ -6638,11 +6638,12 @@ export const removeRoomMember = onCall(async (request) => {
   const targetMembershipRef = roomRef.collection("members").doc(memberUid);
   const targetModeratorRef = roomRef.collection("moderators").doc(memberUid);
   await db.runTransaction(async (transaction) => {
-    const [room, actorMembership, actorModerator, targetMembership] = await Promise.all([
+    const [room, actorMembership, actorModerator, targetMembership, targetModerator] = await Promise.all([
       transaction.get(roomRef),
       transaction.get(actorMembershipRef),
       transaction.get(actorModeratorRef),
       transaction.get(targetMembershipRef),
+      transaction.get(targetModeratorRef),
     ]);
     const platformOwner = hasPlatformOwnerSession(
       (request.auth?.token ?? {}) as Record<string, unknown>, undefined, actorUid,
@@ -6660,6 +6661,14 @@ export const removeRoomMember = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "لا يمكن إزالة مالك الغرفة؛ استخدم إجراء نقل الملكية أو إغلاق الغرفة.");
     }
     const roomData = room.data() ?? {};
+    if (!canRemoveRoomMemberWithoutRevokingProtectedModerator({
+      roomKind: roomData.kind,
+      actorIsPlatformOwner: platformOwner,
+      targetModeratorGrantExists: targetModerator.exists,
+      targetMembershipRole: targetMembership.data()?.role,
+    })) {
+      throw new HttpsError("permission-denied", "لا يجوز سحب إشراف عضو الغرفة العامة بطريق إزالته دون صلاحية Super Owner.");
+    }
     const count = Number.isSafeInteger(roomData.memberCount) ? roomData.memberCount : 1;
     transaction.delete(targetMembershipRef);
     transaction.delete(targetModeratorRef);

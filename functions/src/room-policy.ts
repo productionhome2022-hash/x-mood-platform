@@ -76,3 +76,20 @@ export function hasSuperOwnerGuestApprovalPermission(
       Array.isArray(permissionsInput)) return false;
   return (permissionsInput as Record<string, unknown>).approveGuestAccess === true;
 }
+
+/** Removing a public-room Moderator also revokes their scoped grant.
+ * Only the verified Super Owner may perform that operation. Treat either
+ * stored marker as protected so an inconsistent old record fails closed.
+ */
+export function canRemoveRoomMemberWithoutRevokingProtectedModerator(args: {
+  roomKind: unknown;
+  actorIsPlatformOwner: boolean;
+  targetModeratorGrantExists: boolean;
+  targetMembershipRole: unknown;
+}): boolean {
+  if (args.roomKind === "private") return true;
+  if (args.roomKind !== "public") return false;
+  return args.actorIsPlatformOwner === true ||
+    (args.targetModeratorGrantExists === false &&
+      (args.targetMembershipRole === "member" || args.targetMembershipRole === "guest"));
+}

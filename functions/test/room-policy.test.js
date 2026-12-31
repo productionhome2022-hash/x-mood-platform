@@ -66,3 +66,17 @@ test("guest-room approval requires explicit Super Owner appointment and permissi
   assert.equal(hasSuperOwnerGuestApprovalPermission({ manageMessages: true }, true), false);
   assert.equal(hasSuperOwnerGuestApprovalPermission(null, true), false);
 });
+
+test("public-room removal cannot implicitly revoke another Moderator grant", () => {
+  const { canRemoveRoomMemberWithoutRevokingProtectedModerator: canRemove } = require("../lib/room-policy");
+  const base = { roomKind:"public", actorIsPlatformOwner:false, targetModeratorGrantExists:false, targetMembershipRole:"member" };
+  assert.equal(canRemove(base), true);
+  assert.equal(canRemove({...base,targetMembershipRole:"guest"}), true);
+  assert.equal(canRemove({...base,targetMembershipRole:"moderator"}), false);
+  assert.equal(canRemove({...base,targetModeratorGrantExists:true}), false);
+  assert.equal(canRemove({...base,targetMembershipRole:"moderator",targetModeratorGrantExists:true}), false);
+  assert.equal(canRemove({...base,targetMembershipRole:undefined}), false);
+  assert.equal(canRemove({...base,roomKind:"unknown"}), false);
+  assert.equal(canRemove({...base,actorIsPlatformOwner:true,targetMembershipRole:"moderator",targetModeratorGrantExists:true}), true);
+  assert.equal(canRemove({...base,roomKind:"private",targetMembershipRole:"moderator",targetModeratorGrantExists:true}), true);
+});
