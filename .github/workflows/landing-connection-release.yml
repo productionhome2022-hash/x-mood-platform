@@ -69,7 +69,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" |
             jq -e '.total_count==2 and ([.jobs[]|select(.status=="completed" and .conclusion=="success")]|length)==2' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT" |
-            jq -e --arg sha "$SOURCE" --arg run "$RUN" --arg digest "sha256:$DIGEST" --arg name "landing-authority-$SOURCE-$RUN-$ATTEMPT" '.name==$name and .expired==false and .digest==$digest and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run' >/dev/null
+            jq -e --arg sha "$SOURCE" --arg run "$RUN" --arg digest "sha256:$DIGEST" --arg name "landing-connection-$SOURCE-$RUN-$ATTEMPT" '.name==$name and .expired==false and .digest==$digest and .workflow_run.head_sha==$sha and (.workflow_run.id|tostring)==$run' >/dev/null
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SOURCE&per_page=100" | jq 'add' > "$RUNNER_TEMP/runs.json"
           # Security workflows are triggered by the successful governance push,
           # not directly by push. Require their exact paths and event, and
