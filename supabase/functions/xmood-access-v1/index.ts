@@ -180,7 +180,7 @@ export async function handle(req:Request,env:any) {
   if(action.startsWith('owner_')||action==='factor_start'||action.startsWith('device_'))freshOwner(identity);
   if(action==='owner_pending'||action==='owner_state') {
    if(anonymous)return fail('OWNER_NOT_AUTHORIZED');
-   return reply(await rpc(action,base,env));
+   return reply(await rpc(action,action==='owner_pending'?{...base,jwk:d.jwk}:base,env));
   }
   if(action==='factor_start'||action==='member_factor_start') {
    if(anonymous)return fail('ACCOUNT_REJECTED');
