@@ -1,0 +1,70 @@
+name: Landing connection repair candidate
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/landing-connection-repair/**', '.github/workflows/landing-connection-build.yml', '.github/workflows/landing-connection-release.yml']
+permissions:
+  contents: read
+  actions: read
+  issues: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify pinned predecessor artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18326288545" |
+            jq -e '.name=="landing-authority-da6aaf2f0d48e253ba24776df01e27241c82c0ba-52957120514-1" and .expired==false and .digest=="sha256:c301c622193a14a2862ec73594fe35a1b2eb6c4a7b838759f72b53789e1c8c4d" and .workflow_run.id==52957120514 and .workflow_run.head_sha=="da6aaf2f0d48e253ba24776df01e27241c82c0ba"' >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '18326288545'
+          run-id: '52957120514'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/prior
+      - name: Install locked dependencies
+        working-directory: scripts/landing-authority
+        run: npm ci --ignore-scripts --no-audit --no-fund && npm audit --audit-level=high
+      - name: Validate source and build scoped repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_constitution_governance.py --preflight-local
+          node --test scripts/landing-connection-repair/*.test.mjs
+          node scripts/landing-connection-repair/build.mjs "$RUNNER_TEMP/prior" "$RUNNER_TEMP/candidate"
+          node scripts/landing-connection-repair/verify.mjs "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
+          sha256sum "$RUNNER_TEMP/candidate/scope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-connection-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: landing-connection-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate
+      - name: Independently verify exact repair
+        run: |
+          node --test scripts/landing-connection-repair/*.test.mjs
+          node scripts/landing-connection-repair/verify.mjs candidate "$GITHUB_SHA"
