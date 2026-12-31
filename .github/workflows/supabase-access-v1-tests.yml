@@ -1,0 +1,42 @@
+name: Supabase access v1 isolated tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/access-v1/**'
+      - 'supabase/functions/xmood-access-v1/**'
+      - '.github/workflows/supabase-access-v1-tests.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/xmood-access-v1/index.ts
+      - run: node --experimental-strip-types --test supabase/access-v1/crypto.test.mjs
+      - name: Isolated PostgreSQL authorization tests
+        env:
+          PGPASSWORD: local-test-only
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
+          psql -v ON_ERROR_STOP=1 -f supabase/access-v1/schema.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/access-v1/authority.test.sql

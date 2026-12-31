@@ -3,3 +3,9 @@ project_id = "wlhgbskmmrqlhcksomwm"
 [functions.firebase-identity-proof]
 verify_jwt = true
 entrypoint = "./functions/firebase-identity-proof/index.ts"
+
+# Firebase ID tokens are verified by xmood-access-v1 itself, not by
+# Supabase's JWT gateway (which only understands Supabase tokens).
+[functions.xmood-access-v1]
+verify_jwt = false
+entrypoint = "./functions/xmood-access-v1/index.ts"
