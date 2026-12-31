@@ -1,0 +1,66 @@
+name: Profile successor candidate
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/profile-sovereign-successor/**', '.github/workflows/profile-successor-build.yml', '.github/workflows/profile-successor-release.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify exact source and pinned lineage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = productionhome2022-hash/x-mood-platform
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          python3 -B scripts/profile-sovereign-successor/verify_inputs.py
+          python3 -B -m unittest discover -s scripts/profile-sovereign-successor -p 'test_*.py'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '18333255457'
+          run-id: '52971459613'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/old
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '18336525258'
+          run-id: '52979688415'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/new
+      - name: Construct exact successor and verify byte delta
+        run: |
+          set -euo pipefail
+          python3 -B scripts/profile-sovereign-successor/lineage.py build "$RUNNER_TEMP/old" "$RUNNER_TEMP/new" "$RUNNER_TEMP/candidate" "$GITHUB_SHA"
+          sha256sum "$RUNNER_TEMP/candidate/scope.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile-successor-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+  independent:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: profile-successor-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: candidate
+      - name: Independently verify the exact successor
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts/profile-sovereign-successor -p 'test_*.py'
+          python3 -B scripts/profile-sovereign-successor/lineage.py verify candidate "$GITHUB_SHA"
