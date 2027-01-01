@@ -1,0 +1,19 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-APPROVED-002",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-DRAFT-002",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-DRAFT.md",
+  "source_commit": "eba3af24a09414b6bc6dafc10cd29883088e7dc3",
+  "source_blob": "822fae1aa8a2d1519186a1c84144f1480b4818f1",
+  "approval_utc": "2027-01-01T15:19:13Z",
+  "scope_confirmation_utc": "2027-01-01T15:19:13Z",
+  "effect_condition": "actual-publication-on-main",
+  "transition": "atomic-hidden-candidate-fast-forward-v1",
+  "previous_published_main": "169d45da9ab37069541c5c72fd71d3a8f3034f5c",
+  "description": "Explicit Super Owner approval of exact DRAFT-002 source for constitutional publication on main, effective upon verified publication. DRAFT-002 body is byte-identical to the previously approved DRAFT-011; only version identity and editorial time were normalized. Temporary source remains in immutable Git history only. This decision does not authorize product deployment, device enrollment, billing or resource activation.",
+  "approved_reading_predecessor": {
+    "commit": "56f3bd09a7318d7a03ba34228bf448f8f93209fb",
+    "blob": "e6fd136e7bb9b211a776b84d2f3a7a8a54086130",
+    "body_identical": true
+  }
+}

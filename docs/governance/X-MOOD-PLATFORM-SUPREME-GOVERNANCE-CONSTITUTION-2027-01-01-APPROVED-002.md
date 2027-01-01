@@ -1,20 +1,26 @@
 <!-- CONSTITUTIONAL_VERSION_IDENTITY_START -->
-# هوية إصدار مسودة دستور X-MOOD PLATFORM
+# هوية إصدار دستور X-MOOD PLATFORM
 
 **الاسم الرسمي:** X-MOOD PLATFORM  
-**اسم الوثيقة:** X-MOOD PLATFORM — مسودة الدستور الأعلى للحوكمة  
-**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-DRAFT-002  
-**تاريخ إنشاء الإصدار الحالي:** 2027-01-01T18:16:15+03:00  
-**تاريخ آخر تعديل لهذا الإصدار:** 2027-01-01T18:16:15+03:00
-**وقت التحرير المقابل بتوقيت UTC:** 2027-01-01T15:16:15Z
+**اسم الوثيقة:** X-MOOD PLATFORM — الدستور الأعلى للحوكمة  
+**معرّف الإصدار:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-APPROVED-002  
+**تاريخ إنشاء الإصدار الحالي:** 2027-01-01T18:20:22+03:00  
+**تاريخ آخر تعديل لهذا الإصدار:** 2027-01-01T18:20:22+03:00
+**وقت التحرير المقابل بتوقيت UTC:** 2027-01-01T15:20:22Z
 **منطقة التوقيت المرجعية:** Asia/Damascus  
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform  
 **الفرع:** main  
-**المسار الرسمي لهذا الإصدار:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-DRAFT.md  
-**الحالة:** مسودة غير نافذة — لا تصبح دستوراً معتمداً إلا بقرار صريح موثق من Super Owner.  
-**مرجع سلامة الإصدار:** Git Blob SHA وCommit SHA ووقت Commit الفعلي يسجلون بعد إنشاء Commit، مع بيان UTC وما يقابله بتوقيت دمشق، ولا يُختلق أي معرّف قبل إنشائه.
-
----
+**المسار الرسمي لهذا الإصدار:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-APPROVED-002.md  
+**الحالة:** دستور معتمد بقرار صريح موثق من Super Owner؛ نافذ من لحظة نشر هذا الإصدار فعلياً على main.  
+**مرجع قرار الاعتماد:** اعتماد Super Owner الصريح للنسخة المصدر بالبصمة المحددة، مع النفاذ عند النشر الموثق على main.  
+**وقت الاعتماد بتوقيت دمشق:** 2027-01-01T18:19:13+03:00  
+**وقت الاعتماد بتوقيت UTC:** 2027-01-01T15:19:13Z  
+**شرط بدء النفاذ:** النشر الفعلي الموثق لهذا الإصدار على main؛ يوثق وقت تحقق النشر والنفاذ الفعلي بعد وقوعه بتوقيت دمشق ومقابله UTC.  
+**الإصدار المصدر:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-DRAFT-002  
+**مسار الإصدار المصدر:** docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-DRAFT.md  
+**بصمة Commit المصدر:** eba3af24a09414b6bc6dafc10cd29883088e7dc3  
+**بصمة Blob المصدر:** 822fae1aa8a2d1519186a1c84144f1480b4818f1  
+**مرجع سلامة الإصدار:** تُسجَّل بصمات Git ووقت Commit الفعلي بعد إنشائه، ولا يُفترض وقت النشر قبل إثباته.
 
 <!-- CONSTITUTIONAL_VERSION_IDENTITY_END -->
 ## الديباجة الدستورية العليا

@@ -1,7 +1,7 @@
 # X-MOOD PLATFORM — سياسة النشر والإصلاح والتنفيذ
 
-**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-APPROVED-001.md
-**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-APPROVED-001
+**المرجع الدستوري الأعلى:** docs/governance/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-APPROVED-002.md
+**معرّف الإصدار المعتمد:** X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-APPROVED-002
 **المستودع الأساسي:** productionhome2022-hash/x-mood-platform
 **الفرع الوحيد:** main
 **سجل التنفيذ:** GitHub Issue #102
