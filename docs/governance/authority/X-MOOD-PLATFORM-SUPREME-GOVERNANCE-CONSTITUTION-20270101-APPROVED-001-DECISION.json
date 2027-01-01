@@ -1,0 +1,12 @@
+{
+  "schema": "xmood-sovereign-decision-record-v1",
+  "approved_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-APPROVED-001",
+  "source_release": "X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-20270101-DRAFT-001",
+  "source_path": "docs/governance/drafts/X-MOOD-PLATFORM-SUPREME-GOVERNANCE-CONSTITUTION-2027-01-01-DRAFT.md",
+  "source_commit": "0c2a76ca8b8d2a76bbe9e664abe3b6157e771288",
+  "source_blob": "dae07644e59a08305fea65952a90b56c9efc3977",
+  "approval_utc": "2027-01-01T11:59:54Z",
+  "scope_confirmation_utc": "2027-01-01T11:59:54Z",
+  "effect_condition": "actual-publication-on-main",
+  "description": "Explicit Super Owner approval of exact DRAFT-001 source 0c2a76ca8b8d2a76bbe9e664abe3b6157e771288 / dae07644e59a08305fea65952a90b56c9efc3977 for constitutional publication and removal of the temporary draft after publication, with historical retention. No product deployment, device enrollment, billing, or resource activation is authorized by this constitutional publication."
+}
